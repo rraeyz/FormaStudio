@@ -112,7 +112,7 @@ function revisionControls(p){
 function showcaseFile(project,index){
   const p=verifyProject(project),assets=new Map();
   const options=variants(p).map((v,i)=>{
-    const html=render(v,index,true)
+    const html=render(v,index,true,'off')
       .replace(/ href="(?!#)[^"]*"/g,'')
       .replace(/ (src|srcset)="(data:image\/[^"]+)"/g,(_,attr,url)=>{
         if(!assets.has(url))assets.set(url,assets.size);

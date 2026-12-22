@@ -156,3 +156,8 @@ body{background:#eceef4}
   .toolbar{min-width:0}
   .toolbar select{padding-inline:2px}
 }
+.options{border:1px solid var(--line);background:#f8f9fd;padding:12px;border-radius:10px}
+.options summary{cursor:pointer;font-weight:600;font-size:13px}
+.options label{display:grid;grid-template-columns:1fr 48%;align-items:center;gap:6px}
+.options select{margin:0;font-size:12px;padding:8px 3px}
+.options input{grid-column:1/-1}

@@ -4,6 +4,17 @@ FormaStudio, çevrimdışı çalışan bir site editörüdür. Sektör içerikle
 
 [Ekip çalışması, işletme paneli, stok, PayTR ve Docker kurulumu](KURULUM.md)
 
+## Tasarım seçenekleri
+
+Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile açılır. **Tasarım** panelinden Minimal, Modern, Zengin, Premium ve Deneysel arasında geçiş yapabilir, 12 görsel dilden birini yoğunluktan bağımsız seçebilirsin. Metinler ve fotoğraflar korunur.
+
+- **Efektler ve mağaza araçları** altında her ayar otomatik, açık veya kapalı olabilir. Otomatik seçim yoğunluğu izler. Manuel seçimler, otomatik ayarlara dönene kadar korunur.
+- **Duyuru** alanına kampanyayı yaz. İsteğe bağlı bitiş saati Türkiye saatidir. Kapak videosu için doğrudan HTTPS video adresi gerekir. Video oynatılınca tarayıcı ilgili sunucuya bağlanır.
+- **Ürünler** için kategori, rozet ve 360° görünüm eklenebilir. Aynı ürünü çevresinden çektiğin 2–36 fotoğrafı numaralandırıp birlikte yükle. Kareler en fazla 800 piksele küçültülür. Fazla fotoğraf proje boyutunu artırır. 3B model içe aktarımı yoktur.
+- **Mağaza** arama, fiyat sıralaması, kategori filtresi, hızlı görünüm ve en fazla üç ürünü karşılaştırma sunar. Favoriler tarayıcıda yerel olarak saklanır. Kalıcı bir ürün kodu kullan. Depolama kapalıysa seçimler sayfa yenilenince kaybolur.
+- **Bölümler** panelinde mağaza bulunan sayfalara marka hikâyesi, müşteri değerlendirmeleri ve Instagram galerisi eklenebilir. Yorumlar, fotoğraflar ve gönderi bağlantıları elle girilir.
+- Etkileşimli özellikleri canlı önizlemede veya dışa aktarılmış sitede dene. Tasarım karşılaştırma sunumu statiktir. ZIP paketinde üretilen `experience.js` dosyasını HTML dosyalarıyla birlikte yayınla.
+
 ## Çalıştırma
 
 - [FormaStudio.html dosyasını indir](https://github.com/rraeyz/FormaStudio/raw/refs/heads/main/FormaStudio.html) ve güncel bir tarayıcıda aç. Taşınabilir sürümün tüm kaynakları bu dosyada.

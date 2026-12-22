@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const source=['presets','art','model','engine','export'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const source=['presets','art','model','experience','engine','export'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const {preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design}=
   runInNewContext(source+'\n;({preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design})',
     {URL,TextEncoder,Blob,atob,structuredClone});
@@ -200,4 +200,55 @@ test('Illustrations follow product rows and uploaded photos take precedence',()=
   assert.match(next,/data:image\/png;base64,YQ==/);
   r[2].illustration='invalid';
   assert.equal(verifyProject(p).pages[0].blocks[1].rows[2].illustration,'auto');
+});
+
+test('Presentation defaults and overrides survive project migration and export',()=>{
+  const p=fresh(7);
+  assert.equal(siteEntries(p).has('experience.js'),false);
+  p.density='premium';p.aesthetic='retro';
+  p.effects={theme:false,menu:true,unknown:true};
+  const saved=verifyProject(p),html=render(saved);
+  assert.equal(saved.effects.unknown,undefined);
+  assert.match(html,/level-premium look-retro fx-rail fx-menu/);
+  assert.doesNotMatch(html,/class="switch-mode"/);
+  assert.match(html,/class="jump-menu"/);
+  assert.match(html,/function mountExperience/);
+  const files=siteEntries(saved);
+  assert.match(files.get('index.html'),/<script src="experience.js" defer>/);
+  assert.doesNotMatch(files.get('index.html'),/function mountExperience/);
+  assert.doesNotThrow(()=>new Function(files.get('experience.js')));
+  assert.doesNotMatch(render(saved,0,false,'preview'),/function mountExperience/);
+});
+test('All five densities can mix with all twelve visual languages',()=>{
+  const p=fresh(7);
+  for(const density of ['minimal','modern','rich','premium','experimental']){
+    for(const aesthetic of ['minimal','luxury','glass','brutal','retro','future','business','bento','cinema','nature','neon','press']){
+      const html=render({...p,density,aesthetic});
+      assert.ok(html.includes('level-'+density+' look-'+aesthetic));
+      assert.ok(html.includes(p.pages[0].title));
+    }
+  }
+});
+test('Optional merchandising content is encoded and hidden products stay private',()=>{
+  const p=fresh(7),[first,second]=p.pages[0].blocks[1].rows;
+  p.notice='<img onerror="oops">';p.deadline='2028-02-29T19:20';p.film='javascript:alert(0)';
+  first.category='A" <b>';first.badge='A & B';
+  second.hidden=true;second.category='never-publish';
+  const html=render(p);
+  assert.match(html,/datetime="2028-02-29T19:20\+03:00"/);
+  assert.match(html,/data-category="A&quot; &lt;b&gt;"/);
+  assert.match(html,/A &amp; B/);
+  assert.doesNotMatch(html,/never-publish|javascript:alert|<img onerror/);
+});
+test('Spin frames use local assets, respect visibility and reject non-images',()=>{
+  const p=fresh(7),card=p.pages[0].blocks[1].rows[0];
+  card.frames=['data:image/png;base64,YQ==','data:image/png;base64,Yg=='];
+  const files=siteEntries(p);
+  assert.ok(files.has('experience.js'));
+  assert.match(files.get('index.html'),/<template data-spin><img src="assets\//);
+  assert.equal([...files.keys()].filter(f=>f.startsWith('assets/')).length,2);
+  card.hidden=true;
+  assert.equal(siteEntries(p).has('experience.js'),false);
+  card.hidden=false;card.frames.push('https://example.org/not-an-image');
+  assert.doesNotMatch(render(p),/<template data-spin>/);
 });

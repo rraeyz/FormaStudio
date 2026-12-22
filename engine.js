@@ -10,6 +10,9 @@ function renderBlock(b,id,p){
     const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
     const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
+    const {category,badge,sku,frames}=itemOptions(r);
+    const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
+    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
     const card=()=>{switch(kind){
@@ -19,20 +22,30 @@ function renderBlock(b,id,p){
       case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
       case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p></div></article>`;
       case 'articles':case 'story':return `<article>${image}<div>${about}</div></article>`;
-      case 'prices':case 'shop':return `<article>${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
+      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
     };
     const cls=style.tone==='line'?'lined':style.tone;
-    return card().replace(/^<(article|figure|details)>/,`<$1 class="${cls}" data-row="${i}" data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
-      .replace(/<\/(article|figure|details)>$/,end=>direct+end);
+    return card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
+      .replace(/<\/(article|figure|details)>$/,end=>direct+spin+end);
   }).join('');
   return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
 }
-function render(project,index=0,standalone=false){
+function render(project,index=0,standalone=false,runtime="inline"){
   const p=project.version?project:migrate(project);
   const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476',mode=modes[layouts.indexOf(p.layout)];
   const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
+  const opts=experience(p),flags=opts.flags;
+  const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const dynamic=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length))||enabled.length||opts.film||(opts.notice&&opts.deadline);
+  const classes=[...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
+  const enhanced=styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
+  const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer></script>':
+    '<script>('+mountExperience.toString()+')(document);</script>';
+  const end=opts.deadline+'+03:00';
+  const clock=opts.deadline&&Number.isFinite(Date.parse(end))?`<time datetime="${esc(end)}"></time>`:'';
+  const notice=opts.notice.trim()?`<div class="announcement">${esc(opts.notice)}${clock}</div>`:'';
   const meta=metadata(p,q);
   const cover=pageOptions(q);
   const phone=validImage(cover.mobileImage)?`<source media="(max-width:680px)" srcset="${cover.mobileImage}">`:'';
@@ -46,7 +59,12 @@ function render(project,index=0,standalone=false){
   const canonical=baseURL(p)?baseURL(p)+(index?files[index]:''):'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
   const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
-  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)}  ↘</a></div></section>`;
+  const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
+  const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
+  const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
+  const links=`<nav>${nav}<a href="#contact">İletişim ↗</a></nav>`;
+  const navigation=flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)}  ↘</a>${player}${gallery}</div></section>`;
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ↗</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
@@ -290,7 +308,8 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
   .menu b{display:block;max-width:100%;margin-top:12px}
   .module.menu img{margin-bottom:14px}
 }
-</style></head><body id="top" class="${mode} shell-${shellName(p)}"><a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
+${enhanced?themeCSS(opts)+toolsCSS:''}
+</style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
-<footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer></body></html>`;
+<footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;
 }

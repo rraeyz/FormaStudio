@@ -6,7 +6,7 @@ import {once} from 'node:events';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {runInNewContext} from 'node:vm';
-const source=['presets','art','model','engine','export','backup','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const source=['presets','art','model','experience','engine','export','backup','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const {fresh,serverEntries,siteEntries,block}=runInNewContext(source+'\n;({fresh,serverEntries,siteEntries,block})',
   {URL,TextEncoder,Blob,atob,structuredClone});
 test('Server bundle is opt-in and separate',()=>{

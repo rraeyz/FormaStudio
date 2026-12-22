@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const source = ['presets.js','art.js','model.js','engine.js'].map(f=>readFileSync(f,'utf8')).join('\n');
+const source = ['presets.js','art.js','model.js','experience.js','engine.js'].map(f=>readFileSync(f,'utf8')).join('\n');
 const {briefs,layouts,preset,render,check,esc}=runInNewContext(source+'\n;({briefs,layouts,preset,render,check,esc})');
 briefs.forEach(([sector],i)=>layouts.forEach(layout=>test(sector+' / '+layout,()=>{
   const p={...preset(i),layout};

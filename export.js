@@ -49,7 +49,7 @@ function zip(entries){
 function siteEntries(project){
   const p=verifyProject(project),entries=new Map(),assets=new Map(),files=fileNames(p);
   files.forEach((file,i)=>{
-    let html=render(p,i).replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
+    let html=render(p,i,false,"file").replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
         const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
         const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');
@@ -65,6 +65,7 @@ function siteEntries(project){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
+    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js','('+mountExperience.toString()+')(document);');
     entries.set(file,html);
   });
   const base=baseURL(p);

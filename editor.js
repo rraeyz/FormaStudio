@@ -107,8 +107,10 @@ function refresh(sync=true,reset=false){
     try{
       const doc=frame.contentDocument;
       attachPreviewEditor(doc);
+      if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
       frame.contentWindow.scrollTo(0,scroll);
       doc.addEventListener('click',e=>{
+        if(e.target.closest('button,input,select,summary'))return;
         const link=e.target.closest('a');
         if(link){
           e.preventDefault();
@@ -119,6 +121,7 @@ function refresh(sync=true,reset=false){
             if(target>=0)openPage(target);
           }
         }else{
+          if(e.target.closest('dialog'))return;
           const section=e.target.closest('main section');
           if(section&&!document.querySelector('section.full')){
             switchTab('blocks',[...doc.querySelectorAll('main section')].indexOf(section));
@@ -127,7 +130,7 @@ function refresh(sync=true,reset=false){
       });
     }catch{/* File origins can prevent direct interaction in the frame. */}
   };
-  const output=render(p,page);
+  const output=render(p,page,false,'preview');
   if(reset||frame.srcdoc!==output)frame.srcdoc=output;
 }
 function el(tag,text='',cls=''){
@@ -154,6 +157,40 @@ function property(label,key,scope='site',kind='text'){
   const obj=scope==='site'?current():sheet();
   return field(label,obj[key]??'',v=>change((p,q)=>{(scope==='site'?p:q)[key]=v;},scope+page+key),kind);
 }
+async function compressPhoto(f,limit){
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12000000)throw Error();
+  const bitmap=await createImageBitmap(f);
+  const scale=Math.min(1,limit/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/webp',.86);
+}
+function spinPicker(frames,save){
+  const box=el('details'),file=el('input');
+  file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';
+  box.append(el('summary','360° ürün görünümü'+(frames.length?' · '+frames.length+' kare':'')),
+    el('p','Aynı ürünü farklı açılardan gösteren 2–36 fotoğraf seç. Dosyalar adlarına göre sıralanır.'),file);
+  file.onchange=async()=>{
+    const old=current(),oldPage=page,oldBlock=selected,photos=Array.from(file.files);
+    if(!photos.length)return;
+    file.disabled=true;
+    try{
+      if(photos.length<2||photos.length>36)throw Error();
+      const urls=[];
+      for(const f of photos.sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))){
+        urls.push(await compressPhoto(f,800));
+        if(current()!==old||page!==oldPage||selected!==oldBlock)throw Error();
+      }
+      save(urls);
+    }catch{alert('Yükleme tamamlanamadı. Her biri en fazla 12 MB olan 2–36 JPEG, PNG veya WebP seç ve yüklenmesini bekle.');}
+    finally{file.value='';file.disabled=false;}
+  };
+  if(frames.length)box.append(button('Kareleri kaldır',()=>save([]),'wide'));
+  return box;
+}
 function picture(label,value,fn){
   const box=el('div');
   const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';
@@ -161,16 +198,9 @@ function picture(label,value,fn){
     const f=file.files[0];if(!f)return;
     const old=current(),oldPage=page,oldBlock=selected;
     try{
-      if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12000000)throw Error();
-      const bitmap=await createImageBitmap(f);
-      const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
-      bitmap.close();
+      const url=await compressPhoto(f,1800);
       if(current()!==old||oldPage!==page||oldBlock!==selected)throw Error();
-      fn(canvas.toDataURL('image/webp',.86));
+      fn(url);
     }catch{alert('Yükleme tamamlanamadı. En fazla 12 MB JPEG, PNG veya WebP seç ve yüklenmesini bekle.');}
     file.value='';
   };
@@ -285,6 +315,18 @@ function blockPanel(p,q){
         selected=target>0?target:s.blocks.length;s.blocks.splice(selected,0,block(kind));
       });
     }),'wide primary'));
+    if(q.blocks.some(item=>item.kind==='shop')){
+      for(const [kind,title] of [['story','Marka hikâyesi'],['quotes','Müşteri değerlendirmeleri'],['portfolio','Instagram galerisi']]){
+        panel.append(button('+ '+title,()=>change((n,s)=>{
+          const section=block(kind);section.title=title;
+          if(kind==='portfolio')section.rows=[row(['','Gönderi',''])];
+          const contact=s.blocks.findIndex(item=>item.kind==='contact');
+          selected=contact<0?s.blocks.length:contact;
+          s.blocks.splice(selected,0,section);
+        }),'wide'));
+      }
+      panel.append(el('p','Instagram için fotoğraf ve gönderi bağlantılarını elle ekle.'));
+    }
     return;
   }
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2',kinds[b.kind]));
@@ -310,7 +352,7 @@ function blockPanel(p,q){
       picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';item.rows[i].focus='center center';})));
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
-    if(b.kind==='shop')card.append(rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
+    if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     if(r.image)card.append(rowField('alt','Görsel açıklaması'),
       select('Fotoğraf odağı',imageFocus(r.focus),focusOptions,v=>edit(item=>item.rows[i].focus=v)));
@@ -339,6 +381,7 @@ function thumbnail(i){
     rect(tx,ty,i===3?83:36,5,fg)+rect(tx,ty+9,29,3,fg)+rect(tx,ty+15,19,4,fg);
   return svg;
 }
+let optionsOpen=false;
 function designPanel(p){
   const grid=el('div','','grid');
   layouts.forEach((v,i)=>{
@@ -349,7 +392,25 @@ function designPanel(p){
     const b=button('',()=>change(n=>n.color=color),color===p.color?'active':'',color);
     b.style.background=color;strip.append(b);
   });
-  panel.append(el('h2','Tasarım'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
+  const opts=experience(p);
+  const details=el('details','','options');
+  details.open=optionsOpen;
+  details.ontoggle=()=>{if(details.isConnected)optionsOpen=details.open;};
+  details.append(el('summary','Efektler ve mağaza araçları'),el('p','Otomatik seçenekler yoğunluğu izler. Açık ve kapalı tercihlerin korunur.'));
+  for(const [key,name] of Object.entries(extras)){
+    details.append(select(name,String(opts.effects[key]??'auto'),{auto:'Otomatik · '+(levelDefaults[opts.density].includes(key)?'Açık':'Kapalı'),true:'Açık',false:'Kapalı'},v=>change(n=>{
+      n.effects={...n.effects};
+      if(v==='auto')delete n.effects[key];else n.effects[key]=v==='true';
+    })));
+  }
+  details.append(button('Otomatik ayarlara dön',()=>change(n=>n.effects={}),'wide'),
+    property('Kapak videosu · HTTPS MP4','film','site','url'),
+    el('p','Video yayınlanan sitede ziyaretçi oynatınca dış kaynaktan yüklenir.'));
+  panel.append(el('h2','Tasarım'),
+    select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
+    select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
+    details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
+    el('hr'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
@@ -392,7 +453,7 @@ async function runWidths(e){
         const timer=setTimeout(()=>reject(Error()),10000);
         test.onload=()=>{clearTimeout(timer);resolve();};
       });
-      test.srcdoc=render(p,i).replaceAll('loading="lazy"','loading="eager"');
+      test.srcdoc=render(p,i,false,'off').replaceAll('loading="lazy"','loading="eager"');
       await loaded;
       const doc=test.contentDocument;
       if([...doc.images].some(img=>!img.closest('picture')&&!img.naturalWidth))
@@ -523,7 +584,7 @@ async function start(){
 start();
 
 function wizard(){
-  const info={sector:0,multi:true,layout:''};
+  const info={sector:0,multi:true,layout:'',density:'modern',aesthetic:'auto'};
   const plan=el('p');
   const update=()=>{
     const [first,second]=plans[info.sector];
@@ -538,6 +599,8 @@ function wizard(){
     field('Şehir veya üst bilgi','',v=>info.tag=v),
     field('İletişim adresi','',v=>info.contact=v,'email'),
     select('Sayfa yapısı','multi',{multi:'Bağlantılı üç sayfa',one:'Tek sayfa'},v=>{info.multi=v==='multi';update();}),
+    select('Tasarım yoğunluğu',info.density,densities,v=>info.density=v),
+    select('Görsel dil',info.aesthetic,aesthetics,v=>info.aesthetic=v),
     select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
     plan,el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
     button('Siteyi oluştur →',()=>add(generate(info)),'primary wide'));
@@ -599,7 +662,7 @@ function compareDesigns(){
   variants(current()).forEach(v=>{
     const option=el('div');
     const preview=el('iframe');preview.title=v.layout;preview.setAttribute('sandbox','');
-    preview.srcdoc=render(v,page);
+    preview.srcdoc=render(v,page,false,'off');
     const clip=el('div','','clip');clip.append(preview);
     preview.tabIndex=-1;
     option.append(clip,el('small',shells[v.shell]+' · '+typefaces[v.font]),button(v.layout+' seç',()=>{

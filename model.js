@@ -40,7 +40,10 @@ function row([tag='',title='',body='']=[]) {
 const cardArt={auto:'Otomatik',none:'Görselsiz',cup:'Kupa',plate:'Tabak',bowl:'Kâse',...arts};
 function sampleRow(kind,values,index){
   const item=row(values);
-  if(kind==='shop')item.illustration=['cup','plate','bowl'][index]||'auto';
+  if(kind==='shop'){
+    item.illustration=['cup','plate','bowl'][index]||'auto';
+    item.category=['Kupalar','Tabaklar','Kâseler'][index]||'';
+  }
   return item;
 }
 function block(kind){
@@ -100,7 +103,7 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
-  return {...clean,...studioOptions(p),version:2,pages:p.pages.map(q=>{
+  return {...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
@@ -134,6 +137,8 @@ function fileNames(p){
 }
 function audit(p){
   const warnings=[];
+  if(p.film&&!safeLink(p.film))warnings.push('Kapak videosu için doğrudan bir HTTPS adresi gir.');
+  if(p.deadline&&(!p.notice?.trim()||!Number.isFinite(Date.parse(p.deadline+'+03:00'))))warnings.push('Sayaç için duyuru ve geçerli bitiş tarihi gerekli.');
   if(!p.brand.trim())warnings.push('Marka adını ekle.');
   if(!validEmail(p.contact)||/@example\.com$/i.test(p.contact)) warnings.push('Örnek e-posta yerine kendi adresini gir.');
   if(p.url&&!baseURL(p))warnings.push('Site adresini https:// ile ve sorgu parametresi olmadan gir.');
@@ -189,8 +194,9 @@ const plans=[
   ['Dersler','Kayıt','faq','Derslere nasıl katılabilirim?','Eğitim','Öğrenmeye başla.'],
   ['Koleksiyon','Sipariş','faq','Nasıl sipariş verebilirim?','Koleksiyon','Koleksiyonu keşfet.']
 ];
-function generate({sector=0,brand='',description='',contact='',layout='',multi=true,tag='',title=''}={}){
+function generate({density,aesthetic,sector=0,brand='',description='',contact='',layout='',multi=true,tag='',title=''}={}){
   const p=fresh(sector),home=p.pages[0];
+  Object.assign(p,visualOptions({density,aesthetic}));
   const [main,second,kind,question,,heading]=plans[sector];
   p.brand=brand.trim()||p.brand;p.contact=contact.trim()||p.contact;
   home.description=description.trim()||home.description;
@@ -247,7 +253,8 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 function itemOptions(r){
-  return {...box(r),illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
+  return {...box(r),frames,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];
@@ -387,4 +394,35 @@ function catalogItem(r,fallback,paytr){
   const minor=priceInKurus(r.tag);
   if(paytr&&(!minor||!sku))throw Error('PayTR için her ürüne benzersiz kod ve TL fiyatı gir. Örnek 125,50 ₺');
   return {id:sku||fallback,name:r.title,price:r.tag,minor,stock:initial===''?null:Number(initial)};
+}
+
+// Absence of a density preserves the exact v2 layout. Overrides survive preset changes.
+const densities={classic:'Mevcut düzen',minimal:'Minimal',modern:'Modern',rich:'Zengin',premium:'Premium',experimental:'Deneysel'};
+const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',glass:'Cam efekti',brutal:'Brutalist',retro:'Retro',
+  future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal'};
+const extras={
+  rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
+  gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
+  search:'Ürün arama ve sıralama',categories:'Kategori filtresi',favorites:'Favoriler',compare:'Ürün karşılaştırma',quick:'Hızlı görünüm'
+};
+const levelDefaults={
+  classic:[],minimal:[],modern:['quick','motion'],
+  rich:['rail','search','categories','favorites','quick','motion','gradient'],
+  premium:['rail','search','categories','favorites','quick','compare','motion','theme'],
+  experimental:['rail','search','categories','favorites','quick','compare','motion','theme','gradient','depth','tilt','cursor']
+};
+function visualOptions(p){
+  const pick=(value,options,fallback)=>typeof value==='string'&&Object.hasOwn(options,value)?value:fallback;
+  const density=pick(p.density,densities,'classic'),aesthetic=pick(p.aesthetic,aesthetics,'auto');
+  const effects={};
+  for(const k of Object.keys(extras))if(typeof p.effects?.[k]==='boolean')effects[k]=p.effects[k];
+  const text=k=>typeof p[k]==='string'?p[k]:'';
+  return {density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
+}
+function experience(p){
+  const opts=visualOptions(p),d=opts.density;
+  const style=opts.aesthetic==='auto'?({minimal:'minimal',modern:'business',rich:'bento',premium:'luxury',experimental:'neon'}[d]||'auto'):opts.aesthetic;
+  const flags={};
+  for(const key of Object.keys(extras))flags[key]=opts.effects[key]??levelDefaults[d].includes(key);
+  return {...opts,style,flags};
 }
