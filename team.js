@@ -1,0 +1,79 @@
+// A credential only lives in this tab. No local projects are sent automatically.
+const teamEnabled=document.documentElement?.dataset?.team==='yes';
+let teamKey='';
+const teamRefs=new Map(),unsaved=new Set();
+function teamStatus(){
+  dirty=unsaved.size>0;
+  $('status').textContent=dirty?'Bekleyen proje · '+unsaved.size:'Ekip alanı';
+}
+async function teamApi(path='',body){
+  const headers={Authorization:'Bearer '+teamKey};
+  const options={headers,cache:'no-store'};
+  if(body){
+    headers['Content-Type']='application/json';
+    options.method='POST';options.body=JSON.stringify(body);
+  }
+  const res=await fetch('/team/projects'+path,options);
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error);
+  return data;
+}
+function teamDialog(){
+  const login=el('input');login.type='password';login.autocomplete='off';
+  login.placeholder='Kişisel ekip anahtarı';login.ariaLabel=login.placeholder;
+  const message=el('p'),list=el('div');
+  const run=fn=>async()=>{
+    message.textContent='İşleniyor…';
+    try{await fn();message.textContent='';}
+    catch(err){message.textContent=err.message;}
+  };
+  function load(id,path='',copy=false){
+    return run(async()=>{
+      const data=await teamApi('/'+id+path);
+      add(verifyProject(data.project));
+      if(!copy){
+        teamRefs.set(state.active,{id,rev:data.rev});
+        unsaved.delete(state.active);
+      }
+      teamStatus();
+    });
+  }
+  async function history(id){
+    const rows=await teamApi('/'+id+'/history');
+    list.replaceChildren(button('← Projelere dön',run(refreshList),'back'),el('p','Eski sürümler yeni bir kopya olarak açılır.'));
+    for(const r of rows)list.append(button('v'+r.rev+' · '+r.author+' · '+new Date(r.updated).toLocaleString('tr-TR'),load(id,'/'+r.rev,true),'wide'));
+  }
+  async function publish(copy){
+    const index=state.active,p=current(),ref=copy?null:teamRefs.get(index);
+    const response=await teamApi(ref?'/'+ref.id:'',{rev:ref?.rev||0,project:p});
+    teamRefs.set(index,response);
+    if(state.projects[index]===p)unsaved.delete(index);
+    teamStatus();await refreshList();
+  }
+  async function refreshList(){
+    const data=await teamApi();
+    const ref=teamRefs.get(state.active);
+    list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+(data.role==='editor'?'Editör':'Okuyucu')));
+    if(data.role==='editor'){
+      list.append(el('p','Paylaşılan projeye özel müşteri notları da dahildir. Yalnızca bu alandaki kişilerle paylaşmak istediğin projeyi kaydet.'),
+        button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
+      if(ref)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
+    }
+    list.append(el('h3','Ortak projeler'));
+    for(const p of data.projects){
+      const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+' · '+p.author+' · '+new Date(p.updated).toLocaleString('tr-TR')),
+        group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
+      list.append(box);
+    }
+    list.append(button('Ekipten çık',()=>{
+      if(dirty&&!confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?'))return;
+      teamKey='';dirty=false;location.reload();
+    },'wide'));
+  }
+  showDialog('Ekip alanı',el('p','Bu oturumda kayıt elle yapılır. Sayfayı yenilemeden önce bekleyen projeleri kaydet.'),button('Sekmedeki projeler ve JSON aktarımı',projectsDialog,'wide'),message,list);
+  if(teamKey)run(refreshList)();
+  else list.append(login,button('Bağlan',run(async()=>{
+    teamKey=login.value.trim();
+    try{await refreshList();}catch(err){teamKey='';throw err;}
+  }),'wide primary'));
+}

@@ -115,7 +115,7 @@ function audit(p){
   if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
   if(p.book&&studioOptions(p).start>=studioOptions(p).end)warnings.push('Bitiş saati başlangıçtan sonra olmalı.');
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
-  const seen=new Set();
+  const seen=new Set(),codes=new Set();
   p.pages.forEach((q,i)=>{
     const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
     if(!q.name.trim()||!q.title.trim()||!q.cta.trim())warn('Menü adı, başlık ve düğme gerekli.');
@@ -126,6 +126,13 @@ function audit(p){
     for(const b of q.blocks){
       if(['intro','contact'].includes(b.kind))continue;
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
+      if(p.orders&&b.kind==='shop')for(const r of b.rows.filter(r=>!r.hidden)){
+        try{
+          const {id}=catalogItem(r,'',p.paytr);
+          if(id&&codes.has(id))warn('Tekrarlanan ürün kodu · '+id);
+          if(id)codes.add(id);
+        }catch(error){warn(error.message);}
+      }
       if(b.rows.some(r=>r.link&&!safeLink(r.link)))warn('Geçersiz dış bağlantı. HTTPS kullan.');
       if(b.rows.some(r=>r.image&&!r.alt.trim()))warn(b.title+' görsellerine açıklama ekle.');
     }
@@ -204,10 +211,10 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 function itemOptions(r){
-  return {...box(r),link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 function studioOptions(p){
-  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,
+  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,paytr:p.orders===true&&p.paytr===true,
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
@@ -292,3 +299,19 @@ function applyCollection(p,key){
 }
 const shells={auto:'Standart',dark:'Koyu şerit',center:'Ortalanmış',tech:'Teknik',print:'Gazete',index:'Sol dizin',float:'Yüzen menü'};
 function shellName(p){return Object.hasOwn(shells,p.shell)?p.shell:'auto';}
+
+// Integer kuruş throughout the payment path. Reject ambiguous thousands separators.
+function priceInKurus(value){
+  const m=String(value).trim().match(/^₺?\s*(\d{1,7})(?:[.,](\d{1,2}))?\s*(?:₺|TL|TRY)?$/i);
+  if(!m)return null;
+  const price=Number(m[1])*100+Number((m[2]||'').padEnd(2,'0'));
+  return price>0?price:null;
+}
+function catalogItem(r,fallback,paytr){
+  const sku=(r.sku||'').trim(),initial=(r.stock||'').trim();
+  if(sku&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
+  if(initial!==''&&(!sku||!/^\d{1,7}$/.test(initial)))throw Error('Stok için kalıcı ürün kodu ve 0–9999999 arasında tam sayı gerekli.');
+  const minor=priceInKurus(r.tag);
+  if(paytr&&(!minor||!sku))throw Error('PayTR için her ürüne benzersiz kod ve TL fiyatı gir. Örnek 125,50 ₺');
+  return {id:sku||fallback,name:r.title,price:r.tag,minor,stock:initial===''?null:Number(initial)};
+}

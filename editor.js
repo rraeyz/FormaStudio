@@ -33,7 +33,8 @@ function read(){
     req.onsuccess=()=>resolve(req.result);
   });
 }
-function save(){
+function save(changed=true){
+  if(teamEnabled){if(changed)unsaved.add(state.active);teamStatus();return;}
   if(temporary)return;
   const id=++version;
   const done=()=>{
@@ -78,12 +79,12 @@ function travel(source,dest){
   state.projects[state.active]=old.p;page=old.page;selected=old.selected;tab=old.tab;lastKey='';
   refresh();save();
 }
-function openProject(i){
+function openProject(i,added=false){
   $('dialog').close();state.active=i;page=0;selected=-1;
   before.length=after.length=0;lastKey='';tab='site';
-  refresh(true,true);save();
+  refresh(true,true);save(added);
 }
-function add(p){openProject(state.projects.push(p)-1);}
+function add(p){openProject(state.projects.push(p)-1,true);}
 function openPage(i){
   page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
 }
@@ -276,13 +277,15 @@ function blockPanel(p,q){
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
   b.rows.forEach((r,i)=>{
     const card=el('div','','tile');
-    const rowField=(k,label,kind)=>field(label,r[k],v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
+    const rowField=(k,label,kind)=>field(label,r[k]??'',v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
     const up=button('↑',()=>edit(item=>move(item.rows,i,i-1)),'','Satırı yukarı al');
     const down=button('↓',()=>edit(item=>move(item.rows,i,i+1)),'','Satırı aşağı al');
     up.disabled=i===0;down.disabled=i===b.rows.length-1;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';})));
+    if(b.kind==='shop')card.append(rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
+      el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     if(r.image)card.append(rowField('alt','Görsel açıklaması'));
     card.append(field('Dış bağlantı veya ödeme sayfası (HTTPS)',r.link||'',v=>edit(item=>item.rows[i].link=v,'link'+i),'url'),
       field('Bağlantı metni',r.action||'',v=>edit(item=>item.rows[i].action=v,'action'+i)),
@@ -337,7 +340,7 @@ function clientPanel(){
     button('Sürüm kopyası kaydet',()=>{
       const copy=structuredClone(current());
       copy.projectName=projectTitle(copy)+' · '+new Date().toLocaleString('tr-TR');
-      state.projects.push(copy);save();projectsDialog();
+      state.projects.push(copy);if(teamEnabled)unsaved.add(state.projects.length-1);save(false);projectsDialog();
     },'wide'),button('Tüm projeler',projectsDialog,'wide'),revisionControls(current()));
 }
 function auditPanel(p){
@@ -396,7 +399,7 @@ function projectsDialog(){
     list.replaceChildren();
     state.projects.forEach((p,i)=>{
       if(![projectTitle(p),p.client,p.brand].join(' ').toLocaleLowerCase('tr').includes(search.value.toLocaleLowerCase('tr')))return;
-      const b=button(projectTitle(p),()=>openProject(i),'project wide'+(i===state.active?' active':''));
+      const b=button((unsaved.has(i)?'● ':'')+projectTitle(p),()=>openProject(i),'project wide'+(i===state.active?' active':''));
       b.append(el('span',[p.client,p.phase,p.pages.length+' sayfa'].filter(Boolean).join(' · '),'small'));list.append(b);
     });
   };
@@ -409,7 +412,7 @@ function projectsDialog(){
   };
   const l=el('label','JSON yedeğini yeni proje olarak aç');l.append(file);
   showDialog('Projeler',group(button('+ Yeni proje',wizard,'primary'),button('Çoğalt',()=>add({...structuredClone(current()),projectName:projectTitle(current())+' · Kopya'}))),
-    search,el('p','Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
+    search,el('p',teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':'Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
     l);
 }
@@ -429,7 +432,7 @@ function exportDialog(){
 }
 async function start(){
   document.querySelector('header').inert=true;
-  try{
+  if(!teamEnabled)try{
     try{storage=await connect();}catch{storage=null;}
     const saved=(storage&&await read())||JSON.parse(localStorage.getItem('formastudio.v2')||localStorage.getItem('formastudio.v1')||'null');
     if(saved){
@@ -457,6 +460,11 @@ async function start(){
     $('expand').textContent=full?'Editöre dön ↙':'Tam ekran ⤢';
   };
   $('status').textContent=dirty?'Geçici oturum':'Yerel çalışma';
+  if(teamEnabled){
+    $('files').textContent='Ekip';
+    $('files').onclick=teamDialog;
+    teamStatus();
+  }
   refresh();
 }
 start();
@@ -584,9 +592,11 @@ function serviceControls(p){
   panel.append(el('hr'),el('h3','Sunucu hizmetleri'),
     el('p','Bu formlar yalnızca sunuculu ZIP paketinde çalışır. Önizleme ve statik çıktılar veri toplamaz.'),
     enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Saatlik randevu'));
+  if(s.orders)panel.append(enabled('paytr','PayTR ile ödeme'),
+    el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
   if(s.book)panel.append(numeric('start','Açılış · Türkiye saati',0,23),
     numeric('end','Kapanış',1,24),numeric('capacity','Saat başına kontenjan',1,100));
-  panel.append(el('p','Sepet, her sayfanın kendi ürünlerini kapsar. Tahsilat için ürün kartına kendi sağlayıcının HTTPS ödeme bağlantısını ekle.'));
+  panel.append(el('p','Sepet sayfa bazında çalışır. Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
 }
 function serverDownload(p){
   const box=el('div');

@@ -1,0 +1,87 @@
+// Optional, same-origin team service. The standalone editor does not use it.
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {runInNewContext} from 'node:vm';
+import {fileURLToPath} from 'node:url';
+
+const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
+// Load only bundled local definitions. Project data is parsed as JSON.
+const verify=runInNewContext(read('presets.js')+'\n'+read('model.js')+'\nverifyProject',{URL});
+const html=read('FormaStudio.html').replace('<html lang="tr">','<html lang="tr" data-team="yes">');
+const db=new DatabaseSync(process.env.FORMA_DB||fileURLToPath(new URL('team.sqlite',import.meta.url)));
+db.exec(`PRAGMA busy_timeout=4000;
+ CREATE TABLE IF NOT EXISTS members(space TEXT, name TEXT, role TEXT, digest TEXT UNIQUE, expires INTEGER, PRIMARY KEY(space,name));
+ CREATE TABLE IF NOT EXISTS revisions(space TEXT, id TEXT, rev INTEGER, title TEXT, author TEXT, updated TEXT, data TEXT, PRIMARY KEY(space,id,rev));`);
+const hash=v=>createHash('sha256').update(v).digest('hex');
+const [command,space,name,role]=process.argv.slice(2);
+if(command){
+  if(![space,name].every(s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(s)))throw Error('Alan ve kullanıcı adını gir.');
+  if(command==='add'&&['editor','viewer'].includes(role)){
+    const key=randomBytes(32).toString('base64url');
+    db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,hash(key),Date.now()+30*86400000);
+    console.log(key);
+  }else if(command==='revoke'){
+    console.log(db.prepare('DELETE FROM members WHERE space=? AND name=?').run(space,name).changes);
+  }else throw Error('add ALAN AD editor|viewer veya revoke ALAN AD');
+  db.close();process.exit(0);
+}
+const latest=db.prepare('SELECT COALESCE(MAX(rev),0) AS rev FROM revisions WHERE space=? AND id=?');
+const server=createServer(async(req,res)=>{
+  const json=(status,payload)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(payload));};
+  res.setHeader('Cache-Control','no-store');
+  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  try{
+    const url=new URL(req.url,'http://localhost');
+    if(req.method==='GET'&&url.pathname==='/'){
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return;
+    }
+    const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(history|[0-9]+))?)?$/);
+    if(!match)return json(404,{error:'Bulunamadı.'});
+    const member=()=>db.prepare('SELECT space,name,role FROM members WHERE digest=? AND expires>?').get(hash((req.headers.authorization||'').replace(/^Bearer /,'')),Date.now());
+    const user=member();
+    if(!user)return json(401,{error:'Anahtar geçersiz veya süresi doldu.'});
+    const [,id,version]=match;
+    if(req.method==='GET'){
+      if(!id){
+        const projects=db.prepare(`SELECT id,rev,title,author,updated FROM revisions AS r WHERE space=? AND rev=(
+          SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(user.space);
+        return json(200,{...user,projects});
+      }
+      if(version==='history')return json(200,db.prepare('SELECT rev,title,author,updated FROM revisions WHERE space=? AND id=? ORDER BY rev DESC LIMIT 50').all(user.space,id));
+      const rev=version?Number(version):latest.get(user.space,id).rev;
+      const record=db.prepare('SELECT data FROM revisions WHERE space=? AND id=? AND rev=?').get(user.space,id,rev);
+      return record?json(200,{id,rev,project:JSON.parse(record.data)}):json(404,{error:'Proje bulunamadı.'});
+    }
+    if(req.method!=='POST'||version||user.role!=='editor')return json(403,{error:'Yazma izni yok.'});
+    const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+server.address().port;
+    if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{error:'Kaynak doğrulanamadı.'});
+    const chunks=[];let size=0;
+    for await(const chunk of req){
+      size+=chunk.length;
+      if(size>16*1024*1024)return json(413,{error:'Proje boyutu 16 MB sınırını aşıyor.'});
+      chunks.push(chunk);
+    }
+    let project,base;
+    try{
+      const payload=JSON.parse(Buffer.concat(chunks).toString());
+      project=verify(payload.project);base=payload.rev;
+    }catch{return json(422,{error:'Geçersiz proje.'});}
+    const key=id||randomUUID();
+    db.exec('BEGIN IMMEDIATE');
+    try{
+      if(member()?.role!=='editor'){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
+      const rev=latest.get(user.space,key).rev;
+      if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}
+      if(base!==rev){
+        db.exec('ROLLBACK');return json(409,{error:'Yeni bir sürüm var. Çalışmanı ayrı proje olarak kaydet veya güncel sürümü aç.'});
+      }
+      db.prepare('INSERT INTO revisions VALUES(?,?,?,?,?,?,?)').run(user.space,key,rev+1,project.projectName||project.brand,user.name,new Date().toISOString(),JSON.stringify(project));
+      db.exec('COMMIT');return json(201,{id:key,rev:rev+1});
+    }catch(e){db.exec('ROLLBACK');throw e;}
+  }catch{if(!res.headersSent)json(500,{error:'İşlem tamamlanamadı.'});}
+});
+server.listen(Number(process.env.PORT||3100),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));

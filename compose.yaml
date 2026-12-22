@@ -1,0 +1,13 @@
+services:
+  studio:
+    build: .
+    ports: ["127.0.0.1:3100:3100"]
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://127.0.0.1:3100}
+    volumes: ["workspace:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+volumes:
+  workspace: {}

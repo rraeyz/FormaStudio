@@ -347,7 +347,7 @@ function audit(p){
   if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
   if(p.book&&studioOptions(p).start>=studioOptions(p).end)warnings.push('Bitiş saati başlangıçtan sonra olmalı.');
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
-  const seen=new Set();
+  const seen=new Set(),codes=new Set();
   p.pages.forEach((q,i)=>{
     const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
     if(!q.name.trim()||!q.title.trim()||!q.cta.trim())warn('Menü adı, başlık ve düğme gerekli.');
@@ -358,6 +358,13 @@ function audit(p){
     for(const b of q.blocks){
       if(['intro','contact'].includes(b.kind))continue;
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
+      if(p.orders&&b.kind==='shop')for(const r of b.rows.filter(r=>!r.hidden)){
+        try{
+          const {id}=catalogItem(r,'',p.paytr);
+          if(id&&codes.has(id))warn('Tekrarlanan ürün kodu · '+id);
+          if(id)codes.add(id);
+        }catch(error){warn(error.message);}
+      }
       if(b.rows.some(r=>r.link&&!safeLink(r.link)))warn('Geçersiz dış bağlantı. HTTPS kullan.');
       if(b.rows.some(r=>r.image&&!r.alt.trim()))warn(b.title+' görsellerine açıklama ekle.');
     }
@@ -436,10 +443,10 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 function itemOptions(r){
-  return {...box(r),link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 function studioOptions(p){
-  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,
+  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,paytr:p.orders===true&&p.paytr===true,
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
@@ -524,6 +531,22 @@ function applyCollection(p,key){
 }
 const shells={auto:'Standart',dark:'Koyu şerit',center:'Ortalanmış',tech:'Teknik',print:'Gazete',index:'Sol dizin',float:'Yüzen menü'};
 function shellName(p){return Object.hasOwn(shells,p.shell)?p.shell:'auto';}
+
+// Integer kuruş throughout the payment path. Reject ambiguous thousands separators.
+function priceInKurus(value){
+  const m=String(value).trim().match(/^₺?\s*(\d{1,7})(?:[.,](\d{1,2}))?\s*(?:₺|TL|TRY)?$/i);
+  if(!m)return null;
+  const price=Number(m[1])*100+Number((m[2]||'').padEnd(2,'0'));
+  return price>0?price:null;
+}
+function catalogItem(r,fallback,paytr){
+  const sku=(r.sku||'').trim(),initial=(r.stock||'').trim();
+  if(sku&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
+  if(initial!==''&&(!sku||!/^\d{1,7}$/.test(initial)))throw Error('Stok için kalıcı ürün kodu ve 0–9999999 arasında tam sayı gerekli.');
+  const minor=priceInKurus(r.tag);
+  if(paytr&&(!minor||!sku))throw Error('PayTR için her ürüne benzersiz kod ve TL fiyatı gir. Örnek 125,50 ₺');
+  return {id:sku||fallback,name:r.title,price:r.tag,minor,stock:initial===''?null:Number(initial)};
+}
 
 ;
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio'];
@@ -817,18 +840,109 @@ async function runService(){
   const {fileURLToPath}=await import('node:url');
   const root=new URL('.',(await import('node:url')).pathToFileURL(process.argv[1]));
   const config=JSON.parse(readFileSync(new URL('config.json',root),'utf8'));
-  const db=new DatabaseSync(fileURLToPath(new URL('requests.sqlite',root)));
+  const db=new DatabaseSync(process.env.FORMA_DB||fileURLToPath(new URL('requests.sqlite',root)));
   db.exec("PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, created TEXT, kind TEXT, status TEXT, slot TEXT, name TEXT, email TEXT, message TEXT, items TEXT); CREATE INDEX IF NOT EXISTS slot_index ON requests(slot,status)");
+  const {createHmac,timingSafeEqual}=await import('node:crypto');
+  const {isIP}=await import('node:net');
+  const {PAYTR_ID:merchant,PAYTR_KEY:secret,PAYTR_SALT:salt,PUBLIC_ORIGIN:origin}=process.env;
+  const mode=process.env.PAYTR_MODE==='live'?'0':'1';
+  const sign=value=>createHmac('sha256',secret).update(value).digest('base64');
+  const ready=()=>merchant&&secret&&salt&&origin&&/^https:\/\/[^/]+$/.test(origin)&&new URL(origin).origin===origin;
+  const products=new Map(config.products.map(r=>[r.id,r]));
+  db.exec(`CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
+    CREATE TABLE IF NOT EXISTS payments (ref TEXT PRIMARY KEY, oid TEXT UNIQUE, amount INTEGER, mode TEXT, state TEXT, expires INTEGER, address TEXT, phone TEXT);`);
+  for(const product of products.values()){
+    if(product.stock!=null)db.prepare('INSERT OR IGNORE INTO inventory VALUES(?,?)').run(product.id,product.stock);
+  }
+  function transaction(fn){
+    db.exec('BEGIN IMMEDIATE');
+    try{const result=fn();db.exec('COMMIT');return result;}
+    catch(error){db.exec('ROLLBACK');throw error;}
+  }
+  function release(ref){
+    const request=db.prepare('SELECT items,status FROM requests WHERE id=?').get(ref);
+    if(!request||request.status==='cancel')return;
+    for(const item of JSON.parse(request.items)){
+      if(item.stock!=null)db.prepare('UPDATE inventory SET units=units+? WHERE sku=?').run(item.qty,item.id);
+    }
+    db.prepare("UPDATE requests SET status='cancel' WHERE id=?").run(ref);
+  }
+  function expire(){
+    transaction(()=>{
+      for(const {ref} of db.prepare("SELECT ref FROM payments WHERE state='pending' AND expires<=?").all(Date.now())){
+        release(ref);
+        db.prepare("UPDATE payments SET state='expired' WHERE ref=?").run(ref);
+      }
+    });
+  }
+  function finishPayment(row,success,mismatch=false){
+    if(['paid','review','test'].includes(row.state))return;
+    if(!success&&row.state!=='pending')return;
+    const next=!success?'failed':mismatch||row.state!=='pending'?'review':row.mode==='1'?'test':'paid';
+    if(next==='failed'||next==='test')release(row.ref);
+    db.prepare('UPDATE payments SET state=? WHERE ref=?').run(next,row.ref);
+  }
+  async function notification(req,res){
+    const reply=(code,msg)=>{res.writeHead(code,{'Content-Type':'text/plain'});res.end(msg);};
+    if(!ready())return reply(503,'Unavailable');
+    if(!req.headers['content-type']?.startsWith('application/x-www-form-urlencoded'))return reply(415,'Invalid');
+    const chunks=[];let n=0;
+    for await(const chunk of req){
+      if((n+=chunk.length)>16384)return reply(413,'Invalid');
+      chunks.push(chunk);
+    }
+    const fields=new URLSearchParams(Buffer.concat(chunks).toString());
+    const oid=fields.get('merchant_oid'),status=fields.get('status'),total=fields.get('total_amount');
+    if(!/^[a-f0-9]{32}$/.test(oid)||!['success','failed'].includes(status)||!/^\d+$/.test(total))return reply(400,'Invalid');
+    const expected=Buffer.from(sign(oid+salt+status+total)),actual=Buffer.from(fields.get('hash')||'');
+    if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return reply(403,'Invalid');
+    const code=transaction(()=>{
+      const row=db.prepare('SELECT * FROM payments WHERE oid=?').get(oid);
+      if(!row)return 404;
+      const mismatch=Number(total)!==row.amount||!['TL','TRY'].includes(fields.get('currency'))||
+        Number(fields.get('payment_amount'))!==row.amount||(fields.get('test_mode')||'0')!==row.mode;
+      finishPayment(row,status==='success',mismatch);
+      return 200;
+    });
+    return reply(code,code===200?'OK':'Unknown');
+  }
+  async function checkout(ref,ip,lines,data,amount){
+    const oid=ref.replaceAll('-','');
+    const basket=Buffer.from(JSON.stringify(lines.map(i=>[i.name,(i.minor/100).toFixed(2),i.qty]))).toString('base64');
+    const token=sign([merchant,ip,oid,data.email,amount,basket,'1','0','TL',mode,salt].join(''));
+    const body=new URLSearchParams({merchant_id:merchant,user_ip:ip,merchant_oid:oid,email:data.email,
+      payment_amount:String(amount),user_basket:basket,no_installment:'1',max_installment:'0',currency:'TL',
+      test_mode:mode,paytr_token:token,user_name:data.name,user_address:data.address,user_phone:data.phone,
+      merchant_ok_url:origin+'/checkout.html',merchant_fail_url:origin+'/checkout.html',timeout_limit:'30',lang:'tr'});
+    const response=await fetch('https://www.paytr.com/odeme/api/get-token',{method:'POST',body,signal:AbortSignal.timeout(12000),redirect:'error'});
+    const result=await response.json();
+    if(!response.ok||result.status!=='success'||typeof result.token!=='string'||!/^[A-Za-z0-9_-]+$/.test(result.token))throw Error('Payment unavailable');
+    return result.token;
+  }
+  expire();
   const [, ,command,id]=process.argv;
   if(command){
-    if(command==='list') console.log(JSON.stringify(db.prepare('SELECT * FROM requests ORDER BY created DESC').all(),null,2));
-    else if(['confirm','cancel','complete'].includes(command)&&id){
-      const result=db.prepare("UPDATE requests SET status=? WHERE id=? AND status IN ('new','confirm')").run(command,id);
-      if(!result.changes)throw Error('Açık kayıt bulunamadı.');
+    if(command==='list')console.log(JSON.stringify(db.prepare('SELECT r.*,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all(),null,2));
+    else if(command==='stock'){
+      if(id){
+        const qty=process.argv[4];
+        if(!/^\d{1,7}$/.test(qty)||!db.prepare('UPDATE inventory SET units=? WHERE sku=?').run(Number(qty),id).changes)throw Error('Ürün kodunu ve miktarı kontrol et.');
+      }
+      console.log(JSON.stringify(db.prepare('SELECT * FROM inventory ORDER BY sku').all()));
+    }else if(['confirm','cancel','complete'].includes(command)&&id){
+      transaction(()=>{
+        const record=db.prepare('SELECT status FROM requests WHERE id=?').get(id);
+        const payment=db.prepare('SELECT state FROM payments WHERE ref=?').get(id);
+        if(!record||!['new','confirm'].includes(record.status))throw Error('Açık kayıt bulunamadı.');
+        if(payment&&(payment.state!=='paid'||command==='cancel'))throw Error('Ödeme durumunu mağaza panelinden kontrol et. Bu işlem iade yapmaz.');
+        if(command==='cancel')release(id);
+        else db.prepare('UPDATE requests SET status=? WHERE id=?').run(command,id);
+      });
       console.log(command,id);
-    }else throw Error('list | confirm ID | cancel ID | complete ID');
+    }else throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
     db.close();return;
   }
+  if(config.paytr)setInterval(expire,60000).unref();
   const counts=db.prepare("SELECT COUNT(*) AS n FROM requests WHERE slot=? AND status!='cancel'");
   const insert=db.prepare("INSERT INTO requests VALUES(?,?,?,'new',?,?,?,?,?)");
   const remaining=slot=>Math.max(0,config.capacity-counts.get(slot).n);
@@ -844,20 +958,24 @@ async function runService(){
     }
     return slots;
   }
-  const products=new Map(config.products.map(r=>[r.id,r]));
   const allowed=new Set(config.files);
   const limits=new Map();
   const server=createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
-    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'self'; connect-src 'self'; frame-src 'self' https://www.paytr.com; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
     const json=(code,body)=>{
       res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
       res.end(JSON.stringify(body));
     };
     try{
       const url=new URL(req.url,'http://localhost');
+      if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
+        if(config.orders&&url.pathname==='/api/catalog'){
+          const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
+          return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
+        }
         if(url.pathname==='/api/slots'&&config.book)return json(200,available(url.searchParams.get('day')||''));
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path))return json(404,{error:'Bulunamadı.'});
@@ -868,7 +986,8 @@ async function runService(){
       if(req.method!=='POST'||url.pathname!=='/api/requests')return json(404,{error:'Bulunamadı.'});
       const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+server.address().port;
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{error:'Site adresi doğrulanamadı.'});
-      const key=req.socket.remoteAddress;
+      const ip=process.env.TRUST_PROXY==='1'?req.headers['x-real-ip']:req.socket.remoteAddress;
+      const key=isIP(ip)?ip:req.socket.remoteAddress;
       const now=Date.now();
       for(const [ip,entry] of limits)if(entry.until<=now)limits.delete(ip);
       const rate=limits.get(key)||{n:0,until:now+60000};
@@ -898,21 +1017,42 @@ async function runService(){
           ids.add(item.id);lines.push({...products.get(item.id),qty:item.qty});
         }
       }
+      const pay=config.paytr&&kind==='orders';
+      const amount=pay?lines.reduce((sum,i)=>sum+i.minor*i.qty,0):0;
+      if(pay){
+        if(!ready()||!isIP(ip))return json(503,{error:'Ödeme sunucusu yapılandırılmadı.'});
+        if(!Number.isSafeInteger(amount)||amount<1||amount>999999999||name.length>60||email.length>100||/[^\x21-\x7e]/.test(email)||
+          typeof data.phone!=='string'||!/^\+?[\d ()-]{7,20}$/.test(data.phone)||
+          typeof data.address!=='string'||!data.address.trim()||data.address.length>400)return fail();
+      }
+      const ref=randomUUID();
       db.exec('BEGIN IMMEDIATE');
       try{
         if(kind==='book'&&(typeof slot!=='string'||!available(slot.slice(0,10)).includes(slot))){
           db.exec('ROLLBACK');return json(409,{error:'Bu saat uygun değil. Başka bir saat seç.'});
         }
-        const ref=randomUUID();
+        for(const line of lines){
+          if(line.stock!=null&&!db.prepare('UPDATE inventory SET units=units-? WHERE sku=? AND units>=?').run(line.qty,line.id,line.qty).changes){
+            db.exec('ROLLBACK');return json(409,{error:'Stok yetersiz · '+line.name});
+          }
+        }
+        if(pay)db.prepare("INSERT INTO payments VALUES(?,?,?,?,'pending',?,?,?)").run(ref,ref.replaceAll('-',''),amount,mode,Date.now()+45*60000,data.address,data.phone);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
         db.exec('COMMIT');
-        return json(201,{ref});
       }catch(e){db.exec('ROLLBACK');throw e;}
+      if(pay){
+        try{return json(201,{ref,token:await checkout(ref,ip,lines,data,amount),test:mode==='1'});}
+        catch{
+          transaction(()=>finishPayment(db.prepare('SELECT * FROM payments WHERE ref=?').get(ref),false));
+          return json(502,{error:'Ödeme başlatılamadı. Lütfen tekrar dene.'});
+        }
+      }
+      return json(201,{ref});
     }catch{
       if(!res.headersSent)json(500,{error:'İşlem tamamlanamadı.'});
     }
   });
-  server.listen(Number(process.env.PORT||3000),'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));
+  server.listen(Number(process.env.PORT||3000),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));
 }
 
 
@@ -920,6 +1060,20 @@ function visitor(){
   const byId=id=>document.getElementById(id);
   const cart=new Map();
   const el=(tag,label)=>{const n=document.createElement(tag);n.textContent=label;return n;};
+  const stock=new Map();
+  async function refreshStock(){
+    try{
+      const res=await fetch('/api/catalog');
+      if(!res.ok)return;
+      for(const item of await res.json())stock.set(item.id,item);
+      for(const b of catalog){
+        const count=stock.get(b.dataset.buy)?.units;
+        b.disabled=count===0;
+        b.textContent=count===0?'Tükendi':count>0?'Sepete ekle · '+count+' adet':'Sepete ekle';
+      }
+      showCart();
+    }catch{/* The server enforces stock even if the preview failed. */}
+  }
   const catalog=Array.from(document.querySelectorAll('[data-buy]'));
   function showCart(){
     const list=byId('basket');list.replaceChildren();
@@ -938,11 +1092,14 @@ function visitor(){
       list.append(row);
     }
     byId('cart-count').textContent=cart.size?'Sepet ('+cart.size+')':'Sepet';
+    const total=Array.from(cart,([id,line])=>stock.get(id)?.minor*line.qty);
+    byId('total').textContent=total.length&&total.every(n=>Number.isFinite(n)&&n>0)?
+      'Toplam '+(total.reduce((a,b)=>a+b,0)/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}):'';
     if(!cart.size)list.append(el('li','Sepet boş.'));
     byId('place').disabled=!cart.size;
   }
   if(byId('basket')){
-    showCart();
+    showCart();refreshStock();
     for(const b of catalog)b.onclick=()=>{
       const id=b.dataset.buy;
       const line=cart.get(id)||{title:b.dataset.product,qty:0};
@@ -982,11 +1139,20 @@ function visitor(){
         const info=await res.json();
         if(!res.ok){
           status.textContent=info.error;
-          if(res.status===409)await slots();
+          if(res.status===409&&kind==='book')await slots();
+          if(kind==='orders')await refreshStock();
           return;
         }
         status.textContent='Talep alındı. Takip kodu '+info.ref;form.reset();
-        if(kind==='orders'){cart.clear();showCart();byId('cart-count').textContent='Sepet';catalog.forEach(b=>b.textContent='Sepete ekle');}
+        if(info.token){
+          const iframe=el('iframe','');
+          iframe.title='PayTR ödeme formu';
+          iframe.src='https://www.paytr.com/odeme/guvenli/'+encodeURIComponent(info.token);
+          iframe.style.cssText='width:100%;height:850px;border:0';
+          status.textContent=(info.test?'TEST · ':'')+'Ödeme bekleniyor. Sipariş kodu '+info.ref;
+          form.closest('section').append(iframe);iframe.scrollIntoView();
+        }
+        if(kind==='orders'){cart.clear();showCart();byId('cart-count').textContent='Sepet';await refreshStock();}
         if(kind==='book')hour.replaceChildren(new Option('Önce tarih seç',''));
       }catch{status.textContent='Sonuç doğrulanamadı. Yeniden göndermeden önce işletmeye ulaş.';}
       finally{submit.disabled=kind==='orders'&&!cart.size;}
@@ -1005,7 +1171,7 @@ function requestMarkup(s,hasProducts){
   return `<section class="requests" id="requests"><h2>Talepler</h2>
     <p>İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.</p>
     <div class="forms">
-    ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>','Sipariş talebi gönder'):''}
+    ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
     ${s.book?form('book','Randevu','<label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label>','Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
@@ -1034,14 +1200,16 @@ function serverEntries(project){
           if(b.kind!=='shop')return;
           b.rows.forEach((r,k)=>{
             if(r.hidden)return;
-            const id=idx+'-'+j+'-'+k;
+            const productInfo=catalogItem(r,idx+'-'+j+'-'+k,settings.paytr);
+            const id=productInfo.id;
+            if(config.products.some(item=>item.id===id))throw Error('Tekrarlanan ürün kodu · '+id);
             const marker='data-sku="part-'+j+'-'+k+'"';
             const pos=data.indexOf(marker);
             if(pos<0)throw Error('Ürün kartı bulunamadı.');
             const end=data.indexOf('</article>',pos);
             const product=esc(r.title+' · '+r.tag);
             data=data.slice(0,end)+`<button type="button" data-buy="${id}" data-product="${product}">Sepete ekle</button>`+data.slice(end);
-            config.products.push({id,name:r.title,price:r.tag});hasProducts=true;
+            config.products.push(productInfo);hasProducts=true;
           });
         });
       }
@@ -1055,10 +1223,52 @@ function serverEntries(project){
     entries.set('public/'+path,data);config.files.push(path);
   }
   if(settings.orders&&!config.products.length)throw Error('Sipariş için görünür ürünleri olan bir Ürün vitrini ekle.');
+  if(settings.paytr){
+    entries.set('public/checkout.html','<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ödeme işlemi</title><h1>Ödeme ekranından döndün</h1><p>Ödeme sonucu sağlayıcı tarafından işletmeye bildirilecektir. Bu sayfa ödeme onayı değildir. Sipariş kodunu sakla.</p><a href="/">Siteye dön</a></html>');
+    config.files.push('checkout.html');
+  }
   config.files.push('visitor.js');
   entries.set('public/visitor.js','('+visitor.toString()+')();');
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('server.mjs','await ('+runService.toString()+')();');
+  entries.set('Dockerfile',`FROM node:24-bookworm-slim
+WORKDIR /app
+RUN mkdir -p /data && chown node:node /data
+COPY server.mjs config.json ./
+COPY public ./public
+USER node
+ENV FORMA_DB=/data/requests.sqlite PORT=3000 BIND_HOST=0.0.0.0
+EXPOSE 3000
+CMD ["node","server.mjs"]
+`);
+  entries.set('.dockerignore','*\n!Dockerfile\n!server.mjs\n!config.json\n!public/\n!public/**\n');
+  entries.set('.gitignore','.env*\n*.sqlite*\n');
+  entries.set('compose.yaml',`services:
+  site:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      - PUBLIC_ORIGIN
+      - TRUST_PROXY
+      - PAYTR_ID
+      - PAYTR_KEY
+      - PAYTR_SALT
+      - PAYTR_MODE
+    volumes: ["orders:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+volumes:
+  orders: {}
+`);
+  entries.set('Caddyfile.example',`example.com {
+  reverse_proxy 127.0.0.1:3000 {
+    header_up X-Real-IP {remote_host}
+  }
+}
+`);
+
   entries.set('KURULUM.txt',`Node.js 24 ile bu klasörde node server.mjs çalıştır.
 http://127.0.0.1:3000 adresini aç. PORT ortam değişkeni ile portu değiştirebilirsin.
 Sadece yerel adrese bağlanır. İnternete açmadan önce alan adı kökünde HTTPS ters vekil yapılandır.
@@ -1071,7 +1281,27 @@ node server.mjs confirm ID Talebi onaylar
 node server.mjs cancel ID  Talebi iptal eder ve varsa kapasiteyi açar
 node server.mjs complete ID Talebi kapatır
 Randevular Türkiye saatine göre her gün birer saatliktir. Her talep bir yer tutar.
-Müşteriye e-posta ile yanıtı işletme gönderir. Otomatik tahsilat veya ödeme takibi yoktur.
+Müşteriye e-posta ile yanıtı işletme gönderir. Node.js için veriler requests.sqlite içinde saklanır.
+Alternatif çalıştırma: docker compose up --build -d
+Konteyner komutu örneği: docker compose exec site node server.mjs list
+Docker Compose adı değişirse başka bir veri birimi kullanılabilir. Birim yedeğini koru.
+node server.mjs stock          Stok listesini yazdırır
+node server.mjs stock SKU 10   Satılabilir miktarı 10 olarak ayarlar
+İlk miktar sadece yeni ürünlerde uygulanır. SKU değerlerini yeniden kullanma.
+Çevrimdışı ödeme bağlantıları ve dış hizmetler burada otomatik doğrulanmaz.
+
+PayTR seçildiğinde:
+Sunucu ortamına PAYTR_ID, PAYTR_KEY, PAYTR_SALT ve PUBLIC_ORIGIN (örnek https://magaza.example.com) gir.
+Anahtarları public klasörüne, GitHub'a veya editöre kaydetme.
+Bildirim adresi PUBLIC_ORIGIN + /api/paytr. Satıcı panelinde aynı URL'yi ayarla.
+Caddyfile.example dosyasındaki alan adını değiştir. Sunucuya yalnızca güvenilir vekilden erişim varsa
+ve vekil X-Real-IP başlığını gerçek kullanıcı IP adresiyle değiştiriyorsa TRUST_PROXY=1 ayarla.
+Önce PAYTR_MODE=test ile sağlayıcının test ortamında dene. PAYTR_MODE=live gerçek işlem açar.
+Tek çekim ve TL desteklenir. Test siparişleri satışa çevrilmez ve stokları geri verilir.
+Ödeme bekleme süresi 45 dakika. review durumunda kayıtları PayTR paneliyle karşılaştır.
+Ödeme iptali veya iadesi otomatik yapılmaz. Ödenen ürünlerde iade sonrası stok kontrolü gerekir.
+https://dev.paytr.com/iframe-api/iframe-api-1-adim
+https://dev.paytr.com/iframe-api/iframe-api-2-adim
 Sürüm yenilerken mevcut veritabanını koru.`);
   return entries;
 }
@@ -1188,6 +1418,87 @@ function revisionControls(p){
 }
 
 ;
+// A credential only lives in this tab. No local projects are sent automatically.
+const teamEnabled=document.documentElement?.dataset?.team==='yes';
+let teamKey='';
+const teamRefs=new Map(),unsaved=new Set();
+function teamStatus(){
+  dirty=unsaved.size>0;
+  $('status').textContent=dirty?'Bekleyen proje · '+unsaved.size:'Ekip alanı';
+}
+async function teamApi(path='',body){
+  const headers={Authorization:'Bearer '+teamKey};
+  const options={headers,cache:'no-store'};
+  if(body){
+    headers['Content-Type']='application/json';
+    options.method='POST';options.body=JSON.stringify(body);
+  }
+  const res=await fetch('/team/projects'+path,options);
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error);
+  return data;
+}
+function teamDialog(){
+  const login=el('input');login.type='password';login.autocomplete='off';
+  login.placeholder='Kişisel ekip anahtarı';login.ariaLabel=login.placeholder;
+  const message=el('p'),list=el('div');
+  const run=fn=>async()=>{
+    message.textContent='İşleniyor…';
+    try{await fn();message.textContent='';}
+    catch(err){message.textContent=err.message;}
+  };
+  function load(id,path='',copy=false){
+    return run(async()=>{
+      const data=await teamApi('/'+id+path);
+      add(verifyProject(data.project));
+      if(!copy){
+        teamRefs.set(state.active,{id,rev:data.rev});
+        unsaved.delete(state.active);
+      }
+      teamStatus();
+    });
+  }
+  async function history(id){
+    const rows=await teamApi('/'+id+'/history');
+    list.replaceChildren(button('← Projelere dön',run(refreshList),'back'),el('p','Eski sürümler yeni bir kopya olarak açılır.'));
+    for(const r of rows)list.append(button('v'+r.rev+' · '+r.author+' · '+new Date(r.updated).toLocaleString('tr-TR'),load(id,'/'+r.rev,true),'wide'));
+  }
+  async function publish(copy){
+    const index=state.active,p=current(),ref=copy?null:teamRefs.get(index);
+    const response=await teamApi(ref?'/'+ref.id:'',{rev:ref?.rev||0,project:p});
+    teamRefs.set(index,response);
+    if(state.projects[index]===p)unsaved.delete(index);
+    teamStatus();await refreshList();
+  }
+  async function refreshList(){
+    const data=await teamApi();
+    const ref=teamRefs.get(state.active);
+    list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+(data.role==='editor'?'Editör':'Okuyucu')));
+    if(data.role==='editor'){
+      list.append(el('p','Paylaşılan projeye özel müşteri notları da dahildir. Yalnızca bu alandaki kişilerle paylaşmak istediğin projeyi kaydet.'),
+        button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
+      if(ref)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
+    }
+    list.append(el('h3','Ortak projeler'));
+    for(const p of data.projects){
+      const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+' · '+p.author+' · '+new Date(p.updated).toLocaleString('tr-TR')),
+        group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
+      list.append(box);
+    }
+    list.append(button('Ekipten çık',()=>{
+      if(dirty&&!confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?'))return;
+      teamKey='';dirty=false;location.reload();
+    },'wide'));
+  }
+  showDialog('Ekip alanı',el('p','Bu oturumda kayıt elle yapılır. Sayfayı yenilemeden önce bekleyen projeleri kaydet.'),button('Sekmedeki projeler ve JSON aktarımı',projectsDialog,'wide'),message,list);
+  if(teamKey)run(refreshList)();
+  else list.append(login,button('Bağlan',run(async()=>{
+    teamKey=login.value.trim();
+    try{await refreshList();}catch(err){teamKey='';throw err;}
+  }),'wide primary'));
+}
+
+;
 'use strict';
 const $=id=>document.getElementById(id);
 const frame=$('preview'),panel=$('panel'),modal=$('modal');
@@ -1223,7 +1534,8 @@ function read(){
     req.onsuccess=()=>resolve(req.result);
   });
 }
-function save(){
+function save(changed=true){
+  if(teamEnabled){if(changed)unsaved.add(state.active);teamStatus();return;}
   if(temporary)return;
   const id=++version;
   const done=()=>{
@@ -1268,12 +1580,12 @@ function travel(source,dest){
   state.projects[state.active]=old.p;page=old.page;selected=old.selected;tab=old.tab;lastKey='';
   refresh();save();
 }
-function openProject(i){
+function openProject(i,added=false){
   $('dialog').close();state.active=i;page=0;selected=-1;
   before.length=after.length=0;lastKey='';tab='site';
-  refresh(true,true);save();
+  refresh(true,true);save(added);
 }
-function add(p){openProject(state.projects.push(p)-1);}
+function add(p){openProject(state.projects.push(p)-1,true);}
 function openPage(i){
   page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
 }
@@ -1466,13 +1778,15 @@ function blockPanel(p,q){
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
   b.rows.forEach((r,i)=>{
     const card=el('div','','tile');
-    const rowField=(k,label,kind)=>field(label,r[k],v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
+    const rowField=(k,label,kind)=>field(label,r[k]??'',v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
     const up=button('↑',()=>edit(item=>move(item.rows,i,i-1)),'','Satırı yukarı al');
     const down=button('↓',()=>edit(item=>move(item.rows,i,i+1)),'','Satırı aşağı al');
     up.disabled=i===0;down.disabled=i===b.rows.length-1;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';})));
+    if(b.kind==='shop')card.append(rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
+      el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     if(r.image)card.append(rowField('alt','Görsel açıklaması'));
     card.append(field('Dış bağlantı veya ödeme sayfası (HTTPS)',r.link||'',v=>edit(item=>item.rows[i].link=v,'link'+i),'url'),
       field('Bağlantı metni',r.action||'',v=>edit(item=>item.rows[i].action=v,'action'+i)),
@@ -1527,7 +1841,7 @@ function clientPanel(){
     button('Sürüm kopyası kaydet',()=>{
       const copy=structuredClone(current());
       copy.projectName=projectTitle(copy)+' · '+new Date().toLocaleString('tr-TR');
-      state.projects.push(copy);save();projectsDialog();
+      state.projects.push(copy);if(teamEnabled)unsaved.add(state.projects.length-1);save(false);projectsDialog();
     },'wide'),button('Tüm projeler',projectsDialog,'wide'),revisionControls(current()));
 }
 function auditPanel(p){
@@ -1586,7 +1900,7 @@ function projectsDialog(){
     list.replaceChildren();
     state.projects.forEach((p,i)=>{
       if(![projectTitle(p),p.client,p.brand].join(' ').toLocaleLowerCase('tr').includes(search.value.toLocaleLowerCase('tr')))return;
-      const b=button(projectTitle(p),()=>openProject(i),'project wide'+(i===state.active?' active':''));
+      const b=button((unsaved.has(i)?'● ':'')+projectTitle(p),()=>openProject(i),'project wide'+(i===state.active?' active':''));
       b.append(el('span',[p.client,p.phase,p.pages.length+' sayfa'].filter(Boolean).join(' · '),'small'));list.append(b);
     });
   };
@@ -1599,7 +1913,7 @@ function projectsDialog(){
   };
   const l=el('label','JSON yedeğini yeni proje olarak aç');l.append(file);
   showDialog('Projeler',group(button('+ Yeni proje',wizard,'primary'),button('Çoğalt',()=>add({...structuredClone(current()),projectName:projectTitle(current())+' · Kopya'}))),
-    search,el('p','Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
+    search,el('p',teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':'Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
     l);
 }
@@ -1619,7 +1933,7 @@ function exportDialog(){
 }
 async function start(){
   document.querySelector('header').inert=true;
-  try{
+  if(!teamEnabled)try{
     try{storage=await connect();}catch{storage=null;}
     const saved=(storage&&await read())||JSON.parse(localStorage.getItem('formastudio.v2')||localStorage.getItem('formastudio.v1')||'null');
     if(saved){
@@ -1647,6 +1961,11 @@ async function start(){
     $('expand').textContent=full?'Editöre dön ↙':'Tam ekran ⤢';
   };
   $('status').textContent=dirty?'Geçici oturum':'Yerel çalışma';
+  if(teamEnabled){
+    $('files').textContent='Ekip';
+    $('files').onclick=teamDialog;
+    teamStatus();
+  }
   refresh();
 }
 start();
@@ -1774,9 +2093,11 @@ function serviceControls(p){
   panel.append(el('hr'),el('h3','Sunucu hizmetleri'),
     el('p','Bu formlar yalnızca sunuculu ZIP paketinde çalışır. Önizleme ve statik çıktılar veri toplamaz.'),
     enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Saatlik randevu'));
+  if(s.orders)panel.append(enabled('paytr','PayTR ile ödeme'),
+    el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
   if(s.book)panel.append(numeric('start','Açılış · Türkiye saati',0,23),
     numeric('end','Kapanış',1,24),numeric('capacity','Saat başına kontenjan',1,100));
-  panel.append(el('p','Sepet, her sayfanın kendi ürünlerini kapsar. Tahsilat için ürün kartına kendi sağlayıcının HTTPS ödeme bağlantısını ekle.'));
+  panel.append(el('p','Sepet sayfa bazında çalışır. Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
 }
 function serverDownload(p){
   const box=el('div');
