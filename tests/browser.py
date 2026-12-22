@@ -54,7 +54,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(frame.locator("details")).to_have_count(0)
         click("Yinele")
         expect(frame.locator("details")).to_have_count(1)
-        p.get_by_label("Yerleşim",exact=True).select_option("free")
+        p.get_by_role("combobox", name="Yerleşim", exact=True).select_option("free")
         click("Daralt 1")
         expect(frame.locator(".free [data-row]").first).to_have_attribute("style","--x:1;--w:5")
         click("Müşteri")
@@ -86,7 +86,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         p.locator("dialog input[type=file]").set_input_files(backup.value.path())
         expect(p.locator("dialog")).not_to_be_visible()
         click("Site")
-        p.get_by_label("Site türü").select_option(label="Restoran & kafe")
+        p.get_by_role("combobox", name="Site türü").select_option(label="Restoran & kafe")
         expect(frame.locator("h1")).to_have_text("Aynı sofrada.")
         capture("restaurant")
         click("Tasarım")
@@ -124,6 +124,41 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
         p.goto(Path("FormaStudio.html").resolve().as_uri())
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
+        # Run the portable starters through local persistence and real ZIP downloads.
+        p.set_viewport_size({"width":1440,"height":950})
+        for brand,card in [("Torna","Torna · Mağaza"),("Suma","Suma · Restoran")]:
+            p.goto(Path("FormaStudio.html").resolve().as_uri())
+            click("+ Yeni site oluştur")
+            click(card)
+            expect(frame.locator("header>a")).to_have_text(brand)
+            p.get_by_role("textbox",name="Marka adı",exact=True).fill(brand+" Test")
+            expect(p.locator("#status")).to_contain_text("kayıtlı")
+            p.reload()
+            expect(frame.locator("header>a")).to_have_text(brand+" Test")
+            click("Kontrol")
+            click("Sayfaları tara")
+            expect(p.get_by_text("Yatay taşma veya yüklenemeyen görsel bulunmadı.")).to_be_visible()
+            click("Dışa aktar ↓")
+            with p.expect_download() as download:
+                click("Tüm site · ZIP indir")
+            folder=Path(tmp)/brand
+            with zipfile.ZipFile(download.value.path()) as z:
+                assert z.testzip() is None
+                z.extractall(folder)
+            p.goto((folder/"index.html").as_uri())
+            expect(p.locator("header>a")).to_have_text(brand+" Test")
+            for width in [320,360,390,768,1024,1440]:
+                p.set_viewport_size({"width":width,"height":950})
+                assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(brand,width)
+            if brand=="Torna":
+                click("Sonraki görsel")
+                expect(p.locator(".slide img")).to_be_visible()
+                button("Hızlı bak").first.click()
+                expect(p.locator("dialog[open] img")).to_be_visible()
+                click("Kapat ×")
+                p.locator(".store-actions button[aria-label]").first.click()
+                click("♡ Favoriler")
+                expect(p.locator(".shop article:visible")).to_have_count(1)
         assert not errors,errors
         print("Editor, round trip, audit and offline export passed")
     except Exception:
