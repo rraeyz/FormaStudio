@@ -190,7 +190,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
         # Run the portable starters through local persistence and real ZIP downloads.
         p.set_viewport_size({"width":1440,"height":950})
-        for brand,card in [("Torna","Torna · Mağaza"),("Suma","Suma · Restoran")]:
+        for brand,card in [("Torna","Torna · Mağaza"),("Suma","Suma · Restoran"),("Gök Atlası","Gök Atlası · Astronomi")]:
             p.goto(Path("FormaStudio.html").resolve().as_uri())
             click("+ Yeni site oluştur")
             click(card)
@@ -204,7 +204,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             expect(p.get_by_text("Yatay taşma veya yüklenemeyen görsel bulunmadı.")).to_be_visible()
             click("Dışa aktar ↓")
             with p.expect_download() as download:
-                click("Tüm site · ZIP indir")
+                click("Kaynak paketi · ZIP indir" if brand=="Gök Atlası" else "Tüm site · ZIP indir")
             folder=Path(tmp)/brand
             with zipfile.ZipFile(download.value.path()) as z:
                 assert z.testzip() is None
@@ -214,6 +214,12 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             for width in [320,360,390,412,768,1024,1366,1440,1920]:
                 p.set_viewport_size({"width":width,"height":950})
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(brand,width)
+            if brand=="Gök Atlası":
+                assert (folder/"404.html").exists()
+                expect(p.locator("h1")).to_have_css("color","rgb(255, 255, 255)")
+                capture("atlas")
+                p.set_viewport_size({"width":360,"height":840})
+                capture("atlas-mobile")
             if brand=="Torna":
                 click("Sonraki görsel")
                 expect(p.locator(".slide img")).to_be_visible()

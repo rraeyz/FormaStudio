@@ -79,7 +79,7 @@ function design(p,offset=1){
 }
 const focusOptions={
   'left top':'Sol üst','center top':'Üst','right top':'Sağ üst',
-  'left center':'Sol','center center':'Orta','right center':'Sağ',
+  '70% center':'Orta sağ','left center':'Sol','center center':'Orta','right center':'Sağ',
   'left bottom':'Sol alt','center bottom':'Alt','right bottom':'Sağ alt'
 };
 const imageFocus=value=>typeof value==='string'&&Object.hasOwn(focusOptions,value)?value:'center center';
@@ -435,6 +435,22 @@ function experience(p){
 // fields so the export never needs the studio's example library.
 const compositions={standard:'Seçili düzen',atelier:'Atölye · ürün vitrini',feast:'Sofra · fotoğraflı menü'};
 function photoProject(key){
+  if(key==='atlas'){
+    const p=fresh(12),q=p.pages[0];
+    Object.assign(p,{layout:'Sinema',density:'premium',aesthetic:'technical',color:'#9de7de',
+      effects:{rail:false,theme:false,search:false,categories:false,favorites:false,compare:false,quick:false}});
+    Object.assign(q,{image:photoSets.atlas[0],alt:'Samanyolu altında ışıkları yanan bir gözlemevi kubbesi',
+      title:'Göğe bir bak.',tag:'Erzurum · Açık gözlem gecesi',mobileFocus:'70% center',
+      description:'Gün batımından sonra buluşuyoruz. İlk hedefimiz Ay’ın ışıkla gölge arasındaki kraterleri.',cta:'Gece programı'});
+    Object.assign(q.blocks[1],{title:'Gözlem akışı',placement:'stack',rows:[
+      row(['19.00','Tanışma','Kampüs meydanından gözlem terasına yürüyüş.']),
+      row(['20.00','İlk ışık','Teleskobu kurup Ay yüzeyindeki ayrıntıları birlikte inceleyeceğiz.']),
+      row(['21.00','Gökyüzü turu','Yıldız haritasıyla yaz üçgenini bulacağız.'])]});
+    q.blocks.splice(2,0,{kind:'faq',title:'Gelmeden önce',rows:[
+      row(['Ekipman','Teleskop getirmeli miyim?','Hayır. Topluluğun teleskoplarını sırayla kullanacağız.']),
+      row(['Hava','Gökyüzü kapalıysa ne olacak?','Kapalı salonda yıldız haritası atölyesi yapacağız.'])]});
+    return p;
+  }
   const store=key==='torna';
   if(!store&&key!=='suma')throw Error('Bilinmeyen örnek');
   const p=fresh(store?7:1),home=p.pages[0],items=home.blocks[1];

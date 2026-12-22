@@ -188,3 +188,4 @@ body[data-theme=dark] :is(header,nav,aside,dialog,.project-card,.full,.toolbar,.
 body[data-theme=dark] :is(input,textarea,button,select,#panel input[type=file],.devices button){background:#292c40;color:var(--ink);border-color:#494c64}
 body[data-theme=dark] button:is(:hover,.active),body[data-theme=dark] #tabs button.active{background:var(--wash);color:var(--accent)}
 body[data-theme=dark] button.primary{background:#634bed;color:white}
+.photo-start button:nth-child(3){grid-column:1/-1}

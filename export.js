@@ -79,3 +79,28 @@ ${files.map((f,i)=>`<url><loc>${esc(base+(i?f:''))}</loc></url>`).join('\n')}
   }
   return entries;
 }
+
+// Keep page-specific styles in separate files. Reuse identical CSS across pages.
+function sourceEntries(project){
+  const p=verifyProject(project),entries=siteEntries(p),styles=new Map();
+  for(const name of fileNames(p)){
+    const html=entries.get(name).replace(/<style>([\s\S]*?)<\/style>/,(_,css)=>{
+      if(!styles.has(css)){
+        const path='css/site-'+(styles.size+1)+'.css';
+        styles.set(css,path);entries.set(path,css);
+      }
+      return '<link href="'+styles.get(css)+'" rel="stylesheet">';
+    });
+    entries.set(name,html.replace('<script src="experience.js" defer>','<script src="js/experience.js" defer>'));
+  }
+  if(entries.has('experience.js')){
+    entries.set('js/experience.js',entries.get('experience.js'));entries.delete('experience.js');
+  }
+  if(!entries.has('404.html')){
+    const href=esc(baseURL(p)||'/');
+    entries.set('404.html',`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sayfa bulunamadı · ${esc(p.brand)}</title>
+<style>body{display:grid;place-items:center;min-height:90vh;font:18px system-ui;background:#151823;color:white;padding:1rem;overflow-wrap:anywhere}main{max-width:36rem}a{display:inline-block;background:${p.color};color:${ink(p.color)};padding:1em;border-radius:8px}</style>
+<main><p>${esc(p.brand)} · 404</p><h1>Bu sayfayı bulamadık.</h1><a href="${href}">Ana sayfaya dön</a></main></html>`);
+  }
+  return entries;
+}

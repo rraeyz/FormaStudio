@@ -316,3 +316,17 @@ test('Animation controls are bounded and optional on export',()=>{
   assert.doesNotMatch(render({...p,effects:{motion:false}}),/@keyframes arrive/);
   assert.equal(verifyProject({...p,motionTime:-1}).motionTime,100);
 });
+
+test('Source archive separates styles, keeps optional scripts and respects an existing 404 slug',()=>{
+  const {sourceEntries}=runInNewContext(source+'\n;({sourceEntries})',{URL,TextEncoder,Blob,atob,structuredClone});
+  const p=fresh(0);
+  assert.ok(!sourceEntries(p).has('js/experience.js'));
+  p.density='modern';
+  p.url='https://demo.example/shop/';
+  const files=sourceEntries(p);
+  assert.match(files.get('404.html'),/href="https:\/\/demo.example\/shop\/"/);
+  assert.ok(files.has('css/site-1.css')&&files.has('js/experience.js'));
+  assert.doesNotMatch(files.get('index.html'),/<style>/);
+  p.pages.push({...newPage('Yardım','faq'),slug:'404'});
+  assert.match(sourceEntries(p).get('404.html'),/Yardım/);
+});

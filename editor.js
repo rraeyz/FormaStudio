@@ -591,6 +591,11 @@ function exportDialog(){
       catch{alert('Paket oluşturulamadı. Görselleri ve proje boyutunu kontrol et.');}
     },'primary wide'),
     el('p',p.pages.length+' bağlı sayfa ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
+    button('Kaynak paketi · ZIP indir',()=>{
+      try{download('forma-kaynak.zip',zip(sourceEntries(p)));}
+      catch{alert('Kaynak paketi hazırlanamadı. Görselleri ve proje boyutunu kontrol et.');}
+    },'wide'),
+    el('p','HTML ve CSS ayrı dosyalarda. Gerekirse JS eklenir. 404.html için hosting ayarı gerekir.'),
     serverDownload(p),
     button('Bu sayfa · HTML indir',()=>download(fileNames(p)[page],render(p,page,true)),'wide'),
     el('p','Tek dosyada açılır. Diğer sayfalara bağlantı içermez.'),
@@ -649,7 +654,7 @@ function wizard(){
   };
   update();
   const samples=el('div','','photo-start');
-  for(const [key,label] of [['torna','Torna · Mağaza'],['suma','Suma · Restoran']]){
+  for(const [key,label] of [['torna','Torna · Mağaza'],['suma','Suma · Restoran'],['atlas','Gök Atlası · Astronomi']]){
     const card=button(label,()=>add(photoProject(key)));
     const image=el('img');image.alt='';image.src=photoSets[key][0];
     card.prepend(image);samples.append(card);

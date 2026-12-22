@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
 
+Path("test-output").mkdir(exist_ok=True)
 widths=[320,360,390,412,768,1024,1366,1440,1920]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
