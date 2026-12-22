@@ -49,14 +49,22 @@ function zip(entries){
 function siteEntries(project){
   const p=verifyProject(project),entries=new Map(),assets=new Map(),files=fileNames(p);
   files.forEach((file,i)=>{
-    const html=render(p,i).replace(/src="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,url,ext,data)=>{
+    let html=render(p,i).replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
-        const path=`assets/image-${assets.size+1}.${ext}`;
-        entries.set(path,Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+        const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+        const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');
+        let path=stem+'.'+ext;
+        for(let n=2;entries.has(path);n++)path=stem+'-'+n+'.'+ext;
+        entries.set(path,bytes);
         assets.set(url,path);
       }
-      return `src="${assets.get(url)}"`;
+      return `${attr}="${assets.get(url)}"`;
     });
+    const page=p.pages[i],base=baseURL(p),asset=assets.get(page.image);
+    if(base&&asset){
+      const url=esc(base+asset);
+      html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
+    }
     entries.set(file,html);
   });
   const base=baseURL(p);

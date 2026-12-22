@@ -67,6 +67,20 @@ function design(p,offset=1){
   const art=pool[index%pool.length];
   return {...p,layout:layouts[index],color:swatches[index][0],art,font:'auto'};
 }
+const focusOptions={
+  'left top':'Sol üst','center top':'Üst','right top':'Sağ üst',
+  'left center':'Sol','center center':'Orta','right center':'Sağ',
+  'left bottom':'Sol alt','center bottom':'Alt','right bottom':'Sağ alt'
+};
+const imageFocus=value=>typeof value==='string'&&Object.hasOwn(focusOptions,value)?value:'center center';
+function pageOptions(q){
+  const text=key=>typeof q[key]==='string'?q[key]:'';
+  return {slug:text('slug'),seoTitle:text('seoTitle'),seoDescription:text('seoDescription'),
+    focus:imageFocus(q.focus),mobileFocus:imageFocus(q.mobileFocus||q.focus),mobileImage:text('mobileImage')};
+}
+function metadata(p,q){
+  return {title:q.seoTitle?.trim()||p.brand+' — '+q.title,description:q.seoDescription?.trim()||q.description};
+}
 function verifyProject(value){
   const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
   const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
@@ -81,7 +95,8 @@ function verifyProject(value){
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
   return {...clean,...studioOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
-    return {...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
+    requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
+    return {...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       return {...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({...fields(r,'tag title body image alt'),...itemOptions(r)}))};
     })};
@@ -96,16 +111,19 @@ function baseURL(p){
 }
 function fileNames(p){
   const used=new Set(['index','panel','checkout']);
-  return p.pages.map((q,i)=>{
-    if(!i)return 'index.html';
-    let slug=q.name.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const names=['index.html'];
+  // Allocate explicit addresses before automatic ones, even after reordering.
+  for(const fixed of [true,false])p.pages.forEach((q,i)=>{
+    if(!i||Boolean(q.slug?.trim())!==fixed)return;
+    let slug=(fixed?q.slug:q.name).toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .replace(/[^a-z0-9]+/g,'-').slice(0,60).replace(/^-|-$/g,'')||'sayfa';
     if(/^(con|prn|aux|nul|com\d|lpt\d)$/.test(slug))slug='sayfa-'+slug;
     let name=slug;
-    for(let n=2;used.has(name);n++) name=slug+'-'+n;
+    for(let n=2;used.has(name);n++)name=slug+'-'+n;
     used.add(name);
-    return name+'.html';
+    names[i]=name+'.html';
   });
+  return names;
 }
 function audit(p){
   const warnings=[];
@@ -123,9 +141,12 @@ function audit(p){
   p.pages.forEach((q,i)=>{
     const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
     if(!q.name.trim()||!q.title.trim()||!q.cta.trim())warn('Menü adı, başlık ve düğme gerekli.');
-    if(!q.description.trim()||q.description.length>160)warn('SEO açıklaması için 1–160 karakter kullan.');
+    const meta=metadata(p,q);
+    if(q.seoTitle?.trim()&&meta.title.length>65)warn('Arama başlığı uzun. Kısaltmayı düşün.');
+    if(!meta.description.trim()||meta.description.length>160)warn('SEO açıklaması için 1–160 karakter kullan.');
     if(seen.has(q.name.trim().toLocaleLowerCase('tr')))warn('Menü adları aynı.');
     seen.add(q.name.trim().toLocaleLowerCase('tr'));
+    if(q.mobileImage&&!q.image)warn('Mobil kapak için önce ana görseli ekle.');
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
     for(const b of q.blocks){
       if(['intro','contact'].includes(b.kind))continue;
@@ -219,7 +240,7 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 function itemOptions(r){
-  return {...box(r),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];

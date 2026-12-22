@@ -114,3 +114,8 @@ dialog:has(.compare){width:min(1090px,96%)}
 .workdays button[aria-pressed=true]{background:#25233a;color:white}
 .workdays button[aria-pressed=true]::before{content:'✓ '}
 .workdays button[aria-pressed=false]{text-decoration:line-through}
+
+.search-preview{padding:14px;margin:12px 0 20px;border:1px solid var(--line);border-radius:12px;background:white;overflow-wrap:anywhere}
+.search-preview div{font-size:17px;line-height:1.25;color:#233ea4;margin:6px 0}
+.search-preview small{color:#50586a}
+.search-preview p{color:#373f50}

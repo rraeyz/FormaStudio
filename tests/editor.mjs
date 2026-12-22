@@ -102,3 +102,22 @@ test('Workspace import appends validated copies and keeps the selected project',
   assert.equal(state.active,2);
   assert.deepEqual(state.projects.map(p=>p.brand),['Original','Original','Restored']);
 });
+
+test('Editor persists SEO and fixed URLs and clears the address on duplicate',async()=>{
+  const memory={getItem(k){return this[k]},setItem(k,v){this[k]=v}};
+  const {done,click,type,ids}=session(memory);
+  await done;
+  click('Sayfalar');click('+ Sayfa ekle');click('Yemek menüsü');
+  type('Sabit adres (uzantısız)','Akşam Menü');
+  type('Menü adı','Yeni ad');
+  type('SEO başlığı','Mutfak');
+  type('SEO açıklaması','Yöresel yemekler');
+  const fresh=session(memory);
+  await fresh.done;
+  fresh.click('Sayfalar');fresh.click('Yeni ad');
+  assert.match(fresh.ids.preview.srcdoc,/<title>Mutfak<\/title>/);
+  assert.match(fresh.ids.preview.srcdoc,/href="aksam-menu.html"/);
+  assert.match(fresh.ids.preview.srcdoc,/name="description" content="Yöresel yemekler"/);
+  click('Sayfayı çoğalt');
+  assert.match(ids.preview.srcdoc,/href="yeni-ad-2.html"/);
+});

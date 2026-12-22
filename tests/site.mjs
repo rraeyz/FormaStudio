@@ -105,3 +105,70 @@ test('Publication audit covers server paths, empty catalogs and duplicate checko
   rows.forEach(r=>r.hidden=true);
   assert.match(audit(p).join(' '),/görünür ürün/);
 });
+
+test('Explicit addresses survive menu edits, automatic collisions and page moves',()=>{
+  const p=fresh(1);
+  p.url='https://demo.example/cafe/';
+  const fixed={...newPage('Kış','menu'),slug:'İçecek & Çay'};
+  p.pages.push(newPage('İçecek Çay','menu'),fixed);
+  assert.deepEqual([...fileNames(p)],['index.html','icecek-cay-2.html','icecek-cay.html']);
+  fixed.name='Yeni menü';
+  p.pages.splice(1,0,p.pages.pop());
+  const entries=siteEntries(verifyProject(p));
+  assert.match(entries.get('index.html'),/href="icecek-cay.html" >Yeni menü/);
+  assert.match(entries.get('icecek-cay.html'),/rel="canonical" href="https:\/\/demo.example\/cafe\/icecek-cay.html"/);
+  assert.ok(entries.get('sitemap.xml').includes('/cafe/icecek-cay.html'));
+  fixed.slug='../Panel';
+  assert.equal(fileNames(p)[1],'panel-2.html');
+});
+test('Independent page metadata is escaped, audited and falls back to cover content',()=>{
+  const p=fresh(1),q=p.pages[0];
+  q.seoTitle='Yemek & <Mutfak>';
+  q.seoDescription='"><script>bad()</script>';
+  const html=render(verifyProject(p));
+  assert.match(html,/<title>Yemek &amp; &lt;Mutfak&gt;<\/title>/);
+  assert.match(html,/property="og:description" content="&quot;&gt;&lt;script&gt;/);
+  assert.doesNotMatch(html,/<script>|bad\(\)<\/script>/);
+  assert.ok(html.includes('<h1>'+q.title+'</h1>'));
+  q.seoDescription='x'.repeat(161);
+  assert.match(audit(p).join(' '),/SEO açıklaması/);
+  q.seoTitle=q.seoDescription='   ';
+  assert.ok(render(p).includes('<title>'+p.brand+' — '+q.title+'</title>'));
+});
+test('Mobile and desktop cover assets resolve independently and share duplicate media',()=>{
+  const p=fresh(7),q=p.pages[0];
+  Object.assign(q,{image:'data:image/png;base64,YQ==',mobileImage:'data:image/webp;base64,Yg==',
+    focus:'left top',mobileFocus:'right bottom',alt:'Sanat & kil'});
+  Object.assign(q.blocks[1].rows[0],{image:q.image,focus:'center top'});
+  p.url='https://demo.example/shop/';
+  const files=siteEntries(verifyProject(p)),html=files.get('index.html');
+  assert.match(html,/--focus:left top;--phone:right bottom/);
+  assert.match(html,/object-position:center top/);
+  assert.equal([...files.keys()].filter(f=>f.startsWith('assets/')).length,2);
+  const mobile=html.match(/srcset="(assets\/[^"]+)"/)[1];
+  const desktop=html.match(/<img src="(assets\/[^"]+)" alt="Sanat/)[1];
+  assert.equal(files.get(mobile)[0],98);
+  assert.equal(files.get(desktop)[0],97);
+  assert.ok(html.includes('property="og:image" content="'+p.url+desktop+'"'));
+  assert.doesNotMatch(html,/data:image/);
+  assert.match(render(p,0,true),/srcset="data:image\/webp;base64,Yg=="/);
+  p.url='';
+  assert.doesNotMatch(siteEntries(p).get('index.html'),/og:image/);
+  q.focus='bad; display:none';
+  assert.doesNotMatch(render(p),/bad;/);
+  q.mobileImage='https://outside.example/picture.png';
+  assert.throws(()=>verifyProject(p));
+});
+
+test('Changing a photo changes its URL, while page order alone does not',()=>{
+  const p=fresh(1);
+  p.pages.push(newPage('Menü','menu'));
+  p.pages[0].image='data:image/png;base64,YQ==';
+  p.pages[1].image='data:image/png;base64,Yg==';
+  const urls=()=>[...siteEntries(p).keys()].filter(k=>k.startsWith('assets/')).sort();
+  const before=urls();
+  p.pages.reverse();
+  assert.deepEqual(urls(),before);
+  p.pages[1].image='data:image/png;base64,Yw==';
+  assert.notDeepEqual(urls(),before);
+});

@@ -212,6 +212,7 @@ async function runService(){
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path))return json(404,{error:'Bulunamadı.'});
         const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',xml:'application/xml',txt:'text/plain'};
+        if(path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
         const file=readFileSync(new URL('public/'+path,root));
         res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(file);
       }
@@ -384,7 +385,7 @@ function operatorUI(){
   $('query').oninput=draw;$('filter').onchange=draw;
 }
 const operatorHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>İşletme paneli</title><style>
+<meta name="robots" content="noindex,nofollow"><title>İşletme paneli</title><style>
 *{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:24px;color:#181c2d;background:#f2f3f9;font:15px/1.5 system-ui}
 button,input,select{font:inherit;border:1px solid #d1d3e4;border-radius:8px;padding:10px 14px;margin:4px 6px 4px 0;max-width:100%}
 button{background:#503ace;color:white;cursor:pointer;border:0}article{background:white;padding:22px;border-radius:14px;overflow-wrap:anywhere}
@@ -630,7 +631,7 @@ function serverEntries(project){
   }
   if(settings.orders&&!config.products.length)throw Error('Sipariş için görünür ürünleri olan bir Ürün vitrini ekle.');
   if(settings.paytr){
-    entries.set('public/checkout.html','<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ödeme işlemi</title><h1>Ödeme ekranından döndün</h1><p>Ödeme sonucu sağlayıcı tarafından işletmeye bildirilecektir. Bu sayfa ödeme onayı değildir. Sipariş kodunu sakla.</p><a href="/">Siteye dön</a></html>');
+    entries.set('public/checkout.html','<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Ödeme işlemi</title><h1>Ödeme ekranından döndün</h1><p>Ödeme sonucu sağlayıcı tarafından işletmeye bildirilecektir. Bu sayfa ödeme onayı değildir. Sipariş kodunu sakla.</p><a href="/">Siteye dön</a></html>');
     config.files.push('checkout.html');
   }
   config.files.push('operator.js','panel.html','visitor.js');

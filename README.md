@@ -70,6 +70,13 @@ Aynı sekmedeki sayfalar ve yenilemeler arasında sepet sessionStorage ile korun
 
 Sunuculu sitede **Talebimi takip et** alanına talep kodu ve e-posta girilir. Onaylanan randevular takvime eklenebilir. İşletme onaylı siparişe kargo firması ve takip kodu ekleyebilir, teslimatı işaretleyebilir. Kargo bilgileri elle güncellenir.
 
+## Kapak, sayfa adresi ve paylaşım
+
+- **Site → Sayfa kapağı** alanından ana fotoğrafı yükle. 680 piksel ve daha dar ekranlarda farklı bir kadraj için **Mobil kapak** seçebilirsin. Aynı konuyu gösteren iki görsel ortak açıklama kullanır. Masaüstü ve mobil odaklarını ayrı ayrı seç. Fotoğraf çerçeveye tam sığıyorsa odak değişikliği görünmeyebilir.
+- **Sayfalar → Sabit adres** alanına örneğin `yaz-menusu` yazarsan menü adı değişse bile sayfa `yaz-menusu.html` olarak kalır. İlk sayfa her zaman `index.html` olur. Yinelenen veya ayrılmış adlara sayı eklenir. Yayınlamadan önce oluşan dosya adını kontrol et. Önceden yayımlanan adreslere otomatik yönlendirme oluşturulmaz.
+- **Sayfalar → Arama ve paylaşım** başlık ve açıklamayı kapaktaki metinden ayrı düzenler. Boş bıraktığında kapak metinleri kullanılır. Örnek görünüm, arama motorunun göstereceği metni garanti etmez.
+- Site adresi ve ana kapak fotoğrafı girilmişse statik ve sunuculu ZIP çıktıları paylaşım görseli için mutlak adres içerir. Görselleri içeren `assets` klasörünü de yayımla. Tek HTML çıktısı fotoğrafları kendi içinde taşır.
+
 ## Kayıt ve sınırlar
 
 - **Projeler → Tüm projeleri yedekle** sekmedeki çalışmaların tamamını, görselleri ve özel notları tek JSON dosyasında saklar. İçe aktarma mevcut çalışmaların yanına kopyalar ekler. Bağlı ekip hesabı ve sunucudaki kayıt geçmişi aktarılmaz.

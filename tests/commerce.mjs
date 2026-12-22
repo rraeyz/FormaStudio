@@ -156,3 +156,31 @@ test('Online site backup, verification and non-destructive recovery',async t=>{
   writeFileSync(join(dir,'broken.sqlite'),'not a database');
   assert.throws(()=>cli('verify',join(dir,'broken.sqlite')));
 });
+
+test('Published store serves the correct mobile, social and desktop assets at a fixed URL',async t=>{
+  const p=shop();
+  p.url='https://shop.example/';
+  const q=structuredClone(p.pages[0]);
+  q.blocks=q.blocks.filter(b=>b.kind!=='shop');
+  Object.assign(q,{slug:'Özel Seri',name:'Koleksiyon',seoTitle:'Koleksiyon 2027',
+    mobileImage:'data:image/webp;base64,Yg==',image:'data:image/png;base64,YQ=='});
+  p.pages.push(q);
+  const {url}=await launch(t,p);
+  const get=path=>fetch(url+'/'+path);
+  const html=await (await get('ozel-seri.html')).text();
+  assert.match(html,/<title>Koleksiyon 2027<\/title>/);
+  assert.match(html,/id="cart-count"/);
+  const mobile=html.match(/srcset="(assets\/[^"]+)"/)[1];
+  const desktop=html.match(/<img src="(assets\/[^"]+)"/)[1];
+  assert.ok(html.includes('property="og:image" content="'+p.url+desktop+'"'));
+  for(const [file,mime,content] of [[mobile,'image/webp','b'],[desktop,'image/png','a']]){
+    const response=await get(file);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('content-type'),mime);
+    assert.equal(await response.text(),content);
+  }
+  const panel=await get('panel.html');
+  assert.equal(panel.headers.get('cache-control'),'no-store');
+  assert.match(await panel.text(),/noindex,nofollow/);
+  assert.ok((await (await get('sitemap.xml')).text()).includes(p.url+'ozel-seri.html'));
+});

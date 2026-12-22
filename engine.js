@@ -6,7 +6,7 @@ function renderBlock(b,id,p){
     const {span,offset,link,action}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ↗</a>`:'';
     const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
-    const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}">`:'';
+    const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
     const image=photo||(['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(Object.keys(arts)[i%3],p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
@@ -32,7 +32,11 @@ function render(project,index=0,standalone=false){
   const p=project.version?project:migrate(project);
   const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476',mode=modes[layouts.indexOf(p.layout)];
   const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
-  const visual=validImage(q.image)?`<img src="${q.image}" alt="${esc(q.alt)}">`:artwork(p.art,color);
+  const meta=metadata(p,q);
+  const cover=pageOptions(q);
+  const phone=validImage(cover.mobileImage)?`<source media="(max-width:680px)" srcset="${cover.mobileImage}">`:'';
+  const visual=validImage(q.image)?
+    `<picture style="--focus:${cover.focus};--phone:${cover.mobileFocus}">${phone}<img src="${q.image}" alt="${esc(q.alt)}" fetchpriority="high"></picture>`:artwork(p.art,color);
   const ids=q.blocks.map((b,i)=>['intro','contact'].includes(b.kind)?b.kind:'part-'+i);
   const first=ids.find(k=>k.startsWith('part-'))||'contact';
   const files=fileNames(p),multi=!standalone&&files.length>1;
@@ -49,8 +53,8 @@ function render(project,index=0,standalone=false){
     ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ↗</a>`:''}</div></section>`;
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${name} — ${title}</title><meta name="description" content="${description}">
-<meta property="og:title" content="${title} · ${name}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">
+<title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
+<meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${name}"><meta property="og:type" content="website">
 ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
 <style>
 *{box-sizing:border-box}body{margin:0;--a:${color};--ink:${ink(color)};background:#faf9f6;color:#181921;font:16px Arial,sans-serif;overflow-wrap:anywhere}
@@ -200,6 +204,9 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
  .shell-index #intro h1{font-size:6vw}
 }
 
+.visual picture img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus)}
+.visual picture{overflow:hidden}
+@media(max-width:680px){.visual picture img{object-position:var(--phone)}}
 /* Use distinct compositions even on narrow screens. */
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .skip{position:absolute;top:-200px;background:white;color:black;padding:14px;z-index:5}

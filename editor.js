@@ -99,6 +99,7 @@ function refresh(sync=true,reset=false){
   $('redo').disabled=!after.length;
   const notice=$('filename');
   if(notice)notice.textContent='Dosya · '+fileNames(p)[page];
+  if(tab==='pages')updateSearchPreview(p);
   $('jump').replaceChildren(...p.pages.map((q,i)=>new Option(q.name||'Sayfa '+(i+1),i,false,i===page)));
   let scroll=0;
   try{if(!reset)scroll=frame.contentWindow.scrollY;}catch{}
@@ -213,9 +214,18 @@ function chooseBlock(title,fn,includeContact=false){
 }
 function heroFields(){
   return [property('Üst bilgi','tag','page'),property('Ana başlık','title','page'),
-    property('Açıklama ve SEO metni','description','page','area'),property('Düğme metni','cta','page'),
-    picture('Sayfa kapağı',sheet().image,v=>change((p,q)=>{q.image=v;q.alt='';})),
-    ...(sheet().image?[property('Görsel açıklaması','alt','page')]:[])];
+    property('Kapak açıklaması','description','page','area'),property('Düğme metni','cta','page'),
+    picture('Sayfa kapağı',sheet().image,v=>change((p,q)=>{
+      q.image=v;q.alt='';q.focus='center center';
+      if(!v){q.mobileImage='';q.mobileFocus='';}
+    })),
+    ...(sheet().image?[
+      property('Görsel açıklaması','alt','page'),
+      select('Masaüstü odağı',imageFocus(sheet().focus),focusOptions,v=>change((p,q)=>q.focus=v)),
+      picture('Mobil kapak (isteğe bağlı)',sheet().mobileImage,v=>change((p,q)=>q.mobileImage=v)),
+      select('Mobil odak',pageOptions(sheet()).mobileFocus,focusOptions,v=>change((p,q)=>q.mobileFocus=v)),
+      el('p','680 piksel ve altında mobil kapak kullanılır. Ayrı fotoğraf seçmezsen ana görsel kullanılır. İki görsel de aynı açıklamayı paylaşır.')
+    ]:[])];
 }
 function contactFields(){
   return [property('E-posta','contact','site','email'),property('Telefon','phone','site','tel'),
@@ -230,6 +240,14 @@ function sitePanel(p){
     property('Site adresi (https://…)','url','site','url'),picture('Marka logosu',p.logo,v=>change(n=>n.logo=v)));
   serviceControls(p);
 }
+function updateSearchPreview(p){
+  const box=$('search-preview');
+  if(!box)return;
+  const meta=metadata(p,p.pages[page]),base=baseURL(p);
+  const url=(base||'https://ornek.com/')+(page?fileNames(p)[page]:'');
+  box.replaceChildren(el('small',url),el('div',meta.title),el('p',meta.description),
+    el('small',meta.title.length+' karakter · Açıklama '+meta.description.length+'/160'));
+}
 function pagePanel(p,q){
   panel.append(el('h2','Sayfalar'),el('p','İlk sayfa ana sayfadır. Menü, sayfa sırasını takip eder.'));
   p.pages.forEach((s,i)=>panel.append(sortLine(i,p.pages.length,s.name||'Adsız',()=>openPage(i),(a,b)=>{
@@ -238,12 +256,18 @@ function pagePanel(p,q){
   panel.append(button('+ Sayfa ekle',()=>chooseBlock('Yeni sayfanın içeriği',k=>{
     change(n=>{page=n.pages.push(newPage(kinds[k],k))-1;});
   },true),'wide primary'),property('Menü adı','name','page'),
+    ...(page?[property('Sabit adres (uzantısız)','slug','page'),el('p','Boş bırakırsan adres menü adından oluşur. Aynı adreslerde dosya adına sayı eklenir.')]:[]),
     Object.assign(el('p','Dosya · '+fileNames(p)[page]),{id:'filename'}),
     select('Kapak düğmesi',q.next?'next':'local',{local:'İlk içerik bölümüne git',next:'Sonraki sayfaya geç'},v=>change((n,s)=>s.next=v==='next')),
     ...heroFields(),
+    el('h3','Arama ve paylaşım'),
+    el('p','Boş alanlarda marka ve kapak metinleri kullanılır. Arama sonucu örneği aşağıda.'),
+    property('SEO başlığı','seoTitle','page'),property('SEO açıklaması','seoDescription','page','area'),
+    Object.assign(el('div','','search-preview'),{id:'search-preview'}),
     button('Sayfayı çoğalt',()=>change(n=>{
-      const copy=structuredClone(n.pages[page]);copy.name+=' (2)';page=n.pages.push(copy)-1;
+      const copy=structuredClone(n.pages[page]);copy.name+=' (2)';copy.slug='';page=n.pages.push(copy)-1;
     }),'wide'));
+  updateSearchPreview(p);
   if(p.pages.length>1)panel.append(button('Sayfayı kaldır',()=>{
     if(confirm(q.name+' sayfası kaldırılsın mı?'))change(n=>{n.pages.splice(page,1);page=Math.max(0,page-1);});
   },'wide danger'));
@@ -283,10 +307,11 @@ function blockPanel(p,q){
     up.disabled=i===0;down.disabled=i===b.rows.length-1;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
-      picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';})));
+      picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';item.rows[i].focus='center center';})));
     if(b.kind==='shop')card.append(rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
-    if(r.image)card.append(rowField('alt','Görsel açıklaması'));
+    if(r.image)card.append(rowField('alt','Görsel açıklaması'),
+      select('Fotoğraf odağı',imageFocus(r.focus),focusOptions,v=>edit(item=>item.rows[i].focus=v)));
     card.append(field('Dış bağlantı veya ödeme sayfası (HTTPS)',r.link||'',v=>edit(item=>item.rows[i].link=v,'link'+i),'url'),
       field('Bağlantı metni',r.action||'',v=>edit(item=>item.rows[i].action=v,'action'+i)),
       select('Görünürlük',r.hidden?'hidden':'visible',{visible:'Yayında',hidden:'Taslak'},v=>edit(item=>item.rows[i].hidden=v==='hidden')));
@@ -368,7 +393,17 @@ async function runWidths(e){
       test.srcdoc=render(p,i).replaceAll('loading="lazy"','loading="eager"');
       await loaded;
       const doc=test.contentDocument;
-      if([...doc.images].some(img=>!img.naturalWidth))result.append(el('li',p.pages[i].name+' · Görsel yüklenmedi.'));
+      if([...doc.images].some(img=>!img.closest('picture')&&!img.naturalWidth))
+        result.append(el('li',p.pages[i].name+' · Görsel yüklenmedi.'));
+      // A picture element only fetches the source selected for its current viewport.
+      for(const [key,label] of [['image','Ana kapak'],['mobileImage','Mobil kapak']]){
+        const src=p.pages[i][key];
+        if(!src)continue;
+        const probe=new Image();
+        probe.src=src;
+        try{await probe.decode();}
+        catch{result.append(el('li',p.pages[i].name+' · '+label+' yüklenmedi.'));}
+      }
       for(const a of doc.querySelectorAll('a[href^="#"]')){
         if(!doc.getElementById(a.getAttribute('href').slice(1)))
           result.append(el('li',p.pages[i].name+' · Bağlantı hedefi yok · '+a.textContent));

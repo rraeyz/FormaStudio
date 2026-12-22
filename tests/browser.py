@@ -101,6 +101,17 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
                 preview.locator("xpath=..").screenshot(path=str(out / f"restaurant-{mode}-{i}.png"))
         click("Vazgeç")
         click("Site")
+        # Different aspect ratios make the selected source observable without network access.
+        for label, width, height in [("Sayfa kapağı", 100, 60), ("Mobil kapak (isteğe bağlı)", 50, 100)]:
+            png = p.screenshot(clip={"x": 0, "y": 0, "width": width, "height": height})
+            p.get_by_label(label, exact=True).set_input_files(
+                {"name": "cover.png", "mimeType": "image/png", "buffer": png})
+            expect(frame.locator("picture img" if width == 100 else "picture source")).to_have_count(1)
+        for device, width in [("Telefon", 50), ("Masaüstü", 100)]:
+            click(device)
+            p.wait_for_function("""width => document.querySelector('#preview')
+                .contentDocument.querySelector('picture img')?.naturalWidth === width""", arg=width)
+            fits()
         for width in [320,360,390,768,851,1120]:
             p.set_viewport_size({"width":width,"height":840})
             fits()
