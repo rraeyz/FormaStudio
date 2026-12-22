@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs';
+import {spawn,execFileSync} from 'node:child_process';
+import {once} from 'node:events';
+import {tmpdir} from 'node:os';
+import {dirname,join} from 'node:path';
+import {runInNewContext} from 'node:vm';
+const source=['presets','art','model','engine','export','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const {fresh,serverEntries,siteEntries,block}=runInNewContext(source+'\n;({fresh,serverEntries,siteEntries,block})',
+  {URL,TextEncoder,Blob,atob,structuredClone});
+test('Server bundle is opt-in and separate',()=>{
+  const p=fresh(0);
+  assert.throws(()=>serverEntries(p));
+  p.orders=true;assert.throws(()=>serverEntries(p));
+  p.orders=false;p.inbox=true;
+  assert.doesNotMatch(siteEntries(p).get('index.html'),/visitor\.js/);
+  p.book=true;p.start=15;p.end=10;
+  assert.throws(()=>serverEntries(p));
+});
+test('Local SQLite service, capacity, cancellation, order and message',{timeout:20000},async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'forma-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const p={...fresh(7),book:true,orders:true,inbox:true,notes:'PRIVATE',client:'PRIVATE'};
+  p.pages[0].blocks.splice(1,0,block('features'));
+  const bundle=serverEntries(p);
+  for(const [path,value] of bundle){
+    const file=join(dir,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,value);
+    assert.ok(!value.includes('PRIVATE'));
+  }
+  const proc=spawn(process.execPath,['server.mjs'],{cwd:dir,env:{...process.env,PORT:'0',PUBLIC_ORIGIN:''}});
+  t.after(()=>{proc.kill();});
+  proc.stderr.on('data',d=>process.stderr.write(d));
+  const url=await Promise.race([once(proc.stdout,'data').then(([d])=>d.toString().trim()),
+    once(proc,'exit').then(()=>{throw Error('Server stopped')})]);
+  const get=path=>fetch(url+path);
+  const send=(data,origin=url)=>fetch(url+'/api/requests',{method:'POST',headers:{'Content-Type':'application/json',origin},body:JSON.stringify({name:'Ada',email:'a@b.co',...data})});
+  const cli=(...args)=>execFileSync(process.execPath,['server.mjs',...args],{cwd:dir,encoding:'utf8'});
+  const html=await (await get('/')).text();
+  assert.match(html,/data-buy="0-2-0"/);
+  for(const path of ['/config.json','/requests.sqlite','/server.mjs'])assert.equal((await get(path)).status,404);
+  const day=new Date(Date.now()+2*86400000).toISOString().slice(0,10);
+  const slots=async()=>await (await get('/api/slots?day='+day)).json();
+  const [slot]=await slots();assert.ok(slot);
+  const book={kind:'book',slot};
+  const replies=await Promise.all([send(book),send(book)]);
+  assert.deepEqual(replies.map(r=>r.status).sort(),[201,409]);
+  const {ref}=await replies.find(r=>r.ok).json();
+  assert.ok(!(await slots()).includes(slot));
+  cli('cancel',ref);
+  assert.ok((await slots()).includes(slot));
+  assert.equal((await send({kind:'book',slot:'2000-01-01T12:00'})).status,409);
+  assert.equal((await send({kind:'inbox',message:'Merhaba'},'https://invalid.example')).status,403);
+  assert.equal((await send({kind:'inbox',message:'Merhaba'})).status,201);
+  assert.equal((await send({kind:'orders',items:[{id:'absent',qty:3}]})).status,422);
+  const order=await send({kind:'orders',items:[{id:'0-2-0',qty:2,price:'0'}]});
+  assert.equal(order.status,201);
+  const item=JSON.parse(JSON.parse(cli('list')).find(r=>r.kind==='orders').items)[0];
+  assert.equal(item.price,p.pages[0].blocks[2].rows[0].tag);
+  assert.equal(item.qty,2);
+});

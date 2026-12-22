@@ -79,11 +79,11 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
-  return {...clean,version:2,pages:p.pages.map(q=>{
+  return {...clean,...studioOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
     return {...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {...fields(b,'kind title'),rows:b.rows.map(r=>fields(r,'tag title body image alt'))};
+      return {...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({...fields(r,'tag title body image alt'),...itemOptions(r)}))};
     })};
   })};
 }
@@ -113,6 +113,8 @@ function audit(p){
   if(!validEmail(p.contact)||/@example\.com$/i.test(p.contact)) warnings.push('Örnek e-posta yerine kendi adresini gir.');
   if(p.url&&!baseURL(p))warnings.push('Site adresini https:// ile ve sorgu parametresi olmadan gir.');
   if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
+  if(p.book&&studioOptions(p).start>=studioOptions(p).end)warnings.push('Bitiş saati başlangıçtan sonra olmalı.');
+  for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set();
   p.pages.forEach((q,i)=>{
     const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
@@ -123,7 +125,8 @@ function audit(p){
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
     for(const b of q.blocks){
       if(['intro','contact'].includes(b.kind))continue;
-      if(!b.title.trim()||!b.rows.length||b.rows.some(r=>!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
+      if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
+      if(b.rows.some(r=>r.link&&!safeLink(r.link)))warn('Geçersiz dış bağlantı. HTTPS kullan.');
       if(b.rows.some(r=>r.image&&!r.alt.trim()))warn(b.title+' görsellerine açıklama ekle.');
     }
   });
@@ -160,7 +163,7 @@ function generate({sector=0,brand='',description='',contact='',layout='',multi=t
   if(kind==='faq')extra.rows=[row(['',question,'İletişim bölümünden bize yazabilirsin.'])];
   if(multi){
     const detail=newPage(main,sectors[sector]);
-    detail.tag=p.brand;detail.description=home.blocks[1].rows.map(r=>r.title).join(' · ');
+    detail.blocks[1]=structuredClone(home.blocks[1]);detail.tag=p.brand;detail.description=home.blocks[1].rows.map(r=>r.title).join(' · ');
     const info=newPage(second,kind);
     info.tag=p.brand;info.description=kind==='faq'?question:home.description;
     info.blocks[1]=extra;
@@ -169,4 +172,54 @@ function generate({sector=0,brand='',description='',contact='',layout='',multi=t
     p.pages.push(detail,info);
   }else home.blocks.splice(2,0,extra);
   return p;
+}
+
+sectors.push('portfolio','portfolio','features','schedule','schedule','portfolio','portfolio');
+plans.push(
+  ['Odalar','Konaklama','faq','Müsaitlik bilgisi nasıl alınır?','','Odaları keşfet.'],
+  ['İlanlar','Görüşme','faq','Yerinde görme talebi nasıl iletilir?','','Yaşam alanları.'],
+  ['Hizmetler','Randevu','faq','Nasıl randevu alabilirim?','','Stüdyomuza hoş geldin.'],
+  ['Program','Üyelik','prices','','','Harekete geç.'],
+  ['Etkinlikler','Katılım','faq','Nasıl katılabilirim?','','Bilimi birlikte keşfet.'],
+  ['Projeler','Ofis','story','','','Mekânlar ve fikirler.'],
+  ['Eserler','Sanatçı','story','','','Yeni eserler.']
+);
+const treatments={plain:'Sade',line:'Çerçeve',soft:'Yumuşak',ink:'Koyu',accent:'Vurgu',paper:'Kâğıt',shadow:'Gölgeli',badge:'Afiş'};
+const placements={auto:'Özgün düzen',stack:'Tek sütun',pair:'İkili',trio:'Üçlü',mosaic:'Mozaik',free:'Serbest ızgara'};
+function safeLink(value){
+  if(typeof value!=='string'||!/^https:\/\//i.test(value))return '';
+  try{
+    const u=new URL(value);
+    return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';
+  }catch{return '';}
+}
+const bound=(n,lo,hi,fallback)=>Number.isInteger(n)?Math.min(hi,Math.max(lo,n)):fallback;
+function box(r){
+  const width=bound(r.span,1,12,6);
+  return {span:width,offset:bound(r.offset,0,12-width,0)};
+}
+function styling(b){
+  return {tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+    placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
+    spacing:bound(b.spacing,0,14,6),center:b.center===true};
+}
+function itemOptions(r){
+  return {...box(r),link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+}
+function studioOptions(p){
+  return {book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,
+    start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
+    privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
+}
+function variants(p){
+  return Array.from({length:5},(_,i)=>{
+    const alt=structuredClone(design(p,i+1));
+    alt.pages.forEach(q=>q.blocks.forEach((b,j)=>{
+      if(b.placement==='free'||['intro','contact'].includes(b.kind))return;
+      b.tone=Object.keys(treatments)[(j+i*3)%8];
+      b.placement=['auto','pair','stack','mosaic','trio'][i];
+      b.center=i===2;
+    }));
+    return alt;
+  });
 }

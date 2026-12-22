@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 const source=['presets','art','model','engine','export'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const {preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design}=
   runInNewContext(source+'\n;({preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design})',
-    {URL,TextEncoder,Blob,atob});
+    {URL,TextEncoder,Blob,atob,structuredClone});
 test('Legacy content and section order survive migration',()=>{
   const p=preset(1);
   p.order=['contact','list','intro'];
@@ -73,7 +73,7 @@ test('Alternatives retain content',()=>{
   assert.equal(new Set(variants.map(v=>v.layout)).size,8);
   for(const v of variants)assert.deepEqual(v.pages,p.pages);
 });
-for(let sector=0;sector<8;sector++)for(const multi of [true,false]){
+for(let sector=0;sector<15;sector++)for(const multi of [true,false]){
   test('Wizard sector '+sector+' multi='+multi,()=>{
     const p=verifyProject(generate({sector,brand:'A & B',description:'Örnek',contact:'ok@domain.org',multi}));
     assert.equal(p.pages.length,multi?3:1);

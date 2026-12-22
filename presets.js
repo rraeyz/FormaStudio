@@ -16,3 +16,13 @@ function preset(i) {
   return {sector,brand,tag,title,description,cta,section,items,layout,color,art,
     contact:'iletisim@example.com', image:'', alt:'', order:['intro','list','contact']};
 }
+
+briefs.push(
+  ['Konaklama','Avlu','Taş evler · Urla','Biraz yavaşla.','Bağların arasında sessiz bir avlu, taş duvarlar ve uzun kahvaltılar.','Odaları gör','Odalar','2 kişi|Avlu odası|Bahçeye açılan özel teras.\n3 kişi|Çatı süiti|Gün batımına bakan çatı katı.','Sinema','#efbe85','arch'],
+  ['Emlak','Eşik','Satılık ve kiralık','Yeni bir adres.','Mahalle, plan ve kullanım önceliklerine göre seçilmiş yaşam alanları.','İlanlara bak','Güncel ilanlar','2+1|Bahçeli daire|95 m² · Giriş katı\n3+1|Çatı dubleksi|150 m² · Teraslı','Katalog','#214539','arch'],
+  ['Kuaför & bakım','Lüle','Saç stüdyosu','Tarzını bul.','Kesim, renk ve bakım için birlikte karar verdiğimiz kişisel bir deneyim.','Hizmetleri gör','Uygulamalar','45 dk|Kesim|Yüz şekline göre kesim ve şekillendirme.\n90 dk|Renk|Ton seçimi ve uygulama.','Tuval','#d2a287','form'],
+  ['Spor & fitness','Tempo','Hareket stüdyosu','Ritmini yakala.','Küçük gruplarla ekipmanlı antrenman, kuvvet ve hareketlilik dersleri.','Dersleri incele','Haftalık program','Salı 18.00|Kuvvet|Başlangıç grubu.\nCuma 19.00|Esneklik|Mat çalışması.','Afiş','#cefc45','form'],
+  ['Bilim & kulüp','Gök Atlası','Gözlem topluluğu','Göğe birlikte bak.','Açık gözlem gecelerinde teleskop başında buluşuyoruz.','Takvime bak','Buluşmalar','19.00|Tanışma|Kampüs meydanı.\n20.00|Ay gözlemi|Gözlem terası.','Panorama','#96ceff','space'],
+  ['Mimarlık','Kesit','Tasarım ofisi','Mekânın hafızası.','Gün ışığı, doku ve ölçek üzerinden şekillenen konut ve kamusal alan projeleri.','Projeleri incele','Yapılar','Konut|Taş ev|Kırsal yerleşim.\nKamusal|Kitaplık|Mahalle kütüphanesi.','Dergi','#386452','arch'],
+  ['Sanat & sergi','Tayf','Güncel sanat','Rengin izi.','Atölyeden sergi salonuna uzanan yeni işlerle tanış.','Sergiyi gez','Eserler','2026|Dönüş|Dijital baskı.\n2025|Denge|Tuval üzerine akrilik.','Stüdyo','#a7beee','form']
+);

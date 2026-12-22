@@ -1,14 +1,17 @@
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio'];
 function renderBlock(b,id,p){
-  const kind=b.kind;
+  const kind=b.kind,style=styling(b);
   const body=b.rows.map((r,i)=>{
+    if(r.hidden)return '';
+    const {span,offset,link,action}=itemOptions(r);
+    const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ↗</a>`:'';
     const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
     const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}">`:'';
     const image=photo||(['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(Object.keys(arts)[i%3],p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
-    switch(kind){
+    const card=()=>{switch(kind){
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
       case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p></div><b>${tag}</b></article>`;
@@ -18,8 +21,12 @@ function renderBlock(b,id,p){
       case 'prices':case 'shop':return `<article>${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
+    };
+    const cls=style.tone==='line'?'lined':style.tone;
+    return card().replace(/^<(article|figure|details)>/,`<$1 class="${cls}" data-row="${i}" data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
+      .replace(/<\/(article|figure|details)>$/,end=>direct+end);
   }).join('');
-  return `<section id="${id}" class="module ${kind}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
+  return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
 }
 function render(project,index=0,standalone=false){
   const p=project.version?project:migrate(project);
@@ -38,7 +45,8 @@ function render(project,index=0,standalone=false){
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ↗</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
-    <p>${esc(p.address)}</p></div></section>`;
+    <p>${esc(p.address)}</p>
+    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ↗</a>`:''}</div></section>`;
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${name} — ${title}</title><meta name="description" content="${description}">
@@ -136,7 +144,40 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
   nav{width:100%;gap:12px 18px;justify-content:flex-start}
   nav a{max-width:100%}
 }
+
+.module{text-align:var(--align,left);padding-block:clamp(20px,var(--pad),180px)}
+.module .rows>*{min-width:0;max-width:100%}
+.module.center p{margin-inline:auto}
+.module .rows>.lined{border:1px solid currentColor;padding:24px;border-radius:0}
+.module .rows>.soft{background:#8882;padding:26px;border:0;border-radius:25px}
+.module .rows>.ink{background:#181921;color:#fff;padding:28px;border:0}
+.module .rows>.accent{background:var(--a);color:var(--ink);padding:28px;border:0;border-radius:var(--r,8px)}
+.module .rows>.paper{background:#f2e8d2;color:#38291a;padding:26px;border:0;font-family:Georgia,serif}
+.module .rows>.shadow{background:white;color:#202430;padding:26px;border-radius:14px;border:0;box-shadow:0 15px 35px #14204a19}
+.module .rows>.badge{background:var(--a);color:var(--ink);padding:22px;border:2px solid;box-shadow:5px 5px currentColor;border-radius:0}
+.more{display:inline-block;margin-top:15px;font-size:15px;font-weight:600}
+.rows .direct{display:inline-block;padding:12px 18px;border:1px solid;border-radius:24px;margin-top:18px}
+.module .rows>article:has(>.direct){flex-wrap:wrap}
+.module .rows .item-photo{max-width:100%}
+.module .rows>* :is(p,h3,div){min-width:0}
+@media(min-width:681px){
+  .module.stack .rows{grid-template-columns:1fr}
+  .module.pair .rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module.trio .rows,.module.mosaic .rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .module.mosaic .rows>:first-child{grid-column:span 2;grid-row:span 2}
+  .module.free .rows{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.5%}
+  .module.free .rows>*{grid-column:var(--x) / span var(--w);align-self:start}
+  .module:not(.auto):not(.stack) article{display:block}
+  .module:not(.auto):not(.stack) article img{width:100%;margin-bottom:14px}
+  .module:not(.auto) .rows>*{overflow-wrap:anywhere}
+}
+@media(max-width:680px){
+  .module:not(.auto) .rows{grid-template-columns:minmax(0,1fr)}
+  .module.menu article{display:block}
+  .module.menu img{width:100%}
+}
+
 </style></head><body id="top" class="${mode}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
 <main>${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
-<footer>© ${name}<a href="#top">Yukarı ↑</a></footer></body></html>`;
+<footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
