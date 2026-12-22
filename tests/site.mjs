@@ -73,7 +73,7 @@ test('Alternatives retain content',()=>{
   assert.equal(new Set(variants.map(v=>v.layout)).size,8);
   for(const v of variants)assert.deepEqual(v.pages,p.pages);
 });
-for(let sector=0;sector<15;sector++)for(const multi of [true,false]){
+for(let sector=0;sector<24;sector++)for(const multi of [true,false]){
   test('Wizard sector '+sector+' multi='+multi,()=>{
     const p=verifyProject(generate({sector,brand:'A & B',description:'Örnek',contact:'ok@domain.org',multi}));
     assert.equal(p.pages.length,multi?3:1);
@@ -219,10 +219,10 @@ test('Presentation defaults and overrides survive project migration and export',
   assert.doesNotThrow(()=>new Function(files.get('experience.js')));
   assert.doesNotMatch(render(saved,0,false,'preview'),/function mountExperience/);
 });
-test('All five densities can mix with all twelve visual languages',()=>{
+test('All five densities can mix with all eighteen visual languages',()=>{
   const p=fresh(7);
   for(const density of ['minimal','modern','rich','premium','experimental']){
-    for(const aesthetic of ['minimal','luxury','glass','brutal','retro','future','business','bento','cinema','nature','neon','press']){
+    for(const aesthetic of ['minimal','luxury','glass','brutal','retro','future','business','bento','cinema','nature','neon','press','deco','nordic','swiss','maximal','soft','technical']){
       const html=render({...p,density,aesthetic});
       assert.ok(html.includes('level-'+density+' look-'+aesthetic));
       assert.ok(html.includes(p.pages[0].title));
@@ -274,3 +274,22 @@ for(const [key,scene] of [['suma','feast'],['torna','atelier']]){
     assert.equal(p.composition,'standard');
   });
 }
+
+test('Seeds are reproducible, preserve locked modules and span three layouts',()=>{
+  const {seededDirections,briefs,applyCollection,collections}=runInNewContext(source+'\n;({seededDirections,briefs,applyCollection,collections})',{URL,structuredClone,TextEncoder,Blob,atob});
+  assert.equal(briefs.length,24);
+  for(let sector=0;sector<briefs.length;sector++){
+    const p=generate({sector,multi:false});
+    Object.assign(p.pages[0].blocks[1],{locked:true,placement:'pair',tone:'soft'});
+    const saved=verifyProject(p);
+    const options=seededDirections(saved,'42');
+    assert.deepEqual(options,seededDirections(saved,'42'));
+    assert.notEqual(options[0].layout,seededDirections(saved,'43')[0].layout);
+    assert.equal(new Set(options.map(v=>v.layout)).size,3);
+    for(const v of options){
+      assert.deepEqual(structuredClone(verifyProject(v).pages[0].blocks[1]),structuredClone(saved.pages[0].blocks[1]));
+      applyCollection(v,Object.keys(collections)[0]);
+      assert.deepEqual(structuredClone(verifyProject(v).pages[0].blocks[1]),structuredClone(saved.pages[0].blocks[1]));
+    }
+  }
+});

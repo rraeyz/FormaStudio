@@ -102,7 +102,7 @@ for(const style of Object.keys(collections)){
 }
 
 test('Every sector offers five distinct navigation and cover combinations without losing copy',()=>{
-  for(let sector=0;sector<15;sector++){
+  for(let sector=0;sector<24;sector++){
     const p=generate({sector}),original=structuredClone(p);
     const options=variants(p);
     assert.equal(new Set(options.map(v=>v.shell)).size,5);

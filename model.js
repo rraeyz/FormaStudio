@@ -233,6 +233,7 @@ plans.push(
   ['Projeler','Ofis','story','','','Mekânlar ve fikirler.'],
   ['Eserler','Sanatçı','story','','','Yeni eserler.']
 );
+for(const [,kind,plan] of sectorPacks){sectors.push(kind);plans.push(plan);}
 const treatments={plain:'Sade',line:'Çerçeve',soft:'Yumuşak',ink:'Koyu',accent:'Vurgu',paper:'Kâğıt',shadow:'Gölgeli',badge:'Afiş'};
 const placements={auto:'Özgün düzen',stack:'Tek sütun',pair:'İkili',trio:'Üçlü',mosaic:'Mozaik',free:'Serbest ızgara'};
 function safeLink(value){
@@ -248,7 +249,7 @@ function box(r){
   return {span:width,offset:bound(r.offset,0,12-width,0)};
 }
 function styling(b){
-  return {tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+  return {locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
@@ -295,7 +296,7 @@ function variants(p){
     used.add(shell);
     Object.assign(alt,{shell,font});
     for(const q of alt.pages)for(const b of q.blocks){
-      if(b.placement==='free'||['intro','contact'].includes(b.kind))continue;
+      if(b.locked||b.placement==='free'||['intro','contact'].includes(b.kind))continue;
       const list=['menu','schedule','faq','courses'].includes(b.kind);
       const columns=list&&['mosaic','trio'].includes(placement)?'pair':placement;
       const size=b.rows.filter(r=>!r.hidden).length;
@@ -373,7 +374,7 @@ function applyCollection(p,key){
   const [,index,color,art,font,tone,placement,shell]=collections[key];
   Object.assign(p,{composition:'standard',layout:layouts[index],color,art,font,shell});
   for(const page of p.pages)for(const b of page.blocks){
-    if(!['intro','contact'].includes(b.kind)&&b.placement!=='free')
+    if(!b.locked&&!['intro','contact'].includes(b.kind)&&b.placement!=='free')
       Object.assign(b,{tone,placement,center:shell==='center'});
   }
 }
@@ -399,7 +400,7 @@ function catalogItem(r,fallback,paytr){
 // Absence of a density preserves the exact v2 layout. Overrides survive preset changes.
 const densities={classic:'Mevcut düzen',minimal:'Minimal',modern:'Modern',rich:'Zengin',premium:'Premium',experimental:'Deneysel'};
 const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',glass:'Cam efekti',brutal:'Brutalist',retro:'Retro',
-  future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal'};
+  future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal',deco:'Art Deco',nordic:'İskandinav',swiss:'Swiss Design',maximal:'Maksimalist',soft:'Soft UI',technical:'Teknolojik'};
 const extras={
   rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
   gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
@@ -450,4 +451,19 @@ function photoProject(key){
     ['Suma · Antakya','Sofranın ortasında','Bizde ilk önce sıcak ekmek gelir. Ardından zeytinyağlılar, nar ekşili mezeler ve taş fırından çıkan tepsi kebabı sofranın ortasında yerini alır.'])];
   home.blocks.splice(2,0,story);
   return p;
+}
+
+// A seed rotates compatible cover directions. Greedy selection rewards structural
+// differences from all previously selected alternatives, not only the original.
+function seededDirections(p,seed){
+  let hash=0;
+  for(const char of String(seed))hash=(Math.imul(hash,31)+char.codePointAt(0))>>>0;
+  const pool=variants(p).concat(variants(design(p,5)).slice(0,4));
+  const results=[pool.splice(hash%pool.length,1)[0]];
+  while(results.length<3){
+    const score=v=>Math.max(...results.map(other=>designScore(v,other)));
+    pool.sort((a,b)=>score(a)-score(b));
+    results.push(pool.shift());
+  }
+  return results;
 }

@@ -412,7 +412,7 @@ function designPanel(p){
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
-    el('hr'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
+    el('hr'),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
@@ -658,6 +658,7 @@ function wizard(){
     select('Görsel dil',info.aesthetic,aesthetics,v=>info.aesthetic=v),
     select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
     plan,el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
+    button('Önce 3 tasarım gör',()=>directionGallery(generate(info),true),'wide'),
     button('Siteyi oluştur →',()=>add(generate(info)),'primary wide'));
 }
 
@@ -699,7 +700,8 @@ function positionBoard(r,index,update){
 function sectionSettings(b,edit){
   const s=styling(b);
   const set=(k,v)=>edit(item=>item[k]=v);
-  panel.append(select('Yerleşim',s.placement,placements,v=>set('placement',v)),
+  panel.append(button(s.locked?'Yerleşim kilidini aç':'Yerleşimi kilitle',()=>set('locked',!s.locked),'wide'),
+    select('Yerleşim',s.placement,placements,v=>set('placement',v)),
     select('Kart stili',s.tone,treatments,v=>set('tone',v)),
     select('Hizalama',s.center?'center':'left',{left:'Sola',center:'Ortaya'},v=>set('center',v==='center')),
     select('Dikey boşluk',s.spacing,{0:'Minimum',3:'Dar',6:'Normal',9:'Geniş',14:'Çok geniş'},v=>set('spacing',Number(v))));
@@ -855,4 +857,23 @@ function workspaceControls(){
   document.addEventListener('keydown',keys);
   frame.addEventListener('load',()=>frame.contentDocument?.addEventListener('keydown',keys));
   apply();
+}
+
+function directionGallery(p,create){
+  const grid=el('div','','library'),seed=field('Tasarım kodu','1',refreshDirections);
+  function refreshDirections(value){
+    grid.replaceChildren();
+    for(const v of seededDirections(p,value)){
+      const option=button(v.layout+' · '+shells[v.shell],()=>{
+        if(create)add(v);
+        else{$('dialog').close();change(n=>Object.assign(n,v));}
+      },'project');
+      const clip=el('span','','miniature'),preview=el('iframe');
+      preview.title=v.layout;preview.setAttribute('sandbox','');preview.tabIndex=-1;
+      preview.srcdoc=render(v,create?0:page,false,'off');
+      clip.append(preview);option.prepend(clip);grid.append(option);
+    }
+  }
+  refreshDirections('1');
+  showDialog('Üç tasarım yönü',el('p','Aynı başlangıç ve kod aynı seçenekleri üretir. Kartı seçerek uygula. Bölüm kilidi yerleşimi korur. Genel renk ve yazı tipi değişebilir.'),seed,grid);
 }

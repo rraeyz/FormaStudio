@@ -262,6 +262,20 @@ briefs.push(
   ['Sanat & sergi','Tayf','Güncel sanat','Rengin izi.','Atölyeden sergi salonuna uzanan yeni işlerle tanış.','Sergiyi gez','Eserler','2026|Dönüş|Dijital baskı.\n2025|Denge|Tuval üzerine akrilik.','Stüdyo','#a7beee','form']
 );
 
+// Keep the brief, primary section kind and page plan together for each extension.
+const sectorPacks=[
+  [['Fotoğrafçılık','Emülsiyon','Belgesel fotoğraf · Hatay','Işığın bıraktığı iz.','Kıyı köylerinden dağ yollarına, değişen gündelik hayatın uzun soluklu fotoğraf dizileri.','Serilere bak','Seçili seriler','35 mm|Sabah pazarı|Tezgâhlar kurulurken Antakya.\nOrta format|Tuz ve rüzgâr|Arsuz kıyısında sonbahar.\nDijital|Son sefer|Vapurda akşam ışığı.','Sinema','#b98762','sun'],'portfolio',['Seriler','Sanatçı','story','','','Seçili kareler.']],
+  [['Sağlık & klinik','Ardıç','Ağız ve diş sağlığı','Ziyaretinizi planlayın.','İlk muayeneden kontrol randevusuna kadar klinikteki süreçleri inceleyin.','Birimleri incele','Klinik birimleri','01|İlk muayene|Randevu ve değerlendirme süreci.\n02|Çocuk diş hekimliği|Çocukların ilk ziyareti için bilgiler.','Vitrin','#216e72','arch'],'features',['Birimler','Ziyaret','faq','İlk ziyarete nasıl hazırlanabilirim?','','Klinik birimleri.']],
+  [['Hukuk bürosu','Denge','Ankara · Hukuk bürosu','Çalışma alanlarımız.','Şirketler ve bireyler için hukuki danışmanlık ve uyuşmazlık süreçleri.','Alanları incele','Uzmanlık alanları','I|Ticaret hukuku|Ticari sözleşmeler ve şirket işlemleri.\nII|İş hukuku|İş ilişkileri ve uyuşmazlıklar.','Dergi','#244338','arch'],'articles',['Alanlar','Büro','story','','','Hukuki danışmanlık.']],
+  [['Otomotiv','Aks','Bağımsız servis','Yola hazır.','Periyodik bakım ve araç kontrolleri için servis programını incele.','Hizmetleri gör','Servis programı','Bakım|Periyodik bakım|Yağ ve filtre değişimi.\nKontrol|Mevsim geçişi|Lastik ve akü kontrolü.','Afiş','#ffd347','form'],'features',['Servis','Randevu','faq','Servise gelirken hangi belgeler gerekli?','','Servis programı.']],
+  [['İnşaat','Kiriş','Yapı ve uygulama','Temelden teslime.','Konut, iş yeri ve kamusal alan projelerimizin yapım aşamalarını keşfedin.','Projeleri gör','Şantiyeler','Devam ediyor|Bahçe evleri|24 konut · Mersin\nTamamlandı|Çarşı|12 dükkân · Adana','Katalog','#94592c','arch'],'portfolio',['Projeler','Şirket','story','','','Yapım aşamaları.']],
+  [['Turizm & seyahat','Patika','Doğu Anadolu rotaları','Yükseklere doğru.','Küçük gruplarla yaylaları, tarihi yolları ve gece göğünü keşfet.','Rotaları gör','Gezi takvimi','Haziran|Kaçkar etekleri|Üç günlük yayla yürüyüşü.\nAğustos|Palandöken|Gün batımı ve yıldız gözlemi.','Panorama','#e8b060','sun'],'schedule',['Rotalar','Hazırlık','faq','Yürüyüşe ne getirmeliyim?','','Rotanı seç.']],
+  [['Dernek & topluluk','Filiz','Gönüllü ağı','Mahallede buluşalım.','Mahalle bostanlarını birlikte ekip biçiyor, mevsimlik tohumları paylaşıyoruz.','Takvime bak','Gönüllü günleri','Cumartesi|Fide takası|Mahalle meydanı.\nPazar|Bostan bakımı|Ortak bahçede buluşma.','Sofra','#345931','citrus'],'schedule',['Buluşmalar','Üyelik','faq','İlk kez nasıl katılabilirim?','','Birlikte üretelim.']],
+  [['Oyun stüdyosu','Pikselaltı','Bağımsız oyunlar','Yeni dünyalara açıl.','Bulmacalar ve keşif üzerine kurulu küçük oyunlar tasarlıyoruz.','Oyunlara bak','Oyunlarımız','PC|Yankı|Sesle yön bulduğun bir mağara.\nMobil|Yörünge 7|Gezegenler arası bir rota bulmacası.','Afiş','#abfc79','space'],'portfolio',['Oyunlar','Stüdyo','story','','','Oyun evrenleri.']],
+  [['Kreatif ajans','Kırp','Tasarım ofisi','Fikrin görünür hâli.','Markaların ambalajdan ekrana uzanan görsel dünyalarını tasarlıyoruz.','İşlere bak','Seçili işler','Kimlik|Kıyı|Yerel bir yayınevi için görsel sistem.\nAmbalaj|Tanecik|Mevsimlik kahve serisi.\nDijital|Hat|Sergi için çevrimiçi arşiv.','Tuval','#cd653f','form'],'portfolio',['İşler','Ajans','story','','','Tasarım seçkisi.']]
+];
+for(const [brief] of sectorPacks)briefs.push(brief);
+
 ;
 // Offline demo images, ordered by cover then three cards.
 const photoSets={
@@ -596,6 +610,7 @@ plans.push(
   ['Projeler','Ofis','story','','','Mekânlar ve fikirler.'],
   ['Eserler','Sanatçı','story','','','Yeni eserler.']
 );
+for(const [,kind,plan] of sectorPacks){sectors.push(kind);plans.push(plan);}
 const treatments={plain:'Sade',line:'Çerçeve',soft:'Yumuşak',ink:'Koyu',accent:'Vurgu',paper:'Kâğıt',shadow:'Gölgeli',badge:'Afiş'};
 const placements={auto:'Özgün düzen',stack:'Tek sütun',pair:'İkili',trio:'Üçlü',mosaic:'Mozaik',free:'Serbest ızgara'};
 function safeLink(value){
@@ -611,7 +626,7 @@ function box(r){
   return {span:width,offset:bound(r.offset,0,12-width,0)};
 }
 function styling(b){
-  return {tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+  return {locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
@@ -658,7 +673,7 @@ function variants(p){
     used.add(shell);
     Object.assign(alt,{shell,font});
     for(const q of alt.pages)for(const b of q.blocks){
-      if(b.placement==='free'||['intro','contact'].includes(b.kind))continue;
+      if(b.locked||b.placement==='free'||['intro','contact'].includes(b.kind))continue;
       const list=['menu','schedule','faq','courses'].includes(b.kind);
       const columns=list&&['mosaic','trio'].includes(placement)?'pair':placement;
       const size=b.rows.filter(r=>!r.hidden).length;
@@ -736,7 +751,7 @@ function applyCollection(p,key){
   const [,index,color,art,font,tone,placement,shell]=collections[key];
   Object.assign(p,{composition:'standard',layout:layouts[index],color,art,font,shell});
   for(const page of p.pages)for(const b of page.blocks){
-    if(!['intro','contact'].includes(b.kind)&&b.placement!=='free')
+    if(!b.locked&&!['intro','contact'].includes(b.kind)&&b.placement!=='free')
       Object.assign(b,{tone,placement,center:shell==='center'});
   }
 }
@@ -762,7 +777,7 @@ function catalogItem(r,fallback,paytr){
 // Absence of a density preserves the exact v2 layout. Overrides survive preset changes.
 const densities={classic:'Mevcut düzen',minimal:'Minimal',modern:'Modern',rich:'Zengin',premium:'Premium',experimental:'Deneysel'};
 const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',glass:'Cam efekti',brutal:'Brutalist',retro:'Retro',
-  future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal'};
+  future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal',deco:'Art Deco',nordic:'İskandinav',swiss:'Swiss Design',maximal:'Maksimalist',soft:'Soft UI',technical:'Teknolojik'};
 const extras={
   rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
   gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
@@ -815,6 +830,21 @@ function photoProject(key){
   return p;
 }
 
+// A seed rotates compatible cover directions. Greedy selection rewards structural
+// differences from all previously selected alternatives, not only the original.
+function seededDirections(p,seed){
+  let hash=0;
+  for(const char of String(seed))hash=(Math.imul(hash,31)+char.codePointAt(0))>>>0;
+  const pool=variants(p).concat(variants(design(p,5)).slice(0,4));
+  const results=[pool.splice(hash%pool.length,1)[0]];
+  while(results.length<3){
+    const score=v=>Math.max(...results.map(other=>designScore(v,other)));
+    pool.sort((a,b)=>score(a)-score(b));
+    results.push(pool.shift());
+  }
+  return results;
+}
+
 ;
 // Generated CSS and optional browser behavior live together so portable exports
 // need no CDN and server exports can use a separate script under their CSP.
@@ -830,11 +860,17 @@ const palettes={
   cinema:['#141414','#fff9eb','#201f20','#ffda98','#211c17','Georgia,serif','0'],
   nature:['#f6f5e8','#203e2b','#dfe5c9','#235939','#fff','Georgia,serif','32px'],
   neon:['#11101d','#faf9ff','#282041','#cbfa59','#141127','Arial,sans-serif','14px'],
+  deco:['#152b2d','#ffeccc','#193234','#ecc372','#182b2d','Georgia,serif','0'],
+  nordic:['#fbfaf7','#293d40','#e8ede8','#325452','#fff','Arial,sans-serif','6px'],
+  swiss:['#fafafa','#101010','#eee','#c42416','#fff','Arial,sans-serif','0'],
+  maximal:['#fff4cd','#331749','#ffb7d2','#55219c','#fff','Georgia,serif','48px'],
+  soft:['#edf1f8','#283350','#e5ebf5','#495597','#fff','Arial,sans-serif','26px'],
+  technical:['#0b1720','#daeff6','#102431','#63e1d4','#102431','monospace','4px'],
   press:['#fffdf5','#1d1b1a','#edeae0','#92261c','#fff','Georgia,serif','0']
 };
 function themeCSS(opts){
   const colors=palettes[opts.style];
-  const dark=['glass','future','cinema','neon'].includes(opts.style);
+  const dark=['glass','future','cinema','neon','deco','technical'].includes(opts.style);
   const [paper,fg,stage,accent,onAccent,font,radius]=colors||palettes.minimal;
   const heroInk=opts.style==='luxury'?'#fff4dc':fg;
   return `
@@ -881,6 +917,14 @@ body.styled,body.alternate{background:var(--paper);color:var(--fg);--r:var(--rou
 .level-experimental.shelf #intro h1{font-size:clamp(30px,4.9vw,96px)}
 .level-experimental.shelf #intro .visual{transform:rotate(3deg);box-shadow:9px 9px var(--accent);border-radius:var(--round)}
 .level-experimental .module .rows>article.plain{padding:13px;border:1px solid currentColor;border-radius:var(--round)}
+.look-deco .module h2,.look-deco header>a{text-transform:uppercase;letter-spacing:.08em;border-block:4px double;padding-block:.3em}
+.look-nordic .module .rows{gap:clamp(18px,4vw,70px)}.look-nordic .copy h1{font-weight:300;letter-spacing:-.03em}
+.look-swiss .module{border-top:6px solid}.look-swiss #intro h1{font-weight:900;letter-spacing:-.07em}
+.look-swiss .module h2:before{content:'■ ';color:#d33320}
+.look-maximal .module h2{font-style:italic;font-size:clamp(36px,6vw,108px)}.look-maximal #intro .action{box-shadow:5px 5px var(--fg)}
+.look-soft .rows>article.plain{padding:22px;border-radius:26px;box-shadow:9px 9px 22px #21315a24,-7px -7px 20px #ffffff42}
+.look-technical #intro{background-image:linear-gradient(#89ceff12 1px,transparent 1px),linear-gradient(90deg,#89ceff12 1px,transparent 1px);background-size:32px 32px}
+.look-technical .module h2:before{content:'[+] ';color:var(--accent)}
 .look-luxury header>a{font-weight:400;letter-spacing:.02em}
 .look-luxury .copy h1{font-style:italic}
 .look-luxury #intro .copy small{color:var(--accent)}
@@ -3100,7 +3144,7 @@ function designPanel(p){
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
-    el('hr'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
+    el('hr'),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
@@ -3346,6 +3390,7 @@ function wizard(){
     select('Görsel dil',info.aesthetic,aesthetics,v=>info.aesthetic=v),
     select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
     plan,el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
+    button('Önce 3 tasarım gör',()=>directionGallery(generate(info),true),'wide'),
     button('Siteyi oluştur →',()=>add(generate(info)),'primary wide'));
 }
 
@@ -3387,7 +3432,8 @@ function positionBoard(r,index,update){
 function sectionSettings(b,edit){
   const s=styling(b);
   const set=(k,v)=>edit(item=>item[k]=v);
-  panel.append(select('Yerleşim',s.placement,placements,v=>set('placement',v)),
+  panel.append(button(s.locked?'Yerleşim kilidini aç':'Yerleşimi kilitle',()=>set('locked',!s.locked),'wide'),
+    select('Yerleşim',s.placement,placements,v=>set('placement',v)),
     select('Kart stili',s.tone,treatments,v=>set('tone',v)),
     select('Hizalama',s.center?'center':'left',{left:'Sola',center:'Ortaya'},v=>set('center',v==='center')),
     select('Dikey boşluk',s.spacing,{0:'Minimum',3:'Dar',6:'Normal',9:'Geniş',14:'Çok geniş'},v=>set('spacing',Number(v))));
@@ -3543,6 +3589,25 @@ function workspaceControls(){
   document.addEventListener('keydown',keys);
   frame.addEventListener('load',()=>frame.contentDocument?.addEventListener('keydown',keys));
   apply();
+}
+
+function directionGallery(p,create){
+  const grid=el('div','','library'),seed=field('Tasarım kodu','1',refreshDirections);
+  function refreshDirections(value){
+    grid.replaceChildren();
+    for(const v of seededDirections(p,value)){
+      const option=button(v.layout+' · '+shells[v.shell],()=>{
+        if(create)add(v);
+        else{$('dialog').close();change(n=>Object.assign(n,v));}
+      },'project');
+      const clip=el('span','','miniature'),preview=el('iframe');
+      preview.title=v.layout;preview.setAttribute('sandbox','');preview.tabIndex=-1;
+      preview.srcdoc=render(v,create?0:page,false,'off');
+      clip.append(preview);option.prepend(clip);grid.append(option);
+    }
+  }
+  refreshDirections('1');
+  showDialog('Üç tasarım yönü',el('p','Aynı başlangıç ve kod aynı seçenekleri üretir. Kartı seçerek uygula. Bölüm kilidi yerleşimi korur. Genel renk ve yazı tipi değişebilir.'),seed,grid);
 }
 
 </script>
