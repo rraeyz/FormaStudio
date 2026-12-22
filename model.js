@@ -75,7 +75,7 @@ function design(p,offset=1){
     features:['arch','form','sun']
   }[sectors[briefs.findIndex(b=>b[0]===p.sector)]];
   const art=pool[index%pool.length];
-  return {...p,layout:layouts[index],color:swatches[index][0],art,font:'auto'};
+  return {...p,composition:'standard',layout:layouts[index],color:swatches[index][0],art,font:'auto'};
 }
 const focusOptions={
   'left top':'Sol üst','center top':'Üst','right top':'Sağ üst',
@@ -371,7 +371,7 @@ const collections={
 };
 function applyCollection(p,key){
   const [,index,color,art,font,tone,placement,shell]=collections[key];
-  Object.assign(p,{layout:layouts[index],color,art,font,shell});
+  Object.assign(p,{composition:'standard',layout:layouts[index],color,art,font,shell});
   for(const page of p.pages)for(const b of page.blocks){
     if(!['intro','contact'].includes(b.kind)&&b.placement!=='free')
       Object.assign(b,{tone,placement,center:shell==='center'});
@@ -417,7 +417,7 @@ function visualOptions(p){
   const effects={};
   for(const k of Object.keys(extras))if(typeof p.effects?.[k]==='boolean')effects[k]=p.effects[k];
   const text=k=>typeof p[k]==='string'?p[k]:'';
-  return {density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
+  return {composition:pick(p.composition,compositions,'standard'),density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
 }
 function experience(p){
   const opts=visualOptions(p),d=opts.density;
@@ -425,4 +425,29 @@ function experience(p){
   const flags={};
   for(const key of Object.keys(extras))flags[key]=opts.effects[key]??levelDefaults[d].includes(key);
   return {...opts,style,flags};
+}
+
+// Each starter is a new editable project. Assets are copied into normal image
+// fields so the export never needs the studio's example library.
+const compositions={standard:'Seçili düzen',atelier:'Atölye · ürün vitrini',feast:'Sofra · fotoğraflı menü'};
+function photoProject(key){
+  const store=key==='torna';
+  if(!store&&key!=='suma')throw Error('Bilinmeyen örnek');
+  const p=fresh(store?7:1),home=p.pages[0],items=home.blocks[1];
+  const [cover,...photos]=photoSets[key];
+  p.composition=store?'atelier':'feast';
+  p.density='premium';p.aesthetic=store?'luxury':'nature';
+  p.effects={theme:false,rail:store,search:false,categories:false,favorites:store,compare:false};
+  home.image=cover;
+  home.alt=store?'Zeytin dalıyla toprak vazo ve iki seramik kâse':'Antakya mezeleri ve taş fırın ekmeği';
+  home.tag=store?'Seramik atölyesi':'Antakya · Mevsim mutfağı';
+  home.description=store?'Elde şekillenen, küçük serilerle üretilen seramikler. Her parçada ustasının izi var.':'Taş fırından çıkan ekmek, taze zahter ve nesillerdir paylaştığımız Hatay tarifleri.';
+  items.title=store?'Atölyeden seçkiler':'Mevsim menüsü';
+  items.rows.forEach((r,i)=>{r.image=photos[i];r.alt=r.title;});
+  const story=block('story');
+  story.title=store?'Atölye':'Mutfağımız';
+  story.rows=[row(store?['01  /  Süreç','Çamurdan fincana','Her fincanı tornada tek tek çekiyor, kulpunu elde takıyoruz. Fırından çıkana kadar sırın alacağı tonu biz de merakla bekliyoruz.']:
+    ['Suma · Antakya','Sofranın ortasında','Bizde ilk önce sıcak ekmek gelir. Ardından zeytinyağlılar, nar ekşili mezeler ve taş fırından çıkan tepsi kebabı sofranın ortasında yerini alır.'])];
+  home.blocks.splice(2,0,story);
+  return p;
 }

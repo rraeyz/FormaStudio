@@ -252,3 +252,25 @@ test('Spin frames use local assets, respect visibility and reject non-images',()
   card.hidden=false;card.frames.push('https://example.org/not-an-image');
   assert.doesNotMatch(render(p),/<template data-spin>/);
 });
+
+const examples=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
+  '\n;({photoProject,variants,applyCollection,collections})',{URL,TextEncoder,Blob,atob,structuredClone});
+for(const [key,scene] of [['suma','feast'],['torna','atelier']]){
+  test(key+' starter survives edits, export and content filtering',()=>{
+    const p=verifyProject(examples.photoProject(key));
+    assert.equal(p.composition,scene);
+    assert.ok(render(p).includes('edition '+scene));
+    const rows=p.pages[0].blocks[1].rows;
+    assert.ok(rows.every(r=>r.image.startsWith('data:image/webp;base64,')&&r.alt));
+    const files=siteEntries(p);
+    assert.equal([...files.keys()].filter(f=>f.startsWith('assets/')).length,4);
+    assert.doesNotMatch(files.get('index.html'),/data:image|photos\.js/);
+    rows[0].hidden=true;
+    assert.equal(render(p).includes(rows[0].image),false);
+    assert.equal(examples.photoProject(key).pages[0].blocks[1].rows[0].hidden,undefined);
+    assert.equal(verifyProject({...p,composition:'<img>'}).composition,'standard');
+    assert.ok(examples.variants(p).every(v=>v.composition==='standard'));
+    examples.applyCollection(p,Object.keys(examples.collections)[0]);
+    assert.equal(p.composition,'standard');
+  });
+}

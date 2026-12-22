@@ -365,3 +365,85 @@ function mountExperience(doc){
     }
   }
 }
+
+const compositionCSS=`
+body.edition{background:var(--paper);color:var(--fg)}
+.edition.shell-auto header{padding:18px 5%;border-bottom:1px solid #8884}
+.edition.shell-auto header>a{display:flex;align-items:center;font:500 38px/1 Georgia,serif;letter-spacing:-.055em}
+.edition.shell-auto header>a:before{display:none}
+.edition header svg{width:35px;height:38px;margin-right:11px;flex:none}
+.edition.shell-auto header nav{font:500 14px Arial,sans-serif;gap:34px}
+.edition.shell-auto header nav a:last-child{border:1px solid;border-radius:60px;padding:11px 20px}
+.edition #intro .copy small{font:600 11px/1.4 Arial,sans-serif;letter-spacing:.22em;color:inherit}
+.edition #intro .copy p{font:400 clamp(16px,1.28vw,21px)/1.6 Arial,sans-serif;max-width:41ch}
+.edition #intro .action{margin-top:26px;padding:17px 27px;border-radius:34px;font-weight:500}
+.edition .module{padding:4.2% 5% 5.4%}
+.edition .module h2{font:400 clamp(34px,4vw,74px)/1.1 Georgia,serif;letter-spacing:-.05em}
+.edition .module h2:after{display:none}
+.edition .module.auto .rows>article.plain{border:0;padding:0;box-shadow:none;background:transparent;color:inherit}
+.edition .module.story.auto{background:var(--stage);color:var(--hero);display:grid;grid-template-columns:1fr 1.4fr;align-items:start}
+.edition .story.auto .rows{margin:0}
+.edition .story.auto h3{font:400 30px Georgia,serif}
+body.atelier.shelf #intro{padding:0;flex-direction:row-reverse;gap:0;align-items:stretch;justify-content:space-between;background:var(--paper);color:var(--fg)}
+body.atelier.shelf #intro .visual{width:52%;min-height:44vw;border:none;border-radius:0;box-shadow:none;transform:none}
+body.atelier.shelf #intro .copy{width:48%;padding:4% 4% 4% 6%}
+body.atelier.shelf #intro .copy small:before{display:inline-block;content:'';width:38px;height:1px;vertical-align:middle;background:currentColor;margin-right:16px}
+body.atelier.shelf #intro h1{font:400 clamp(44px,7.5vw,152px)/.96 Georgia,serif;letter-spacing:-.062em;margin:.26em 0}
+body.atelier.shelf #intro .action{background:var(--fg);color:var(--paper)}
+.atelier .slidebar{margin-top:clamp(24px,3.8vw,62px)}
+.atelier .slidebar button{width:38px;height:38px;min-height:38px}
+.atelier .shop.auto{position:relative}
+.atelier .shop.auto .shop-tools{margin-top:15px}
+.atelier .shop.auto .shop-tools output:empty{display:none}
+.atelier .shop.auto .rows{gap:2vw;margin-top:30px}
+.atelier .shop.auto article.plain>img{aspect-ratio:1.1;border-radius:0}
+.atelier .shop.auto .rows article.plain h3{font:400 28px Georgia,serif}
+.atelier .shop.auto .rows article.plain strong{font-size:16px;margin:10px 0}
+.atelier .shop.auto .rows article.plain p{margin:.25em 0}
+.atelier .shop.auto article.plain .more{margin-top:12px}
+.atelier .shop.auto article.plain .store-actions button[aria-label]{position:absolute;right:13px;top:13px;background:var(--paper);color:var(--fg);font-size:20px;line-height:1;width:42px;border:0}
+@media(min-width:800px){
+.atelier.fx-favorites:not(.fx-search):not(.fx-compare):not(.fx-categories) .shop.auto .shop-tools{position:absolute;right:5%;top:4.2vw;margin:0}
+.atelier.fx-favorites:not(.fx-search):not(.fx-compare):not(.fx-categories) .shop.auto h2{padding-right:150px}
+}
+body.feast.table #intro{min-height:clamp(500px,45vw,800px);padding:6% 5%;justify-content:center;align-items:center;background:#181508;color:#fff9e9}
+body.feast.table #intro .visual{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden}
+body.feast.table #intro .visual>*{border-radius:0}
+body.feast.table #intro .visual:after{inset:0;opacity:1;transform:none;border:none;border-radius:0;background:radial-gradient(ellipse,#140e05bb,#120d055c),#120d052b}
+body.feast.table #intro .copy{text-align:center;width:100%;text-shadow:0 2px 10px #0006}
+body.feast.table #intro .copy p{margin:auto;opacity:1;max-width:48ch}
+body.feast.table #intro h1{font:italic 400 clamp(55px,8.6vw,160px)/1 Georgia,serif;letter-spacing:-.055em;margin:.2em 0}
+body.feast.table #intro .action{background:#fff7df;color:#382315}
+.feast #intro .slidebar{justify-content:center}
+.feast .menu.auto h2{text-align:center}
+.feast .menu.auto h2:before,.feast .menu.auto h2:after{content:'✳';font:400 .4em Georgia,serif;vertical-align:middle;display:inline-block;margin:0 1em;background:none;height:auto;width:auto}
+.feast .menu.auto .rows{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:32px}
+.feast .menu.auto .rows article.plain{display:block;text-align:center}
+.feast .menu.auto .rows article.plain img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50% 50% 5px 5px;margin:0 auto 24px}
+.feast .menu.auto .rows article.plain p{margin:10px auto}
+.feast .menu.auto .rows article.plain b{display:block;margin:12px auto;max-width:100%}
+@media(max-width:680px){
+.edition.shell-auto header{padding:15px 5%;gap:12px;justify-content:center}
+.edition.shell-auto header nav{gap:12px;font-size:13px;justify-content:center}
+.edition.shell-auto header nav a:last-child{padding:7px 11px}
+.edition.shell-auto header>a{font-size:30px}
+.edition header svg{height:29px;width:28px}
+.edition .module{padding:38px 6%}
+.edition .module.story.auto{display:block}
+.edition .story.auto .rows{margin-top:24px}
+body.atelier.shelf #intro{flex-direction:column}
+body.atelier.shelf #intro .visual{width:100%;height:81vw}
+body.atelier.shelf #intro .copy{width:100%;padding:28px 6%}
+body.atelier.shelf #intro h1{font-size:clamp(48px,14vw,80px)}
+.atelier .shop.auto .rows{gap:34px;grid-template-columns:minmax(0,1fr)}
+body.feast.table #intro{padding:64px 6%;min-height:460px}
+body.feast.table #intro h1{font-size:clamp(52px,16vw,84px)}
+.feast .menu.auto h2:before,.feast .menu.auto h2:after{margin:0 .6em}
+}
+`;
+function editionMark(key){
+  const shape=key==='atelier'?
+    '<path d="M14 4h12v6c0 6 10 7 10 16 0 6-4 10-8 11H12c-4-1-8-5-8-11 0-9 10-10 10-16zM7 19q13 8 26 0M5 24q15 8 30 0M14 8h12"/>':
+    '<path d="M6 35Q19 29 30 6M13 30Q2 25 7 14q9 6 6 16M20 22Q10 15 16 7q8 5 4 15M24 16Q24 4 35 3q0 10-11 13M15 29q9-8 18-3-7 10-18 3M22 21q6-8 15-6-3 8-15 6"/>';
+  return '<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">'+shape+'</svg>';
+}

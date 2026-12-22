@@ -4,6 +4,12 @@ FormaStudio, çevrimdışı çalışan bir site editörüdür. Sektör içerikle
 
 [Ekip çalışması, işletme paneli, stok, PayTR ve Docker kurulumu](KURULUM.md)
 
+## Fotoğraflı örnekler
+
+**Site oluştur** ekranından Torna veya Suma kartını seçerek düzenlenebilir tek sayfalık bir proje aç. Torna ürünleri, favorileri ve kapak galerisini öne çıkarır. Suma tam genişlikte bir kapak ve fotoğraflı menü kullanır. Her iki örnekte de sayfa kapağını, kart görsellerini, metinleri ve fiyatları değiştirebilirsin. Fotoğraf görünümlü örnekler yapay zekâyla üretildi. Yayına almadan önce görselleri, iletişim adresini ve ürün bilgilerini işletmen için kontrol et.
+
+Kendi içeriğini koruyarak **Tasarım → Sayfa kompozisyonu** alanından Atölye veya Sofra seçebilirsin. Seçili düzen seçeneği önceki düzene döner. Yeni düzen veya hazır stil seçmek kompozisyonu sıfırlar. Çevrimdışı görsel setleri `photos.js` içinde yer alır. Dışa aktarılan siteler yalnız kullanılan görselleri içerir.
+
 ## Tasarım seçenekleri
 
 Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile açılır. **Tasarım** panelinden Minimal, Modern, Zengin, Premium ve Deneysel arasında geçiş yapabilir, 12 görsel dilden birini yoğunluktan bağımsız seçebilirsin. Metinler ve fotoğraflar korunur.

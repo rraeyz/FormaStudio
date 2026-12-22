@@ -385,7 +385,7 @@ let optionsOpen=false;
 function designPanel(p){
   const grid=el('div','','grid');
   layouts.forEach((v,i)=>{
-    const b=button(v,()=>change(n=>n.layout=v),v===p.layout?'active':'');b.prepend(thumbnail(i));grid.append(b);
+    const b=button(v,()=>change(n=>{n.layout=v;n.composition='standard';}),v===p.layout&&(!p.composition||p.composition==='standard')?'active':'');b.prepend(thumbnail(i));grid.append(b);
   });
   const strip=el('div','','strip');
   swatches[layouts.indexOf(p.layout)].forEach(color=>{
@@ -407,6 +407,7 @@ function designPanel(p){
     property('Kapak videosu · HTTPS MP4','film','site','url'),
     el('p','Video yayınlanan sitede ziyaretçi oynatınca dış kaynaktan yüklenir.'));
   panel.append(el('h2','Tasarım'),
+    select('Sayfa kompozisyonu',opts.composition,compositions,v=>change(n=>n.composition=v)),
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
@@ -591,7 +592,14 @@ function wizard(){
     plan.textContent=(info.multi?'Sayfalar · ':'Bölümler · ')+['Ana sayfa',first,second].join(' / ');
   };
   update();
-  showDialog('Site oluştur',
+  const samples=el('div','','photo-start');
+  for(const [key,label] of [['torna','Torna · Mağaza'],['suma','Suma · Restoran']]){
+    const card=button(label,()=>add(photoProject(key)));
+    const image=el('img');image.alt='';image.src=photoSets[key][0];
+    card.prepend(image);samples.append(card);
+  }
+  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,
+    el('h3','Kendi siteni oluştur'),
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),
     field('İşletmeni veya projeni anlat','',v=>info.description=v,'area'),

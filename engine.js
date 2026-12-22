@@ -34,13 +34,16 @@ function renderBlock(b,id,p){
 }
 function render(project,index=0,standalone=false,runtime="inline"){
   const p=project.version?project:migrate(project);
-  const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476',mode=modes[layouts.indexOf(p.layout)];
+  const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476';
+  let mode=modes[layouts.indexOf(p.layout)];
   const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
   const opts=experience(p),flags=opts.flags;
+  const edition=opts.composition!=='standard';
+  if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
   const dynamic=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length))||enabled.length||opts.film||(opts.notice&&opts.deadline);
-  const classes=[...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
-  const enhanced=styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
+  const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
+  const enhanced=edition||styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
   const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer></script>':
     '<script>('+mountExperience.toString()+')(document);</script>';
   const end=opts.deadline+'+03:00';
@@ -309,7 +312,8 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
   .module.menu img{margin-bottom:14px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
-</style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a>${navigation}${toggle}</header>
+${edition?compositionCSS:''}
+</style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
 <footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;
 }
