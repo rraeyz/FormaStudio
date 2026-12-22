@@ -2,6 +2,8 @@
 
 22 Aralık 2026 itibarıyla teslim kapsamı ve test ayrıntıları CHANGELOG.md ve TEST_REPORT.md içinde.
 
+- [x] Linux menüsünden çevrimdışı başlatma ve kısayol kaldırma desteği ekle.
+
 ## Öncelikli
 
 - [ ] Mobilde büyük fotoğraf kütüphanesi, kota dolması ve sürüm yedeğinden geri dönüşü test et. Fotoğraf paketlerini talebe göre yükle.

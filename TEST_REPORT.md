@@ -22,3 +22,7 @@ Genişlikler 320, 360, 390, 412, 768, 1024, 1366, 1440 ve 1920 pikseldir. Tarama
 Lighthouse 13.9.1 ile Torna statik paketinin ana sayfası yerel HTTP üzerinden mobil profilde üç kez ölçüldü. Performans 96, 98 ve 100, erişilebilirlik ve SEO her ölçümde 100 çıktı. Son ölçümde LCP 1,2 saniye ve CLS 0,004 oldu. Sonuçlar geliştirme sırasında alındı. Canlı sunucuyu, diğer sayfaları ve gerçek ziyaretçi koşullarını kapsamaz.
 
 Gerçek cihaz, Firefox, WebKit, dış PayTR altyapısı, üretim yükü, kapsamlı güvenlik denetimi ve gerçek müşteri verileri denenmedi. Detaylı kurulum KURULUM.md içinde.
+
+## Linux kısayolu
+
+Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop-file-validate kontrolünü geçti. Kısayol kaldırma denendi. Brave 158 ile geçici bir profilde yerel HTML açıldı, marka değiştirildi, tarayıcı yeniden başlatıldı ve kayıt doğrulandı. Gök Atlası örneğinin önizleme başlığı doğrulandı.

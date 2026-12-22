@@ -2,6 +2,7 @@
 
 ## 22 Aralık 2026
 
+- Linux kullanıcı menüsü için kur.py eklendi. Ayrıntılı editör belgeleri KILAVUZ.md dosyasına taşındı.
 - Proje kartlarına gerçek önizleme, son düzenleme sırası, klasörler, favoriler ve durum süzgeci eklendi.
 - Açık ve koyu tema, dar panel, önizleme ölçeği ve kısayollar eklendi.
 - Yerel sürüm geçmişi geri yüklemeden önce mevcut hâli saklıyor. Teklif, bakım, abonelik ve teslim alanları müşteri kaydına eklendi.

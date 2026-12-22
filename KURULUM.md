@@ -1,5 +1,7 @@
 # FormaStudio kurulumu
 
+[Tek kişilik kullanım ve Linux menü kısayolu](README.md#hemen-aç)
+
 Tek dosyalı editör, ortak proje sunucusu ve bir müşteriye teslim edilen site ayrı çalışır. PayTR seçilmedikçe çevrimiçi ödeme hizmetine bağlantı kurulmaz.
 
 | İhtiyaç | Başlangıç | Veri |

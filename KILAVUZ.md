@@ -1,0 +1,142 @@
+# FormaStudio kullanım kılavuzu
+
+FormaStudio, çevrimdışı çalışan bir site editörüdür. Sektör içeriklerini, sayfa düzenlerini ve stilleri bir araya getirir. Statik site ve isteğe bağlı Node.js sunucu paketi üretir. Tek kişilik editör hesap, ücretli API veya yapay zekâ modeli gerektirmez.
+
+[Ekip çalışması, işletme paneli, stok, PayTR ve Docker kurulumu](KURULUM.md)
+
+## Fotoğraflı örnekler
+
+**Site oluştur** ekranından Torna, Suma veya Gök Atlası kartını seçerek düzenlenebilir tek sayfalık bir proje aç. Torna ürünleri, favorileri ve kapak galerisini öne çıkarır. Suma tam genişlikte bir kapak ve fotoğraflı menü kullanır. Gök Atlası bir gözlem gecesinin programını gösterir. Torna ve Suma’da sayfa kapağını, kart görsellerini, metinleri ve fiyatları değiştirebilirsin. Fotoğraf görünümlü örnekler yapay zekâyla üretildi. Yayına almadan önce görselleri, iletişim adresini ve ürün bilgilerini işletmen için kontrol et.
+
+Kendi içeriğini koruyarak **Tasarım → Sayfa kompozisyonu** alanından Atölye veya Sofra seçebilirsin. Seçili düzen seçeneği önceki düzene döner. Yeni düzen veya hazır stil seçmek kompozisyonu sıfırlar. Çevrimdışı görsel setleri `photos.js` içinde yer alır. Dışa aktarılan siteler yalnız kullanılan görselleri içerir.
+
+## Tasarım seçenekleri
+
+Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile açılır. **Tasarım** panelinden Minimal, Modern, Zengin, Premium ve Deneysel arasında geçiş yapabilir, 18 görsel dilden birini yoğunluktan bağımsız seçebilirsin. Metinler ve fotoğraflar korunur.
+
+- **Efektler ve mağaza araçları** altında her ayar otomatik, açık veya kapalı olabilir. Otomatik seçim yoğunluğu izler. Manuel seçimler, otomatik ayarlara dönene kadar korunur.
+- **Duyuru** alanına kampanyayı yaz. İsteğe bağlı bitiş saati Türkiye saatidir. Kapak videosu için doğrudan HTTPS video adresi gerekir. Video oynatılınca tarayıcı ilgili sunucuya bağlanır.
+- **Ürünler** için kategori, rozet ve 360° görünüm eklenebilir. Aynı ürünü çevresinden çektiğin 2–36 fotoğrafı numaralandırıp birlikte yükle. Kareler en fazla 800 piksele küçültülür. Fazla fotoğraf proje boyutunu artırır. 3B model içe aktarımı yoktur.
+- **Mağaza** arama, fiyat sıralaması, kategori filtresi, hızlı görünüm ve en fazla üç ürünü karşılaştırma sunar. Favoriler tarayıcıda yerel olarak saklanır. Kalıcı bir ürün kodu kullan. Depolama kapalıysa seçimler sayfa yenilenince kaybolur.
+- **Bölümler** panelinde mağaza bulunan sayfalara marka hikâyesi, müşteri değerlendirmeleri ve Instagram galerisi eklenebilir. Yorumlar, fotoğraflar ve gönderi bağlantıları elle girilir.
+- Etkileşimli özellikleri canlı önizlemede veya dışa aktarılmış sitede dene. Tasarım karşılaştırma sunumu statiktir. ZIP paketinde üretilen `experience.js` dosyasını HTML dosyalarıyla birlikte yayınla.
+
+## Çalıştırma
+
+- [FormaStudio.html dosyasını indir](https://github.com/rraeyz/FormaStudio/raw/refs/heads/main/FormaStudio.html) ve güncel bir tarayıcıda aç. Taşınabilir sürümün tüm kaynakları bu dosyada.
+- Alternatif olarak [kaynak ZIP dosyasını](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) indir, klasöre çıkar ve **index.html** dosyasını aç. Bu sürümde JS ve CSS dosyalarını bir arada tut.
+- Yerel dosya erişimi kısıtlı tarayıcılarda proje klasöründen `python -m http.server 8000 --bind 127.0.0.1` çalıştır ve [yerel editörü](http://127.0.0.1:8000) aç.
+
+## İlk site
+
+1. **Site → Yeni site oluştur** ile sektör, marka, açıklama ve iletişim bilgilerini gir. Tek sayfa veya bağlantılı üç sayfa seç. Örnek içerik gerçek işletme verisi değildir. Tüm fiyatları, tarihleri ve diğer örnekleri kontrol et.
+2. **Sayfalar** ile menü adlarını ve sayfa sırasını düzenle. İlk sayfa her zaman index.html olur. Düğmeyi ilk içerik bölümüne veya sonraki sayfaya bağlayabilirsin.
+3. **Bölümler** ile yeni bileşen ekle. Sürükleyerek veya oklarla sırala. Başlık, açıklama ve görselleri düzenle. Desteklenen tarayıcılarda önizlemedeki bölüme tıklayarak editörünü açabilirsin.
+4. **Tasarım** ile sayfa düzenini, başlık tipografisini, kapak çizimini ve rengi seç. Yeni kombinasyon düğmesi metin ve yüklenen fotoğrafları korur.
+5. **Müşteri** bölümündeki proje adı, teslim durumu, müşteri ve özel notlar web sitesinde yer almaz. Sürüm kopyası, projeler listesinde bağımsız ve düzenlenebilir bir kopya oluşturur.
+6. **Kontrol** ile metin ve görsel açıklaması uyarılarını incele. Sayfaları tara düğmesi 320, 360, 390, 412, 768, 1024, 1366, 1440 ve 1920 pikselde yatay taşmayı sınar. Ayrıca görsel yüklemesini ve sayfa içi bağlantıları denetler. Renk, okunabilirlik, görsel lisansları ve içerik doğruluğu için ayrıca insan kontrolü gerekir.
+7. **Dışa aktar** menüsünden çıktı al.
+
+| Çıktı | İçerik |
+| --- | --- |
+| Site ZIP | Birbirine bağlı HTML sayfaları, tekilleştirilmiş yerel görseller. Geçerli HTTPS site adresi girildiğinde sitemap.xml ve robots.txt eklenir. |
+| Sunuculu ZIP | Node.js 24 uygulaması, site dosyaları ve KURULUM.txt. Randevu, sepet veya iletişim formu açıkken kullanılabilir. |
+| Tek HTML | Aktif sayfa, gömülü görseller ve sayfa içi gezinme. Diğer sayfalar bu çıktıya dahil edilmez. |
+| JSON | Düzenlenebilir proje, görseller ve özel müşteri bilgileri. Yayımlama. |
+
+Statik ZIP paketinin içeriğini klasör yapısını koruyarak statik sunucuna taşı. Editör dosyalarını sunucuya yüklemek gerekmez. Alt dizine kurarken site adresine dizini de ekle. Robots.txt dosyası alan adı kökünde kullanılır.
+
+## İçerik ve tasarım
+
+Etkinlik, restoran, SaaS, portföy, dergi, kurumsal, eğitim, ürün vitrini, konaklama, emlak, kuaför, spor, bilim kulübü, mimarlık, sanat, fotoğrafçılık, klinik, hukuk, otomotiv, inşaat, seyahat, dernek, oyun stüdyosu ve kreatif ajans için hazır başlangıçlar vardır. Panorama, Dergi, Vitrin, Afiş, Sinema, Katalog, Tuval ve Stüdyo düzenleri kullanılabilir.
+
+Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri, yazılar, ders planı, ürünler, metin ve fotoğraf, sorular, paketler, yorumlar, rakamlar ve ekip bölümleri eklenebilir. Görseller JPEG, PNG veya WebP olarak yüklenir. Dosya sınırı 12 MB, dönüştürme sırasında uzun kenar en fazla 1800 pikseldir.
+
+### Tasarım seçenekleri
+
+**Tasarım** sekmesinde 24 hazır stil, 10 ana düzen ve 7 menü biçimi vardır. Bir stil uygulamak düzeni, kartları, yazı tipini ve renkleri birlikte değiştirir. Fotoğraflar ve elle yerleştirilmiş serbest ızgara kartları korunur. Renk önerileri için önce logo veya sayfa kapağı yükle. Benzerlik yüzdesi diğer kayıtlarla düzen, başlık tipi, renk, kapak ve bölüm ayarları üzerinden hesaplanır. Görsel kalite puanı değildir.
+
+- **Sofra** düzeni, dairesel bir kapak ve fiyatları ayıran menü satırları sunar. **Raf** düzeni, geniş ürün görseli ve koleksiyon kartları kullanır. Mevcut projelerde Tasarım sekmesinden düzeni veya hazır stili seçebilirsin.
+- **Kart çizimi** ürün, portföy ve ekip kartlarında fotoğraf yüklenene kadar gösterilecek çizimi belirler. Çizimi öğeyle birlikte saklamak için listeden seç. Görselsiz seçeneği çizimi kapatır. Yüklediğin fotoğraf her zaman önceliklidir.
+- **Tasarım → 5 alternatifi karşılaştır → Sunumu indir** ile açık sayfanın beş önerisini tek HTML dosyasında müşteriye gönder. Müşteri dosyayı tarayıcıda açıp düzeni ve telefon genişliğini seçebilir. Tercih ettiği numarayı ve adı sana iletir. Dosya seçimi sunucuya göndermez. Sunumda görünür içerikler ve iletişim bilgileri yer alır. Dış bağlantılar kapalıdır.
+- **5 alternatifi karşılaştır** aynı içeriği beş farklı kapak ve menüyle gösterir. Mobil ve masaüstü önizlemeleri arasında geçiş yapabilirsin. Serbest ızgara korunur.
+- **Bölümler → Bölüm adı** altında 6 yerleşim ve 8 kart stili seçilebilir. Serbest ızgarada 12 sütun bulunur. Sağa ve sola taşımak için kartın çubuğunu, boyutlandırmak için sağ kenarı kullan. Çakışan kartlar aşağı geçer. Dar ekranlarda sütunlar birleşir.
+- Önizlemede ana başlık, üst bilgi, açıklama ve desteklenen kart metinlerine çift tıkla. Enter ile uygula, Escape ile vazgeç. Tarayıcı yerel dosyalardaki çerçeve erişimini engelliyorsa yan paneli kullan.
+- Kartlar **Taslak** durumundayken dışa aktarılmaz. Bağlantılar için HTTPS adresi gerekir. Ödeme sağlayıcının oluşturduğu ürün bağlantısını ve düğme metnini kartta tanımlayabilirsin. FormaStudio harici bağlantıların tahsilat sonucunu doğrulamaz. PayTR sepeti ayrıca yapılandırılır.
+
+### Müşteri düzeltmeleri
+
+**Müşteri → İçerik paneli indir** ile sadece paylaşıma açık metinleri içeren çevrimdışı düzenleme formu oluştur. Müşterin HTML dosyasını açıp değişikliklerini JSON olarak indirir. Bu dosyayı aynı projenin **Müşteri düzeltmelerini aç** alanından yükle. Farkları inceleyip uygula. Kaynak metin değişmişse çakışan düzeltmeler kabul edilmez. Bu işlem siteyi internete yayımlamaz.
+
+## Sunucu paketi
+
+1. **Site → Sunucu hizmetleri** altında iletişim formu, sepet veya randevuyu seç. Sipariş için en az bir görünür ürün içeren Ürün vitrini bölümü gerekir. Randevu süresini, açık günleri, kapalı tarihleri ve aynı anda kaç kişiye hizmet vereceğini seç. Takvim Türkiye saatini kullanır.
+2. **Dışa aktar → Sunuculu site** ile paketi ayrı klasöre çıkar. Node.js 24 ile o klasörde `node server.mjs` çalıştır. Ek paket kurulumu gerekmez.
+3. [Yerel siteyi aç](http://127.0.0.1:3000). Formlar yalnızca çalışan sunucu paketinde bulunur. Bu klasörün tamamını herkese açık bir statik dizine yükleme. Node.js uygulaması sadece public içindeki izinli dosyaları sunar.
+4. Talepleri ikinci bir terminalden veya yönetim anahtarını ayarlayarak /panel.html üzerinden yönet. Veriler requests.sqlite içinde kalır. Kayıtları veya veritabanını repoya ekleme.
+
+| Komut | Sonuç |
+| --- | --- |
+| `node server.mjs list` | Özel talep listesini terminale yazdırır. |
+| `node server.mjs confirm ID` | Talebi onaylar. |
+| `node server.mjs cancel ID` | Talebi iptal eder ve kapasiteyi açar. |
+| `node server.mjs complete ID` | Talebi kapatır. |
+
+Aynı sekmedeki sayfalar ve yenilemeler arasında sepet sessionStorage ile korunur. Tarayıcı depolamayı engellerse yalnızca mevcut sayfada çalışır. Kabul edilen siparişten sonra sepet temizlenir. PayTR ekranının açılması ödemenin tamamlandığı anlamına gelmez. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. PayTR modunda sunucu imzalı sonuçları denetler. Ürün koduyla stok takibi ve yönetim panelinden stok güncellemesi yapılabilir.
+
+İnternet yayını yapılmadı. Kendi sunucunda kullanmak için paketteki KURULUM.txt dosyasına bak. Kök alan adı, HTTPS ters vekil, PUBLIC_ORIGIN ayarı, veri saklama ve silme süreçleri, yedekleme, spam ve erişim kontrolü işletmenin sorumluluğundadır. Üretim öncesi gerçek alan adında ve cihazlarda tekrar test et.
+
+### Talep takibi ve kargo
+
+Sunuculu sitede **Talebimi takip et** alanına talep kodu ve e-posta girilir. Onaylanan randevular takvime eklenebilir. İşletme onaylı siparişe kargo firması ve takip kodu ekleyebilir, teslimatı işaretleyebilir. Kargo bilgileri elle güncellenir.
+
+## Kapak, sayfa adresi ve paylaşım
+
+- **Site → Sayfa kapağı** alanından ana fotoğrafı yükle. 680 piksel ve daha dar ekranlarda farklı bir kadraj için **Mobil kapak** seçebilirsin. Aynı konuyu gösteren iki görsel ortak açıklama kullanır. Masaüstü ve mobil odaklarını ayrı ayrı seç. Fotoğraf çerçeveye tam sığıyorsa odak değişikliği görünmeyebilir.
+- **Sayfalar → Sabit adres** alanına örneğin `yaz-menusu` yazarsan menü adı değişse bile sayfa `yaz-menusu.html` olarak kalır. İlk sayfa her zaman `index.html` olur. Yinelenen veya ayrılmış adlara sayı eklenir. Yayınlamadan önce oluşan dosya adını kontrol et. Önceden yayımlanan adreslere otomatik yönlendirme oluşturulmaz.
+- **Sayfalar → Arama ve paylaşım** başlık ve açıklamayı kapaktaki metinden ayrı düzenler. Boş bıraktığında kapak metinleri kullanılır. Örnek görünüm, arama motorunun göstereceği metni garanti etmez.
+- Site adresi ve ana kapak fotoğrafı girilmişse statik ve sunuculu ZIP çıktıları paylaşım görseli için mutlak adres içerir. Görselleri içeren `assets` klasörünü de yayımla. Tek HTML çıktısı fotoğrafları kendi içinde taşır.
+
+## Kayıt ve sınırlar
+
+- **Projeler → Tüm projeleri yedekle** sekmedeki çalışmaların tamamını, görselleri ve özel notları tek JSON dosyasında saklar. İçe aktarma mevcut çalışmaların yanına kopyalar ekler. Bağlı ekip hesabı ve sunucudaki kayıt geçmişi aktarılmaz.
+- Ekip ve müşteri sunucularında `backup`, `verify` ve `restore` komutları kullanılabilir. [Yedek alma ve geri yükleme](KURULUM.md#sqlite-yedeği-ve-geri-yükleme) adımlarını incele.
+
+- Projeler bu cihazın tarayıcı profilinde IndexedDB ile saklanır. Kullanılamıyorsa yerel depolama denenir. İlk sürümün kayıtları aynı tarayıcı adresinde veya JSON aktarımıyla okunabilir.
+- Depolama temizlenirse, gizli oturum kapatılırsa veya dosya adresi değişirse kayıtlar erişilemez olabilir. Düzenli olarak JSON yedeği al. Aynı projeyi birden fazla sekmede düzenleme.
+- Ekip sürümü ayrı bir Node.js servisi ile elle kayıt ve sürüm geçmişi sunar. Öğrenci girişi, otomatik ödeme mutabakatı, eşzamanlı ortak yazım ve otomatik canlı dağıtım yoktur. Eğitim sayfaları tanıtım içindir.
+
+## Geliştirme ve test
+
+Node.js 24 ile, ek npm bağımlılığı olmadan çalıştırılabilir.
+
+```sh
+node build.mjs
+node --test test.mjs tests/*.mjs
+```
+
+Kaynaklarda değişiklikten sonra tek dosyalı sürümü yeniden üret. test.mjs HTML üretimini, tests/site.mjs proje doğrulama ve dışa aktarımı, tests/editor.mjs tarayıcıdan bağımsız editör durum geçişlerini sınar.
+
+tests/delivery.mjs hazır stilleri ve müşteri dosyalarını, tests/service.mjs yerel HTTP ve SQLite işleyişini sınar. tests/cart.mjs sayfalar arası sepeti, tests/commerce.mjs stok ve ödeme bildirimlerini yerel sağlayıcı taklidiyle, tests/team.mjs ekip yalıtımı ve sürüm çakışmalarını sınar.
+
+Chrome veya Chromium ile Python Playwright kuruluysa `python tests/browser.py` komutu geçici bir yerel sunucuda etkileşim, tarayıcıda kayıt, dosya aktarımı ve ekran genişliği testlerini çalıştırır. Ekran görüntüleri test-output dizinine yazılır. GitHub Actions iş akışı bu testleri ve taşınabilir sürümün güncelliğini kontrol etmek üzere tanımlıdır.
+
+## Projeler ve sürümler
+
+**Projeler** penceresindeki kartlar ana sayfaların etkileşimsiz önizlemelerini gösterir. Son düzenleme zamanı bu sürümde başlar. Tarihi bilinmeyen eski kayıtlar listenin sonunda kalır. Yıldızla işaretle, klasör adı gir veya aynı adı kullanarak bir projeyi mevcut klasöre taşı. Tüm çalışma alanının JSON yedeği klasörleri, yıldızları ve yerel sürümleri taşır. Tek proje yedeği yalnız seçili hâli taşır.
+
+**Müşteri → Sürüm geçmişi** üzerinden kayda ad ver. Eski hâli ayrı açabilir veya etkin projeye geri yükleyebilirsin. Geri yüklemeden hemen önceki hâl de saklanır. Büyük fotoğraflar tarayıcı kotasını doldurabilir. Ekip sunucusu kendi sürüm sistemini kullanır. Teklif, bakım, abonelik ve teslim alanları iç takip içindir. Otomatik fatura veya tahsilat oluşturmazlar.
+
+Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenlemediğin sırada F tam ekranı açar. Esc kapatır. Ctrl veya Cmd ile Z geri alır, Shift eklersen yineler.
+
+## Sektörler ve bileşenler
+
+24 sektör başlangıcı bulunur. Yeni site sihirbazında **Önce 3 tasarım gör** veya Tasarım sekmesinde **Kodla 3 tasarım üret** seç. Bir kod aynı başlangıç projesiyle aynı sonucu verir. İlk aday kodla seçilir. Diğer ikisi, kalan seçenekler arasında önceki adaylara en az benzeyen düzenlerden seçilir. Bu karşılaştırma görselleri piksel düzeyinde değerlendirmez.
+
+**Bölümler → Bileşen kütüphanesi** içindeki öğeyi önizlemeye sürükle veya tıkla. Önizlemede başlığı sürükleyerek sırayı değiştir. Bölümü kütüphaneye eklediğinde kaynak güncellemelerini izler. Sayfaya eklenen kopya bağımsızdır. Kaynak silinirse kütüphaneden de kalkar. Kilit, otomatik alternatiflerde kart yerleşimini ve stilini korur. Genel tema ve tipografi değişebilir. Ortak ayarın yanında telefon ve tablet için dikey boşluğu belirleyebilirsin.
+
+**Gök Atlası** örneği astronomi buluşması için program ve sık sorulan sorular içerir. Kapak, 22 Aralık 2026 tarihinde bu proje için OpenAI görsel üretimiyle hazırlanmış temsili bir gözlemevidir. Gerçek bir tesis veya bilimsel gözlem kaydı değildir. WebP boyutu 129.352 bayttır. Torna ve Suma görselleri önceki sürümden gelen üretken yapay zekâ örnekleridir. Üçüncü taraf stok lisansı veya münhasırlık belgesi sağlanmaz. Yayın öncesinde müşteri görselleri ve kullanım hakları ayrıca kontrol edilmelidir. Editör örnekleri çevrimdışı kullanım için içerir. Site paketine yalnız kullanılan görseller girer.
+
+**Dışa aktar → Kaynak paketi** ayrı CSS, gerektiğinde JS, görseller ve 404 sayfası üretir. Özel 404 sayfasını kullanmak için bir sayfaya 404 sabit adresini ver. Alt dizine yayınlarken HTTPS site adresine dizini ekle. Hosting üzerinde bulunamayan yolları 404 durum koduyla bu sayfaya yönlendir. Geçerli site adresi, sayfa ve site için Schema.org verilerini de etkinleştirir.
+
+[Test sonuçları](TEST_REPORT.md) · [Kalan işler](TASKS.md) · [Yol haritası](ROADMAP.md)
