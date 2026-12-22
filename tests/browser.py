@@ -1,4 +1,6 @@
 """Run from repository root with Playwright and Chrome installed."""
+import subprocess
+import re
 import shutil
 import tempfile
 import threading
@@ -17,6 +19,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p = browser.new_page(viewport={"width": 1440, "height": 920})
     errors = []
     p.on("pageerror", lambda exc: errors.append(str(exc)))
+    p.on("console", lambda msg: errors.append(msg.text) if msg.type=="error" else None)
     p.set_default_timeout(6000)
     def button(name):
         return p.get_by_role("button", name=name, exact=True)
@@ -33,6 +36,43 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
         fits()
         capture("studio")
+        click("Bölümler")
+        p.get_by_text("Bileşen kütüphanesi",exact=True).click()
+        def drag(source,target):
+            source.scroll_into_view_if_needed()
+            target.scroll_into_view_if_needed()
+            a,b=source.bounding_box(),target.bounding_box()
+            p.mouse.move(a["x"]+12,a["y"]+12)
+            p.mouse.down()
+            for offset in [0,4]:
+                p.mouse.move(b["x"]+15+offset,b["y"]+12,steps=12)
+            p.mouse.up()
+        drag(button("Hizmet kartları"),frame.locator("h1"))
+        expect(frame.locator("main section").first).to_have_class(re.compile("features"))
+        click("Kütüphaneye ekle")
+        click("Yerleşimi kilitle")
+        p.get_by_text("Cihaza göre boşluk ve köşeler",exact=True).click()
+        p.get_by_role("combobox",name="Kart köşeleri").select_option("16")
+        expect(frame.locator(".features [data-row]").first).to_have_css("border-radius","16px")
+        click("← Tüm bölümler")
+        p.get_by_text("Bileşen kütüphanesi",exact=True).click()
+        p.locator("aside details button").first.click()
+        expect(frame.locator(".features")).to_have_count(2)
+        click("Bölümü kaldır")
+        expect(frame.locator(".features")).to_have_count(1)
+        click("Tasarım")
+        click("Kodla 3 tasarım üret")
+        p.get_by_label("Tasarım kodu").fill("42")
+        expect(p.locator("dialog iframe")).to_have_count(3)
+        p.locator("dialog .project").first.click()
+        expect(frame.locator(".features [data-row]").first).to_have_css("border-radius","16px")
+        click("Dışa aktar ↓")
+        with p.expect_download() as single:
+            click("Bu sayfa · HTML indir")
+        assert "border-radius:16px" in single.value.path().read_text()
+        p.keyboard.press("Escape")
+        click("Site")
+        p.get_by_role("combobox",name="Site türü").select_option(index=0)
         p.get_by_label("Marka adı").fill("Test Marka")
         click("Tasarım")
         for layout in ["Dergi","Afiş","Katalog","Sinema","Tuval","Stüdyo","Sofra","Raf","Vitrin","Panorama"]:
@@ -183,6 +223,52 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
                 p.locator(".store-actions button[aria-label]").first.click()
                 click("♡ Favoriler")
                 expect(p.locator(".shop article:visible")).to_have_count(1)
+        # Use a separate persistent profile and a real generated Node package.
+        executable=shutil.which("google-chrome") or shutil.which("chromium")
+        profile=Path(tmp)/"profile"
+        for first in (True,False):
+            context=pw.chromium.launch_persistent_context(profile,executable_path=executable)
+            try:
+                tab=context.new_page()
+                tab.goto(origin)
+                brand_input=tab.get_by_role("textbox",name="Marka adı",exact=True)
+                if first:
+                    brand_input.fill("Kalıcı marka")
+                    expect(tab.locator("#status")).to_contain_text("kayıtlı")
+                else:
+                    expect(brand_input).to_have_value("Kalıcı marka")
+            finally:
+                context.close()
+        p.goto(origin)
+        with p.expect_download() as package:
+            p.evaluate("""() => {
+              const site=fresh(7);
+              site.orders=site.inbox=true;
+              download('demo.zip',zip(serverEntries(site)),'application/zip');
+            }""")
+        folder=Path(tmp)/"server"
+        with zipfile.ZipFile(package.value.path()) as z:
+            assert z.testzip() is None
+            z.extractall(folder)
+        proc=subprocess.Popen([shutil.which("node"),"server.mjs"],cwd=folder,
+            env={"PORT":"0","BIND_HOST":"127.0.0.1"},stdout=subprocess.PIPE,text=True)
+        try:
+            url=proc.stdout.readline().strip()
+            assert url.startswith("http://127.0.0.1:"),url
+            p.goto(url)
+            p.locator("[data-buy]").first.click()
+            expect(p.locator("#basket li")).to_have_count(1)
+            for kind in ["orders","inbox"]:
+                form=p.locator(f'form[data-kind="{kind}"]')
+                form.locator("[name=name]").fill("Demo Kullanıcı")
+                form.locator("[name=email]").fill("demo@example.com")
+                form.locator("[name=message]").fill("Test mesajı")
+                form.locator("button[type=submit]").click()
+                expect(form.locator("output")).to_contain_text("Talep alındı")
+            capture("requests")
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
         assert not errors,errors
         print("Editor, round trip, audit and offline export passed")
     except Exception:

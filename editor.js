@@ -316,6 +316,7 @@ function blockPanel(p,q){
         selected=target>0?target:s.blocks.length;s.blocks.splice(selected,0,block(kind));
       });
     }),'wide primary'));
+    panel.append(sectionLibrary(q));
     if(q.blocks.some(item=>item.kind==='shop')){
       for(const [kind,title] of [['story','Marka hikâyesi'],['quotes','Müşteri değerlendirmeleri'],['portfolio','Instagram galerisi']]){
         panel.append(button('+ '+title,()=>change((n,s)=>{
@@ -700,11 +701,20 @@ function positionBoard(r,index,update){
 function sectionSettings(b,edit){
   const s=styling(b);
   const set=(k,v)=>edit(item=>item[k]=v);
-  panel.append(button(s.locked?'Yerleşim kilidini aç':'Yerleşimi kilitle',()=>set('locked',!s.locked),'wide'),
+  panel.append(button(s.reusable?'Kütüphaneden çıkar':'Kütüphaneye ekle',()=>set('reusable',!s.reusable),'wide'),
+    el('p','Kütüphanedeki bölüm kaynağını izler. Sayfaya eklenen kopya bağımsızdır.'),
+    button(s.locked?'Yerleşim kilidini aç':'Yerleşimi kilitle',()=>set('locked',!s.locked),'wide'),
     select('Yerleşim',s.placement,placements,v=>set('placement',v)),
     select('Kart stili',s.tone,treatments,v=>set('tone',v)),
     select('Hizalama',s.center?'center':'left',{left:'Sola',center:'Ortaya'},v=>set('center',v==='center')),
     select('Dikey boşluk',s.spacing,{0:'Minimum',3:'Dar',6:'Normal',9:'Geniş',14:'Çok geniş'},v=>set('spacing',Number(v))));
+  const device=el('details','','options');
+  device.append(el('summary','Cihaza göre boşluk ve köşeler'));
+  for(const [k,name] of [['tabletPad','Tablet'],['phonePad','Telefon']]){
+    device.append(select(name+' · Dikey boşluk',s[k],{'-1':'Ortak ayar',0:'Minimum',3:'Dar',6:'Normal',9:'Geniş',14:'Çok geniş'},v=>set(k,Number(v))));
+  }
+  device.append(select('Kart köşeleri',s.radius,{'-1':'Tasarımı izle',0:'Keskin',8:'8 px',16:'16 px',32:'32 px'},v=>set('radius',Number(v))));
+  panel.append(device);
   if(s.placement==='free')panel.append(el('p','Kartı taşımak için çubuğu, genişliği değiştirmek için sağ kenarı sürükle. Çakışan kartlar sonraki satıra geçer. Telefonda tek sütun kullanılır.'));
 }
 function compareDesigns(){
@@ -730,6 +740,7 @@ function compareDesigns(){
   showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
 }
 function attachPreviewEditor(doc){
+  sectionDropTargets(doc);
   const css=doc.createElement('style');
   css.textContent='[data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
   doc.head.append(css);
@@ -876,4 +887,66 @@ function directionGallery(p,create){
   }
   refreshDirections('1');
   showDialog('Üç tasarım yönü',el('p','Aynı başlangıç ve kod aynı seçenekleri üretir. Kartı seçerek uygula. Bölüm kilidi yerleşimi korur. Genel renk ve yazı tipi değişebilir.'),seed,grid);
+}
+
+// A saved section stays linked to its source. Inserting it makes a deep copy.
+let inserting=null;
+function insertSection(item,index){
+  change((n,q)=>{
+    const copy=structuredClone(item);
+    copy.reusable=false;
+    selected=index;
+    q.blocks.splice(index,0,copy);
+    tab='blocks';
+  });
+}
+function sectionLibrary(q){
+  const library=el('details','','options');
+  library.append(el('summary','Bileşen kütüphanesi'),el('p','Tıklayarak ekle veya önizlemede bir bölümün üstüne sürükle.'));
+  const entry=(label,item)=>{
+    const b=button(label,()=>insertSection(item,q.blocks.findIndex(b=>b.kind==='contact')),'wide');
+    b.draggable=true;
+    b.ondragstart=e=>{
+      inserting=item;e.dataTransfer.setData('text/plain',label);
+      e.dataTransfer.effectAllowed='copy';
+    };
+    b.ondragend=()=>{inserting=null;};
+    library.append(b);
+  };
+  for(const p of state.projects)for(const page of p.pages)for(const b of page.blocks){
+    if(b.reusable&&!['intro','contact'].includes(b.kind))entry(projectTitle(p)+' · '+b.title,b);
+  }
+  for(const [kind,name] of Object.entries(kinds))if(!['intro','contact'].includes(kind))entry(name,block(kind));
+  return library;
+}
+function sectionDropTargets(doc){
+  const targets=doc.querySelectorAll('main section');
+  let moving=null;
+  for(const [i,target] of targets.entries()){
+    const heading=target.querySelector('h1,h2');
+    if(heading){
+      heading.draggable=true;
+      heading.ondragstart=e=>{
+        if(heading.isContentEditable){e.preventDefault();return;}
+        moving=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',heading.textContent);
+      };
+      heading.ondragend=()=>{moving=null;};
+    }
+    const clear=()=>target.style.removeProperty('box-shadow');
+    target.ondragover=e=>{
+      if(!inserting&&moving===null)return;
+      e.preventDefault();e.dataTransfer.dropEffect=inserting?'copy':'move';
+      target.style.boxShadow='inset 0 '+(moving!==null&&moving<i?'-4':'4')+'px #8064ff';
+    };
+    target.ondragleave=clear;
+    target.ondrop=e=>{
+      clear();
+      const item=inserting,from=moving;
+      moving=inserting=null;
+      if(!item&&from===null)return;
+      e.preventDefault();
+      if(item)insertSection(item,i);
+      else if(from!==i)change((n,q)=>{move(q.blocks,from,i);tab='blocks';selected=i;});
+    };
+  }
 }

@@ -249,7 +249,7 @@ function box(r){
   return {span:width,offset:bound(r.offset,0,12-width,0)};
 }
 function styling(b){
-  return {locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+  return {reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
