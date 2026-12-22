@@ -15,16 +15,16 @@ function shop(paytr=false){
   p.pages[0].blocks[1].rows.forEach((r,i)=>Object.assign(r,{sku:'item'+i,stock:'1'}));
   return p;
 }
-async function launch(t,p){
+async function launch(t,p,simulatePaid=false){
   const dir=mkdtempSync(join(tmpdir(),'forma-order-'));
   const origin='https://shop.example';
-  const env={...process.env,PORT:'0',PUBLIC_ORIGIN:origin,PAYTR_KEY:'fake',PAYTR_ID:'99',PAYTR_SALT:'salt',PAYTR_MODE:'test'};
+  const env={...process.env,PORT:'0',PUBLIC_ORIGIN:origin,PAYTR_KEY:'fake',PAYTR_ID:'99',PAYTR_SALT:'salt',PAYTR_MODE:simulatePaid?'live':'test',FORMA_ADMIN_KEY:'only-for-fixtures-'.repeat(3)};
   delete env.FORMA_DB;
   for(const [name,value] of serverEntries(p)){
     const f=join(dir,name);mkdirSync(dirname(f),{recursive:true});writeFileSync(f,value);
   }
   writeFileSync(join(dir,'fake.mjs'),`global.fetch=async(url,{body})=>{
-    if(url!=='https://www.paytr.com/odeme/api/get-token'||body.get('test_mode')!=='1'||body.get('payment_amount')!=='65000')throw Error();
+    if(url!=='https://www.paytr.com/odeme/api/get-token'||body.get('test_mode')!=='${simulatePaid?'0':'1'}'||body.get('payment_amount')!=='65000')throw Error();
     return {ok:true,json:async()=>({status:'success',token:'fake-token'})};
   }`);
   const proc=spawn(process.execPath,['--import','./fake.mjs','server.mjs'],{cwd:dir,env});
@@ -38,9 +38,11 @@ async function launch(t,p){
     const oid=ref.replaceAll('-','');
     const hash=createHmac('sha256','fake').update(oid+'saltsuccess'+total).digest('base64');
     return fetch(url+'/api/paytr',{method:'POST',body:new URLSearchParams({merchant_oid:oid,status:'success',currency:'TL',
-      total_amount:total,payment_amount:total,test_mode:'1',hash:bad?'invalid':hash})});
+      total_amount:total,payment_amount:total,test_mode:simulatePaid?'0':'1',hash:bad?'invalid':hash})});
   };
-  return {cli,send,notify,stock:()=>JSON.parse(cli('stock')).map(x=>x.units)};
+  const admin=(body,key=env.FORMA_ADMIN_KEY)=>fetch(url+'/api/admin',{method:body?'POST':'GET',
+    headers:{origin,authorization:'Bearer '+key,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  return {cli,send,notify,admin,url,stock:()=>JSON.parse(cli('stock')).map(x=>x.units)};
 }
 test('Inventory uses explicit SKU and TL prices use integer kuruş',()=>{
   assert.equal(priceInKurus('₺ 19,9'),1990);assert.equal(priceInKurus('1.200,95'),null);
@@ -73,4 +75,36 @@ test('Local provider fixture verifies signed callback, replay safety, wrong tota
   await notify(second.ref,'1');
   assert.equal(JSON.parse(cli('list')).find(x=>x.id===second.ref).payment,'review');
   assert.throws(()=>cli('complete',second.ref));
+});
+test('Operator dashboard checks access, rejects stale stock and allows fulfillment',async t=>{
+  const {send,url,admin,stock}=await launch(t,shop());
+  const {ref}=await (await send()).json();
+  assert.equal((await admin(null,'wrong')).status,401);
+  const data=await (await admin()).json();
+  assert.equal(data.requests[0].id,ref);
+  const change={command:'stock',id:'item0',units:0,change:2};
+  assert.equal((await admin(change)).status,200);
+  assert.equal((await admin(change)).status,409);
+  assert.equal(stock()[0],2);
+  assert.equal((await admin({command:'confirm',id:ref})).status,200);
+  assert.equal((await admin({command:'complete',id:ref})).status,200);
+  assert.equal((await admin({command:'cancel',id:ref})).status,409);
+  for(const page of ['operator.js','visitor.js','panel.html','index.html']){
+    const result=await fetch(url+'/'+page);
+    assert.equal(result.status,200);
+    const content=await result.text();
+    assert.ok(!content.includes('only-for-fixtures-'));
+    if(page.endsWith('.js'))new Function(content);
+  }
+});
+test('Simulated paid checkout retains inventory and cannot be cancelled as an unpaid request',async t=>{
+  const {send,notify,stock,cli,admin}=await launch(t,shop(true),true);
+  const order=await (await send()).json();
+  assert.equal(order.token,'fake-token');
+  assert.equal(await (await notify(order.ref)).text(),'OK');
+  assert.equal(await (await notify(order.ref)).text(),'OK');
+  assert.equal(JSON.parse(cli('list'))[0].payment,'paid');
+  assert.equal((await admin({command:'cancel',id:order.ref})).status,409);
+  assert.equal((await admin({command:'complete',id:order.ref})).status,200);
+  assert.equal(stock()[0],0);
 });

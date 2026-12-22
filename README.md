@@ -1,6 +1,8 @@
 # FormaStudio
 
-FormaStudio, çevrimdışı çalışan bir site editörüdür. Sektör içeriklerini, sayfa düzenlerini ve stilleri bir araya getirir. Statik site ve isteğe bağlı Node.js sunucu paketi üretir. Hesap, ücretli API veya yapay zekâ modeli gerektirmez.
+FormaStudio, çevrimdışı çalışan bir site editörüdür. Sektör içeriklerini, sayfa düzenlerini ve stilleri bir araya getirir. Statik site ve isteğe bağlı Node.js sunucu paketi üretir. Tek kişilik editör hesap, ücretli API veya yapay zekâ modeli gerektirmez.
+
+[Ekip çalışması, işletme paneli, stok, PayTR ve Docker kurulumu](KURULUM.md)
 
 ## Çalıştırma
 
@@ -40,7 +42,7 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 - **5 alternatifi karşılaştır** aynı içerikle küçük önizlemeler üretir.
 - **Bölümler → Bölüm adı** altında 6 yerleşim ve 8 kart stili seçilebilir. Serbest ızgarada 12 sütun bulunur. Sağa ve sola taşımak için kartın çubuğunu, boyutlandırmak için sağ kenarı kullan. Çakışan kartlar aşağı geçer. Dar ekranlarda sütunlar birleşir.
 - Önizlemede ana başlık, üst bilgi, açıklama ve desteklenen kart metinlerine çift tıkla. Enter ile uygula, Escape ile vazgeç. Tarayıcı yerel dosyalardaki çerçeve erişimini engelliyorsa yan paneli kullan.
-- Kartlar **Taslak** durumundayken dışa aktarılmaz. Bağlantılar için HTTPS adresi gerekir. Ödeme sağlayıcının oluşturduğu ürün bağlantısını ve düğme metnini kartta tanımlayabilirsin. FormaStudio kart bilgisi toplamaz ve tahsilatı doğrulamaz.
+- Kartlar **Taslak** durumundayken dışa aktarılmaz. Bağlantılar için HTTPS adresi gerekir. Ödeme sağlayıcının oluşturduğu ürün bağlantısını ve düğme metnini kartta tanımlayabilirsin. FormaStudio harici bağlantıların tahsilat sonucunu doğrulamaz. PayTR sepeti ayrıca yapılandırılır.
 
 ### Müşteri düzeltmeleri
 
@@ -51,7 +53,7 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 1. **Site → Sunucu hizmetleri** altında iletişim formu, sepet veya randevuyu seç. Sipariş için en az bir görünür ürün içeren Ürün vitrini bölümü gerekir. Randevu kapasitesi her gün, tam saatlerde, Türkiye saatine göre uygulanır. Her talep bir yer tutar.
 2. **Dışa aktar → Sunuculu site** ile paketi ayrı klasöre çıkar. Node.js 24 ile o klasörde `node server.mjs` çalıştır. Ek paket kurulumu gerekmez.
 3. [Yerel siteyi aç](http://127.0.0.1:3000). Formlar yalnızca çalışan sunucu paketinde bulunur. Bu klasörün tamamını herkese açık bir statik dizine yükleme. Node.js uygulaması sadece public içindeki izinli dosyaları sunar.
-4. Talepleri aynı klasörde ikinci bir terminalden yönet. Veriler requests.sqlite içinde kalır. Kayıtları veya veritabanını repoya ekleme.
+4. Talepleri ikinci bir terminalden veya yönetim anahtarını ayarlayarak /panel.html üzerinden yönet. Veriler requests.sqlite içinde kalır. Kayıtları veya veritabanını repoya ekleme.
 
 | Komut | Sonuç |
 | --- | --- |
@@ -60,7 +62,7 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 | `node server.mjs cancel ID` | Talebi iptal eder ve kapasiteyi açar. |
 | `node server.mjs complete ID` | Talebi kapatır. |
 
-Sepet tek sayfayla sınırlıdır. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. Sağlayıcı ödeme sayfası, sepet ve sipariş durumları birbirinden bağımsızdır.
+Sepet tek sayfayla sınırlıdır. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. PayTR modunda sunucu imzalı sonuçları denetler. Ürün koduyla stok takibi ve yönetim panelinden stok güncellemesi yapılabilir.
 
 İnternet yayını yapılmadı. Kendi sunucunda kullanmak için paketteki KURULUM.txt dosyasına bak. Kök alan adı, HTTPS ters vekil, PUBLIC_ORIGIN ayarı, veri saklama ve silme süreçleri, yedekleme, spam ve erişim kontrolü işletmenin sorumluluğundadır. Üretim öncesi gerçek alan adında ve cihazlarda tekrar test et.
 
@@ -68,7 +70,7 @@ Sepet tek sayfayla sınırlıdır. Sipariş talepleri sunucudaki ürün bilgiler
 
 - Projeler bu cihazın tarayıcı profilinde IndexedDB ile saklanır. Kullanılamıyorsa yerel depolama denenir. İlk sürümün kayıtları aynı tarayıcı adresinde veya JSON aktarımıyla okunabilir.
 - Depolama temizlenirse, gizli oturum kapatılırsa veya dosya adresi değişirse kayıtlar erişilemez olabilir. Düzenli olarak JSON yedeği al. Aynı projeyi birden fazla sekmede düzenleme.
-- Öğrenci girişi, stok yönetimi, otomatik ödeme mutabakatı, çok kullanıcılı hesaplar, bulut eşitleme ve otomatik dağıtım yoktur. Eğitim sayfaları tanıtım içindir.
+- Ekip sürümü ayrı bir Node.js servisi ile elle kayıt ve sürüm geçmişi sunar. Öğrenci girişi, otomatik ödeme mutabakatı, eşzamanlı ortak yazım ve otomatik canlı dağıtım yoktur. Eğitim sayfaları tanıtım içindir.
 
 ## Geliştirme ve test
 
@@ -81,6 +83,6 @@ node --test test.mjs tests/*.mjs
 
 Kaynaklarda değişiklikten sonra tek dosyalı sürümü yeniden üret. test.mjs HTML üretimini, tests/site.mjs proje doğrulama ve dışa aktarımı, tests/editor.mjs tarayıcıdan bağımsız editör durum geçişlerini sınar.
 
-tests/delivery.mjs hazır stilleri ve müşteri dosyalarını, tests/service.mjs yerel HTTP ve SQLite işleyişini sınar.
+tests/delivery.mjs hazır stilleri ve müşteri dosyalarını, tests/service.mjs yerel HTTP ve SQLite işleyişini sınar. tests/commerce.mjs stok ve ödeme bildirimlerini yerel sağlayıcı taklidiyle, tests/team.mjs ekip yalıtımı ve sürüm çakışmalarını sınar.
 
 Chrome veya Chromium ile Python Playwright kuruluysa `python tests/browser.py` komutu geçici bir yerel sunucuda etkileşim, tarayıcıda kayıt, dosya aktarımı ve ekran genişliği testlerini çalıştırır. Ekran görüntüleri test-output dizinine yazılır. GitHub Actions iş akışı bu testleri ve taşınabilir sürümün güncelliğini kontrol etmek üzere tanımlıdır.

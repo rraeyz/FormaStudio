@@ -88,16 +88,15 @@ async function runService(){
     return result.token;
   }
   expire();
-  const [, ,command,id]=process.argv;
-  if(command){
-    if(command==='list')console.log(JSON.stringify(db.prepare('SELECT r.*,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all(),null,2));
-    else if(command==='stock'){
+  function manage(command,id,quantity){
+    if(command==='list')return db.prepare('SELECT r.*,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all();
+    if(command==='stock'){
       if(id){
-        const qty=process.argv[4];
-        if(!/^\d{1,7}$/.test(qty)||!db.prepare('UPDATE inventory SET units=? WHERE sku=?').run(Number(qty),id).changes)throw Error('Ürün kodunu ve miktarı kontrol et.');
+        if(!/^\d{1,7}$/.test(quantity)||!db.prepare('UPDATE inventory SET units=? WHERE sku=?').run(Number(quantity),id).changes)throw Error('Ürün kodunu ve miktarı kontrol et.');
       }
-      console.log(JSON.stringify(db.prepare('SELECT * FROM inventory ORDER BY sku').all()));
-    }else if(['confirm','cancel','complete'].includes(command)&&id){
+      return db.prepare('SELECT * FROM inventory ORDER BY sku').all();
+    }
+    if(['confirm','cancel','complete'].includes(command)&&id){
       transaction(()=>{
         const record=db.prepare('SELECT status FROM requests WHERE id=?').get(id);
         const payment=db.prepare('SELECT state FROM payments WHERE ref=?').get(id);
@@ -106,9 +105,44 @@ async function runService(){
         if(command==='cancel')release(id);
         else db.prepare('UPDATE requests SET status=? WHERE id=?').run(command,id);
       });
-      console.log(command,id);
-    }else throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
+      return {command,id};
+    }
+    throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
+  }
+  const [, ,command,id]=process.argv;
+  if(command){
+    if(command==='key')console.log(randomUUID()+randomUUID());
+    else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
+  }
+  const admin=process.env.FORMA_ADMIN_KEY;
+  async function dashboard(req,res,json){
+    if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
+    const auth=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+admin);
+    if(auth.length!==expected.length||!timingSafeEqual(auth,expected))return json(401,{error:'Yönetim anahtarını kontrol et.'});
+    if(req.method==='POST'){
+      const site=origin||'http://127.0.0.1:'+server.address().port;
+      if(req.headers.origin!==site||req.headers['content-type']!=='application/json')return json(403,{error:'Site adresi doğrulanamadı.'});
+      const chunks=[];let n=0;
+      for await(const data of req){
+        if((n+=data.length)>2048)return json(413,{error:'İstek çok büyük.'});
+        chunks.push(data);
+      }
+      let payload;
+      try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
+      if(!['stock','confirm','cancel','complete'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
+        return json(422,{error:'İşlemi kontrol et.'});
+      try{
+        if(payload.command==='stock'){
+          const {units,change}=payload;
+          if(!Number.isInteger(units)||!Number.isInteger(change)||Math.abs(change)>9999999||units+change<0||units+change>9999999)
+            return json(422,{error:'Miktarı kontrol et.'});
+          const r=db.prepare('UPDATE inventory SET units=units+? WHERE sku=? AND units=?').run(change,payload.id,units);
+          if(!r.changes)return json(409,{error:'Stok değişti. Listeyi yenile.'});
+        }else manage(payload.command,payload.id);
+      }catch{return json(409,{error:'Durumu kontrol et. Kapalı veya ödeme kısıtlamalı kayıt değiştirilemez.'});}
+    }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
+    return json(200,{requests:manage('list'),stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const counts=db.prepare("SELECT COUNT(*) AS n FROM requests WHERE slot=? AND status!='cancel'");
@@ -138,6 +172,7 @@ async function runService(){
     };
     try{
       const url=new URL(req.url,'http://localhost');
+      if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
         if(config.orders&&url.pathname==='/api/catalog'){
@@ -223,6 +258,77 @@ async function runService(){
   server.listen(Number(process.env.PORT||3000),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));
 }
 
+
+function operatorUI(){
+  const $=id=>document.getElementById(id);
+  let key='',records=[];
+  const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
+  const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
+    paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
+  function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
+  function draw(){
+    $('records').replaceChildren();
+    const visible=records.filter(r=>
+      ($('filter').value==='all'||[r.kind,r.payment,r.status].includes($('filter').value))&&
+      [r.id,r.name,r.email].join(' ').toLocaleLowerCase('tr').includes($('query').value.toLocaleLowerCase('tr')));
+    for(const r of visible){
+      const item=el('article','');
+      item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
+        el('h3',r.name),el('p',[r.email,r.phone,r.address].filter(Boolean).join(' · ')));
+      if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR)'));
+      if(r.payment)item.append(el('b',labels[r.payment]+' · '+(r.amount/100).toFixed(2)+' TL'));
+      for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
+      item.append(el('p',r.message),el('small',r.id),el('br',''));
+      if(['new','confirm'].includes(r.status)&&(!r.payment||r.payment==='paid')){
+        for(const [command,label] of [['confirm','Onayla'],['complete','Tamamla'],['cancel','İptal et']]){
+          if(command===r.status||(r.payment&&command==='cancel'))continue;
+          item.append(control(label,()=>{if(confirm(label+' · '+r.name+'?'))refresh({command,id:r.id});}));
+        }
+      }
+      $('records').append(item);
+    }
+    if(!visible.length)$('records').append(el('p','Eşleşen kayıt yok.'));
+  }
+  async function refresh(body){
+    const session=key;
+    try{
+      const response=await fetch('/api/admin',{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)});
+      const data=await response.json();if(session!==key)return;
+      if(!response.ok)throw Error(data.error);
+      $('status').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
+      $('login').hidden=true;$('panel').hidden=false;
+      records=data.requests;draw();
+      $('numbers').textContent=records.filter(r=>r.status==='new').length+' yeni talep · '+records.filter(r=>r.payment==='review').length+' inceleme · '+data.stock.filter(r=>!r.units).length+' tükenen ürün';
+      $('stock').replaceChildren();
+      for(const row of data.stock){
+        const card=el('article',''),input=el('input','');input.type='number';input.placeholder='± adet';input.ariaLabel=row.name+' stok farkı';
+        card.append(el('h3',row.name+' · '+row.units),el('small',row.sku),el('br',''),input,
+          control('Güncelle',()=>{
+            if(input.value&&Number.isInteger(Number(input.value))&&confirm(row.sku+' → '+(row.units+Number(input.value))+' adet?'))
+              refresh({command:'stock',id:row.sku,units:row.units,change:Number(input.value)});
+          }));
+        $('stock').append(card);
+      }
+    }catch(err){$('status').textContent=err.message;}
+  }
+  $('login').onsubmit=e=>{e.preventDefault();key=$('pass').value.trim();$('pass').value='';refresh();};
+  $('reload').onclick=()=>refresh();$('logout').onclick=()=>{key='';location.reload();};
+  $('query').oninput=draw;$('filter').onchange=draw;
+}
+const operatorHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İşletme paneli</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:24px;color:#181c2d;background:#f2f3f9;font:15px/1.5 system-ui}
+button,input,select{font:inherit;border:1px solid #d1d3e4;border-radius:8px;padding:10px 14px;margin:4px 6px 4px 0;max-width:100%}
+button{background:#503ace;color:white;cursor:pointer;border:0}article{background:white;padding:22px;border-radius:14px;overflow-wrap:anywhere}
+#records,#stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-block:16px}
+small,#status{color:#575f78}p{white-space:pre-line}input[type=number]{max-width:114px}</style>
+<h1>İşletme paneli</h1><p id="status" role="status"></p>
+<form id="login"><input id="pass" type="password" autocomplete="off" aria-label="Yönetim anahtarı" placeholder="Yönetim anahtarı" required><button>Giriş yap</button></form>
+<main hidden id="panel"><button id="reload">Yenile</button><button id="logout">Çıkış</button><h2 id="numbers"></h2>
+<details><summary>Stok hareketleri</summary><div id="stock"></div></details>
+<h2>Talepler</h2><input type="search" id="query" placeholder="İsim, e-posta veya kod" aria-label="Ara">
+<select id="filter" aria-label="Filtre"><option value="all">Tüm kayıtlar</option><option value="new">Yeni</option><option value="orders">Sipariş</option><option value="book">Randevu</option><option value="inbox">Mesaj</option><option value="review">Ödeme incelemesi</option></select>
+<div id="records"></div></main><script src="operator.js"></script></html>`;
 
 function visitor(){
   const byId=id=>document.getElementById(id);
@@ -395,7 +501,9 @@ function serverEntries(project){
     entries.set('public/checkout.html','<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ödeme işlemi</title><h1>Ödeme ekranından döndün</h1><p>Ödeme sonucu sağlayıcı tarafından işletmeye bildirilecektir. Bu sayfa ödeme onayı değildir. Sipariş kodunu sakla.</p><a href="/">Siteye dön</a></html>');
     config.files.push('checkout.html');
   }
-  config.files.push('visitor.js');
+  config.files.push('operator.js','panel.html','visitor.js');
+  entries.set('public/panel.html',operatorHTML);
+  entries.set('public/operator.js','('+operatorUI.toString()+')();');
   entries.set('public/visitor.js','('+visitor.toString()+')();');
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('server.mjs','await ('+runService.toString()+')();');
@@ -418,6 +526,7 @@ CMD ["node","server.mjs"]
     environment:
       - PUBLIC_ORIGIN
       - TRUST_PROXY
+      - FORMA_ADMIN_KEY
       - PAYTR_ID
       - PAYTR_KEY
       - PAYTR_SALT
@@ -444,6 +553,8 @@ PUBLIC_ORIGIN ortam değişkenine https://alan.adin yaz (sonunda eğik çizgi yo
 Ters vekilde ziyaretçi başına hız sınırı ve spam koruması ekle. Özel kayıt dosyalarını yayımlama.
 Sunucuyu dizin listeleyen bir statik servisten sunma. Veriler requests.sqlite dosyasındadır.
 Veri saklama, yedekleme, aydınlatma metni ve silme süreçlerini işletme belirlemelidir.
+node server.mjs key        Yönetim anahtarı üretir. FORMA_ADMIN_KEY olarak sunucuda tanımla.
+Panel: /panel.html (anahtar tanımlanmadığı sürece veri erişimi kapalıdır).
 node server.mjs list       Kayıtları yalnızca sunucu terminalinde gösterir
 node server.mjs confirm ID Talebi onaylar
 node server.mjs cancel ID  Talebi iptal eder ve varsa kapasiteyi açar

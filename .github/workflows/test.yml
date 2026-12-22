@@ -23,3 +23,15 @@ jobs:
           name: studio-previews
           path: test-output/
           retention-days: 5
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d
+      - run: curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:3100/ | grep 'data-team="yes"' >/dev/null
+      - if: always()
+        run: docker compose down

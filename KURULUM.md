@@ -1,0 +1,67 @@
+# FormaStudio kurulumu
+
+Tek dosyalı editör, ortak proje sunucusu ve bir müşteriye teslim edilen site ayrı çalışır. PayTR seçilmedikçe çevrimiçi ödeme hizmetine bağlantı kurulmaz.
+
+| İhtiyaç | Başlangıç | Veri |
+| --- | --- | --- |
+| Tek kişilik editör | FormaStudio.html | Tarayıcı profili ve elle alınan JSON yedekleri |
+| Ekip editörü | Repo kökünde node team.mjs | team.sqlite |
+| Müşteri sitesi | Açılmış sunuculu ZIP içinde node server.mjs | requests.sqlite |
+
+## Ekip editörü
+
+Kaynak kodunu indir ve Node.js 24 ile depo kökünde çalıştır.
+
+```sh
+node team.mjs add atolye idris editor
+node team.mjs add atolye kontrol viewer
+node team.mjs
+```
+
+İlk iki komut birer 30 günlük erişim anahtarı üretir. Anahtarı yalnızca ilgili kişiye güvenli kanaldan ilet. [Ekip editörünü aç](http://127.0.0.1:3100) ve **Ekip** menüsünde anahtarla bağlan. Bir alanın tüm üyeleri o alandaki tüm kayıtları ve özel notları görebilir. Müşterilere düzeltme formu göndermek için çevrimdışı içerik panelini kullan.
+
+- **Editor** kayıt ve sürüm ekler. **Viewer** sunucuya yazamaz, açtığı içeriği okuyabilir ve dışa aktarabilir.
+- Yerel bir projeyi taşımak için önce tek kişilik editörde JSON yedeği al. Ekip menüsünden sekmedeki projelere geçip JSON aç ve **Aktif projeyi ekibe kaydet** seçeneğini kullan.
+- Ortak kayıtlar elle kaydedilir. Yeni sürüm varsa sunucu eski çalışma üzerinden kaydı reddeder. Ayrı proje olarak saklayıp güncel sürümü açabilirsin. Geçmişteki son 50 sürüm görüntülenir. Eski bir sürümü açmak bağımsız bir kopya oluşturur.
+- Sekme yenilenince kaydedilmemiş işler ve oturum anahtarı unutulur. Anahtar süresi dolduğunda önce `node team.mjs revoke atolye idris`, sonra yeni anahtar için `node team.mjs add atolye idris editor` çalıştır. İptal, sonraki isteklerden itibaren geçerlidir.
+- İstek başına 16 MB sınırı vardır. Yüksek çözünürlüklü görselleri küçült. Sürüm geçmişi alan tüketir. Sunucuyu durdurup veri dosyasını yedekle.
+
+Docker seçeneği için depo kökünde `docker compose up --build -d` çalıştır. Kullanıcı oluştururken aynı veri birimine erişmek için `docker compose exec studio node team.mjs add atolye idris editor` kullan. İnternete açarken HTTPS ters vekili, ayrı alan adı, erişim ve hız sınırı ile `PUBLIC_ORIGIN` ayarını hazırla. Dış adresin sonunda eğik çizgi olmasın.
+
+## İşletme paneli
+
+**Site → Sunucu hizmetleri** altında ihtiyaç duyulan özellikleri seçip **Sunuculu site** paketini aç. Yönetim paneli isteğe bağlıdır. Node.js 24 ile paket klasöründe `node server.mjs key` çalıştır. Üretilen anahtarı sunucunun `FORMA_ADMIN_KEY` ortam değişkenine kaydet. Anahtarı koda veya herkese açık dosyalara ekleme.
+
+```sh
+node server.mjs
+```
+
+[Yerel işletme panelinde](http://127.0.0.1:3000/panel.html) anahtarla giriş yap. Anahtar tüm taleplere ve stok hareketlerine erişim verir. Listeyi yenile, başvuru koduyla ara veya duruma göre filtrele. Kapalı, ödenmiş ya da inceleme gerektiren işlemlerde iptal kısıtları vardır. Anahtarı değiştirdikten sonra sunucuyu yeniden başlat.
+
+Docker ile kurulum için açılmış ZIP klasöründe `docker compose up --build -d` kullan. Bu servisin adı `site`, ekip editörünün adı `studio` olur. Her müşteri için ayrı klasör ve farklı Compose proje adı seç. Aynı makinede birden çok mağaza çalışacaksa yerel bağlantı noktalarını ayır. Konteynerlerde veriler /data biriminde tutulur. Veri birimini silme. Tek makinede bir mağaza için tek sunucu örneği hedeflenir.
+
+## Stok ve sipariş
+
+1. Ürün vitrini öğesine sabit ve benzersiz bir SKU ver. Örneğin `kupa-01`. Fiyatı `650,00 ₺` biçiminde yaz. Binlik ayraç kullanma.
+2. Başlangıç adedi boşsa stok sınırı uygulanmaz. Sıfır, ürünün tükendiğini belirtir. Aynı SKU yeniden yüklendiğinde veritabanındaki miktar korunur. Dışa aktarma sırasında harici bir ödeme düğmesi eklediysen bu bağlantı sepetten bağımsız çalışır.
+3. Yönetim panelinde artış veya azalış gir. Örneğin `-2` satılabilir miktarı iki azaltır. Komut satırında `node server.mjs stock` listeyi gösterir, `node server.mjs stock kupa-01 10` miktarı doğrudan 10 yapar.
+4. Talep kaydedilince stok ayrılır. Normal sipariş iptali adedi geri verir. Birden fazla ürünün herhangi birinde stok yetersizse hiçbirinin miktarı değişmez.
+
+## PayTR ile isteğe bağlı ödeme
+
+PayTR iFrame entegrasyonu tek çekim TL içindir. Harici ödeme bağlantısıyla eşzamanlı kullanmak çift ödeme riski doğurabilir. PayTR sepeti kullanılan ürünlerde ayrıca ödeme bağlantısı verme.
+
+| Sunucu ayarı | Kullanım |
+| --- | --- |
+| PAYTR_ID, PAYTR_KEY, PAYTR_SALT | Mağazaya ait sağlayıcı bilgileri. Yalnızca sunucuda sakla. |
+| PAYTR_MODE | Varsayılan test. Sadece `live` değeri gerçek ödeme isteği açar. |
+| PUBLIC_ORIGIN | Örneğin `https://magaza.example.com` |
+| TRUST_PROXY | Yalnızca güvenilir ters vekil istemcinin X-Real-IP değerini kendisi yazıyorsa 1 kullan. |
+
+PayTR panelinde bildirim adresini `https://magaza.example.com/api/paytr` olarak kendi alan adına uyarlayıp tanımla. Ödeme ekranı dönüş sayfası siparişi onaylamaz. İmzalı bildirimde sipariş, tutar, para birimi ve çalışma modu denetlenir. Test siparişi, hata veya 45 dakikalık süre aşımı stoğu geri verir. Tutar uyuşmazlığı ve gecikmiş başarı bildirimleri inceleme gerektirir. İnceleme kayıtlarını sağlayıcı paneliyle karşılaştır. Gerçek para iadesi, kargo, fatura ve otomatik işlem mutabakatı kapsam dışındadır.
+
+Gerçek işlemleri açmadan önce sağlayıcının test ortamında doğrulamayı, IP aktarımını, bildirim tekrarlarını ve sipariş sayfasını denetle. Yerel otomatik testler sağlayıcıyı taklit eder. Resmî belgeler için [ödeme formu](https://dev.paytr.com/iframe-api/iframe-api-1-adim) ve [sonuç bildirimi](https://dev.paytr.com/iframe-api/iframe-api-2-adim) sayfalarına bak.
+
+## İnternete açmadan önce
+
+Paketleri özel klasörlerde sakla. HTTPS, yedekleme, ters vekil, hız sınırları, kullanıcı ve müşteri verilerinin saklama süreleri, bildirim metinleri ve silme süreci işletmeye göre yapılandırılmalıdır. Veritabanını, gizli anahtarları ve JSON proje yedeklerini statik sunucunun erişebileceği bir dizine koyma. Her müşterinin kendi veri dosyasını ve alan adını kullan.
