@@ -23,7 +23,8 @@ const swatches=[
   ['#ffb476','#92dbff','#efc5fd'],['#b44024','#24483b','#78442f'],
   ['#5940e6','#196654','#a33b45'],['#d5ff47','#ff916b','#a7c6ff'],
   ['#96c0ff','#f3bc75','#ffc8d9'],['#153f39','#a12c20','#182c51'],
-  ['#c4dbf4','#f5b99f','#d2edb5'],['#603bd6','#ad341c','#166556']
+  ['#c4dbf4','#f5b99f','#d2edb5'],['#603bd6','#ad341c','#166556'],
+  ['#ac391e','#225743','#923753'],['#954326','#182625','#344e86']
 ];
 const exampleRows={
   faq:['','Nasıl ulaşabilirim?','İletişim bölümündeki adresimize yazabilirsin.'],
@@ -36,9 +37,15 @@ const exampleRows={
 function row([tag='',title='',body='']=[]) {
   return {tag,title,body,image:'',alt:''};
 }
+const cardArt={auto:'Otomatik',none:'Görselsiz',cup:'Kupa',plate:'Tabak',bowl:'Kâse',...arts};
+function sampleRow(kind,values,index){
+  const item=row(values);
+  if(kind==='shop')item.illustration=['cup','plate','bowl'][index]||'auto';
+  return item;
+}
 function block(kind){
   const i=sectors.indexOf(kind);
-  if(i>=0) return {kind,title:briefs[i][6],rows:briefs[i][7].split('\n').map(s=>row(s.split('|')))};
+  if(i>=0) return {kind,title:briefs[i][6],rows:briefs[i][7].split('\n').map((s,j)=>sampleRow(kind,s.split('|'),j))};
   return {kind,title:kinds[kind],rows:['intro','contact'].includes(kind)?[]:[row(exampleRows[kind])]};
 }
 function migrate(p) {
@@ -46,8 +53,8 @@ function migrate(p) {
   if(i<0||!Array.isArray(p.order)||p.order.length!==3||!['intro','list','contact'].every(k=>p.order.includes(k))) throw Error('Eski proje okunamadı');
   const {sector,brand,contact,color,layout,art,tag,title,description,cta,image,alt}=p;
   const blocks=p.order.map(k=>k==='list'?{kind:sectors[i],title:p.section,
-    rows:p.items.split('\n').filter(Boolean).map(s=>{
-      const [a,b,...c]=s.split('|');return row([a,b,c.join('|')]);
+    rows:p.items.split('\n').filter(Boolean).map((s,j)=>{
+      const [a,b,...c]=s.split('|');return sampleRow(sectors[i],[a,b,c.join('|')],j);
     })}:block(k));
   return {version:2,sector,brand,contact,color,layout,art,font:'auto',logo:'',url:'',phone:'',address:'',
     client:'',notes:'',phase:phases[0],projectName:'',pages:[{name:'Ana sayfa',tag,title,description,cta,image,alt,blocks}]};
@@ -240,7 +247,7 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 function itemOptions(r){
-  return {...box(r),focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];
@@ -270,7 +277,8 @@ function variants(p){
     ['dark','sans','ink','pair'],['print','serif','plain','stack'],
     ['float','sans','shadow','trio'],['tech','mono','badge','mosaic'],
     ['auto','serif','line','stack'],['index','sans','plain','pair'],
-    ['center','serif','paper','trio'],['print','sans','soft','stack']
+    ['center','serif','paper','trio'],['print','sans','soft','stack'],
+    ['auto','serif','plain','stack'],['dark','sans','plain','trio']
   ];
   const used=new Set();
   return Array.from({length:5},(_,i)=>{
@@ -329,6 +337,10 @@ function brandPalette(pixels){
 // Presets combine independently editable controls. Each row selects a different
 // arrangement for the page shell, artwork and content groups.
 const collections={
+  meze:['Antakya sofrası',8,'#ac391e','citrus','serif','plain','stack','auto'],
+  orchard:['Zeytinlik',8,'#225743','sun','serif','line','pair','center'],
+  goods:['Seramik dükkânı',9,'#954326','clay','sans','plain','trio','auto'],
+  objects:['Nesneler',9,'#344e86','form','sans','line','pair','tech'],
   atlas:['Gece atlası',0,'#fac689','space','sans','ink','pair','dark'],
   dawn:['Şafak',0,'#f8b181','sun','serif','paper','stack','center'],
   sky:['Gök mekaniği',0,'#62e8de','form','mono','line','trio','tech'],

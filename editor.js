@@ -308,6 +308,8 @@ function blockPanel(p,q){
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';item.rows[i].focus='center center';})));
+    if(!r.image&&['shop','portfolio','team'].includes(b.kind))
+      card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop')card.append(rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     if(r.image)card.append(rowField('alt','Görsel açıklaması'),
@@ -331,8 +333,8 @@ function thumbnail(i){
   const a=swatches[i][0],dark=i===0||i===4||i===5;
   const fg=dark?'#fff':'#202330';
   const [x,y,w,h,r]=[[50,9,42,42,21],[6,8,38,40,18],[52,6,42,44,5],[6,35,88,15,0],
-    [0,0,100,30,0],[6,5,88,27,0],[28,4,44,26,13],[0,0,48,56,0]][i];
-  const tx=[7,49,7,7,7,7,30,55][i],ty=[14,14,14,6,32,34,34,14][i];
+    [0,0,100,30,0],[6,5,88,27,0],[28,4,44,26,13],[0,0,48,56,0],[51,5,44,46,22],[0,0,60,56,0]][i];
+  const tx=[7,49,7,7,7,7,30,55,7,64][i],ty=[14,14,14,6,32,34,34,14,14,15][i];
   svg.innerHTML=rect(0,0,100,56,dark?'#151726':'#efece6')+rect(x,y,w,h,a,r)+
     rect(tx,ty,i===3?83:36,5,fg)+rect(tx,ty+9,29,3,fg)+rect(tx,ty+15,19,4,fg);
   return svg;
@@ -349,7 +351,7 @@ function designPanel(p){
   });
   panel.append(el('h2','Tasarım'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
-    select('Hazır stil uygula','',{'':'20 stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
+    select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
     grid,matchingDesign(p),paletteControl(p),el('h3','Önerilen renkler'),strip,
     field('Vurgu rengi',p.color,v=>change(n=>n.color=v),'color'),
@@ -593,7 +595,7 @@ function compareDesigns(){
     group.dataset.phone=phone?'yes':'no';
     toggle.textContent=phone?'Masaüstü görünümü':'Mobil görünüm';
   });
-  controls.append(toggle,button('Vazgeç',()=>$('dialog').close()));
+  controls.append(toggle,button('Sunumu indir',()=>download('tasarim-secimi.html',showcaseFile(current(),page))),button('Vazgeç',()=>$('dialog').close()));
   variants(current()).forEach(v=>{
     const option=el('div');
     const preview=el('iframe');preview.title=v.layout;preview.setAttribute('sandbox','');
@@ -605,7 +607,7 @@ function compareDesigns(){
     },'wide'));
     group.append(option);
   });
-  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin.'),controls,group);
+  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
 }
 function attachPreviewEditor(doc){
   const css=doc.createElement('style');

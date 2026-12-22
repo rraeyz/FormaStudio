@@ -107,3 +107,56 @@ function revisionControls(p){
     button('İçerik paneli indir',()=>download('icerik-paneli.html',reviewFile(current())),'wide'),label);
   return box;
 }
+
+// The recipient sees only the selected page. Keep repeated embedded photos once.
+function showcaseFile(project,index){
+  const p=verifyProject(project),assets=new Map();
+  const options=variants(p).map((v,i)=>{
+    const html=render(v,index,true)
+      .replace(/ href="(?!#)[^"]*"/g,'')
+      .replace(/ (src|srcset)="(data:image\/[^"]+)"/g,(_,attr,url)=>{
+        if(!assets.has(url))assets.set(url,assets.size);
+        return ' data-photo-'+attr+'="'+assets.get(url)+'"';
+      });
+    return {label:(i+1)+' · '+v.layout,html};
+  });
+  const data=JSON.stringify({options,photos:[...assets.keys()]}).replaceAll('<','\\u003c');
+  const title=esc(p.brand+' / '+p.pages[index].name);
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>${title} · Tasarım seçimi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eceef4;color:#242138;font:15px system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 3%;background:white;border-bottom:1px solid #ddd}
+strong{margin-right:auto;max-width:100%;overflow-wrap:anywhere}
+select,button{font:inherit;border:1px solid #cccddd;border-radius:8px;padding:10px;background:white;color:inherit;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:white;background:#5844ce}
+main{flex:1;min-height:0;padding:16px}
+iframe{width:100%;height:100%;display:block;margin:auto;border:0;background:white;border-radius:12px}
+footer{text-align:center;font-size:13px;padding:0 12px 14px}
+@media(max-width:620px){strong{width:100%;margin-bottom:6px}main{padding:6px}header{padding:8px}footer{padding:4px 8px 10px}}
+</style></head><body><header><strong>${title}</strong>
+<select id="choice" aria-label="Tasarım"></select>
+<button id="phone" aria-pressed="false">Telefon</button></header>
+<main><iframe sandbox="" title="Tasarım önizlemesi"></iframe></main>
+<footer>Tercihini iletmek için seçtiğin tasarımın numarasını ve adını paylaş.</footer>
+<script type="application/json">${data}</script>
+<script>(${showcaseUI.toString()})();</script></body></html>`;
+}
+function showcaseUI(){
+  const {options,photos}=JSON.parse(document.querySelector('script[type="application/json"]').textContent);
+  const choice=document.getElementById('choice'),phone=document.getElementById('phone');
+  const frame=document.querySelector('iframe');
+  options.forEach((item,i)=>choice.add(new Option(item.label,i)));
+  choice.onchange=()=>{
+    const item=options[choice.selectedIndex];
+    frame.title=item.label;
+    frame.srcdoc=item.html.replace(/ data-photo-(src|srcset)="(\d+)"/g,(_,attr,i)=>' '+attr+'="'+photos[i]+'"');
+  };
+  phone.onclick=()=>{
+    const compact=phone.getAttribute('aria-pressed')!=='true';
+    phone.setAttribute('aria-pressed',String(compact));
+    frame.style.maxWidth=compact?'390px':'100%';
+  };
+  choice.onchange();
+}

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext,Script} from 'node:vm';
 const src=['presets','art','model','engine','export','backup','service','review'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
-const {fresh,generate,render,verifyProject,variants,collections,applyCollection,reviewFile,mergeRevision,revisionFields,serverEntries,siteEntries,placements,treatments,designScore,brandPalette}=
-  runInNewContext(src+'\n;({fresh,generate,render,verifyProject,variants,collections,applyCollection,reviewFile,mergeRevision,revisionFields,serverEntries,siteEntries,placements,treatments,designScore,brandPalette})',
+const {fresh,generate,render,verifyProject,variants,collections,applyCollection,reviewFile,showcaseFile,showcaseUI,mergeRevision,revisionFields,serverEntries,siteEntries,placements,treatments,designScore,brandPalette}=
+  runInNewContext(src+'\n;({fresh,generate,render,verifyProject,variants,collections,applyCollection,reviewFile,showcaseFile,showcaseUI,mergeRevision,revisionFields,serverEntries,siteEntries,placements,treatments,designScore,brandPalette})',
   {structuredClone,TextEncoder,Blob,atob,URL});
 test('Portable build contains exactly one executable script and no external resources',()=>{
   const html=readFileSync('FormaStudio.html','utf8');
@@ -133,4 +133,29 @@ test('Generated store exposes one basket even on pages without product cards',()
     assert.match(html,/id="cart-count"/);
   }
   assert.doesNotMatch(files.get('public/index.html'),/data-buy="/);
+});
+
+test('Offline selection file isolates a single public page and deduplicates cover photos',()=>{
+  const p=generate({sector:1});
+  p.notes='SECRET_NOTE';p.client='PRIVATE_NAME';p.pages[1].title='OTHER_PAGE';
+  const q=p.pages[0];
+  q.image=q.mobileImage='data:image/png;base64,YQ==';
+  q.title='</script><script>alert(5)</script>';
+  q.blocks[1].rows.push({...q.blocks[1].rows[0],hidden:true,title:'NOT_VISIBLE'});
+  const html=showcaseFile(p,0);
+  assert.doesNotMatch(html,/SECRET_NOTE|PRIVATE_NAME|OTHER_PAGE|NOT_VISIBLE|<script>alert/);
+  assert.equal(html.match(/<\/script>/g).length,2);
+  const data=JSON.parse(html.split('application/json">')[1].split('</script>')[0]);
+  assert.deepEqual(data.photos,[q.image]);
+  assert.equal(new Set(data.options.map(x=>x.label)).size,5);
+  let doc=html.split('application/json">')[1].split('</script>')[0];
+  const frame={},choice={selectedIndex:0,add(){}},phone={};
+  runInNewContext(html.split('<script>')[1].split('</script>')[0],{
+    Option:class {},document:{querySelector:s=>s==='iframe'?frame:{textContent:doc},getElementById:k=>k==='choice'?choice:phone}});
+  for(let i=0;i<5;i++){
+    choice.selectedIndex=i;choice.onchange();
+    assert.equal(frame.title,data.options[i].label);
+    assert.match(frame.srcdoc,/srcset="data:image\/png;base64,YQ=="/);
+    assert.doesNotMatch(frame.srcdoc,/href="(?!#)|<script>/);
+  }
 });

@@ -172,3 +172,32 @@ test('Changing a photo changes its URL, while page order alone does not',()=>{
   p.pages[1].image='data:image/png;base64,Yw==';
   assert.notDeepEqual(urls(),before);
 });
+
+test('Sofra and Raf have distinct defaults and leave saved layouts unchanged',()=>{
+  assert.match(render(fresh(1)),/class="table shell-auto"/);
+  assert.match(render(fresh(7)),/class="shelf shell-auto"/);
+  const saved={...fresh(7),layout:'Dergi'};
+  assert.equal(verifyProject(saved).layout,'Dergi');
+  for(const layout of ['Sofra','Raf']){
+    const p=generate({sector:7,layout,multi:true});
+    assert.equal(verifyProject(p).layout,layout);
+    assert.equal(siteEntries(p).size,3);
+  }
+});
+test('Illustrations follow product rows and uploaded photos take precedence',()=>{
+  const p=fresh(7),r=p.pages[0].blocks[1].rows;
+  r.reverse();
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual([...clean.pages[0].blocks[1].rows].map(x=>x.illustration),['bowl','plate','cup']);
+  const html=render(clean);
+  assert.ok(html.indexOf('M166 276H734')<html.indexOf('M230 176H573'));
+  r[0].illustration='none';
+  r[1].image='data:image/png;base64,YQ==';
+  r[2].illustration='cup';
+  const next=render(p);
+  assert.equal(next.match(/class="fallback"/g).length,1);
+  assert.match(next,/M230 176H573/);
+  assert.match(next,/data:image\/png;base64,YQ==/);
+  r[2].illustration='invalid';
+  assert.equal(verifyProject(p).pages[0].blocks[1].rows[2].illustration,'auto');
+});

@@ -37,8 +37,11 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 
 ### Tasarım seçenekleri
 
-**Tasarım** sekmesinde 20 hazır stil, 8 ana düzen ve 7 menü biçimi vardır. Bir stil uygulamak düzeni, kartları, yazı tipini ve renkleri birlikte değiştirir. Fotoğraflar ve elle yerleştirilmiş serbest ızgara kartları korunur. Renk önerileri için önce logo veya sayfa kapağı yükle. Benzerlik yüzdesi diğer kayıtlarla düzen, başlık tipi, renk, kapak ve bölüm ayarları üzerinden hesaplanır. Görsel kalite puanı değildir.
+**Tasarım** sekmesinde 24 hazır stil, 10 ana düzen ve 7 menü biçimi vardır. Bir stil uygulamak düzeni, kartları, yazı tipini ve renkleri birlikte değiştirir. Fotoğraflar ve elle yerleştirilmiş serbest ızgara kartları korunur. Renk önerileri için önce logo veya sayfa kapağı yükle. Benzerlik yüzdesi diğer kayıtlarla düzen, başlık tipi, renk, kapak ve bölüm ayarları üzerinden hesaplanır. Görsel kalite puanı değildir.
 
+- **Sofra** düzeni, dairesel bir kapak ve fiyatları ayıran menü satırları sunar. **Raf** düzeni, geniş ürün görseli ve koleksiyon kartları kullanır. Mevcut projelerde Tasarım sekmesinden düzeni veya hazır stili seçebilirsin.
+- **Kart çizimi** ürün, portföy ve ekip kartlarında fotoğraf yüklenene kadar gösterilecek çizimi belirler. Çizimi öğeyle birlikte saklamak için listeden seç. Görselsiz seçeneği çizimi kapatır. Yüklediğin fotoğraf her zaman önceliklidir.
+- **Tasarım → 5 alternatifi karşılaştır → Sunumu indir** ile açık sayfanın beş önerisini tek HTML dosyasında müşteriye gönder. Müşteri dosyayı tarayıcıda açıp düzeni ve telefon genişliğini seçebilir. Tercih ettiği numarayı ve adı sana iletir. Dosya seçimi sunucuya göndermez. Sunumda görünür içerikler ve iletişim bilgileri yer alır. Dış bağlantılar kapalıdır.
 - **5 alternatifi karşılaştır** aynı içeriği beş farklı kapak ve menüyle gösterir. Mobil ve masaüstü önizlemeleri arasında geçiş yapabilirsin. Serbest ızgara korunur.
 - **Bölümler → Bölüm adı** altında 6 yerleşim ve 8 kart stili seçilebilir. Serbest ızgarada 12 sütun bulunur. Sağa ve sola taşımak için kartın çubuğunu, boyutlandırmak için sağ kenarı kullan. Çakışan kartlar aşağı geçer. Dar ekranlarda sütunlar birleşir.
 - Önizlemede ana başlık, üst bilgi, açıklama ve desteklenen kart metinlerine çift tıkla. Enter ile uygula, Escape ile vazgeç. Tarayıcı yerel dosyalardaki çerçeve erişimini engelliyorsa yan paneli kullan.

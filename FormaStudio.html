@@ -126,6 +126,43 @@ dialog:has(.compare){width:min(1090px,96%)}
 .search-preview div{font-size:17px;line-height:1.25;color:#233ea4;margin:6px 0}
 .search-preview small{color:#50586a}
 .search-preview p{color:#373f50}
+
+/* Editor workspace */
+:root{--accent:#5942d8;--wash:#f0edff;--line:#e0e2e9}
+body{background:#eceef4}
+#tabs{background:#1c1c30;border:0}
+#tabs button{color:#c7c8db;background:transparent;border-radius:10px}
+#tabs button:hover{background:#32334e;color:white}
+#tabs button.active{color:#fff;background:var(--accent)}
+#tabs button:focus-visible{outline-color:#c4baff}
+#panel h2{letter-spacing:-.045em}
+#panel label{color:#42455b}
+#panel input,#panel select,#panel textarea{color:var(--ink);border-radius:8px}
+#panel input[type=file]{padding:10px;border:1px dashed #a7aac1;background:#f8f8fc}
+#panel input::file-selector-button{border:0;background:#e9e6ff;color:#3b2b9d;padding:7px;border-radius:5px}
+#panel .grid button.active{outline:2px solid var(--accent);outline-offset:-2px}
+.toolbar select{background:white;border:1px solid #d9dce5;border-radius:8px}
+.stage>iframe{border:1px solid #151a3515;box-shadow:0 10px 22px #151a3512}
+.devices{background:#dee1ec}
+@media(min-width:851px){
+  header{padding-inline:20px}
+  header strong{letter-spacing:-.055em}
+  #tabs{padding:16px 8px}
+  #tabs button{padding:14px 0;margin-bottom:9px}
+  #tabs button svg{width:20px;height:20px}
+  #status{padding:5px 10px;border-radius:20px;background:#f3f4f8}
+  #panel h2{font-size:21px;margin-bottom:18px}
+  #panel hr{margin:22px -20px}
+  .toolbar{padding-block:16px}
+  .toolbar select{min-width:min(148px,100%)}
+}
+@media(max-width:850px){
+  #tabs{overflow-x:auto;min-height:54px}
+  #tabs button{min-width:47px}
+  #tabs button.active{border-radius:7px}
+  .toolbar{min-width:0}
+  .toolbar select{padding-inline:2px}
+}
 </style>
 </head>
 <body>
@@ -166,15 +203,15 @@ dialog:has(.compare){width:min(1090px,96%)}
 // Each brief supplies its own navigation, call to action and editable rows.
 const briefs = [
   ['Etkinlik & organizasyon','Yörünge','Erzurum  /  14 Ağustos 2027','Geceyi keşfet.','Palandöken’de yıldızların altında bir gece. Teleskop gözlemleri, gökyüzü yürüyüşü ve astrofotoğrafçılık atölyesi.','Programı incele','Gece programı','20.00|Gün batımında buluşma|Dağ istasyonunda tanışma ve ekipman hazırlığı.\n21.30|Teleskop başında|Çift yıldızlar ve derin uzay cisimleri.\n23.00|Samanyolu atölyesi|Uzun pozlama ile ilk gece fotoğrafın.','Panorama','#ffb476','space'],
-  ['Restoran & kafe','Suma','Antakya  •  Mevsim mutfağı','Aynı sofrada.','Taş fırından çıkan ekmek, bahçeden taze otlar ve nesillerdir paylaştığımız Hatay tarifleri.','Menüyü gör','Mevsim menüsü','180 ₺|Muhammara|Ceviz, biber, nar ekşisi\n260 ₺|Zahter salatası|Kırma zeytin, domates, taze zahter\n320 ₺|Tepsi kebabı|Taş fırında, köz biber eşliğinde','Dergi','#c84625','citrus'],
+  ['Restoran & kafe','Suma','Antakya  •  Mevsim mutfağı','Aynı sofrada.','Taş fırından çıkan ekmek, bahçeden taze otlar ve nesillerdir paylaştığımız Hatay tarifleri.','Menüyü gör','Mevsim menüsü','180 ₺|Muhammara|Ceviz, biber, nar ekşisi\n260 ₺|Zahter salatası|Kırma zeytin, domates, taze zahter\n320 ₺|Tepsi kebabı|Taş fırında, köz biber eşliğinde','Sofra','#ac391e','citrus'],
   ['SaaS & girişim','Akış','Proje yönetimi','Ekibin aynı ritimde.','İşleri paylaş, teslim tarihlerini takip et ve kararları tek bir yerde tut.','Özellikleri keşfet','Özellikler','01|Planla|Haftanı takvimde düzenle.\n02|Paylaş|Herkes güncel taslağı görsün.\n03|Ölç|Teslim sürelerini karşılaştır.','Vitrin','#6246eb','form'],
   ['Portföy & kişisel','Ada Deniz','Bağımsız tasarımcı','Biçim ve boşluk.','Kitap kapakları, marka kimlikleri ve mekânlar için görsel sistemler tasarlıyorum.','İşleri gör','Seçili işler','2026|Katman|Sergi kimliği\n2025|Doku|Sanat kitabı\n2024|Eşik|Mekânsal grafik','Afiş','#d5ff47','form'],
   ['Dergi & blog','Eksen','Sayı 01  /  Gökyüzü','Ufkun ötesi.','Gökyüzüne, yaşadığımız kentlere ve aralarındaki görünmez bağlara dair kısa okumalar.','Okumaya başla','Kısa yazılar','Gözlem|Karanlığa alışmak|Gözlemden önce parlak ışıkları kapat. Bir süre sonra gökyüzündeki sönük yıldızları da seçmeye başlarsın.\nOptik|Işığın izi|Bir yıldızın ışığı tayfa ayrıldığında görünen çizgiler, atmosferinin bileşimini ele verir.','Dergi','#395ec4','space'],
   ['Kurumsal','Kavis','Mimarlık  /  İstanbul','Yaşayan yapılar.','Konut ve kültür yapılarında doğal ışığı, malzemeyi ve çevreyi birlikte ele alıyoruz.','Hizmetlerimiz','Uzmanlık alanları','01|Mimari proje|Arazi analizinden uygulama çizimine.\n02|İç mimari|Malzeme seçimi ve detay çözümleri.','Vitrin','#135950','arch'],
   ['Eğitim','Spektrum','Uygulamalı astronomi','Işığı okumayı öğren.','İlk ölçümünden kendi ışık eğrini oluşturmaya uzanan uygulamalı eğitim serisi.','Dersleri keşfet','Ders planı','Hafta 1|Gözlem|Hedef seçimi ve gözlem planı.\nHafta 2|Fotometri|Karşılaştırma yıldızı ve parlaklık ölçümü.\nHafta 3|Analiz|Ölçümlerden ışık eğrisi üretimi.','Panorama','#92dbff','space'],
-  ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Dergi','#a75023','clay']
+  ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Raf','#954326','clay']
 ];
-const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo'];
+const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo','Sofra','Raf'];
 const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer'};
 function preset(i) {
   const [sector,brand,tag,title,description,cta,section,items,layout,color,art] = briefs[i];
@@ -211,6 +248,29 @@ function artwork(kind, color) {
     <path d="M506 202Q360 -5 214 131Q311 246 506 202M501 203Q588 23 757 110Q687 241 501 203" fill="#1e493a"/>
     <g transform="translate(373 427) rotate(-16)"><circle r="115" fill="#ffbd43"/><circle r="103" fill="#fff1c9"/>
     ${repeat(10,i=>`<path d="M0 -10L-24 -88Q0 -100 24 -88Z" transform="rotate(${36*i})" fill="#e75d24"/>`)}</g>${grain}`);
+  if(['cup','plate','bowl'].includes(kind)){
+    const glaze='#f7e9d1',blue='#203f79';
+    const piece={
+      cup:`<ellipse cx="468" cy="535" rx="230" ry="33" fill="#4b3426" opacity=".18"/>
+        <ellipse cx="608" cy="330" rx="110" ry="104" fill="none" stroke="${color}" stroke-width="40"/>
+        <path d="M230 176H573L552 490Q546 557 402 557Q259 557 252 490Z" fill="url(#glaze)"/>
+        <path d="M231 190Q401 280 572 190L569 240Q401 327 234 240Z" fill="${color}"/>
+        <ellipse cx="402" cy="180" rx="171" ry="47" fill="#ead0ad"/>
+        <ellipse cx="402" cy="180" rx="153" ry="37" fill="#86624a"/>`,
+      plate:`<circle cx="465" cy="370" r="272" fill="#151920" opacity=".14"/>
+        <circle cx="450" cy="350" r="270" fill="${glaze}" stroke="${blue}" stroke-width="12"/>
+        ${repeat(46,i=>`<ellipse cx="450" cy="125" rx="7" ry="23" fill="${blue}" transform="rotate(${360*i/46} 450 350)"/>`)}
+        <circle cx="450" cy="350" r="184" fill="none" stroke="${blue}" stroke-width="5"/>
+        <circle cx="450" cy="350" r="174" fill="none" stroke="#95745d" stroke-width="6" opacity=".23"/>`,
+      bowl:`<ellipse cx="455" cy="518" rx="200" ry="26" fill="#372819" opacity=".22"/>
+        <path d="M166 276H734Q691 527 450 527Q209 527 166 276" fill="url(#glaze)"/>
+        ${repeat(3,i=>`<path d="M${181+i*9} ${332+i*21}Q450 ${466+i*17} ${719-i*9} ${332+i*21}" fill="none" stroke="#3d594b" stroke-width="9"/>`)}
+        <ellipse cx="450" cy="276" rx="284" ry="86" fill="#faf1de"/>
+        <ellipse cx="450" cy="276" rx="264" ry="74" fill="${color}"/>`
+    };
+    return wrap(`<defs><linearGradient id="glaze"><stop stop-color="#b9a185"/><stop offset=".44" stop-color="${glaze}"/><stop offset="1" stop-color="#d4bda3"/></linearGradient></defs>
+      <rect width="900" height="700" fill="${kind==='plate'?'#dadfdc':'#e9ded1'}"/>${piece[kind]}${grain}`);
+  }
   if(kind==='clay')return wrap(`<rect width="900" height="700" fill="#e5cfb4"/>
     <path d="M0 0H636L262 700H0Z" fill="#bea789"/><path d="M0 520H900V700H0Z" fill="#e6b583"/>
     <ellipse cx="401" cy="559" rx="290" ry="42" fill="#583822" opacity=".35"/>
@@ -276,7 +336,8 @@ const swatches=[
   ['#ffb476','#92dbff','#efc5fd'],['#b44024','#24483b','#78442f'],
   ['#5940e6','#196654','#a33b45'],['#d5ff47','#ff916b','#a7c6ff'],
   ['#96c0ff','#f3bc75','#ffc8d9'],['#153f39','#a12c20','#182c51'],
-  ['#c4dbf4','#f5b99f','#d2edb5'],['#603bd6','#ad341c','#166556']
+  ['#c4dbf4','#f5b99f','#d2edb5'],['#603bd6','#ad341c','#166556'],
+  ['#ac391e','#225743','#923753'],['#954326','#182625','#344e86']
 ];
 const exampleRows={
   faq:['','Nasıl ulaşabilirim?','İletişim bölümündeki adresimize yazabilirsin.'],
@@ -289,9 +350,15 @@ const exampleRows={
 function row([tag='',title='',body='']=[]) {
   return {tag,title,body,image:'',alt:''};
 }
+const cardArt={auto:'Otomatik',none:'Görselsiz',cup:'Kupa',plate:'Tabak',bowl:'Kâse',...arts};
+function sampleRow(kind,values,index){
+  const item=row(values);
+  if(kind==='shop')item.illustration=['cup','plate','bowl'][index]||'auto';
+  return item;
+}
 function block(kind){
   const i=sectors.indexOf(kind);
-  if(i>=0) return {kind,title:briefs[i][6],rows:briefs[i][7].split('\n').map(s=>row(s.split('|')))};
+  if(i>=0) return {kind,title:briefs[i][6],rows:briefs[i][7].split('\n').map((s,j)=>sampleRow(kind,s.split('|'),j))};
   return {kind,title:kinds[kind],rows:['intro','contact'].includes(kind)?[]:[row(exampleRows[kind])]};
 }
 function migrate(p) {
@@ -299,8 +366,8 @@ function migrate(p) {
   if(i<0||!Array.isArray(p.order)||p.order.length!==3||!['intro','list','contact'].every(k=>p.order.includes(k))) throw Error('Eski proje okunamadı');
   const {sector,brand,contact,color,layout,art,tag,title,description,cta,image,alt}=p;
   const blocks=p.order.map(k=>k==='list'?{kind:sectors[i],title:p.section,
-    rows:p.items.split('\n').filter(Boolean).map(s=>{
-      const [a,b,...c]=s.split('|');return row([a,b,c.join('|')]);
+    rows:p.items.split('\n').filter(Boolean).map((s,j)=>{
+      const [a,b,...c]=s.split('|');return sampleRow(sectors[i],[a,b,c.join('|')],j);
     })}:block(k));
   return {version:2,sector,brand,contact,color,layout,art,font:'auto',logo:'',url:'',phone:'',address:'',
     client:'',notes:'',phase:phases[0],projectName:'',pages:[{name:'Ana sayfa',tag,title,description,cta,image,alt,blocks}]};
@@ -493,7 +560,7 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 function itemOptions(r){
-  return {...box(r),focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];
@@ -523,7 +590,8 @@ function variants(p){
     ['dark','sans','ink','pair'],['print','serif','plain','stack'],
     ['float','sans','shadow','trio'],['tech','mono','badge','mosaic'],
     ['auto','serif','line','stack'],['index','sans','plain','pair'],
-    ['center','serif','paper','trio'],['print','sans','soft','stack']
+    ['center','serif','paper','trio'],['print','sans','soft','stack'],
+    ['auto','serif','plain','stack'],['dark','sans','plain','trio']
   ];
   const used=new Set();
   return Array.from({length:5},(_,i)=>{
@@ -582,6 +650,10 @@ function brandPalette(pixels){
 // Presets combine independently editable controls. Each row selects a different
 // arrangement for the page shell, artwork and content groups.
 const collections={
+  meze:['Antakya sofrası',8,'#ac391e','citrus','serif','plain','stack','auto'],
+  orchard:['Zeytinlik',8,'#225743','sun','serif','line','pair','center'],
+  goods:['Seramik dükkânı',9,'#954326','clay','sans','plain','trio','auto'],
+  objects:['Nesneler',9,'#344e86','form','sans','line','pair','tech'],
   atlas:['Gece atlası',0,'#fac689','space','sans','ink','pair','dark'],
   dawn:['Şafak',0,'#f8b181','sun','serif','paper','stack','center'],
   sky:['Gök mekaniği',0,'#62e8de','form','mono','line','trio','tech'],
@@ -631,17 +703,18 @@ function catalogItem(r,fallback,paytr){
 }
 
 ;
-const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio'];
+const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
 function renderBlock(b,id,p){
   const kind=b.kind,style=styling(b);
   const body=b.rows.map((r,i)=>{
     if(r.hidden)return '';
-    const {span,offset,link,action}=itemOptions(r);
+    const {span,offset,link,action,illustration}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ↗</a>`:'';
     const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
     const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
-    const image=photo||(['portfolio','shop','team'].includes(kind)?
-      `<div class="fallback">${artwork(Object.keys(arts)[i%3],p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
+    const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
+    const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
+      `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
     const card=()=>{switch(kind){
@@ -768,7 +841,7 @@ ${font?`body :is(h1,h2,h3),body header>a{font-family:${font}!important}`:''}
 }
 @media(max-width:680px){
 header{padding:20px 6%}nav{gap:12px;font-size:13px}nav a:last-child{padding:7px 12px}
-body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;padding:32px 6%;min-height:auto}
+body[class] #intro{display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;padding:32px 6%;min-height:auto}
 #intro .copy,#intro .visual{width:100%;max-width:100%}#intro .visual{position:relative;inset:auto;height:68vw;mask-image:none}
 .wide #intro{padding-bottom:0!important}.wide #intro .visual{width:112%;max-width:none;margin:0 -6%}.wide .visual:after{background:linear-gradient(#0a0d19,transparent 25%)}
 #intro h1{font-size:clamp(40px,11vw,74px)}#contact{padding:44px 6%}
@@ -840,6 +913,59 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
 .visual picture img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus)}
 .visual picture{overflow:hidden}
 @media(max-width:680px){.visual picture img{object-position:var(--phone)}}
+.table{background:#fff8e8;color:#253f32}
+.table header>a,.table h1,.table h2,.table h3{font:400 2em/1 Georgia,serif;letter-spacing:-.045em}
+.table header>a{font-size:36px;font-style:italic}
+.table header>a:before{content:'✽';font:normal .75em Georgia,serif}
+.table.shell-auto header{border-bottom:1px solid #24453440}
+.table #intro{flex-direction:row-reverse;justify-content:space-between;padding-block:4.5%;min-height:0}
+.table #intro .copy{width:46%}
+.table .copy small{font-size:12px;letter-spacing:.18em}
+.table h1{font-size:clamp(56px,9vw,150px);line-height:.94;font-style:italic;margin:.22em 0}
+.table .copy p{max-width:37ch;font-size:clamp(16px,1.3vw,22px)}
+.table .visual{position:relative;inset:auto;width:48%;height:min(42vw,750px);border-radius:50%;padding:10px;border:1px solid}
+.table .visual>*{border-radius:50%}
+.table .visual:after{content:'';position:absolute;top:-7px;left:-7px;right:-7px;bottom:-7px;border:1px dashed;border-radius:50%;opacity:.55;pointer-events:none}
+.table .action{padding:17px 30px}
+.table h2{font-size:clamp(38px,5vw,94px)}
+.table .menu{background:#f6efdc}
+.table .menu .rows>article.plain{border-top:1px dashed #253f3270}
+.table .menu h3{font-size:clamp(23px,2.2vw,40px)}
+.table .menu b{font:italic 1.35em Georgia,serif}
+.shelf{background:#fff;color:#22211f;--r:0}
+.shelf header>a{font-size:30px;letter-spacing:-.065em}
+.shelf header>a:before{display:none}
+.shelf.shell-auto header{border-bottom:1px solid #27242028}
+.shelf.shell-auto nav a:last-child{border:none;border-radius:0;border-bottom:1px solid;padding:5px 0}
+.shelf #intro{padding:0;background:#f1eee8;align-items:stretch;min-height:0}
+.shelf .visual{position:relative;inset:auto;width:57%;min-height:35vw}
+.shelf .visual>*{position:absolute}
+.shelf .copy{width:43%;padding:5% 5% 5% 4%;align-self:center}
+.shelf small{font:500 12px monospace;letter-spacing:.12em}
+.shelf h1{font-size:clamp(36px,5.5vw,110px);font-weight:500;line-height:1.01;letter-spacing:-.06em;margin:.35em 0}
+.shelf .action{border-radius:0;padding:16px 24px;background:#22211f;color:white}
+.shelf .shop{padding-top:4vw}
+.shelf .shop h2{font-weight:500;font-size:clamp(28px,3.1vw,64px)}
+.shelf .shop .rows{margin-top:22px}
+.shelf .shop article.plain h3{font-size:1.18em;margin-bottom:0}
+.shelf .shop article.plain strong{font-size:1rem;font-weight:500;margin:6px 0}
+@media(max-width:680px){
+  body.table #intro{padding:38px 7%;gap:0}
+  body.table #intro .copy{width:100%}
+  body.table #intro h1{font-size:clamp(48px,13vw,80px)}
+  body.table #intro .visual{width:80vw;height:80vw;align-self:center;margin-top:32px}
+  body.shelf #intro{flex-direction:column;padding:0;gap:0}
+  body.shelf #intro .visual{height:69vw;min-height:0}
+  body.shelf #intro .copy{padding:28px 6% 36px}
+  .shelf .shop{padding-top:32px}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .shelf .shop .fallback svg{transition:transform .5s}
+  .shelf .shop article:hover .fallback svg{transform:scale(1.045)}
+  .table .visual:after{transition:transform 1.4s}
+  .table .visual:hover:after{transform:rotate(12deg)}
+}
+
 /* Use distinct compositions even on narrow screens. */
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .skip{position:absolute;top:-200px;background:white;color:black;padding:14px;z-index:5}
@@ -1837,6 +1963,59 @@ function revisionControls(p){
   return box;
 }
 
+// The recipient sees only the selected page. Keep repeated embedded photos once.
+function showcaseFile(project,index){
+  const p=verifyProject(project),assets=new Map();
+  const options=variants(p).map((v,i)=>{
+    const html=render(v,index,true)
+      .replace(/ href="(?!#)[^"]*"/g,'')
+      .replace(/ (src|srcset)="(data:image\/[^"]+)"/g,(_,attr,url)=>{
+        if(!assets.has(url))assets.set(url,assets.size);
+        return ' data-photo-'+attr+'="'+assets.get(url)+'"';
+      });
+    return {label:(i+1)+' · '+v.layout,html};
+  });
+  const data=JSON.stringify({options,photos:[...assets.keys()]}).replaceAll('<','\\u003c');
+  const title=esc(p.brand+' / '+p.pages[index].name);
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>${title} · Tasarım seçimi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eceef4;color:#242138;font:15px system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 3%;background:white;border-bottom:1px solid #ddd}
+strong{margin-right:auto;max-width:100%;overflow-wrap:anywhere}
+select,button{font:inherit;border:1px solid #cccddd;border-radius:8px;padding:10px;background:white;color:inherit;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:white;background:#5844ce}
+main{flex:1;min-height:0;padding:16px}
+iframe{width:100%;height:100%;display:block;margin:auto;border:0;background:white;border-radius:12px}
+footer{text-align:center;font-size:13px;padding:0 12px 14px}
+@media(max-width:620px){strong{width:100%;margin-bottom:6px}main{padding:6px}header{padding:8px}footer{padding:4px 8px 10px}}
+</style></head><body><header><strong>${title}</strong>
+<select id="choice" aria-label="Tasarım"></select>
+<button id="phone" aria-pressed="false">Telefon</button></header>
+<main><iframe sandbox="" title="Tasarım önizlemesi"></iframe></main>
+<footer>Tercihini iletmek için seçtiğin tasarımın numarasını ve adını paylaş.</footer>
+<script type="application/json">${data}<\/script>
+<script>(${showcaseUI.toString()})();<\/script></body></html>`;
+}
+function showcaseUI(){
+  const {options,photos}=JSON.parse(document.querySelector('script[type="application/json"]').textContent);
+  const choice=document.getElementById('choice'),phone=document.getElementById('phone');
+  const frame=document.querySelector('iframe');
+  options.forEach((item,i)=>choice.add(new Option(item.label,i)));
+  choice.onchange=()=>{
+    const item=options[choice.selectedIndex];
+    frame.title=item.label;
+    frame.srcdoc=item.html.replace(/ data-photo-(src|srcset)="(\d+)"/g,(_,attr,i)=>' '+attr+'="'+photos[i]+'"');
+  };
+  phone.onclick=()=>{
+    const compact=phone.getAttribute('aria-pressed')!=='true';
+    phone.setAttribute('aria-pressed',String(compact));
+    frame.style.maxWidth=compact?'390px':'100%';
+  };
+  choice.onchange();
+}
+
 ;
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
@@ -2229,6 +2408,8 @@ function blockPanel(p,q){
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';item.rows[i].focus='center center';})));
+    if(!r.image&&['shop','portfolio','team'].includes(b.kind))
+      card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop')card.append(rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     if(r.image)card.append(rowField('alt','Görsel açıklaması'),
@@ -2252,8 +2433,8 @@ function thumbnail(i){
   const a=swatches[i][0],dark=i===0||i===4||i===5;
   const fg=dark?'#fff':'#202330';
   const [x,y,w,h,r]=[[50,9,42,42,21],[6,8,38,40,18],[52,6,42,44,5],[6,35,88,15,0],
-    [0,0,100,30,0],[6,5,88,27,0],[28,4,44,26,13],[0,0,48,56,0]][i];
-  const tx=[7,49,7,7,7,7,30,55][i],ty=[14,14,14,6,32,34,34,14][i];
+    [0,0,100,30,0],[6,5,88,27,0],[28,4,44,26,13],[0,0,48,56,0],[51,5,44,46,22],[0,0,60,56,0]][i];
+  const tx=[7,49,7,7,7,7,30,55,7,64][i],ty=[14,14,14,6,32,34,34,14,14,15][i];
   svg.innerHTML=rect(0,0,100,56,dark?'#151726':'#efece6')+rect(x,y,w,h,a,r)+
     rect(tx,ty,i===3?83:36,5,fg)+rect(tx,ty+9,29,3,fg)+rect(tx,ty+15,19,4,fg);
   return svg;
@@ -2270,7 +2451,7 @@ function designPanel(p){
   });
   panel.append(el('h2','Tasarım'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
-    select('Hazır stil uygula','',{'':'20 stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
+    select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
     grid,matchingDesign(p),paletteControl(p),el('h3','Önerilen renkler'),strip,
     field('Vurgu rengi',p.color,v=>change(n=>n.color=v),'color'),
@@ -2514,7 +2695,7 @@ function compareDesigns(){
     group.dataset.phone=phone?'yes':'no';
     toggle.textContent=phone?'Masaüstü görünümü':'Mobil görünüm';
   });
-  controls.append(toggle,button('Vazgeç',()=>$('dialog').close()));
+  controls.append(toggle,button('Sunumu indir',()=>download('tasarim-secimi.html',showcaseFile(current(),page))),button('Vazgeç',()=>$('dialog').close()));
   variants(current()).forEach(v=>{
     const option=el('div');
     const preview=el('iframe');preview.title=v.layout;preview.setAttribute('sandbox','');
@@ -2526,7 +2707,7 @@ function compareDesigns(){
     },'wide'));
     group.append(option);
   });
-  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin.'),controls,group);
+  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
 }
 function attachPreviewEditor(doc){
   const css=doc.createElement('style');

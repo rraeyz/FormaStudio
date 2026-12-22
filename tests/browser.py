@@ -35,7 +35,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         capture("studio")
         p.get_by_label("Marka adı").fill("Test Marka")
         click("Tasarım")
-        for layout in ["Dergi","Afiş","Katalog","Sinema","Tuval","Stüdyo","Vitrin","Panorama"]:
+        for layout in ["Dergi","Afiş","Katalog","Sinema","Tuval","Stüdyo","Sofra","Raf","Vitrin","Panorama"]:
             click(layout)
             expect(frame.locator("header > a")).to_have_text("Test Marka")
             fits()

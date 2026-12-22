@@ -16,6 +16,29 @@ function artwork(kind, color) {
     <path d="M506 202Q360 -5 214 131Q311 246 506 202M501 203Q588 23 757 110Q687 241 501 203" fill="#1e493a"/>
     <g transform="translate(373 427) rotate(-16)"><circle r="115" fill="#ffbd43"/><circle r="103" fill="#fff1c9"/>
     ${repeat(10,i=>`<path d="M0 -10L-24 -88Q0 -100 24 -88Z" transform="rotate(${36*i})" fill="#e75d24"/>`)}</g>${grain}`);
+  if(['cup','plate','bowl'].includes(kind)){
+    const glaze='#f7e9d1',blue='#203f79';
+    const piece={
+      cup:`<ellipse cx="468" cy="535" rx="230" ry="33" fill="#4b3426" opacity=".18"/>
+        <ellipse cx="608" cy="330" rx="110" ry="104" fill="none" stroke="${color}" stroke-width="40"/>
+        <path d="M230 176H573L552 490Q546 557 402 557Q259 557 252 490Z" fill="url(#glaze)"/>
+        <path d="M231 190Q401 280 572 190L569 240Q401 327 234 240Z" fill="${color}"/>
+        <ellipse cx="402" cy="180" rx="171" ry="47" fill="#ead0ad"/>
+        <ellipse cx="402" cy="180" rx="153" ry="37" fill="#86624a"/>`,
+      plate:`<circle cx="465" cy="370" r="272" fill="#151920" opacity=".14"/>
+        <circle cx="450" cy="350" r="270" fill="${glaze}" stroke="${blue}" stroke-width="12"/>
+        ${repeat(46,i=>`<ellipse cx="450" cy="125" rx="7" ry="23" fill="${blue}" transform="rotate(${360*i/46} 450 350)"/>`)}
+        <circle cx="450" cy="350" r="184" fill="none" stroke="${blue}" stroke-width="5"/>
+        <circle cx="450" cy="350" r="174" fill="none" stroke="#95745d" stroke-width="6" opacity=".23"/>`,
+      bowl:`<ellipse cx="455" cy="518" rx="200" ry="26" fill="#372819" opacity=".22"/>
+        <path d="M166 276H734Q691 527 450 527Q209 527 166 276" fill="url(#glaze)"/>
+        ${repeat(3,i=>`<path d="M${181+i*9} ${332+i*21}Q450 ${466+i*17} ${719-i*9} ${332+i*21}" fill="none" stroke="#3d594b" stroke-width="9"/>`)}
+        <ellipse cx="450" cy="276" rx="284" ry="86" fill="#faf1de"/>
+        <ellipse cx="450" cy="276" rx="264" ry="74" fill="${color}"/>`
+    };
+    return wrap(`<defs><linearGradient id="glaze"><stop stop-color="#b9a185"/><stop offset=".44" stop-color="${glaze}"/><stop offset="1" stop-color="#d4bda3"/></linearGradient></defs>
+      <rect width="900" height="700" fill="${kind==='plate'?'#dadfdc':'#e9ded1'}"/>${piece[kind]}${grain}`);
+  }
   if(kind==='clay')return wrap(`<rect width="900" height="700" fill="#e5cfb4"/>
     <path d="M0 0H636L262 700H0Z" fill="#bea789"/><path d="M0 520H900V700H0Z" fill="#e6b583"/>
     <ellipse cx="401" cy="559" rx="290" ry="42" fill="#583822" opacity=".35"/>

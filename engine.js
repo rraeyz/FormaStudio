@@ -1,14 +1,15 @@
-const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio'];
+const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
 function renderBlock(b,id,p){
   const kind=b.kind,style=styling(b);
   const body=b.rows.map((r,i)=>{
     if(r.hidden)return '';
-    const {span,offset,link,action}=itemOptions(r);
+    const {span,offset,link,action,illustration}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ↗</a>`:'';
     const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
     const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
-    const image=photo||(['portfolio','shop','team'].includes(kind)?
-      `<div class="fallback">${artwork(Object.keys(arts)[i%3],p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
+    const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
+    const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
+      `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
     const card=()=>{switch(kind){
@@ -135,7 +136,7 @@ ${font?`body :is(h1,h2,h3),body header>a{font-family:${font}!important}`:''}
 }
 @media(max-width:680px){
 header{padding:20px 6%}nav{gap:12px;font-size:13px}nav a:last-child{padding:7px 12px}
-body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;padding:32px 6%;min-height:auto}
+body[class] #intro{display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;padding:32px 6%;min-height:auto}
 #intro .copy,#intro .visual{width:100%;max-width:100%}#intro .visual{position:relative;inset:auto;height:68vw;mask-image:none}
 .wide #intro{padding-bottom:0!important}.wide #intro .visual{width:112%;max-width:none;margin:0 -6%}.wide .visual:after{background:linear-gradient(#0a0d19,transparent 25%)}
 #intro h1{font-size:clamp(40px,11vw,74px)}#contact{padding:44px 6%}
@@ -207,6 +208,59 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
 .visual picture img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus)}
 .visual picture{overflow:hidden}
 @media(max-width:680px){.visual picture img{object-position:var(--phone)}}
+.table{background:#fff8e8;color:#253f32}
+.table header>a,.table h1,.table h2,.table h3{font:400 2em/1 Georgia,serif;letter-spacing:-.045em}
+.table header>a{font-size:36px;font-style:italic}
+.table header>a:before{content:'✽';font:normal .75em Georgia,serif}
+.table.shell-auto header{border-bottom:1px solid #24453440}
+.table #intro{flex-direction:row-reverse;justify-content:space-between;padding-block:4.5%;min-height:0}
+.table #intro .copy{width:46%}
+.table .copy small{font-size:12px;letter-spacing:.18em}
+.table h1{font-size:clamp(56px,9vw,150px);line-height:.94;font-style:italic;margin:.22em 0}
+.table .copy p{max-width:37ch;font-size:clamp(16px,1.3vw,22px)}
+.table .visual{position:relative;inset:auto;width:48%;height:min(42vw,750px);border-radius:50%;padding:10px;border:1px solid}
+.table .visual>*{border-radius:50%}
+.table .visual:after{content:'';position:absolute;top:-7px;left:-7px;right:-7px;bottom:-7px;border:1px dashed;border-radius:50%;opacity:.55;pointer-events:none}
+.table .action{padding:17px 30px}
+.table h2{font-size:clamp(38px,5vw,94px)}
+.table .menu{background:#f6efdc}
+.table .menu .rows>article.plain{border-top:1px dashed #253f3270}
+.table .menu h3{font-size:clamp(23px,2.2vw,40px)}
+.table .menu b{font:italic 1.35em Georgia,serif}
+.shelf{background:#fff;color:#22211f;--r:0}
+.shelf header>a{font-size:30px;letter-spacing:-.065em}
+.shelf header>a:before{display:none}
+.shelf.shell-auto header{border-bottom:1px solid #27242028}
+.shelf.shell-auto nav a:last-child{border:none;border-radius:0;border-bottom:1px solid;padding:5px 0}
+.shelf #intro{padding:0;background:#f1eee8;align-items:stretch;min-height:0}
+.shelf .visual{position:relative;inset:auto;width:57%;min-height:35vw}
+.shelf .visual>*{position:absolute}
+.shelf .copy{width:43%;padding:5% 5% 5% 4%;align-self:center}
+.shelf small{font:500 12px monospace;letter-spacing:.12em}
+.shelf h1{font-size:clamp(36px,5.5vw,110px);font-weight:500;line-height:1.01;letter-spacing:-.06em;margin:.35em 0}
+.shelf .action{border-radius:0;padding:16px 24px;background:#22211f;color:white}
+.shelf .shop{padding-top:4vw}
+.shelf .shop h2{font-weight:500;font-size:clamp(28px,3.1vw,64px)}
+.shelf .shop .rows{margin-top:22px}
+.shelf .shop article.plain h3{font-size:1.18em;margin-bottom:0}
+.shelf .shop article.plain strong{font-size:1rem;font-weight:500;margin:6px 0}
+@media(max-width:680px){
+  body.table #intro{padding:38px 7%;gap:0}
+  body.table #intro .copy{width:100%}
+  body.table #intro h1{font-size:clamp(48px,13vw,80px)}
+  body.table #intro .visual{width:80vw;height:80vw;align-self:center;margin-top:32px}
+  body.shelf #intro{flex-direction:column;padding:0;gap:0}
+  body.shelf #intro .visual{height:69vw;min-height:0}
+  body.shelf #intro .copy{padding:28px 6% 36px}
+  .shelf .shop{padding-top:32px}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .shelf .shop .fallback svg{transition:transform .5s}
+  .shelf .shop article:hover .fallback svg{transform:scale(1.045)}
+  .table .visual:after{transition:transform 1.4s}
+  .table .visual:hover:after{transform:rotate(12deg)}
+}
+
 /* Use distinct compositions even on narrow screens. */
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .skip{position:absolute;top:-200px;background:white;color:black;padding:14px;z-index:5}
