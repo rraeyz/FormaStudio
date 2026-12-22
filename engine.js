@@ -1,40 +1,48 @@
-const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const validColor = x => /^#[\da-f]{6}$/i.test(x);
-const validImage = x => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
-const validEmail = x => /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x);
-function ink(hex) {
-  const [r,g,b]=hex.slice(1).match(/../g).map(c=>{
-    const x=parseInt(c,16)/255;
-    return x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4;
-  });
-  return r*.2126+g*.7152+b*.0722>.179?'#000':'#fff';
-}
-function check(p) {
-  const warnings=[];
-  if(!p.brand.trim()||!p.title.trim()) warnings.push('Marka ve başlık gerekli.');
-  if(!p.description.trim()||p.description.length>160) warnings.push('SEO açıklaması için 1–160 karakter kullan.');
-  if(!validEmail(p.contact)||p.contact.endsWith('@example.com')) warnings.push('Örnek e-posta yerine kendi adresini gir.');
-  if(!p.cta.trim()||!p.section.trim()) warnings.push('Düğme ve bölüm başlıklarını doldur.');
-  if(p.image&&!p.alt.trim()) warnings.push('Kapak görselini kısaca tarif et.');
-  if(!p.items.trim()||p.items.trim().split('\n').some(line=>line.split('|').length!==3||!line.split('|')[1]?.trim())) warnings.push('Her satırı etiket | başlık | açıklama şeklinde yaz.');
-  return warnings;
-}
-function render(p) {
-  const color=validColor(p.color)?p.color:'#ffb476';
-  const name=esc(p.brand), label=esc(p.section);
-  const mode=['wide','journal','grid','poster'][layouts.indexOf(p.layout)]||'wide';
-  const visual=validImage(p.image)?`<img src="${p.image}" alt="${esc(p.alt)}">`:artwork(p.art,color);
-  const rows=p.items.split('\n').filter(s=>s.trim()).map(line=>{
-    const [tag,title='',...body]=line.split('|');
-    return `<article><small>${esc(tag)}</small><h3>${esc(title)}</h3><p>${esc(body.join('|'))}</p></article>`;
+const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio'];
+function renderBlock(b,id,p){
+  const kind=b.kind;
+  const body=b.rows.map((r,i)=>{
+    const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
+    const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}">`:'';
+    const image=photo||(['portfolio','shop','team'].includes(kind)?
+      `<div class="fallback">${artwork(Object.keys(arts)[i%3],p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
+    const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
+    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
+    switch(kind){
+      case 'courses':case 'faq':
+        return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
+      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p></div><b>${tag}</b></article>`;
+      case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
+      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p></div></article>`;
+      case 'articles':case 'story':return `<article>${image}<div>${about}</div></article>`;
+      case 'prices':case 'shop':return `<article>${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
+      default:return `<article>${image}${about}</article>`;
+    }
   }).join('');
-  const sections={
-    intro:`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(p.tag)}</small><h1>${esc(p.title)}</h1><p>${esc(p.description)}</p><a class="action" href="#list">${esc(p.cta)}  ↘</a></div></section>`,
-    list:`<section id="list"><h2>${label}</h2><div class="rows">${rows}</div></section>`,
-    contact:`<section id="contact"><h2>İletişim</h2>${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ↗</a>`:esc(p.contact)}</section>`
-  };
+  return `<section id="${id}" class="module ${kind}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
+}
+function render(project,index=0,standalone=false){
+  const p=project.version?project:migrate(project);
+  const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476',mode=modes[layouts.indexOf(p.layout)];
+  const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
+  const visual=validImage(q.image)?`<img src="${q.image}" alt="${esc(q.alt)}">`:artwork(p.art,color);
+  const ids=q.blocks.map((b,i)=>['intro','contact'].includes(b.kind)?b.kind:'part-'+i);
+  const first=ids.find(k=>k.startsWith('part-'))||'contact';
+  const files=fileNames(p),multi=!standalone&&files.length>1;
+  const nav=multi?p.pages.map((page,i)=>`<a href="${files[i]}" ${index===i?'aria-current="page"':''}>${esc(page.name)}</a>`).join(''):
+    q.blocks.map((b,i)=>ids[i].startsWith('part-')?`<a href="#${ids[i]}">${esc(b.title)}</a>`:'').join('');
+  const canonical=baseURL(p)?baseURL(p)+(index?files[index]:''):'';
+  const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="#${first}">${esc(q.cta)}  ↘</a></div></section>`;
+  const contact=`<section id="contact"><h2>İletişim</h2><div>
+    ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ↗</a>`:esc(p.contact)}
+    ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
+    <p>${esc(p.address)}</p></div></section>`;
+  const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${name} — ${esc(p.title)}</title><meta name="description" content="${esc(p.description)}">
+<title>${name} — ${title}</title><meta name="description" content="${description}">
+<meta property="og:title" content="${title} · ${name}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">
+${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
 <style>
 *{box-sizing:border-box}body{margin:0;--a:${color};--ink:${ink(color)};background:#faf9f6;color:#181921;font:16px Arial,sans-serif;overflow-wrap:anywhere}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,#contact{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
@@ -49,23 +57,81 @@ small{font:600 clamp(11px,1.22vw,15px) Arial;letter-spacing:.13em;text-transform
 h1,h2,h3,p{margin:0}h1{margin:.24em 0;font-size:clamp(52px,9.4vw,160px);line-height:.96;letter-spacing:-.066em;text-wrap:balance}
 p{line-height:1.6;opacity:.84;max-width:52ch}.action{display:inline-block;margin-top:30px;padding:16px 24px;background:var(--a);color:var(--ink);font-weight:bold;font-size:14px;border-radius:40px;text-shadow:none}
 h2{font-size:clamp(32px,4vw,72px);letter-spacing:-.05em}h3{font-size:1.38em;letter-spacing:-.03em}
-.rows{margin-top:34px}article{border-top:1px solid #8886;padding:26px 0;display:grid;gap:16px;grid-template-columns:1fr 2fr 3fr;align-items:baseline}
+.rows{margin-top:34px}
 #contact{background:var(--a);color:var(--ink)}#contact a{font-size:clamp(18px,3vw,50px);text-decoration:underline}
 .journal{background:#f5efdf}.journal :is(h1,h2,h3,header>a){font-family:Georgia,serif;font-weight:400}
 .journal #intro,.grid #intro{gap:6%;padding-top:3%}.journal .visual,.grid .visual{position:relative;inset:auto;width:47%;align-self:stretch}
 :is(.journal,.grid) .visual>*{position:absolute}.journal .visual{border-radius:50% 50% 0 0;overflow:hidden}
 :is(.journal,.grid) .copy{width:47%}:is(.journal,.grid) h1{font-size:clamp(40px,6.7vw,120px)}
 .journal .action,.poster .action{border-radius:0}.grid #intro{flex-direction:row-reverse}.grid .visual>*{border-radius:28px}
-.grid .rows,.poster .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}
-.grid article,.poster article{display:block;padding:30px;background:white;border:1px solid #8884;border-radius:22px}.rows h3{margin:.55em 0}
 .poster #intro{background:var(--a);color:var(--ink);flex-direction:column-reverse;align-items:stretch;gap:30px}.poster h1{text-transform:uppercase;font-size:10vw}
 .poster .visual{position:static;height:36vw}.poster .action{background:var(--ink);color:var(--a)}.poster article{border:2px solid;border-radius:0}
+
+header>a:has(img):before{display:none}header>a img{height:40px;max-width:110px;object-fit:contain;vertical-align:middle;margin-right:12px}
+nav{gap:1.3em}nav a[aria-current]{text-decoration:underline;text-underline-offset:.45em}
+header,nav,section,article,article>*,.copy,#contact div,.rows>*{min-width:0}
+p{white-space:pre-line}#contact a{display:block;margin-bottom:8px}
+section+section.module{border-top:1px solid #8884}
+.module{padding-block:clamp(44px,6vw,120px)}
+.rows{display:grid;gap:22px}
+.rows h3{margin:.45em 0}.rows p{max-width:68ch}
+.rows img,.fallback{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:20px;overflow:hidden;border-radius:var(--r,4px)}
+.fallback svg{display:block;width:100%;height:100%}
+:is(.features,.portfolio,.shop,.prices,.team,.stats,.quotes) .rows{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+:is(.features,.prices,.quotes) :is(article,figure){margin:0;padding:28px;border-radius:var(--r,10px);border:1px solid #8885;background:#8881}
+:is(.shop,.prices) strong{display:block;font-size:1.5rem;margin:12px 0}
+.more{display:inline-block;margin-top:22px;border-bottom:1px solid;padding-bottom:4px}
+.menu article,.schedule article,.articles article,.story article{border-top:1px solid #8885;display:flex;gap:4%;align-items:center;padding-top:24px}
+.menu img{width:18%;margin:0}.menu b{margin-left:auto;font-size:1.25rem;flex-shrink:0;max-width:34%}
+.schedule strong{flex:0 0 22%;font-size:clamp(22px,3vw,50px);letter-spacing:-.04em}
+.schedule article{align-items:baseline}.schedule article div{flex:1}
+:is(.articles,.story) img{width:42%;margin:0}.story article:nth-child(even){flex-direction:row-reverse}
+:is(.articles,.story) h3{font-size:clamp(22px,3vw,52px)}
+details{border-bottom:1px solid #8885;padding-bottom:20px}
+summary{font-weight:bold;font-size:1.25rem;cursor:pointer}summary small{margin-right:1rem}
+details p,details img{margin-top:20px}details img{max-width:480px}
+blockquote{font:italic 1.6rem/1.3 Georgia,serif;margin:0 0 28px}
+.stats h3{font-size:clamp(44px,6vw,100px);letter-spacing:-.06em}
+.team img,.team .fallback{aspect-ratio:1;border-radius:50%}
+.wide .copy small,.wide header>a:before{color:${ink(color)==='#000'?color:'#fff'}}
+.wide .visual:after{background:linear-gradient(90deg,#0a0d19 0%,#0a0d1999 29%,transparent 54%)}
+.grid{--r:18px;background:#f5f6fb}.grid .features article{background:#fff;border:0}
+.poster{--r:0}.poster .module{border-top:2px solid}
+.cinema{background:#121312;color:#fdf9ee;--r:0}
+.cinema #intro{min-height:70vh;align-items:flex-end}
+.cinema .visual{inset:0;opacity:.84}
+.cinema .visual:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#101010ef 3%,#10101099 53%,transparent)}
+.cinema h1,.cinema h2{font:italic 400 clamp(50px,8vw,160px)/1 Georgia;letter-spacing:-.05em}
+.cinema h2{font-size:clamp(32px,5vw,85px)}
+.cinema .copy{max-width:86%}
+.catalog{background:#fff;--r:0}.catalog header{border-bottom:1px solid}
+.catalog #intro{flex-direction:column;gap:40px;align-items:stretch;padding-top:3%}
+.catalog .visual{position:static;height:32vw}.catalog .copy{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:center}
+.catalog small{grid-column:1/-1}.catalog h1{font-size:7vw;grid-row:2/4;margin:0}
+.catalog .action{margin:0;justify-self:start;border-radius:0}
+.canvas{background:#f0efe8}.canvas #intro{display:block;text-align:center;padding-top:3%}
+.canvas .visual{position:relative;inset:auto;width:min(52vw,600px);height:min(36vw,450px);border-radius:100%;overflow:hidden;margin:0 auto 28px}
+.canvas h1{font:400 clamp(54px,8vw,155px)/1 Georgia;letter-spacing:-.06em}.canvas .copy p{margin:auto}
+.studio{--r:0;background:#fbfaf7}.studio #intro{align-items:stretch;padding:0;gap:0;background:var(--a);color:var(--ink);min-height:48vw}
+.studio .visual{position:relative;inset:auto;width:50%}.studio .visual>*{position:absolute}
+.studio .copy{width:50%;padding:6%;align-self:center}.studio h1{font-size:6vw}
+.studio .action{background:var(--ink);color:var(--a);border-radius:0}.studio small{font-family:monospace}
+${font?`body :is(h1,h2,h3),body header>a{font-family:${font}!important}`:''}
+@media(prefers-reduced-motion:no-preference){
+.action,.rows img{transition:transform .25s}.action:hover,.rows img:hover{transform:translateY(-4px)}
+}
 @media(max-width:680px){
 header{padding:20px 6%}nav{gap:12px;font-size:13px}nav a:last-child{padding:7px 12px}
 body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;padding:32px 6%;min-height:auto}
-#intro .copy,#intro .visual{width:100%}#intro .visual{position:relative;inset:auto;height:68vw;mask-image:none}
-.wide #intro{padding-bottom:0!important}.wide #intro .visual{width:112%;margin:0 -6%}.wide .visual:after{background:linear-gradient(#0a0d19,transparent 25%)}
-#intro h1{font-size:clamp(40px,12vw,74px)}article{display:block}#list,#contact{padding:44px 6%}
-}</style></head><body class="${mode}"><header><a href="#intro">${name}</a><nav><a href="#list">${label}</a><a href="#contact">İletişim ↗</a></nav></header>
-<main>${p.order.map(k=>sections[k]).join('')}</main><footer>© ${name}<a href="#intro">Yukarı ↑</a></footer></body></html>`;
+#intro .copy,#intro .visual{width:100%;max-width:100%}#intro .visual{position:relative;inset:auto;height:68vw;mask-image:none}
+.wide #intro{padding-bottom:0!important}.wide #intro .visual{width:112%;max-width:none;margin:0 -6%}.wide .visual:after{background:linear-gradient(#0a0d19,transparent 25%)}
+#intro h1{font-size:clamp(40px,11vw,74px)}#contact{padding:44px 6%}
+.catalog .copy{display:block}.catalog .action,.catalog p{margin-top:16px}
+.studio .copy{padding:0}.canvas .visual{margin:0}
+.articles article,.story article,.story article:nth-child(even){display:block}
+:is(.articles,.story) img{width:100%;margin-bottom:20px}
+.schedule article{display:block}.menu article{flex-wrap:wrap;gap:12px}.menu article div{flex:1}
+}</style></head><body id="top" class="${mode}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
+<main>${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
+<footer>© ${name}<a href="#top">Yukarı ↑</a></footer></body></html>`;
 }

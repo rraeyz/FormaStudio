@@ -1,0 +1,101 @@
+"""Run from repository root with Playwright and Chrome installed."""
+import shutil
+import tempfile
+import threading
+import zipfile
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright, expect
+
+out = Path("test-output")
+out.mkdir(exist_ok=True)
+server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+origin = f"http://127.0.0.1:{server.server_port}/"
+with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
+    browser = pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
+    p = browser.new_page(viewport={"width": 1440, "height": 920})
+    errors = []
+    p.on("pageerror", lambda exc: errors.append(str(exc)))
+    p.set_default_timeout(6000)
+    def button(name):
+        return p.get_by_role("button", name=name, exact=True)
+    def click(name):
+        button(name).click()
+    def fits():
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        assert p.locator("#preview").evaluate("f=>f.contentDocument.documentElement.scrollWidth<=f.clientWidth+1")
+    def capture(name):
+        p.screenshot(path=str(out / (name + ".png")))
+    try:
+        p.goto(origin)
+        frame = p.frame_locator("#preview")
+        expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
+        fits()
+        capture("studio")
+        p.get_by_label("Marka adı").fill("Test Marka")
+        click("Tasarım")
+        for layout in ["Dergi","Afiş","Katalog","Sinema","Tuval","Stüdyo","Vitrin","Panorama"]:
+            click(layout)
+            expect(frame.locator("header > a")).to_have_text("Test Marka")
+            fits()
+        click("Sayfalar")
+        click("+ Sayfa ekle")
+        click("Yemek menüsü")
+        p.get_by_label("Menü adı").fill("Özel Menü")
+        click("Bölümler")
+        click("+ Bölüm ekle")
+        click("Sık sorulan sorular")
+        expect(frame.locator("details")).to_have_count(1)
+        click("Geri al")
+        expect(frame.locator("details")).to_have_count(0)
+        click("Yinele")
+        expect(frame.locator("details")).to_have_count(1)
+        click("Müşteri")
+        p.get_by_label("Revizyonlar ve özel notlar").fill("PRIVATE_NOTE")
+        expect(p.locator("#status")).to_contain_text("kayıtlı")
+        p.reload()
+        expect(frame.locator("header > a")).to_have_text("Test Marka")
+        frame.get_by_text("Özel Menü", exact=True).click()
+        expect(frame.locator("details")).to_have_count(1)
+        click("Kontrol")
+        click("Sayfaları tara")
+        expect(p.get_by_text("Yatay taşma veya yüklenemeyen görsel bulunmadı.")).to_be_visible()
+        click("Dışa aktar ↓")
+        with p.expect_download() as download:
+            click("Tüm site · ZIP indir")
+        with zipfile.ZipFile(download.value.path()) as z:
+            assert z.testzip() is None
+            assert set(z.namelist()) == {"index.html","ozel-menu.html"}
+            for f in z.namelist():
+                assert b"PRIVATE_NOTE" not in z.read(f)
+            z.extractall(tmp)
+        p.keyboard.press("Escape")
+        click("Projeler")
+        with p.expect_download() as backup:
+            click("Aktif projenin JSON yedeğini indir")
+        p.locator("dialog input[type=file]").set_input_files(backup.value.path())
+        expect(p.locator("dialog")).not_to_be_visible()
+        click("Site")
+        p.get_by_label("Site türü").select_option(label="Restoran & kafe")
+        expect(frame.locator("h1")).to_have_text("Aynı sofrada.")
+        capture("restaurant")
+        for width in [320,360,390,768,851,1120]:
+            p.set_viewport_size({"width":width,"height":840})
+            fits()
+            if width == 360:
+                capture("phone")
+        p.goto((Path(tmp)/"index.html").as_uri())
+        p.get_by_role("link",name="Özel Menü").click()
+        expect(p.locator("details")).to_have_count(1)
+        p.goto(Path("index.html").resolve().as_uri())
+        expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
+        assert not errors,errors
+        print("Editor, round trip, audit and offline export passed")
+    except Exception:
+        print("Page errors:", errors)
+        capture("failure")
+        raise
+    finally:
+        browser.close()
+        server.shutdown()

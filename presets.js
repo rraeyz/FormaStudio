@@ -9,7 +9,7 @@ const briefs = [
   ['Eğitim','Spektrum','Uygulamalı astronomi','Işığı okumayı öğren.','İlk ölçümünden kendi ışık eğrini oluşturmaya uzanan uygulamalı eğitim serisi.','Dersleri keşfet','Ders planı','Hafta 1|Gözlem|Hedef seçimi ve gözlem planı.\nHafta 2|Fotometri|Karşılaştırma yıldızı ve parlaklık ölçümü.\nHafta 3|Analiz|Ölçümlerden ışık eğrisi üretimi.','Panorama','#92dbff','space'],
   ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Dergi','#a75023','sun']
 ];
-const layouts = ['Panorama','Dergi','Vitrin','Afiş'];
+const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo'];
 const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler'};
 function preset(i) {
   const [sector,brand,tag,title,description,cta,section,items,layout,color,art] = briefs[i];

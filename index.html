@@ -2,66 +2,49 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FormaStudio · Site editörü</title>
   <link rel="stylesheet" href="studio.css">
   <script defer src="presets.js"></script>
   <script defer src="art.js"></script>
+  <script defer src="model.js"></script>
   <script defer src="engine.js"></script>
+  <script defer src="export.js"></script>
   <script defer src="editor.js"></script>
 </head>
 <body>
   <header>
-    <strong><svg width="27" height="27" viewBox="0 0 30 30" fill="#5846e6" aria-hidden="true"><path d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H13L7 29H2Z"/></svg>FormaStudio</strong>
-    <button id="files">Projeler ▾</button><span role="status" id="status"></span>
-    <div class="actions"><button id="undo" title="Geri al" aria-label="Geri al">↶</button><button id="redo" title="Yinele" aria-label="Yinele">↷</button></div>
-    <button id="download" class="primary">HTML indir ↓</button>
+    <strong><svg width="27" height="27" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H13L7 29H2Z"/></svg>FormaStudio</strong>
+    <button id="files">Projeler</button>
+    <span role="status" id="status">Açılıyor…</span>
+    <div class="actions">
+      <button id="undo" aria-label="Geri al" title="Geri al">↶</button>
+      <button id="redo" aria-label="Yinele" title="Yinele">↷</button>
+    </div>
+    <button id="export" class="primary">Dışa aktar ↓</button>
   </header>
   <main>
+    <nav aria-label="Editör" id="tabs"></nav>
     <aside>
-      <nav><button class="active" data-tab="content">İçerik</button><button data-tab="style">Tasarım</button><button data-tab="audit">Kontrol</button></nav>
-      <div id="content">
-        <label>Site türü<span>Düzenlediğin proje korunur. Yeni tür ayrı projede açılır.</span><select id="sector"></select></label>
-        <label>Marka adı<input id="brand"></label>
-        <label>Üst bilgi<input id="tag"></label>
-        <label>Ana başlık<input id="title"></label>
-        <label>Kısa açıklama<textarea id="description" rows="4"></textarea></label>
-        <label>Düğme metni<input id="cta"></label>
-        <label>Bölüm başlığı<input id="section"></label>
-        <label>İçerik satırları<span>Her satırda etiket | başlık | açıklama</span><textarea id="items" rows="8"></textarea></label>
-        <label>İletişim e-postası<input type="email" id="contact"></label>
-      </div>
-      <div hidden id="style">
-        <h2>Sayfa düzeni</h2><div id="layouts"></div>
-        <label>Vurgu rengi<input type="color" id="color"></label>
-        <label>Kapak çizimi<select id="art"></select></label>
-        <label>Özel kapak<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
-        <button id="remove">Çizime dön</button>
-        <label>Görsel açıklaması<input id="alt"></label>
-        <h2>Bölüm sırası</h2><div id="order"></div>
-      </div>
-      <div hidden id="audit">
-        <h2>Yayın öncesi</h2><p id="summary"></p><ul id="warnings"></ul>
-        <p>Bu kontrol metin alanlarını inceler. İçerik doğruluğunu, görsel izinlerini ve mobil görünümü ayrıca gözden geçir.</p>
-      </div>
+      <div id="panel"></div>
     </aside>
     <section>
       <div class="toolbar">
-        <span>Önizleme</span>
-        <div class="devices"><button class="active" data-width="100%">Masaüstü</button><button data-width="768px">Tablet</button><button data-width="390px">Telefon</button></div>
+        <select id="jump" aria-label="Sayfa seç"></select>
+        <div class="devices">
+          <button class="active" data-width="100%">Masaüstü</button>
+          <button data-width="768px">Tablet</button>
+          <button data-width="390px">Telefon</button>
+        </div>
         <button id="expand">Tam ekran ⤢</button>
       </div>
-      <div class="canvas"><iframe id="preview" title="Site önizlemesi" sandbox="allow-same-origin"></iframe></div>
+      <div class="stage"><iframe id="preview" title="Site önizlemesi" sandbox="allow-same-origin"></iframe></div>
     </section>
   </main>
   <dialog id="dialog">
     <form method="dialog"><button aria-label="Kapat">✕</button></form>
-    <h2>Projeler</h2>
-    <p>Bu tarayıcıya otomatik kaydedilir. Başka cihazlara taşımak için JSON yedeği al.</p>
-    <div id="projects"></div>
-    <button id="new" class="primary">+ Yeni proje</button>
-    <button id="backup">JSON indir</button>
-    <label>Yedekten yeni proje aç<input type="file" id="import" accept=".json"></label>
+    <div id="modal"></div>
   </dialog>
+  <noscript>FormaStudio için JavaScript’i aç.</noscript>
 </body>
 </html>
