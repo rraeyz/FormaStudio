@@ -59,3 +59,45 @@ test('Local SQLite service, capacity, cancellation, order and message',{timeout:
   assert.equal(item.price,p.pages[0].blocks[2].rows[0].tag);
   assert.equal(item.qty,2);
 });
+
+test('Appointment configuration rejects invalid dates, all closed and impossible shifts',()=>{
+  const p={...fresh(1),book:true};
+  for(const patch of [{exceptions:'2027-02-29'},{closed:[0,1,2,3,4,5,6]},{duration:90,start:10,end:11}])
+    assert.throws(()=>serverEntries({...p,...patch}));
+  assert.equal(JSON.parse(serverEntries(p).get('config.json')).duration,60);
+});
+
+test('Shift boundaries, holidays, weekly closures and booking lengths across upgrades',{timeout:20000},async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'forma-calendar-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const date=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+  const day=date(3),holiday=date(4),closed=date(5);
+  const p={...fresh(1),book:true,start:9,end:11,exceptions:holiday,closed:[new Date(closed).getUTCDay()]};
+  async function launch(duration){
+    for(const [name,value] of serverEntries({...p,duration})){
+      const f=join(dir,name);mkdirSync(dirname(f),{recursive:true});writeFileSync(f,value);
+    }
+    const env={...process.env,PORT:'0',PUBLIC_ORIGIN:'',FORMA_DB:join(dir,'calendar.sqlite')};
+    const proc=spawn(process.execPath,['server.mjs'],{cwd:dir,env});
+    t.after(()=>{proc.kill();});
+    const origin=await once(proc.stdout,'data').then(([d])=>d.toString().trim());
+    return {
+      slots:async date=>(await fetch(origin+'/api/slots?day='+date)).json(),
+      book:slot=>fetch(origin+'/api/requests',{method:'POST',headers:{origin,'Content-Type':'application/json'},
+        body:JSON.stringify({kind:'book',name:'Ada',email:'a@b.co',slot})}),
+      stop:async()=>{const exit=once(proc,'exit');proc.kill();await exit;}
+    };
+  }
+  const first=await launch(45);
+  assert.deepEqual(await first.slots(day),[day+'T09:00',day+'T09:45']);
+  for(const off of [holiday,closed]){
+    assert.deepEqual(await first.slots(off),[]);
+    assert.equal((await first.book(off+'T09:00')).status,409);
+  }
+  assert.equal((await first.book(day+'T09:45')).status,201);
+  await first.stop();
+  const second=await launch(30);
+  assert.deepEqual(await second.slots(day),[day+'T09:00',day+'T10:30']);
+  assert.equal((await second.book(day+'T10:00')).status,409);
+  await second.stop();
+});

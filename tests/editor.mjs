@@ -68,3 +68,21 @@ test('Wizard, edits, saved project, reordering and undo',async()=>{
   second.click('Kontrol');second.ids.export.click();
   assert.ok(second.ids.dialog.open);
 });
+
+test('Compare mobile and desktop without mutating the project, then configure a calendar',async()=>{
+  const memory={getItem(k){return this[k]},setItem(k,v){this[k]=v}};
+  const {ids,done,click,type}=session(memory);
+  await done;
+  const original=ids.preview.srcdoc;
+  click('Tasarım');click('5 alternatifi karşılaştır');
+  const previews=ids.modal.all().filter(n=>n.tag==='iframe');
+  assert.equal(previews.length,5);
+  click('Mobil görünüm');click('Masaüstü görünümü');click('Vazgeç');
+  assert.equal(ids.preview.srcdoc,original);
+  click('Site');type('Randevu takvimi','yes');type('Randevu süresi','45');
+  click('Pazar');type('Kapalı tarihler · Her satıra bir tarih (2027-01-01)','2027-01-01');
+  const project=JSON.parse(memory['formastudio.v2']).projects[0];
+  assert.deepEqual(project.closed,[0]);
+  assert.equal(project.duration,45);
+  assert.equal(project.exceptions,'2027-01-01');
+});

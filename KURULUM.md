@@ -65,3 +65,12 @@ Gerçek işlemleri açmadan önce sağlayıcının test ortamında doğrulamayı
 ## İnternete açmadan önce
 
 Paketleri özel klasörlerde sakla. HTTPS, yedekleme, ters vekil, hız sınırları, kullanıcı ve müşteri verilerinin saklama süreleri, bildirim metinleri ve silme süreci işletmeye göre yapılandırılmalıdır. Veritabanını, gizli anahtarları ve JSON proje yedeklerini statik sunucunun erişebileceği bir dizine koyma. Her müşterinin kendi veri dosyasını ve alan adını kullan.
+
+
+## Randevu takvimi
+
+**Site → Sunucu hizmetleri → Randevu takvimi** bölümünde çalışma günlerini ve Türkiye saatiyle açılış ve kapanış saatlerini seç. Kapalı tarihleri her satıra bir tarih gelecek şekilde gir (örneğin `2027-01-01`). Geçersiz tarihler sunuculu ZIP oluşturulmasını engeller.
+
+Randevu süresi 15, 30, 45, 60, 90 veya 120 dakikadır. Saatler açılıştan itibaren bu aralıkla sıralanır. Kapanışa sığmayan son aralık sunulmaz. Onay bekleyen kayıtlar da kapasite kullanır. İptal edilen kaydın yeri açılır.
+
+Takvimi güncellemek için sunuculu paketi yeniden üret. Aynı SQLite veritabanını koru ve önce yedek al. Çalışma günlerinin değişmesi mevcut randevuları iptal etmez. Eski sürümde açılan kayıtlar 60 dakika kabul edilir. Yeni kayıtlar oluşturuldukları andaki süreyi korur.

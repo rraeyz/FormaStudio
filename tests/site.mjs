@@ -89,3 +89,9 @@ for(let sector=0;sector<15;sector++)for(const multi of [true,false]){
     assert.deepEqual([...audit(p)],[]);
   });
 }
+
+test('Page slugs cannot overwrite payment and operator pages',()=>{
+  const p=fresh(0);
+  p.pages.push(newPage('Panel','story'),newPage('Checkout','story'));
+  assert.deepEqual(Array.from(fileNames(p)),['index.html','panel-2.html','checkout-2.html']);
+});

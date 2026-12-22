@@ -17,7 +17,8 @@ async function runService(){
   const sign=value=>createHmac('sha256',secret).update(value).digest('base64');
   const ready=()=>merchant&&secret&&salt&&origin&&/^https:\/\/[^/]+$/.test(origin)&&new URL(origin).origin===origin;
   const products=new Map(config.products.map(r=>[r.id,r]));
-  db.exec(`CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
+  db.exec(`CREATE TABLE IF NOT EXISTS durations (ref TEXT PRIMARY KEY, minutes INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
     CREATE TABLE IF NOT EXISTS payments (ref TEXT PRIMARY KEY, oid TEXT UNIQUE, amount INTEGER, mode TEXT, state TEXT, expires INTEGER, address TEXT, phone TEXT);`);
   for(const product of products.values()){
     if(product.stock!=null)db.prepare('INSERT OR IGNORE INTO inventory VALUES(?,?)').run(product.id,product.stock);
@@ -89,7 +90,7 @@ async function runService(){
   }
   expire();
   function manage(command,id,quantity){
-    if(command==='list')return db.prepare('SELECT r.*,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all();
+    if(command==='list')return db.prepare('SELECT r.*,coalesce(d.minutes,60) AS minutes,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all();
     if(command==='stock'){
       if(id){
         if(!/^\d{1,7}$/.test(quantity)||!db.prepare('UPDATE inventory SET units=? WHERE sku=?').run(Number(quantity),id).changes)throw Error('Ürün kodunu ve miktarı kontrol et.');
@@ -145,18 +146,28 @@ async function runService(){
     return json(200,{requests:manage('list'),stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
-  const counts=db.prepare("SELECT COUNT(*) AS n FROM requests WHERE slot=? AND status!='cancel'");
+  const bookings=db.prepare(`SELECT slot,coalesce(d.minutes,60) AS minutes
+    FROM requests r LEFT JOIN durations d ON d.ref=r.id
+    WHERE slot>=? AND slot<? AND status!='cancel'`);
   const insert=db.prepare("INSERT INTO requests VALUES(?,?,?,'new',?,?,?,?,?)");
-  const remaining=slot=>Math.max(0,config.capacity-counts.get(slot).n);
+
   const currentDay=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   function available(day){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<currentDay())return [];
     const ms=Date.parse(day+'T00:00:00Z');
     if(!Number.isFinite(ms)||ms>Date.now()+180*86400000||new Date(ms).toISOString().slice(0,10)!==day)return [];
+    if(config.closed.includes(new Date(ms).getUTCDay())||config.holidays.includes(day))return [];
+    // Retain the original length of earlier bookings when the schedule changes.
+    const busy=new Uint32Array(96);
+    for(const row of bookings.all(day+'T00:00',day+'T24:00')){
+      const start=Number(row.slot.slice(11,13))*4+Number(row.slot.slice(14))/15;
+      for(let i=start;i<start+row.minutes/15;i++)busy[i]++;
+    }
     const slots=[];
-    for(let h=config.start;h<config.end;h++){
-      const slot=day+'T'+String(h).padStart(2,'0')+':00';
-      if(Date.parse(slot+':00+03:00')>Date.now()&&remaining(slot)>0)slots.push(slot);
+    for(let m=config.start*60;m+config.duration<=config.end*60;m+=config.duration){
+      if(busy.subarray(m/15,(m+config.duration)/15).some(n=>n>=config.capacity))continue;
+      const slot=day+'T'+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+      if(Date.parse(slot+':00+03:00')>Date.now())slots.push(slot);
     }
     return slots;
   }
@@ -240,6 +251,7 @@ async function runService(){
           }
         }
         if(pay)db.prepare("INSERT INTO payments VALUES(?,?,?,?,'pending',?,?,?)").run(ref,ref.replaceAll('-',''),amount,mode,Date.now()+45*60000,data.address,data.phone);
+        if(kind==='book')db.prepare('INSERT INTO durations VALUES(?,?)').run(ref,config.duration);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
         db.exec('COMMIT');
       }catch(e){db.exec('ROLLBACK');throw e;}
@@ -275,7 +287,7 @@ function operatorUI(){
       const item=el('article','');
       item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
         el('h3',r.name),el('p',[r.email,r.phone,r.address].filter(Boolean).join(' · ')));
-      if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR)'));
+      if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR) · '+r.minutes+' dk'));
       if(r.payment)item.append(el('b',labels[r.payment]+' · '+(r.amount/100).toFixed(2)+' TL'));
       for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
       item.append(el('p',r.message),el('small',r.id),el('br',''));
@@ -330,9 +342,33 @@ small,#status{color:#575f78}p{white-space:pre-line}input[type=number]{max-width:
 <select id="filter" aria-label="Filtre"><option value="all">Tüm kayıtlar</option><option value="new">Yeni</option><option value="orders">Sipariş</option><option value="book">Randevu</option><option value="inbox">Mesaj</option><option value="review">Ödeme incelemesi</option></select>
 <div id="records"></div></main><script src="operator.js"></script></html>`;
 
-function visitor(){
+function visitor(products){
   const byId=id=>document.getElementById(id);
   const cart=new Map();
+  const titles=new Map(products);
+  const key='forma:cart:v1';
+  let sending=false;
+  function restore(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(key)||'[]');
+      cart.clear();
+      if(!Array.isArray(saved))return;
+      for(const item of saved){
+        if(cart.size>=100)break;
+        if(!item||!titles.has(item.id)||titles.get(item.id)!==item.title)continue;
+        if(Number.isInteger(item.qty)&&item.qty>=1&&item.qty<=99)
+          cart.set(item.id,{title:item.title,qty:item.qty});
+      }
+    }catch{/* Storage can be unavailable in private browsing. */}
+  }
+  function persist(){
+    try{
+      if(cart.size)sessionStorage.setItem(key,JSON.stringify(Array.from(cart,([id,line])=>({id,...line}))));
+      else sessionStorage.removeItem(key);
+    }catch{/* Keep the in-memory cart usable. */}
+  }
+  function limit(id){return Math.min(99,stock.get(id)?.units??99);}
+
   const el=(tag,label)=>{const n=document.createElement(tag);n.textContent=label;return n;};
   const stock=new Map();
   async function refreshStock(){
@@ -351,35 +387,49 @@ function visitor(){
   const catalog=Array.from(document.querySelectorAll('[data-buy]'));
   function showCart(){
     const list=byId('basket');list.replaceChildren();
+    let invalid=false,count=0;
+    for(const b of catalog){
+      const id=b.dataset.buy;
+      b.disabled=sending||(cart.get(id)?.qty||0)>=limit(id)||(!cart.has(id)&&cart.size>=100);
+    }
     for(const [id,line] of cart){
       const row=el('li',line.title+' × '+line.qty+' ');
+      count+=line.qty;
+      if(line.qty>limit(id)){
+        invalid=true;
+        row.append(el('strong','Stok yetersiz · Kalan '+limit(id)+' '));
+      }
       for(const d of [-1,1]){
         const b=el('button',d===1?'+':'−');b.type='button';
+        b.disabled=sending||(d===1&&line.qty>=limit(id));
         b.ariaLabel=line.title+(d===1?' artır':' azalt');
         b.onclick=()=>{
           line.qty=Math.min(line.qty+d,99);
           if(!line.qty)cart.delete(id);
+          persist();
           showCart();
         };
         row.append(b);
       }
       list.append(row);
     }
-    byId('cart-count').textContent=cart.size?'Sepet ('+cart.size+')':'Sepet';
+    byId('cart-count').textContent=count?'Sepet ('+count+')':'Sepet';
     const total=Array.from(cart,([id,line])=>stock.get(id)?.minor*line.qty);
     byId('total').textContent=total.length&&total.every(n=>Number.isFinite(n)&&n>0)?
       'Toplam '+(total.reduce((a,b)=>a+b,0)/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}):'';
     if(!cart.size)list.append(el('li','Sepet boş.'));
-    byId('place').disabled=!cart.size;
+    byId('place').disabled=sending||invalid||!cart.size;
   }
   if(byId('basket')){
-    showCart();refreshStock();
+    restore();showCart();refreshStock();
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted){restore();showCart();refreshStock();}
+    });
     for(const b of catalog)b.onclick=()=>{
       const id=b.dataset.buy;
       const line=cart.get(id)||{title:b.dataset.product,qty:0};
       line.qty=Math.min(99,line.qty+1);cart.set(id,line);
-      b.textContent='Eklendi · Tekrar ekle';showCart();
-      byId('cart-count').textContent='Sepet ('+cart.size+')';
+      persist();showCart();
     };
   }
   const day=byId('date'),hour=byId('hour');
@@ -393,7 +443,7 @@ function visitor(){
       if(chosen!==day.value)return;
       hour.replaceChildren(new Option(times.length?'Saat seç':'Uygun saat yok',''));
       times.forEach(t=>hour.add(new Option(t.slice(11),t)));
-    }catch{hour.replaceChildren(new Option('Saatler alınamadı',''));}
+    }catch{if(chosen===day.value)hour.replaceChildren(new Option('Saatler alınamadı',''));}
   }
   if(day){
     day.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
@@ -406,7 +456,11 @@ function visitor(){
       e.preventDefault();
       const kind=form.dataset.kind;
       const payload={...Object.fromEntries(new FormData(form)),kind};
-      if(kind==='orders')payload.items=Array.from(cart,([id,line])=>({id,qty:line.qty}));
+      if(kind==='orders'){
+        if(sending||submit.disabled)return;
+        payload.items=Array.from(cart,([id,line])=>({id,qty:line.qty}));
+        sending=true;showCart();
+      }
       submit.disabled=true;status.textContent='Gönderiliyor…';
       try{
         const res=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -426,10 +480,10 @@ function visitor(){
           status.textContent=(info.test?'TEST · ':'')+'Ödeme bekleniyor. Sipariş kodu '+info.ref;
           form.closest('section').append(iframe);iframe.scrollIntoView();
         }
-        if(kind==='orders'){cart.clear();showCart();byId('cart-count').textContent='Sepet';await refreshStock();}
+        if(kind==='orders'){cart.clear();persist();showCart();await refreshStock();}
         if(kind==='book')hour.replaceChildren(new Option('Önce tarih seç',''));
       }catch{status.textContent='Sonuç doğrulanamadı. Yeniden göndermeden önce işletmeye ulaş.';}
-      finally{submit.disabled=kind==='orders'&&!cart.size;}
+      finally{if(kind==='orders'){sending=false;showCart();}else submit.disabled=false;}
     };
   });
 }
@@ -446,7 +500,7 @@ function requestMarkup(s,hasProducts){
     <p>İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.</p>
     <div class="forms">
     ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
-    ${s.book?form('book','Randevu','<label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label>','Randevu talep et'):''}
+    ${s.book?form('book','Randevu · '+s.duration+' dk','<label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label>','Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
 }
@@ -457,18 +511,19 @@ const requestCSS=`
 .requests :is(input,select,textarea){display:block;width:100%;min-width:0;margin-top:6px;padding:10px;border:1px solid #8888;border-radius:6px;font:inherit}
 .requests button,button[data-buy]{font:inherit;font-weight:600;border:0;margin:10px 5px 0 0;padding:12px 18px;border-radius:10px;background:var(--a);color:var(--ink);cursor:pointer}
 .requests button:disabled{opacity:.5;cursor:default}
-#basket{padding-left:18px}#basket button{padding:4px 9px}
+#basket{padding-left:18px}#basket button{min-width:40px;min-height:40px;padding:4px 9px}button[data-buy]:disabled{opacity:.6;cursor:default}
 `;
 function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
-  if(settings.book&&settings.end<=settings.start)throw Error('Randevu bitiş saati başlangıçtan sonra olmalı.');
+  if(settings.book&&scheduleError(settings))throw Error(scheduleError(settings));
   if(!settings.inbox&&!settings.book&&!settings.orders)throw Error('Önce en az bir hizmeti aç.');
-  const entries=new Map(),config={...settings,products:[],files:[]};
+  const entries=new Map(),config={...settings,holidays:holidays(settings),products:[],files:[]};
+  delete config.exceptions;
   const files=fileNames(p);
   for(let [path,data] of siteEntries(p)){
     if(files.includes(path)){
       const idx=files.indexOf(path),page=p.pages[idx];
-      let hasProducts=false;
+      const hasProducts=settings.orders;
       if(settings.orders){
         page.blocks.forEach((b,j)=>{
           if(b.kind!=='shop')return;
@@ -483,12 +538,12 @@ function serverEntries(project){
             const end=data.indexOf('</article>',pos);
             const product=esc(r.title+' · '+r.tag);
             data=data.slice(0,end)+`<button type="button" data-buy="${id}" data-product="${product}">Sepete ekle</button>`+data.slice(end);
-            config.products.push(productInfo);hasProducts=true;
+            config.products.push(productInfo);
           });
         });
       }
       if(hasProducts||settings.book||settings.inbox){
-        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" href="#requests">Sepet</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
+        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
           .replace('</style>',requestCSS+'</style>')
           .replace('</main>',()=>requestMarkup(settings,hasProducts)+'</main>')
           .replace('</body>','<script src="visitor.js" defer></script></body>');
@@ -504,7 +559,8 @@ function serverEntries(project){
   config.files.push('operator.js','panel.html','visitor.js');
   entries.set('public/panel.html',operatorHTML);
   entries.set('public/operator.js','('+operatorUI.toString()+')();');
-  entries.set('public/visitor.js','('+visitor.toString()+')();');
+  const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
+  entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('server.mjs','await ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
@@ -559,7 +615,7 @@ node server.mjs list       Kayıtları yalnızca sunucu terminalinde gösterir
 node server.mjs confirm ID Talebi onaylar
 node server.mjs cancel ID  Talebi iptal eder ve varsa kapasiteyi açar
 node server.mjs complete ID Talebi kapatır
-Randevular Türkiye saatine göre her gün birer saatliktir. Her talep bir yer tutar.
+Randevular Türkiye saatine göre ayarlanır. Süre ve tatiller config.json içinde saklanır. Her talep bir yer tutar.
 Müşteriye e-posta ile yanıtı işletme gönderir. Node.js için veriler requests.sqlite içinde saklanır.
 Alternatif çalıştırma: docker compose up --build -d
 Konteyner komutu örneği: docker compose exec site node server.mjs list

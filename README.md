@@ -17,7 +17,7 @@ FormaStudio, çevrimdışı çalışan bir site editörüdür. Sektör içerikle
 3. **Bölümler** ile yeni bileşen ekle. Sürükleyerek veya oklarla sırala. Başlık, açıklama ve görselleri düzenle. Desteklenen tarayıcılarda önizlemedeki bölüme tıklayarak editörünü açabilirsin.
 4. **Tasarım** ile sayfa düzenini, başlık tipografisini, kapak çizimini ve rengi seç. Yeni kombinasyon düğmesi metin ve yüklenen fotoğrafları korur.
 5. **Müşteri** bölümündeki proje adı, teslim durumu, müşteri ve özel notlar web sitesinde yer almaz. Sürüm kopyası, projeler listesinde bağımsız ve düzenlenebilir bir kopya oluşturur.
-6. **Kontrol** ile metin ve görsel açıklaması uyarılarını incele. Sayfaları tara düğmesi 360, 768 ve 1440 pikselde yatay taşmayı ve görsel yüklemesini sınar. Renk, okunabilirlik, görsel lisansları ve içerik doğruluğu için ayrıca insan kontrolü gerekir.
+6. **Kontrol** ile metin ve görsel açıklaması uyarılarını incele. Sayfaları tara düğmesi 320, 360, 390, 768, 1024 ve 1440 pikselde yatay taşmayı sınar. Ayrıca görsel yüklemesini ve sayfa içi bağlantıları denetler. Renk, okunabilirlik, görsel lisansları ve içerik doğruluğu için ayrıca insan kontrolü gerekir.
 7. **Dışa aktar** menüsünden çıktı al.
 
 | Çıktı | İçerik |
@@ -39,7 +39,7 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 
 **Tasarım** sekmesinde 20 hazır stil, 8 ana düzen ve 7 menü biçimi vardır. Bir stil uygulamak düzeni, kartları, yazı tipini ve renkleri birlikte değiştirir. Fotoğraflar ve elle yerleştirilmiş serbest ızgara kartları korunur. Renk önerileri için önce logo veya sayfa kapağı yükle. Benzerlik yüzdesi diğer kayıtlarla düzen, başlık tipi, renk, kapak ve bölüm ayarları üzerinden hesaplanır. Görsel kalite puanı değildir.
 
-- **5 alternatifi karşılaştır** aynı içerikle küçük önizlemeler üretir.
+- **5 alternatifi karşılaştır** aynı içeriği beş farklı kapak ve menüyle gösterir. Mobil ve masaüstü önizlemeleri arasında geçiş yapabilirsin. Serbest ızgara korunur.
 - **Bölümler → Bölüm adı** altında 6 yerleşim ve 8 kart stili seçilebilir. Serbest ızgarada 12 sütun bulunur. Sağa ve sola taşımak için kartın çubuğunu, boyutlandırmak için sağ kenarı kullan. Çakışan kartlar aşağı geçer. Dar ekranlarda sütunlar birleşir.
 - Önizlemede ana başlık, üst bilgi, açıklama ve desteklenen kart metinlerine çift tıkla. Enter ile uygula, Escape ile vazgeç. Tarayıcı yerel dosyalardaki çerçeve erişimini engelliyorsa yan paneli kullan.
 - Kartlar **Taslak** durumundayken dışa aktarılmaz. Bağlantılar için HTTPS adresi gerekir. Ödeme sağlayıcının oluşturduğu ürün bağlantısını ve düğme metnini kartta tanımlayabilirsin. FormaStudio harici bağlantıların tahsilat sonucunu doğrulamaz. PayTR sepeti ayrıca yapılandırılır.
@@ -50,7 +50,7 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 
 ## Sunucu paketi
 
-1. **Site → Sunucu hizmetleri** altında iletişim formu, sepet veya randevuyu seç. Sipariş için en az bir görünür ürün içeren Ürün vitrini bölümü gerekir. Randevu kapasitesi her gün, tam saatlerde, Türkiye saatine göre uygulanır. Her talep bir yer tutar.
+1. **Site → Sunucu hizmetleri** altında iletişim formu, sepet veya randevuyu seç. Sipariş için en az bir görünür ürün içeren Ürün vitrini bölümü gerekir. Randevu süresini, açık günleri, kapalı tarihleri ve aynı anda kaç kişiye hizmet vereceğini seç. Takvim Türkiye saatini kullanır.
 2. **Dışa aktar → Sunuculu site** ile paketi ayrı klasöre çıkar. Node.js 24 ile o klasörde `node server.mjs` çalıştır. Ek paket kurulumu gerekmez.
 3. [Yerel siteyi aç](http://127.0.0.1:3000). Formlar yalnızca çalışan sunucu paketinde bulunur. Bu klasörün tamamını herkese açık bir statik dizine yükleme. Node.js uygulaması sadece public içindeki izinli dosyaları sunar.
 4. Talepleri ikinci bir terminalden veya yönetim anahtarını ayarlayarak /panel.html üzerinden yönet. Veriler requests.sqlite içinde kalır. Kayıtları veya veritabanını repoya ekleme.
@@ -62,7 +62,7 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 | `node server.mjs cancel ID` | Talebi iptal eder ve kapasiteyi açar. |
 | `node server.mjs complete ID` | Talebi kapatır. |
 
-Sepet tek sayfayla sınırlıdır. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. PayTR modunda sunucu imzalı sonuçları denetler. Ürün koduyla stok takibi ve yönetim panelinden stok güncellemesi yapılabilir.
+Aynı sekmedeki sayfalar ve yenilemeler arasında sepet sessionStorage ile korunur. Tarayıcı depolamayı engellerse yalnızca mevcut sayfada çalışır. Kabul edilen siparişten sonra sepet temizlenir. PayTR ekranının açılması ödemenin tamamlandığı anlamına gelmez. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. PayTR modunda sunucu imzalı sonuçları denetler. Ürün koduyla stok takibi ve yönetim panelinden stok güncellemesi yapılabilir.
 
 İnternet yayını yapılmadı. Kendi sunucunda kullanmak için paketteki KURULUM.txt dosyasına bak. Kök alan adı, HTTPS ters vekil, PUBLIC_ORIGIN ayarı, veri saklama ve silme süreçleri, yedekleme, spam ve erişim kontrolü işletmenin sorumluluğundadır. Üretim öncesi gerçek alan adında ve cihazlarda tekrar test et.
 
@@ -83,6 +83,6 @@ node --test test.mjs tests/*.mjs
 
 Kaynaklarda değişiklikten sonra tek dosyalı sürümü yeniden üret. test.mjs HTML üretimini, tests/site.mjs proje doğrulama ve dışa aktarımı, tests/editor.mjs tarayıcıdan bağımsız editör durum geçişlerini sınar.
 
-tests/delivery.mjs hazır stilleri ve müşteri dosyalarını, tests/service.mjs yerel HTTP ve SQLite işleyişini sınar. tests/commerce.mjs stok ve ödeme bildirimlerini yerel sağlayıcı taklidiyle, tests/team.mjs ekip yalıtımı ve sürüm çakışmalarını sınar.
+tests/delivery.mjs hazır stilleri ve müşteri dosyalarını, tests/service.mjs yerel HTTP ve SQLite işleyişini sınar. tests/cart.mjs sayfalar arası sepeti, tests/commerce.mjs stok ve ödeme bildirimlerini yerel sağlayıcı taklidiyle, tests/team.mjs ekip yalıtımı ve sürüm çakışmalarını sınar.
 
 Chrome veya Chromium ile Python Playwright kuruluysa `python tests/browser.py` komutu geçici bir yerel sunucuda etkileşim, tarayıcıda kayıt, dosya aktarımı ve ekran genişliği testlerini çalıştırır. Ekran görüntüleri test-output dizinine yazılır. GitHub Actions iş akışı bu testleri ve taşınabilir sürümün güncelliğini kontrol etmek üzere tanımlıdır.

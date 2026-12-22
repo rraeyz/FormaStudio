@@ -95,7 +95,7 @@ function baseURL(p){
   }catch{return '';}
 }
 function fileNames(p){
-  const used=new Set(['index']);
+  const used=new Set(['index','panel','checkout']);
   return p.pages.map((q,i)=>{
     if(!i)return 'index.html';
     let slug=q.name.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -113,7 +113,7 @@ function audit(p){
   if(!validEmail(p.contact)||/@example\.com$/i.test(p.contact)) warnings.push('Örnek e-posta yerine kendi adresini gir.');
   if(p.url&&!baseURL(p))warnings.push('Site adresini https:// ile ve sorgu parametresi olmadan gir.');
   if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
-  if(p.book&&studioOptions(p).start>=studioOptions(p).end)warnings.push('Bitiş saati başlangıçtan sonra olmalı.');
+  if(p.book&&scheduleError(studioOptions(p)))warnings.push(scheduleError(studioOptions(p)));
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
   p.pages.forEach((q,i)=>{
@@ -213,20 +213,52 @@ function styling(b){
 function itemOptions(r){
   return {...box(r),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
+const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const durations=[15,30,45,60,90,120];
+function holidays(s){return s.exceptions.split(/[,\s]+/).filter(Boolean);}
+function scheduleError(s){
+  if(s.end<=s.start)return 'Randevu bitiş saati başlangıçtan sonra olmalı.';
+  if((s.end-s.start)*60<s.duration)return 'Randevu süresi çalışma aralığını aşıyor.';
+  if(s.closed.length===7)return 'En az bir çalışma günü seç.';
+  for(const date of holidays(s)){
+    const ms=Date.parse(date+'T00:00:00Z');
+    if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date)
+      return 'Kapalı tarihleri YYYY-AA-GG biçiminde gir.';
+  }
+  return '';
+}
 function studioOptions(p){
   return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,paytr:p.orders===true&&p.paytr===true,
+    duration:durations.includes(p.duration)?p.duration:60,
+    closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
+    exceptions:typeof p.exceptions==='string'?p.exceptions:'',
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
+// Pair each cover with its own typography, navigation and section rhythm.
 function variants(p){
+  const directions=[
+    ['dark','sans','ink','pair'],['print','serif','plain','stack'],
+    ['float','sans','shadow','trio'],['tech','mono','badge','mosaic'],
+    ['auto','serif','line','stack'],['index','sans','plain','pair'],
+    ['center','serif','paper','trio'],['print','sans','soft','stack']
+  ];
+  const used=new Set();
   return Array.from({length:5},(_,i)=>{
     const alt=structuredClone(design(p,i+1));
-    alt.pages.forEach(q=>q.blocks.forEach((b,j)=>{
-      if(b.placement==='free'||['intro','contact'].includes(b.kind))return;
-      b.tone=Object.keys(treatments)[(j+i*3)%8];
-      b.placement=['auto','pair','stack','mosaic','trio'][i];
-      b.center=i===2;
-    }));
+    const [preferred,font,tone,placement]=directions[layouts.indexOf(alt.layout)];
+    const shell=used.has(preferred)?Object.keys(shells).find(k=>!used.has(k)):preferred;
+    used.add(shell);
+    Object.assign(alt,{shell,font});
+    for(const q of alt.pages)for(const b of q.blocks){
+      if(b.placement==='free'||['intro','contact'].includes(b.kind))continue;
+      const list=['menu','schedule','faq','courses'].includes(b.kind);
+      const columns=list&&['mosaic','trio'].includes(placement)?'pair':placement;
+      const size=b.rows.filter(r=>!r.hidden).length;
+      b.placement=size<2?'stack':size===2&&['trio','mosaic'].includes(columns)?'pair':columns;
+      b.tone=tone;
+      b.center=shell==='center'&&!list;
+    }
     return alt;
   });
 }

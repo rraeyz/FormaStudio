@@ -89,6 +89,18 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         p.get_by_label("Site türü").select_option(label="Restoran & kafe")
         expect(frame.locator("h1")).to_have_text("Aynı sofrada.")
         capture("restaurant")
+        click("Tasarım")
+        click("5 alternatifi karşılaştır")
+        for mode in ["desktop","phone"]:
+            if mode == "phone":
+                click("Mobil görünüm")
+            for i in range(5):
+                preview = p.locator("dialog iframe").nth(i)
+                expect(preview.content_frame.locator("h1")).to_have_text("Aynı sofrada.")
+                assert (preview.evaluate("f=>f.clientWidth") <= 680) == (mode == "phone")
+                preview.locator("xpath=..").screenshot(path=str(out / f"restaurant-{mode}-{i}.png"))
+        click("Vazgeç")
+        click("Site")
         for width in [320,360,390,768,851,1120]:
             p.set_viewport_size({"width":width,"height":840})
             fits()

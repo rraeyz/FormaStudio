@@ -200,7 +200,36 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
  .shell-index #intro h1{font-size:6vw}
 }
 
-</style></head><body id="top" class="${mode} shell-${shellName(p)}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
-<main>${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
+/* Use distinct compositions even on narrow screens. */
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.skip{position:absolute;top:-200px;background:white;color:black;padding:14px;z-index:5}
+.skip:focus{top:12px;left:12px}
+nav a,.action,.direct,.more{max-width:100%}
+nav a{display:inline-flex;align-items:center;min-height:40px}
+.module .rows>.accent p,.module .rows>.badge p,#contact p,.poster .copy p,.studio .copy p{opacity:1}
+.journal .menu .rows>article.plain{border-top:1px dashed #79654988}
+.journal .menu b{font:italic 1.45rem Georgia,serif}
+.catalog .module:not(.free) .rows{gap:36px 20px}
+.poster .module h2{text-transform:uppercase}
+@media(max-width:680px){
+  body.cinema #intro{position:relative;min-height:78svh;justify-content:flex-start;padding-block:48px}
+  .cinema #intro .visual{position:absolute;inset:0;height:100%}
+  .cinema .visual:after{background:linear-gradient(0deg,#0a0c0ff7,#0a0c0fbf 55%,#0a0c0f44)}
+  body.catalog #intro,body.canvas #intro{flex-direction:column}
+  .catalog #intro .visual{height:51vw}
+  .canvas #intro .visual{width:74vw;height:55vw;margin:auto}
+  body.studio #intro{padding:0;gap:0}
+  .studio #intro .copy{padding:9% 6%}
+  .studio #intro .visual{height:76vw}
+  .journal #intro .visual{height:84vw}
+  .poster #intro h1{font-size:clamp(36px,12vw,80px)}
+  nav{gap:4px 16px}
+  .module .rows{gap:18px}
+  .module .rows>*:not(.plain){padding:clamp(14px,5vw,26px)}
+  .menu b{display:block;max-width:100%;margin-top:12px}
+  .module.menu img{margin-bottom:14px}
+}
+</style></head><body id="top" class="${mode} shell-${shellName(p)}"><a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
+<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
 <footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer></body></html>`;
 }

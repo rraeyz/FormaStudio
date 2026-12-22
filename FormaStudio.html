@@ -103,8 +103,24 @@ main{grid-template-columns:68px 282px minmax(0,1fr)}
 .position-bar span{padding:3px;line-height:26px}.position-bar .resize{cursor:ew-resize;background:#ffffff20;padding:3px 6px;position:absolute;right:0}
 dialog:has(.compare){width:min(1090px,96%)}
 .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px}
-.clip{overflow:auto;border-radius:8px;height:225px;position:relative;background:#efefef;margin-bottom:8px}
+.compare-controls{display:flex;justify-content:space-between;margin-bottom:16px;gap:8px;flex-wrap:wrap}
+.compare>div{container-type:inline-size;min-width:0}
+.compare small{display:block;margin:10px 0}
+.clip{overflow:hidden;border-radius:8px;height:225px;position:relative;background:#efefef;margin-bottom:8px}
 .clip iframe{position:absolute;top:0;left:0;transform-origin:top left;transform:scale(.33);width:960px;height:680px;pointer-events:none}
+
+@supports (width:1cqw){
+ .clip{height:70cqw}
+ .clip iframe{width:300cqw;height:210cqw;transform:scale(.33334)}
+}
+.compare[data-phone=yes] .clip{height:440px;background:#e6e6e9}
+.compare[data-phone=yes] iframe{width:360px;height:660px;left:50%;margin-left:-120px;transform:scale(.66667)}
+@media(max-width:440px){dialog:has(.compare){padding:14px}}
+
+.workdays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.workdays button[aria-pressed=true]{background:#25233a;color:white}
+.workdays button[aria-pressed=true]::before{content:'✓ '}
+.workdays button[aria-pressed=false]{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -327,7 +343,7 @@ function baseURL(p){
   }catch{return '';}
 }
 function fileNames(p){
-  const used=new Set(['index']);
+  const used=new Set(['index','panel','checkout']);
   return p.pages.map((q,i)=>{
     if(!i)return 'index.html';
     let slug=q.name.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -345,7 +361,7 @@ function audit(p){
   if(!validEmail(p.contact)||/@example\.com$/i.test(p.contact)) warnings.push('Örnek e-posta yerine kendi adresini gir.');
   if(p.url&&!baseURL(p))warnings.push('Site adresini https:// ile ve sorgu parametresi olmadan gir.');
   if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
-  if(p.book&&studioOptions(p).start>=studioOptions(p).end)warnings.push('Bitiş saati başlangıçtan sonra olmalı.');
+  if(p.book&&scheduleError(studioOptions(p)))warnings.push(scheduleError(studioOptions(p)));
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
   p.pages.forEach((q,i)=>{
@@ -445,20 +461,52 @@ function styling(b){
 function itemOptions(r){
   return {...box(r),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
+const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const durations=[15,30,45,60,90,120];
+function holidays(s){return s.exceptions.split(/[,\s]+/).filter(Boolean);}
+function scheduleError(s){
+  if(s.end<=s.start)return 'Randevu bitiş saati başlangıçtan sonra olmalı.';
+  if((s.end-s.start)*60<s.duration)return 'Randevu süresi çalışma aralığını aşıyor.';
+  if(s.closed.length===7)return 'En az bir çalışma günü seç.';
+  for(const date of holidays(s)){
+    const ms=Date.parse(date+'T00:00:00Z');
+    if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date)
+      return 'Kapalı tarihleri YYYY-AA-GG biçiminde gir.';
+  }
+  return '';
+}
 function studioOptions(p){
   return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,paytr:p.orders===true&&p.paytr===true,
+    duration:durations.includes(p.duration)?p.duration:60,
+    closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
+    exceptions:typeof p.exceptions==='string'?p.exceptions:'',
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
+// Pair each cover with its own typography, navigation and section rhythm.
 function variants(p){
+  const directions=[
+    ['dark','sans','ink','pair'],['print','serif','plain','stack'],
+    ['float','sans','shadow','trio'],['tech','mono','badge','mosaic'],
+    ['auto','serif','line','stack'],['index','sans','plain','pair'],
+    ['center','serif','paper','trio'],['print','sans','soft','stack']
+  ];
+  const used=new Set();
   return Array.from({length:5},(_,i)=>{
     const alt=structuredClone(design(p,i+1));
-    alt.pages.forEach(q=>q.blocks.forEach((b,j)=>{
-      if(b.placement==='free'||['intro','contact'].includes(b.kind))return;
-      b.tone=Object.keys(treatments)[(j+i*3)%8];
-      b.placement=['auto','pair','stack','mosaic','trio'][i];
-      b.center=i===2;
-    }));
+    const [preferred,font,tone,placement]=directions[layouts.indexOf(alt.layout)];
+    const shell=used.has(preferred)?Object.keys(shells).find(k=>!used.has(k)):preferred;
+    used.add(shell);
+    Object.assign(alt,{shell,font});
+    for(const q of alt.pages)for(const b of q.blocks){
+      if(b.placement==='free'||['intro','contact'].includes(b.kind))continue;
+      const list=['menu','schedule','faq','courses'].includes(b.kind);
+      const columns=list&&['mosaic','trio'].includes(placement)?'pair':placement;
+      const size=b.rows.filter(r=>!r.hidden).length;
+      b.placement=size<2?'stack':size===2&&['trio','mosaic'].includes(columns)?'pair':columns;
+      b.tone=tone;
+      b.center=shell==='center'&&!list;
+    }
     return alt;
   });
 }
@@ -751,8 +799,37 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
  .shell-index #intro h1{font-size:6vw}
 }
 
-</style></head><body id="top" class="${mode} shell-${shellName(p)}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
-<main>${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
+/* Use distinct compositions even on narrow screens. */
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.skip{position:absolute;top:-200px;background:white;color:black;padding:14px;z-index:5}
+.skip:focus{top:12px;left:12px}
+nav a,.action,.direct,.more{max-width:100%}
+nav a{display:inline-flex;align-items:center;min-height:40px}
+.module .rows>.accent p,.module .rows>.badge p,#contact p,.poster .copy p,.studio .copy p{opacity:1}
+.journal .menu .rows>article.plain{border-top:1px dashed #79654988}
+.journal .menu b{font:italic 1.45rem Georgia,serif}
+.catalog .module:not(.free) .rows{gap:36px 20px}
+.poster .module h2{text-transform:uppercase}
+@media(max-width:680px){
+  body.cinema #intro{position:relative;min-height:78svh;justify-content:flex-start;padding-block:48px}
+  .cinema #intro .visual{position:absolute;inset:0;height:100%}
+  .cinema .visual:after{background:linear-gradient(0deg,#0a0c0ff7,#0a0c0fbf 55%,#0a0c0f44)}
+  body.catalog #intro,body.canvas #intro{flex-direction:column}
+  .catalog #intro .visual{height:51vw}
+  .canvas #intro .visual{width:74vw;height:55vw;margin:auto}
+  body.studio #intro{padding:0;gap:0}
+  .studio #intro .copy{padding:9% 6%}
+  .studio #intro .visual{height:76vw}
+  .journal #intro .visual{height:84vw}
+  .poster #intro h1{font-size:clamp(36px,12vw,80px)}
+  nav{gap:4px 16px}
+  .module .rows{gap:18px}
+  .module .rows>*:not(.plain){padding:clamp(14px,5vw,26px)}
+  .menu b{display:block;max-width:100%;margin-top:12px}
+  .module.menu img{margin-bottom:14px}
+}
+</style></head><body id="top" class="${mode} shell-${shellName(p)}"><a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
+<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
 <footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
 
@@ -849,7 +926,8 @@ async function runService(){
   const sign=value=>createHmac('sha256',secret).update(value).digest('base64');
   const ready=()=>merchant&&secret&&salt&&origin&&/^https:\/\/[^/]+$/.test(origin)&&new URL(origin).origin===origin;
   const products=new Map(config.products.map(r=>[r.id,r]));
-  db.exec(`CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
+  db.exec(`CREATE TABLE IF NOT EXISTS durations (ref TEXT PRIMARY KEY, minutes INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
     CREATE TABLE IF NOT EXISTS payments (ref TEXT PRIMARY KEY, oid TEXT UNIQUE, amount INTEGER, mode TEXT, state TEXT, expires INTEGER, address TEXT, phone TEXT);`);
   for(const product of products.values()){
     if(product.stock!=null)db.prepare('INSERT OR IGNORE INTO inventory VALUES(?,?)').run(product.id,product.stock);
@@ -921,7 +999,7 @@ async function runService(){
   }
   expire();
   function manage(command,id,quantity){
-    if(command==='list')return db.prepare('SELECT r.*,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all();
+    if(command==='list')return db.prepare('SELECT r.*,coalesce(d.minutes,60) AS minutes,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all();
     if(command==='stock'){
       if(id){
         if(!/^\d{1,7}$/.test(quantity)||!db.prepare('UPDATE inventory SET units=? WHERE sku=?').run(Number(quantity),id).changes)throw Error('Ürün kodunu ve miktarı kontrol et.');
@@ -977,18 +1055,28 @@ async function runService(){
     return json(200,{requests:manage('list'),stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
-  const counts=db.prepare("SELECT COUNT(*) AS n FROM requests WHERE slot=? AND status!='cancel'");
+  const bookings=db.prepare(`SELECT slot,coalesce(d.minutes,60) AS minutes
+    FROM requests r LEFT JOIN durations d ON d.ref=r.id
+    WHERE slot>=? AND slot<? AND status!='cancel'`);
   const insert=db.prepare("INSERT INTO requests VALUES(?,?,?,'new',?,?,?,?,?)");
-  const remaining=slot=>Math.max(0,config.capacity-counts.get(slot).n);
+
   const currentDay=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   function available(day){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<currentDay())return [];
     const ms=Date.parse(day+'T00:00:00Z');
     if(!Number.isFinite(ms)||ms>Date.now()+180*86400000||new Date(ms).toISOString().slice(0,10)!==day)return [];
+    if(config.closed.includes(new Date(ms).getUTCDay())||config.holidays.includes(day))return [];
+    // Retain the original length of earlier bookings when the schedule changes.
+    const busy=new Uint32Array(96);
+    for(const row of bookings.all(day+'T00:00',day+'T24:00')){
+      const start=Number(row.slot.slice(11,13))*4+Number(row.slot.slice(14))/15;
+      for(let i=start;i<start+row.minutes/15;i++)busy[i]++;
+    }
     const slots=[];
-    for(let h=config.start;h<config.end;h++){
-      const slot=day+'T'+String(h).padStart(2,'0')+':00';
-      if(Date.parse(slot+':00+03:00')>Date.now()&&remaining(slot)>0)slots.push(slot);
+    for(let m=config.start*60;m+config.duration<=config.end*60;m+=config.duration){
+      if(busy.subarray(m/15,(m+config.duration)/15).some(n=>n>=config.capacity))continue;
+      const slot=day+'T'+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+      if(Date.parse(slot+':00+03:00')>Date.now())slots.push(slot);
     }
     return slots;
   }
@@ -1072,6 +1160,7 @@ async function runService(){
           }
         }
         if(pay)db.prepare("INSERT INTO payments VALUES(?,?,?,?,'pending',?,?,?)").run(ref,ref.replaceAll('-',''),amount,mode,Date.now()+45*60000,data.address,data.phone);
+        if(kind==='book')db.prepare('INSERT INTO durations VALUES(?,?)').run(ref,config.duration);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
         db.exec('COMMIT');
       }catch(e){db.exec('ROLLBACK');throw e;}
@@ -1107,7 +1196,7 @@ function operatorUI(){
       const item=el('article','');
       item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
         el('h3',r.name),el('p',[r.email,r.phone,r.address].filter(Boolean).join(' · ')));
-      if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR)'));
+      if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR) · '+r.minutes+' dk'));
       if(r.payment)item.append(el('b',labels[r.payment]+' · '+(r.amount/100).toFixed(2)+' TL'));
       for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
       item.append(el('p',r.message),el('small',r.id),el('br',''));
@@ -1162,9 +1251,33 @@ small,#status{color:#575f78}p{white-space:pre-line}input[type=number]{max-width:
 <select id="filter" aria-label="Filtre"><option value="all">Tüm kayıtlar</option><option value="new">Yeni</option><option value="orders">Sipariş</option><option value="book">Randevu</option><option value="inbox">Mesaj</option><option value="review">Ödeme incelemesi</option></select>
 <div id="records"></div></main><script src="operator.js"><\/script></html>`;
 
-function visitor(){
+function visitor(products){
   const byId=id=>document.getElementById(id);
   const cart=new Map();
+  const titles=new Map(products);
+  const key='forma:cart:v1';
+  let sending=false;
+  function restore(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(key)||'[]');
+      cart.clear();
+      if(!Array.isArray(saved))return;
+      for(const item of saved){
+        if(cart.size>=100)break;
+        if(!item||!titles.has(item.id)||titles.get(item.id)!==item.title)continue;
+        if(Number.isInteger(item.qty)&&item.qty>=1&&item.qty<=99)
+          cart.set(item.id,{title:item.title,qty:item.qty});
+      }
+    }catch{/* Storage can be unavailable in private browsing. */}
+  }
+  function persist(){
+    try{
+      if(cart.size)sessionStorage.setItem(key,JSON.stringify(Array.from(cart,([id,line])=>({id,...line}))));
+      else sessionStorage.removeItem(key);
+    }catch{/* Keep the in-memory cart usable. */}
+  }
+  function limit(id){return Math.min(99,stock.get(id)?.units??99);}
+
   const el=(tag,label)=>{const n=document.createElement(tag);n.textContent=label;return n;};
   const stock=new Map();
   async function refreshStock(){
@@ -1183,35 +1296,49 @@ function visitor(){
   const catalog=Array.from(document.querySelectorAll('[data-buy]'));
   function showCart(){
     const list=byId('basket');list.replaceChildren();
+    let invalid=false,count=0;
+    for(const b of catalog){
+      const id=b.dataset.buy;
+      b.disabled=sending||(cart.get(id)?.qty||0)>=limit(id)||(!cart.has(id)&&cart.size>=100);
+    }
     for(const [id,line] of cart){
       const row=el('li',line.title+' × '+line.qty+' ');
+      count+=line.qty;
+      if(line.qty>limit(id)){
+        invalid=true;
+        row.append(el('strong','Stok yetersiz · Kalan '+limit(id)+' '));
+      }
       for(const d of [-1,1]){
         const b=el('button',d===1?'+':'−');b.type='button';
+        b.disabled=sending||(d===1&&line.qty>=limit(id));
         b.ariaLabel=line.title+(d===1?' artır':' azalt');
         b.onclick=()=>{
           line.qty=Math.min(line.qty+d,99);
           if(!line.qty)cart.delete(id);
+          persist();
           showCart();
         };
         row.append(b);
       }
       list.append(row);
     }
-    byId('cart-count').textContent=cart.size?'Sepet ('+cart.size+')':'Sepet';
+    byId('cart-count').textContent=count?'Sepet ('+count+')':'Sepet';
     const total=Array.from(cart,([id,line])=>stock.get(id)?.minor*line.qty);
     byId('total').textContent=total.length&&total.every(n=>Number.isFinite(n)&&n>0)?
       'Toplam '+(total.reduce((a,b)=>a+b,0)/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}):'';
     if(!cart.size)list.append(el('li','Sepet boş.'));
-    byId('place').disabled=!cart.size;
+    byId('place').disabled=sending||invalid||!cart.size;
   }
   if(byId('basket')){
-    showCart();refreshStock();
+    restore();showCart();refreshStock();
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted){restore();showCart();refreshStock();}
+    });
     for(const b of catalog)b.onclick=()=>{
       const id=b.dataset.buy;
       const line=cart.get(id)||{title:b.dataset.product,qty:0};
       line.qty=Math.min(99,line.qty+1);cart.set(id,line);
-      b.textContent='Eklendi · Tekrar ekle';showCart();
-      byId('cart-count').textContent='Sepet ('+cart.size+')';
+      persist();showCart();
     };
   }
   const day=byId('date'),hour=byId('hour');
@@ -1225,7 +1352,7 @@ function visitor(){
       if(chosen!==day.value)return;
       hour.replaceChildren(new Option(times.length?'Saat seç':'Uygun saat yok',''));
       times.forEach(t=>hour.add(new Option(t.slice(11),t)));
-    }catch{hour.replaceChildren(new Option('Saatler alınamadı',''));}
+    }catch{if(chosen===day.value)hour.replaceChildren(new Option('Saatler alınamadı',''));}
   }
   if(day){
     day.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
@@ -1238,7 +1365,11 @@ function visitor(){
       e.preventDefault();
       const kind=form.dataset.kind;
       const payload={...Object.fromEntries(new FormData(form)),kind};
-      if(kind==='orders')payload.items=Array.from(cart,([id,line])=>({id,qty:line.qty}));
+      if(kind==='orders'){
+        if(sending||submit.disabled)return;
+        payload.items=Array.from(cart,([id,line])=>({id,qty:line.qty}));
+        sending=true;showCart();
+      }
       submit.disabled=true;status.textContent='Gönderiliyor…';
       try{
         const res=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -1258,10 +1389,10 @@ function visitor(){
           status.textContent=(info.test?'TEST · ':'')+'Ödeme bekleniyor. Sipariş kodu '+info.ref;
           form.closest('section').append(iframe);iframe.scrollIntoView();
         }
-        if(kind==='orders'){cart.clear();showCart();byId('cart-count').textContent='Sepet';await refreshStock();}
+        if(kind==='orders'){cart.clear();persist();showCart();await refreshStock();}
         if(kind==='book')hour.replaceChildren(new Option('Önce tarih seç',''));
       }catch{status.textContent='Sonuç doğrulanamadı. Yeniden göndermeden önce işletmeye ulaş.';}
-      finally{submit.disabled=kind==='orders'&&!cart.size;}
+      finally{if(kind==='orders'){sending=false;showCart();}else submit.disabled=false;}
     };
   });
 }
@@ -1278,7 +1409,7 @@ function requestMarkup(s,hasProducts){
     <p>İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.</p>
     <div class="forms">
     ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
-    ${s.book?form('book','Randevu','<label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label>','Randevu talep et'):''}
+    ${s.book?form('book','Randevu · '+s.duration+' dk','<label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label>','Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
 }
@@ -1289,18 +1420,19 @@ const requestCSS=`
 .requests :is(input,select,textarea){display:block;width:100%;min-width:0;margin-top:6px;padding:10px;border:1px solid #8888;border-radius:6px;font:inherit}
 .requests button,button[data-buy]{font:inherit;font-weight:600;border:0;margin:10px 5px 0 0;padding:12px 18px;border-radius:10px;background:var(--a);color:var(--ink);cursor:pointer}
 .requests button:disabled{opacity:.5;cursor:default}
-#basket{padding-left:18px}#basket button{padding:4px 9px}
+#basket{padding-left:18px}#basket button{min-width:40px;min-height:40px;padding:4px 9px}button[data-buy]:disabled{opacity:.6;cursor:default}
 `;
 function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
-  if(settings.book&&settings.end<=settings.start)throw Error('Randevu bitiş saati başlangıçtan sonra olmalı.');
+  if(settings.book&&scheduleError(settings))throw Error(scheduleError(settings));
   if(!settings.inbox&&!settings.book&&!settings.orders)throw Error('Önce en az bir hizmeti aç.');
-  const entries=new Map(),config={...settings,products:[],files:[]};
+  const entries=new Map(),config={...settings,holidays:holidays(settings),products:[],files:[]};
+  delete config.exceptions;
   const files=fileNames(p);
   for(let [path,data] of siteEntries(p)){
     if(files.includes(path)){
       const idx=files.indexOf(path),page=p.pages[idx];
-      let hasProducts=false;
+      const hasProducts=settings.orders;
       if(settings.orders){
         page.blocks.forEach((b,j)=>{
           if(b.kind!=='shop')return;
@@ -1315,12 +1447,12 @@ function serverEntries(project){
             const end=data.indexOf('</article>',pos);
             const product=esc(r.title+' · '+r.tag);
             data=data.slice(0,end)+`<button type="button" data-buy="${id}" data-product="${product}">Sepete ekle</button>`+data.slice(end);
-            config.products.push(productInfo);hasProducts=true;
+            config.products.push(productInfo);
           });
         });
       }
       if(hasProducts||settings.book||settings.inbox){
-        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" href="#requests">Sepet</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
+        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
           .replace('</style>',requestCSS+'</style>')
           .replace('</main>',()=>requestMarkup(settings,hasProducts)+'</main>')
           .replace('</body>','<script src="visitor.js" defer><\/script></body>');
@@ -1336,7 +1468,8 @@ function serverEntries(project){
   config.files.push('operator.js','panel.html','visitor.js');
   entries.set('public/panel.html',operatorHTML);
   entries.set('public/operator.js','('+operatorUI.toString()+')();');
-  entries.set('public/visitor.js','('+visitor.toString()+')();');
+  const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
+  entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('server.mjs','await ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
@@ -1391,7 +1524,7 @@ node server.mjs list       Kayıtları yalnızca sunucu terminalinde gösterir
 node server.mjs confirm ID Talebi onaylar
 node server.mjs cancel ID  Talebi iptal eder ve varsa kapasiteyi açar
 node server.mjs complete ID Talebi kapatır
-Randevular Türkiye saatine göre her gün birer saatliktir. Her talep bir yer tutar.
+Randevular Türkiye saatine göre ayarlanır. Süre ve tatiller config.json içinde saklanır. Her talep bir yer tutar.
 Müşteriye e-posta ile yanıtı işletme gönderir. Node.js için veriler requests.sqlite içinde saklanır.
 Alternatif çalıştırma: docker compose up --build -d
 Konteyner komutu örneği: docker compose exec site node server.mjs list
@@ -1961,7 +2094,7 @@ function auditPanel(p){
   panel.append(el('h2','Yayın kontrolü'),el('h3',issues.length?issues.length+' öneri':'Metinler hazır'),list,
     el('p','Site, '+p.pages.length+' sayfa ve '+p.pages.reduce((n,q)=>n+q.blocks.length,0)+' bölüm içeriyor.'),
     el('h3','Ekran genişlikleri'),button('Sayfaları tara',runWidths,'primary wide'),
-    el('p','360, 768 ve 1440 pikselde yatay taşma ve görsel yükleme kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
+    el('p','320–1440 piksel arasında altı genişlikte yatay taşma, görseller ve sayfa içi bağlantılar kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
 }
 async function runWidths(e){
   const p=current(),btn=e.currentTarget;
@@ -1981,7 +2114,11 @@ async function runWidths(e){
       await loaded;
       const doc=test.contentDocument;
       if([...doc.images].some(img=>!img.naturalWidth))result.append(el('li',p.pages[i].name+' · Görsel yüklenmedi.'));
-      for(const width of [360,768,1440]){
+      for(const a of doc.querySelectorAll('a[href^="#"]')){
+        if(!doc.getElementById(a.getAttribute('href').slice(1)))
+          result.append(el('li',p.pages[i].name+' · Bağlantı hedefi yok · '+a.textContent));
+      }
+      for(const width of [320,360,390,768,1024,1440]){
         test.style.width=width+'px';
         if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1)
           result.append(el('li',p.pages[i].name+' · '+width+' px genişlikte taşma.'));
@@ -2148,17 +2285,25 @@ function sectionSettings(b,edit){
 }
 function compareDesigns(){
   const group=el('div','','compare');
+  const controls=el('div','','compare-controls');
+  const toggle=button('Mobil görünüm',()=>{
+    const phone=group.dataset.phone!=='yes';
+    group.dataset.phone=phone?'yes':'no';
+    toggle.textContent=phone?'Masaüstü görünümü':'Mobil görünüm';
+  });
+  controls.append(toggle,button('Vazgeç',()=>$('dialog').close()));
   variants(current()).forEach(v=>{
     const option=el('div');
     const preview=el('iframe');preview.title=v.layout;preview.setAttribute('sandbox','');
     preview.srcdoc=render(v,page);
     const clip=el('div','','clip');clip.append(preview);
-    option.append(clip,button(v.layout+' seç',()=>{
+    preview.tabIndex=-1;
+    option.append(clip,el('small',shells[v.shell]+' · '+typefaces[v.font]),button(v.layout+' seç',()=>{
       $('dialog').close();change(n=>Object.assign(n,v));
     },'wide'));
     group.append(option);
   });
-  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların düzenini ve kart stilini değiştirir. Geri alabilirsin.'),group);
+  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin.'),controls,group);
 }
 function attachPreviewEditor(doc){
   const css=doc.createElement('style');
@@ -2203,12 +2348,25 @@ function serviceControls(p){
     v=>change(n=>n[key]=Number(v)));
   panel.append(el('hr'),el('h3','Sunucu hizmetleri'),
     el('p','Bu formlar yalnızca sunuculu ZIP paketinde çalışır. Önizleme ve statik çıktılar veri toplamaz.'),
-    enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Saatlik randevu'));
+    enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Randevu takvimi'));
   if(s.orders)panel.append(enabled('paytr','PayTR ile ödeme'),
     el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
-  if(s.book)panel.append(numeric('start','Açılış · Türkiye saati',0,23),
-    numeric('end','Kapanış',1,24),numeric('capacity','Saat başına kontenjan',1,100));
-  panel.append(el('p','Sepet sayfa bazında çalışır. Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
+  if(s.book){
+    panel.append(numeric('start','Açılış · Türkiye saati',0,23),
+      numeric('end','Kapanış',1,24),
+      select('Randevu süresi',s.duration,Object.fromEntries(durations.map(d=>[d,d+' dakika'])),v=>change(n=>n.duration=Number(v))),
+      numeric('capacity','Aynı anda en fazla kişi',1,100),el('h3','Çalışma günleri'));
+    const days=el('div','','workdays');
+    for(const i of [1,2,3,4,5,6,0]){
+      const day=button(weekdays[i],()=>change(n=>{
+        n.closed=s.closed.includes(i)?s.closed.filter(d=>d!==i):[...s.closed,i];
+      }));
+      day.setAttribute('aria-pressed',String(!s.closed.includes(i)));
+      days.append(day);
+    }
+    panel.append(days,property('Kapalı tarihler · Her satıra bir tarih (2027-01-01)','exceptions','site','area'));
+  }
+  panel.append(el('p','Sepet aynı sekmede sayfalar arasında korunur. Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
 }
 function serverDownload(p){
   const box=el('div');

@@ -100,3 +100,37 @@ for(const style of Object.keys(collections)){
     }
   });
 }
+
+test('Every sector offers five distinct navigation and cover combinations without losing copy',()=>{
+  for(let sector=0;sector<15;sector++){
+    const p=generate({sector}),original=structuredClone(p);
+    const options=variants(p);
+    assert.equal(new Set(options.map(v=>v.shell)).size,5);
+    assert.equal(new Set(options.map(v=>v.layout)).size,5);
+    for(const v of options){
+      const clean=verifyProject(v);
+      for(const [i,page] of clean.pages.entries()){
+        assert.equal(page.title,p.pages[i].title);
+        const html=render(clean,i);
+        assert.match(html,/href="#content"/);
+        assert.match(html,/id="content" tabindex="-1"/);
+        for(const [,hash] of html.matchAll(/href="#([^"]+)"/g))
+          assert.ok(html.includes('id="'+hash+'"'),hash);
+      }
+    }
+    assert.deepEqual(structuredClone(p),original);
+  }
+});
+
+test('Generated store exposes one basket even on pages without product cards',()=>{
+  const p={...generate({sector:7}),orders:true};
+  const files=serverEntries(p);
+  for(const name of siteEntries(p).keys()){
+    if(!name.endsWith('.html'))continue;
+    const html=files.get('public/'+name);
+    assert.equal(html.match(/id="basket"/g)?.length,1);
+    assert.equal(html.match(/src="visitor.js"/g)?.length,1);
+    assert.match(html,/id="cart-count"/);
+  }
+  assert.doesNotMatch(files.get('public/index.html'),/data-buy="/);
+});

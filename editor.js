@@ -349,7 +349,7 @@ function auditPanel(p){
   panel.append(el('h2','Yayın kontrolü'),el('h3',issues.length?issues.length+' öneri':'Metinler hazır'),list,
     el('p','Site, '+p.pages.length+' sayfa ve '+p.pages.reduce((n,q)=>n+q.blocks.length,0)+' bölüm içeriyor.'),
     el('h3','Ekran genişlikleri'),button('Sayfaları tara',runWidths,'primary wide'),
-    el('p','360, 768 ve 1440 pikselde yatay taşma ve görsel yükleme kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
+    el('p','320–1440 piksel arasında altı genişlikte yatay taşma, görseller ve sayfa içi bağlantılar kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
 }
 async function runWidths(e){
   const p=current(),btn=e.currentTarget;
@@ -369,7 +369,11 @@ async function runWidths(e){
       await loaded;
       const doc=test.contentDocument;
       if([...doc.images].some(img=>!img.naturalWidth))result.append(el('li',p.pages[i].name+' · Görsel yüklenmedi.'));
-      for(const width of [360,768,1440]){
+      for(const a of doc.querySelectorAll('a[href^="#"]')){
+        if(!doc.getElementById(a.getAttribute('href').slice(1)))
+          result.append(el('li',p.pages[i].name+' · Bağlantı hedefi yok · '+a.textContent));
+      }
+      for(const width of [320,360,390,768,1024,1440]){
         test.style.width=width+'px';
         if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1)
           result.append(el('li',p.pages[i].name+' · '+width+' px genişlikte taşma.'));
@@ -536,17 +540,25 @@ function sectionSettings(b,edit){
 }
 function compareDesigns(){
   const group=el('div','','compare');
+  const controls=el('div','','compare-controls');
+  const toggle=button('Mobil görünüm',()=>{
+    const phone=group.dataset.phone!=='yes';
+    group.dataset.phone=phone?'yes':'no';
+    toggle.textContent=phone?'Masaüstü görünümü':'Mobil görünüm';
+  });
+  controls.append(toggle,button('Vazgeç',()=>$('dialog').close()));
   variants(current()).forEach(v=>{
     const option=el('div');
     const preview=el('iframe');preview.title=v.layout;preview.setAttribute('sandbox','');
     preview.srcdoc=render(v,page);
     const clip=el('div','','clip');clip.append(preview);
-    option.append(clip,button(v.layout+' seç',()=>{
+    preview.tabIndex=-1;
+    option.append(clip,el('small',shells[v.shell]+' · '+typefaces[v.font]),button(v.layout+' seç',()=>{
       $('dialog').close();change(n=>Object.assign(n,v));
     },'wide'));
     group.append(option);
   });
-  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların düzenini ve kart stilini değiştirir. Geri alabilirsin.'),group);
+  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin.'),controls,group);
 }
 function attachPreviewEditor(doc){
   const css=doc.createElement('style');
@@ -591,12 +603,25 @@ function serviceControls(p){
     v=>change(n=>n[key]=Number(v)));
   panel.append(el('hr'),el('h3','Sunucu hizmetleri'),
     el('p','Bu formlar yalnızca sunuculu ZIP paketinde çalışır. Önizleme ve statik çıktılar veri toplamaz.'),
-    enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Saatlik randevu'));
+    enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Randevu takvimi'));
   if(s.orders)panel.append(enabled('paytr','PayTR ile ödeme'),
     el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
-  if(s.book)panel.append(numeric('start','Açılış · Türkiye saati',0,23),
-    numeric('end','Kapanış',1,24),numeric('capacity','Saat başına kontenjan',1,100));
-  panel.append(el('p','Sepet sayfa bazında çalışır. Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
+  if(s.book){
+    panel.append(numeric('start','Açılış · Türkiye saati',0,23),
+      numeric('end','Kapanış',1,24),
+      select('Randevu süresi',s.duration,Object.fromEntries(durations.map(d=>[d,d+' dakika'])),v=>change(n=>n.duration=Number(v))),
+      numeric('capacity','Aynı anda en fazla kişi',1,100),el('h3','Çalışma günleri'));
+    const days=el('div','','workdays');
+    for(const i of [1,2,3,4,5,6,0]){
+      const day=button(weekdays[i],()=>change(n=>{
+        n.closed=s.closed.includes(i)?s.closed.filter(d=>d!==i):[...s.closed,i];
+      }));
+      day.setAttribute('aria-pressed',String(!s.closed.includes(i)));
+      days.append(day);
+    }
+    panel.append(days,property('Kapalı tarihler · Her satıra bir tarih (2027-01-01)','exceptions','site','area'));
+  }
+  panel.append(el('p','Sepet aynı sekmede sayfalar arasında korunur. Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
 }
 function serverDownload(p){
   const box=el('div');
