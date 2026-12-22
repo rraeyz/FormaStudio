@@ -321,7 +321,9 @@ function designPanel(p){
   });
   panel.append(el('h2','Tasarım'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
-    grid,el('h3','Önerilen renkler'),strip,
+    select('Hazır stil uygula','',{'':'20 stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
+    select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
+    grid,matchingDesign(p),paletteControl(p),el('h3','Önerilen renkler'),strip,
     field('Vurgu rengi',p.color,v=>change(n=>n.color=v),'color'),
     select('Başlık yazı tipi',p.font,typefaces,v=>change(n=>n.font=v)),
     select('Varsayılan çizim',p.art,arts,v=>change(n=>n.art=v)),
@@ -596,4 +598,31 @@ function serverDownload(p){
   btn.disabled=!enabled;
   box.append(btn,el('p',enabled?'Node.js 24, SQLite ve kurulum rehberiyle. Kişisel kayıtlar sunucuda tutulur.':'Site sekmesinde randevu, sepet veya iletişim formunu etkinleştir.'));
   return box;
+}
+
+function matchingDesign(p){
+  const peers=state.projects.filter((_,i)=>i!==state.active);
+  if(!peers.length)return el('p','Başka bir proje eklediğinde tasarım benzerliğini burada görebilirsin.');
+  const best=peers.map(other=>({label:projectTitle(other),score:designScore(p,other)})).sort((a,b)=>b.score-a.score)[0];
+  return el('p',`En yakın tasarım · ${best.label} (%${best.score}). Düzen, renk, tipografi, kapak ve bölüm ayarları karşılaştırıldı.`);
+}
+function paletteControl(p){
+  const holder=el('div');
+  const source=p.logo||sheet().image;
+  if(!source)return holder;
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=c.height=64;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0,64,64);
+    const colors=brandPalette(ctx.getImageData(0,0,64,64).data);
+    if(!colors.length)return;
+    const strip=el('div','','strip');
+    for(const color of colors){
+      const b=button('',()=>change(n=>n.color=color),color===p.color?'active':'',color);
+      b.style.background=color;strip.append(b);
+    }
+    holder.append(el('h3',p.logo?'Logodaki renkler':'Kapaktaki renkler'),strip);
+  };
+  img.src=source;
+  return holder;
 }

@@ -1,6 +1,6 @@
 # FormaStudio
 
-Türkçe, çevrimdışı çalışan statik web sitesi stüdyosu. Jeneratör, sektör içeriklerini ve sayfa düzenlerini belirlenmiş kurallarla birleştirir. Hesap, ücretli API veya yapay zekâ modeli gerektirmez.
+FormaStudio, çevrimdışı çalışan bir site editörüdür. Sektör içeriklerini, sayfa düzenlerini ve stilleri bir araya getirir. Statik site ve isteğe bağlı Node.js sunucu paketi üretir. Hesap, ücretli API veya yapay zekâ modeli gerektirmez.
 
 ## Çalıştırma
 
@@ -21,26 +21,58 @@ Türkçe, çevrimdışı çalışan statik web sitesi stüdyosu. Jeneratör, sek
 | Çıktı | İçerik |
 | --- | --- |
 | Site ZIP | Birbirine bağlı HTML sayfaları, tekilleştirilmiş yerel görseller. Geçerli HTTPS site adresi girildiğinde sitemap.xml ve robots.txt eklenir. |
+| Sunuculu ZIP | Node.js 24 uygulaması, site dosyaları ve KURULUM.txt. Randevu, sepet veya iletişim formu açıkken kullanılabilir. |
 | Tek HTML | Aktif sayfa, gömülü görseller ve sayfa içi gezinme. Diğer sayfalara gerek kalmaz. |
 | JSON | Düzenlenebilir proje, görseller ve özel müşteri bilgileri. Yayımlama. |
 
-ZIP paketinin içeriğini klasör yapısını koruyarak statik sunucuna taşı. Editör dosyalarını sunucuya yüklemek gerekmez. Alt dizine kurarken site adresine dizini de ekle. Robots.txt dosyası alan adı kökünde kullanılır.
+Statik ZIP paketinin içeriğini klasör yapısını koruyarak statik sunucuna taşı. Editör dosyalarını sunucuya yüklemek gerekmez. Alt dizine kurarken site adresine dizini de ekle. Robots.txt dosyası alan adı kökünde kullanılır.
 
 ## İçerik ve tasarım
 
-Etkinlik, restoran, SaaS, portföy, dergi, kurumsal, eğitim ve ürün vitrini için hazır başlangıçlar vardır. Panorama, Dergi, Vitrin, Afiş, Sinema, Katalog, Tuval ve Stüdyo düzenleri kullanılabilir.
+Etkinlik, restoran, SaaS, portföy, dergi, kurumsal, eğitim, ürün vitrini, konaklama, emlak, kuaför, spor, bilim kulübü, mimarlık ve sanat için hazır başlangıçlar vardır. Panorama, Dergi, Vitrin, Afiş, Sinema, Katalog, Tuval ve Stüdyo düzenleri kullanılabilir.
 
 Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri, yazılar, ders planı, ürünler, metin ve fotoğraf, sorular, paketler, yorumlar, rakamlar ve ekip bölümleri eklenebilir. Görseller JPEG, PNG veya WebP olarak yüklenir. Dosya sınırı 12 MB, dönüştürme sırasında uzun kenar en fazla 1800 pikseldir.
+
+### Tasarım seçenekleri
+
+**Tasarım** sekmesinde 20 hazır stil, 8 ana düzen ve 7 menü biçimi vardır. Bir stil uygulamak düzeni, kartları, yazı tipini ve renkleri birlikte değiştirir. Fotoğraflar ve elle yerleştirilmiş serbest ızgara kartları korunur. Renk önerileri için önce logo veya sayfa kapağı yükle. Benzerlik yüzdesi diğer kayıtlarla düzen, başlık tipi, renk, kapak ve bölüm ayarları üzerinden hesaplanır. Görsel kalite puanı değildir.
+
+- **5 alternatifi karşılaştır** aynı içerikle küçük önizlemeler üretir.
+- **Bölümler → Bölüm adı** altında 6 yerleşim ve 8 kart stili seçilebilir. Serbest ızgarada 12 sütun bulunur. Sağa ve sola taşımak için kartın çubuğunu, boyutlandırmak için sağ kenarı kullan. Çakışan kartlar aşağı geçer. Dar ekranlarda sütunlar birleşir.
+- Önizlemede ana başlık, üst bilgi, açıklama ve desteklenen kart metinlerine çift tıkla. Enter ile uygula, Escape ile vazgeç. Tarayıcı yerel dosyalardaki çerçeve erişimini engelliyorsa yan paneli kullan.
+- Kartlar **Taslak** durumundayken dışa aktarılmaz. Bağlantılar için HTTPS adresi gerekir. Ödeme sağlayıcının oluşturduğu ürün bağlantısını ve düğme metnini kartta tanımlayabilirsin. FormaStudio kart bilgisi toplamaz ve tahsilatı doğrulamaz.
+
+### Müşteri düzeltmeleri
+
+**Müşteri → İçerik paneli indir** ile sadece paylaşıma açık metinleri içeren çevrimdışı düzenleme formu oluştur. Müşterin HTML dosyasını açıp değişikliklerini JSON olarak indirir. Bu dosyayı aynı projenin **Müşteri düzeltmelerini aç** alanından yükle. Farkları inceleyip uygula. Kaynak metin değişmişse çakışan düzeltmeler kabul edilmez. Bu işlem siteyi internete yayımlamaz.
+
+## Sunucu paketi
+
+1. **Site → Sunucu hizmetleri** altında iletişim formu, sepet veya randevuyu seç. Sipariş için en az bir görünür ürün içeren Ürün vitrini bölümü gerekir. Randevu kapasitesi her gün, tam saatlerde, Türkiye saatine göre uygulanır. Her talep bir yer tutar.
+2. **Dışa aktar → Sunuculu site** ile paketi ayrı klasöre çıkar. Node.js 24 ile o klasörde `node server.mjs` çalıştır. Ek paket kurulumu gerekmez.
+3. [Yerel siteyi aç](http://127.0.0.1:3000). Formlar yalnızca çalışan sunucu paketinde bulunur. Bu klasörün tamamını herkese açık bir statik dizine yükleme. Node.js uygulaması sadece public içindeki izinli dosyaları sunar.
+4. Talepleri aynı klasörde ikinci bir terminalden yönet. Veriler requests.sqlite içinde kalır. Kayıtları veya veritabanını repoya ekleme.
+
+| Komut | Sonuç |
+| --- | --- |
+| `node server.mjs list` | Özel talep listesini terminale yazdırır. |
+| `node server.mjs confirm ID` | Talebi onaylar. |
+| `node server.mjs cancel ID` | Talebi iptal eder ve kapasiteyi açar. |
+| `node server.mjs complete ID` | Talebi kapatır. |
+
+Sepet tek sayfayla sınırlıdır. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. Sağlayıcı ödeme sayfası, sepet ve sipariş durumları birbirinden bağımsızdır.
+
+İnternet yayını yapılmadı. Kendi sunucunda kullanmak için paketteki KURULUM.txt dosyasına bak. Kök alan adı, HTTPS ters vekil, PUBLIC_ORIGIN ayarı, veri saklama ve silme süreçleri, yedekleme, spam ve erişim kontrolü işletmenin sorumluluğundadır. Üretim öncesi gerçek alan adında ve cihazlarda tekrar test et.
 
 ## Kayıt ve sınırlar
 
 - Projeler bu cihazın tarayıcı profilinde IndexedDB ile saklanır. Kullanılamıyorsa yerel depolama denenir. İlk sürümün kayıtları aynı tarayıcı adresinde veya JSON aktarımıyla okunabilir.
 - Depolama temizlenirse, gizli oturum kapatılırsa veya dosya adresi değişirse kayıtlar erişilemez olabilir. Düzenli olarak JSON yedeği al. Aynı projeyi birden fazla sekmede düzenleme.
-- Ödeme, randevu, öğrenci girişi, sunucu tarafı form, çok kullanıcılı hesaplar, bulut eşitleme ve otomatik dağıtım yoktur. Ürün ve eğitim sayfaları tanıtım içindir. İletişim bağlantıları ziyaretçinin kendi e-posta veya telefon uygulamasını kullanır.
+- Öğrenci girişi, stok yönetimi, otomatik ödeme mutabakatı, çok kullanıcılı hesaplar, bulut eşitleme ve otomatik dağıtım yoktur. Eğitim sayfaları tanıtım içindir.
 
 ## Geliştirme ve test
 
-Node.js 22 ile, ek npm bağımlılığı olmadan çalıştırılabilir.
+Node.js 24 ile, ek npm bağımlılığı olmadan çalıştırılabilir.
 
 ```sh
 node build.mjs
@@ -48,5 +80,7 @@ node --test test.mjs tests/*.mjs
 ```
 
 Kaynaklarda değişiklikten sonra tek dosyalı sürümü yeniden üret. test.mjs HTML üretimini, tests/site.mjs proje doğrulama ve dışa aktarımı, tests/editor.mjs tarayıcıdan bağımsız editör durum geçişlerini sınar.
+
+tests/delivery.mjs hazır stilleri ve müşteri dosyalarını, tests/service.mjs yerel HTTP ve SQLite işleyişini sınar.
 
 Chrome veya Chromium ile Python Playwright kuruluysa `python tests/browser.py` komutu geçici bir yerel sunucuda etkileşim, tarayıcıda kayıt, dosya aktarımı ve ekran genişliği testlerini çalıştırır. Ekran görüntüleri test-output dizinine yazılır. GitHub Actions iş akışı bu testleri ve taşınabilir sürümün güncelliğini kontrol etmek üzere tanımlıdır.

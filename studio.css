@@ -98,4 +98,3 @@ dialog:has(.compare){width:min(1090px,96%)}
 .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px}
 .clip{overflow:auto;border-radius:8px;height:225px;position:relative;background:#efefef;margin-bottom:8px}
 .clip iframe{position:absolute;top:0;left:0;transform-origin:top left;transform:scale(.33);width:960px;height:680px;pointer-events:none}
-

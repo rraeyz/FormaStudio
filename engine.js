@@ -177,7 +177,30 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
   .module.menu img{width:100%}
 }
 
-</style></head><body id="top" class="${mode}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
+
+.shell-dark header,.shell-dark footer{background:#0d1019;color:white}
+.shell-dark header>a:before{color:${ink(color)==='#000'?color:'#fff'}}
+.shell-center header{flex-direction:column;gap:20px;text-align:center}.shell-center nav{justify-content:center}
+.shell-center header>a{font-size:clamp(24px,3vw,46px)}
+.shell-tech header,.shell-tech footer{font:13px monospace;letter-spacing:.04em;text-transform:uppercase;border-block:1px dashed}
+.shell-tech :is(.action,nav a:last-child){border-radius:0}
+.shell-tech header>a:before{content:'[+]';font:18px monospace}
+.shell-print header{border-block:4px double;justify-content:center;margin-inline:6%;padding-inline:0}
+.shell-print header>a{font:700 clamp(28px,4vw,72px)/1 Georgia;letter-spacing:-.04em}
+.shell-print header>a:before{display:none}.shell-print nav{border-top:1px solid;width:100%;padding-top:12px;justify-content:center}
+.shell-print nav a:last-child{padding:0;border:0}
+.shell-float header{margin:16px 4%;padding:15px 3%;position:sticky;top:10px;z-index:3;border-radius:24px;background:#fffffff2;color:#1d2030;box-shadow:0 4px 32px #17162b18}
+@media(max-width:680px){.shell-float header{position:static}}
+@media(min-width:1000px){
+ .shell-index{display:grid;grid-template-columns:minmax(210px,20%) minmax(0,1fr)}
+ .shell-index header{position:sticky;top:0;align-self:start;padding:34px 10%;align-items:flex-start;flex-direction:column;gap:42px}
+ .shell-index nav{flex-direction:column;align-items:flex-start;gap:22px}
+ .shell-index footer{grid-column:1/-1;border-top:1px solid #8884}
+ .shell-index main{min-width:0;border-left:1px solid #8884}
+ .shell-index #intro h1{font-size:6vw}
+}
+
+</style></head><body id="top" class="${mode} shell-${shellName(p)}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
 <main>${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
 <footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer></body></html>`;
 }

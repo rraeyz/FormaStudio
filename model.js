@@ -207,7 +207,7 @@ function itemOptions(r){
   return {...box(r),link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 function studioOptions(p){
-  return {book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,
+  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
@@ -223,3 +223,72 @@ function variants(p){
     return alt;
   });
 }
+
+// Compare editable structure rather than client names or text content.
+function designScore(a,b){
+  const signature=p=>p.pages.flatMap(q=>q.blocks.map(item=>{
+    const style=styling(item);
+    return [item.kind,style.placement,style.tone,style.center,style.spacing].join('/');
+  }));
+  const x=signature(a),y=signature(b);
+  const matches=x.filter((s,i)=>y[i]===s).length;
+  const points=(a.layout===b.layout?30:0)+(shellName(a)===shellName(b)?5:0)+(a.font===b.font?10:0)+
+    (a.color===b.color?15:0)+((a.pages[0].image||a.art)===(b.pages[0].image||b.art)?10:0);
+  return points+Math.round(30*matches/Math.max(x.length,y.length,1));
+}
+function brandPalette(pixels){
+  const bins=new Map();
+  for(let i=0;i<pixels.length;i+=4){
+    const [r,g,b,a]=pixels.subarray(i,i+4);
+    if(a<150)continue;
+    const max=Math.max(r,g,b),min=Math.min(r,g,b);
+    if(min>232||max<22)continue;
+    const key=(r>>5)*64+(g>>5)*8+(b>>5);
+    const bin=bins.get(key)||{sum:[0,0,0],n:0,weight:0};
+    bin.n++;bin.weight+=1+(max-min)/70;
+    bin.sum[0]+=r;bin.sum[1]+=g;bin.sum[2]+=b;
+    bins.set(key,bin);
+  }
+  const found=[];
+  for(const bin of [...bins.values()].sort((a,b)=>b.weight-a.weight)){
+    const rgb=bin.sum.map(v=>Math.round(v/bin.n));
+    if(found.every(last=>Math.hypot(...rgb.map((x,i)=>x-last[i]))>55))found.push(rgb);
+    if(found.length>=5)break;
+  }
+  return found.map(rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''));
+}
+
+// Presets combine independently editable controls. Each row selects a different
+// arrangement for the page shell, artwork and content groups.
+const collections={
+  atlas:['Gece atlası',0,'#fac689','space','sans','ink','pair','dark'],
+  dawn:['Şafak',0,'#f8b181','sun','serif','paper','stack','center'],
+  sky:['Gök mekaniği',0,'#62e8de','form','mono','line','trio','tech'],
+  harvest:['Hasat',1,'#af4723','citrus','serif','plain','stack','print'],
+  atelier:['Çömlek atölyesi',1,'#784735','clay','serif','soft','pair','center'],
+  gallery:['Galeri',1,'#194539','arch','sans','line','mosaic','index'],
+  pulse:['Ürün lansmanı',2,'#5b41e6','form','sans','shadow','trio','float'],
+  campus:['Kampüs',2,'#154b96','arch','serif','paper','pair','print'],
+  essential:['Temel',2,'#186953','sun','sans','soft','stack','index'],
+  acid:['Asit',3,'#d6ff59','form','mono','badge','mosaic','tech'],
+  festival:['Festival',3,'#ff916b','citrus','sans','ink','pair','dark'],
+  week:['Tasarım haftası',3,'#bcd9ff','arch','sans','line','trio','index'],
+  night:['Gece seansı',4,'#c1e5fc','space','serif','ink','stack','dark'],
+  hotel:['Butik otel',4,'#f4dab3','arch','serif','paper','pair','center'],
+  scene:['Sahne',4,'#ec9875','sun','mono','line','mosaic','tech'],
+  press:['Bağımsız yayın',5,'#bc3017','form','serif','plain','stack','print'],
+  office:['Proje ofisi',5,'#0b534b','arch','sans','line','pair','index'],
+  grove:['Bahçe',6,'#edd291','citrus','serif','soft','trio','center'],
+  pottery:['Toprak',6,'#c89060','clay','sans','shadow','mosaic','float'],
+  craft:['Zanaat',7,'#995036','clay','serif','soft','stack','print']
+};
+function applyCollection(p,key){
+  const [,index,color,art,font,tone,placement,shell]=collections[key];
+  Object.assign(p,{layout:layouts[index],color,art,font,shell});
+  for(const page of p.pages)for(const b of page.blocks){
+    if(!['intro','contact'].includes(b.kind)&&b.placement!=='free')
+      Object.assign(b,{tone,placement,center:shell==='center'});
+  }
+}
+const shells={auto:'Standart',dark:'Koyu şerit',center:'Ortalanmış',tech:'Teknik',print:'Gazete',index:'Sol dizin',float:'Yüzen menü'};
+function shellName(p){return Object.hasOwn(shells,p.shell)?p.shell:'auto';}
