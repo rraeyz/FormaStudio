@@ -12,7 +12,7 @@ Kendi içeriğini koruyarak **Tasarım → Sayfa kompozisyonu** alanından Atöl
 
 ## Tasarım seçenekleri
 
-Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile açılır. **Tasarım** panelinden Minimal, Modern, Zengin, Premium ve Deneysel arasında geçiş yapabilir, 12 görsel dilden birini yoğunluktan bağımsız seçebilirsin. Metinler ve fotoğraflar korunur.
+Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile açılır. **Tasarım** panelinden Minimal, Modern, Zengin, Premium ve Deneysel arasında geçiş yapabilir, 18 görsel dilden birini yoğunluktan bağımsız seçebilirsin. Metinler ve fotoğraflar korunur.
 
 - **Efektler ve mağaza araçları** altında her ayar otomatik, açık veya kapalı olabilir. Otomatik seçim yoğunluğu izler. Manuel seçimler, otomatik ayarlara dönene kadar korunur.
 - **Duyuru** alanına kampanyayı yaz. İsteğe bağlı bitiş saati Türkiye saatidir. Kapak videosu için doğrudan HTTPS video adresi gerekir. Video oynatılınca tarayıcı ilgili sunucuya bağlanır.
@@ -34,7 +34,7 @@ Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile a�
 3. **Bölümler** ile yeni bileşen ekle. Sürükleyerek veya oklarla sırala. Başlık, açıklama ve görselleri düzenle. Desteklenen tarayıcılarda önizlemedeki bölüme tıklayarak editörünü açabilirsin.
 4. **Tasarım** ile sayfa düzenini, başlık tipografisini, kapak çizimini ve rengi seç. Yeni kombinasyon düğmesi metin ve yüklenen fotoğrafları korur.
 5. **Müşteri** bölümündeki proje adı, teslim durumu, müşteri ve özel notlar web sitesinde yer almaz. Sürüm kopyası, projeler listesinde bağımsız ve düzenlenebilir bir kopya oluşturur.
-6. **Kontrol** ile metin ve görsel açıklaması uyarılarını incele. Sayfaları tara düğmesi 320, 360, 390, 768, 1024 ve 1440 pikselde yatay taşmayı sınar. Ayrıca görsel yüklemesini ve sayfa içi bağlantıları denetler. Renk, okunabilirlik, görsel lisansları ve içerik doğruluğu için ayrıca insan kontrolü gerekir.
+6. **Kontrol** ile metin ve görsel açıklaması uyarılarını incele. Sayfaları tara düğmesi 320, 360, 390, 412, 768, 1024, 1366, 1440 ve 1920 pikselde yatay taşmayı sınar. Ayrıca görsel yüklemesini ve sayfa içi bağlantıları denetler. Renk, okunabilirlik, görsel lisansları ve içerik doğruluğu için ayrıca insan kontrolü gerekir.
 7. **Dışa aktar** menüsünden çıktı al.
 
 | Çıktı | İçerik |
@@ -120,3 +120,23 @@ Kaynaklarda değişiklikten sonra tek dosyalı sürümü yeniden üret. test.mjs
 tests/delivery.mjs hazır stilleri ve müşteri dosyalarını, tests/service.mjs yerel HTTP ve SQLite işleyişini sınar. tests/cart.mjs sayfalar arası sepeti, tests/commerce.mjs stok ve ödeme bildirimlerini yerel sağlayıcı taklidiyle, tests/team.mjs ekip yalıtımı ve sürüm çakışmalarını sınar.
 
 Chrome veya Chromium ile Python Playwright kuruluysa `python tests/browser.py` komutu geçici bir yerel sunucuda etkileşim, tarayıcıda kayıt, dosya aktarımı ve ekran genişliği testlerini çalıştırır. Ekran görüntüleri test-output dizinine yazılır. GitHub Actions iş akışı bu testleri ve taşınabilir sürümün güncelliğini kontrol etmek üzere tanımlıdır.
+
+## Projeler ve sürümler
+
+**Projeler** penceresindeki kartlar ana sayfaların etkileşimsiz önizlemelerini gösterir. Son düzenleme zamanı bu sürümde başlar. Tarihi bilinmeyen eski kayıtlar listenin sonunda kalır. Yıldızla işaretle, klasör adı gir veya aynı adı kullanarak bir projeyi mevcut klasöre taşı. Tüm çalışma alanının JSON yedeği klasörleri, yıldızları ve yerel sürümleri taşır. Tek proje yedeği yalnız seçili hâli taşır.
+
+**Müşteri → Sürüm geçmişi** üzerinden kayda ad ver. Eski hâli ayrı açabilir veya etkin projeye geri yükleyebilirsin. Geri yüklemeden hemen önceki hâl de saklanır. Büyük fotoğraflar tarayıcı kotasını doldurabilir. Ekip sunucusu kendi sürüm sistemini kullanır. Teklif, bakım, abonelik ve teslim alanları iç takip içindir. Otomatik fatura veya tahsilat oluşturmazlar.
+
+Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenlemediğin sırada F tam ekranı açar. Esc kapatır. Ctrl veya Cmd ile Z geri alır, Shift eklersen yineler.
+
+## Sektörler ve bileşenler
+
+24 sektör başlangıcı bulunur. Yeni site sihirbazında **Önce 3 tasarım gör** veya Tasarım sekmesinde **Kodla 3 tasarım üret** seç. Bir kod aynı başlangıç projesiyle aynı sonucu verir. İlk aday kodla seçilir. Diğer ikisi, kalan seçenekler arasında önceki adaylara en az benzeyen düzenlerden seçilir. Bu karşılaştırma görselleri piksel düzeyinde değerlendirmez.
+
+**Bölümler → Bileşen kütüphanesi** içindeki öğeyi önizlemeye sürükle veya tıkla. Önizlemede başlığı sürükleyerek sırayı değiştir. Bölümü kütüphaneye eklediğinde kaynak güncellemelerini izler. Sayfaya eklenen kopya bağımsızdır. Kaynak silinirse kütüphaneden de kalkar. Kilit, otomatik alternatiflerde kart yerleşimini ve stilini korur. Genel tema ve tipografi değişebilir. Ortak ayarın yanında telefon ve tablet için dikey boşluğu belirleyebilirsin.
+
+**Gök Atlası** örneği astronomi buluşması için program ve sık sorulan sorular içerir. Kapak, 22 Aralık 2026 tarihinde bu proje için OpenAI görsel üretimiyle hazırlanmış temsili bir gözlemevidir. Gerçek bir tesis veya bilimsel gözlem kaydı değildir. WebP boyutu 129.352 bayttır. Torna ve Suma görselleri önceki sürümden gelen üretken yapay zekâ örnekleridir. Üçüncü taraf stok lisansı veya münhasırlık belgesi sağlanmaz. Yayın öncesinde müşteri görselleri ve kullanım hakları ayrıca kontrol edilmelidir. Editör örnekleri çevrimdışı kullanım için içerir. Site paketine yalnız kullanılan görseller girer.
+
+**Dışa aktar → Kaynak paketi** ayrı CSS, gerektiğinde JS, görseller ve 404 sayfası üretir. Özel 404 sayfasını kullanmak için bir sayfaya 404 sabit adresini ver. Alt dizine yayınlarken HTTPS site adresine dizini ekle. Hosting üzerinde bulunamayan yolları 404 durum koduyla bu sayfaya yönlendir. Geçerli site adresi, sayfa ve site için Schema.org verilerini de etkinleştirir.
+
+[Test sonuçları](TEST_REPORT.md) · [Kalan işler](TASKS.md) · [Yol haritası](ROADMAP.md)

@@ -8,3 +8,5 @@ test-output/
 # Private deployment data
 *.sqlite
 *.sqlite-*
+
+.venv/

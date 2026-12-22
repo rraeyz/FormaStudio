@@ -1,0 +1,12 @@
+# Değişiklik günlüğü
+
+## 22 Aralık 2026
+
+- Proje kartlarına gerçek önizleme, son düzenleme sırası, klasörler, favoriler ve durum süzgeci eklendi.
+- Açık ve koyu tema, dar panel, önizleme ölçeği ve kısayollar eklendi.
+- Yerel sürüm geçmişi geri yüklemeden önce mevcut hâli saklıyor. Teklif, bakım, abonelik ve teslim alanları müşteri kaydına eklendi.
+- Sektör başlangıçları 15’ten 24’e, görsel diller 12’den 18’e çıktı. Tekrarlanabilir üç alternatif, yerleşim kilidi ve Gök Atlası örneği eklendi.
+- Kütüphaneden önizlemeye sürükleme, yeniden kullanılabilir bölümler, cihaz bazında dikey boşluk, kart köşeleri ve ayarlanabilir giriş efektleri eklendi.
+- Ürünlerde alt kategori, renk ve beden süzgeçleri ile ayrı SKU kullanan varyant kartları eklendi.
+- Kaynak ZIP, özel 404, Schema.org, paylaşım etiketleri ve site simgesi desteği geliştirildi.
+- Tarayıcı profili yeniden başlatma, sunuculu paket, sipariş ve mesaj testleri ile 648 genişlik kontrolü eklendi.

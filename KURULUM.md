@@ -100,3 +100,24 @@ FORMA_DB=/data/site-yeni.sqlite node server.mjs restore /data/site-01.sqlite
 - Geri yükleme mevcut dosyanın üzerine yazmaz. Geçişten önce hizmeti durdur, yeni dosyadaki kayıtları incele ve hizmetin FORMA_DB değerini yeni yola ayarla. Son yedekten itibaren gelen sipariş, ödeme ve randevuları karşılaştır. Ödeme kayıtlarını sağlayıcıyla doğrulamadan canlı mağazayı açma.
 - Ekip projeleri ve sürümleri korunur. Eski erişim anahtarlarının yeniden etkinleşmemesi için geri yüklenen kopyadaki üyelikler silinir. Yeni dosyayı kullanarak her kullanıcı için yeniden `add` çalıştır.
 - Docker içinde komutlara `docker compose exec studio` veya `docker compose exec site` ön ekini ekle. Geri yüklemede yeni yolu örneğin `docker compose exec -e FORMA_DB=/data/site-yeni.sqlite site node server.mjs restore /data/site-01.sqlite` ile seç. Kalıcı geçiş için Compose ortam ayarını ayrıca güncelle.
+
+## Ürün seçenekleri
+
+Ürün vitrini içindeki **Varyant kopyası ekle** ile taslak oluştur. Renk ve beden bilgisini, benzersiz SKU değerini, başlangıç stoğunu ve fiyatı ayarla. Ardından görünürlüğü Yayında yap. Varyantlar ayrı kartlar olarak listelenir. **Tasarım → Efektler ve mağaza araçları → Kategori filtresi** açıkken dolu alanlar için alt kategori, renk ve boyut filtreleri oluşur. Her seçeneğin stoğu sunucuda kendi SKU değeriyle takip edilir. Statik paket listeleme ve filtrelemeyi destekler. Sipariş ve stok işlemleri için sunuculu paket gerekir.
+
+## Geliştirici doğrulaması
+
+Node.js 24 ile aşağıdaki komutları depo kökünde çalıştır. Python Playwright ve Chromium test bağımlılığıdır. Editörün çevrimdışı çalışması bunlara bağlı değildir.
+
+```sh
+node build.mjs
+node --test test.mjs tests/*.mjs
+python -m venv .venv
+.venv/bin/python -m pip install playwright
+.venv/bin/python -m playwright install chromium --only-shell
+.venv/bin/python tests/browser.py
+.venv/bin/python tests/layouts.py
+docker compose config --quiet
+```
+
+Tarayıcı testleri geçici profiller ve yerel test sunucuları kullanır. Görseller test-output dizinindedir. Gerçek ödeme yapılmaz. Yerel denemelerde müşteri verilerini kullanma.
