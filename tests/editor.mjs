@@ -86,3 +86,19 @@ test('Compare mobile and desktop without mutating the project, then configure a 
   assert.equal(project.duration,45);
   assert.equal(project.exceptions,'2027-01-01');
 });
+
+test('Workspace import appends validated copies and keeps the selected project',async()=>{
+  const memory={getItem(k){return this[k]},setItem(k,v){this[k]=v}};
+  const {done,ids,type}=session(memory);
+  await done;
+  type('Marka adı','Original');
+  const [project]=JSON.parse(memory['formastudio.v2']).projects;
+  const payload={type:'forma-workspace-1',active:1,projects:[project,{...project,brand:'Restored'}]};
+  ids.files.click();
+  const file=ids.modal.all().find(n=>n.type==='file');
+  file.files=[{text:async()=>JSON.stringify(payload)}];
+  await file.onchange();
+  const state=JSON.parse(memory['formastudio.v2']);
+  assert.equal(state.active,2);
+  assert.deepEqual(state.projects.map(p=>p.brand),['Original','Original','Restored']);
+});

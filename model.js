@@ -116,6 +116,10 @@ function audit(p){
   if(p.book&&scheduleError(studioOptions(p)))warnings.push(scheduleError(studioOptions(p)));
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
+  let products=0;
+  if((p.book||p.orders||p.inbox)&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
+  if((p.book||p.orders||p.inbox)&&baseURL(p)&&new URL(baseURL(p)).pathname!=='/')
+    warnings.push('Sunuculu ZIP için siteyi alan adının kökünde çalıştır.');
   p.pages.forEach((q,i)=>{
     const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
     if(!q.name.trim()||!q.title.trim()||!q.cta.trim())warn('Menü adı, başlık ve düğme gerekli.');
@@ -126,9 +130,12 @@ function audit(p){
     for(const b of q.blocks){
       if(['intro','contact'].includes(b.kind))continue;
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
-      if(p.orders&&b.kind==='shop')for(const r of b.rows.filter(r=>!r.hidden)){
+      if(p.orders&&b.kind==='shop')for(const [k,r] of b.rows.entries()){
+        if(r.hidden)continue;
+        products++;
+        if(p.paytr&&safeLink(r.link))warn('PayTR ve harici ürün bağlantısı birlikte etkin · '+r.title);
         try{
-          const {id}=catalogItem(r,'',p.paytr);
+          const {id}=catalogItem(r,i+'-'+q.blocks.indexOf(b)+'-'+k,p.paytr);
           if(id&&codes.has(id))warn('Tekrarlanan ürün kodu · '+id);
           if(id)codes.add(id);
         }catch(error){warn(error.message);}
@@ -137,6 +144,7 @@ function audit(p){
       if(b.rows.some(r=>r.image&&!r.alt.trim()))warn(b.title+' görsellerine açıklama ekle.');
     }
   });
+  if(p.orders&&!products)warnings.push('Sipariş almak için en az bir görünür ürün gerekli.');
   return warnings;
 }
 function check(p){return audit(p.version?p:migrate(p));}

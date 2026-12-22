@@ -1,3 +1,4 @@
+import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
@@ -36,4 +37,26 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   assert.equal((await (await request(reader,'/'+id+'/history')).json()).length,2);
   cli('revoke','agency','read');
   assert.equal((await request(reader)).status,401);
+});
+
+test('Workspace restores revision history without reviving member keys',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'forma-snapshot-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'team.sqlite'),target=join(dir,'restored.sqlite'),copy=join(dir,'copy.sqlite');
+  const cli=(live,...args)=>execFileSync(process.execPath,['team.mjs',...args],{
+    env:{...process.env,FORMA_DB:live},stdio:'pipe'});
+  assert.throws(()=>cli(file,'backup',copy));
+  cli(file,'add','studio','member','editor');
+  const db=new DatabaseSync(file);
+  db.prepare('INSERT INTO revisions VALUES(?,?,?,?,?,?,?)').run('studio','p',1,'Project','member','2027','{}');
+  cli(file,'backup',copy);
+  db.close();
+  cli(file,'verify',copy);
+  cli(target,'restore',copy);
+  assert.throws(()=>cli(target,'restore',copy));
+  const result=new DatabaseSync(target,{readOnly:true});
+  assert.equal(result.prepare('SELECT count(*) n FROM members').get().n,0);
+  assert.equal(result.prepare('SELECT title FROM revisions').get().title,'Project');
+  result.close();
+  cli(target,'add','studio','member','editor');
 });

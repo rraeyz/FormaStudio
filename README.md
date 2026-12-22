@@ -66,7 +66,14 @@ Aynı sekmedeki sayfalar ve yenilemeler arasında sepet sessionStorage ile korun
 
 İnternet yayını yapılmadı. Kendi sunucunda kullanmak için paketteki KURULUM.txt dosyasına bak. Kök alan adı, HTTPS ters vekil, PUBLIC_ORIGIN ayarı, veri saklama ve silme süreçleri, yedekleme, spam ve erişim kontrolü işletmenin sorumluluğundadır. Üretim öncesi gerçek alan adında ve cihazlarda tekrar test et.
 
+### Talep takibi ve kargo
+
+Sunuculu sitede **Talebimi takip et** alanına talep kodu ve e-posta girilir. Onaylanan randevular takvime eklenebilir. İşletme onaylı siparişe kargo firması ve takip kodu ekleyebilir, teslimatı işaretleyebilir. Kargo bilgileri elle güncellenir.
+
 ## Kayıt ve sınırlar
+
+- **Projeler → Tüm projeleri yedekle** sekmedeki çalışmaların tamamını, görselleri ve özel notları tek JSON dosyasında saklar. İçe aktarma mevcut çalışmaların yanına kopyalar ekler. Bağlı ekip hesabı ve sunucudaki kayıt geçmişi aktarılmaz.
+- Ekip ve müşteri sunucularında `backup`, `verify` ve `restore` komutları kullanılabilir. [Yedek alma ve geri yükleme](KURULUM.md#sqlite-yedeği-ve-geri-yükleme) adımlarını incele.
 
 - Projeler bu cihazın tarayıcı profilinde IndexedDB ile saklanır. Kullanılamıyorsa yerel depolama denenir. İlk sürümün kayıtları aynı tarayıcı adresinde veya JSON aktarımıyla okunabilir.
 - Depolama temizlenirse, gizli oturum kapatılırsa veya dosya adresi değişirse kayıtlar erişilemez olabilir. Düzenli olarak JSON yedeği al. Aynı projeyi birden fazla sekmede düzenleme.

@@ -411,14 +411,26 @@ function projectsDialog(){
   const file=el('input');file.type='file';file.accept='.json';
   file.onchange=async()=>{
     if(!file.files[0])return;
-    try{add(verifyProject(JSON.parse(await file.files[0].text())));}
+    try{
+      const value=JSON.parse(await file.files[0].text());
+      if(value?.type!=='forma-workspace-1')return add(verifyProject(value));
+      const projects=value.projects.map(verifyProject);
+      if(!Number.isInteger(value.active)||!projects[value.active])throw Error();
+      if(!confirm(projects.length+' proje bağımsız kopyalar olarak eklenecek. Devam edilsin mi?'))return;
+      const offset=state.projects.length;
+      state.projects=state.projects.concat(projects);
+      if(teamEnabled)projects.forEach((_,i)=>unsaved.add(offset+i));
+      openProject(offset+value.active,true);
+    }
     catch{alert('Dosya okunamadı. Geçerli bir FormaStudio JSON yedeği seç.');}
   };
-  const l=el('label','JSON yedeğini yeni proje olarak aç');l.append(file);
+  const l=el('label','Proje veya çalışma alanı yedeğini aç');l.append(file);
   showDialog('Projeler',group(button('+ Yeni proje',wizard,'primary'),button('Çoğalt',()=>add({...structuredClone(current()),projectName:projectTitle(current())+' · Kopya'}))),
     search,el('p',teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':'Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
-    l);
+    button('Tüm projeleri yedekle',()=>download('forma-workspace.local.json',
+      JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects}),'application/json'),'wide'),
+    el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği bu sekmedeki projeleri kapsar.'),l);
 }
 function exportDialog(){
   const p=current(),issues=audit(p);

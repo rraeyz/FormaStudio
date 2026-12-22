@@ -95,3 +95,13 @@ test('Page slugs cannot overwrite payment and operator pages',()=>{
   p.pages.push(newPage('Panel','story'),newPage('Checkout','story'));
   assert.deepEqual(Array.from(fileNames(p)),['index.html','panel-2.html','checkout-2.html']);
 });
+
+test('Publication audit covers server paths, empty catalogs and duplicate checkout routes',()=>{
+  const p={...fresh(7),orders:true,paytr:true,url:'https://store.example/demo/'};
+  const rows=p.pages[0].blocks[1].rows;
+  rows[0].link='https://checkout.example/item';
+  const warnings=audit(p).join(' ');
+  for(const term of ['gizlilik','kökünde','harici ürün'])assert.ok(warnings.includes(term));
+  rows.forEach(r=>r.hidden=true);
+  assert.match(audit(p).join(' '),/görünür ürün/);
+});

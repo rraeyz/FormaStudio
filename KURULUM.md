@@ -58,7 +58,7 @@ PayTR iFrame entegrasyonu tek çekim TL içindir. Harici ödeme bağlantısıyla
 | PUBLIC_ORIGIN | Örneğin `https://magaza.example.com` |
 | TRUST_PROXY | Yalnızca güvenilir ters vekil istemcinin X-Real-IP değerini kendisi yazıyorsa 1 kullan. |
 
-PayTR panelinde bildirim adresini `https://magaza.example.com/api/paytr` olarak kendi alan adına uyarlayıp tanımla. Ödeme ekranı dönüş sayfası siparişi onaylamaz. İmzalı bildirimde sipariş, tutar, para birimi ve çalışma modu denetlenir. Test siparişi, hata veya 45 dakikalık süre aşımı stoğu geri verir. Tutar uyuşmazlığı ve gecikmiş başarı bildirimleri inceleme gerektirir. İnceleme kayıtlarını sağlayıcı paneliyle karşılaştır. Gerçek para iadesi, kargo, fatura ve otomatik işlem mutabakatı kapsam dışındadır.
+PayTR panelinde bildirim adresini `https://magaza.example.com/api/paytr` olarak kendi alan adına uyarlayıp tanımla. Ödeme ekranı dönüş sayfası siparişi onaylamaz. İmzalı bildirimde sipariş, tutar, para birimi ve çalışma modu denetlenir. Test siparişi, hata veya 45 dakikalık süre aşımı stoğu geri verir. Tutar uyuşmazlığı ve gecikmiş başarı bildirimleri inceleme gerektirir. İnceleme kayıtlarını sağlayıcı paneliyle karşılaştır. Gerçek para iadesi, otomatik kargo entegrasyonu, fatura ve otomatik işlem mutabakatı kapsam dışındadır.
 
 Gerçek işlemleri açmadan önce sağlayıcının test ortamında doğrulamayı, IP aktarımını, bildirim tekrarlarını ve sipariş sayfasını denetle. Yerel otomatik testler sağlayıcıyı taklit eder. Resmî belgeler için [ödeme formu](https://dev.paytr.com/iframe-api/iframe-api-1-adim) ve [sonuç bildirimi](https://dev.paytr.com/iframe-api/iframe-api-2-adim) sayfalarına bak.
 
@@ -74,3 +74,29 @@ Paketleri özel klasörlerde sakla. HTTPS, yedekleme, ters vekil, hız sınırla
 Randevu süresi 15, 30, 45, 60, 90 veya 120 dakikadır. Saatler açılıştan itibaren bu aralıkla sıralanır. Kapanışa sığmayan son aralık sunulmaz. Onay bekleyen kayıtlar da kapasite kullanır. İptal edilen kaydın yeri açılır.
 
 Takvimi güncellemek için sunuculu paketi yeniden üret. Aynı SQLite veritabanını koru ve önce yedek al. Çalışma günlerinin değişmesi mevcut randevuları iptal etmez. Eski sürümde açılan kayıtlar 60 dakika kabul edilir. Yeni kayıtlar oluşturuldukları andaki süreyi korur.
+
+## Kargo ve müşteri takibi
+
+**İşletme paneli → Talepler** içinde siparişi onayla. Gönderi taşıyıcıya teslim edildiğinde **Kargo bilgisi ekle** bölümüne firma ve takip kodunu yaz. Kaydetmeden önce kodu kontrol et. Gönderilmiş siparişin takibi ikinci kez kaydedilemez. Teslimatı doğruladığında **Teslim edildi** seçeneğini kullan. Kargoya verilen siparişin stoğu iptal düğmesiyle geri alınamaz. Kargo firmasıyla otomatik veri alışverişi yapılmaz.
+
+Müşteri, sunuculu sitede **Talebimi takip et** alanına ilk başvuruda aldığı kodu ve aynı e-postayı girer. Kargo firmasının takip numarası ayrı bir bilgidir. İşletme panelinde, müşterinin talep kodu veya kargo takip numarasıyla arama yapılabilir. Onaylı randevularda müşteri takvim dosyası indirebilir. Daha sonra yapılan iptaller indirilen takvim kaydını otomatik olarak güncellemez.
+
+## SQLite yedeği ve geri yükleme
+
+Node.js 24 kullan. İlk çalıştırmada güncel tablolar oluşturulur. Eski sürümden geçerken önce servisi kapatıp mevcut veri dizininin kopyasını al. Komutları sunucu kullanıcı hesabıyla ve yalnızca güvendiğin yedekler için çalıştır. Örnekteki klasör önceden oluşturulmuş, yazılabilir ve web kökünün dışında olmalıdır.
+
+```sh
+node team.mjs backup /data/ekip-01.sqlite
+node team.mjs verify /data/ekip-01.sqlite
+FORMA_DB=/data/ekip-yeni.sqlite node team.mjs restore /data/ekip-01.sqlite
+
+node server.mjs backup /data/site-01.sqlite
+node server.mjs verify /data/site-01.sqlite
+FORMA_DB=/data/site-yeni.sqlite node server.mjs restore /data/site-01.sqlite
+```
+
+- Ekip komutlarını depoda, müşteri komutlarını ilgili sunuculu ZIP klasöründe çalıştır. Yedek alırken servisle aynı FORMA_DB ayarını kullan. Yedekleme çalışan SQLite veritabanından tutarlı bir kopya alır. Her seferinde yeni dosya adı kullan.
+- Doğrulama SQLite bütünlüğünü ve beklenen tabloların varlığını kontrol eder. Dosyanın müşteriye ait olduğunu ayrıca doğrula. Yedek şifrelenmez. Güvenli bir kopyasını ayrı bir depoda sakla. Uygulama dosyalarını, yapılandırmayı ve anahtarları ayrıca koru.
+- Geri yükleme mevcut dosyanın üzerine yazmaz. Geçişten önce hizmeti durdur, yeni dosyadaki kayıtları incele ve hizmetin FORMA_DB değerini yeni yola ayarla. Son yedekten itibaren gelen sipariş, ödeme ve randevuları karşılaştır. Ödeme kayıtlarını sağlayıcıyla doğrulamadan canlı mağazayı açma.
+- Ekip projeleri ve sürümleri korunur. Eski erişim anahtarlarının yeniden etkinleşmemesi için geri yüklenen kopyadaki üyelikler silinir. Yeni dosyayı kullanarak her kullanıcı için yeniden `add` çalıştır.
+- Docker içinde komutlara `docker compose exec studio` veya `docker compose exec site` ön ekini ekle. Geri yüklemede yeni yolu örneğin `docker compose exec -e FORMA_DB=/data/site-yeni.sqlite site node server.mjs restore /data/site-01.sqlite` ile seç. Kalıcı geçiş için Compose ortam ayarını ayrıca güncelle.

@@ -7,7 +7,7 @@ import {once} from 'node:events';
 import {createHmac} from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
-const source=['presets','art','model','engine','export','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const source=['presets','art','model','engine','export','backup','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const {fresh,serverEntries,priceInKurus}=runInNewContext(source+'\n;({fresh,serverEntries,priceInKurus})',
   {URL,TextEncoder,Blob,atob,structuredClone});
 function shop(paytr=false){
@@ -42,7 +42,7 @@ async function launch(t,p,simulatePaid=false){
   };
   const admin=(body,key=env.FORMA_ADMIN_KEY)=>fetch(url+'/api/admin',{method:body?'POST':'GET',
     headers:{origin,authorization:'Bearer '+key,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
-  return {cli,send,notify,admin,url,stock:()=>JSON.parse(cli('stock')).map(x=>x.units)};
+  return {dir,cli,send,notify,admin,url,stock:()=>JSON.parse(cli('stock')).map(x=>x.units)};
 }
 test('Inventory uses explicit SKU and TL prices use integer kuruş',()=>{
   assert.equal(priceInKurus('₺ 19,9'),1990);assert.equal(priceInKurus('1.200,95'),null);
@@ -107,4 +107,52 @@ test('Simulated paid checkout retains inventory and cannot be cancelled as an un
   assert.equal((await admin({command:'cancel',id:order.ref})).status,409);
   assert.equal((await admin({command:'complete',id:order.ref})).status,200);
   assert.equal(stock()[0],0);
+});
+
+test('Shipment requires confirmation, preserves stock and exposes only the matching tracking status',async t=>{
+  const {send,admin,url,stock}=await launch(t,shop());
+  const {ref}=await (await send()).json();
+  const ship={command:'ship',id:ref,carrier:'Örnek Kargo',tracking:'A-145'};
+  const lookup=(email,code=ref)=>fetch(url+'/api/track',{method:'POST',
+    headers:{origin:'https://shop.example','Content-Type':'application/json'},body:JSON.stringify({ref:code,email})});
+  assert.equal((await admin(ship)).status,409);
+  assert.equal((await admin({command:'confirm',id:ref})).status,200);
+  assert.equal((await admin({...ship,tracking:' '})).status,422);
+  assert.equal((await admin(ship)).status,200);
+  assert.equal((await admin(ship)).status,409);
+  for(const command of ['cancel','confirm'])assert.equal((await admin({command,id:ref})).status,409);
+  assert.equal(stock()[0],0);
+  const miss=await lookup('wrong@example.com');
+  assert.equal(miss.status,404);
+  assert.deepEqual(await miss.json(),await (await lookup('a@shop.test','unknown')).json());
+  const result=await lookup('A@shop.test');
+  assert.equal(result.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await result.json(),{kind:'orders',status:'shipped',carrier:ship.carrier,tracking:ship.tracking,payment:null});
+  assert.equal((await admin({command:'complete',id:ref})).status,200);
+  assert.equal((await (await lookup('a@shop.test')).json()).status,'complete');
+  assert.match(await (await fetch(url)).text(),/Talebimi takip et/);
+});
+
+test('Online site backup, verification and non-destructive recovery',async t=>{
+  const {dir,send,cli,admin}=await launch(t,shop());
+  const {ref}=await (await send()).json();
+  await admin({command:'confirm',id:ref});
+  await admin({command:'ship',id:ref,carrier:'Test',tracking:'123'});
+  const copy=join(dir,'backup.sqlite'),target=join(dir,'restored.sqlite');
+  cli('backup',copy);
+  cli('verify',copy);
+  assert.throws(()=>cli('backup',copy));
+  assert.throws(()=>cli('restore',copy));
+  cli('complete',ref);
+  const recovered=(...args)=>execFileSync(process.execPath,['server.mjs',...args],{cwd:dir,
+    env:{...process.env,FORMA_DB:target},encoding:'utf8',stdio:'pipe'});
+  recovered('restore',copy);
+  const [order]=JSON.parse(recovered('list'));
+  assert.equal(order.status,'shipped');
+  assert.equal(order.tracking,'123');
+  assert.equal(JSON.parse(recovered('stock'))[0].units,0);
+  assert.equal(JSON.parse(cli('list'))[0].status,'complete');
+  assert.throws(()=>execFileSync(process.execPath,['team.mjs','verify',copy],{stdio:'pipe'}));
+  writeFileSync(join(dir,'broken.sqlite'),'not a database');
+  assert.throws(()=>cli('verify',join(dir,'broken.sqlite')));
 });

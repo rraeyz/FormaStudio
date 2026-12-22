@@ -6,7 +6,7 @@ import {once} from 'node:events';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {runInNewContext} from 'node:vm';
-const source=['presets','art','model','engine','export','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const source=['presets','art','model','engine','export','backup','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const {fresh,serverEntries,siteEntries,block}=runInNewContext(source+'\n;({fresh,serverEntries,siteEntries,block})',
   {URL,TextEncoder,Blob,atob,structuredClone});
 test('Server bundle is opt-in and separate',()=>{
@@ -47,7 +47,16 @@ test('Local SQLite service, capacity, cancellation, order and message',{timeout:
   assert.deepEqual(replies.map(r=>r.status).sort(),[201,409]);
   const {ref}=await replies.find(r=>r.ok).json();
   assert.ok(!(await slots()).includes(slot));
+  const track=async()=>await (await fetch(url+'/api/track',{method:'POST',headers:{origin:url,'Content-Type':'application/json'},
+    body:JSON.stringify({ref,email:'a@b.co'})})).json();
+  assert.equal((await track()).calendar,undefined);
+  cli('confirm',ref);
+  const {calendar}=await track();
+  assert.ok(calendar.includes('DTSTART:'+day.replaceAll('-','')+'T060000Z'));
+  assert.ok(calendar.includes('DTEND:'+day.replaceAll('-','')+'T070000Z'));
+  assert.ok(!calendar.includes(ref)&&!calendar.includes('a@b.co'));
   cli('cancel',ref);
+  assert.equal((await track()).calendar,undefined);
   assert.ok((await slots()).includes(slot));
   assert.equal((await send({kind:'book',slot:'2000-01-01T12:00'})).status,409);
   assert.equal((await send({kind:'inbox',message:'Merhaba'},'https://invalid.example')).status,403);

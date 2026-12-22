@@ -1,4 +1,5 @@
 // Optional, same-origin team service. The standalone editor does not use it.
+import databaseTool from './backup.js';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomBytes,randomUUID,createHash} from 'node:crypto';
@@ -10,7 +11,9 @@ const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 // Load only bundled local definitions. Project data is parsed as JSON.
 const verify=runInNewContext(read('presets.js')+'\n'+read('model.js')+'\nverifyProject',{URL});
 const html=read('FormaStudio.html').replace('<html lang="tr">','<html lang="tr" data-team="yes">');
-const db=new DatabaseSync(process.env.FORMA_DB||fileURLToPath(new URL('team.sqlite',import.meta.url)));
+const live=process.env.FORMA_DB||fileURLToPath(new URL('team.sqlite',import.meta.url));
+if(await databaseTool('team',live))process.exit(0);
+const db=new DatabaseSync(live);
 db.exec(`PRAGMA busy_timeout=4000;
  CREATE TABLE IF NOT EXISTS members(space TEXT, name TEXT, role TEXT, digest TEXT UNIQUE, expires INTEGER, PRIMARY KEY(space,name));
  CREATE TABLE IF NOT EXISTS revisions(space TEXT, id TEXT, rev INTEGER, title TEXT, author TEXT, updated TEXT, data TEXT, PRIMARY KEY(space,id,rev));`);
