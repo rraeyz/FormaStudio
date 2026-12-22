@@ -405,6 +405,14 @@ function designPanel(p){
       if(v==='auto')delete n.effects[key];else n.effects[key]=v==='true';
     })));
   }
+  if(opts.flags.motion){
+    details.append(select('Kart girişi',opts.entrance,entrances,v=>change(n=>n.entrance=v)));
+    for(const [key,label,values] of [
+      ['motionTime','Süre (ms)',[200,350,550,800,1200,2000]],
+      ['motionDelay','Gecikme (ms)',[0,100,200,400,600,1000]],
+      ['motionAmount','Yoğunluk',[5,10,18,30,40,50]]
+    ])details.append(select(label,opts[key],listOptions([...values,opts[key]]),v=>change(n=>n[key]=Number(v))));
+  }
   details.append(button('Otomatik ayarlara dön',()=>change(n=>n.effects={}),'wide'),
     property('Kapak videosu · HTTPS MP4','film','site','url'),
     el('p','Video yayınlanan sitede ziyaretçi oynatınca dış kaynaktan yüklenir.'));

@@ -22,6 +22,8 @@ const palettes={
 };
 function themeCSS(opts){
   const colors=palettes[opts.style];
+  const distance=opts.motionAmount;
+  const from={slide:'translateY('+distance+'px)',side:'translateX(-'+distance+'px)',fade:'none',zoom:'scale('+(1-distance/100)+')'}[opts.entrance];
   const dark=['glass','future','cinema','neon','deco','technical'].includes(opts.style);
   const [paper,fg,stage,accent,onAccent,font,radius]=colors||palettes.minimal;
   const heroInk=opts.style==='luxury'?'#fff4dc':fg;
@@ -104,8 +106,8 @@ body.styled,body.alternate{background:var(--paper);color:var(--fg);--r:var(--rou
 @media(prefers-reduced-motion:no-preference){
  .fx-gradient #intro:before{animation:aurora 10s ease-in-out infinite alternate}
  @keyframes aurora{to{background-position:100% 0}}
- .fx-motion .rows>*.arrive{animation:arrive .55s ease-out}
- @keyframes arrive{from{transform:translateY(18px);opacity:.3}}
+ ${opts.flags.motion?`.fx-motion .rows>*.arrive{animation:arrive ${opts.motionTime}ms ease-out ${opts.motionDelay}ms backwards}
+ @keyframes arrive{from{transform:${from};opacity:${opts.entrance==='fade'?1-distance/50:.3}}}`:''}
 }
 @media(pointer:fine){.fx-cursor .visual{cursor:crosshair}.fx-cursor a:hover,.fx-cursor button:hover{cursor:cell}}
 @media(max-width:680px){

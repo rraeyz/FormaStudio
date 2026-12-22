@@ -778,6 +778,7 @@ function catalogItem(r,fallback,paytr){
 const densities={classic:'Mevcut düzen',minimal:'Minimal',modern:'Modern',rich:'Zengin',premium:'Premium',experimental:'Deneysel'};
 const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',glass:'Cam efekti',brutal:'Brutalist',retro:'Retro',
   future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal',deco:'Art Deco',nordic:'İskandinav',swiss:'Swiss Design',maximal:'Maksimalist',soft:'Soft UI',technical:'Teknolojik'};
+const entrances={slide:'Yukarı kaydır',fade:'Solma',zoom:'Yakınlaş',side:'Soldan kaydır'};
 const extras={
   rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
   gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
@@ -795,7 +796,9 @@ function visualOptions(p){
   const effects={};
   for(const k of Object.keys(extras))if(typeof p.effects?.[k]==='boolean')effects[k]=p.effects[k];
   const text=k=>typeof p[k]==='string'?p[k]:'';
-  return {composition:pick(p.composition,compositions,'standard'),density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
+  return {entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
+    motionDelay:bound(p.motionDelay,0,1000,0),motionAmount:bound(p.motionAmount,1,50,18),
+    composition:pick(p.composition,compositions,'standard'),density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
 }
 function experience(p){
   const opts=visualOptions(p),d=opts.density;
@@ -870,6 +873,8 @@ const palettes={
 };
 function themeCSS(opts){
   const colors=palettes[opts.style];
+  const distance=opts.motionAmount;
+  const from={slide:'translateY('+distance+'px)',side:'translateX(-'+distance+'px)',fade:'none',zoom:'scale('+(1-distance/100)+')'}[opts.entrance];
   const dark=['glass','future','cinema','neon','deco','technical'].includes(opts.style);
   const [paper,fg,stage,accent,onAccent,font,radius]=colors||palettes.minimal;
   const heroInk=opts.style==='luxury'?'#fff4dc':fg;
@@ -952,8 +957,8 @@ body.styled,body.alternate{background:var(--paper);color:var(--fg);--r:var(--rou
 @media(prefers-reduced-motion:no-preference){
  .fx-gradient #intro:before{animation:aurora 10s ease-in-out infinite alternate}
  @keyframes aurora{to{background-position:100% 0}}
- .fx-motion .rows>*.arrive{animation:arrive .55s ease-out}
- @keyframes arrive{from{transform:translateY(18px);opacity:.3}}
+ ${opts.flags.motion?`.fx-motion .rows>*.arrive{animation:arrive ${opts.motionTime}ms ease-out ${opts.motionDelay}ms backwards}
+ @keyframes arrive{from{transform:${from};opacity:${opts.entrance==='fade'?1-distance/50:.3}}}`:''}
 }
 @media(pointer:fine){.fx-cursor .visual{cursor:crosshair}.fx-cursor a:hover,.fx-cursor button:hover{cursor:cell}}
 @media(max-width:680px){
@@ -1373,6 +1378,9 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const nav=multi?p.pages.map((page,i)=>`<a href="${files[i]}" ${index===i?'aria-current="page"':''}>${esc(page.name)}</a>`).join(''):
     q.blocks.map((b,i)=>ids[i].startsWith('part-')?`<a href="#${ids[i]}">${esc(b.title)}</a>`:'').join('');
   const canonical=baseURL(p)?baseURL(p)+(index?files[index]:''):'';
+  const schema=canonical?JSON.stringify({'@context':'https://schema.org','@type':'WebPage',
+    name:meta.title,description:meta.description,url:canonical,inLanguage:'tr',
+    isPartOf:{'@type':'WebSite',url:baseURL(p),name:p.brand}}).replaceAll('<','\\u003c'):'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
   const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
@@ -1389,6 +1397,9 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
+<meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}">
+${schema?`<script type="application/ld+json">${schema}<\/script>`:''}
+${logo?`<link rel="icon" href="${p.logo}">`:''}
 <meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${name}"><meta property="og:type" content="website">
 ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
 <style>
@@ -1701,6 +1712,7 @@ function siteEntries(project){
       return `${attr}="${assets.get(url)}"`;
     });
     const page=p.pages[i],base=baseURL(p),asset=assets.get(page.image);
+    if(assets.has(p.logo))html=html.replace('<link rel="icon" href="'+p.logo+'">','<link rel="icon" href="'+assets.get(p.logo)+'">');
     if(base&&asset){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
@@ -3142,6 +3154,14 @@ function designPanel(p){
       n.effects={...n.effects};
       if(v==='auto')delete n.effects[key];else n.effects[key]=v==='true';
     })));
+  }
+  if(opts.flags.motion){
+    details.append(select('Kart girişi',opts.entrance,entrances,v=>change(n=>n.entrance=v)));
+    for(const [key,label,values] of [
+      ['motionTime','Süre (ms)',[200,350,550,800,1200,2000]],
+      ['motionDelay','Gecikme (ms)',[0,100,200,400,600,1000]],
+      ['motionAmount','Yoğunluk',[5,10,18,30,40,50]]
+    ])details.append(select(label,opts[key],listOptions([...values,opts[key]]),v=>change(n=>n[key]=Number(v))));
   }
   details.append(button('Otomatik ayarlara dön',()=>change(n=>n.effects={}),'wide'),
     property('Kapak videosu · HTTPS MP4','film','site','url'),

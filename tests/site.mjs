@@ -293,3 +293,26 @@ test('Seeds are reproducible, preserve locked modules and span three layouts',()
     }
   }
 });
+
+test('Structured metadata safely round-trips titles and shares a single logo asset',()=>{
+  const p=fresh(0);
+  p.url='https://demo.example/';
+  p.pages[0].seoTitle='</script><script>bad()</script>';
+  p.logo='data:image/png;base64,YQ==';
+  const entries=siteEntries(p),html=entries.get('index.html');
+  assert.doesNotMatch(html,/<script>bad|data:image\/png/);
+  const schema=JSON.parse(html.split('application/ld+json">')[1].split('</script>')[0]);
+  assert.equal(schema.name,p.pages[0].seoTitle);
+  assert.equal(schema.url,p.url);
+  assert.ok(html.includes('rel="icon" href="assets/image-'));
+  assert.equal(entries.size,4);
+});
+test('Animation controls are bounded and optional on export',()=>{
+  const p=verifyProject({...fresh(0),density:'modern',entrance:'zoom',motionAmount:30,motionTime:800,motionDelay:200});
+  const html=render(p);
+  assert.match(html,/arrive 800ms ease-out 200ms backwards/);
+  assert.match(html,/transform:scale\(0.7\)/);
+  assert.match(html,/prefers-reduced-motion:no-preference/);
+  assert.doesNotMatch(render({...p,effects:{motion:false}}),/@keyframes arrive/);
+  assert.equal(verifyProject({...p,motionTime:-1}).motionTime,100);
+});

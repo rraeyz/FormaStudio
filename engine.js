@@ -60,6 +60,9 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const nav=multi?p.pages.map((page,i)=>`<a href="${files[i]}" ${index===i?'aria-current="page"':''}>${esc(page.name)}</a>`).join(''):
     q.blocks.map((b,i)=>ids[i].startsWith('part-')?`<a href="#${ids[i]}">${esc(b.title)}</a>`:'').join('');
   const canonical=baseURL(p)?baseURL(p)+(index?files[index]:''):'';
+  const schema=canonical?JSON.stringify({'@context':'https://schema.org','@type':'WebPage',
+    name:meta.title,description:meta.description,url:canonical,inLanguage:'tr',
+    isPartOf:{'@type':'WebSite',url:baseURL(p),name:p.brand}}).replaceAll('<','\\u003c'):'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
   const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
@@ -76,6 +79,9 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
+<meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}">
+${schema?`<script type="application/ld+json">${schema}</script>`:''}
+${logo?`<link rel="icon" href="${p.logo}">`:''}
 <meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${name}"><meta property="og:type" content="website">
 ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
 <style>

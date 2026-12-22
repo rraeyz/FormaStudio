@@ -61,6 +61,7 @@ function siteEntries(project){
       return `${attr}="${assets.get(url)}"`;
     });
     const page=p.pages[i],base=baseURL(p),asset=assets.get(page.image);
+    if(assets.has(p.logo))html=html.replace('<link rel="icon" href="'+p.logo+'">','<link rel="icon" href="'+assets.get(p.logo)+'">');
     if(base&&asset){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
