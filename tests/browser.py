@@ -81,6 +81,30 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             z.extractall(tmp)
         p.keyboard.press("Escape")
         click("Projeler")
+        expect(p.locator(".miniature iframe").first.content_frame.locator("h1")).to_be_visible()
+        button("Favorilere ekle").first.click()
+        p.once("dialog", lambda d: d.accept("Atölye"))
+        button("Klasöre taşı").first.click()
+        p.get_by_role("combobox", name="Klasör", exact=True).select_option(label="Atölye")
+        click("☆ Favoriler")
+        expect(p.locator(".project-card")).to_have_count(1)
+        p.keyboard.press("Escape")
+        click("Çalışma alanı")
+        p.get_by_label("Editör teması").select_option(label="Koyu")
+        p.get_by_label("Önizleme ölçeği").select_option("75")
+        click("Bitti")
+        p.reload()
+        expect(p.locator("body")).to_have_attribute("data-theme","dark")
+        click("Projeler")
+        click("☆ Favoriler")
+        expect(button("Atölye")).to_be_visible()
+        capture("projects")
+        p.keyboard.press("Escape")
+        click("Çalışma alanı")
+        p.get_by_label("Editör teması").select_option(label="Açık")
+        p.get_by_label("Önizleme ölçeği").select_option("100")
+        click("Bitti")
+        click("Projeler")
         with p.expect_download() as backup:
             click("Aktif projenin JSON yedeğini indir")
         p.locator("dialog input[type=file]").set_input_files(backup.value.path())
@@ -112,7 +136,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             p.wait_for_function("""width => document.querySelector('#preview')
                 .contentDocument.querySelector('picture img')?.naturalWidth === width""", arg=width)
             fits()
-        for width in [320,360,390,768,851,1120]:
+        for width in [320,360,390,412,768,851,1024,1120,1366,1440,1920]:
             p.set_viewport_size({"width":width,"height":840})
             fits()
             if width == 360:
@@ -147,7 +171,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
                 z.extractall(folder)
             p.goto((folder/"index.html").as_uri())
             expect(p.locator("header>a")).to_have_text(brand+" Test")
-            for width in [320,360,390,768,1024,1440]:
+            for width in [320,360,390,412,768,1024,1366,1440,1920]:
                 p.set_viewport_size({"width":width,"height":950})
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(brand,width)
             if brand=="Torna":

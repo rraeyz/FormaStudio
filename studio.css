@@ -164,3 +164,27 @@ body{background:#eceef4}
 .photo-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 20px}
 .photo-start button{padding:0 0 12px;overflow:hidden;text-align:center;line-height:1.35;white-space:normal}
 .photo-start img{width:100%;height:128px;display:block;object-fit:cover;margin-bottom:10px}
+
+dialog:has(.library){width:min(1100px,96%);background:#f6f7fb}
+.filters,.library{display:grid;gap:14px;align-items:end;margin:18px 0}
+.filters{grid-template-columns:2fr repeat(3,minmax(0,1fr)) auto}
+.filters>*{margin:0;min-width:0}
+.library{grid-template-columns:repeat(auto-fill,minmax(min(100%,284px),1fr));align-items:stretch}
+.project-card{min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:white;padding:6px}
+.project-card .project{padding:8px;flex:1;margin:0;border-color:transparent}
+.project-card .group{padding:4px 8px;overflow-wrap:anywhere}
+.project-card .group button{padding:5px 9px;border:none;color:var(--accent)}
+.project .miniature{overflow:hidden;aspect-ratio:1.75;border-radius:8px;margin:0 0 12px;container-type:inline-size}
+.miniature iframe{pointer-events:none;width:400%;height:400%;transform:scale(.25);transform-origin:top left}
+@media(max-width:850px){
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters input{grid-column:1/-1}
+  dialog:has(.library){padding:14px}
+}
+@media(min-width:851px){body.compact main{grid-template-columns:66px 260px minmax(0,1fr)}body.compact aside{padding:14px}}
+@media(max-width:390px){header strong{font-size:0;gap:0}header strong svg{display:block;width:22px}}
+body[data-theme=dark]{color-scheme:dark;--line:#393b4e;--ink:#f3f4fc;--accent:#b4a8ff;--wash:#363051;--sub:#c0c3d6;background:#13141f}
+body[data-theme=dark] :is(header,nav,aside,dialog,.project-card,.full,.toolbar,.options,.stage,#status,.devices,.line){background:#1d1f2e;color:var(--ink);border-color:var(--line)}
+body[data-theme=dark] :is(input,textarea,button,select,#panel input[type=file],.devices button){background:#292c40;color:var(--ink);border-color:#494c64}
+body[data-theme=dark] button:is(:hover,.active),body[data-theme=dark] #tabs button.active{background:var(--wash);color:var(--accent)}
+body[data-theme=dark] button.primary{background:#634bed;color:white}
