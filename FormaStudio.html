@@ -2884,14 +2884,14 @@ function save(changed=true){
 }
 window.onbeforeunload=e=>{if(dirty||saving){e.preventDefault();e.returnValue=true;}};
 function snapshot(){return {p:current(),page,selected,tab};}
-function change(fn,key=''){
+function change(fn,key='',reset=false){
   if(!key||key!==lastKey||Date.now()-lastAt>850)before.push(snapshot());
   if(before.length>40)before.shift();
   lastKey=key;lastAt=Date.now();after.length=0;
   const next=structuredClone(current());
   fn(next,next.pages[page]);
   state.projects[state.active]=next;
-  refresh(!key);save();
+  refresh(!key,reset);save();
 }
 function travel(source,dest){
   if(!source.length)return;
@@ -2920,7 +2920,16 @@ function refresh(sync=true,reset=false){
   $('redo').disabled=!after.length;
   const notice=$('filename');
   if(notice)notice.textContent='Dosya · '+fileNames(p)[page];
-  if(tab==='pages')updateSearchPreview(p);
+  if(tab==='pages'){
+    updateSearchPreview(p);
+    const active=panel.querySelector?.('.line .grow.active');
+    if(active){
+      const label=sheet().name||'Adsız';
+      active.textContent=label;active.title=label;active.setAttribute('aria-label',label);
+      active.nextElementSibling.setAttribute('aria-label',label+' yukarı');
+      active.nextElementSibling.nextElementSibling.setAttribute('aria-label',label+' aşağı');
+    }
+  }
   $('jump').replaceChildren(...p.pages.map((q,i)=>new Option(q.name||'Sayfa '+(i+1),i,false,i===page)));
   let scroll=0;
   try{if(!reset)scroll=frame.contentWindow.scrollY;}catch{}
@@ -3056,10 +3065,10 @@ function showDialog(title,...nodes){
   modal.replaceChildren(el('h2',title),...nodes);
   if(!$('dialog').open)$('dialog').showModal();
 }
-function chooseBlock(title,fn,includeContact=false){
+function chooseBlock(title,fn){
   const grid=el('div','','grid');
   for(const [k,v] of Object.entries(kinds)){
-    if(k!=='intro'&&(includeContact||k!=='contact'))grid.append(button(v,()=>{$('dialog').close();fn(k);}));
+    if(k!=='intro'&&k!=='contact')grid.append(button(v,()=>{$('dialog').close();fn(k);}));
   }
   showDialog(title,grid);
 }
@@ -3099,14 +3108,46 @@ function updateSearchPreview(p){
   box.replaceChildren(el('small',url),el('div',meta.title),el('p',meta.description),
     el('small',meta.title.length+' karakter · Açıklama '+meta.description.length+'/160'));
 }
+function createPageDialog(){
+  let name='',slug='',kind='contact';
+  const file=el('p');
+  file.setAttribute('aria-live','polite');
+  const create=button('Sayfayı oluştur',()=>{
+    if(!name)return;
+    const next=newPage(name,kind);
+    next.slug=slug;
+    $('dialog').close();
+    change(n=>{page=n.pages.push(next)-1;selected=-1;},'',true);
+    document.querySelector('aside').scrollTop=0;
+  },'primary wide');
+  const update=()=>{
+    create.disabled=!name;
+    const pages=[...current().pages,{name,slug}];
+    file.textContent=name?'Dosya · '+fileNames({pages}).at(-1):'Sayfa adı menüde ve ilk kapak başlığında görünür.';
+  };
+  const title=field('Sayfa adı','',v=>{name=v.trim();update();});
+  const input=title.children[0];
+  input.placeholder='Örn. Gözlem Günlüğü';
+  input.required=true;
+  const address=field('Sabit adres (isteğe bağlı)','',v=>{slug=v.trim();update();});
+  address.children[0].placeholder='Sayfa adından otomatik oluşur';
+  for(const control of [input,address.children[0]])control.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!create.disabled)create.click();}
+  };
+  const options={contact:'Sadece kapak ve iletişim'};
+  for(const [k,label] of Object.entries(kinds))if(k!=='intro'&&k!=='contact')options[k]=label;
+  update();
+  showDialog('Yeni sayfa',title,address,file,
+    select('Başlangıç içeriği',kind,options,v=>kind=v),
+    el('p','Daha sonra Bölümler sekmesinden istediğin içeriği ekleyebilirsin.'),create);
+  input.focus?.();
+}
 function pagePanel(p,q){
   panel.append(el('h2','Sayfalar'),el('p','İlk sayfa ana sayfadır. Menü, sayfa sırasını takip eder.'));
   p.pages.forEach((s,i)=>panel.append(sortLine(i,p.pages.length,s.name||'Adsız',()=>openPage(i),(a,b)=>{
     change(n=>{const keep=n.pages[page];move(n.pages,a,b);page=n.pages.indexOf(keep);});
   },page===i)));
-  panel.append(button('+ Sayfa ekle',()=>chooseBlock('Yeni sayfanın içeriği',k=>{
-    change(n=>{page=n.pages.push(newPage(kinds[k],k))-1;});
-  },true),'wide primary'),property('Menü adı','name','page'),
+  panel.append(button('+ Sayfa ekle',createPageDialog,'wide primary'),property('Menü adı','name','page'),
     ...(page?[property('Sabit adres (uzantısız)','slug','page'),el('p','Boş bırakırsan adres menü adından oluşur. Aynı adreslerde dosya adına sayı eklenir.')]:[]),
     Object.assign(el('p','Dosya · '+fileNames(p)[page]),{id:'filename'}),
     select('Kapak düğmesi',q.next?'next':'local',{local:'İlk içerik bölümüne git',next:'Sonraki sayfaya geç'},v=>change((n,s)=>s.next=v==='next')),

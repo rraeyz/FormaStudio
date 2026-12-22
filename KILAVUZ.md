@@ -30,7 +30,7 @@ Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile a�
 ## İlk site
 
 1. **Site → Yeni site oluştur** ile sektör, marka, açıklama ve iletişim bilgilerini gir. Tek sayfa veya bağlantılı üç sayfa seç. Örnek içerik gerçek işletme verisi değildir. Tüm fiyatları, tarihleri ve diğer örnekleri kontrol et.
-2. **Sayfalar** ile menü adlarını ve sayfa sırasını düzenle. İlk sayfa her zaman index.html olur. Düğmeyi ilk içerik bölümüne veya sonraki sayfaya bağlayabilirsin.
+2. **Sayfalar → + Sayfa ekle** ile sayfa adını yaz. Başlangıç içeriğini seçmeden Enter ile yalnızca kapak ve iletişim içeren bir sayfa oluşturabilirsin. Ad, ilk kapak başlığı ve menü etiketi olur. Sonrasında **Menü adı** ve **Ana başlık** ayrı değiştirilebilir. Sabit adresi boş bırakırsan dosya adı menü adından türetilir. İlk sayfa her zaman index.html olur. Düğmeyi ilk içerik bölümüne veya sonraki sayfaya bağlayabilirsin.
 3. **Bölümler** ile yeni bileşen ekle. Sürükleyerek veya oklarla sırala. Başlık, açıklama ve görselleri düzenle. Desteklenen tarayıcılarda önizlemedeki bölüme tıklayarak editörünü açabilirsin.
 4. **Tasarım** ile sayfa düzenini, başlık tipografisini, kapak çizimini ve rengi seç. Yeni kombinasyon düğmesi metin ve yüklenen fotoğrafları korur.
 5. **Müşteri** bölümündeki proje adı, teslim durumu, müşteri ve özel notlar web sitesinde yer almaz. Sürüm kopyası, projeler listesinde bağımsız ve düzenlenebilir bir kopya oluşturur.

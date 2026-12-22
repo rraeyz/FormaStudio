@@ -107,7 +107,7 @@ test('Editor persists SEO and fixed URLs and clears the address on duplicate',as
   const memory={getItem(k){return this[k]},setItem(k,v){this[k]=v}};
   const {done,click,type,ids}=session(memory);
   await done;
-  click('Sayfalar');click('+ Sayfa ekle');click('Yemek menüsü');
+  click('Sayfalar');click('+ Sayfa ekle');type('Sayfa adı','Tatlar');type('Başlangıç içeriği','menu');click('Sayfayı oluştur');
   type('Sabit adres (uzantısız)','Akşam Menü');
   type('Menü adı','Yeni ad');
   type('SEO başlığı','Mutfak');
@@ -140,4 +140,21 @@ test('Named history survives reopening, preserves customer terms and allows undo
   assert.doesNotMatch(second.ids.preview.srcdoc,/PRIVATE_PLAN/);
   second.ids.undo.click();
   assert.match(second.ids.preview.srcdoc,/İkinci/);
+});
+
+test('Custom pages preserve free names, reserved paths, and distinct addresses',async()=>{
+  const memory={getItem(k){return this[k]},setItem(k,v){this[k]=v}};
+  const {done,click,type,ids}=session(memory);
+  await done;click('Sayfalar');
+  for(const slug of ['panel','panel']){
+    click('+ Sayfa ekle');type('Sayfa adı','  Ay & Güneş <2027>  ');
+    type('Sabit adres (isteğe bağlı)',slug);click('Sayfayı oluştur');
+  }
+  assert.match(ids.preview.srcdoc,/Ay &amp; Güneş &lt;2027&gt;/);
+  assert.match(ids.preview.srcdoc,/href="panel-2.html"/);
+  assert.match(ids.preview.srcdoc,/href="panel-3.html"/);
+  const pages=JSON.parse(memory['formastudio.v2']).projects[0].pages;
+  assert.equal(pages[1].name,'Ay & Güneş <2027>');
+  assert.equal(pages[1].title,pages[1].name);
+  assert.deepEqual(pages[1].blocks.map(b=>b.kind),['intro','contact']);
 });

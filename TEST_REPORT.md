@@ -26,3 +26,7 @@ Gerçek cihaz, Firefox, WebKit, dış PayTR altyapısı, üretim yükü, kapsaml
 ## Linux kısayolu
 
 Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop-file-validate kontrolünü geçti. Kısayol kaldırma denendi. Brave 158 ile geçici bir profilde yerel HTML açıldı, marka değiştirildi, tarayıcı yeniden başlatıldı ve kayıt doğrulandı. Gök Atlası örneğinin önizleme başlığı doğrulandı.
+
+## Sayfa oluşturma
+
+375 Node testi geçti. Chromium’da boş adın engellenmesi, Türkçe adın dosya adına dönüşmesi, Enter ile oluşturma, hazır içerik ekleme ve menü etiketini değiştirme sınandı. Brave’de 360 piksel genişlikte taşınabilir editörden eklenen sayfa yenilemeden sonra tekrar açıldı.

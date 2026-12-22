@@ -2,6 +2,7 @@
 
 22 Aralık 2026 itibarıyla teslim kapsamı ve test ayrıntıları CHANGELOG.md ve TEST_REPORT.md içinde.
 
+- [x] Yeni sayfa adını içerik türünden bağımsız belirleme ve dosya adını önceden görme.
 - [x] Linux menüsünden çevrimdışı başlatma ve kısayol kaldırma desteği ekle.
 
 ## Öncelikli
