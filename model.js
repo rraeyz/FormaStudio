@@ -103,6 +103,7 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
+  for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
   return {...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));

@@ -483,6 +483,7 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
+  for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
   return {...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
@@ -3259,12 +3260,16 @@ function clientPanel(){
   panel.append(el('h2','Müşteri dosyası'),el('p','Bu bilgiler yalnızca proje kaydında ve JSON yedeğinde bulunur.'),
     property('Proje adı','projectName'),property('Müşteri','client'),
     select('Proje durumu',current().phase,listOptions(phases),v=>change(n=>n.phase=v)),
+    property('Teklif ve para birimi','quote'),
+    property('Bakım paketi','maintenance'),property('Abonelik planı','plan'),
+    property('Teslim tarihi','handover','site','date'),
     property('Revizyonlar ve özel notlar','notes','site','area'),
     button('Sürüm kopyası kaydet',()=>{
       const copy=structuredClone(current());
       copy.projectName=projectTitle(copy)+' · '+new Date().toLocaleString('tr-TR');
       state.projects.push(copy);if(teamEnabled)unsaved.add(state.projects.length-1);save(false);projectsDialog();
     },'wide'),button('Tüm projeler',projectsDialog,'wide'),revisionControls(current()));
+  if(!teamEnabled)panel.append(button('Sürüm geçmişi',versionDialog,'wide'));
 }
 function auditPanel(p){
   const issues=audit(p),list=el('ul');
@@ -3272,7 +3277,7 @@ function auditPanel(p){
   panel.append(el('h2','Yayın kontrolü'),el('h3',issues.length?issues.length+' öneri':'Metinler hazır'),list,
     el('p','Site, '+p.pages.length+' sayfa ve '+p.pages.reduce((n,q)=>n+q.blocks.length,0)+' bölüm içeriyor.'),
     el('h3','Ekran genişlikleri'),button('Sayfaları tara',runWidths,'primary wide'),
-    el('p','320–1440 piksel arasında altı genişlikte yatay taşma, görseller ve sayfa içi bağlantılar kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
+    el('p','320–1920 piksel arasında dokuz genişlikte yatay taşma, görseller ve sayfa içi bağlantılar kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
 }
 async function runWidths(e){
   const p=current(),btn=e.currentTarget;
@@ -3330,7 +3335,13 @@ function download(file,data,type='text/html;charset=utf-8'){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function projectMeta(value){
-  return {folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
+  const history=[];
+  if(Array.isArray(value?.history))for(const item of value.history){
+    if(typeof item?.title!=='string'||!Number.isSafeInteger(item.time))continue;
+    try{history.push({title:item.title.slice(0,80),time:item.time,project:verifyProject(item.project)});}
+    catch{ /* An unreadable snapshot must not block opening the live project. */ }
+  }
+  return {history,folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
     starred:value?.starred===true,edited:Number.isSafeInteger(value?.edited)&&value.edited>0&&value.edited<8640000000000000?value.edited:0};
 }
 function projectsDialog(){
@@ -3788,6 +3799,35 @@ function sectionDropTargets(doc){
       else if(from!==i)change((n,q)=>{move(q.blocks,from,i);tab='blocks';selected=i;});
     };
   }
+}
+function versionDialog(){
+  const m=state.meta[state.active]??=projectMeta();
+  const list=el('div'),label=el('input');
+  label.placeholder='Örn. İlk müşteri sunumu';label.ariaLabel='Sürüm adı';label.maxLength=80;
+  const create=button('Sürümü kaydet',()=>{
+    const title=label.value.trim()||'Sürüm';
+    m.history.unshift({title,time:Date.now(),project:structuredClone(current())});
+    save(false);versionDialog();
+  },'primary wide');
+  for(const entry of m.history){
+    const stamp=new Date(entry.time).toLocaleString('tr-TR');
+    const restore=button('Geri yükle',()=>{
+      if(!confirm(entry.title+' sürümüne dönülsün mü? Mevcut hâl otomatik olarak geçmişe eklenecek.'))return;
+      const project=verifyProject(entry.project);
+      m.history.unshift({title:'Geri yükleme öncesi',time:Date.now(),project:structuredClone(current())});
+      before.push(snapshot());if(before.length>40)before.shift();
+      after.length=0;lastKey='';page=0;selected=-1;
+      state.projects[state.active]=project;
+      $('dialog').close();refresh(true,true);save();
+    });
+    const copy=button('Kopya aç',()=>add(verifyProject(entry.project)));
+    const remove=button('Sil',()=>{
+      if(!confirm(entry.title+' sürümü geçmişten silinsin mi?'))return;
+      m.history.splice(m.history.indexOf(entry),1);save(false);versionDialog();
+    },'danger');
+    list.append(el('h3',entry.title),el('p',stamp+' · '+entry.project.pages.length+' sayfa'),group(restore,copy,remove));
+  }
+  showDialog('Sürüm geçmişi',el('p','Bu cihazda tutulur. Görseller de saklanır. Geçmişi taşımak için tüm projeleri yedekle.'),label,create,list);
 }
 
 </script>

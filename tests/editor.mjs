@@ -121,3 +121,23 @@ test('Editor persists SEO and fixed URLs and clears the address on duplicate',as
   click('Sayfayı çoğalt');
   assert.match(ids.preview.srcdoc,/href="yeni-ad-2.html"/);
 });
+
+test('Named history survives reopening, preserves customer terms and allows undo after restore',async()=>{
+  const memory={getItem(k){return this[k]},setItem(k,v){this[k]=v}};
+  const first=session(memory);
+  await first.done;
+  first.type('Marka adı','Birinci');
+  first.click('Müşteri');first.type('Bakım paketi','PRIVATE_PLAN');
+  first.click('Sürüm geçmişi');first.click('Sürümü kaydet');
+  first.ids.dialog.close();first.click('Site');first.type('Marka adı','İkinci');
+  const second=session(memory);
+  await second.done;
+  second.click('Müşteri');second.click('Sürüm geçmişi');second.click('Geri yükle');
+  const state=JSON.parse(memory['formastudio.v2']);
+  assert.equal(state.projects[0].brand,'Birinci');
+  assert.equal(state.projects[0].maintenance,'PRIVATE_PLAN');
+  assert.equal(state.meta[0].history.length,2);
+  assert.doesNotMatch(second.ids.preview.srcdoc,/PRIVATE_PLAN/);
+  second.ids.undo.click();
+  assert.match(second.ids.preview.srcdoc,/İkinci/);
+});
