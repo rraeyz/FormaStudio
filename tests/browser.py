@@ -90,6 +90,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(p.locator("details")).to_have_count(1)
         p.goto(Path("index.html").resolve().as_uri())
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
+        p.goto(Path("FormaStudio.html").resolve().as_uri())
+        expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
         assert not errors,errors
         print("Editor, round trip, audit and offline export passed")
     except Exception:

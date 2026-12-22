@@ -33,7 +33,8 @@ function render(project,index=0,standalone=false){
     q.blocks.map((b,i)=>ids[i].startsWith('part-')?`<a href="#${ids[i]}">${esc(b.title)}</a>`:'').join('');
   const canonical=baseURL(p)?baseURL(p)+(index?files[index]:''):'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
-  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="#${first}">${esc(q.cta)}  ↘</a></div></section>`;
+  const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)}  ↘</a></div></section>`;
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ↗</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
@@ -131,7 +132,11 @@ body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:st
 .articles article,.story article,.story article:nth-child(even){display:block}
 :is(.articles,.story) img{width:100%;margin-bottom:20px}
 .schedule article{display:block}.menu article{flex-wrap:wrap;gap:12px}.menu article div{flex:1}
-}</style></head><body id="top" class="${mode}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
+}@media(max-width:680px){
+  nav{width:100%;gap:12px 18px;justify-content:flex-start}
+  nav a{max-width:100%}
+}
+</style></head><body id="top" class="${mode}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
 <main>${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
 <footer>© ${name}<a href="#top">Yukarı ↑</a></footer></body></html>`;
 }

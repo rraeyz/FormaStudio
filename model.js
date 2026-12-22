@@ -59,7 +59,12 @@ function newPage(name,kind){
 }
 function design(p,offset=1){
   const index=(layouts.indexOf(p.layout)+offset)%layouts.length;
-  const art=Object.keys(arts)[(index+briefs.findIndex(b=>b[0]===p.sector))%3];
+  const pool={
+    menu:['citrus','sun','clay'],shop:['clay','arch','citrus'],schedule:['space','form','sun'],
+    courses:['space','sun','form'],portfolio:['form','arch','clay'],articles:['sun','space','arch'],
+    features:['arch','form','sun']
+  }[sectors[briefs.findIndex(b=>b[0]===p.sector)]];
+  const art=pool[index%pool.length];
   return {...p,layout:layouts[index],color:swatches[index][0],art,font:'auto'};
 }
 function verifyProject(value){
@@ -76,7 +81,7 @@ function verifyProject(value){
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
   return {...clean,version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
-    return {...fields(q,'name tag title description cta image alt'),blocks:q.blocks.map(b=>{
+    return {...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       return {...fields(b,'kind title'),rows:b.rows.map(r=>fields(r,'tag title body image alt'))};
     })};
@@ -126,3 +131,42 @@ function audit(p){
 }
 function check(p){return audit(p.version?p:migrate(p));}
 
+
+// The wizard builds a static site from a brief. Only explicit sample rows are supplied.
+const plans=[
+  ['Program','Katılım','faq','Katılım için nasıl bilgi alabilirim?','Erzurum','Etkinlik detayları'],
+  ['Menü','Rezervasyon','faq','Masa ayırtmak için ne yapmalıyım?','Antakya','Soframıza hoş geldin.'],
+  ['Özellikler','Paketler','prices','Hangi paket bana uygun?','Ürün','Ürünle tanış.'],
+  ['Projeler','Hakkımda','story','İş birliği için nasıl ulaşabilirim?','Portföy','Seçili çalışmalar.'],
+  ['Yazılar','Dergi hakkında','story','Yazı gönderebilir miyim?','Yayın','Yeni okumalar.'],
+  ['Hizmetler','Hakkımızda','story','Nasıl teklif alabilirim?','Kurumsal','Hizmetlerimizi keşfet.'],
+  ['Dersler','Kayıt','faq','Derslere nasıl katılabilirim?','Eğitim','Öğrenmeye başla.'],
+  ['Koleksiyon','Sipariş','faq','Nasıl sipariş verebilirim?','Koleksiyon','Koleksiyonu keşfet.']
+];
+function generate({sector=0,brand='',description='',contact='',layout='',multi=true,tag='',title=''}={}){
+  const p=fresh(sector),home=p.pages[0];
+  const [main,second,kind,question,,heading]=plans[sector];
+  p.brand=brand.trim()||p.brand;p.contact=contact.trim()||p.contact;
+  home.description=description.trim()||home.description;
+  home.title=title.trim()||(brand.trim()?heading:home.title);
+  home.tag=tag.trim()||(brand.trim()?p.sector:home.tag);
+  if(layout){
+    p.layout=layout;
+    p.color=swatches[layouts.indexOf(layout)][0];
+  }
+  const extra=block(kind);
+  extra.title=second;
+  if(kind==='story')extra.rows=[row([home.tag,p.brand,home.description])];
+  if(kind==='faq')extra.rows=[row(['',question,'İletişim bölümünden bize yazabilirsin.'])];
+  if(multi){
+    const detail=newPage(main,sectors[sector]);
+    detail.tag=p.brand;detail.description=home.blocks[1].rows.map(r=>r.title).join(' · ');
+    const info=newPage(second,kind);
+    info.tag=p.brand;info.description=kind==='faq'?question:home.description;
+    info.blocks[1]=extra;
+    home.blocks[1]={kind:'story',title:main,rows:[row([home.tag,p.brand,detail.description])]};
+    home.next=true;
+    p.pages.push(detail,info);
+  }else home.blocks.splice(2,0,extra);
+  return p;
+}

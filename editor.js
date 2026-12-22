@@ -10,7 +10,7 @@ const tabs={
   audit:['Kontrol','M21 12a9 9 0 1 1-9-9 M8 11l4 4L22 4']
 };
 let state={active:0,projects:[fresh(0)]},page=0,tab='site',selected=-1;
-let lastKey='',lastAt=0,dirty=false,storage,version=0,dragged=null;
+let saving=false,temporary=false,lastKey='',lastAt=0,dirty=false,storage,version=0,dragged=null;
 const before=[],after=[];
 const current=()=>state.projects[state.active];
 const sheet=()=>current().pages[page];
@@ -34,15 +34,17 @@ function read(){
   });
 }
 function save(){
+  if(temporary)return;
   const id=++version;
   const done=()=>{
     if(id===version){
-      dirty=false;
+      dirty=false;saving=false;
       $('status').textContent='✓ Bu cihazda kayıtlı';
     }
   };
   const fail=()=>{
     if(id!==version)return;
+    saving=false;
     $('status').textContent='Kaydedilemedi';
     if(!dirty)alert('Yerel kayıt başarısız. Çıkmadan önce Projeler menüsünden JSON yedeği al.');
     dirty=true;
@@ -51,14 +53,15 @@ function save(){
     if(!storage){
       localStorage.setItem('formastudio.v2',JSON.stringify(state));done();return;
     }
+    saving=true;
     $('status').textContent='Kaydediliyor…';
     const tx=storage.transaction('workspace','readwrite');
     tx.oncomplete=done;tx.onabort=fail;
     tx.objectStore('workspace').put(state,'v2');
   }catch{fail();}
 }
-window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true;}};
-function snapshot(){return {p:current(),page};}
+window.onbeforeunload=e=>{if(dirty||saving){e.preventDefault();e.returnValue=true;}};
+function snapshot(){return {p:current(),page,selected,tab};}
 function change(fn,key=''){
   if(!key||key!==lastKey||Date.now()-lastAt>850)before.push(snapshot());
   if(before.length>40)before.shift();
@@ -72,7 +75,7 @@ function travel(source,dest){
   if(!source.length)return;
   dest.push(snapshot());
   const old=source.pop();
-  state.projects[state.active]=old.p;page=old.page;selected=-1;lastKey='';
+  state.projects[state.active]=old.p;page=old.page;selected=old.selected;tab=old.tab;lastKey='';
   refresh();save();
 }
 function openProject(i){
@@ -93,6 +96,8 @@ function refresh(sync=true,reset=false){
   if(sync)controls();
   $('undo').disabled=!before.length;
   $('redo').disabled=!after.length;
+  const notice=$('filename');
+  if(notice)notice.textContent='Dosya · '+fileNames(p)[page];
   $('jump').replaceChildren(...p.pages.map((q,i)=>new Option(q.name||'Sayfa '+(i+1),i,false,i===page)));
   let scroll=0;
   try{if(!reset)scroll=frame.contentWindow.scrollY;}catch{}
@@ -119,7 +124,8 @@ function refresh(sync=true,reset=false){
       });
     }catch{/* File origins can prevent direct interaction in the frame. */}
   };
-  frame.srcdoc=render(p,page);
+  const output=render(p,page);
+  if(reset||frame.srcdoc!==output)frame.srcdoc=output;
 }
 function el(tag,text='',cls=''){
   const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;
@@ -137,7 +143,7 @@ function field(label,value,fn,kind='text',options={}){
   else if(kind==='area')input.rows=3;
   else input.type=kind;
   input.value=value;
-  input[kind==='select'?'onchange':'oninput']=()=>fn(input.value);
+  input[(kind==='select'||kind==='color')?'onchange':'oninput']=()=>fn(input.value);
   box.append(input);return box;
 }
 const select=(label,value,options,fn)=>field(label,value,fn,'select',options);
@@ -214,7 +220,7 @@ function contactFields(){
     property('Adres ve çalışma saatleri','address','site','area')];
 }
 function sitePanel(p){
-  panel.append(el('h2','Site bilgileri'),
+  panel.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard,'primary wide'),
     select('Site türü',p.sector,listOptions(briefs.map(b=>b[0])),v=>add(fresh(briefs.findIndex(b=>b[0]===v)))),
     el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),
     property('Marka adı','brand'),el('hr'),el('h3',sheet().name+' · Kapak'),...heroFields(),
@@ -229,7 +235,9 @@ function pagePanel(p,q){
   panel.append(button('+ Sayfa ekle',()=>chooseBlock('Yeni sayfanın içeriği',k=>{
     change(n=>{page=n.pages.push(newPage(kinds[k],k))-1;});
   },true),'wide primary'),property('Menü adı','name','page'),
-    el('p','Dosya · '+fileNames(p)[page]),...heroFields(),
+    Object.assign(el('p','Dosya · '+fileNames(p)[page]),{id:'filename'}),
+    select('Kapak düğmesi',q.next?'next':'local',{local:'İlk içerik bölümüne git',next:'Sonraki sayfaya geç'},v=>change((n,s)=>s.next=v==='next')),
+    ...heroFields(),
     button('Sayfayı çoğalt',()=>change(n=>{
       const copy=structuredClone(n.pages[page]);copy.name+=' (2)';page=n.pages.push(copy)-1;
     }),'wide'));
@@ -391,11 +399,7 @@ function projectsDialog(){
     catch{alert('Dosya okunamadı. Geçerli bir FormaStudio JSON yedeği seç.');}
   };
   const l=el('label','JSON yedeğini yeni proje olarak aç');l.append(file);
-  showDialog('Projeler',group(button('+ Yeni proje',()=>{
-    const choices=el('div','','grid');
-    briefs.forEach(([sector],i)=>choices.append(button(sector,()=>add(fresh(i)))));
-    showDialog('Site türünü seç',choices);
-  },'primary'),button('Çoğalt',()=>add({...structuredClone(current()),projectName:projectTitle(current())+' · Kopya'}))),
+  showDialog('Projeler',group(button('+ Yeni proje',wizard,'primary'),button('Çoğalt',()=>add({...structuredClone(current()),projectName:projectTitle(current())+' · Kopya'}))),
     search,el('p','Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
     l);
@@ -423,7 +427,7 @@ async function start(){
       if(!Number.isInteger(saved.active)||!projects[saved.active])throw Error();
       state={active:saved.active,projects};
     }
-  }catch{alert('Kayıt açılamadı. Yeni çalışma geçici olacak, JSON yedeği al.');storage=null;dirty=true;}
+  }catch{alert('Kayıt açılamadı. Yeni çalışma geçici olacak, JSON yedeği al.');storage=null;temporary=true;dirty=true;}
   document.querySelector('header').inert=false;
   Object.entries(tabs).forEach(([id,[label,path]])=>{
     const b=button(label,()=>switchTab(id));b.dataset.tab=id;
@@ -446,3 +450,24 @@ async function start(){
   refresh();
 }
 start();
+
+function wizard(){
+  const info={sector:0,multi:true,layout:''};
+  const plan=el('p');
+  const update=()=>{
+    const [first,second]=plans[info.sector];
+    plan.textContent=(info.multi?'Sayfalar · ':'Bölümler · ')+['Ana sayfa',first,second].join(' / ');
+  };
+  update();
+  showDialog('Site oluştur',
+    select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
+    field('Marka adı','',v=>info.brand=v),
+    field('İşletmeni veya projeni anlat','',v=>info.description=v,'area'),
+    field('Ana başlık (isteğe bağlı)','',v=>info.title=v),
+    field('Şehir veya üst bilgi','',v=>info.tag=v),
+    field('İletişim adresi','',v=>info.contact=v,'email'),
+    select('Sayfa yapısı','multi',{multi:'Bağlantılı üç sayfa',one:'Tek sayfa'},v=>{info.multi=v==='multi';update();}),
+    select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
+    plan,el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
+    button('Siteyi oluştur →',()=>add(generate(info)),'primary wide'));
+}

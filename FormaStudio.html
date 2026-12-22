@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FormaStudio · Site editörü</title>
+  <style>
+*{box-sizing:border-box}
+:root{--line:#e2e4ea;--accent:#5b44dc;--ink:#191b27;--sub:#62677c;--wash:#f0edff}
+body{margin:0;background:#f3f4f8;color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+button,input,select,textarea{background:white;color:inherit;font:inherit;border:1px solid #d9dce5;border-radius:8px;padding:10px;min-width:0}
+button{cursor:pointer;font-weight:600;font-size:13px;line-height:1.35}
+button:hover,button.active{color:var(--accent);background:var(--wash);border-color:#d6cefa}
+button:disabled{cursor:default;opacity:.38}
+:focus-visible{outline:3px solid #887af4;outline-offset:1px}
+.primary,.primary:hover{background:var(--accent);color:white;border-color:transparent;padding:11px 16px}
+.primary:hover{background:#4931cc}
+header,.actions,strong,.devices,.group,.line,.strip{display:flex;align-items:center;gap:8px}
+header{padding:0 24px;height:68px;background:white;border-bottom:1px solid var(--line);gap:18px}
+strong{font-size:20px;letter-spacing:-1px;line-height:1}
+strong svg{color:var(--accent)}
+.actions{margin-left:auto;gap:0}
+.actions button{font-size:22px;border:0;padding:6px 10px}
+#status,p,li,.small{font-size:12px;line-height:1.6;color:var(--sub)}
+main{display:grid;grid-template-columns:76px 316px minmax(0,1fr);height:calc(100dvh - 68px)}
+aside,nav{background:white;overflow:auto;border-right:1px solid var(--line)}
+aside{padding:22px 20px 42px;scrollbar-width:thin}
+nav{padding:12px 7px}
+nav button{width:100%;display:grid;justify-items:center;gap:6px;margin:0 0 5px;border:none;padding:12px 0;font-size:11px;color:var(--sub)}
+nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+label{display:block;margin:14px 0;font-size:12px;font-weight:600}
+input,select,textarea{width:100%;display:block;margin-top:6px;font-weight:400;font-size:14px}
+textarea{resize:vertical;min-height:74px}
+input[type=color]{height:42px;padding:4px;cursor:pointer}
+input[type=file]{font-size:12px}
+h2,h3,p,li{overflow-wrap:anywhere}
+h2{font-size:19px;letter-spacing:-.55px;line-height:1.25;margin:0 0 15px}
+h3{font-size:14px;margin:22px 0 10px}
+p{margin:8px 0 14px}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+button.wide{width:100%;margin-bottom:8px}
+button.back{background:none;color:var(--accent);padding:0;border:0;margin-bottom:15px}
+button.danger{color:#ad3333}
+.group{margin:10px 0;flex-wrap:wrap}
+.group>*{flex:auto}
+.line{padding:5px;margin-bottom:7px;border:1px solid var(--line);border-radius:9px;gap:1px;background:white}
+.line>*{padding:7px;border:none}
+.line .grow{text-align:left;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line.over{border-color:var(--accent);box-shadow:0 -2px var(--accent)}
+.grip{cursor:grab;color:var(--sub);letter-spacing:-2px;font-size:16px}
+.tile{padding:12px;background:#f7f8fb;border-radius:12px;margin:12px 0;border:1px solid var(--line)}
+.tile label{margin:9px 0}
+.tile h3{margin:0 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.grid button{padding:8px;font-size:12px}
+.grid svg{display:block;width:100%;margin-bottom:6px;border-radius:4px}
+.strip{gap:7px;margin:12px 0}
+.strip button{height:30px;width:30px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #ccc}
+.strip button.active{box-shadow:0 0 0 2px var(--ink)}
+.preview-photo{display:block;width:100%;max-height:140px;object-fit:contain;background:#eee;border-radius:8px}
+section{display:flex;flex-direction:column;min-height:0}
+.toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 22px}
+.toolbar>button{justify-self:end;border-color:transparent;background:transparent}
+.toolbar select{margin:0;width:auto;max-width:100%;justify-self:start;background:none;font-size:13px;padding:7px}
+.devices{background:#e6e8ef;border-radius:10px;padding:3px;gap:0}
+.devices button{background:none;font-size:12px;color:#555a70;padding:7px 12px;border:0}
+.devices .active{background:white;box-shadow:0 1px 4px #10152b18;color:#252735}
+.stage{flex:1;padding:0 22px 22px;min-height:0;overflow:auto}
+iframe{display:block;width:100%;height:100%;margin:auto;border:0;border-radius:12px;box-shadow:0 6px 20px #20233a12;background:white}
+.full{position:fixed;inset:0;background:#f3f4f8;z-index:3}
+dialog{width:min(470px,95%);padding:24px;border:0;border-radius:18px;color:inherit}
+dialog::backdrop{background:#15153070}
+form{float:right}
+dialog h2{margin-top:6px}
+.project{text-align:left;overflow-wrap:anywhere}
+.project span{display:block;font-weight:400;margin-top:3px}
+li{margin-bottom:8px}ul{padding-left:18px}
+@media(max-width:1090px){
+main{grid-template-columns:68px 282px minmax(0,1fr)}
+.toolbar{padding:10px;gap:5px}.devices button{padding:7px}.stage{padding:0 10px 10px}
+}
+@media(max-width:850px){
+  header{height:56px;gap:5px;padding:0 9px}
+  strong{font-size:16px;gap:4px;margin:0}strong svg{width:19px}
+  header button,header .primary{font-size:11px;padding:9px 6px}.actions button{font-size:18px;padding:5px}
+  #status{display:none}
+  main{display:flex;flex-direction:column;height:calc(100dvh - 56px)}
+  section{order:-1;flex:0 0 41%;max-height:41%}section.full{max-height:none;height:100dvh}
+  .toolbar{display:flex;justify-content:space-between;padding:6px;gap:4px}
+  .toolbar button,.toolbar select{font-size:10px;padding:6px 4px}
+  .toolbar select{flex:1;width:0}
+  .stage{padding:0 8px 7px}
+  nav{display:flex;flex-shrink:0;padding:5px;gap:1px;border-bottom:1px solid var(--line)}
+  nav button{margin:0;padding:7px 2px;gap:2px;font-size:10px}nav button svg{height:17px}
+  aside{flex:1;padding:16px}
+  input,textarea,select{font-size:16px}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+}
+@media(max-width:355px){strong{font-size:14px}strong svg{display:none}.devices button{padding:5px 2px}}
+</style>
+</head>
+<body>
+  <header>
+    <strong><svg width="27" height="27" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H13L7 29H2Z"/></svg>FormaStudio</strong>
+    <button id="files">Projeler</button>
+    <span role="status" id="status">Açılıyor…</span>
+    <div class="actions">
+      <button id="undo" aria-label="Geri al" title="Geri al">↶</button>
+      <button id="redo" aria-label="Yinele" title="Yinele">↷</button>
+    </div>
+    <button id="export" class="primary">Dışa aktar ↓</button>
+  </header>
+  <main>
+    <nav aria-label="Editör" id="tabs"></nav>
+    <aside>
+      <div id="panel"></div>
+    </aside>
+    <section>
+      <div class="toolbar">
+        <select id="jump" aria-label="Sayfa seç"></select>
+        <div class="devices">
+          <button class="active" data-width="100%">Masaüstü</button>
+          <button data-width="768px">Tablet</button>
+          <button data-width="390px">Telefon</button>
+        </div>
+        <button id="expand">Tam ekran ⤢</button>
+      </div>
+      <div class="stage"><iframe id="preview" title="Site önizlemesi" sandbox="allow-same-origin"></iframe></div>
+    </section>
+  </main>
+  <dialog id="dialog">
+    <form method="dialog"><button aria-label="Kapat">✕</button></form>
+    <div id="modal"></div>
+  </dialog>
+  <noscript>FormaStudio için JavaScript’i aç.</noscript>
+<script>
+// Each brief supplies its own navigation, call to action and editable rows.
+const briefs = [
+  ['Etkinlik & organizasyon','Yörünge','Erzurum  /  14 Ağustos 2027','Geceyi keşfet.','Palandöken’de yıldızların altında bir gece. Teleskop gözlemleri, gökyüzü yürüyüşü ve astrofotoğrafçılık atölyesi.','Programı incele','Gece programı','20.00|Gün batımında buluşma|Dağ istasyonunda tanışma ve ekipman hazırlığı.\n21.30|Teleskop başında|Çift yıldızlar ve derin uzay cisimleri.\n23.00|Samanyolu atölyesi|Uzun pozlama ile ilk gece fotoğrafın.','Panorama','#ffb476','space'],
+  ['Restoran & kafe','Suma','Antakya  •  Mevsim mutfağı','Aynı sofrada.','Taş fırından çıkan ekmek, bahçeden taze otlar ve nesillerdir paylaştığımız Hatay tarifleri.','Menüyü gör','Mevsim menüsü','180 ₺|Muhammara|Ceviz, biber, nar ekşisi\n260 ₺|Zahter salatası|Kırma zeytin, domates, taze zahter\n320 ₺|Tepsi kebabı|Taş fırında, köz biber eşliğinde','Dergi','#c84625','citrus'],
+  ['SaaS & girişim','Akış','Proje yönetimi','Ekibin aynı ritimde.','İşleri paylaş, teslim tarihlerini takip et ve kararları tek bir yerde tut.','Özellikleri keşfet','Özellikler','01|Planla|Haftanı takvimde düzenle.\n02|Paylaş|Herkes güncel taslağı görsün.\n03|Ölç|Teslim sürelerini karşılaştır.','Vitrin','#6246eb','form'],
+  ['Portföy & kişisel','Ada Deniz','Bağımsız tasarımcı','Biçim ve boşluk.','Kitap kapakları, marka kimlikleri ve mekânlar için görsel sistemler tasarlıyorum.','İşleri gör','Seçili işler','2026|Katman|Sergi kimliği\n2025|Doku|Sanat kitabı\n2024|Eşik|Mekânsal grafik','Afiş','#d5ff47','form'],
+  ['Dergi & blog','Eksen','Sayı 01  /  Gökyüzü','Ufkun ötesi.','Gökyüzüne, yaşadığımız kentlere ve aralarındaki görünmez bağlara dair kısa okumalar.','Okumaya başla','Kısa yazılar','Gözlem|Karanlığa alışmak|Gözlemden önce parlak ışıkları kapat. Bir süre sonra gökyüzündeki sönük yıldızları da seçmeye başlarsın.\nOptik|Işığın izi|Bir yıldızın ışığı tayfa ayrıldığında görünen çizgiler, atmosferinin bileşimini ele verir.','Dergi','#395ec4','space'],
+  ['Kurumsal','Kavis','Mimarlık  /  İstanbul','Yaşayan yapılar.','Konut ve kültür yapılarında doğal ışığı, malzemeyi ve çevreyi birlikte ele alıyoruz.','Hizmetlerimiz','Uzmanlık alanları','01|Mimari proje|Arazi analizinden uygulama çizimine.\n02|İç mimari|Malzeme seçimi ve detay çözümleri.','Vitrin','#135950','arch'],
+  ['Eğitim','Spektrum','Uygulamalı astronomi','Işığı okumayı öğren.','İlk ölçümünden kendi ışık eğrini oluşturmaya uzanan uygulamalı eğitim serisi.','Dersleri keşfet','Ders planı','Hafta 1|Gözlem|Hedef seçimi ve gözlem planı.\nHafta 2|Fotometri|Karşılaştırma yıldızı ve parlaklık ölçümü.\nHafta 3|Analiz|Ölçümlerden ışık eğrisi üretimi.','Panorama','#92dbff','space'],
+  ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Dergi','#a75023','clay']
+];
+const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo'];
+const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer'};
+function preset(i) {
+  const [sector,brand,tag,title,description,cta,section,items,layout,color,art] = briefs[i];
+  return {sector,brand,tag,title,description,cta,section,items,layout,color,art,
+    contact:'iletisim@example.com', image:'', alt:'', order:['intro','list','contact']};
+}
+
+;
+// Deterministic vector artwork, embedded directly in the generated page.
+function artwork(kind, color) {
+  let seed = 417;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const repeat = (n, fn) => Array.from({length:n}, (_,i)=>fn(i)).join('');
+  const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
+  const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
+    <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='citrus')return wrap(`<rect width="900" height="700" fill="#f3c882"/>
+    <path fill="#984329" d="M0 465 Q460 270 900 392V700H0Z"/>
+    <ellipse cx="482" cy="512" rx="287" ry="56" fill="#703526"/>
+    <ellipse cx="443" cy="465" rx="288" ry="109" fill="#f8e4b9"/>
+    <ellipse cx="443" cy="465" rx="256" ry="87" fill="#294c40"/>
+    ${[[335,380,113],[505,310,143],[570,411,97]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>
+     <path d="M${x-r} ${y}a${r} ${r} 0 0 0 ${2*r} 0q-${r} ${r} -${2*r} 0" fill="#512116" opacity=".26"/>`).join('')}
+    <path d="M506 202Q360 -5 214 131Q311 246 506 202M501 203Q588 23 757 110Q687 241 501 203" fill="#1e493a"/>
+    <g transform="translate(373 427) rotate(-16)"><circle r="115" fill="#ffbd43"/><circle r="103" fill="#fff1c9"/>
+    ${repeat(10,i=>`<path d="M0 -10L-24 -88Q0 -100 24 -88Z" transform="rotate(${36*i})" fill="#e75d24"/>`)}</g>${grain}`);
+  if(kind==='clay')return wrap(`<rect width="900" height="700" fill="#e5cfb4"/>
+    <path d="M0 0H636L262 700H0Z" fill="#bea789"/><path d="M0 520H900V700H0Z" fill="#e6b583"/>
+    <ellipse cx="401" cy="559" rx="290" ry="42" fill="#583822" opacity=".35"/>
+    <path d="M323 109H520V209C519 246 609 250 609 381Q606 516 532 553H305Q211 500 222 359C227 253 323 255 323 209Z" fill="${color}"/>
+    <ellipse cx="422" cy="110" rx="99" ry="19" fill="#402519"/>
+    <path d="M326 125V209Q325 240 273 268Q176 382 306 552H377Q308 406 360 282Q392 238 392 132Z" fill="#201913" opacity=".21"/>
+    <path d="M430 399H744Q740 523 637 566H532Q444 519 430 399" fill="#f8e5c9"/>
+    <ellipse cx="587" cy="399" rx="157" ry="34" fill="#ab6647"/>
+    ${repeat(3,i=>`<path d="M${441+i*7} ${449+i*14}q140 64 ${295-i*13} 0" fill="none" stroke="#315251" stroke-width="4"/>`)}${grain}`);
+  if(kind==='arch')return wrap(`<rect width="900" height="700" fill="#b2ced5"/>
+    <path d="M0 490L700 238V700H0" fill="${color}"/><path d="M280 700V180L630 42V700" fill="#ddd5c4"/>
+    <path d="M630 42L900 185V700H630" fill="#a29a84"/>
+    <path d="M353 700V409C353 202 563 164 563 352V700" fill="#1d2726"/>
+    <path d="M427 700V421C427 263 563 221 563 352V700" fill="#bdac92"/>
+    <path d="M0 590L290 470L640 700H0" fill="#f1e5ca"/>
+    ${repeat(9,i=>`<path d="M${305+i*37} ${568+i*16}h470v16h-470Z" fill="${i%2?'#947963':'#51463c'}"/>`)}${grain}`);
+  if(kind==='form') return wrap(`<rect width="900" height="700" fill="${color}"/>
+    <g fill="none" stroke="#161626" stroke-width="3">${repeat(75,i=>`<ellipse cx="450" cy="350" rx="295" ry="156" transform="rotate(${i*2.4} 450 350) translate(${65*Math.sin(i/12)} 0)"/>`)}</g>`);
+  if(kind==='sun') return wrap(`<rect width="900" height="700" fill="#f1ca96"/>
+    <circle cx="450" cy="320" r="218" fill="${color}"/>${repeat(9,i=>`<path d="M0 ${390+i*38} Q300 ${200+i*74} 900 ${490+i*22} V700H0Z" fill="${['#9f422e','#e8804b','#213e3a'][i%3]}"/>`)}`);
+  const stars=repeat(360,()=>`<circle cx="${Math.floor(random()*900)}" cy="${Math.floor(random()*700)}" r="${(random()**5*1.45+.3).toFixed(1)}" opacity="${random().toFixed(2)}"/>`);
+  const hills=repeat(4,j=>{
+    let y=535+j*49;
+    return `<path fill="${['#302536','#211e2a','#10111b','#070911'][j]}" d="M0 700 ${repeat(151,i=>{
+      y+=(random()-.5)*14;
+      return 'L'+(i*6)+' '+Math.round(y+Math.sin(i/16+j)*32-50*Math.abs(i/75-1));
+    })}V700Z"/>`;
+  });
+  return wrap(`<defs>
+    <radialGradient id="sky"><stop stop-color="#fff7d6"/><stop offset=".36" stop-color="${color}"/><stop offset=".53" stop-color="#a25449"/><stop offset=".75" stop-color="#352438"/><stop offset="1" stop-color="#0a0d19"/></radialGradient>
+    <radialGradient id="moon" cx=".35" cy=".3" r=".7"><stop stop-color="#080b15"/><stop offset=".91" stop-color="#10101a"/><stop offset="1" stop-color="#452632"/></radialGradient>
+    <filter id="grain"><feTurbulence baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter></defs>
+    <rect width="900" height="700" fill="#0a0d19"/><circle cx="468" cy="343" r="455" fill="url(#sky)"/>
+    <g fill="white">${stars}</g>
+    <circle cx="468" cy="343" r="191" fill="#fff8df"/><circle cx="465" cy="338" r="191" fill="url(#moon)"/>
+    <ellipse cx="468" cy="343" rx="354" ry="68" transform="rotate(-24 468 343)" stroke="#ffe2c2" opacity=".55" fill="none"/>
+    ${hills}<rect width="100%" height="100%" filter="url(#grain)" opacity=".12"/>`);
+}
+
+;
+const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const validColor = x => /^#[\da-f]{6}$/i.test(x);
+const validImage = x => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
+const validEmail = x => /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x);
+function ink(hex) {
+  const [r,g,b]=hex.slice(1).match(/../g).map(c=>{
+    const x=parseInt(c,16)/255;
+    return x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4;
+  });
+  return r*.2126+g*.7152+b*.0722>.179?'#000':'#fff';
+}
+
+const kinds = {
+  intro:'Kapak', schedule:'Etkinlik takvimi', menu:'Yemek menüsü', features:'Hizmet kartları',
+  portfolio:'Proje galerisi', articles:'Yazılar', courses:'Ders planı', shop:'Ürün vitrini',
+  story:'Metin ve fotoğraf', faq:'Sık sorulan sorular', prices:'Fiyat paketleri',
+  quotes:'Müşteri yorumları', stats:'Rakamlar', team:'Ekip', contact:'İletişim'
+};
+const sectors=['schedule','menu','features','portfolio','articles','features','courses','shop'];
+const typefaces={auto:'Düzene uygun',sans:'Modern',serif:'Klasik',mono:'Teknik'};
+const phases=['Taslak','İncelemede','Onaylandı','Teslim edildi'];
+const swatches=[
+  ['#ffb476','#92dbff','#efc5fd'],['#b44024','#24483b','#78442f'],
+  ['#5940e6','#196654','#a33b45'],['#d5ff47','#ff916b','#a7c6ff'],
+  ['#96c0ff','#f3bc75','#ffc8d9'],['#153f39','#a12c20','#182c51'],
+  ['#c4dbf4','#f5b99f','#d2edb5'],['#603bd6','#ad341c','#166556']
+];
+const exampleRows={
+  faq:['','Nasıl ulaşabilirim?','İletişim bölümündeki adresimize yazabilirsin.'],
+  story:['Hakkımızda','Hikâyemiz','Burada markanın nasıl doğduğunu anlat.'],
+  prices:['Aylık','Başlangıç','Pakete dahil olan hizmetleri ekle.'],
+  team:['Görev','Ad Soyad','Kısa biyografi'],
+  quotes:['','Ad Soyad','İzin aldığın bir müşteri yorumunu ekle.'],
+  stats:['','01','Gösterge adı']
+};
+function row([tag='',title='',body='']=[]) {
+  return {tag,title,body,image:'',alt:''};
+}
+function block(kind){
+  const i=sectors.indexOf(kind);
+  if(i>=0) return {kind,title:briefs[i][6],rows:briefs[i][7].split('\n').map(s=>row(s.split('|')))};
+  return {kind,title:kinds[kind],rows:['intro','contact'].includes(kind)?[]:[row(exampleRows[kind])]};
+}
+function migrate(p) {
+  const i=briefs.findIndex(b=>b[0]===p.sector);
+  if(i<0||!Array.isArray(p.order)||p.order.length!==3||!['intro','list','contact'].every(k=>p.order.includes(k))) throw Error('Eski proje okunamadı');
+  const {sector,brand,contact,color,layout,art,tag,title,description,cta,image,alt}=p;
+  const blocks=p.order.map(k=>k==='list'?{kind:sectors[i],title:p.section,
+    rows:p.items.split('\n').filter(Boolean).map(s=>{
+      const [a,b,...c]=s.split('|');return row([a,b,c.join('|')]);
+    })}:block(k));
+  return {version:2,sector,brand,contact,color,layout,art,font:'auto',logo:'',url:'',phone:'',address:'',
+    client:'',notes:'',phase:phases[0],projectName:'',pages:[{name:'Ana sayfa',tag,title,description,cta,image,alt,blocks}]};
+}
+const fresh=i=>migrate(preset(i));
+function newPage(name,kind){
+  return {name,title:name,tag:'',description:'',cta:kind==='contact'?'İletişime geç':'İncele',image:'',alt:'',
+    blocks:kind==='contact'?[block('intro'),block('contact')]:[block('intro'),block(kind),block('contact')]};
+}
+function design(p,offset=1){
+  const index=(layouts.indexOf(p.layout)+offset)%layouts.length;
+  const pool={
+    menu:['citrus','sun','clay'],shop:['clay','arch','citrus'],schedule:['space','form','sun'],
+    courses:['space','sun','form'],portfolio:['form','arch','clay'],articles:['sun','space','arch'],
+    features:['arch','form','sun']
+  }[sectors[briefs.findIndex(b=>b[0]===p.sector)]];
+  const art=pool[index%pool.length];
+  return {...p,layout:layouts[index],color:swatches[index][0],art,font:'auto'};
+}
+function verifyProject(value){
+  const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
+  const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
+    requireValue(typeof o[k]==='string');
+    if(k==='image'||k==='logo') requireValue(!o[k]||validImage(o[k]));
+    return [k,o[k]];
+  }));
+  const p=value.version===undefined?migrate(value):value;
+  requireValue(p.version===2&&briefs.some(b=>b[0]===p.sector)&&validColor(p.color)
+    &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
+    &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
+  const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
+  return {...clean,version:2,pages:p.pages.map(q=>{
+    requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
+    return {...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
+      requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
+      return {...fields(b,'kind title'),rows:b.rows.map(r=>fields(r,'tag title body image alt'))};
+    })};
+  })};
+}
+function baseURL(p){
+  try{
+    const u=new URL(p.url.trim());
+    if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)return '';
+    return u.href.replace(/\/?$/,'/');
+  }catch{return '';}
+}
+function fileNames(p){
+  const used=new Set(['index']);
+  return p.pages.map((q,i)=>{
+    if(!i)return 'index.html';
+    let slug=q.name.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-z0-9]+/g,'-').slice(0,60).replace(/^-|-$/g,'')||'sayfa';
+    if(/^(con|prn|aux|nul|com\d|lpt\d)$/.test(slug))slug='sayfa-'+slug;
+    let name=slug;
+    for(let n=2;used.has(name);n++) name=slug+'-'+n;
+    used.add(name);
+    return name+'.html';
+  });
+}
+function audit(p){
+  const warnings=[];
+  if(!p.brand.trim())warnings.push('Marka adını ekle.');
+  if(!validEmail(p.contact)||/@example\.com$/i.test(p.contact)) warnings.push('Örnek e-posta yerine kendi adresini gir.');
+  if(p.url&&!baseURL(p))warnings.push('Site adresini https:// ile ve sorgu parametresi olmadan gir.');
+  if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
+  const seen=new Set();
+  p.pages.forEach((q,i)=>{
+    const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
+    if(!q.name.trim()||!q.title.trim()||!q.cta.trim())warn('Menü adı, başlık ve düğme gerekli.');
+    if(!q.description.trim()||q.description.length>160)warn('SEO açıklaması için 1–160 karakter kullan.');
+    if(seen.has(q.name.trim().toLocaleLowerCase('tr')))warn('Menü adları aynı.');
+    seen.add(q.name.trim().toLocaleLowerCase('tr'));
+    if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
+    for(const b of q.blocks){
+      if(['intro','contact'].includes(b.kind))continue;
+      if(!b.title.trim()||!b.rows.length||b.rows.some(r=>!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
+      if(b.rows.some(r=>r.image&&!r.alt.trim()))warn(b.title+' görsellerine açıklama ekle.');
+    }
+  });
+  return warnings;
+}
+function check(p){return audit(p.version?p:migrate(p));}
+
+
+// The wizard builds a static site from a brief. Only explicit sample rows are supplied.
+const plans=[
+  ['Program','Katılım','faq','Katılım için nasıl bilgi alabilirim?','Erzurum','Etkinlik detayları'],
+  ['Menü','Rezervasyon','faq','Masa ayırtmak için ne yapmalıyım?','Antakya','Soframıza hoş geldin.'],
+  ['Özellikler','Paketler','prices','Hangi paket bana uygun?','Ürün','Ürünle tanış.'],
+  ['Projeler','Hakkımda','story','İş birliği için nasıl ulaşabilirim?','Portföy','Seçili çalışmalar.'],
+  ['Yazılar','Dergi hakkında','story','Yazı gönderebilir miyim?','Yayın','Yeni okumalar.'],
+  ['Hizmetler','Hakkımızda','story','Nasıl teklif alabilirim?','Kurumsal','Hizmetlerimizi keşfet.'],
+  ['Dersler','Kayıt','faq','Derslere nasıl katılabilirim?','Eğitim','Öğrenmeye başla.'],
+  ['Koleksiyon','Sipariş','faq','Nasıl sipariş verebilirim?','Koleksiyon','Koleksiyonu keşfet.']
+];
+function generate({sector=0,brand='',description='',contact='',layout='',multi=true,tag='',title=''}={}){
+  const p=fresh(sector),home=p.pages[0];
+  const [main,second,kind,question,,heading]=plans[sector];
+  p.brand=brand.trim()||p.brand;p.contact=contact.trim()||p.contact;
+  home.description=description.trim()||home.description;
+  home.title=title.trim()||(brand.trim()?heading:home.title);
+  home.tag=tag.trim()||(brand.trim()?p.sector:home.tag);
+  if(layout){
+    p.layout=layout;
+    p.color=swatches[layouts.indexOf(layout)][0];
+  }
+  const extra=block(kind);
+  extra.title=second;
+  if(kind==='story')extra.rows=[row([home.tag,p.brand,home.description])];
+  if(kind==='faq')extra.rows=[row(['',question,'İletişim bölümünden bize yazabilirsin.'])];
+  if(multi){
+    const detail=newPage(main,sectors[sector]);
+    detail.tag=p.brand;detail.description=home.blocks[1].rows.map(r=>r.title).join(' · ');
+    const info=newPage(second,kind);
+    info.tag=p.brand;info.description=kind==='faq'?question:home.description;
+    info.blocks[1]=extra;
+    home.blocks[1]={kind:'story',title:main,rows:[row([home.tag,p.brand,detail.description])]};
+    home.next=true;
+    p.pages.push(detail,info);
+  }else home.blocks.splice(2,0,extra);
+  return p;
+}
+
+;
+const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio'];
+function renderBlock(b,id,p){
+  const kind=b.kind;
+  const body=b.rows.map((r,i)=>{
+    const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
+    const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}">`:'';
+    const image=photo||(['portfolio','shop','team'].includes(kind)?
+      `<div class="fallback">${artwork(Object.keys(arts)[i%3],p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
+    const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
+    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
+    switch(kind){
+      case 'courses':case 'faq':
+        return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
+      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p></div><b>${tag}</b></article>`;
+      case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
+      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p></div></article>`;
+      case 'articles':case 'story':return `<article>${image}<div>${about}</div></article>`;
+      case 'prices':case 'shop':return `<article>${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
+      default:return `<article>${image}${about}</article>`;
+    }
+  }).join('');
+  return `<section id="${id}" class="module ${kind}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
+}
+function render(project,index=0,standalone=false){
+  const p=project.version?project:migrate(project);
+  const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476',mode=modes[layouts.indexOf(p.layout)];
+  const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
+  const visual=validImage(q.image)?`<img src="${q.image}" alt="${esc(q.alt)}">`:artwork(p.art,color);
+  const ids=q.blocks.map((b,i)=>['intro','contact'].includes(b.kind)?b.kind:'part-'+i);
+  const first=ids.find(k=>k.startsWith('part-'))||'contact';
+  const files=fileNames(p),multi=!standalone&&files.length>1;
+  const nav=multi?p.pages.map((page,i)=>`<a href="${files[i]}" ${index===i?'aria-current="page"':''}>${esc(page.name)}</a>`).join(''):
+    q.blocks.map((b,i)=>ids[i].startsWith('part-')?`<a href="#${ids[i]}">${esc(b.title)}</a>`:'').join('');
+  const canonical=baseURL(p)?baseURL(p)+(index?files[index]:''):'';
+  const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
+  const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)}  ↘</a></div></section>`;
+  const contact=`<section id="contact"><h2>İletişim</h2><div>
+    ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ↗</a>`:esc(p.contact)}
+    ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
+    <p>${esc(p.address)}</p></div></section>`;
+  const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${name} — ${title}</title><meta name="description" content="${description}">
+<meta property="og:title" content="${title} · ${name}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">
+${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
+<style>
+*{box-sizing:border-box}body{margin:0;--a:${color};--ink:${ink(color)};background:#faf9f6;color:#181921;font:16px Arial,sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,#contact{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header,footer{padding:24px 6%;font-size:14px}header>a{font-size:23px;font-weight:700;letter-spacing:-1px;max-width:100%}
+header>a:before{content:'✳';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
+section{padding:6%}#intro{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(480px,53vw,800px)}
+.visual{position:absolute;inset:0 0 0 29%;z-index:-1}.visual>*{display:block;width:100%;height:100%;object-fit:cover}
+.wide header,.wide #intro{background:#0a0d19;color:white}.wide header>a:before,.wide .copy small{color:var(--a)}
+.wide .visual{mask-image:linear-gradient(to right,transparent,black 35%)}.wide .copy{width:47%;text-shadow:0 1px 10px #000}
+.wide .visual:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0a0d19 0%,transparent 55%)}
+small{font:600 clamp(11px,1.22vw,15px) Arial;letter-spacing:.13em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{margin:.24em 0;font-size:clamp(52px,9.4vw,160px);line-height:.96;letter-spacing:-.066em;text-wrap:balance}
+p{line-height:1.6;opacity:.84;max-width:52ch}.action{display:inline-block;margin-top:30px;padding:16px 24px;background:var(--a);color:var(--ink);font-weight:bold;font-size:14px;border-radius:40px;text-shadow:none}
+h2{font-size:clamp(32px,4vw,72px);letter-spacing:-.05em}h3{font-size:1.38em;letter-spacing:-.03em}
+.rows{margin-top:34px}
+#contact{background:var(--a);color:var(--ink)}#contact a{font-size:clamp(18px,3vw,50px);text-decoration:underline}
+.journal{background:#f5efdf}.journal :is(h1,h2,h3,header>a){font-family:Georgia,serif;font-weight:400}
+.journal #intro,.grid #intro{gap:6%;padding-top:3%}.journal .visual,.grid .visual{position:relative;inset:auto;width:47%;align-self:stretch}
+:is(.journal,.grid) .visual>*{position:absolute}.journal .visual{border-radius:50% 50% 0 0;overflow:hidden}
+:is(.journal,.grid) .copy{width:47%}:is(.journal,.grid) h1{font-size:clamp(40px,6.7vw,120px)}
+.journal .action,.poster .action{border-radius:0}.grid #intro{flex-direction:row-reverse}.grid .visual>*{border-radius:28px}
+.poster #intro{background:var(--a);color:var(--ink);flex-direction:column-reverse;align-items:stretch;gap:30px}.poster h1{text-transform:uppercase;font-size:10vw}
+.poster .visual{position:static;height:36vw}.poster .action{background:var(--ink);color:var(--a)}.poster article{border:2px solid;border-radius:0}
+
+header>a:has(img):before{display:none}header>a img{height:40px;max-width:110px;object-fit:contain;vertical-align:middle;margin-right:12px}
+nav{gap:1.3em}nav a[aria-current]{text-decoration:underline;text-underline-offset:.45em}
+header,nav,section,article,article>*,.copy,#contact div,.rows>*{min-width:0}
+p{white-space:pre-line}#contact a{display:block;margin-bottom:8px}
+section+section.module{border-top:1px solid #8884}
+.module{padding-block:clamp(44px,6vw,120px)}
+.rows{display:grid;gap:22px}
+.rows h3{margin:.45em 0}.rows p{max-width:68ch}
+.rows img,.fallback{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:20px;overflow:hidden;border-radius:var(--r,4px)}
+.fallback svg{display:block;width:100%;height:100%}
+:is(.features,.portfolio,.shop,.prices,.team,.stats,.quotes) .rows{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+:is(.features,.prices,.quotes) :is(article,figure){margin:0;padding:28px;border-radius:var(--r,10px);border:1px solid #8885;background:#8881}
+:is(.shop,.prices) strong{display:block;font-size:1.5rem;margin:12px 0}
+.more{display:inline-block;margin-top:22px;border-bottom:1px solid;padding-bottom:4px}
+.menu article,.schedule article,.articles article,.story article{border-top:1px solid #8885;display:flex;gap:4%;align-items:center;padding-top:24px}
+.menu img{width:18%;margin:0}.menu b{margin-left:auto;font-size:1.25rem;flex-shrink:0;max-width:34%}
+.schedule strong{flex:0 0 22%;font-size:clamp(22px,3vw,50px);letter-spacing:-.04em}
+.schedule article{align-items:baseline}.schedule article div{flex:1}
+:is(.articles,.story) img{width:42%;margin:0}.story article:nth-child(even){flex-direction:row-reverse}
+:is(.articles,.story) h3{font-size:clamp(22px,3vw,52px)}
+details{border-bottom:1px solid #8885;padding-bottom:20px}
+summary{font-weight:bold;font-size:1.25rem;cursor:pointer}summary small{margin-right:1rem}
+details p,details img{margin-top:20px}details img{max-width:480px}
+blockquote{font:italic 1.6rem/1.3 Georgia,serif;margin:0 0 28px}
+.stats h3{font-size:clamp(44px,6vw,100px);letter-spacing:-.06em}
+.team img,.team .fallback{aspect-ratio:1;border-radius:50%}
+.wide .copy small,.wide header>a:before{color:${ink(color)==='#000'?color:'#fff'}}
+.wide .visual:after{background:linear-gradient(90deg,#0a0d19 0%,#0a0d1999 29%,transparent 54%)}
+.grid{--r:18px;background:#f5f6fb}.grid .features article{background:#fff;border:0}
+.poster{--r:0}.poster .module{border-top:2px solid}
+.cinema{background:#121312;color:#fdf9ee;--r:0}
+.cinema #intro{min-height:70vh;align-items:flex-end}
+.cinema .visual{inset:0;opacity:.84}
+.cinema .visual:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#101010ef 3%,#10101099 53%,transparent)}
+.cinema h1,.cinema h2{font:italic 400 clamp(50px,8vw,160px)/1 Georgia;letter-spacing:-.05em}
+.cinema h2{font-size:clamp(32px,5vw,85px)}
+.cinema .copy{max-width:86%}
+.catalog{background:#fff;--r:0}.catalog header{border-bottom:1px solid}
+.catalog #intro{flex-direction:column;gap:40px;align-items:stretch;padding-top:3%}
+.catalog .visual{position:static;height:32vw}.catalog .copy{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:center}
+.catalog small{grid-column:1/-1}.catalog h1{font-size:7vw;grid-row:2/4;margin:0}
+.catalog .action{margin:0;justify-self:start;border-radius:0}
+.canvas{background:#f0efe8}.canvas #intro{display:block;text-align:center;padding-top:3%}
+.canvas .visual{position:relative;inset:auto;width:min(52vw,600px);height:min(36vw,450px);border-radius:100%;overflow:hidden;margin:0 auto 28px}
+.canvas h1{font:400 clamp(54px,8vw,155px)/1 Georgia;letter-spacing:-.06em}.canvas .copy p{margin:auto}
+.studio{--r:0;background:#fbfaf7}.studio #intro{align-items:stretch;padding:0;gap:0;background:var(--a);color:var(--ink);min-height:48vw}
+.studio .visual{position:relative;inset:auto;width:50%}.studio .visual>*{position:absolute}
+.studio .copy{width:50%;padding:6%;align-self:center}.studio h1{font-size:6vw}
+.studio .action{background:var(--ink);color:var(--a);border-radius:0}.studio small{font-family:monospace}
+${font?`body :is(h1,h2,h3),body header>a{font-family:${font}!important}`:''}
+@media(prefers-reduced-motion:no-preference){
+.action,.rows img{transition:transform .25s}.action:hover,.rows img:hover{transform:translateY(-4px)}
+}
+@media(max-width:680px){
+header{padding:20px 6%}nav{gap:12px;font-size:13px}nav a:last-child{padding:7px 12px}
+body #intro:is(#intro){display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;padding:32px 6%;min-height:auto}
+#intro .copy,#intro .visual{width:100%;max-width:100%}#intro .visual{position:relative;inset:auto;height:68vw;mask-image:none}
+.wide #intro{padding-bottom:0!important}.wide #intro .visual{width:112%;max-width:none;margin:0 -6%}.wide .visual:after{background:linear-gradient(#0a0d19,transparent 25%)}
+#intro h1{font-size:clamp(40px,11vw,74px)}#contact{padding:44px 6%}
+.catalog .copy{display:block}.catalog .action,.catalog p{margin-top:16px}
+.studio .copy{padding:0}.canvas .visual{margin:0}
+.articles article,.story article,.story article:nth-child(even){display:block}
+:is(.articles,.story) img{width:100%;margin-bottom:20px}
+.schedule article{display:block}.menu article{flex-wrap:wrap;gap:12px}.menu article div{flex:1}
+}@media(max-width:680px){
+  nav{width:100%;gap:12px 18px;justify-content:flex-start}
+  nav a{max-width:100%}
+}
+</style></head><body id="top" class="${mode}"><header><a href="${multi?'index.html':'#top'}">${logo}${name}</a><nav>${nav}<a href="#contact">İletişim ↗</a></nav></header>
+<main>${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
+<footer>© ${name}<a href="#top">Yukarı ↑</a></footer></body></html>`;
+}
+
+;
+// ZIP32, UTF-8 names and stored entries. No dependency or network needed.
+const utf8=new TextEncoder();
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+  for(let n=0;n<8;n++)i=(i>>>1)^((i&1)?0xedb88320:0);
+  return i;
+});
+function crc32(data){
+  let crc=-1;
+  for(const byte of data)crc=(crc>>>8)^crcTable[(crc^byte)&255];
+  return (crc^-1)>>>0;
+}
+function zip(entries){
+  const files=[],directory=[];
+  let offset=0,size=0;
+  if(entries.size>65535)throw Error('ZIP dosya sayısı sınırı aşıldı.');
+  for(const [path,value] of entries){
+    const name=utf8.encode(path);
+    const bytes=typeof value==='string'?utf8.encode(value):value;
+    const crc=crc32(bytes);
+    for(const central of [false,true]){
+      const h=new DataView(new ArrayBuffer(central?46:30));
+      const d=central?2:0;
+      h.setUint32(0,central?0x02014b50:0x04034b50,true);
+      if(central)h.setUint16(4,20,true);
+      h.setUint16(4+d,20,true);
+      h.setUint16(6+d,0x800,true);
+      h.setUint16(12+d,33,true);
+      h.setUint32(14+d,crc,true);
+      h.setUint32(18+d,bytes.length,true);
+      h.setUint32(22+d,bytes.length,true);
+      h.setUint16(26+d,name.length,true);
+      if(central){
+        h.setUint32(42,offset,true);
+        directory.push(h.buffer,name);
+        size+=46+name.length;
+      }else files.push(h.buffer,name,bytes);
+    }
+    offset+=30+name.length+bytes.length;
+    if(offset+size>0xffffffff)throw Error('ZIP boyutu sınırı aşıldı.');
+  }
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,entries.size,true);
+  end.setUint16(10,entries.size,true);
+  end.setUint32(12,size,true);
+  end.setUint32(16,offset,true);
+  return new Blob([...files,...directory,end.buffer],{type:'application/zip'});
+}
+function siteEntries(project){
+  const p=verifyProject(project),entries=new Map(),assets=new Map(),files=fileNames(p);
+  files.forEach((file,i)=>{
+    const html=render(p,i).replace(/src="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,url,ext,data)=>{
+      if(!assets.has(url)){
+        const path=`assets/image-${assets.size+1}.${ext}`;
+        entries.set(path,Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+        assets.set(url,path);
+      }
+      return `src="${assets.get(url)}"`;
+    });
+    entries.set(file,html);
+  });
+  const base=baseURL(p);
+  if(base){
+    entries.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${files.map((f,i)=>`<url><loc>${esc(base+(i?f:''))}</loc></url>`).join('\n')}
+</urlset>`);
+    entries.set('robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n');
+  }
+  return entries;
+}
+
+;
+'use strict';
+const $=id=>document.getElementById(id);
+const frame=$('preview'),panel=$('panel'),modal=$('modal');
+const tabs={
+  site:['Site','M3 4h18v16H3z M3 9h18 M9 9v11'],
+  pages:['Sayfalar','M7 3h10l4 4v12H7z M16 3v5h5 M3 6v16h14'],
+  blocks:['Bölümler','M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5'],
+  design:['Tasarım','M4 3h16v9H4z M8 12v3h3v6h2v-6h3v-3 M9 3v4 M14 3v6'],
+  client:['Müşteri','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a8 5 0 0 1 16 0v2z'],
+  audit:['Kontrol','M21 12a9 9 0 1 1-9-9 M8 11l4 4L22 4']
+};
+let state={active:0,projects:[fresh(0)]},page=0,tab='site',selected=-1;
+let saving=false,temporary=false,lastKey='',lastAt=0,dirty=false,storage,version=0,dragged=null;
+const before=[],after=[];
+const current=()=>state.projects[state.active];
+const sheet=()=>current().pages[page];
+const projectTitle=p=>p.projectName||p.brand||'Adsız proje';
+const listOptions=values=>Object.fromEntries(values.map(x=>[x,x]));
+
+// Short-lived history is scoped to the active project. Snapshots are ordinary projects.
+function connect(){
+  return new Promise((resolve,reject)=>{
+    const db=indexedDB.open('forma-studio',1);
+    db.onupgradeneeded=()=>db.result.createObjectStore('workspace');
+    db.onerror=()=>reject(db.error);
+    db.onsuccess=()=>resolve(db.result);
+  });
+}
+function read(){
+  return new Promise((resolve,reject)=>{
+    const req=storage.transaction('workspace').objectStore('workspace').get('v2');
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>resolve(req.result);
+  });
+}
+function save(){
+  if(temporary)return;
+  const id=++version;
+  const done=()=>{
+    if(id===version){
+      dirty=false;saving=false;
+      $('status').textContent='✓ Bu cihazda kayıtlı';
+    }
+  };
+  const fail=()=>{
+    if(id!==version)return;
+    saving=false;
+    $('status').textContent='Kaydedilemedi';
+    if(!dirty)alert('Yerel kayıt başarısız. Çıkmadan önce Projeler menüsünden JSON yedeği al.');
+    dirty=true;
+  };
+  try{
+    if(!storage){
+      localStorage.setItem('formastudio.v2',JSON.stringify(state));done();return;
+    }
+    saving=true;
+    $('status').textContent='Kaydediliyor…';
+    const tx=storage.transaction('workspace','readwrite');
+    tx.oncomplete=done;tx.onabort=fail;
+    tx.objectStore('workspace').put(state,'v2');
+  }catch{fail();}
+}
+window.onbeforeunload=e=>{if(dirty||saving){e.preventDefault();e.returnValue=true;}};
+function snapshot(){return {p:current(),page,selected,tab};}
+function change(fn,key=''){
+  if(!key||key!==lastKey||Date.now()-lastAt>850)before.push(snapshot());
+  if(before.length>40)before.shift();
+  lastKey=key;lastAt=Date.now();after.length=0;
+  const next=structuredClone(current());
+  fn(next,next.pages[page]);
+  state.projects[state.active]=next;
+  refresh(!key);save();
+}
+function travel(source,dest){
+  if(!source.length)return;
+  dest.push(snapshot());
+  const old=source.pop();
+  state.projects[state.active]=old.p;page=old.page;selected=old.selected;tab=old.tab;lastKey='';
+  refresh();save();
+}
+function openProject(i){
+  $('dialog').close();state.active=i;page=0;selected=-1;
+  before.length=after.length=0;lastKey='';tab='site';
+  refresh(true,true);save();
+}
+function add(p){openProject(state.projects.push(p)-1);}
+function openPage(i){
+  page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
+}
+function switchTab(name,index=-1){
+  tab=name;selected=index;lastKey='';
+  controls();document.querySelector('aside').scrollTop=0;
+}
+function refresh(sync=true,reset=false){
+  const p=current();
+  if(sync)controls();
+  $('undo').disabled=!before.length;
+  $('redo').disabled=!after.length;
+  const notice=$('filename');
+  if(notice)notice.textContent='Dosya · '+fileNames(p)[page];
+  $('jump').replaceChildren(...p.pages.map((q,i)=>new Option(q.name||'Sayfa '+(i+1),i,false,i===page)));
+  let scroll=0;
+  try{if(!reset)scroll=frame.contentWindow.scrollY;}catch{}
+  frame.onload=()=>{
+    try{
+      const doc=frame.contentDocument;
+      frame.contentWindow.scrollTo(0,scroll);
+      doc.addEventListener('click',e=>{
+        const link=e.target.closest('a');
+        if(link){
+          e.preventDefault();
+          const href=link.getAttribute('href');
+          if(href.startsWith('#'))doc.getElementById(href.slice(1))?.scrollIntoView();
+          else{
+            const target=fileNames(p).indexOf(href);
+            if(target>=0)openPage(target);
+          }
+        }else{
+          const section=e.target.closest('main section');
+          if(section&&!document.querySelector('section.full')){
+            switchTab('blocks',[...doc.querySelectorAll('main section')].indexOf(section));
+          }
+        }
+      });
+    }catch{/* File origins can prevent direct interaction in the frame. */}
+  };
+  const output=render(p,page);
+  if(reset||frame.srcdoc!==output)frame.srcdoc=output;
+}
+function el(tag,text='',cls=''){
+  const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;
+}
+function group(...nodes){const n=el('div','','group');n.append(...nodes);return n;}
+function button(text,fn,cls='',label=''){
+  const b=el('button',text,cls);b.type='button';b.onclick=fn;
+  if(label){b.title=label;b.setAttribute('aria-label',label);}
+  return b;
+}
+function field(label,value,fn,kind='text',options={}){
+  const box=el('label',label);
+  const input=el(kind==='select'?'select':kind==='area'?'textarea':'input');
+  if(kind==='select')Object.entries(options).forEach(([k,v])=>input.add(new Option(v,k)));
+  else if(kind==='area')input.rows=3;
+  else input.type=kind;
+  input.value=value;
+  input[(kind==='select'||kind==='color')?'onchange':'oninput']=()=>fn(input.value);
+  box.append(input);return box;
+}
+const select=(label,value,options,fn)=>field(label,value,fn,'select',options);
+function property(label,key,scope='site',kind='text'){
+  const obj=scope==='site'?current():sheet();
+  return field(label,obj[key],v=>change((p,q)=>{(scope==='site'?p:q)[key]=v;},scope+page+key),kind);
+}
+function picture(label,value,fn){
+  const box=el('div');
+  const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f)return;
+    const old=current(),oldPage=page,oldBlock=selected;
+    try{
+      if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12000000)throw Error();
+      const bitmap=await createImageBitmap(f);
+      const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close();
+      if(current()!==old||oldPage!==page||oldBlock!==selected)throw Error();
+      fn(canvas.toDataURL('image/webp',.86));
+    }catch{alert('Yükleme tamamlanamadı. En fazla 12 MB JPEG, PNG veya WebP seç ve yüklenmesini bekle.');}
+    file.value='';
+  };
+  const l=el('label',label);l.append(file);box.append(l);
+  if(value){
+    const img=el('img','','preview-photo');img.src=value;img.alt=label;
+    box.append(img,button('Görseli kaldır',()=>fn(''),'wide'));
+  }
+  return box;
+}
+function move(array,from,to){array.splice(to,0,array.splice(from,1)[0]);}
+function sortLine(i,count,label,open,reorder,active){
+  const line=el('div','','line');line.draggable=true;
+  line.append(el('span','⠿','grip'),button(label,open,'grow'+(active?' active':''),label));
+  for(const d of [-1,1]){
+    const b=button(d<0?'↑':'↓',()=>reorder(i,i+d),'',label+(d<0?' yukarı':' aşağı'));
+    b.disabled=i+d<0||i+d>=count;
+    line.append(b);
+  }
+  line.ondragstart=e=>{dragged=i;e.dataTransfer.setData('text/plain',String(i));};
+  line.ondragover=e=>{if(dragged!==null){e.preventDefault();line.classList.add('over');}};
+  line.ondragleave=()=>line.classList.remove('over');
+  line.ondragend=()=>{dragged=null;line.classList.remove('over');};
+  line.ondrop=e=>{
+    e.preventDefault();line.classList.remove('over');
+    const src=dragged;dragged=null;
+    if(src!==null&&src!==i)reorder(src,i);
+  };
+  return line;
+}
+function showDialog(title,...nodes){
+  modal.replaceChildren(el('h2',title),...nodes);
+  if(!$('dialog').open)$('dialog').showModal();
+}
+function chooseBlock(title,fn,includeContact=false){
+  const grid=el('div','','grid');
+  for(const [k,v] of Object.entries(kinds)){
+    if(k!=='intro'&&(includeContact||k!=='contact'))grid.append(button(v,()=>{$('dialog').close();fn(k);}));
+  }
+  showDialog(title,grid);
+}
+function heroFields(){
+  return [property('Üst bilgi','tag','page'),property('Ana başlık','title','page'),
+    property('Açıklama ve SEO metni','description','page','area'),property('Düğme metni','cta','page'),
+    picture('Sayfa kapağı',sheet().image,v=>change((p,q)=>{q.image=v;q.alt='';})),
+    ...(sheet().image?[property('Görsel açıklaması','alt','page')]:[])];
+}
+function contactFields(){
+  return [property('E-posta','contact','site','email'),property('Telefon','phone','site','tel'),
+    property('Adres ve çalışma saatleri','address','site','area')];
+}
+function sitePanel(p){
+  panel.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard,'primary wide'),
+    select('Site türü',p.sector,listOptions(briefs.map(b=>b[0])),v=>add(fresh(briefs.findIndex(b=>b[0]===v)))),
+    el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),
+    property('Marka adı','brand'),el('hr'),el('h3',sheet().name+' · Kapak'),...heroFields(),
+    el('hr'),el('h3','Ortak bilgiler'),...contactFields(),
+    property('Site adresi (https://…)','url','site','url'),picture('Marka logosu',p.logo,v=>change(n=>n.logo=v)));
+}
+function pagePanel(p,q){
+  panel.append(el('h2','Sayfalar'),el('p','İlk sayfa ana sayfadır. Menü, sayfa sırasını takip eder.'));
+  p.pages.forEach((s,i)=>panel.append(sortLine(i,p.pages.length,s.name||'Adsız',()=>openPage(i),(a,b)=>{
+    change(n=>{const keep=n.pages[page];move(n.pages,a,b);page=n.pages.indexOf(keep);});
+  },page===i)));
+  panel.append(button('+ Sayfa ekle',()=>chooseBlock('Yeni sayfanın içeriği',k=>{
+    change(n=>{page=n.pages.push(newPage(kinds[k],k))-1;});
+  },true),'wide primary'),property('Menü adı','name','page'),
+    Object.assign(el('p','Dosya · '+fileNames(p)[page]),{id:'filename'}),
+    select('Kapak düğmesi',q.next?'next':'local',{local:'İlk içerik bölümüne git',next:'Sonraki sayfaya geç'},v=>change((n,s)=>s.next=v==='next')),
+    ...heroFields(),
+    button('Sayfayı çoğalt',()=>change(n=>{
+      const copy=structuredClone(n.pages[page]);copy.name+=' (2)';page=n.pages.push(copy)-1;
+    }),'wide'));
+  if(p.pages.length>1)panel.append(button('Sayfayı kaldır',()=>{
+    if(confirm(q.name+' sayfası kaldırılsın mı?'))change(n=>{n.pages.splice(page,1);page=Math.max(0,page-1);});
+  },'wide danger'));
+}
+
+function blockPanel(p,q){
+  const b=q.blocks[selected];
+  if(!b){
+    panel.append(el('h2','Bölümler'),el('p','Sırayı sürükleyerek değiştir. İçeriği düzenlemek için bir bölüme dokun.'));
+    q.blocks.forEach((item,i)=>panel.append(sortLine(i,q.blocks.length,item.title||kinds[item.kind],
+      ()=>switchTab('blocks',i),(a,b)=>change((n,s)=>move(s.blocks,a,b)),false)));
+    panel.append(button('+ Bölüm ekle',()=>chooseBlock('Bölüm seç',kind=>{
+      change((n,s)=>{
+        const target=s.blocks.findIndex(b=>b.kind==='contact');
+        selected=target>0?target:s.blocks.length;s.blocks.splice(selected,0,block(kind));
+      });
+    }),'wide primary'));
+    return;
+  }
+  panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2',kinds[b.kind]));
+  if(b.kind==='intro'){panel.append(...heroFields());return;}
+  if(b.kind==='contact'){panel.append(...contactFields());return;}
+  const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
+  const labels={
+    schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
+    faq:['Kategori','Soru','Yanıt'],courses:['Hafta','Ders'],prices:['Fiyat','Paket'],
+    quotes:['Unvan','İsim','Yorum'],team:['Görev','İsim'],stats:['Birim','Değer'],
+    portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
+  }[b.kind]||[];
+  panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
+  b.rows.forEach((r,i)=>{
+    const card=el('div','','tile');
+    const rowField=(k,label,kind)=>field(label,r[k],v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
+    const up=button('↑',()=>edit(item=>move(item.rows,i,i-1)),'','Satırı yukarı al');
+    const down=button('↓',()=>edit(item=>move(item.rows,i,i+1)),'','Satırı aşağı al');
+    up.disabled=i===0;down.disabled=i===b.rows.length-1;
+    card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
+      rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
+      picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';})));
+    if(r.image)card.append(rowField('alt','Görsel açıklaması'));
+    card.append(group(up,down,button('Kaldır',()=>edit(item=>item.rows.splice(i,1)),'danger')));
+    panel.append(card);
+  });
+  panel.append(button('+ Öğe ekle',()=>edit(item=>item.rows.push(row())),'wide primary'),
+    button('Bölümü çoğalt',()=>change((n,s)=>s.blocks.splice(selected+1,0,structuredClone(b))),'wide'),
+    button('Bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
+}
+function thumbnail(i){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 100 56');
+  svg.setAttribute('aria-hidden','true');
+  const rect=(x,y,w,h,fill,r=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="${r}"/>`;
+  const a=swatches[i][0],dark=i===0||i===4||i===5;
+  const fg=dark?'#fff':'#202330';
+  const [x,y,w,h,r]=[[50,9,42,42,21],[6,8,38,40,18],[52,6,42,44,5],[6,35,88,15,0],
+    [0,0,100,30,0],[6,5,88,27,0],[28,4,44,26,13],[0,0,48,56,0]][i];
+  const tx=[7,49,7,7,7,7,30,55][i],ty=[14,14,14,6,32,34,34,14][i];
+  svg.innerHTML=rect(0,0,100,56,dark?'#151726':'#efece6')+rect(x,y,w,h,a,r)+
+    rect(tx,ty,i===3?83:36,5,fg)+rect(tx,ty+9,29,3,fg)+rect(tx,ty+15,19,4,fg);
+  return svg;
+}
+function designPanel(p){
+  const grid=el('div','','grid');
+  layouts.forEach((v,i)=>{
+    const b=button(v,()=>change(n=>n.layout=v),v===p.layout?'active':'');b.prepend(thumbnail(i));grid.append(b);
+  });
+  const strip=el('div','','strip');
+  swatches[layouts.indexOf(p.layout)].forEach(color=>{
+    const b=button('',()=>change(n=>n.color=color),color===p.color?'active':'',color);
+    b.style.background=color;strip.append(b);
+  });
+  panel.append(el('h2','Tasarım'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
+    el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
+    grid,el('h3','Önerilen renkler'),strip,
+    field('Vurgu rengi',p.color,v=>change(n=>n.color=v),'color'),
+    select('Başlık yazı tipi',p.font,typefaces,v=>change(n=>n.font=v)),
+    select('Varsayılan çizim',p.art,arts,v=>change(n=>n.art=v)),
+    el('p','Yüklediğin kapak fotoğrafı çizimin yerini alır. Kapağı Site sekmesinden değiştirebilirsin.'));
+}
+function clientPanel(){
+  panel.append(el('h2','Müşteri dosyası'),el('p','Bu bilgiler yalnızca proje kaydında ve JSON yedeğinde bulunur.'),
+    property('Proje adı','projectName'),property('Müşteri','client'),
+    select('Proje durumu',current().phase,listOptions(phases),v=>change(n=>n.phase=v)),
+    property('Revizyonlar ve özel notlar','notes','site','area'),
+    button('Sürüm kopyası kaydet',()=>{
+      const copy=structuredClone(current());
+      copy.projectName=projectTitle(copy)+' · '+new Date().toLocaleString('tr-TR');
+      state.projects.push(copy);save();projectsDialog();
+    },'wide'),button('Tüm projeler',projectsDialog,'wide'));
+}
+function auditPanel(p){
+  const issues=audit(p),list=el('ul');
+  issues.forEach(w=>list.append(el('li',w)));
+  panel.append(el('h2','Yayın kontrolü'),el('h3',issues.length?issues.length+' öneri':'Metinler hazır'),list,
+    el('p','Site, '+p.pages.length+' sayfa ve '+p.pages.reduce((n,q)=>n+q.blocks.length,0)+' bölüm içeriyor.'),
+    el('h3','Ekran genişlikleri'),button('Sayfaları tara',runWidths,'primary wide'),
+    el('p','360, 768 ve 1440 pikselde yatay taşma ve görsel yükleme kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
+}
+async function runWidths(e){
+  const p=current(),btn=e.currentTarget;
+  const result=el('ul');btn.after(result);btn.disabled=true;
+  const test=el('iframe');test.setAttribute('sandbox','allow-same-origin');
+  test.style.cssText='position:fixed;top:0;left:-5000px;height:900px;visibility:hidden';
+  document.body.append(test);
+  try{
+    for(let i=0;i<p.pages.length;i++){
+      if(!btn.isConnected)return;
+      btn.textContent=`Taranıyor · ${i+1} / ${p.pages.length}`;
+      const loaded=new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error()),10000);
+        test.onload=()=>{clearTimeout(timer);resolve();};
+      });
+      test.srcdoc=render(p,i).replaceAll('loading="lazy"','loading="eager"');
+      await loaded;
+      const doc=test.contentDocument;
+      if([...doc.images].some(img=>!img.naturalWidth))result.append(el('li',p.pages[i].name+' · Görsel yüklenmedi.'));
+      for(const width of [360,768,1440]){
+        test.style.width=width+'px';
+        if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1)
+          result.append(el('li',p.pages[i].name+' · '+width+' px genişlikte taşma.'));
+      }
+    }
+    if(!result.children.length)result.append(el('li','Yatay taşma veya yüklenemeyen görsel bulunmadı.'));
+  }catch{result.append(el('li','Tarama tamamlanamadı. Yerel sunucu üzerinden tekrar dene.'));}
+  finally{test.remove();btn.remove();}
+}
+function controls(){
+  const scroll=document.querySelector('aside').scrollTop;
+  for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===tab);
+  panel.replaceChildren();
+  ({site:sitePanel,pages:pagePanel,blocks:blockPanel,design:designPanel,client:clientPanel,audit:auditPanel})[tab](current(),sheet());
+  document.querySelector('aside').scrollTop=scroll;
+}
+function download(file,data,type='text/html;charset=utf-8'){
+  const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
+  const a=el('a');a.download=file;a.href=url;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function projectsDialog(){
+  const list=el('div'),search=el('input');
+  search.placeholder='Marka, proje veya müşteri ara';search.ariaLabel=search.placeholder;
+  const display=()=>{
+    list.replaceChildren();
+    state.projects.forEach((p,i)=>{
+      if(![projectTitle(p),p.client,p.brand].join(' ').toLocaleLowerCase('tr').includes(search.value.toLocaleLowerCase('tr')))return;
+      const b=button(projectTitle(p),()=>openProject(i),'project wide'+(i===state.active?' active':''));
+      b.append(el('span',[p.client,p.phase,p.pages.length+' sayfa'].filter(Boolean).join(' · '),'small'));list.append(b);
+    });
+  };
+  search.oninput=display;display();
+  const file=el('input');file.type='file';file.accept='.json';
+  file.onchange=async()=>{
+    if(!file.files[0])return;
+    try{add(verifyProject(JSON.parse(await file.files[0].text())));}
+    catch{alert('Dosya okunamadı. Geçerli bir FormaStudio JSON yedeği seç.');}
+  };
+  const l=el('label','JSON yedeğini yeni proje olarak aç');l.append(file);
+  showDialog('Projeler',group(button('+ Yeni proje',wizard,'primary'),button('Çoğalt',()=>add({...structuredClone(current()),projectName:projectTitle(current())+' · Kopya'}))),
+    search,el('p','Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
+    button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
+    l);
+}
+function exportDialog(){
+  const p=current(),issues=audit(p);
+  showDialog('Dışa aktar',el('p',issues.length?issues.length+' öneri var. Kontrol sekmesini gözden geçir.':'Temel içerik kontrolleri geçti.'),
+    button('Tüm site · ZIP indir',()=>{
+      try{download('forma-site.zip',zip(siteEntries(p)));}
+      catch{alert('Paket oluşturulamadı. Görselleri ve proje boyutunu kontrol et.');}
+    },'primary wide'),
+    el('p',p.pages.length+' bağlı sayfa ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
+    button('Bu sayfa · HTML indir',()=>download(fileNames(p)[page],render(p,page,true)),'wide'),
+    el('p','Tek dosyada açılır. Diğer sayfalara bağlantı içermez.'),
+    button('Düzenlenebilir JSON yedeği',()=>download('forma.local.json',JSON.stringify(p,null,2),'application/json'),'wide'),
+    el('p','JSON müşteri notlarını da içerir. Yalnızca ZIP veya HTML çıktısını yayımla.'));
+}
+async function start(){
+  document.querySelector('header').inert=true;
+  try{
+    try{storage=await connect();}catch{storage=null;}
+    const saved=(storage&&await read())||JSON.parse(localStorage.getItem('formastudio.v2')||localStorage.getItem('formastudio.v1')||'null');
+    if(saved){
+      const projects=saved.projects.map(verifyProject);
+      if(!Number.isInteger(saved.active)||!projects[saved.active])throw Error();
+      state={active:saved.active,projects};
+    }
+  }catch{alert('Kayıt açılamadı. Yeni çalışma geçici olacak, JSON yedeği al.');storage=null;temporary=true;dirty=true;}
+  document.querySelector('header').inert=false;
+  Object.entries(tabs).forEach(([id,[label,path]])=>{
+    const b=button(label,()=>switchTab(id));b.dataset.tab=id;
+    b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`);
+    $('tabs').append(b);
+  });
+  $('undo').onclick=()=>travel(before,after);
+  $('redo').onclick=()=>travel(after,before);
+  $('files').onclick=projectsDialog;$('export').onclick=exportDialog;
+  $('jump').onchange=e=>openPage(Number(e.target.value));
+  document.querySelectorAll('[data-width]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-width]').forEach(t=>t.classList.toggle('active',t===b));
+    frame.style.width=b.dataset.width;
+  });
+  $('expand').onclick=()=>{
+    const full=document.querySelector('section').classList.toggle('full');
+    $('expand').textContent=full?'Editöre dön ↙':'Tam ekran ⤢';
+  };
+  $('status').textContent=dirty?'Geçici oturum':'Yerel çalışma';
+  refresh();
+}
+start();
+
+function wizard(){
+  const info={sector:0,multi:true,layout:''};
+  const plan=el('p');
+  const update=()=>{
+    const [first,second]=plans[info.sector];
+    plan.textContent=(info.multi?'Sayfalar · ':'Bölümler · ')+['Ana sayfa',first,second].join(' / ');
+  };
+  update();
+  showDialog('Site oluştur',
+    select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
+    field('Marka adı','',v=>info.brand=v),
+    field('İşletmeni veya projeni anlat','',v=>info.description=v,'area'),
+    field('Ana başlık (isteğe bağlı)','',v=>info.title=v),
+    field('Şehir veya üst bilgi','',v=>info.tag=v),
+    field('İletişim adresi','',v=>info.contact=v,'email'),
+    select('Sayfa yapısı','multi',{multi:'Bağlantılı üç sayfa',one:'Tek sayfa'},v=>{info.multi=v==='multi';update();}),
+    select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
+    plan,el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
+    button('Siteyi oluştur →',()=>add(generate(info)),'primary wide'));
+}
+
+</script>
+</body>
+</html>

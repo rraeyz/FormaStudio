@@ -1,41 +1,52 @@
 # FormaStudio
 
-Türkçe, çevrimdışı çalışan tek sayfalık site editörü. Yapay zekâ, hesap, ücretli API ve derleme gerektirmez. İlk sürüm deneysel aşamadadır.
+Türkçe, çevrimdışı çalışan statik web sitesi stüdyosu. Jeneratör, sektör içeriklerini ve sayfa düzenlerini belirlenmiş kurallarla birleştirir. Hesap, ücretli API veya yapay zekâ modeli gerektirmez.
 
-## Başlangıç
+## Çalıştırma
 
-1. [Kaynak kodunu ZIP olarak indir](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) ve klasöre çıkar.
-2. Klasördeki **index.html** dosyasını güncel bir masaüstü tarayıcısında aç. JavaScript ve CSS dosyalarını aynı klasörde tut.
-3. İçerik sekmesinden bir sektör seç. Örnek marka, tarih, fiyat ve e-posta değerlerini güncelle. Her içerik satırını `etiket | başlık | açıklama` biçiminde yaz.
-4. Tasarım sekmesinde sayfa düzenini, kapak çizimini, vurgu rengini ve bölüm sırasını değiştir. Kendi JPEG, WebP veya PNG kapağını da yükleyebilirsin.
-5. Önizlemeleri ve Kontrol sekmesini incele. **HTML indir** ile sitenin tek dosyalık çıktısını al. Editör klasörünün dışında sakla.
-6. Yayınlamak için yalnızca çıktıdaki index.html dosyasını statik sunucuna kopyala. Editör dosyalarını veya müşteri yedeklerini yayımlama.
+- [FormaStudio.html dosyasını indir](https://github.com/rraeyz/FormaStudio/raw/refs/heads/main/FormaStudio.html) ve güncel bir tarayıcıda aç. Taşınabilir sürümün tüm kaynakları bu dosyada.
+- Alternatif olarak [kaynak ZIP dosyasını](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) indir, klasöre çıkar ve **index.html** dosyasını aç. Bu sürümde JS ve CSS dosyalarını bir arada tut.
+- Yerel dosya erişimi kısıtlı tarayıcılarda proje klasöründen `python -m http.server 8000 --bind 127.0.0.1` çalıştır ve [yerel editörü](http://127.0.0.1:8000) aç.
 
-Tarayıcı dosya adresinde depolamayı engelliyorsa klasörde `python -m http.server 8000 --bind 127.0.0.1` çalıştır ve [yerel editörü](http://127.0.0.1:8000) aç. Aynı adres ve tarayıcı profilini kullan.
+## İlk site
 
-## Projeler
+1. **Site → Yeni site oluştur** ile sektör, marka, açıklama ve iletişim bilgilerini gir. Tek sayfa veya bağlantılı üç sayfa seç. Örnek içerik gerçek işletme verisi değildir. Tüm fiyatları, tarihleri ve diğer örnekleri kontrol et.
+2. **Sayfalar** ile menü adlarını ve sayfa sırasını düzenle. İlk sayfa her zaman index.html olur. Düğmeyi ilk içerik bölümüne veya sonraki sayfaya bağlayabilirsin.
+3. **Bölümler** ile yeni bileşen ekle. Sürükleyerek veya oklarla sırala. Başlık, açıklama ve görselleri düzenle. Desteklenen tarayıcılarda önizlemedeki bölüme tıklayarak editörünü açabilirsin.
+4. **Tasarım** ile sayfa düzenini, başlık tipografisini, kapak çizimini ve rengi seç. Yeni kombinasyon düğmesi metin ve yüklenen fotoğrafları korur.
+5. **Müşteri** bölümündeki proje adı, teslim durumu, müşteri ve özel notlar web sitesinde yer almaz. Sürüm kopyası, projeler listesinde bağımsız ve düzenlenebilir bir kopya oluşturur.
+6. **Kontrol** ile metin ve görsel açıklaması uyarılarını incele. Sayfaları tara düğmesi 360, 768 ve 1440 pikselde yatay taşmayı ve görsel yüklemesini sınar. Renk, okunabilirlik, görsel lisansları ve içerik doğruluğu için ayrıca insan kontrolü gerekir.
+7. **Dışa aktar** menüsünden çıktı al.
 
-Tarayıcı verilerini temizlemek kayıtları silebilir. Projeler menüsünden düzenli olarak **JSON indir** ile yedek al. JSON dosyası görseli ve iletişim bilgilerini de içerir. Yedekten açmak ayrı bir proje oluşturur. HTML çıktısı düzenleme yedeği yerine geçmez.
+| Çıktı | İçerik |
+| --- | --- |
+| Site ZIP | Birbirine bağlı HTML sayfaları, tekilleştirilmiş yerel görseller. Geçerli HTTPS site adresi girildiğinde sitemap.xml ve robots.txt eklenir. |
+| Tek HTML | Aktif sayfa, gömülü görseller ve sayfa içi gezinme. Diğer sayfalara gerek kalmaz. |
+| JSON | Düzenlenebilir proje, görseller ve özel müşteri bilgileri. Yayımlama. |
 
-## İlk sürümün kapsamı
+ZIP paketinin içeriğini klasör yapısını koruyarak statik sunucuna taşı. Editör dosyalarını sunucuya yüklemek gerekmez. Alt dizine kurarken site adresine dizini de ekle. Robots.txt dosyası alan adı kökünde kullanılır.
 
-- Restoran, SaaS, portföy, dergi, kurumsal, eğitim, etkinlik ve ürün vitrini için sekiz örnek içerik seti.
-- Panorama, Dergi, Vitrin ve Afiş düzenleri. Tekrarlanabilir SVG kapakları ve gömülü fotoğraf desteği.
-- Sabit üç bölüm, sıralama, geri alma, yineleme, tarayıcıda kayıt, telefon ve tablet genişliğinde önizleme.
-- Temel metin kontrolleri, sayfa başlığı ve açıklaması. İletişim bağlantısı e-posta uygulamasını açar.
+## İçerik ve tasarım
 
-Eğitim ve mağaza örnekleri tanıtım amaçlıdır. Ödeme, rezervasyon, üyelik, çok sayfalı site, sunucu dağıtımı ve müşteri paneli yoktur. Görsel uyum ve erişilebilirlik yayımdan önce ayrıca kontrol edilmelidir.
+Etkinlik, restoran, SaaS, portföy, dergi, kurumsal, eğitim ve ürün vitrini için hazır başlangıçlar vardır. Panorama, Dergi, Vitrin, Afiş, Sinema, Katalog, Tuval ve Stüdyo düzenleri kullanılabilir.
 
-## Geliştirme
+Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri, yazılar, ders planı, ürünler, metin ve fotoğraf, sorular, paketler, yorumlar, rakamlar ve ekip bölümleri eklenebilir. Görseller JPEG, PNG veya WebP olarak yüklenir. Dosya sınırı 12 MB, dönüştürme sırasında uzun kenar en fazla 1800 pikseldir.
 
-Node.js 20+ ile `node --test test.mjs` çalıştır. Uygulamanın kendisi Node gerektirmez.
+## Kayıt ve sınırlar
 
-- presets.js örnek verileri, art.js çizimleri, engine.js HTML çıktısını, editor.js tarayıcı etkileşimlerini yönetir.
-- İlk test hedefi 32 sektör ve düzen eşleşmesinde HTML üretimidir. Tarayıcıda görsel regresyon ve cihaz testleri ayrıca gereklidir.
+- Projeler bu cihazın tarayıcı profilinde IndexedDB ile saklanır. Kullanılamıyorsa yerel depolama denenir. İlk sürümün kayıtları aynı tarayıcı adresinde veya JSON aktarımıyla okunabilir.
+- Depolama temizlenirse, gizli oturum kapatılırsa veya dosya adresi değişirse kayıtlar erişilemez olabilir. Düzenli olarak JSON yedeği al. Aynı projeyi birden fazla sekmede düzenleme.
+- Ödeme, randevu, öğrenci girişi, sunucu tarafı form, çok kullanıcılı hesaplar, bulut eşitleme ve otomatik dağıtım yoktur. Ürün ve eğitim sayfaları tanıtım içindir. İletişim bağlantıları ziyaretçinin kendi e-posta veya telefon uygulamasını kullanır.
 
-## Sıradaki çalışmalar
+## Geliştirme ve test
 
-1. Farklı ekranlarda taşma, kapak kırpma ve uzun metin kontrolleri. İçe aktarma ve çıktı için tarayıcı testleri.
-2. Restoran menüsü, proje galerisi ve etkinlik takvimi için ayrı bölüm editörleri.
-3. Bölüm ekleme, sürükleyerek sıralama, sayfa ağacı ve bağlantılı çok sayfalı ZIP çıktısı.
-4. Müşteri bazlı sürüm geçmişi ve isteğe bağlı YunoHost dağıtımı.
+Node.js 22 ile, ek npm bağımlılığı olmadan çalıştırılabilir.
+
+```sh
+node build.mjs
+node --test test.mjs tests/*.mjs
+```
+
+Kaynaklarda değişiklikten sonra tek dosyalı sürümü yeniden üret. test.mjs HTML üretimini, tests/site.mjs proje doğrulama ve dışa aktarımı, tests/editor.mjs tarayıcıdan bağımsız editör durum geçişlerini sınar.
+
+Chrome veya Chromium ile Python Playwright kuruluysa `python tests/browser.py` komutu geçici bir yerel sunucuda etkileşim, tarayıcıda kayıt, dosya aktarımı ve ekran genişliği testlerini çalıştırır. Ekran görüntüleri test-output dizinine yazılır. GitHub Actions iş akışı bu testleri ve taşınabilir sürümün güncelliğini kontrol etmek üzere tanımlıdır.
