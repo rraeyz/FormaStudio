@@ -354,7 +354,14 @@ function blockPanel(p,q){
       picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';item.rows[i].focus='center center';})));
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
-    if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
+    if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
+      rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
+      button('Varyant kopyası ekle',()=>edit(item=>{
+        const copy=structuredClone(item.rows[i]);
+        Object.assign(copy,{sku:'',stock:'',hidden:true});
+        item.rows.splice(i+1,0,copy);
+      }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
+      rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     if(r.image)card.append(rowField('alt','Görsel açıklaması'),
       select('Fotoğraf odağı',imageFocus(r.focus),focusOptions,v=>edit(item=>item.rows[i].focus=v)));
@@ -482,7 +489,7 @@ async function runWidths(e){
         if(!doc.getElementById(a.getAttribute('href').slice(1)))
           result.append(el('li',p.pages[i].name+' · Bağlantı hedefi yok · '+a.textContent));
       }
-      for(const width of [320,360,390,768,1024,1440]){
+      for(const width of [320,360,390,412,768,1024,1366,1440,1920]){
         test.style.width=width+'px';
         if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1)
           result.append(el('li',p.pages[i].name+' · '+width+' px genişlikte taşma.'));
@@ -782,6 +789,8 @@ function attachPreviewEditor(doc){
     section.querySelectorAll('[data-row]').forEach(card=>{
       const j=Number(card.dataset.row);
       for(const [selector,key] of [['h3','title'],['p,blockquote','body'],['small,b,strong','tag']]){
+        const item=sheet().blocks[i]?.rows[j];
+        if(key==='title'&&section.classList.contains('shop')&&(item?.shade||item?.size))continue;
         bind(card.querySelector(selector),(q,v)=>q.blocks[i].rows[j][key]=v);
       }
     });

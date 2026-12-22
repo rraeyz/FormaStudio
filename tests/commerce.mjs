@@ -184,3 +184,13 @@ test('Published store serves the correct mobile, social and desktop assets at a 
   assert.match(await panel.text(),/noindex,nofollow/);
   assert.ok((await (await get('sitemap.xml')).text()).includes(p.url+'ozel-seri.html'));
 });
+
+test('Variant stocks require unique product keys and retain color and size',()=>{
+  const p=shop(),rows=p.pages[0].blocks[1].rows;
+  Object.assign(rows[0],{shade:'Gece mavisi',size:'XL',subcategory:'Keten'});
+  assert.match(serverEntries(p).get('public/index.html'),/Gece mavisi · XL/);
+  rows[0].sku='';rows[0].stock='';
+  assert.throws(()=>serverEntries(p),/ürün kodu/);
+  rows[0].sku=rows[1].sku;
+  assert.throws(()=>serverEntries(p),/Tekrarlanan/);
+});

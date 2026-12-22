@@ -250,6 +250,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             p.evaluate("""() => {
               const site=fresh(7);
               site.orders=site.inbox=true;
+              site.effects={categories:true,search:true};
+              Object.assign(site.pages[0].blocks[1].rows[0],{sku:'cup-m',shade:'Mavi',size:'M',subcategory:'Mat',stock:'3'});
               download('demo.zip',zip(serverEntries(site)),'application/zip');
             }""")
         folder=Path(tmp)/"server"
@@ -262,7 +264,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             url=proc.stdout.readline().strip()
             assert url.startswith("http://127.0.0.1:"),url
             p.goto(url)
-            p.locator("[data-buy]").first.click()
+            for label,value in [('Alt kategori','Mat'),('Renk','Mavi'),('Beden veya boyut','M')]:
+                p.get_by_role('combobox',name=label).select_option(label=value)
+            expect(p.locator("[data-buy]:visible")).to_have_count(1)
+            p.locator("[data-buy]:visible").click()
+            expect(p.locator('#basket')).to_contain_text('Mavi · M')
             expect(p.locator("#basket li")).to_have_count(1)
             for kind in ["orders","inbox"]:
                 form=p.locator(f'form[data-kind="{kind}"]')

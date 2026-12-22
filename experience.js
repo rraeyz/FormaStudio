@@ -298,12 +298,13 @@ function mountExperience(doc){
     const tools=node('div');tools.className='shop-tools';tools.dataset.tools='';
     const output=node('output'),compared=new Set();
     let query='',category='',favorites=false,sort='original';
+    const facets=new Map();
     const liked=new Set();
     const favoriteKey=c=>JSON.stringify(['forma-like',doc.title,shop.id,c.dataset.productKey||c.querySelector('h3').textContent]);
     const filter=()=>{
       let count=0;
       for(const card of cards){
-        card.hidden=(favorites&&!liked.has(card))||(category&&category!==card.dataset.category)||
+        card.hidden=[...facets].some(([key,select])=>select.value&&select.value!==card.dataset[key])||(favorites&&!liked.has(card))||(category&&category!==card.dataset.category)||
           !lower(card.dataset.search).includes(query);
         if(!card.hidden)count++;
       }
@@ -341,6 +342,7 @@ function mountExperience(doc){
       for(const cat of ['',...categories]){
         const b=button(cat||'Tümü',()=>{
           category=cat;
+          if(facets.has('subcategory'))refreshSubcategories();
           for(const el of list.children)el.setAttribute('aria-pressed',String(el===b));
           filter();
         });
@@ -348,10 +350,25 @@ function mountExperience(doc){
       }
       tools.append(list);
     }
+    function refreshSubcategories(){
+      const select=facets.get('subcategory');
+      const available=cards.filter(c=>!category||c.dataset.category===category);
+      for(const option of select.options)option.hidden=!!option.value&&!available.some(c=>c.dataset.subcategory===option.value);
+      select.value='';
+    }
+    if(use('categories'))for(const [key,label] of [['subcategory','Alt kategori'],['shade','Renk'],['size','Beden veya boyut']]){
+      const values=new Set(cards.map(c=>c.dataset[key]).filter(Boolean));
+      if(!values.size)continue;
+      const select=node('select');select.setAttribute('aria-label',label);
+      for(const value of ['',...values]){
+        const option=node('option',value||label+' · Tümü');option.value=value;select.append(option);
+      }
+      select.onchange=filter;facets.set(key,select);tools.append(select);
+    }
     if(tools.children.length){tools.append(output);shop.insertBefore(tools,rows);}
     for(const card of cards){
       const title=card.querySelector('h3').textContent;
-      card.dataset.search=[title,card.dataset.category,card.querySelector('p').textContent,card.querySelector('.product-label')?.textContent].join(' ');
+      card.dataset.search=[title,card.dataset.category,card.dataset.subcategory,card.querySelector('p').textContent,card.querySelector('.product-label')?.textContent].join(' ');
       const actions=node('div');actions.className='store-actions';
       if(card.querySelector('template[data-spin]'))actions.append(button('360° döndür',()=>show([card],true)));
       if(use('quick'))actions.append(button('Hızlı bak',()=>show([card])));

@@ -5,16 +5,16 @@ function renderBlock(b,id,p){
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ↗</a>`:'';
-    const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
+    const tag=esc(r.tag),title=esc(kind==='shop'?productName(r):r.title),copy=esc(r.body);
     const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
     const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
     const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
-    const {category,badge,sku,frames}=itemOptions(r);
+    const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
-    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
+    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
-    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
+    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
     const card=()=>{switch(kind){
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;

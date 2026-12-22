@@ -635,7 +635,8 @@ function styling(b){
 }
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
-  return {...box(r),frames,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  const details=Object.fromEntries(['subcategory','shade','size'].map(k=>[k,typeof r[k]==='string'?r[k].trim().slice(0,80):'']));
+  return {...box(r),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];
@@ -768,13 +769,18 @@ function priceInKurus(value){
   const price=Number(m[1])*100+Number((m[2]||'').padEnd(2,'0'));
   return price>0?price:null;
 }
+function productName(r){
+  const {shade,size}=itemOptions(r);
+  return [r.title,shade,size].filter(Boolean).join(' · ');
+}
 function catalogItem(r,fallback,paytr){
   const sku=(r.sku||'').trim(),initial=(r.stock||'').trim();
   if(sku&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
   if(initial!==''&&(!sku||!/^\d{1,7}$/.test(initial)))throw Error('Stok için kalıcı ürün kodu ve 0–9999999 arasında tam sayı gerekli.');
+  if((r.shade||r.size)&&!sku)throw Error('Renk ve beden seçeneklerinin her birine kalıcı bir ürün kodu ver.');
   const minor=priceInKurus(r.tag);
   if(paytr&&(!minor||!sku))throw Error('PayTR için her ürüne benzersiz kod ve TL fiyatı gir. Örnek 125,50 ₺');
-  return {id:sku||fallback,name:r.title,price:r.tag,minor,stock:initial===''?null:Number(initial)};
+  return {id:sku||fallback,name:productName(r),price:r.tag,minor,stock:initial===''?null:Number(initial)};
 }
 
 // Absence of a density preserves the exact v2 layout. Overrides survive preset changes.
@@ -1168,12 +1174,13 @@ function mountExperience(doc){
     const tools=node('div');tools.className='shop-tools';tools.dataset.tools='';
     const output=node('output'),compared=new Set();
     let query='',category='',favorites=false,sort='original';
+    const facets=new Map();
     const liked=new Set();
     const favoriteKey=c=>JSON.stringify(['forma-like',doc.title,shop.id,c.dataset.productKey||c.querySelector('h3').textContent]);
     const filter=()=>{
       let count=0;
       for(const card of cards){
-        card.hidden=(favorites&&!liked.has(card))||(category&&category!==card.dataset.category)||
+        card.hidden=[...facets].some(([key,select])=>select.value&&select.value!==card.dataset[key])||(favorites&&!liked.has(card))||(category&&category!==card.dataset.category)||
           !lower(card.dataset.search).includes(query);
         if(!card.hidden)count++;
       }
@@ -1211,6 +1218,7 @@ function mountExperience(doc){
       for(const cat of ['',...categories]){
         const b=button(cat||'Tümü',()=>{
           category=cat;
+          if(facets.has('subcategory'))refreshSubcategories();
           for(const el of list.children)el.setAttribute('aria-pressed',String(el===b));
           filter();
         });
@@ -1218,10 +1226,25 @@ function mountExperience(doc){
       }
       tools.append(list);
     }
+    function refreshSubcategories(){
+      const select=facets.get('subcategory');
+      const available=cards.filter(c=>!category||c.dataset.category===category);
+      for(const option of select.options)option.hidden=!!option.value&&!available.some(c=>c.dataset.subcategory===option.value);
+      select.value='';
+    }
+    if(use('categories'))for(const [key,label] of [['subcategory','Alt kategori'],['shade','Renk'],['size','Beden veya boyut']]){
+      const values=new Set(cards.map(c=>c.dataset[key]).filter(Boolean));
+      if(!values.size)continue;
+      const select=node('select');select.setAttribute('aria-label',label);
+      for(const value of ['',...values]){
+        const option=node('option',value||label+' · Tümü');option.value=value;select.append(option);
+      }
+      select.onchange=filter;facets.set(key,select);tools.append(select);
+    }
     if(tools.children.length){tools.append(output);shop.insertBefore(tools,rows);}
     for(const card of cards){
       const title=card.querySelector('h3').textContent;
-      card.dataset.search=[title,card.dataset.category,card.querySelector('p').textContent,card.querySelector('.product-label')?.textContent].join(' ');
+      card.dataset.search=[title,card.dataset.category,card.dataset.subcategory,card.querySelector('p').textContent,card.querySelector('.product-label')?.textContent].join(' ');
       const actions=node('div');actions.className='store-actions';
       if(card.querySelector('template[data-spin]'))actions.append(button('360° döndür',()=>show([card],true)));
       if(use('quick'))actions.append(button('Hızlı bak',()=>show([card])));
@@ -1342,16 +1365,16 @@ function renderBlock(b,id,p){
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ↗</a>`:'';
-    const tag=esc(r.tag),title=esc(r.title),copy=esc(r.body);
+    const tag=esc(r.tag),title=esc(kind==='shop'?productName(r):r.title),copy=esc(r.body);
     const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
     const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
     const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
-    const {category,badge,sku,frames}=itemOptions(r);
+    const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
-    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
+    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
-    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(r.title.toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
+    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
     const card=()=>{switch(kind){
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
@@ -2436,7 +2459,7 @@ function serverEntries(project){
             const pos=data.indexOf(marker);
             if(pos<0)throw Error('Ürün kartı bulunamadı.');
             const end=data.indexOf('</article>',pos);
-            const product=esc(r.title+' · '+r.tag);
+            const product=esc(productInfo.name+' · '+r.tag);
             data=data.slice(0,end)+`<button type="button" data-buy="${id}" data-product="${product}">Sepete ekle</button>`+data.slice(end);
             config.products.push(productInfo);
           });
@@ -3148,7 +3171,14 @@ function blockPanel(p,q){
       picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';item.rows[i].focus='center center';})));
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
-    if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
+    if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
+      rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
+      button('Varyant kopyası ekle',()=>edit(item=>{
+        const copy=structuredClone(item.rows[i]);
+        Object.assign(copy,{sku:'',stock:'',hidden:true});
+        item.rows.splice(i+1,0,copy);
+      }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
+      rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     if(r.image)card.append(rowField('alt','Görsel açıklaması'),
       select('Fotoğraf odağı',imageFocus(r.focus),focusOptions,v=>edit(item=>item.rows[i].focus=v)));
@@ -3276,7 +3306,7 @@ async function runWidths(e){
         if(!doc.getElementById(a.getAttribute('href').slice(1)))
           result.append(el('li',p.pages[i].name+' · Bağlantı hedefi yok · '+a.textContent));
       }
-      for(const width of [320,360,390,768,1024,1440]){
+      for(const width of [320,360,390,412,768,1024,1366,1440,1920]){
         test.style.width=width+'px';
         if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1)
           result.append(el('li',p.pages[i].name+' · '+width+' px genişlikte taşma.'));
@@ -3576,6 +3606,8 @@ function attachPreviewEditor(doc){
     section.querySelectorAll('[data-row]').forEach(card=>{
       const j=Number(card.dataset.row);
       for(const [selector,key] of [['h3','title'],['p,blockquote','body'],['small,b,strong','tag']]){
+        const item=sheet().blocks[i]?.rows[j];
+        if(key==='title'&&section.classList.contains('shop')&&(item?.shade||item?.size))continue;
         bind(card.querySelector(selector),(q,v)=>q.blocks[i].rows[j][key]=v);
       }
     });

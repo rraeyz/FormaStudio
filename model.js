@@ -255,7 +255,8 @@ function styling(b){
 }
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
-  return {...box(r),frames,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  const details=Object.fromEntries(['subcategory','shade','size'].map(k=>[k,typeof r[k]==='string'?r[k].trim().slice(0,80):'']));
+  return {...box(r),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];
@@ -388,13 +389,18 @@ function priceInKurus(value){
   const price=Number(m[1])*100+Number((m[2]||'').padEnd(2,'0'));
   return price>0?price:null;
 }
+function productName(r){
+  const {shade,size}=itemOptions(r);
+  return [r.title,shade,size].filter(Boolean).join(' · ');
+}
 function catalogItem(r,fallback,paytr){
   const sku=(r.sku||'').trim(),initial=(r.stock||'').trim();
   if(sku&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
   if(initial!==''&&(!sku||!/^\d{1,7}$/.test(initial)))throw Error('Stok için kalıcı ürün kodu ve 0–9999999 arasında tam sayı gerekli.');
+  if((r.shade||r.size)&&!sku)throw Error('Renk ve beden seçeneklerinin her birine kalıcı bir ürün kodu ver.');
   const minor=priceInKurus(r.tag);
   if(paytr&&(!minor||!sku))throw Error('PayTR için her ürüne benzersiz kod ve TL fiyatı gir. Örnek 125,50 ₺');
-  return {id:sku||fallback,name:r.title,price:r.tag,minor,stock:initial===''?null:Number(initial)};
+  return {id:sku||fallback,name:productName(r),price:r.tag,minor,stock:initial===''?null:Number(initial)};
 }
 
 // Absence of a density preserves the exact v2 layout. Overrides survive preset changes.

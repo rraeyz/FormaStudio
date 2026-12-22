@@ -614,7 +614,7 @@ function serverEntries(project){
             const pos=data.indexOf(marker);
             if(pos<0)throw Error('Ürün kartı bulunamadı.');
             const end=data.indexOf('</article>',pos);
-            const product=esc(r.title+' · '+r.tag);
+            const product=esc(productInfo.name+' · '+r.tag);
             data=data.slice(0,end)+`<button type="button" data-buy="${id}" data-product="${product}">Sepete ekle</button>`+data.slice(end);
             config.products.push(productInfo);
           });
