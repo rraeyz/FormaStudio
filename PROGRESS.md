@@ -13,3 +13,9 @@
 - `node build.mjs` taşınabilir dosyayı üretti. `node --test test.mjs tests/*.mjs` 375 başarılı. tests/dashboard.py üç motorda geçti. Her motorda 792 düzen kontrolü geçti.
 - WebKit sürükleme testi korumalı çerçevede başarısız. Olay dinleyicisi değişikliği çözmediği için geri alındı. Korumayı gevşetme.
 - Sıradaki iş bozuk yerel veriden sağlam projeleri ayırıp özgün kayıt üzerine yazmadan kurtarma ve kota hatasında tekrar deneme.
+
+## 3 · Kayıt güvenilirliği
+
+- editor.js IndexedDB sürüm kontrolü, dashboard.js tekrar deneme ve özgün kayıt indirme, model.js sağlam proje kurtarma. Taşınabilir dosya tekrar üretildi.
+- tests/workspace.mjs ile Node sayısı 378 oldu. tests/recovery.py ve tests/dashboard.py üç motorda geçti. Büyük medya yükü ve localStorage sekme çakışmaları açık.
+- Sonraki adım yerel şablonlarda müşteriye özel alanları temizleyen bağımsız kopya ve şablon yönetimi. Ardından müşteri dizini, medya ve kimlik altyapısı.

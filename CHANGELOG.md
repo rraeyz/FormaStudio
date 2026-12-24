@@ -18,3 +18,4 @@
 - Kart ve liste görünümü, arşivleme, geri çıkarma, proje bazında çoğaltma ve adlandırma eklendi.
 - Çalışma alanı içe aktarımında özgün düzenleme zamanı korunuyor.
 - Yerel HTTP ve doğrudan dosya kontrolleri ayrıldı. Yerleşim taramasına 430 ve 1280 piksel eklendi.
+- İki sekmenin birbirinin IndexedDB kaydını ezmesi önlendi. Kayıt hatasında tekrar deneme ve bozuk veriden proje kurtarma eklendi.

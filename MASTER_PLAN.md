@@ -6,7 +6,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Başlangıç testleri, editör görüntüleri ve çıktı incelemesi.
 - [x] Çalışma alanı yedeğinde tarih, favori ve klasör koruması.
 - [x] HTTP ile dosya testlerini ayırma, üç motor seçeneği.
-- [ ] Kota, bozuk kayıt kurtarma, çoklu sekme çakışmaları ve büyük medya stres testleri.
+- [x] Benzetilmiş kota hatası, bozuk kayıt kurtarma ve IndexedDB sekme çakışmaları.
+- [ ] Büyük medya stres testi ve gerçek kota sınırı.
 - [ ] Çevrimdışı açılış ve temiz kurulumda Docker doğrulaması.
 
 ## P1 · Platform

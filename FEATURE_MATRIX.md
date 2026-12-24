@@ -19,3 +19,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Bağımsız medya arşivi ve yayın takvimi | Eksik | Mevcut proje içi görseller ayrı medya arşivi sunmuyor |
 | WCAG ve performans hedefleri | Test edilmedi | Bu sürüm için ölçüm yok |
 | Docker | Kısmen çalışıyor | Compose sözdizimi doğrulandı. Yeni konteyner çalıştırılmadı |
+| Yerel kurtarma | Çalışıyor ve doğrulandı | Üç motorda geçici oturum, ham veri ve sağlam kopya |
+| Çakışma önleme | Kısmen çalışıyor | IndexedDB sekmeleri korunuyor. localStorage için atomik garanti yok |

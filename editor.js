@@ -26,12 +26,28 @@ function connect(){
     db.onsuccess=()=>resolve(db.result);
   });
 }
+let revision=0,saveWarning='',damagedRecord=null;
 function read(){
   return new Promise((resolve,reject)=>{
-    const req=storage.transaction('workspace').objectStore('workspace').get('v2');
-    req.onerror=()=>reject(req.error);
-    req.onsuccess=()=>resolve(req.result);
+    const tx=storage.transaction('workspace'),store=tx.objectStore('workspace');
+    const data=store.get('v2'),stamp=store.get('revision');
+    tx.onabort=()=>reject(tx.error);
+    tx.oncomplete=()=>{
+      revision=stamp.result??0;
+      resolve(data.result);
+    };
   });
+}
+function saveStatus(text,warning=''){
+  $('status').textContent=text;
+  saveWarning=warning;
+  const notice=$('save-warning');
+  if(notice){
+    notice.hidden=!warning;
+    notice.textContent=warning;
+  }
+  const retry=$('save-retry');
+  if(retry)retry.hidden=!warning||temporary;
 }
 function save(changed=true){
   if(teamEnabled){if(changed)unsaved.add(state.active);teamStatus();return;}
@@ -39,28 +55,47 @@ function save(changed=true){
   if(temporary)return;
   const id=++version;
   const done=()=>{
-    if(id===version){
-      dirty=false;saving=false;
-      $('status').textContent='✓ Bu cihazda kayıtlı';
-    }
+    if(id!==version)return;
+    dirty=false;saving=false;
+    saveStatus('✓ Bu cihazda kayıtlı');
   };
-  const fail=()=>{
+  const fail=error=>{
     if(id!==version)return;
     saving=false;
-    $('status').textContent='Kaydedilemedi';
-    if(!dirty)alert('Yerel kayıt başarısız. Çıkmadan önce Projeler menüsünden JSON yedeği al.');
+    const reason=temporary?'Başka bir sekme daha yeni bir kayıt oluşturdu. Bu sekmede otomatik kayıt durdu. Yedek alıp sayfayı yenile.':
+      error?.name==='QuotaExceededError'?'Depolama alanı dolu. JSON yedeği al, alan aç ve tekrar dene.':
+      'Yerel kayıt başarısız. Çıkmadan önce Projeler menüsünden JSON yedeği al.';
+    saveStatus(temporary?'Kayıt çakışması':'Kaydedilemedi',reason);
+    const notify=!dirty;
     dirty=true;
+    if(notify)alert(reason);
   };
   try{
     if(!storage){
       localStorage.setItem('formastudio.v2',JSON.stringify(state));done();return;
     }
+    // Read and advance the stamp inside the same serialized write transaction.
     saving=true;
     $('status').textContent='Kaydediliyor…';
-    const tx=storage.transaction('workspace','readwrite');
-    tx.oncomplete=done;tx.onabort=fail;
-    tx.objectStore('workspace').put(state,'v2');
-  }catch{fail();}
+    const tx=storage.transaction('workspace','readwrite'),store=tx.objectStore('workspace');
+    const stamp=store.get('revision');
+    let next,writeError;
+    tx.oncomplete=()=>{
+      if(next!==undefined){revision=next;done();}
+    };
+    tx.onabort=()=>fail(writeError||tx.error);
+    stamp.onsuccess=()=>{
+      if(id!==version)return;
+      if((stamp.result??0)!==revision){
+        temporary=true;tx.abort();return;
+      }
+      try{
+        next=revision+1;
+        store.put(state,'v2');
+        store.put(next,'revision');
+      }catch(error){writeError=error;tx.abort();}
+    };
+  }catch(error){fail(error);}
 }
 window.onbeforeunload=e=>{if(dirty||saving){e.preventDefault();e.returnValue=true;}};
 function snapshot(){return {p:current(),page,selected,tab};}
@@ -580,13 +615,24 @@ function exportDialog(){
 }
 async function start(){
   document.querySelector('header').inert=true;
+  let saved,raw;
   if(!teamEnabled)try{
     try{storage=await connect();}catch{storage=null;}
-    const saved=(storage&&await read())||JSON.parse(localStorage.getItem('formastudio.v2')||localStorage.getItem('formastudio.v1')||'null');
-    if(saved){
-      state={...verifyWorkspace(saved),preferences:saved.preferences||{}};
+    if(storage)saved=await read();
+    if(saved===undefined){
+      raw=localStorage.getItem('formastudio.v2')??localStorage.getItem('formastudio.v1');
+      if(raw!=null)saved=JSON.parse(raw);
     }
-  }catch{alert('Kayıt açılamadı. Yeni çalışma geçici olacak, JSON yedeği al.');storage=null;temporary=true;dirty=true;}
+    if(saved!==undefined)state={...verifyWorkspace(saved),preferences:saved.preferences||{}};
+  }catch{
+    const recovered=recoverWorkspace(saved);
+    if(recovered)state={...recovered,preferences:{}};
+    damagedRecord=raw??saved;
+    temporary=true;dirty=true;
+    saveWarning=(recovered?recovered.projects.length+' / '+saved.projects.length+' proje kurtarıldı. ':'Kayıt açılamadı. ')+
+      'Geçici oturum. Özgün kayıt korunuyor. Projeler menüsünden yedek al.';
+    alert(saveWarning);
+  }
   document.querySelector('header').inert=false;
   Object.entries(tabs).forEach(([id,[label,path]])=>{
     const b=button(label,()=>switchTab(id));b.dataset.tab=id;

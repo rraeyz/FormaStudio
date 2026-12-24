@@ -148,3 +148,9 @@ Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenl
 **İşlemler** menüsünden proje adını değiştir, bağımsız kopya oluştur veya arşivle. Proje adı sitedeki marka adını değiştirmez. Açık projeyi arşivlediğinde başka bir proje açılır. Son açık proje için önce bir kopya oluştur. **Arşiv → Arşivden çıkar** ile projeyi tekrar kullanabilirsin.
 
 **Yedeklere git → Tüm projeleri yedekle** arşivi ve sürümleri de kaydeder. **JSON yedeği içe aktar** mevcut kayıtları koruyarak bağımsız kopyalar ekler. Özel müşteri bilgileri içeren bu dosyaları güvenli bir yerde sakla. Ekip oturumundaki proje merkezi yalnızca sekmedeki kopyaları kapsar.
+
+### Kayıt sorunu yaşarsan
+
+- **Kayıt çakışması** gördüğünde o sekmeden **Projeler → Tüm projeleri yedekle** seçeneğini kullan. Sayfayı yenilediğinde diğer sekmenin son kaydı açılır. Gerekirse yedeğini kopyalar olarak içe aktar. Bu koruma aynı adreste güncel sürümle açılan IndexedDB sekmeleri için geçerlidir.
+- **Kaydedilemedi** uyarısında önce yedek indir. Yeterli alan açtıktan sonra **Projeler → Kaydı tekrar dene** düğmesini kullan. Tarayıcı verilerini silmek projeleri de siler.
+- **Geçici oturum** açıldığında okunabilen projeler gösterilir. Özgün kayıt değiştirilmez. **Özgün kaydı indir** ile ham veriyi, **Tüm projeleri yedekle** ile açılabilen projeleri kaydet. Sağlam yedeği temiz bir tarayıcı profilinde içe aktar ve doğrula. Geçici oturumdaki düzenlemeler sekmeyi kapattığında kaybolur.

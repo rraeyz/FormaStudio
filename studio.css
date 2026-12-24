@@ -261,3 +261,4 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
   .dash-list .dash-menu{padding:0 16px 6px}
   .backup-panel{grid-template-columns:1fr}
 }
+.dashboard .dash-warning{font-size:14px;font-weight:600;background:var(--paper);border-left:4px solid #c07822;color:var(--ink);padding:15px}

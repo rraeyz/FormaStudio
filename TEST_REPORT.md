@@ -39,3 +39,9 @@ Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop
 - tests/dashboard.py üç motorda arşiv, geri alma, kopyalama, adlandırma, görünüm, kalıcı kayıt ve çalışma alanı yedeğini doğruladı. Örnekler test-output altında.
 - WebKit tam editör senaryosu önizlemeye sürüklemede durdu. WebKit 26.5 için sistem Playwright 1.62 ve yerel Debian kitaplıkları kullanıldı. Kitaplıklar kullanıcı dizininde olduğundan otomatik sistem bağımlılığı denetimi yerine eksik kitaplıklar elle denetlendi. Chromium ve Firefox testleri Playwright 1.52 ile çalıştırıldı.
 - Doğrudan dosya testi yönetilen Chromium'da erişim engeli aldı. HTTP sonucu bu testi kapsamıyor.
+
+## Kayıt güvenilirliği
+
+- `node --test test.mjs tests/*.mjs` 378 test geçti. Üç yeni test bozuk proje, arşiv ve eksik üst veri durumlarını kapsıyor.
+- `tests/recovery.py` ve `tests/dashboard.py` Chromium, Firefox ve WebKit ile geçti. İki sekme aynı başlangıç sürümünü okuduğunda ikinci sekme ilk kaydı ezmedi. Mobil genişlikte JSON kopyası indirildi. Bozuk ve sağlam projenin birlikte olduğu kayıttan sağlam proje ve klasörü ayrıldı.
+- Kota denemesinde tarayıcıya QuotaExceededError enjekte edildi. Önceki kayıt korundu ve tekrar deneme sonrası yeni değer açıldı. Gerçek disk doluluğu ve fiziksel telefon ölçülmedi.

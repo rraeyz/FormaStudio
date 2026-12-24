@@ -16,3 +16,9 @@ Proje şeması sürüm 2. model.js eski sürümü dönüştürür ve desteklenen
 ## Kararlar
 
 Tarayıcı API'leri ve mevcut derleyici korunur. Yeni çalışma zamanı bağımlılığı eklemeden önce lisans, paket boyutu, çevrimdışı çalışabilirlik ve bakım yükü belgelenir. Ekip veya müşteri hesaplarına geçiş mevcut anahtarların otomatik olarak yönetici yetkisi kazanmasına yol açmamalıdır.
+
+## Yerel kayıt tutarlılığı
+
+IndexedDB çalışma alanında v2 kaydıyla aynı işlem içinde ayrı bir revision sayacı tutulur. Eski kayıtlarda sayaç sıfır kabul edilir. Yazma işlemi okunan sayacı en son açılış veya başarılı yazma değeriyle karşılaştırır. Çakışmada sekme geçici çalışmaya geçer. Başarı yalnız işlem tamamlandığında gösterilir. localStorage yedek yolunda bu atomik karşılaştırma yoktur.
+
+Normal içe aktarma bir bozuk proje varsa tüm dosyayı reddeder. Açılışta kurtarma ayrı bir akıştır. Sağlam projeler ve onlara ait üst veriler özgün sıra ilişkisiyle alınır, geçici oturum otomatik kayıt yapmaz.

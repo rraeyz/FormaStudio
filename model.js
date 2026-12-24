@@ -514,3 +514,20 @@ function verifyWorkspace(value){
   meta[value.active].archived=false;
   return {active:value.active,projects,meta};
 }
+
+// Recovery is only for local startup. Explicit imports stay all-or-nothing.
+function recoverWorkspace(value){
+  if(!Array.isArray(value?.projects))return null;
+  const projects=[],meta=[];
+  let active=-1;
+  value.projects.forEach((raw,i)=>{
+    let project;
+    try{project=verifyProject(raw);}catch{return;}
+    if(i===value.active)active=projects.length;
+    projects.push(project);meta.push(projectMeta(value.meta?.[i]));
+  });
+  if(!projects.length)return null;
+  if(active<0)active=Math.max(0,meta.findIndex(m=>!m.archived));
+  meta[active].archived=false;
+  return {active,projects,meta};
+}

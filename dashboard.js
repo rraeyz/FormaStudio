@@ -27,6 +27,14 @@ function backupPanel(){
     button('Tüm projeleri yedekle',()=>download('forma-workspace.local.json',
       JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects,meta:state.meta}),'application/json'),'wide'),
     l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi ve sürümleri de kapsar.'),size);
+  if(damagedRecord!=null){
+    box.append(button('Özgün kaydı indir',()=>{
+      try{
+        const raw=typeof damagedRecord==='string'?damagedRecord:JSON.stringify(damagedRecord);
+        download('forma-kurtarma.local.json',raw,'application/json');
+      }catch{alert('Özgün kayıt JSON biçimine dönüştürülemedi.');}
+    }));
+  }
   if(!teamEnabled&&typeof navigator!=='undefined'&&navigator.storage?.estimate){
     navigator.storage.estimate().then(({usage,quota})=>{
       if(!Number.isFinite(usage)||!quota)return;
@@ -172,7 +180,11 @@ function projectsDialog(){
     temporary?'Geçici oturum. Çıkmadan önce yedek al.':'Bu tarayıcıdaki çalışmalar';
   rail.append(button('Yedeklere git',()=>content.querySelector('.backup-panel button').focus()),
     button('Tercihler',()=>$('workspace').click()),el('p',note));
-  content.append(top,filters,list,backupPanel());root.append(rail,content);
+  const warning=el('p',saveWarning,'dash-warning');
+  warning.id='save-warning';warning.hidden=!saveWarning;warning.setAttribute('role','alert');
+  const retry=button('Kaydı tekrar dene',()=>save(false));
+  retry.id='save-retry';retry.hidden=!saveWarning||temporary;
+  content.append(top,warning,retry,filters,list,backupPanel());root.append(rail,content);
   showDialog('Proje merkezi',root);
   $('dialog').scrollTop=0;
 }
