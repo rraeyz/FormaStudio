@@ -17,6 +17,7 @@ jobs:
       - run: node --test test.mjs tests/*.mjs
       - run: python -m pip install playwright==1.52.0
       - run: python tests/browser.py
+      - run: python tests/dashboard.py
       - run: python tests/layouts.py
       - run: FORMA_TEST_FILES=1 python tests/browser.py
       - run: FORMA_TEST_FILES=1 python tests/layouts.py

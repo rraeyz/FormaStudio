@@ -242,7 +242,9 @@ function sortLine(i,count,label,open,reorder,active){
   return line;
 }
 function showDialog(title,...nodes){
-  modal.replaceChildren(el('h2',title),...nodes);
+  const heading=el('h2',title);heading.id='dialog-title';
+  $('dialog').setAttribute('aria-labelledby',heading.id);
+  modal.replaceChildren(heading,...nodes);
   if(!$('dialog').open)$('dialog').showModal();
 }
 function chooseBlock(title,fn){
@@ -557,90 +559,6 @@ function download(file,data,type='text/html;charset=utf-8'){
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-function projectMeta(value){
-  const history=[];
-  if(Array.isArray(value?.history))for(const item of value.history){
-    if(typeof item?.title!=='string'||!Number.isSafeInteger(item.time))continue;
-    try{history.push({title:item.title.slice(0,80),time:item.time,project:verifyProject(item.project)});}
-    catch{ /* An unreadable snapshot must not block opening the live project. */ }
-  }
-  return {history,folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
-    starred:value?.starred===true,edited:Number.isSafeInteger(value?.edited)&&value.edited>0&&value.edited<8640000000000000?value.edited:0};
-}
-function projectsDialog(){
-  const list=el('div','','library'),search=el('input');
-  search.placeholder='Marka, proje veya müşteri ara';search.ariaLabel=search.placeholder;
-  let sort='recent',onlyStars=false,folder='',phase='',limit=9;
-  const filters=el('div','','filters');
-  const star=button('☆ Favoriler',()=>{
-    onlyStars=!onlyStars;star.textContent=onlyStars?'★ Favoriler':'☆ Favoriler';
-    star.setAttribute('aria-pressed',String(onlyStars));reset();
-  });
-  const reset=()=>{limit=9;display();};
-  const folders=()=>[...new Set(state.projects.map((_,i)=>state.meta[i]?.folder).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
-  function updateFilters(){
-    const names=folders();
-    if(!names.includes(folder))folder='';
-    filters.replaceChildren(search,
-      select('Sıralama',sort,{recent:'Son düzenlenen',name:'Proje adı'},v=>{sort=v;reset();}),
-      select('Klasör',folder,{'':'Tümü',...listOptions(names)},v=>{folder=v;reset();}),
-      select('Durum',phase,{'':'Tümü',...listOptions(phases)},v=>{phase=v;reset();}),star);
-  }
-  function display(){
-    const query=search.value.trim().toLocaleLowerCase('tr');
-    const entries=state.projects.map((p,i)=>({p,i,m:state.meta[i]??=projectMeta()}))
-      .filter(({p,m})=>(!onlyStars||m.starred)&&(!folder||folder===m.folder)&&(!phase||phase===p.phase)
-        &&[projectTitle(p),p.client,p.brand,m.folder,p.sector].join(' ').toLocaleLowerCase('tr').includes(query))
-      .sort((a,b)=>sort==='name'?projectTitle(a.p).localeCompare(projectTitle(b.p),'tr'):b.m.edited-a.m.edited||b.i-a.i);
-    list.replaceChildren();
-    if(!entries.length)list.append(el('p','Bu filtrelerle eşleşen proje yok.'));
-    for(const {p,i,m} of entries.slice(0,limit)){
-      const card=el('article','','project-card');
-      const open=button('',()=>openProject(i),'project wide'+(i===state.active?' active':''));
-      const clip=el('span','','miniature'),preview=el('iframe');
-      preview.setAttribute('sandbox','');preview.tabIndex=-1;preview.title=projectTitle(p);
-      preview.srcdoc=render(p,0,false,'off');clip.append(preview);
-      open.append(clip,el('b',(unsaved.has(i)?'● ':'')+projectTitle(p)),
-        el('span',[p.client,p.phase,p.pages.length+' sayfa'].filter(Boolean).join(' · '),'small'),
-        el('span',m.edited?new Date(m.edited).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}):p.sector,'small'));
-      const favorite=button(m.starred?'★':'☆',()=>{
-        m.starred=!m.starred;save(false);display();
-      },'',m.starred?'Favorilerden çıkar':'Favorilere ekle');
-      const move=button(m.folder||'Klasöre taşı',()=>{
-        const name=prompt('Klasör adı · Klasörden çıkarmak için boş bırak',m.folder);
-        if(name===null)return;
-        m.folder=name.trim().slice(0,60);save(false);updateFilters();reset();
-      });
-      card.append(open,group(favorite,move));list.append(card);
-    }
-    if(entries.length>limit)list.append(button('Daha fazla göster',()=>{limit+=9;display();}));
-  }
-  search.oninput=reset;updateFilters();display();
-  const file=el('input');file.type='file';file.accept='.json';
-  file.onchange=async()=>{
-    if(!file.files[0])return;
-    try{
-      const value=JSON.parse(await file.files[0].text());
-      if(value?.type!=='forma-workspace-1')return add(verifyProject(value));
-      const projects=value.projects.map(verifyProject);
-      if(!Number.isInteger(value.active)||!projects[value.active])throw Error();
-      if(!confirm(projects.length+' proje bağımsız kopyalar olarak eklenecek. Devam edilsin mi?'))return;
-      const offset=state.projects.length;
-      state.projects=state.projects.concat(projects);
-      projects.forEach((_,i)=>state.meta[offset+i]=projectMeta(value.meta?.[i]));
-      if(teamEnabled)projects.forEach((_,i)=>unsaved.add(offset+i));
-      openProject(offset+value.active);
-    }
-    catch{alert('Dosya okunamadı. Geçerli bir FormaStudio JSON yedeği seç.');}
-  };
-  const l=el('label','Proje veya çalışma alanı yedeğini aç');l.append(file);
-  showDialog('Projeler',group(button('+ Yeni proje',wizard,'primary'),button('Çoğalt',()=>add({...structuredClone(current()),projectName:projectTitle(current())+' · Kopya'}))),
-    filters,el('p',teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':'Yalnızca bu tarayıcıya kayıtlı. Önemli projelerin JSON yedeğini al.'),list,
-    button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
-    button('Tüm projeleri yedekle',()=>download('forma-workspace.local.json',
-      JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects,meta:state.meta}),'application/json'),'wide'),
-    el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği bu sekmedeki projeleri kapsar.'),l);
-}
 function exportDialog(){
   const p=current(),issues=audit(p);
   showDialog('Dışa aktar',el('p',issues.length?issues.length+' öneri var. Kontrol sekmesini gözden geçir.':'Temel içerik kontrolleri geçti.'),
@@ -666,9 +584,7 @@ async function start(){
     try{storage=await connect();}catch{storage=null;}
     const saved=(storage&&await read())||JSON.parse(localStorage.getItem('formastudio.v2')||localStorage.getItem('formastudio.v1')||'null');
     if(saved){
-      const projects=saved.projects.map(verifyProject);
-      if(!Number.isInteger(saved.active)||!projects[saved.active])throw Error();
-      state={active:saved.active,projects,preferences:saved.preferences||{},meta:projects.map((_,i)=>projectMeta(saved.meta?.[i]))};
+      state={...verifyWorkspace(saved),preferences:saved.preferences||{}};
     }
   }catch{alert('Kayıt açılamadı. Yeni çalışma geçici olacak, JSON yedeği al.');storage=null;temporary=true;dirty=true;}
   document.querySelector('header').inert=false;
@@ -691,7 +607,7 @@ async function start(){
     $('expand').textContent=full?'Editöre dön ↙':'Tam ekran ⤢';
   };
   const prefs=state.preferences;
-  state.preferences={dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
+  state.preferences={list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
   if(document.body)workspaceControls();
   $('status').textContent=dirty?'Geçici oturum':'Yerel çalışma';
   if(teamEnabled){

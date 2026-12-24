@@ -1,0 +1,21 @@
+# Özellik matrisi
+
+Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi tüm modülün doğrulandığı anlamına gelmez.
+
+| Özellik | Durum | Kanıt veya eksik |
+|---|---|---|
+| Proje merkezi | Çalışıyor ve doğrulandı | Üç motorda kopya, yeniden adlandırma, arşiv, favori, filtre, liste, yeniden açma ve yedek |
+| JSON yedeği | Çalışıyor ve doğrulandı | Çalışma alanı mevcut projelere eklenir. Tarih ve arşiv korunur |
+| Sürüm geçmişi ve geri alma | Çalışıyor ve doğrulandı | Adlandırılmış sürümü geri yükleme ve geri alma Node testinde |
+| Taşınabilir HTML | Kısmen çalışıyor | HTTP üzerinden tek dosya açılıyor. Yönetilen Chromium doğrudan dosyayı engelliyor |
+| Görsel düzenleme | Kısmen çalışıyor | Chromium fare ile sürükleme geçti. Firefox sentetik. WebKit sürükleme senaryosu başarısız |
+| İç içe yerleşim ve çoklu seçim | Eksik | Katman modeli gerekiyor |
+| Tasarım alternatifleri | Kısmen çalışıyor | 24 × 3 çıktı genişlik kontrolünde. Sektör bazında görsel çeşitlilik onayı yok |
+| HTML, ZIP, kaynak ve sunucu çıktısı | Çalışıyor ve doğrulandı | Chromium ve Firefox HTTP akışı, Node sunucusunda örnek sipariş ve mesaj |
+| Ekip erişimi | Kısmen çalışıyor | İki rol, alan ayrımı ve revizyon testleri geçiyor. Hesap yönetimi eksik |
+| İşletme yönetimi ve ticaret | Kısmen çalışıyor | Talep, stok ve randevu testleri mevcut. Tam CMS ve müşteri hesapları eksik |
+| Gerçek ödeme | Test edilmedi | Yalnızca yerel simülasyon |
+| Müşteri oturumu ve hesap kurtarma | Eksik | Takip kodu hesap yerine geçmez |
+| Bağımsız medya arşivi ve yayın takvimi | Eksik | Mevcut proje içi görseller ayrı medya arşivi sunmuyor |
+| WCAG ve performans hedefleri | Test edilmedi | Bu sürüm için ölçüm yok |
+| Docker | Kısmen çalışıyor | Compose sözdizimi doğrulandı. Yeni konteyner çalıştırılmadı |

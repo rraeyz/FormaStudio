@@ -493,3 +493,24 @@ function seededDirections(p,seed){
   }
   return results;
 }
+
+function projectMeta(value){
+  const history=[];
+  if(Array.isArray(value?.history))for(const item of value.history){
+    if(typeof item?.title!=='string'||!Number.isSafeInteger(item.time))continue;
+    try{history.push({title:item.title.slice(0,80),time:item.time,project:verifyProject(item.project)});}
+    catch{ /* An unreadable snapshot must not block opening the live project. */ }
+  }
+  return {history,archived:value?.archived===true,folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
+    starred:value?.starred===true,edited:Number.isSafeInteger(value?.edited)&&value.edited>0&&value.edited<8640000000000000?value.edited:0};
+}
+
+// Normalize all projects before changing the current workspace.
+function verifyWorkspace(value){
+  if(!Array.isArray(value?.projects)||!Number.isInteger(value.active)||!value.projects[value.active])
+    throw Error('Geçersiz çalışma alanı');
+  const projects=value.projects.map(verifyProject);
+  const meta=projects.map((_,i)=>projectMeta(value.meta?.[i]));
+  meta[value.active].archived=false;
+  return {active:value.active,projects,meta};
+}

@@ -140,3 +140,11 @@ Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenl
 **Dışa aktar → Kaynak paketi** ayrı CSS, gerektiğinde JS, görseller ve 404 sayfası üretir. Özel 404 sayfasını kullanmak için bir sayfaya 404 sabit adresini ver. Alt dizine yayınlarken HTTPS site adresine dizini ekle. Hosting üzerinde bulunamayan yolları 404 durum koduyla bu sayfaya yönlendir. Geçerli site adresi, sayfa ve site için Schema.org verilerini de etkinleştirir.
 
 [Test sonuçları](TEST_REPORT.md) · [Kalan işler](TASKS.md) · [Yol haritası](ROADMAP.md)
+
+## Proje merkezi
+
+Üst çubuktaki **Projeler** düğmesi tüm çalışma alanını açar. Kartlarda site önizlemesi, liste görünümünde daha sıkı bir düzen bulunur. Seçimin bu tarayıcıda saklanır. Arama, durum ve klasör filtrelerini favorilerinle birlikte kullanabilirsin.
+
+**İşlemler** menüsünden proje adını değiştir, bağımsız kopya oluştur veya arşivle. Proje adı sitedeki marka adını değiştirmez. Açık projeyi arşivlediğinde başka bir proje açılır. Son açık proje için önce bir kopya oluştur. **Arşiv → Arşivden çıkar** ile projeyi tekrar kullanabilirsin.
+
+**Yedeklere git → Tüm projeleri yedekle** arşivi ve sürümleri de kaydeder. **JSON yedeği içe aktar** mevcut kayıtları koruyarak bağımsız kopyalar ekler. Özel müşteri bilgileri içeren bu dosyaları güvenli bir yerde sakla. Ekip oturumundaki proje merkezi yalnızca sekmedeki kopyaları kapsar.

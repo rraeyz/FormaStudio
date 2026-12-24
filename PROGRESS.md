@@ -6,3 +6,10 @@
 - Tarayıcı araçları tests/runtime.py içinde. tests/browser.py geçici profili yayımlanan test dosyalarından ayırır. tests/layouts.py artık 11 genişlik kullanır. CI içinde doğrudan dosya senaryoları da korunur.
 - Node 24 ile `node --test tests/editor.mjs` geçti. Playwright 1.52 ile `.venv/bin/python tests/browser.py` Chromium ve Firefox HTTP akışında geçti. Firefox sürükleme olayları sentetik. Chromium ve WebKit yerleşim taramalarında 792 kontrol geçti.
 - Açık konu WebKit düzenleyici sürüklemesi. Korumalı önizlemede olay dinleyicilerini incele. Ardından proje merkezini geliştir.
+
+## 2 · Yerel proje merkezi
+
+- dashboard.js ile proje gezinmesi, kart ve liste, yeniden adlandırma, çoğaltma, arşiv ve yedekler ayrıldı. index.html ve studio.css güncellendi. model.js içinde ortak çalışma alanı doğrulaması kullanılıyor. editor.js kayıt ve açılışı yönetiyor.
+- `node build.mjs` taşınabilir dosyayı üretti. `node --test test.mjs tests/*.mjs` 375 başarılı. tests/dashboard.py üç motorda geçti. Her motorda 792 düzen kontrolü geçti.
+- WebKit sürükleme testi korumalı çerçevede başarısız. Olay dinleyicisi değişikliği çözmediği için geri alındı. Korumayı gevşetme.
+- Sıradaki iş bozuk yerel veriden sağlam projeleri ayırıp özgün kayıt üzerine yazmadan kurtarma ve kota hatasında tekrar deneme.

@@ -1,0 +1,18 @@
+# Mimari
+
+## Ürün sınırları
+
+- Yerel Studio, index.html içindeki sıralı betiklerle veya bunların tek dosyaya gömülmüş eşdeğeriyle çalışır. Kullanıcı hesabı gerekmez. build.mjs kaynakları okuyarak FormaStudio.html üretir.
+- Ekip Studio, team.mjs ile aynı taşınabilir editörü ekip kipinde sunar. SQLite çalışma alanı, üye ve revizyonları ayırır. Ekip kipinde yerel projeler kendiliğinden aktarılmaz.
+- İşletme yönetimi ve ziyaretçi uygulaması üretilen sunuculu pakette çalışır. service.js sunucu kaynaklarını oluşturur. Yönetici ve müşteri verileri Studio üyeliklerinden ayrıdır.
+- engine.js ve experience.js yayın görünümünü, export.js statik ve kaynak paketlerini hazırlar. Proje yedeği özel içerik taşır ve yayın çıktısı olarak dağıtılmaz.
+
+## Veri akışı
+
+Proje şeması sürüm 2. model.js eski sürümü dönüştürür ve desteklenen alanları doğrular. Yerel kayıtta IndexedDB içindeki forma-studio / workspace / v2 kullanılır. IndexedDB açılamadığında localStorage kullanılır. Projeler ile üst veriler aynı dizin sırasındadır. Ekran filtreleri bu sıralamayı değiştirmemelidir.
+
+Çalışma alanı JSON türü forma-workspace-1. İçe aktarma mevcut projelere kopyalar ekler. Düzenlenme zamanı yalnızca içerik değişikliğinde yenilenir. Geri alma zinciri aktif projeyle sınırlıdır. Adlandırılmış sürümler yerel üst veridedir. Kalıcı kimliklere geçmeden önce eski JSON örnekleriyle dönüşüm testi eklenmelidir.
+
+## Kararlar
+
+Tarayıcı API'leri ve mevcut derleyici korunur. Yeni çalışma zamanı bağımlılığı eklemeden önce lisans, paket boyutu, çevrimdışı çalışabilirlik ve bakım yükü belgelenir. Ekip veya müşteri hesaplarına geçiş mevcut anahtarların otomatik olarak yönetici yetkisi kazanmasına yol açmamalıdır.

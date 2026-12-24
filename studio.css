@@ -189,3 +189,75 @@ body[data-theme=dark] :is(input,textarea,button,select,#panel input[type=file],.
 body[data-theme=dark] button:is(:hover,.active),body[data-theme=dark] #tabs button.active{background:var(--wash);color:var(--accent)}
 body[data-theme=dark] button.primary{background:#634bed;color:white}
 .photo-start button:nth-child(3){grid-column:1/-1}
+
+/* Proje merkezi */
+#dialog:has(.dashboard){
+  --desk:#f5f7fa;--paper:white;--mark:#116558;--tint:#e2f3ee;
+  width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border-radius:0;
+  background:var(--desk);color:var(--ink);overscroll-behavior:contain
+}
+body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--mark:#97e2ce;--tint:#233e3a}
+#dialog:has(.dashboard)>form{position:absolute;right:20px;top:13px}
+#dialog:has(.dashboard)>form button{width:40px;height:40px}
+#modal:has(.dashboard)>h2{margin:0;padding:20px 24px;height:66px;background:var(--paper);border-bottom:1px solid var(--line)}
+.dashboard{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:calc(100dvh - 66px)}
+.dash-rail{background:var(--paper);border-right:1px solid var(--line);padding:28px 16px;display:flex;flex-direction:column;gap:6px}
+#dialog .dashboard .dash-rail button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:none;background:transparent;color:var(--sub)}
+#dialog .dashboard .dash-rail button:hover,#dialog .dashboard .dash-link[aria-pressed=true]{background:var(--tint);color:var(--mark)}
+.dash-rail svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.dash-link span{margin-left:auto;font-variant-numeric:tabular-nums}
+.dash-rail p{padding:14px 12px;border-top:1px solid var(--line)}
+.dash-content{padding:clamp(20px,3vw,48px);width:100%;max-width:1520px;margin:0 auto;min-width:0}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dash-top h3{font-size:clamp(22px,2.4vw,34px);letter-spacing:-.045em;margin:0}
+.dash-summary{font-size:14px;margin:3px 0}
+#dialog .dashboard .primary{background:#116558;border-color:transparent;color:white}
+#dialog .dashboard .primary:hover{background:#094b41}
+.dashboard .filters{margin:24px 0;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(0,1fr)) auto}
+.dashboard .filters :is(input,select,button){height:42px}
+.dashboard .library{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.dashboard .project-card{background:var(--paper);border-radius:12px;padding:0;align-self:start}
+#dialog .dashboard .project{background:transparent;color:inherit;padding:12px;text-align:left;white-space:normal;width:100%}
+#dialog .dashboard .project:hover{background:var(--tint);color:var(--mark)}
+.dashboard .project:disabled{opacity:1}
+.dashboard .dash-info{padding:4px;line-height:1.55}
+.dash-info b{font-size:17px;letter-spacing:-.025em}
+.project .dash-current{float:right;font-size:11px;font-weight:650;background:var(--tint);color:var(--mark);padding:2px 7px;border-radius:4px;margin-left:6px}
+.dashboard .project-card .group{padding:4px 12px;margin:0;border-top:1px solid var(--line);flex-wrap:nowrap}
+#dialog .dashboard .group button{color:var(--mark);background:transparent;min-height:40px;overflow-wrap:anywhere}
+.dashboard .group .dash-star{font-size:21px;flex:0 0 42px}
+.dash-menu{padding:0 16px 8px}
+.dash-menu summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:13px}
+.dash-menu div{display:grid;gap:6px;padding-bottom:6px}
+.dash-list.library{grid-template-columns:1fr;gap:8px}
+.dash-list .project-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,25%) minmax(140px,22%);align-items:center}
+.dash-list .project-card .group{border:0}
+.dash-list .dash-menu{padding:8px}
+.dash-empty{grid-column:1/-1;text-align:center;padding:40px 16px;border:1px dashed var(--line)}
+.dash-empty p{font-size:15px}
+.backup-panel{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.backup-panel h3,.backup-panel p,.backup-panel label{grid-column:1/-1;margin:0;min-width:0}
+.backup-panel h3{font-size:18px}
+.backup-panel .wide{margin:0}
+.dashboard .dash-import{position:relative;padding:14px;border:1px dashed var(--sub);text-align:center;cursor:pointer;border-radius:8px}
+.dash-import input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.dash-import:focus-within{outline:3px solid var(--mark)}
+.dash-import:hover{background:var(--tint)}
+.dashboard :focus-visible{outline-color:var(--mark)}
+.dashboard .project-card .project:focus-visible{outline-offset:-3px}
+@media(max-width:1070px){
+  .dashboard{grid-template-columns:1fr;display:block}
+  .dash-rail{padding:10px 16px;flex-direction:row;flex-wrap:wrap;border:0;border-bottom:1px solid var(--line)}
+  .dash-rail p{margin:0;padding:10px;border:0}
+}
+@media(max-width:760px){
+  .dashboard .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dash-content{padding:16px}
+  #dialog .dashboard .dash-rail button{padding:10px 6px;gap:5px;font-size:12px}
+  .dash-rail{padding:8px;gap:3px}
+  .dash-rail svg{display:none}
+  .dash-rail p{padding:8px 6px}
+  .dash-list .project-card{display:flex;align-items:stretch}
+  .dash-list .dash-menu{padding:0 16px 6px}
+  .backup-panel{grid-template-columns:1fr}
+}

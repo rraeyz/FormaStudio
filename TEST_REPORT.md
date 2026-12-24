@@ -30,3 +30,12 @@ Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop
 ## Sayfa oluşturma
 
 375 Node testi geçti. Chromium’da boş adın engellenmesi, Türkçe adın dosya adına dönüşmesi, Enter ile oluşturma, hazır içerik ekleme ve menü etiketini değiştirme sınandı. Brave’de 360 piksel genişlikte taşınabilir editörden eklenen sayfa yenilemeden sonra tekrar açıldı.
+
+## Proje merkezi ve taşınabilir çıktı
+
+- Node 24.22.3 ile 375 test geçti. Çalışma alanı kopyalanırken aktif projenin tarihinin korunması regresyon testine eklendi.
+- Chromium ve Firefox ile HTTP üzerinden editör, dışa aktarım, bağımsız ZIP, yeniden açılış ve sunuculu örnek geçti. Firefox sürükleme adımı sentetik olaylar kullanır.
+- Chromium, Firefox ve WebKit ile tests/layouts.py her motorda 792 kontrolü geçti. 24 sektör, 3 tasarım ve 320, 360, 390, 412, 430, 768, 1024, 1280, 1366, 1440, 1920 piksel kullanıldı.
+- tests/dashboard.py üç motorda arşiv, geri alma, kopyalama, adlandırma, görünüm, kalıcı kayıt ve çalışma alanı yedeğini doğruladı. Örnekler test-output altında.
+- WebKit tam editör senaryosu önizlemeye sürüklemede durdu. WebKit 26.5 için sistem Playwright 1.62 ve yerel Debian kitaplıkları kullanıldı. Kitaplıklar kullanıcı dizininde olduğundan otomatik sistem bağımlılığı denetimi yerine eksik kitaplıklar elle denetlendi. Chromium ve Firefox testleri Playwright 1.52 ile çalıştırıldı.
+- Doğrudan dosya testi yönetilen Chromium'da erişim engeli aldı. HTTP sonucu bu testi kapsamıyor.

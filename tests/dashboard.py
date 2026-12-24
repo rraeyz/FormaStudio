@@ -1,0 +1,88 @@
+"""Exercise the portable project center with real IndexedDB reloads and JSON files."""
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+from runtime import engine, site_root
+
+out = Path("test-output")
+out.mkdir(exist_ok=True)
+with sync_playwright() as pw, site_root() as origin:
+    browser_type, options = engine(pw)
+    browser = browser_type.launch(**options)
+    p = browser.new_page(viewport={"width": 1440, "height": 960})
+    errors = []
+    p.on("pageerror", lambda error: errors.append(str(error)))
+    p.set_default_timeout(5000)
+    p.goto(origin + "FormaStudio.html")
+    cards = p.locator(".project-card")
+
+    def click(name):
+        p.get_by_role("button", name=name, exact=True).click()
+
+    def action(card, name):
+        card.locator("summary").click()
+        card.get_by_role("button", name=name, exact=True).click()
+
+    def reload():
+        p.wait_for_function("!saving && !dirty")
+        p.reload()
+        click("Projeler")
+
+    def backup():
+        with p.expect_download() as data:
+            click("Tüm projeleri yedekle")
+        return json.loads(data.value.path().read_text())
+
+    click("Projeler")
+    cards.first.locator("summary").click()
+    expect(cards.first.get_by_text("Arşivle", exact=True)).to_be_disabled()
+    cards.first.locator("summary").click()
+    action(cards.first, "Çoğalt")
+    click("Projeler")
+    expect(cards).to_have_count(2)
+    action(cards.first, "Yeniden adlandır")
+    name = p.get_by_label("Proje adı", exact=True)
+    name.fill(" ")
+    expect(p.get_by_text("Kaydet", exact=True)).to_be_disabled()
+    name.fill("İzmir Stüdyo")
+    name.press("Enter")
+    copy = cards.filter(has_text="İzmir Stüdyo")
+    copy.get_by_role("button", name="Favorilere ekle").click()
+    click("Liste görünümü")
+    reload()
+    expect(p.locator(".dash-list")).to_be_visible()
+    click("Favoriler")
+    expect(cards).to_have_count(1)
+    p.once("dialog", lambda d: d.accept())
+    action(copy, "Arşivle")
+    click("Arşiv")
+    expect(copy).to_have_count(1)
+    reload()
+    expect(copy).to_have_count(0)
+    data = backup()
+    assert data["meta"][1]["archived"] and data["active"] == 0
+    click("Arşiv")
+    click("Arşivden çıkar")
+    click("Favoriler")
+    expect(copy).to_have_count(1)
+    p.once("dialog", lambda d: d.accept())
+    p.locator("dialog input[type=file]").set_input_files(
+        {"name": "transfer.json", "mimeType": "application/json", "buffer": json.dumps(data).encode()})
+    expect(p.locator("dialog")).not_to_be_visible()
+    reload()
+    restored = backup()
+    assert restored["active"] == 2 and restored["meta"][2:] == data["meta"]
+    assert len(restored["projects"]) == 4
+    click("Kart görünümü")
+    p.get_by_role("searchbox").fill("izmir")
+    expect(cards).to_have_count(1)
+    p.get_by_role("searchbox").fill("")
+    expect(cards).to_have_count(3)
+    for width in [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]:
+        p.set_viewport_size({"width": width, "height": 960})
+        assert p.locator("#dialog").evaluate("d => d.scrollWidth <= d.clientWidth+1"), width
+        if width in [390, 1440]:
+            p.screenshot(path=str(out / f"projects-{browser_type.name}-{width}.png"))
+    assert not errors, errors
+    browser.close()
+    print("Proje merkezi, arşiv, geri yükleme ve görünüm testleri geçti.")

@@ -12,3 +12,9 @@
 - Ürünlerde alt kategori, renk ve beden süzgeçleri ile ayrı SKU kullanan varyant kartları eklendi.
 - Kaynak ZIP, özel 404, Schema.org, paylaşım etiketleri ve site simgesi desteği geliştirildi.
 - Tarayıcı profili yeniden başlatma, sunuculu paket, sipariş ve mesaj testleri ile 648 genişlik kontrolü eklendi.
+
+## Proje merkezi
+
+- Kart ve liste görünümü, arşivleme, geri çıkarma, proje bazında çoğaltma ve adlandırma eklendi.
+- Çalışma alanı içe aktarımında özgün düzenleme zamanı korunuyor.
+- Yerel HTTP ve doğrudan dosya kontrolleri ayrıldı. Yerleşim taramasına 430 ve 1280 piksel eklendi.
