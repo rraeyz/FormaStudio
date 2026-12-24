@@ -262,3 +262,6 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
   .backup-panel{grid-template-columns:1fr}
 }
 .dashboard .dash-warning{font-size:14px;font-weight:600;background:var(--paper);border-left:4px solid #c07822;color:var(--ink);padding:15px}
+.client-group{padding:16px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.client-group h3{margin:0;font-size:18px}
+.client-group .project{overflow-wrap:anywhere}

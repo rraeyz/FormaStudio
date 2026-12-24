@@ -9,10 +9,11 @@ function backupPanel(){
     try{
       const value=JSON.parse(await backup.text());
       if(value?.type!=='forma-workspace-1')return add(verifyProject(value));
-      const {projects,meta}=verifyWorkspace(value);
-      if(!confirm(projects.length+' proje bağımsız kopyalar olarak eklenecek. Devam edilsin mi?'))return;
+      const {projects,meta,templates}=verifyWorkspace(value);
+      if(!confirm(projects.length+' proje ve '+templates.length+' şablon bağımsız kopyalar olarak eklenecek. Devam edilsin mi?'))return;
       const offset=state.projects.length;
       state.projects=state.projects.concat(projects);
+      state.templates=state.templates.concat(templates);
       meta.forEach((m,i)=>state.meta[offset+i]=m);
       if(teamEnabled)projects.forEach((_,i)=>unsaved.add(offset+i));
       openProject(offset+value.active);
@@ -25,8 +26,8 @@ function backupPanel(){
   box.append(el('h3','Yedekler'),
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
     button('Tüm projeleri yedekle',()=>download('forma-workspace.local.json',
-      JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects,meta:state.meta}),'application/json'),'wide'),
-    l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi ve sürümleri de kapsar.'),size);
+      JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects,meta:state.meta,templates:state.templates}),'application/json'),'wide'),
+    l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi, şablonları ve sürümleri de kapsar.'),size);
   if(damagedRecord!=null){
     box.append(button('Özgün kaydı indir',()=>{
       try{
@@ -144,8 +145,9 @@ function projectsDialog(){
     const actions=el('div');
     actions.append(button('Yeniden adlandır',()=>rename(i,p,m)),
       button('Çoğalt',()=>add({...structuredClone(p),projectName:name+' · Kopya'})),archiveButton);
+    actions.append(button('Şablon olarak kaydet',()=>nameTemplate(p)));
     if(!canArchive)actions.append(el('p','Son açık projeyi arşivlemek için önce başka bir proje oluştur veya arşivden çıkar.'));
-    if(i===state.active)actions.append(button('Sürüm geçmişi',versionDialog));
+    if(!teamEnabled&&i===state.active)actions.append(button('Sürüm geçmişi',versionDialog));
     menu.append(trigger,actions);
     card.append(open,group(favorite,move),menu);
     return card;
@@ -178,7 +180,8 @@ function projectsDialog(){
   head.append(title,summary);top.append(head,button('+ Yeni proje',wizard,'primary'));
   const note=teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':
     temporary?'Geçici oturum. Çıkmadan önce yedek al.':'Bu tarayıcıdaki çalışmalar';
-  rail.append(button('Yedeklere git',()=>content.querySelector('.backup-panel button').focus()),
+  rail.append(button('Şablonlar',templatesDialog),button('Müşteriler',clientsDialog),
+    button('Yedeklere git',()=>content.querySelector('.backup-panel button').focus()),
     button('Tercihler',()=>$('workspace').click()),el('p',note));
   const warning=el('p',saveWarning,'dash-warning');
   warning.id='save-warning';warning.hidden=!saveWarning;warning.setAttribute('role','alert');
@@ -187,4 +190,81 @@ function projectsDialog(){
   content.append(top,warning,retry,filters,list,backupPanel());root.append(rail,content);
   showDialog('Proje merkezi',root);
   $('dialog').scrollTop=0;
+}
+
+function nameTemplate(project,item){
+  const label=el('label','Şablon adı'),input=el('input');
+  input.value=item?.name||project.sector;input.maxLength=100;label.append(input);
+  const accept=button('Şablonu kaydet',()=>{
+    const name=input.value.trim();
+    if(!name)return;
+    if(item)item.name=name;
+    else state.templates.unshift(verifyTemplate({name,project}));
+    save(false);templatesDialog();
+  },'primary');
+  input.oninput=()=>{accept.disabled=!input.value.trim();};
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)accept.click();};
+  showDialog(item?'Şablonu yeniden adlandır':'Yeni şablon',label,
+    el('p','Sitedeki marka, yazılar, bağlantılar ve görseller korunur. Özel müşteri alanları, gizli satırlar ve iletişim ayarları temizlenir. Yayınlamadan önce içeriği kontrol et.'),
+    group(button('Vazgeç',item?templatesDialog:projectsDialog),accept));
+  input.select();
+}
+
+function templatesDialog(){
+  const grid=el('div','','library'),search=el('input');
+  search.type='search';search.ariaLabel='Şablon ara';search.placeholder='Şablon adı veya sektör ara';
+  const display=()=>{
+    grid.replaceChildren();
+    for(const item of state.templates){
+      const {name,project}=item;
+      if(!(name+' '+project.sector).toLocaleLowerCase('tr').includes(search.value.trim().toLocaleLowerCase('tr')))continue;
+      const card=el('article','','project-card'),preview=el('iframe'),clip=el('span','','miniature');
+      preview.setAttribute('sandbox','');preview.tabIndex=-1;preview.title=name;preview.loading='lazy';
+      preview.srcdoc=render(project,0,false,'off');clip.append(preview);
+      const create=button('',()=>add({...templateProject(project),projectName:name+' · Yeni proje'}),'project wide');
+      create.append(clip,el('b',name),el('span',project.sector+' · '+project.pages.length+' sayfa','small'),el('span','Şablondan oluştur'));
+      const remove=button('Sil',()=>{
+        if(!confirm('“'+name+'” şablonu silinsin mi? Oluşturduğun projeler korunacak.'))return;
+        state.templates.splice(state.templates.indexOf(item),1);save(false);display();search.focus();
+      });
+      card.append(create,group(button('Yeniden adlandır',()=>nameTemplate(project,item)),remove));grid.append(card);
+    }
+    if(!grid.children.length)grid.append(el('p',state.templates.length?'Eşleşen şablon yok.':'İlk şablonunu bir projenin İşlemler menüsünden oluşturabilirsin.'));
+  };
+  search.oninput=display;display();
+  showDialog('Şablonlar',group(button('Projelere dön',projectsDialog),button('Açık projeden şablon oluştur',()=>nameTemplate(current()))),
+    el('p',teamEnabled?'Bu şablonlar sekmeye özeldir. Çıkmadan önce tüm projeleri yedekle.':'Şablondan oluşturduğun proje bağımsız bir kopyadır.'),search,grid);
+  search.focus();
+}
+
+function clientsDialog(){
+  const groups=new Map(),search=el('input'),list=el('div','','library');
+  search.type='search';search.ariaLabel='Müşteri ara';search.placeholder='Müşteri adı ara';
+  state.projects.forEach((project,i)=>{
+    const name=project.client.trim();
+    if(!name||state.meta[i]?.archived)return;
+    const key=name.toLocaleLowerCase('tr');
+    if(!groups.has(key))groups.set(key,{name,items:[]});
+    groups.get(key).items.push({project,i});
+  });
+  const display=()=>{
+    list.replaceChildren();
+    for(const [key,{name,items}] of [...groups].sort(([a],[b])=>a.localeCompare(b,'tr'))){
+      if(!key.includes(search.value.trim().toLocaleLowerCase('tr')))continue;
+      const box=el('article','','client-group');
+      box.append(el('h3',name),el('p',items.length+' proje'));
+      for(const {project,i} of items){
+        const edit=button(projectTitle(project),()=>{openProject(i);switchTab('client');},'project wide');
+        edit.append(el('span',[project.phase,project.handover?'Teslim · '+project.handover:''].filter(Boolean).join(' · '),'small'));
+        box.append(edit);
+      }
+      list.append(box);
+    }
+    if(!list.children.length)list.append(el('p',groups.size?'Eşleşen müşteri yok.':'Müşteri sekmesinden bir proje için müşteri adı kaydet.'));
+  };
+  search.oninput=display;display();
+  showDialog('Müşteriler',group(button('Projelere dön',projectsDialog),button('Açık projenin müşterisini düzenle',()=>{
+    $('dialog').close();switchTab('client');
+  })),el('p','Arşiv dışındaki projeler müşteri adına göre gruplanır. Bilgileri düzenlemek için proje seç.'),search,list);
+  search.focus();
 }

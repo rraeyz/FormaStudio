@@ -19,3 +19,4 @@
 - Çalışma alanı içe aktarımında özgün düzenleme zamanı korunuyor.
 - Yerel HTTP ve doğrudan dosya kontrolleri ayrıldı. Yerleşim taramasına 430 ve 1280 piksel eklendi.
 - İki sekmenin birbirinin IndexedDB kaydını ezmesi önlendi. Kayıt hatasında tekrar deneme ve bozuk veriden proje kurtarma eklendi.
+- Şablon oluşturma, yeniden adlandırma, arama, bağımsız kopya başlatma ve müşteri adına göre proje dizini eklendi.

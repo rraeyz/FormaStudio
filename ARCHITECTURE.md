@@ -22,3 +22,7 @@ Tarayıcı API'leri ve mevcut derleyici korunur. Yeni çalışma zamanı bağım
 IndexedDB çalışma alanında v2 kaydıyla aynı işlem içinde ayrı bir revision sayacı tutulur. Eski kayıtlarda sayaç sıfır kabul edilir. Yazma işlemi okunan sayacı en son açılış veya başarılı yazma değeriyle karşılaştırır. Çakışmada sekme geçici çalışmaya geçer. Başarı yalnız işlem tamamlandığında gösterilir. localStorage yedek yolunda bu atomik karşılaştırma yoktur.
 
 Normal içe aktarma bir bozuk proje varsa tüm dosyayı reddeder. Açılışta kurtarma ayrı bir akıştır. Sağlam projeler ve onlara ait üst veriler özgün sıra ilişkisiyle alınır, geçici oturum otomatik kayıt yapmaz.
+
+## Yerel şablonlar
+
+Çalışma alanındaki isteğe bağlı templates dizisi ad ve doğrulanmış proje kopyalarından oluşur. Eksik dizi boş kabul edilir. Yeni şablon, içe alınan şablon ve şablondan üretilen her proje aynı temizleme işleminden geçer. Müşteri dizini mevcut projelerdeki müşteri adlarından türetilir. Hesap veya izin kaydı oluşturmaz.

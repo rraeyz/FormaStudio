@@ -19,3 +19,9 @@
 - editor.js IndexedDB sürüm kontrolü, dashboard.js tekrar deneme ve özgün kayıt indirme, model.js sağlam proje kurtarma. Taşınabilir dosya tekrar üretildi.
 - tests/workspace.mjs ile Node sayısı 378 oldu. tests/recovery.py ve tests/dashboard.py üç motorda geçti. Büyük medya yükü ve localStorage sekme çakışmaları açık.
 - Sonraki adım yerel şablonlarda müşteriye özel alanları temizleyen bağımsız kopya ve şablon yönetimi. Ardından müşteri dizini, medya ve kimlik altyapısı.
+
+## 4 · Şablon ve müşteri dizini
+
+- model.js, dashboard.js, editor.js, studio.css ve taşınabilir sürüm güncellendi. Şablonlar bağımsız kopyalar. Müşteriler proje adlarındaki eşleşmelerden değil müşteri alanından türetilir.
+- tests/dashboard.py üç motorda geçti. tests/workspace.mjs dahil 379 Node testi geçti. Firefox doğrudan dosya kontrolü bir önceki aşamada geçti.
+- Sıradaki iş yerel medyanın seçimi, aynı görselin tekrarını engelleme, açıklamaları taşıma ve yedekten dönüş testi.

@@ -21,3 +21,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Docker | Kısmen çalışıyor | Compose sözdizimi doğrulandı. Yeni konteyner çalıştırılmadı |
 | Yerel kurtarma | Çalışıyor ve doğrulandı | Üç motorda geçici oturum, ham veri ve sağlam kopya |
 | Çakışma önleme | Kısmen çalışıyor | IndexedDB sekmeleri korunuyor. localStorage için atomik garanti yok |
+| Yerel şablonlar | Çalışıyor ve doğrulandı | Üç motorda arama, kopya oluşturma, adlandırma ve silme |
+| Müşteri dizini | Kısmen çalışıyor | Proje bilgileri ada göre gruplanıyor. Kalıcı müşteri hesabı yok |

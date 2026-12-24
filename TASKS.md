@@ -28,3 +28,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Üç tarayıcı motorunda 11 genişlikte yerleşim taraması.
 - [ ] WebKit önizlemesinde sürükleme ve satır içi düzenlemeyi güvenli biçimde doğrula.
 - [x] Bozuk yerel kayıt, IndexedDB çakışması ve benzetilmiş kota hatasında tekrar deneme.
+- [x] Şablonlardan özel müşteri bilgilerini temizleme ve yerel müşteri dizini.

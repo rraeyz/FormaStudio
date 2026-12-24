@@ -512,7 +512,8 @@ function verifyWorkspace(value){
   const projects=value.projects.map(verifyProject);
   const meta=projects.map((_,i)=>projectMeta(value.meta?.[i]));
   meta[value.active].archived=false;
-  return {active:value.active,projects,meta};
+  const templates=value.templates===undefined?[]:value.templates.map(verifyTemplate);
+  return {active:value.active,projects,meta,templates};
 }
 
 // Recovery is only for local startup. Explicit imports stay all-or-nothing.
@@ -529,5 +530,27 @@ function recoverWorkspace(value){
   if(!projects.length)return null;
   if(active<0)active=Math.max(0,meta.findIndex(m=>!m.archived));
   meta[active].archived=false;
-  return {active,projects,meta};
+  const templates=[];
+  if(Array.isArray(value.templates))for(const item of value.templates){
+    try{templates.push(verifyTemplate(item));}catch{ /* Keep the raw copy available. */ }
+  }
+  return {active,projects,meta,templates};
+}
+
+function templateProject(source){
+  const project=verifyProject(structuredClone(source));
+  for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
+    'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])project[key]='';
+  project.phase=phases[0];
+  project.book=project.inbox=project.orders=project.paytr=false;
+  for(const page of project.pages)for(const block of page.blocks){
+    block.rows=block.rows.filter(row=>!row.hidden);
+  }
+  return project;
+}
+
+function verifyTemplate(item){
+  const name=typeof item?.name==='string'?item.name.trim().slice(0,100):'';
+  if(!name)throw Error('Geçersiz şablon');
+  return {name,project:templateProject(item.project)};
 }

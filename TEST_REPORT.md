@@ -45,3 +45,9 @@ Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop
 - `node --test test.mjs tests/*.mjs` 378 test geçti. Üç yeni test bozuk proje, arşiv ve eksik üst veri durumlarını kapsıyor.
 - `tests/recovery.py` ve `tests/dashboard.py` Chromium, Firefox ve WebKit ile geçti. İki sekme aynı başlangıç sürümünü okuduğunda ikinci sekme ilk kaydı ezmedi. Mobil genişlikte JSON kopyası indirildi. Bozuk ve sağlam projenin birlikte olduğu kayıttan sağlam proje ve klasörü ayrıldı.
 - Kota denemesinde tarayıcıya QuotaExceededError enjekte edildi. Önceki kayıt korundu ve tekrar deneme sonrası yeni değer açıldı. Gerçek disk doluluğu ve fiziksel telefon ölçülmedi.
+
+## Şablon ve müşteri akışı
+
+- 379 Node testi geçti. Şablon doğrulaması özel alanları, kapalı satırları ve etkin servis ayarlarını temizledi. Özgün proje değişmeden kaldı.
+- Chromium, Firefox ve WebKit üzerinde tests/dashboard.py ile müşteri araması, şablon kaydetme, yeniden adlandırma, kalıcı saklama, JSON içeriği, bağımsız kopya ve silme doğrulandı.
+- Kayıt koruması sürümünde `FORMA_BROWSER=firefox FORMA_TEST_FILES=1 .venv/bin/python tests/browser.py` doğrudan dosya akışı geçti. WebKit tam editör sürükleme sorunu açık.

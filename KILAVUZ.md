@@ -154,3 +154,11 @@ Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenl
 - **Kayıt çakışması** gördüğünde o sekmeden **Projeler → Tüm projeleri yedekle** seçeneğini kullan. Sayfayı yenilediğinde diğer sekmenin son kaydı açılır. Gerekirse yedeğini kopyalar olarak içe aktar. Bu koruma aynı adreste güncel sürümle açılan IndexedDB sekmeleri için geçerlidir.
 - **Kaydedilemedi** uyarısında önce yedek indir. Yeterli alan açtıktan sonra **Projeler → Kaydı tekrar dene** düğmesini kullan. Tarayıcı verilerini silmek projeleri de siler.
 - **Geçici oturum** açıldığında okunabilen projeler gösterilir. Özgün kayıt değiştirilmez. **Özgün kaydı indir** ile ham veriyi, **Tüm projeleri yedekle** ile açılabilen projeleri kaydet. Sağlam yedeği temiz bir tarayıcı profilinde içe aktar ve doğrula. Geçici oturumdaki düzenlemeler sekmeyi kapattığında kaybolur.
+
+### Şablonlar ve müşteriler
+
+**Projeler → İşlemler → Şablon olarak kaydet** projenin bir anlık kopyasını oluşturur. Müşteri dosyasındaki özel bilgiler, iletişim ayarları ve gizli kartlar temizlenir. Ödeme ve form servisleri kapatılır. Marka, sayfa metinleri, görseller ve bağlantılar korunur. Yeni müşteriye teslimden önce içerikleri kontrol et.
+
+**Şablonlar** bölümünde ada veya sektöre göre ara, şablonu yeniden adlandır, kaldır veya bağımsız bir proje başlat. Tüm çalışma alanını yedeklediğinde şablonlar da taşınır. Şablonu silmek mevcut projeleri etkilemez.
+
+**Müşteriler** listesi arşiv dışındaki projeleri Müşteri sekmesinde yazdığın ada göre gruplar. Aynı adlı kişiler aynı başlıkta görünür. Projeyi seçerek bilgilerini düzenle. Bu liste müşteriye erişim yetkisi vermez.

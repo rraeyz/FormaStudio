@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const source=['presets','model'].map(file=>readFileSync(file+'.js','utf8')).join('\n');
-const {fresh,verifyWorkspace,recoverWorkspace}=runInNewContext(
-  source+'\n;({fresh,verifyWorkspace,recoverWorkspace})',{URL,structuredClone});
+const {fresh,verifyWorkspace,recoverWorkspace,verifyTemplate}=runInNewContext(
+  source+'\n;({fresh,verifyWorkspace,recoverWorkspace,verifyTemplate})',{URL,structuredClone});
 
 test('An incomplete backup cannot silently import only a subset',()=>{
   const saved={active:1,projects:[{version:999},fresh(0)],meta:[{}, {folder:'Galeri'}]};
@@ -36,4 +36,23 @@ test('Older workspace metadata remains optional and active projects stay visible
   assert.equal(verifyWorkspace(data).meta[1].archived,false);
   assert.equal(verifyWorkspace(data).meta[1].starred,false);
   assert.throws(()=>verifyWorkspace({...data,active:3}));
+});
+
+test('Reusable templates omit private fields, hidden rows and live service settings',()=>{
+  const raw=fresh(7);
+  for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
+    'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])raw[key]='PRIVATE';
+  Object.assign(raw,{book:true,inbox:true,orders:true,paytr:true});
+  const row=raw.pages[0].blocks[1].rows[0];
+  row.hidden=true;row.body='PRIVATE';
+  const template=verifyTemplate({name:'  Vitrin  ',project:raw});
+  assert.equal(template.name,'Vitrin');
+  assert.doesNotMatch(JSON.stringify(template),/PRIVATE/);
+  assert.equal(template.project.orders,false);
+  assert.equal(template.project.paytr,false);
+  assert.equal(raw.client,'PRIVATE');
+  assert.equal(raw.pages[0].blocks[1].rows[0].body,'PRIVATE');
+  const restored=verifyWorkspace({active:0,projects:[fresh(0)],templates:[template]});
+  assert.equal(restored.templates[0].name,'Vitrin');
+  assert.throws(()=>verifyTemplate({name:' ',project:raw}));
 });

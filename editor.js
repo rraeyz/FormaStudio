@@ -9,7 +9,7 @@ const tabs={
   client:['Müşteri','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a8 5 0 0 1 16 0v2z'],
   audit:['Kontrol','M21 12a9 9 0 1 1-9-9 M8 11l4 4L22 4']
 };
-let state={preferences:{},meta:[],active:0,projects:[fresh(0)]},page=0,tab='site',selected=-1;
+let state={preferences:{},templates:[],meta:[],active:0,projects:[fresh(0)]},page=0,tab='site',selected=-1;
 let saving=false,temporary=false,lastKey='',lastAt=0,dirty=false,storage,version=0,dragged=null;
 const before=[],after=[];
 const current=()=>state.projects[state.active];

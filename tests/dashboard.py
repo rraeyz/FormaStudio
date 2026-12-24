@@ -83,6 +83,40 @@ with sync_playwright() as pw, site_root() as origin:
         assert p.locator("#dialog").evaluate("d => d.scrollWidth <= d.clientWidth+1"), width
         if width in [390, 1440]:
             p.screenshot(path=str(out / f"projects-{browser_type.name}-{width}.png"))
+    click("Müşteriler")
+    click("Açık projenin müşterisini düzenle")
+    p.get_by_label("Müşteri", exact=True).fill("İzmir Ajans")
+    p.get_by_label("Revizyonlar ve özel notlar", exact=True).fill("ÖZEL NOT")
+    click("Projeler")
+    click("Müşteriler")
+    p.get_by_role("searchbox").fill("izmir")
+    expect(p.locator(".client-group")).to_have_count(1)
+    p.locator(".client-group button").click()
+    expect(p.get_by_label("Müşteri", exact=True)).to_have_value("İzmir Ajans")
+    click("Projeler")
+    action(cards.filter(has_text="İzmir Ajans"), "Şablon olarak kaydet")
+    p.get_by_label("Şablon adı").fill("Gece teması")
+    click("Şablonu kaydet")
+    click("Yeniden adlandır")
+    p.get_by_label("Şablon adı").fill("Gökyüzü")
+    click("Şablonu kaydet")
+    reload()
+    saved = backup()
+    assert len(saved["templates"]) == 1
+    assert saved["templates"][0]["project"]["notes"] == ""
+    assert saved["templates"][0]["project"]["client"] == ""
+    click("Şablonlar")
+    p.get_by_role("searchbox").fill("gökyüzü")
+    p.get_by_text("Şablondan oluştur",exact=True).click()
+    click("Müşteri")
+    expect(p.get_by_label("Revizyonlar ve özel notlar",exact=True)).to_have_value("")
+    click("Projeler")
+    click("Şablonlar")
+    p.once("dialog", lambda d: d.accept())
+    click("Sil")
+    reload()
+    assert not backup()["templates"]
+    expect(cards.filter(has_text="Gökyüzü")).to_have_count(1)
     assert not errors, errors
     browser.close()
     print("Proje merkezi, arşiv, geri yükleme ve görünüm testleri geçti.")

@@ -12,7 +12,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 ## P1 · Platform
 - [x] Yerel proje merkezi, arşiv, yedekler ve görünüm tercihleri.
-- [ ] Yeniden kullanılabilir şablonlar, müşteri ve medya dizini, gerçek etkinlik geçmişi.
+- [x] Yeniden kullanılabilir yerel şablonlar ve müşteri dizini.
+- [ ] Medya dizini ve gerçek etkinlik geçmişi.
 - [ ] Kimlik kitaplığı karşılaştırması, SQLite geçişleri, hesaplar, davet, oturum ve rol matrisi.
 - [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
 
