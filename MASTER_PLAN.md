@@ -1,0 +1,34 @@
+# Geliştirme listesi
+
+Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski projeler ve bağımsız çıktı kontrol edilir. Doğrulanmış sonuçlar TEST_REPORT.md içine işlenir.
+
+## P0 · Temel
+- [x] Başlangıç testleri, editör görüntüleri ve çıktı incelemesi.
+- [x] Çalışma alanı yedeğinde tarih, favori ve klasör koruması.
+- [x] HTTP ile dosya testlerini ayırma, üç motor seçeneği.
+- [ ] Kota, bozuk kayıt kurtarma, çoklu sekme çakışmaları ve büyük medya stres testleri.
+- [ ] Çevrimdışı açılış ve temiz kurulumda Docker doğrulaması.
+
+## P1 · Platform
+- [ ] Yerel proje merkezi, arşiv, yedekler ve görünüm tercihleri.
+- [ ] Yeniden kullanılabilir şablonlar, müşteri ve medya dizini, gerçek etkinlik geçmişi.
+- [ ] Kimlik kitaplığı karşılaştırması, SQLite geçişleri, hesaplar, davet, oturum ve rol matrisi.
+- [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
+
+## P2 · Editör
+- [ ] Kalıcı kimlikler, katman ağacı, iç içe Grid ve Flexbox, çoklu seçim.
+- [ ] Hizalama, kılavuzlar, özellik denetçisi, bileşen varyantları ve kırılımlar.
+- [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
+
+## P3 · Tasarım
+- [ ] Fotoğraf, otel, klinik, restoran, mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
+- [ ] Diğer sektörler, bağımsız bölüm kilitleri, aramalı bileşenler ve medya işleme.
+
+## P4 · İşletme
+- [ ] Koleksiyonlar, taslak, revizyon, onay, zamanlama ve sektör modülleri.
+- [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, iade ve simüle ödeme.
+
+## P5 · Teslim
+- [ ] İsteğe bağlı hareket, yerel 3B varlıklar, medya ve bağımlılık optimizasyonu.
+- [ ] WCAG 2.2 AA incelemesi, Lighthouse ölçümleri ve kategori başına 90 hedefi.
+- [ ] Kurulum sihirbazı, yönetici oluşturma, yedekten dönüş ve temiz kurulum testi.

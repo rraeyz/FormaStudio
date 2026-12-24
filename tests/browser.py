@@ -3,19 +3,18 @@ import subprocess
 import re
 import shutil
 import tempfile
-import threading
+from runtime import engine, site_root
 import zipfile
 from pathlib import Path
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
 from playwright.sync_api import sync_playwright, expect
 
 out = Path("test-output")
 out.mkdir(exist_ok=True)
-server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
-threading.Thread(target=server.serve_forever, daemon=True).start()
-origin = f"http://127.0.0.1:{server.server_port}/"
-with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
-    browser = pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
+with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
+      site_root(http=True) as origin, site_root() as portable, site_root(Path(tmp)/"exports") as exported):
+    browser_type, options = engine(pw)
+    browser = browser_type.launch(**options)
     p = browser.new_page(viewport={"width": 1440, "height": 920})
     errors = []
     p.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -39,11 +38,26 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         click("Bölümler")
         p.get_by_text("Bileşen kütüphanesi",exact=True).click()
         def drag(source,target):
+            if browser_type.name != "chromium":
+                # Headless Firefox and WebKit may not initiate native cross-frame drags.
+                print("Sürükleme olayları sentetik olarak sınanıyor")
+                source.evaluate("""source => {
+                    const target = document.querySelector('#preview').contentDocument.querySelector('h1');
+                    const dataTransfer = new DataTransfer();
+                    const send = (el, type) => el.dispatchEvent(new DragEvent(type, {
+                        bubbles:true, cancelable:true, dataTransfer
+                    }));
+                    send(source, 'dragstart');
+                    if (!send(target, 'dragover')) send(target, 'drop');
+                    send(source, 'dragend');
+                }""")
+                return
             source.scroll_into_view_if_needed()
             target.scroll_into_view_if_needed()
             a,b=source.bounding_box(),target.bounding_box()
             p.mouse.move(a["x"]+12,a["y"]+12)
             p.mouse.down()
+            p.mouse.move(a["x"]+24,a["y"]+12,steps=4)
             for offset in [0,4]:
                 p.mouse.move(b["x"]+15+offset,b["y"]+12,steps=12)
             p.mouse.up()
@@ -134,7 +148,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             assert set(z.namelist()) == {"index.html","ozel-menu.html"}
             for f in z.namelist():
                 assert b"PRIVATE_NOTE" not in z.read(f)
-            z.extractall(tmp)
+            z.extractall(Path(tmp)/"exports")
         p.keyboard.press("Escape")
         click("Projeler")
         expect(p.locator(".miniature iframe").first.content_frame.locator("h1")).to_be_visible()
@@ -197,17 +211,17 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             fits()
             if width == 360:
                 capture("phone")
-        p.goto((Path(tmp)/"index.html").as_uri())
+        p.goto(exported+"index.html")
         p.get_by_role("link",name="Özel Menü").click()
         expect(p.locator("details")).to_have_count(1)
-        p.goto(Path("index.html").resolve().as_uri())
+        p.goto(portable+"index.html")
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
-        p.goto(Path("FormaStudio.html").resolve().as_uri())
+        p.goto(portable+"FormaStudio.html")
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
         # Run the portable starters through local persistence and real ZIP downloads.
         p.set_viewport_size({"width":1440,"height":950})
         for brand,card in [("Torna","Torna · Mağaza"),("Suma","Suma · Restoran"),("Gök Atlası","Gök Atlası · Astronomi")]:
-            p.goto(Path("FormaStudio.html").resolve().as_uri())
+            p.goto(portable+"FormaStudio.html")
             click("+ Yeni site oluştur")
             click(card)
             expect(frame.locator("header>a")).to_have_text(brand)
@@ -221,13 +235,13 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             click("Dışa aktar ↓")
             with p.expect_download() as download:
                 click("Kaynak paketi · ZIP indir" if brand=="Gök Atlası" else "Tüm site · ZIP indir")
-            folder=Path(tmp)/brand
+            folder=Path(tmp)/"exports"/brand
             with zipfile.ZipFile(download.value.path()) as z:
                 assert z.testzip() is None
                 z.extractall(folder)
-            p.goto((folder/"index.html").as_uri())
+            p.goto(exported+folder.name+"/index.html")
             expect(p.locator("header>a")).to_have_text(brand+" Test")
-            for width in [320,360,390,412,768,1024,1366,1440,1920]:
+            for width in [320,360,390,412,430,768,1024,1280,1366,1440,1920]:
                 p.set_viewport_size({"width":width,"height":950})
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(brand,width)
             if brand=="Gök Atlası":
@@ -246,10 +260,9 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
                 click("♡ Favoriler")
                 expect(p.locator(".shop article:visible")).to_have_count(1)
         # Use a separate persistent profile and a real generated Node package.
-        executable=shutil.which("google-chrome") or shutil.which("chromium")
         profile=Path(tmp)/"profile"
         for first in (True,False):
-            context=pw.chromium.launch_persistent_context(profile,executable_path=executable)
+            context=browser_type.launch_persistent_context(profile,**options)
             try:
                 tab=context.new_page()
                 tab.goto(origin)
@@ -298,11 +311,10 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             proc.terminate()
             proc.wait(timeout=10)
         assert not errors,errors
-        print("Editor, round trip, audit and offline export passed")
+        print("Editor, round trip, audit and export passed")
     except Exception:
         print("Page errors:", errors)
         capture("failure")
         raise
     finally:
         browser.close()
-        server.shutdown()

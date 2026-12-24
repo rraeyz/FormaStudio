@@ -1,14 +1,15 @@
-"""Render three reproducible alternatives per sector in standalone Chromium."""
+"""Render three reproducible alternatives per sector in the selected browser."""
 from pathlib import Path
-import shutil
+from runtime import engine, site_root
 from playwright.sync_api import sync_playwright
 
 Path("test-output").mkdir(exist_ok=True)
-widths=[320,360,390,412,768,1024,1366,1440,1920]
-with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
+widths=[320,360,390,412,430,768,1024,1280,1366,1440,1920]
+with sync_playwright() as pw, site_root() as origin:
+    browser_type, options=engine(pw)
+    browser=browser_type.launch(**options)
     studio=browser.new_page()
-    studio.goto(Path("FormaStudio.html").resolve().as_uri())
+    studio.goto(origin+"FormaStudio.html")
     site=browser.new_page(reduced_motion="reduce")
     errors=[]
     site.on("pageerror",lambda e: errors.append(str(e)))

@@ -123,3 +123,19 @@ docker compose config --quiet
 ```
 
 Tarayıcı testleri geçici profiller ve yerel test sunucuları kullanır. Görseller test-output dizinindedir. Gerçek ödeme yapılmaz. Yerel denemelerde müşteri verilerini kullanma.
+
+### Tarayıcı matrisi
+
+HTTP testleri editör, taşınabilir sürüm ve ZIP içeriklerini ayrı yerel adreslerde açar. Kalıcı tarayıcı profili yalnızca test süresince tutulur. Doğrudan dosya açma ayrı bir kontroldür. Desteklenen sistemlerde aşağıdaki komutları depo kökünde çalıştır.
+
+```sh
+.venv/bin/python -m playwright install --with-deps firefox webkit
+FORMA_BROWSER=firefox .venv/bin/python tests/browser.py
+FORMA_BROWSER=webkit .venv/bin/python tests/browser.py
+FORMA_BROWSER=firefox .venv/bin/python tests/layouts.py
+FORMA_BROWSER=webkit .venv/bin/python tests/layouts.py
+FORMA_TEST_FILES=1 .venv/bin/python tests/browser.py
+FORMA_TEST_FILES=1 .venv/bin/python tests/layouts.py
+```
+
+Chromium sürükleme testinde fare kullanılır. Diğer iki motorda sürükleme olayları programla gönderilir. Bu kontrol fiziksel sürükleme deneyimini doğrulamaz. Yönetilen tarayıcılarda dosya açma engellenirse HTTP sonucu çevrimdışı test olarak sayılmaz.
