@@ -29,3 +29,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [ ] WebKit önizlemesinde sürükleme ve satır içi düzenlemeyi güvenli biçimde doğrula.
 - [x] Bozuk yerel kayıt, IndexedDB çakışması ve benzetilmiş kota hatasında tekrar deneme.
 - [x] Şablonlardan özel müşteri bilgilerini temizleme ve yerel müşteri dizini.
+- [x] Medya seçimi, tekrar denetimi, açıklama ve yedekten geri yükleme.

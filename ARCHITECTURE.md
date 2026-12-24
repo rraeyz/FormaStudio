@@ -26,3 +26,7 @@ Normal içe aktarma bir bozuk proje varsa tüm dosyayı reddeder. Açılışta k
 ## Yerel şablonlar
 
 Çalışma alanındaki isteğe bağlı templates dizisi ad ve doğrulanmış proje kopyalarından oluşur. Eksik dizi boş kabul edilir. Yeni şablon, içe alınan şablon ve şablondan üretilen her proje aynı temizleme işleminden geçer. Müşteri dizini mevcut projelerdeki müşteri adlarından türetilir. Hesap veya izin kaydı oluşturmaz.
+
+## Medya
+
+Çalışma alanındaki isteğe bağlı media dizisi ad, klasör, alternatif metin ve yerel görsel verisi içerir. model.js yalnız desteklenen gömülü resim biçimlerini kabul eder. Birleştirmede aynı veri için önceki kayıt korunur. Kullanıcı bir resmi seçince proje kendi kopyasını alır. Kütüphane proje yayın verisinin parçası değildir. Bu tasarım eski tek dosya biçimini korur, büyük arşivlerde depolama maliyeti ölçülmelidir.

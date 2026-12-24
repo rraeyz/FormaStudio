@@ -9,7 +9,7 @@ const tabs={
   client:['Müşteri','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a8 5 0 0 1 16 0v2z'],
   audit:['Kontrol','M21 12a9 9 0 1 1-9-9 M8 11l4 4L22 4']
 };
-let state={preferences:{},templates:[],meta:[],active:0,projects:[fresh(0)]},page=0,tab='site',selected=-1;
+let state={preferences:{},media:[],templates:[],meta:[],active:0,projects:[fresh(0)]},page=0,tab='site',selected=-1;
 let saving=false,temporary=false,lastKey='',lastAt=0,dirty=false,storage,version=0,dragged=null;
 const before=[],after=[];
 const current=()=>state.projects[state.active];
@@ -250,6 +250,7 @@ function picture(label,value,fn){
     file.value='';
   };
   const l=el('label',label);l.append(file);box.append(l);
+  if(!teamEnabled)box.append(button('Kütüphaneden seç',()=>mediaDialog(fn),'wide',label+' için kütüphaneden seç'));
   if(value){
     const img=el('img','','preview-photo');img.src=value;img.alt=label;
     box.append(img,button('Görseli kaldır',()=>fn(''),'wide'));
@@ -292,8 +293,8 @@ function chooseBlock(title,fn){
 function heroFields(){
   return [property('Üst bilgi','tag','page'),property('Ana başlık','title','page'),
     property('Kapak açıklaması','description','page','area'),property('Düğme metni','cta','page'),
-    picture('Sayfa kapağı',sheet().image,v=>change((p,q)=>{
-      q.image=v;q.alt='';q.focus='center center';
+    picture('Sayfa kapağı',sheet().image,(v,alt='')=>change((p,q)=>{
+      q.image=v;q.alt=alt;q.focus='center center';
       if(!v){q.mobileImage='';q.mobileFocus='';}
     })),
     ...(sheet().image?[
@@ -429,7 +430,7 @@ function blockPanel(p,q){
     up.disabled=i===0;down.disabled=i===b.rows.length-1;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
-      picture('Fotoğraf',r.image,v=>edit(item=>{item.rows[i].image=v;item.rows[i].alt='';item.rows[i].focus='center center';})));
+      picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';})));
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),

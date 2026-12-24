@@ -25,3 +25,8 @@
 - model.js, dashboard.js, editor.js, studio.css ve taşınabilir sürüm güncellendi. Şablonlar bağımsız kopyalar. Müşteriler proje adlarındaki eşleşmelerden değil müşteri alanından türetilir.
 - tests/dashboard.py üç motorda geçti. tests/workspace.mjs dahil 379 Node testi geçti. Firefox doğrudan dosya kontrolü bir önceki aşamada geçti.
 - Sıradaki iş yerel medyanın seçimi, aynı görselin tekrarını engelleme, açıklamaları taşıma ve yedekten dönüş testi.
+
+## 5 · Medya
+
+- media.js, editor.js, dashboard.js, model.js, index.html, studio.css ve taşınabilir sürüme yerel kütüphane eklendi. tests/media.py üç motorda geçti. Güncel doğrulamalar TEST_REPORT.md içinde.
+- Bir sonraki iş Docker imajında yalnız sahibine okunabilir kaynakların node kullanıcısı tarafından okunamamasını gidermek. Kök imajı ve üretilen sunuculu imajı ayrı doğrula.

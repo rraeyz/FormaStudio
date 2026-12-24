@@ -162,3 +162,11 @@ Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenl
 **Şablonlar** bölümünde ada veya sektöre göre ara, şablonu yeniden adlandır, kaldır veya bağımsız bir proje başlat. Tüm çalışma alanını yedeklediğinde şablonlar da taşınır. Şablonu silmek mevcut projeleri etkilemez.
 
 **Müşteriler** listesi arşiv dışındaki projeleri Müşteri sekmesinde yazdığın ada göre gruplar. Aynı adlı kişiler aynı başlıkta görünür. Projeyi seçerek bilgilerini düzenle. Bu liste müşteriye erişim yetkisi vermez.
+
+### Yerel medya kütüphanesi
+
+**Projeler → Medya** bölümüne JPEG, PNG veya WebP yükle. Aynı işlenmiş görsel ikinci kez eklenmez. **Düzenle** ile isim, klasör ve görsel açıklamasını kaydet. Arama üç alanı da tarar.
+
+Kapak, mobil kapak, logo veya kart fotoğrafı alanında **Kütüphaneden seç** düğmesine bas. Ana kapak ve kart fotoğrafına kayıtlı açıklama da taşınır. Mobil kapak ana kapakla aynı açıklamayı kullanır. Projede bağımsız bir kopya saklanır. Kütüphaneden kaldırmak mevcut projeleri etkilemez.
+
+Medya kütüphanesi yerel çalışma alanına özeldir. Tam JSON yedeğinde kullanılmamış görseller de yer alır. Yayımlanacak site paketine yalnız seçilen görseller taşınır.

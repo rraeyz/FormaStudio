@@ -265,3 +265,9 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .client-group{padding:16px;border:1px solid var(--line);border-radius:10px;min-width:0}
 .client-group h3{margin:0;font-size:18px}
 .client-group .project{overflow-wrap:anywhere}
+.media-drop{padding:18px;border:1px dashed var(--sub);border-radius:10px;cursor:pointer}
+.media-grid .project-card{padding:12px}
+.media-grid img{width:100%;height:160px;object-fit:contain;background:var(--wash);border-radius:6px}
+.media-grid h3{margin:12px 0 4px}
+.media-grid p{flex:1;margin:0 0 8px}
+.media-grid .group{padding:0}

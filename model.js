@@ -513,7 +513,7 @@ function verifyWorkspace(value){
   const meta=projects.map((_,i)=>projectMeta(value.meta?.[i]));
   meta[value.active].archived=false;
   const templates=value.templates===undefined?[]:value.templates.map(verifyTemplate);
-  return {active:value.active,projects,meta,templates};
+  return {active:value.active,projects,meta,templates,media:mediaCollection(value.media)};
 }
 
 // Recovery is only for local startup. Explicit imports stay all-or-nothing.
@@ -534,7 +534,7 @@ function recoverWorkspace(value){
   if(Array.isArray(value.templates))for(const item of value.templates){
     try{templates.push(verifyTemplate(item));}catch{ /* Keep the raw copy available. */ }
   }
-  return {active,projects,meta,templates};
+  return {active,projects,meta,templates,media:mediaCollection(value.media,true)};
 }
 
 function templateProject(source){
@@ -553,4 +553,22 @@ function verifyTemplate(item){
   const name=typeof item?.name==='string'?item.name.trim().slice(0,100):'';
   if(!name)throw Error('Geçersiz şablon');
   return {name,project:templateProject(item.project)};
+}
+
+function mediaCollection(items=[],recover=false){
+  if(!Array.isArray(items)){
+    if(recover)return [];
+    throw Error('Geçersiz medya listesi');
+  }
+  const unique=new Map();
+  for(const item of items){
+    if(typeof item?.src!=='string'||!validImage(item.src)){
+      if(recover)continue;
+      throw Error('Geçersiz medya');
+    }
+    if(unique.has(item.src))continue;
+    const text=(key,max)=>typeof item[key]==='string'?item[key].trim().slice(0,max):'';
+    unique.set(item.src,{src:item.src,name:text('name',120)||'Görsel',folder:text('folder',60),alt:text('alt',300)});
+  }
+  return [...unique.values()];
 }

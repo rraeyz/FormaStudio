@@ -51,3 +51,8 @@ Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop
 - 379 Node testi geçti. Şablon doğrulaması özel alanları, kapalı satırları ve etkin servis ayarlarını temizledi. Özgün proje değişmeden kaldı.
 - Chromium, Firefox ve WebKit üzerinde tests/dashboard.py ile müşteri araması, şablon kaydetme, yeniden adlandırma, kalıcı saklama, JSON içeriği, bağımsız kopya ve silme doğrulandı.
 - Kayıt koruması sürümünde `FORMA_BROWSER=firefox FORMA_TEST_FILES=1 .venv/bin/python tests/browser.py` doğrudan dosya akışı geçti. WebKit tam editör sürükleme sorunu açık.
+
+## Yerel medya
+
+- tests/media.py Chromium, Firefox ve WebKit üzerinde 390 pikselde geçti. İki özdeş PNG ve bir bozuk PNG ile bir görsel, bir tekrar, bir okuma hatası görüldü. Açıklama, klasör araması, yeniden açma, kütüphaneden kaldırınca kapak kopyasının korunması, HTML ve JSON geri yükleme doğrulandı.
+- Chromium HTTP ile tests/browser.py, tests/dashboard.py, tests/recovery.py ve tests/layouts.py geçti. Firefox dosya modunda tests/browser.py geçti. 379 Node testi geçti.

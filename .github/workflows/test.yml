@@ -19,6 +19,7 @@ jobs:
       - run: python tests/browser.py
       - run: python tests/dashboard.py
       - run: python tests/recovery.py
+      - run: python tests/media.py
       - run: python tests/layouts.py
       - run: FORMA_TEST_FILES=1 python tests/browser.py
       - run: FORMA_TEST_FILES=1 python tests/layouts.py

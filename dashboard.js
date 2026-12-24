@@ -9,9 +9,11 @@ function backupPanel(){
     try{
       const value=JSON.parse(await backup.text());
       if(value?.type!=='forma-workspace-1')return add(verifyProject(value));
-      const {projects,meta,templates}=verifyWorkspace(value);
-      if(!confirm(projects.length+' proje ve '+templates.length+' şablon bağımsız kopyalar olarak eklenecek. Devam edilsin mi?'))return;
+      const {projects,meta,templates,media}=verifyWorkspace(value);
+      if(!confirm(projects.length+' proje, '+templates.length+' şablon ve '+media.length+' medya kaydı içe aktarılacak. Devam edilsin mi?'))return;
+      const merged=mediaCollection(state.media.concat(media));
       const offset=state.projects.length;
+      state.media=merged;
       state.projects=state.projects.concat(projects);
       state.templates=state.templates.concat(templates);
       meta.forEach((m,i)=>state.meta[offset+i]=m);
@@ -26,8 +28,8 @@ function backupPanel(){
   box.append(el('h3','Yedekler'),
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
     button('Tüm projeleri yedekle',()=>download('forma-workspace.local.json',
-      JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects,meta:state.meta,templates:state.templates}),'application/json'),'wide'),
-    l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi, şablonları ve sürümleri de kapsar.'),size);
+      JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects,meta:state.meta,templates:state.templates,media:state.media}),'application/json'),'wide'),
+    l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi, medyayı, şablonları ve sürümleri de kapsar.'),size);
   if(damagedRecord!=null){
     box.append(button('Özgün kaydı indir',()=>{
       try{
@@ -180,6 +182,7 @@ function projectsDialog(){
   head.append(title,summary);top.append(head,button('+ Yeni proje',wizard,'primary'));
   const note=teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':
     temporary?'Geçici oturum. Çıkmadan önce yedek al.':'Bu tarayıcıdaki çalışmalar';
+  if(!teamEnabled)rail.append(button('Medya',()=>mediaDialog()));
   rail.append(button('Şablonlar',templatesDialog),button('Müşteriler',clientsDialog),
     button('Yedeklere git',()=>content.querySelector('.backup-panel button').focus()),
     button('Tercihler',()=>$('workspace').click()),el('p',note));
