@@ -24,3 +24,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Yerel şablonlar | Çalışıyor ve doğrulandı | Üç motorda arama, kopya oluşturma, adlandırma ve silme |
 | Müşteri dizini | Kısmen çalışıyor | Proje bilgileri ada göre gruplanıyor. Kalıcı müşteri hesabı yok |
 | Yerel medya | Çalışıyor ve doğrulandı | Üç motorda yükleme, arama, açıklama, aynı içeriği ayırma ve yedek |
+| Proje etkinlikleri | Çalışıyor ve doğrulandı | Yerel işlem geçmişi, filtreleme, tam JSON yedeği ve yeniden açılış |

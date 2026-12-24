@@ -100,11 +100,13 @@ function save(changed=true){
 window.onbeforeunload=e=>{if(dirty||saving){e.preventDefault();e.returnValue=true;}};
 function snapshot(){return {p:current(),page,selected,tab};}
 function change(fn,key='',reset=false){
-  if(!key||key!==lastKey||Date.now()-lastAt>850)before.push(snapshot());
+  const newStep=!key||key!==lastKey||Date.now()-lastAt>850;
+  if(newStep)before.push(snapshot());
   if(before.length>40)before.shift();
   lastKey=key;lastAt=Date.now();after.length=0;
   const next=structuredClone(current());
   fn(next,next.pages[page]);
+  if(newStep&&next.projectName!==current().projectName)recordActivity('renamed');
   state.projects[state.active]=next;
   refresh(!key,reset);save();
 }
@@ -120,7 +122,17 @@ function openProject(i,added=false){
   before.length=after.length=0;lastKey='';tab='site';
   refresh(true,true);save(added);
 }
-function add(p){openProject(state.projects.push(p)-1,true);}
+function recordActivity(type,i=state.active){
+  if(teamEnabled)return;
+  const meta=state.meta[i]??=projectMeta();
+  meta.activity.unshift({type,time:Date.now()});
+  if(meta.activity.length>activityLimit)meta.activity.pop();
+}
+function add(p,type='created'){
+  const i=state.projects.push(p)-1;
+  recordActivity(type,i);
+  openProject(i,true);
+}
 function openPage(i){
   page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
 }
@@ -528,7 +540,7 @@ function clientPanel(){
     button('Sürüm kopyası kaydet',()=>{
       const copy=structuredClone(current());
       copy.projectName=projectTitle(copy)+' · '+new Date().toLocaleString('tr-TR');
-      state.projects.push(copy);if(teamEnabled)unsaved.add(state.projects.length-1);save(false);projectsDialog();
+      state.projects.push(copy);recordActivity('copied',state.projects.length-1);if(teamEnabled)unsaved.add(state.projects.length-1);save(false);projectsDialog();
     },'wide'),button('Tüm projeler',projectsDialog,'wide'),revisionControls(current()));
   if(!teamEnabled)panel.append(button('Sürüm geçmişi',versionDialog,'wide'));
 }
@@ -992,6 +1004,7 @@ function versionDialog(){
   label.placeholder='Örn. İlk müşteri sunumu';label.ariaLabel='Sürüm adı';label.maxLength=80;
   const create=button('Sürümü kaydet',()=>{
     const title=label.value.trim()||'Sürüm';
+    recordActivity('snapshot');
     m.history.unshift({title,time:Date.now(),project:structuredClone(current())});
     save(false);versionDialog();
   },'primary wide');
@@ -1000,15 +1013,17 @@ function versionDialog(){
     const restore=button('Geri yükle',()=>{
       if(!confirm(entry.title+' sürümüne dönülsün mü? Mevcut hâl otomatik olarak geçmişe eklenecek.'))return;
       const project=verifyProject(entry.project);
+      recordActivity('reverted');
       m.history.unshift({title:'Geri yükleme öncesi',time:Date.now(),project:structuredClone(current())});
       before.push(snapshot());if(before.length>40)before.shift();
       after.length=0;lastKey='';page=0;selected=-1;
       state.projects[state.active]=project;
       $('dialog').close();refresh(true,true);save();
     });
-    const copy=button('Kopya aç',()=>add(verifyProject(entry.project)));
+    const copy=button('Kopya aç',()=>add(verifyProject(entry.project),'copied'));
     const remove=button('Sil',()=>{
       if(!confirm(entry.title+' sürümü geçmişten silinsin mi?'))return;
+      recordActivity('deletedVersion');
       m.history.splice(m.history.indexOf(entry),1);save(false);versionDialog();
     },'danger');
     list.append(el('h3',entry.title),el('p',stamp+' · '+entry.project.pages.length+' sayfa'),group(restore,copy,remove));

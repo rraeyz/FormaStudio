@@ -30,3 +30,7 @@ Normal içe aktarma bir bozuk proje varsa tüm dosyayı reddeder. Açılışta k
 ## Medya
 
 Çalışma alanındaki isteğe bağlı media dizisi ad, klasör, alternatif metin ve yerel görsel verisi içerir. model.js yalnız desteklenen gömülü resim biçimlerini kabul eder. Birleştirmede aynı veri için önceki kayıt korunur. Kullanıcı bir resmi seçince proje kendi kopyasını alır. Kütüphane proje yayın verisinin parçası değildir. Bu tasarım eski tek dosya biçimini korur, büyük arşivlerde depolama maliyeti ölçülmelidir.
+
+## Proje etkinlikleri
+
+Üst verideki activity dizisi son 100 işlem türü ve zaman damgasını içerir. Bilinmeyen işlem türleri, geçersiz tarihler ve fazladan alanlar içe alınmaz. Adlar gösterim sırasında projenin güncel verisinden okunur. Proje JSON dosyasına veya yayımlanan sayfalara katılmaz. Bir çalışma alanı kopyalandığında özgün etkinlik dizisi korunur.

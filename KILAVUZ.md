@@ -172,3 +172,7 @@ Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenl
 Kapak, mobil kapak, logo veya kart fotoğrafı alanında **Kütüphaneden seç** düğmesine bas. Ana kapak ve kart fotoğrafına kayıtlı açıklama da taşınır. Mobil kapak ana kapakla aynı açıklamayı kullanır. Projede bağımsız bir kopya saklanır. Kütüphaneden kaldırmak mevcut projeleri etkilemez.
 
 Medya kütüphanesi yerel çalışma alanına özeldir. Tam JSON yedeğinde kullanılmamış görseller de yer alır. Yayımlanacak site paketine yalnız seçilen görseller taşınır.
+
+### Etkinlik geçmişi
+
+**Projeler → Etkinlik geçmişi** içinde proje ve işlem türüyle filtrele. Her proje için son 100 işlem saklanır. Ad değişikliği, çoğaltma, klasör taşıma, arşivleme, favoriler ve sürüm işlemleri burada görünür. Kayıtlar projenin güncel adıyla gösterilir. Eski adlar ve notlar geçmişe kopyalanmaz. Liste tam JSON yedeğiyle taşınır. Eski yedeklerde geçmiş boş başlar. Bu liste yerel çalışma alanına aittir.

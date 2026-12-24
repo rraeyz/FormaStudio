@@ -279,6 +279,14 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .media-grid h3{margin:12px 0 4px}
 .media-grid p{flex:1;margin:0 0 8px}
 .media-grid .group{padding:0}
+#dialog:has(.activity-feed){width:min(820px,96%)}
+.activity-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.activity-filters label{margin-bottom:0;min-width:0}
+.activity-feed{padding:0;margin:0;list-style:none}
+.activity-feed li{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:14px 0;border-top:1px solid var(--line);margin:0;font-size:14px}
+.activity-feed b{color:var(--ink)}
+.activity-feed time{font-variant-numeric:tabular-nums;font-size:12px}
+@media(max-width:650px){.activity-feed li{grid-template-columns:1fr;gap:4px}}
 </style>
 </head>
 <body>
@@ -957,6 +965,25 @@ function seededDirections(p,seed){
   return results;
 }
 
+const activityTypes={
+  created:'Proje oluşturuldu',copied:'Proje çoğaltıldı',imported:'Proje içe aktarıldı',
+  renamed:'Proje adı değişti',archived:'Proje arşivlendi',restored:'Proje arşivden çıkarıldı',
+  snapshot:'Sürüm kaydedildi',reverted:'Önceki sürüm geri yüklendi',deletedVersion:'Sürüm kaldırıldı',
+  starred:'Favorilere eklendi',unstarred:'Favorilerden çıkarıldı',moved:'Klasör değişti'
+};
+const activityLimit=100;
+function projectActivity(items){
+  if(!Array.isArray(items))return [];
+  const result=[];
+  for(const event of items){
+    if(typeof event?.type!=='string'||!Object.hasOwn(activityTypes,event.type))continue;
+    if(!Number.isSafeInteger(event.time)||event.time<=0||event.time>8640000000000000)continue;
+    result.push({type:event.type,time:event.time});
+    if(result.length===activityLimit)break;
+  }
+  return result;
+}
+
 function projectMeta(value){
   const history=[];
   if(Array.isArray(value?.history))for(const item of value.history){
@@ -964,7 +991,7 @@ function projectMeta(value){
     try{history.push({title:item.title.slice(0,80),time:item.time,project:verifyProject(item.project)});}
     catch{ /* An unreadable snapshot must not block opening the live project. */ }
   }
-  return {history,archived:value?.archived===true,folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
+  return {history,activity:projectActivity(value?.activity),archived:value?.archived===true,folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
     starred:value?.starred===true,edited:Number.isSafeInteger(value?.edited)&&value.edited>0&&value.edited<8640000000000000?value.edited:0};
 }
 
@@ -3063,7 +3090,7 @@ function backupPanel(){
     file.value='';
     try{
       const value=JSON.parse(await backup.text());
-      if(value?.type!=='forma-workspace-1')return add(verifyProject(value));
+      if(value?.type!=='forma-workspace-1')return add(verifyProject(value),'imported');
       const {projects,meta,templates,media}=verifyWorkspace(value);
       if(!confirm(projects.length+' proje, '+templates.length+' şablon ve '+media.length+' medya kaydı içe aktarılacak. Devam edilsin mi?'))return;
       const merged=mediaCollection(state.media.concat(media));
@@ -3143,9 +3170,11 @@ function projectsDialog(){
       const next=entries().find(row=>row.i!==i&&!row.m.archived);
       if(!next)return;
       if(!confirm('Açık proje arşivlenecek. '+projectTitle(next.p)+' açılsın mı?'))return;
-      m.archived=true;openProject(next.i);projectsDialog();return;
+      m.archived=true;recordActivity('archived',i);openProject(next.i);projectsDialog();return;
     }
-    m.archived=!m.archived;save(false);reset();
+    m.archived=!m.archived;
+    recordActivity(m.archived?'archived':'restored',i);
+    save(false);reset();
     links.find(item=>item.key===view).link.focus();
   }
   function rename(i,p,m){
@@ -3154,8 +3183,10 @@ function projectsDialog(){
     const submit=button('Kaydet',()=>{
       const name=input.value.trim();
       if(!name)return;
+      if(p.projectName===name)return projectsDialog();
       if(i===state.active)change(n=>{n.projectName=name;});
       else{
+        recordActivity('renamed',i);
         state.projects[i]={...p,projectName:name};m.edited=Date.now();
         if(teamEnabled)unsaved.add(i);
         save(false);
@@ -3187,13 +3218,16 @@ function projectsDialog(){
       return card;
     }
     const favorite=button(m.starred?'★':'☆',()=>{
-      m.starred=!m.starred;save(false);display();
+      m.starred=!m.starred;recordActivity(m.starred?'starred':'unstarred',i);
+      save(false);display();
       (list.querySelector('[data-star="'+i+'"]')||links[1].link).focus();
     },'dash-star',m.starred?'Favorilerden çıkar':'Favorilere ekle');
     favorite.dataset.star=i;
     const move=button(m.folder||'Klasöre taşı',()=>{
       const name=prompt('Klasör adı · Klasörden çıkarmak için boş bırak',m.folder);
       if(name===null)return;
+      if(m.folder===name.trim().slice(0,60))return;
+      recordActivity('moved',i);
       m.folder=name.trim().slice(0,60);save(false);updateFilters();reset();
     });
     const menu=el('details','','dash-menu'),trigger=el('summary','İşlemler');
@@ -3201,7 +3235,7 @@ function projectsDialog(){
     archiveButton.disabled=!canArchive;
     const actions=el('div');
     actions.append(button('Yeniden adlandır',()=>rename(i,p,m)),
-      button('Çoğalt',()=>add({...structuredClone(p),projectName:name+' · Kopya'})),archiveButton);
+      button('Çoğalt',()=>add({...structuredClone(p),projectName:name+' · Kopya'},'copied')),archiveButton);
     actions.append(button('Şablon olarak kaydet',()=>nameTemplate(p)));
     if(!canArchive)actions.append(el('p','Son açık projeyi arşivlemek için önce başka bir proje oluştur veya arşivden çıkar.'));
     if(!teamEnabled&&i===state.active)actions.append(button('Sürüm geçmişi',versionDialog));
@@ -3237,7 +3271,7 @@ function projectsDialog(){
   head.append(title,summary);top.append(head,button('+ Yeni proje',wizard,'primary'));
   const note=teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':
     temporary?'Geçici oturum. Çıkmadan önce yedek al.':'Bu tarayıcıdaki çalışmalar';
-  if(!teamEnabled)rail.append(button('Medya',()=>mediaDialog()));
+  if(!teamEnabled)rail.append(button('Medya',()=>mediaDialog()),button('Etkinlik geçmişi',activityDialog));
   rail.append(button('Şablonlar',templatesDialog),button('Müşteriler',clientsDialog),
     button('Yedeklere git',()=>content.querySelector('.backup-panel button').focus()),
     button('Tercihler',()=>$('workspace').click()),el('p',note));
@@ -3325,6 +3359,43 @@ function clientsDialog(){
     $('dialog').close();switchTab('client');
   })),el('p','Arşiv dışındaki projeler müşteri adına göre gruplanır. Bilgileri düzenlemek için proje seç.'),search,list);
   search.focus();
+}
+
+function activityDialog(){
+  const list=el('ol','','activity-feed'),count=el('p'),filters=el('div','','activity-filters');
+  const rows=state.projects.flatMap((project,index)=>
+    (state.meta[index]?.activity||[]).map(({time,type})=>({time,type,index,project}))
+  ).sort((a,b)=>b.time-a.time);
+  const projects={'':'Tüm projeler'};
+  state.projects.forEach((p,i)=>{projects['p'+i]=projectTitle(p)+' · '+(i+1);});
+  count.setAttribute('role','status');
+  let project='',action='',limit=25;
+  function display(){
+    const matches=rows.filter(row=>(!project||project==='p'+row.index)&&(!action||row.type===action));
+    list.replaceChildren();
+    count.textContent=matches.length?matches.length+' işlem':'Bu seçimde gösterilecek işlem yok.';
+    for(const {type,index,time,project:p} of matches.slice(0,limit)){
+      const row=el('li'),date=new Date(time),stamp=el('time',date.toLocaleString('tr-TR'));
+      stamp.dateTime=date.toISOString();
+      row.append(el('b',activityTypes[type]),el('span',projectTitle(p)+' · '+(index+1)),stamp);
+      list.append(row);
+    }
+    if(matches.length>limit){
+      const more=el('li');
+      more.append(button('Daha fazla göster',()=>{
+        const firstNew=limit;limit+=25;display();
+        list.children[firstNew].tabIndex=-1;list.children[firstNew].focus();
+      }));
+      list.append(more);
+    }
+  }
+  filters.append(select('Proje',project,projects,v=>{project=v;limit=25;display();}),
+    select('İşlem',action,{'':'Tüm işlemler',...activityTypes},v=>{action=v;limit=25;display();}));
+  display();
+  showDialog('Etkinlik geçmişi',button('Projelere dön',projectsDialog),
+    el('p','Her projenin son '+activityLimit+' işlemi güncel proje adıyla gösterilir. Tam yedeklerden gelen işlemler dahildir.'),
+    filters,count,list);
+  $('dialog').scrollTop=0;
 }
 
 ;
@@ -3430,11 +3501,13 @@ function save(changed=true){
 window.onbeforeunload=e=>{if(dirty||saving){e.preventDefault();e.returnValue=true;}};
 function snapshot(){return {p:current(),page,selected,tab};}
 function change(fn,key='',reset=false){
-  if(!key||key!==lastKey||Date.now()-lastAt>850)before.push(snapshot());
+  const newStep=!key||key!==lastKey||Date.now()-lastAt>850;
+  if(newStep)before.push(snapshot());
   if(before.length>40)before.shift();
   lastKey=key;lastAt=Date.now();after.length=0;
   const next=structuredClone(current());
   fn(next,next.pages[page]);
+  if(newStep&&next.projectName!==current().projectName)recordActivity('renamed');
   state.projects[state.active]=next;
   refresh(!key,reset);save();
 }
@@ -3450,7 +3523,17 @@ function openProject(i,added=false){
   before.length=after.length=0;lastKey='';tab='site';
   refresh(true,true);save(added);
 }
-function add(p){openProject(state.projects.push(p)-1,true);}
+function recordActivity(type,i=state.active){
+  if(teamEnabled)return;
+  const meta=state.meta[i]??=projectMeta();
+  meta.activity.unshift({type,time:Date.now()});
+  if(meta.activity.length>activityLimit)meta.activity.pop();
+}
+function add(p,type='created'){
+  const i=state.projects.push(p)-1;
+  recordActivity(type,i);
+  openProject(i,true);
+}
 function openPage(i){
   page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
 }
@@ -3858,7 +3941,7 @@ function clientPanel(){
     button('Sürüm kopyası kaydet',()=>{
       const copy=structuredClone(current());
       copy.projectName=projectTitle(copy)+' · '+new Date().toLocaleString('tr-TR');
-      state.projects.push(copy);if(teamEnabled)unsaved.add(state.projects.length-1);save(false);projectsDialog();
+      state.projects.push(copy);recordActivity('copied',state.projects.length-1);if(teamEnabled)unsaved.add(state.projects.length-1);save(false);projectsDialog();
     },'wide'),button('Tüm projeler',projectsDialog,'wide'),revisionControls(current()));
   if(!teamEnabled)panel.append(button('Sürüm geçmişi',versionDialog,'wide'));
 }
@@ -4322,6 +4405,7 @@ function versionDialog(){
   label.placeholder='Örn. İlk müşteri sunumu';label.ariaLabel='Sürüm adı';label.maxLength=80;
   const create=button('Sürümü kaydet',()=>{
     const title=label.value.trim()||'Sürüm';
+    recordActivity('snapshot');
     m.history.unshift({title,time:Date.now(),project:structuredClone(current())});
     save(false);versionDialog();
   },'primary wide');
@@ -4330,15 +4414,17 @@ function versionDialog(){
     const restore=button('Geri yükle',()=>{
       if(!confirm(entry.title+' sürümüne dönülsün mü? Mevcut hâl otomatik olarak geçmişe eklenecek.'))return;
       const project=verifyProject(entry.project);
+      recordActivity('reverted');
       m.history.unshift({title:'Geri yükleme öncesi',time:Date.now(),project:structuredClone(current())});
       before.push(snapshot());if(before.length>40)before.shift();
       after.length=0;lastKey='';page=0;selected=-1;
       state.projects[state.active]=project;
       $('dialog').close();refresh(true,true);save();
     });
-    const copy=button('Kopya aç',()=>add(verifyProject(entry.project)));
+    const copy=button('Kopya aç',()=>add(verifyProject(entry.project),'copied'));
     const remove=button('Sil',()=>{
       if(!confirm(entry.title+' sürümü geçmişten silinsin mi?'))return;
+      recordActivity('deletedVersion');
       m.history.splice(m.history.indexOf(entry),1);save(false);versionDialog();
     },'danger');
     list.append(el('h3',entry.title),el('p',stamp+' · '+entry.project.pages.length+' sayfa'),group(restore,copy,remove));

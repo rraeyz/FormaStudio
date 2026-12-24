@@ -73,6 +73,18 @@ with sync_playwright() as pw, site_root() as origin:
     restored = backup()
     assert restored["active"] == 2 and restored["meta"][2:] == data["meta"]
     assert len(restored["projects"]) == 4
+    events = restored["meta"][1]["activity"]
+    assert [e["type"] for e in events] == ["restored", "archived", "starred", "renamed", "copied"]
+    assert all(set(e) == {"time", "type"} for e in events)
+    click("Etkinlik geçmişi")
+    p.get_by_role("combobox", name="İşlem", exact=True).select_option("archived")
+    expect(p.locator(".activity-feed li")).to_have_count(2)
+    p.get_by_role("combobox", name="Proje", exact=True).select_option("p1")
+    expect(p.locator(".activity-feed li")).to_have_count(1)
+    expect(p.locator(".activity-feed")).to_contain_text("İzmir Stüdyo")
+    p.set_viewport_size({"width": 320, "height": 840})
+    assert p.locator("#dialog").evaluate("d => d.scrollWidth <= d.clientWidth+1")
+    click("Projelere dön")
     click("Kart görünümü")
     p.get_by_role("searchbox").fill("izmir")
     expect(cards).to_have_count(1)

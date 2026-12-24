@@ -15,7 +15,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Yerel proje merkezi, arşiv, yedekler ve görünüm tercihleri.
 - [x] Yeniden kullanılabilir yerel şablonlar ve müşteri dizini.
 - [x] Yerel medya dizini.
-- [ ] Gerçek etkinlik geçmişi.
+- [x] Proje ve işlem türüyle filtrelenen yerel etkinlik geçmişi.
 - [ ] Kimlik kitaplığı karşılaştırması, SQLite geçişleri, hesaplar, davet, oturum ve rol matrisi.
 - [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
 

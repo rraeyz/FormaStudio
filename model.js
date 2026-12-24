@@ -494,6 +494,25 @@ function seededDirections(p,seed){
   return results;
 }
 
+const activityTypes={
+  created:'Proje oluşturuldu',copied:'Proje çoğaltıldı',imported:'Proje içe aktarıldı',
+  renamed:'Proje adı değişti',archived:'Proje arşivlendi',restored:'Proje arşivden çıkarıldı',
+  snapshot:'Sürüm kaydedildi',reverted:'Önceki sürüm geri yüklendi',deletedVersion:'Sürüm kaldırıldı',
+  starred:'Favorilere eklendi',unstarred:'Favorilerden çıkarıldı',moved:'Klasör değişti'
+};
+const activityLimit=100;
+function projectActivity(items){
+  if(!Array.isArray(items))return [];
+  const result=[];
+  for(const event of items){
+    if(typeof event?.type!=='string'||!Object.hasOwn(activityTypes,event.type))continue;
+    if(!Number.isSafeInteger(event.time)||event.time<=0||event.time>8640000000000000)continue;
+    result.push({type:event.type,time:event.time});
+    if(result.length===activityLimit)break;
+  }
+  return result;
+}
+
 function projectMeta(value){
   const history=[];
   if(Array.isArray(value?.history))for(const item of value.history){
@@ -501,7 +520,7 @@ function projectMeta(value){
     try{history.push({title:item.title.slice(0,80),time:item.time,project:verifyProject(item.project)});}
     catch{ /* An unreadable snapshot must not block opening the live project. */ }
   }
-  return {history,archived:value?.archived===true,folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
+  return {history,activity:projectActivity(value?.activity),archived:value?.archived===true,folder:typeof value?.folder==='string'?value.folder.slice(0,60):'',
     starred:value?.starred===true,edited:Number.isSafeInteger(value?.edited)&&value.edited>0&&value.edited<8640000000000000?value.edited:0};
 }
 

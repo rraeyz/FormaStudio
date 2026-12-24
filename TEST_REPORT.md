@@ -64,3 +64,7 @@ Dosyaların izinleri 0600 olduğunda ilk Studio imajı /app/team.mjs okuma hatas
 ## Büyük çalışma alanı
 
 `.venv/bin/python tests/media_volume.py` Chromium üzerinde 390 piksel genişliğinde çalıştırıldı. 32 farklı JPEG içeren 13.598.332 baytlık JSON, ikinci bir tarayıcı profiline aktarıldı. Yeniden açma sonrası dışa aktarılan 32 medya kaydı kaynakla birebir eşleşti. Liste 12, 24 ve 32 kayıt olarak genişletildi. Son görsel ekrana kaydırıldıktan sonra yüklendi. Bu deneme gerçek depolama kotasını doldurmaz.
+
+## Etkinlik geçmişi
+
+381 Node testi geçti. tests/dashboard.py Chromium, Firefox ve WebKit'te kopyalama, yeniden adlandırma, favori, arşiv, arşivden çıkarma, yedeği geri okuma ve işlem filtresini doğruladı. 320 pikselde iletişim kutusu taşmadı. tests/workspace.mjs geçersiz olaylar, sınırlı geçmiş, eski üst veriler ve özel alanların ayrımını sınadı.

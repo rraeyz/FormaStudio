@@ -42,3 +42,9 @@
 - tests/media_volume.py Chromium üzerinde geçti. 32 görsellik 13.598.332 bayt yedek iki profilde karşılaştırıldı. docs/projeler-1440.jpg ve docs/projeler-390.jpg güncel örnek projelerle çekildi, KILAVUZ.md içine bağlandı.
 - Sıradaki iş P1 yerel etkinlik geçmişi. Proje oluşturma, adlandırma, arşivleme ve geri yükleme olayları için zaman ve işlem türü kaydet. İçerik ve özel müşteri notlarını geçmişe kopyalama. Yeniden açılış, JSON geçişi, eski yedekler ve çıktı gizliliği testlerini ekle. Ardından sunucu kimlik seçeneklerini değerlendir.
 - WebKit tam editör sürüklemesi, gerçek kota sınırı ve fiziksel cihaz doğrulaması açık. P2–P5 tamamlanmadı.
+
+## 8 · Etkinlik geçmişi
+
+- model.js üst veri doğrulaması, editor.js işlem kaydı, dashboard.js ve studio.css filtreli liste, FormaStudio.html derlemesi tamamlandı. tests/workspace.mjs ve tests/dashboard.py genişletildi.
+- Node 24 ile 381 test ve üç motorda proje merkezi testleri geçti.
+- Sıradaki iş isteğe bağlı ekip hesapları. Node SQLite üzerinde Better Auth kayıt denemesi başarılı. Hesap oluşturmayı çalışma alanı üyeliğinden ayır ve anahtarlı erişimi koru.

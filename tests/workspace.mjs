@@ -56,3 +56,13 @@ test('Reusable templates omit private fields, hidden rows and live service setti
   assert.equal(restored.templates[0].name,'Vitrin');
   assert.throws(()=>verifyTemplate({name:' ',project:raw}));
 });
+
+test('Activity imports are bounded and exclude arbitrary fields and unknown events',()=>{
+  const events=[null,{type:'toString',time:2},{type:'moved',time:-1},
+    {type:'archived',time:123,notes:'ÖZEL'},...Array.from({length:110},(_,i)=>({type:'renamed',time:i+1}))];
+  const workspace=verifyWorkspace({active:0,projects:[fresh(0),fresh(1)],meta:[{activity:events}]});
+  assert.equal(workspace.meta[0].activity.length,100);
+  assert.deepEqual(structuredClone(workspace.meta[0].activity[0]),{type:'archived',time:123});
+  assert.equal(workspace.meta[1].activity.length,0);
+  assert.ok(!JSON.stringify(workspace.projects).includes('"activity"'));
+});
