@@ -629,7 +629,7 @@ function projectsDialog(){
       state.projects=state.projects.concat(projects);
       projects.forEach((_,i)=>state.meta[offset+i]=projectMeta(value.meta?.[i]));
       if(teamEnabled)projects.forEach((_,i)=>unsaved.add(offset+i));
-      openProject(offset+value.active,true);
+      openProject(offset+value.active);
     }
     catch{alert('Dosya okunamadı. Geçerli bir FormaStudio JSON yedeği seç.');}
   };

@@ -94,12 +94,16 @@ test('Workspace import appends validated copies and keeps the selected project',
   type('Marka adı','Original');
   const [project]=JSON.parse(memory['formastudio.v2']).projects;
   const payload={type:'forma-workspace-1',active:1,projects:[project,{...project,brand:'Restored'}]};
+  payload.meta=[{}, {edited:1700000000000,folder:'Arşivim',starred:true}];
   ids.files.click();
   const file=ids.modal.all().find(n=>n.type==='file');
   file.files=[{text:async()=>JSON.stringify(payload)}];
   await file.onchange();
   const state=JSON.parse(memory['formastudio.v2']);
   assert.equal(state.active,2);
+  assert.equal(state.meta[2].edited,1700000000000);
+  assert.equal(state.meta[2].folder,"Arşivim");
+  assert.equal(state.meta[2].starred,true);
   assert.deepEqual(state.projects.map(p=>p.brand),['Original','Original','Restored']);
 });
 
