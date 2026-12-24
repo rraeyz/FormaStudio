@@ -2653,8 +2653,8 @@ function serverEntries(project){
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data
-COPY server.mjs config.json ./
-COPY public ./public
+COPY --chown=node:node server.mjs config.json ./
+COPY --chown=node:node public ./public
 USER node
 ENV FORMA_DB=/data/requests.sqlite PORT=3000 BIND_HOST=0.0.0.0
 EXPOSE 3000

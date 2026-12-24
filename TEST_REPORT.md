@@ -56,3 +56,7 @@ Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop
 
 - tests/media.py Chromium, Firefox ve WebKit üzerinde 390 pikselde geçti. İki özdeş PNG ve bir bozuk PNG ile bir görsel, bir tekrar, bir okuma hatası görüldü. Açıklama, klasör araması, yeniden açma, kütüphaneden kaldırınca kapak kopyasının korunması, HTML ve JSON geri yükleme doğrulandı.
 - Chromium HTTP ile tests/browser.py, tests/dashboard.py, tests/recovery.py ve tests/layouts.py geçti. Firefox dosya modunda tests/browser.py geçti. 379 Node testi geçti.
+
+## Konteyner başlangıcı
+
+Dosyaların izinleri 0600 olduğunda ilk Studio imajı /app/team.mjs okuma hatası verdi. İki Dockerfile için kopyalama sırasında node kullanıcısına sahiplik verildi. Studio ve örnek mağaza için ayrı Compose projeleri oluşturuldu. Yeni birimlerle başlatılan hizmetler 3100 ve 3000 numaralı yerel portlarda sırasıyla ekip işareti ve ziyaretçi betiği içeren sayfalar döndürdü. İki konteyner de uid 1000 ile çalıştı. Canlı sunucu veya ödeme bağlantısı kurulmadı. Node testlerinin 380'i geçti.

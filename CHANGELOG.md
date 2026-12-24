@@ -21,3 +21,4 @@
 - İki sekmenin birbirinin IndexedDB kaydını ezmesi önlendi. Kayıt hatasında tekrar deneme ve bozuk veriden proje kurtarma eklendi.
 - Şablon oluşturma, yeniden adlandırma, arama, bağımsız kopya başlatma ve müşteri adına göre proje dizini eklendi.
 - Yerel medya kütüphanesinden kapak, mobil görsel, logo ve kart fotoğrafı seçimi eklendi.
+- Yalnız sahibinin okuyabildiği kaynaklarla Docker imajı üretildiğinde oluşan erişim hatası Studio ve sunuculu paketlerde giderildi.

@@ -30,3 +30,9 @@
 
 - media.js, editor.js, dashboard.js, model.js, index.html, studio.css ve taşınabilir sürüme yerel kütüphane eklendi. tests/media.py üç motorda geçti. Güncel doğrulamalar TEST_REPORT.md içinde.
 - Bir sonraki iş Docker imajında yalnız sahibine okunabilir kaynakların node kullanıcısı tarafından okunamamasını gidermek. Kök imajı ve üretilen sunuculu imajı ayrı doğrula.
+
+## 6 · Docker doğrulaması
+
+- Dockerfile ve service.js içinde kopyalanan kaynakların sahipliği düzeltildi. tests/delivery.mjs regresyon denetimi eklendi. `node build.mjs` ve `node --test test.mjs tests/*.mjs` geçti. Node 24 ile 380 başarılı test.
+- Studio ve yeni üretilen örnek mağaza ayrı Compose projelerinde yerel HTTP üzerinden doğrulandı. Temizleme yalnız bu test projelerini kapsadı.
+- Devam noktası P0 büyük medya yükü ve P1 etkinlik geçmişi. Önce geçici tarayıcı profilinde büyük çalışma alanını tam JSON olarak yedekle, yeni profilde geri yükleyip medya ve proje sayılarını doğrula. Gerçek kota sınırı, WebKit sürükleme sorunu, hesap sistemi ve P2–P5 çalışmaları açık. Tam liste MASTER_PLAN.md içinde.

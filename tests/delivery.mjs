@@ -159,3 +159,13 @@ test('Offline selection file isolates a single public page and deduplicates cove
     assert.doesNotMatch(frame.srcdoc,/href="(?!#)|<script>/);
   }
 });
+
+test('Container sources belong to the non-root runtime user even for private checkouts',()=>{
+  const site=serverEntries({...fresh(7),orders:true});
+  for(const file of [readFileSync('Dockerfile','utf8'),site.get('Dockerfile')]){
+    assert.match(file,/^USER node$/m);
+    const copies=file.split('\n').filter(line=>line.startsWith('COPY '));
+    assert.ok(copies.length>0);
+    for(const line of copies)assert.match(line,/^COPY --chown=node:node /);
+  }
+});

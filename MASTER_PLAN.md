@@ -8,7 +8,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] HTTP ile dosya testlerini ayırma, üç motor seçeneği.
 - [x] Benzetilmiş kota hatası, bozuk kayıt kurtarma ve IndexedDB sekme çakışmaları.
 - [ ] Büyük medya stres testi ve gerçek kota sınırı.
-- [ ] Çevrimdışı açılış ve temiz kurulumda Docker doğrulaması.
+- [x] Firefox ile doğrudan dosya açılışı ve yeni Docker birimlerinde Studio ile sunuculu site doğrulaması.
 
 ## P1 · Platform
 - [x] Yerel proje merkezi, arşiv, yedekler ve görünüm tercihleri.

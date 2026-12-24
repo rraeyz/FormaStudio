@@ -7,7 +7,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Proje merkezi | Çalışıyor ve doğrulandı | Üç motorda kopya, yeniden adlandırma, arşiv, favori, filtre, liste, yeniden açma ve yedek |
 | JSON yedeği | Çalışıyor ve doğrulandı | Çalışma alanı mevcut projelere eklenir. Tarih ve arşiv korunur |
 | Sürüm geçmişi ve geri alma | Çalışıyor ve doğrulandı | Adlandırılmış sürümü geri yükleme ve geri alma Node testinde |
-| Taşınabilir HTML | Kısmen çalışıyor | HTTP üzerinden tek dosya açılıyor. Yönetilen Chromium doğrudan dosyayı engelliyor |
+| Taşınabilir HTML | Kısmen çalışıyor | Firefox doğrudan dosya açılışı geçti. Yönetilen Chromium doğrudan dosyayı engelliyor |
 | Görsel düzenleme | Kısmen çalışıyor | Chromium fare ile sürükleme geçti. Firefox sentetik. WebKit sürükleme senaryosu başarısız |
 | İç içe yerleşim ve çoklu seçim | Eksik | Katman modeli gerekiyor |
 | Tasarım alternatifleri | Kısmen çalışıyor | 24 × 3 çıktı genişlik kontrolünde. Sektör bazında görsel çeşitlilik onayı yok |
@@ -18,7 +18,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Müşteri oturumu ve hesap kurtarma | Eksik | Takip kodu hesap yerine geçmez |
 | Bağımsız medya arşivi ve yayın takvimi | Eksik | Mevcut proje içi görseller ayrı medya arşivi sunmuyor |
 | WCAG ve performans hedefleri | Test edilmedi | Bu sürüm için ölçüm yok |
-| Docker | Kısmen çalışıyor | Compose sözdizimi doğrulandı. Yeni konteyner çalıştırılmadı |
+| Docker | Çalışıyor ve doğrulandı | Studio ve üretilen mağaza yeni birimlerle başlatıldı. İki hizmet de HTTP yanıtı verdi |
 | Yerel kurtarma | Çalışıyor ve doğrulandı | Üç motorda geçici oturum, ham veri ve sağlam kopya |
 | Çakışma önleme | Kısmen çalışıyor | IndexedDB sekmeleri korunuyor. localStorage için atomik garanti yok |
 | Yerel şablonlar | Çalışıyor ve doğrulandı | Üç motorda arama, kopya oluşturma, adlandırma ve silme |
