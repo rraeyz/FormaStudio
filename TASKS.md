@@ -31,3 +31,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Şablonlardan özel müşteri bilgilerini temizleme ve yerel müşteri dizini.
 - [x] Medya seçimi, tekrar denetimi, açıklama ve yedekten geri yükleme.
 - [x] Temiz Docker birimlerinde Studio ile üretilen mağazayı yönetici yetkisi olmadan çalıştır.
+- [x] 32 görsellik JSON içeriğini ikinci tarayıcı profilinde birebir karşılaştır.

@@ -143,6 +143,8 @@ Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenl
 
 ## Proje merkezi
 
+[Masaüstü görünümü](docs/projeler-1440.jpg) · [Telefon görünümü](docs/projeler-390.jpg)
+
 Üst çubuktaki **Projeler** düğmesi tüm çalışma alanını açar. Kartlarda site önizlemesi, liste görünümünde daha sıkı bir düzen bulunur. Seçimin bu tarayıcıda saklanır. Arama, durum ve klasör filtrelerini favorilerinle birlikte kullanabilirsin.
 
 **İşlemler** menüsünden proje adını değiştir, bağımsız kopya oluştur veya arşivle. Proje adı sitedeki marka adını değiştirmez. Açık projeyi arşivlediğinde başka bir proje açılır. Son açık proje için önce bir kopya oluştur. **Arşiv → Arşivden çıkar** ile projeyi tekrar kullanabilirsin.

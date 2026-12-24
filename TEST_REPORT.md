@@ -60,3 +60,7 @@ Geçici XDG dizininde ayrı pencere ve varsayılan uygulama seçenekleri desktop
 ## Konteyner başlangıcı
 
 Dosyaların izinleri 0600 olduğunda ilk Studio imajı /app/team.mjs okuma hatası verdi. İki Dockerfile için kopyalama sırasında node kullanıcısına sahiplik verildi. Studio ve örnek mağaza için ayrı Compose projeleri oluşturuldu. Yeni birimlerle başlatılan hizmetler 3100 ve 3000 numaralı yerel portlarda sırasıyla ekip işareti ve ziyaretçi betiği içeren sayfalar döndürdü. İki konteyner de uid 1000 ile çalıştı. Canlı sunucu veya ödeme bağlantısı kurulmadı. Node testlerinin 380'i geçti.
+
+## Büyük çalışma alanı
+
+`.venv/bin/python tests/media_volume.py` Chromium üzerinde 390 piksel genişliğinde çalıştırıldı. 32 farklı JPEG içeren 13.598.332 baytlık JSON, ikinci bir tarayıcı profiline aktarıldı. Yeniden açma sonrası dışa aktarılan 32 medya kaydı kaynakla birebir eşleşti. Liste 12, 24 ve 32 kayıt olarak genişletildi. Son görsel ekrana kaydırıldıktan sonra yüklendi. Bu deneme gerçek depolama kotasını doldurmaz.

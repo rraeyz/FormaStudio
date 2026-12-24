@@ -7,7 +7,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Çalışma alanı yedeğinde tarih, favori ve klasör koruması.
 - [x] HTTP ile dosya testlerini ayırma, üç motor seçeneği.
 - [x] Benzetilmiş kota hatası, bozuk kayıt kurtarma ve IndexedDB sekme çakışmaları.
-- [ ] Büyük medya stres testi ve gerçek kota sınırı.
+- [x] İki tarayıcı profilinde büyük medya yedeği ve içerik karşılaştırması.
+- [ ] Gerçek kota sınırı ve fiziksel cihaz testi.
 - [x] Firefox ile doğrudan dosya açılışı ve yeni Docker birimlerinde Studio ile sunuculu site doğrulaması.
 
 ## P1 · Platform

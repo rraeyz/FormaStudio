@@ -36,3 +36,9 @@
 - Dockerfile ve service.js içinde kopyalanan kaynakların sahipliği düzeltildi. tests/delivery.mjs regresyon denetimi eklendi. `node build.mjs` ve `node --test test.mjs tests/*.mjs` geçti. Node 24 ile 380 başarılı test.
 - Studio ve yeni üretilen örnek mağaza ayrı Compose projelerinde yerel HTTP üzerinden doğrulandı. Temizleme yalnız bu test projelerini kapsadı.
 - Devam noktası P0 büyük medya yükü ve P1 etkinlik geçmişi. Önce geçici tarayıcı profilinde büyük çalışma alanını tam JSON olarak yedekle, yeni profilde geri yükleyip medya ve proje sayılarını doğrula. Gerçek kota sınırı, WebKit sürükleme sorunu, hesap sistemi ve P2–P5 çalışmaları açık. Tam liste MASTER_PLAN.md içinde.
+
+## 7 · Büyük medya yedeği ve ekran görüntüleri
+
+- tests/media_volume.py Chromium üzerinde geçti. 32 görsellik 13.598.332 bayt yedek iki profilde karşılaştırıldı. docs/projeler-1440.jpg ve docs/projeler-390.jpg güncel örnek projelerle çekildi, KILAVUZ.md içine bağlandı.
+- Sıradaki iş P1 yerel etkinlik geçmişi. Proje oluşturma, adlandırma, arşivleme ve geri yükleme olayları için zaman ve işlem türü kaydet. İçerik ve özel müşteri notlarını geçmişe kopyalama. Yeniden açılış, JSON geçişi, eski yedekler ve çıktı gizliliği testlerini ekle. Ardından sunucu kimlik seçeneklerini değerlendir.
+- WebKit tam editör sürüklemesi, gerçek kota sınırı ve fiziksel cihaz doğrulaması açık. P2–P5 tamamlanmadı.
