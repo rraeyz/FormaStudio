@@ -272,3 +272,9 @@ Bölümler sekmesinde bir içerik bölümü seçin. Bölüm düzenlerini karşı
 
 ### Görsel kırpma
 Medya ekranında Kırp ile bir oran seçin. Görseli sürükleyin veya klavyeyle yakınlaştırma ve konum kaydırıcılarını kullanın. Kopya olarak kaydet özgün görseli saklar, klasörü ve açıklamayı kopyalar. Projedeki Kırp düğmesi yalnız o görseli değiştirir. Geri al ile önceki kadraja dönebilirsiniz. Önceki sürümü kalıcı olarak saklamak için kütüphanede kopya oluşturun. Çıktı uzun kenarda en fazla 1800 pikseldir.
+
+### Ekipte metin düzenleme
+
+Ekip alanında projenin altındaki **Metinleri düzenle** düğmesini açın. Sayfayı seçin, başlığa veya içerikte geçen bir kelimeye göre arayın. Birden fazla sayfayı düzenleyip **Değişiklikleri incele** ile eski ve yeni değerleri kontrol edin. **Yeni sürümü kaydet** ekipte yeni bir sürüm oluşturur. Açık editör kopyaları ve yayındaki site kendiliğinden güncellenmez. Başka biri bu arada bir sürüm kaydetmişse değişiklikleri kopyalayıp güncel sürümü açın.
+
+İçerik yöneticileri çalışma alanındaki tüm projelerin izinli metinlerine erişebilir. Bu rolü tek bir proje paylaşmak için kullanmayın. Özel notlar, gizli kartlar, mağaza, fiyat ve menü bölümleri bu ekrana gelmez. Editörler ve yöneticiler de bu ekranı kullanabilir.

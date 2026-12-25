@@ -194,3 +194,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Studio hesabını durdurma
 401 Node testi geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçici SQLite verisiyle geçti. İki farklı çalışma alanı, eşzamanlı iki oturum, başka bir yöneticinin erişiminin korunması, yeniden başlatma sonrası girişin reddi, işlemi tekrarlama, yeniden açma ve taze oturum doğrulandı. Üretim hesabında işlem yapılmadı.
+
+### Ekip metinleri
+401 Node testi geçti. tests/team.mjs rol kapsamı, karma değişikliklerin bütünlüğü ve çakışan sürümleri denetledi. tests/accounts.py Chromium, Firefox ve WebKit üzerinde içerik daveti, arama, değişiklik inceleme, kayıt ve tekrar açmayı doğruladı. Chromium tests/browser.py geçti. Docker studio hedefi ağsız derlendi ve content.mjs içe aktarıldı. [Karşılaştırma](docs/team-texts.png).

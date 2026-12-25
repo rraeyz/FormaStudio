@@ -60,3 +60,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 - Kütüphane kopyası ve proje kapağı kırpma üç motorda doğrulandı. Logo ve kartlar aynı aracı kullanır, ayrı uçtan uca denemeleri yapılmadı.
 
 - Hesap genelinde durdurma ve yeniden etkinleştirme yerel sunucu komutuyla çalışır. Çalışma alanı yöneticileri kendi alanlarındaki üyeliği yönetir. Mağaza kullanıcıları ayrı kalır.
+
+- Ekip içerik yöneticisi ve sürümlü metin düzenleme çalışıyor. Yayındaki siteye otomatik dağıtım yok.

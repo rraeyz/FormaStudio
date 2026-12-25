@@ -159,6 +159,45 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert admin.request.post(origin+"/team/members",headers=headers,data={"name":"owner","action":"invite","role":"admin"}).status == 422
         assert admin.request.get(origin+"/team/members",headers={"X-Forma-Space":"other"}).status == 403
         assert reader.request.get(origin+"/team/projects", headers=headers).status == 401
+        # A previously revoked reader can accept a new text-only membership.
+        admin.get_by_label("Üye adı",exact=True).fill("copydesk")
+        admin.get_by_label("Davet rolü").select_option("content")
+        click(admin,"Davet oluştur")
+        expect(code).to_be_visible()
+        assert reader.request.post(origin+"/team/accept",headers={"Origin":origin,"X-Forma-Invite":code.input_value()},data={}).ok
+        reader.set_viewport_size({"width":390,"height":844})
+        open_account(reader)
+        click(reader,"studio · İçerik yöneticisi")
+        expect(reader.get_by_role("button",name="Aç",exact=True)).to_have_count(0)
+        click(reader,"Metinleri düzenle")
+        texts=reader.locator(".team-texts")
+        search=texts.get_by_label("Metinlerde ara")
+        search.fill("ANA BAŞLIK")
+        title=texts.get_by_label("Ana başlık",exact=True)
+        title.fill("Açık havada gözlem gecesi")
+        reader.once("dialog",lambda d:d.dismiss())
+        reader.keyboard.press("Escape")
+        expect(title).to_have_value("Açık havada gözlem gecesi")
+        click(reader,"Değişiklikleri incele")
+        expect(texts.locator(".text-review")).to_contain_text("Geceyi keşfet.")
+        for width in (320,390,768,1440):
+            reader.set_viewport_size({"width":width,"height":900})
+            assert reader.locator("#dialog").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+        if os.getenv("FORMA_CAPTURE"):
+            reader.locator("#dialog").screenshot(path="/tmp/team-texts.png")
+        click(reader,"Yeni sürümü kaydet")
+        expect(texts.get_by_role("status")).to_contain_text("v2 ekipte kaydedildi")
+        click(reader,"Ekip alanına dön")
+        click(reader,"Metinleri düzenle")
+        expect(title).to_have_value("Açık havada gözlem gecesi")
+        click(reader,"Ekip alanına dön")
+        click(admin,"Listeyi yenile")
+        copydesk=admin.locator(".member-row").filter(has_text="copydesk")
+        expect(copydesk).to_contain_text("İçerik yöneticisi")
+        admin.once("dialog",lambda d:d.accept())
+        copydesk.get_by_role("button",name="Erişimi kaldır").click()
+        expect(copydesk).to_have_count(0)
+        reader.set_viewport_size({"width":1280,"height":720})
         # Share one fixed revision without the workspace's internal fields.
         projects_url=origin+"/team/projects"
         original=writer.request.get(projects_url,headers=headers).json()["projects"][0]["id"]

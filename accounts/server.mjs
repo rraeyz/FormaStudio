@@ -150,7 +150,7 @@ export async function setupAccounts(db,hash){
       }
       if(typeof data?.name!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(data.name)||
         !['invite','role','revoke','pause','resume','share'].includes(data.action)||
-        (['invite','role'].includes(data.action)&&!['editor','viewer'].includes(data.role)&&!(data.action==='invite'&&data.role==='client')))
+        (['invite','role'].includes(data.action)&&!['editor','viewer','content'].includes(data.role)&&!(data.action==='invite'&&data.role==='client')))
         return json(422,{error:'Üye adı veya rol geçersiz.'});
       const current=await member(req);
       if(current?.digest!==actor.digest)return json(403,{error:'Oturum değişti.'});

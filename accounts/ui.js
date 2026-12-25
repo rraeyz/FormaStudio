@@ -198,7 +198,7 @@ function membersDialog(){
   const intro=el('p'),controls=el('div','','member-controls');
   const name=el('input'),label=el('label','Üye adı');
   name.maxLength=48;name.placeholder='Örn. tasarimci';label.append(name);
-  const roles={viewer:'Okuyucu',editor:'Editör',client:'Müşteri'};
+  const roles={viewer:'Okuyucu',editor:'Editör',content:'İçerik yöneticisi',client:'Müşteri'};
   const share=el('div'),project=el('select'),projectLabel=el('label','Paylaşılacak sürüm');
   projectLabel.append(project);
   share.hidden=true;
@@ -250,10 +250,12 @@ function membersDialog(){
       }));
     }
     if(role!=='admin'){
-      const next=role==='editor'?'viewer':'editor';
-      if(!expired&&role!=='client')card.append(button(teamRoleNames[next]+' yap',()=>{
-        if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'))update({...action,action:'role',role:next});
-      }));
+      if(!expired&&role!=='client')for(const next of ['viewer','editor','content']){
+        if(next===role)continue;
+        card.append(button(teamRoleNames[next]+' yap',()=>{
+          if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'))update({...action,action:'role',role:next});
+        }));
+      }
       if(!expired&&kind!=='invite')card.append(button(paused?'Yeniden aç':'Duraklat',()=>{
         const prompt=paused?'üye mevcut rolüyle tekrar erişebilsin mi?':'bu çalışma alanındaki erişim duraklatılsın mı?';
         if(confirm(name+' için '+prompt))update({...action,action:paused?'resume':'pause'});
@@ -271,7 +273,7 @@ function membersDialog(){
       update({action:'invite',name:name.value.trim(),role,...(role==='client'?{projectId,revision:Number(revision)}:{})});
     },'primary'));
   panel.append(group(button('Ekip alanına dön',teamDialog),button('Listeyi yenile',()=>update())),
-    intro,controls,el('p','Üye adı için İngilizce harf, sayı, alt çizgi veya kısa çizgi kullan. Okuyucular özel müşteri notlarını da görür.'),
+    intro,controls,el('p','Üye adı için İngilizce harf, sayı, alt çizgi veya kısa çizgi kullan. Okuyucular özel müşteri notlarını da görür. İçerik yöneticileri alandaki tüm projelerin izinli metinlerini düzenleyebilir.'),
     status,result,list);
   showDialog('Üyeleri yönet',panel);
   update();

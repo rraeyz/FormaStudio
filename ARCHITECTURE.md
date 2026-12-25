@@ -90,3 +90,6 @@ service.js rezervasyona bağlı kişi sayısını parties tablosunda saklar. Her
 
 ### Hesap erişimi
 Studio hesap sunucusu açılışta disabled_accounts tablosunu oluşturur. Hesap durumu üyeliklerden bağımsızdır. team.mjs durdurma kaydını ve Better Auth oturumlarının silinmesini tek SQLite işlemi içinde tamamlar. Yeni oturumları Better Auth oluşturma kancası denetler. Kapanışla eşzamanlı eklemeleri SQLite tetikleyicisi de kontrol eder. Çalışma alanı yöneticisine hesap genelinde yetki verilmez.
+
+### Ekip metinleri
+content.mjs güncel proje sürümünden düzenlenebilir metin listesini çıkarır. Sayfa, bölüm ve kart sıraları yalnız aynı sürümde anlamlıdır. team.mjs kayıtta üyeliği ve temel sürümü SQLite işlemi içinde denetler. Sunucu alanları tekrar çıkarıp yalnız eşleşen metinleri uygular. İstemciye tam proje, müşteri notları veya gizli kartlar gönderilmez. İçerik yöneticisi rolü çalışma alanı kapsamındadır.

@@ -85,3 +85,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Kütüphanede kırpılmış kopya ve projede geri alınabilir kırpma.
 
 - [x] Studio hesabını sunucu komutuyla tüm çalışma alanlarında durdurma ve yeniden açma.
+
+- [x] Ekip içerik yöneticisinin izinli metinleri yeni sürüme kaydetmesi.

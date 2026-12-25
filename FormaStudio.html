@@ -360,6 +360,16 @@ dialog:has(.crop-controls) canvas:active{cursor:grabbing}
 .crop-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .crop-controls label{margin:0}
 .crop-controls input[type=range]{padding:0;min-height:32px}
+#dialog:has(.team-texts){width:min(780px,96%)}
+.team-texts,.team-texts h3{overflow-wrap:anywhere}
+.text-filters:not([hidden]){display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.text-filters label{min-width:0}
+.text-fields{max-height:48vh;overflow:auto;overscroll-behavior:contain;padding:0 12px 12px 0}
+.text-fields h3{font-size:15px;margin:16px 0 8px;border-top:1px solid var(--line);padding-top:16px}
+.text-review{border-left:3px solid #387569;padding:6px 12px;margin:12px 0;white-space:pre-wrap}
+.text-review p{font-size:12px;margin:8px 0 2px}
+.team-texts [hidden]{display:none!important}
+@media(max-width:520px){.text-filters:not([hidden]){grid-template-columns:1fr;gap:0}.text-fields{max-height:36vh}}
 </style>
 </head>
 <body>
@@ -4567,7 +4577,7 @@ function showcaseUI(){
 ;
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
-const teamRoleNames={admin:'Yönetici',client:'Müşteri',editor:'Editör',viewer:'Okuyucu'};
+const teamRoleNames={admin:'Yönetici',client:'Müşteri',editor:'Editör',content:'İçerik yöneticisi',viewer:'Okuyucu'};
 let teamKey='',teamSpace='';
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
@@ -4632,10 +4642,16 @@ function teamDialog(){
       if(ref)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
     }
     if(data.role==='client')list.append(el('p','Yalnızca paylaşılan sürümü görüyorsun. Değişikliklerin ekip projesine kaydedilmez.'));
+    if(data.role==='content')list.append(el('p','Kapak ve bölüm metinlerini düzenleyebilirsin. Her kayıt ekipte yeni bir sürüm oluşturur.'));
     list.append(el('h3','Ortak projeler'));
     for(const p of data.projects){
-      const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+(p.author?' · '+p.author:'')+' · '+new Date(p.updated).toLocaleString('tr-TR')),
-        data.role==='client'?button('Kopyayı aç',load(p.id,'',true),'wide'):group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
+      const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+(p.author?' · '+p.author:'')+' · '+new Date(p.updated).toLocaleString('tr-TR')));
+      if(data.role==='client')box.append(button('Kopyayı aç',load(p.id,'',true),'wide'));
+      else if(data.role!=='content')box.append(group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
+      if(['content','editor','admin'].includes(data.role))box.append(button('Metinleri düzenle',run(async()=>{
+        const snapshot=await teamApi('/'+p.id+'/texts');
+        if(list.isConnected&&$('dialog').open)teamTexts(p.title,snapshot);
+      }),'wide'));
       if(data.role==='client')clientReview(box,p,refreshList);
       list.append(box);
     }
@@ -4661,6 +4677,84 @@ function teamDialog(){
       try{await refreshList();}catch(err){teamKey='';throw err;}
     }),'wide primary'));
   }
+}
+
+// Metinler, sekmedeki tam proje kopyasından bağımsız bir sürüme bağlıdır.
+function teamTexts(title,snapshot){
+  const panel=el('div','','team-texts'),status=el('p'),list=el('div','','text-fields');
+  const changes=new Map(),dialog=$('dialog'),events=new AbortController();
+  let pageIndex=0,query='',review=false,busy=false;
+  const revision=el('p'),filters=el('div','','text-filters');
+  const pages=select('İçerik sayfası',0,snapshot.pages,v=>{pageIndex=Number(v);renderFields();});
+  const search=field('Metinlerde ara','',v=>{query=v.trim().toLocaleLowerCase('tr');renderFields();},'search');
+  filters.append(pages,search);
+  const compare=button('Değişiklikleri incele',()=>{review=!review;renderFields();});
+  const saveButton=button('Yeni sürümü kaydet',submit,'primary');
+  const back=button('Ekip alanına dön',()=>{
+    if(!canLeave())return;
+    events.abort();teamDialog();
+  });
+  status.setAttribute('role','status');
+  function canLeave(){
+    return !busy&&(!changes.size||confirm('Kaydedilmemiş metin değişiklikleri silinsin mi?'));
+  }
+  function guard(event){
+    if(!canLeave())event.preventDefault();
+  }
+  dialog.addEventListener('cancel',guard,{signal:events.signal});
+  dialog.querySelector('form').addEventListener('submit',guard,{signal:events.signal});
+  window.addEventListener('beforeunload',event=>{
+    if(changes.size){event.preventDefault();event.returnValue='';}
+  },{signal:events.signal});
+  dialog.addEventListener('close',()=>events.abort(),{once:true,signal:events.signal});
+  function refresh(){
+    revision.textContent='Ekip sürümü · v'+snapshot.rev+' · '+changes.size+' değişiklik';
+    compare.disabled=!changes.size;
+    compare.textContent=review?'Düzenlemeye dön':'Değişiklikleri incele';
+    saveButton.hidden=!review;
+    filters.hidden=review;
+  }
+  function renderFields(){
+    refresh();list.replaceChildren();
+    let previous='';
+    for(const f of snapshot.fields){
+      const value=changes.get(f.key)??f.value;
+      if(review?!changes.has(f.key):f.page!==pageIndex||![f.label,f.group,value].join(' ').toLocaleLowerCase('tr').includes(query))continue;
+      const heading=snapshot.pages[f.page]+' / '+f.group;
+      if(previous!==heading)list.append(el('h3',heading));
+      previous=heading;
+      if(review){
+        const row=el('article','','text-review');
+        row.append(el('b',f.label),el('p','Önceki metin'),el('div',f.value||'Boş alan'),el('p','Yeni metin'),el('div',value||'Boş alan'));
+        list.append(row);
+      }else{
+        const input=field(f.label,value,v=>{
+          if(v===f.value)changes.delete(f.key);
+          else changes.set(f.key,v);
+          refresh();
+        },/\.(body|description)$/.test(f.key)||value.includes('\n')?'area':'text');
+        list.append(input);
+      }
+    }
+    if(!list.children.length)list.append(el('p','Eşleşen metin yok. Aramayı veya sayfayı değiştir.'));
+    list.scrollTop=0;
+  }
+  async function submit(){
+    if(busy||!review||!changes.size)return;
+    busy=true;panel.inert=true;status.textContent='Kaydediliyor…';
+    try{
+      const result=await teamApi('/'+snapshot.id+'/texts',{rev:snapshot.rev,changes:Object.fromEntries(changes)});
+      snapshot.rev=result.rev;
+      for(const f of snapshot.fields)if(changes.has(f.key))f.value=changes.get(f.key);
+      changes.clear();review=false;renderFields();
+      status.textContent='v'+result.rev+' ekipte kaydedildi. Açık proje kopyaları ve yayındaki site değişmedi.';
+    }catch(error){status.textContent=error.message;}
+    finally{busy=false;panel.inert=false;}
+  }
+  panel.append(group(back,revision),filters,list,status,group(compare,saveButton));
+  renderFields();
+  showDialog(title+' · Metinler',panel);
+  search.firstElementChild.focus();
 }
 
 ;

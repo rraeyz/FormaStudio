@@ -252,3 +252,6 @@ unset adres
 Yeniden açmak için aynı adımlarda `disable-account` yerine `enable-account` kullanın. Sonuç 1 ise durum değişti, 0 ise hesap zaten istenen durumdaydı. Oturumlar kapatılır. Üyelik ve projeler korunur. Yeniden açıldığında kullanıcı tekrar giriş yapmalıdır. Süresi dolmuş veya ayrıca duraklatılmış üyelikler açılmaz. Bağımsız ekip anahtarları ile sitenin mağaza hesapları bu işlemin dışındadır.
 
 Eski bir yedekten dönüşte hesap durumu yedek tarihine döner. Yeniden davet göndermeden önce bu tarihten sonra kapatılan hesapları kontrol edin.
+
+### İçerik yöneticisi
+Ekip üyeleri panelinde davet rolü olarak İçerik yöneticisi seçilebilir. Sunucuda aynı rol için `node team.mjs invite atolye yazar content` kullanılabilir. Hesapsız ekip anahtarı için `node team.mjs add atolye yazar content` çalıştırın. Elle kurulumda team.mjs yanında content.mjs dosyasını da güncelleyin.

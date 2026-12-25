@@ -41,6 +41,41 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   assert.deepEqual(saves.map(r=>r.status).sort(),[201,409]);
   assert.equal((await (await request(reader,'/'+id+'/1')).json()).project.brand,project.brand);
   assert.equal((await (await request(reader,'/'+id+'/history')).json()).length,2);
+  const content=cli('add','agency','author','content');
+  const story=structuredClone(project);
+  story.projectName='Özel dosya adı';
+  story.notes='İç not';
+  story.pages[0].blocks.push({kind:'articles',title:'Dergi',rows:[
+    {tag:'',title:'Yazı',body:'Kısa metin',image:'',alt:''},
+    {tag:'',title:'Gizli taslak',body:'',image:'',alt:'',hidden:true}
+  ]});
+  const article=await (await request(writer,'',{rev:0,project:story})).json();
+  const route='/'+article.id+'/texts';
+  const list=await (await request(content)).json();
+  assert.equal(list.role,'content');
+  assert.ok(!JSON.stringify(list).includes(story.projectName));
+  const texts=await (await request(content,route)).json();
+  assert.ok(texts.fields.some(f=>f.value==='Yazı'));
+  for(const privateValue of [story.notes,'Gizli taslak',story.pages[0].blocks[1].rows[0].title])
+    assert.ok(!JSON.stringify(texts).includes(privateValue));
+  const edit={rev:1,changes:{'0.title':'Yeni başlık','0.3.0.body':'Yeni içerik'}};
+  assert.equal((await request(content,'/'+article.id)).status,403);
+  assert.equal((await request(content,'/'+article.id+'/history')).status,403);
+  assert.equal((await request(content,'',{rev:0,project})).status,403);
+  assert.equal((await request(content,'/'+article.id,{rev:1,project})).status,403);
+  assert.equal((await request(reader,route,edit)).status,403);
+  assert.equal((await request(other,route,edit)).status,404);
+  for(const key of ['color','0.3.1.title','0.1.0.tag','notes','0.3.0.stock']){
+    assert.equal((await request(content,route,{rev:1,changes:{...edit.changes,[key]:'X'}})).status,422);
+  }
+  assert.equal((await request(content,route,edit)).status,201);
+  assert.equal((await request(content,route,edit)).status,409);
+  const previous=(await (await request(writer,'/'+article.id+'/1')).json()).project;
+  previous.pages[0].title='Yeni başlık';
+  previous.pages[0].blocks[3].rows[0].body='Yeni içerik';
+  assert.deepEqual((await (await request(writer,'/'+article.id)).json()).project,previous);
+  cli('role','agency','author','viewer');
+  assert.equal((await request(content,route,{...edit,rev:2})).status,403);
   cli('revoke','agency','read');
   assert.equal((await request(reader)).status,401);
 });

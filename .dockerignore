@@ -2,6 +2,7 @@
 !Dockerfile
 !FormaStudio.html
 !team.mjs
+!content.mjs
 !presets.js
 !model.js
 !backup.js
