@@ -53,6 +53,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Restoran için üç kompozisyon ve kişi sayısına göre rezervasyon.
 - [x] Mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
 - [x] Arama, kategori ve önizlemeli bileşen kütüphanesi.
+- [x] Üretilen tasarımlarda renk, yazı tipi, menü ve çizim tercihlerinin ayrı kilitlenmesi.
 - [ ] Diğer sektörler, bağımsız bölüm kilitleri ve medya işleme.
 
 ## P4 · İşletme

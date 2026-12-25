@@ -462,3 +462,25 @@ test('Industry catalog exports independent, editable designs with distinct secti
     assert.equal(new Set(projects.map(p=>p.pages[0].blocks.map(b=>b.kind).join(','))).size,3,sector);
   }
 });
+
+test('Independent style locks survive generation, collections and project round trips',()=>{
+  const {variants,seededDirections,applyCollection}=runInNewContext(source+'\n;({variants,seededDirections,applyCollection})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const base={...fresh(0),shell:'index',font:'mono',color:'#ab3456',art:'terrace'};
+  const keys=['color','font','shell','art'];
+  for(let mask=0;mask<16;mask++){
+    const locked=keys.filter((_,i)=>mask&(1<<i));
+    const p=verifyProject({...base,designLocks:[...locked,...locked,'layout','unknown']});
+    assert.deepEqual([...p.designLocks],locked);
+    const styled=structuredClone(p);
+    applyCollection(styled,'hotel');
+    const options=[styled,design(p),...variants(p),...seededDirections(p,'23')];
+    for(const option of options){
+      const copy=verifyProject(JSON.parse(JSON.stringify(option)));
+      for(const key of locked)assert.equal(copy[key],base[key]);
+      assert.notEqual(copy.layout,base.layout);
+    }
+    for(const key of keys.filter(k=>!locked.includes(k)))assert.ok(options.some(v=>v[key]!==base[key]));
+  }
+  assert.equal(verifyProject({...base,designLocks:'font'}).designLocks.length,0);
+});

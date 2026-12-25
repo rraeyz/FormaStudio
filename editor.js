@@ -503,6 +503,25 @@ function thumbnail(i){
   return svg;
 }
 let optionsOpen=false;
+function designLockPanel(p){
+  const group=el('fieldset','','design-locks');
+  group.append(el('legend','Tasarım üretirken koru'));
+  for(const [key,name] of Object.entries(designFields)){
+    const label=el('label'),input=el('input');
+    input.type='checkbox';
+    input.checked=designLocks(p).includes(key);
+    input.onchange=()=>change(n=>{
+      const keys=new Set(designLocks(n));
+      if(input.checked)keys.add(key);
+      else keys.delete(key);
+      n.designLocks=[...keys];
+    },'design-lock-'+key);
+    label.append(input,el('span',name+' tercihi'));
+    group.append(label);
+  }
+  group.append(el('p','Hazır stiller de bu seçimlere uyar. Otomatik yazı tipi ve standart menü düzene göre görünüm değiştirebilir.'));
+  return group;
+}
 function designPanel(p){
   const grid=el('div','','grid');
   layouts.forEach((v,i)=>{
@@ -540,8 +559,8 @@ function designPanel(p){
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
-    el('hr'),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
-    el('p','Sayfalar ve metinler korunur. Düzen, renk ve çizim birlikte değişir.'),
+    el('hr'),designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
+    el('p','Sayfalar ve metinler korunur. Kilitlenmemiş tasarım tercihleri değişebilir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
     grid,matchingDesign(p),paletteControl(p),el('h3','Önerilen renkler'),strip,
@@ -876,7 +895,7 @@ function compareDesigns(){
     },'wide'));
     group.append(option);
   });
-  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfaların menüsünü, yazı tipini ve düzenini değiştirir. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
+  showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfalara uygulanır. Kilitli tercihler korunur. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
 }
 function attachPreviewEditor(doc){
   sectionDropTargets(doc);
@@ -1037,7 +1056,7 @@ function directionGallery(p,create){
     }
   }
   refreshDirections('1');
-  showDialog('Üç tasarım yönü',el('p','Aynı başlangıç ve kod aynı seçenekleri üretir. Kartı seçerek uygula. Bölüm kilidi yerleşimi korur. Genel renk ve yazı tipi değişebilir.'),seed,grid);
+  showDialog('Üç tasarım yönü',el('p','Aynı başlangıç ve kod aynı seçenekleri üretir. Kartı seçerek uygula. Bölüm kilidi yerleşimi korur. Kilitli tasarım tercihleri korunur.'),seed,grid);
 }
 
 // A saved section stays linked to its source. Inserting it makes a deep copy.

@@ -182,3 +182,6 @@ node --test test.mjs tests/*.mjs ile 399 test geçti. tests/catalog.py Chromium,
 
 ### Bileşen kütüphanesi
 tests/library.py Chromium, Firefox ve WebKit üzerinde 36 seçenek, mimarlık filtresi, Türkçe büyük harf, önizleme, vazgeçme, ekleme ve geri alma kontrollerini geçti. Node 399/399. Katalog sonrasında Chromium tests/layouts.py 792/792 geçti.
+
+### Tasarım kilitleri
+400/400 Node testi geçti. tests/site.mjs dört tercihin 16 kombinasyonunu denedi. tests/design_locks.py Chromium, Firefox ve WebKit üzerinde hazır stil, kodla üretim, yeniden açma, kilit kaldırma ve geri alma adımlarını geçti. Chromium tests/browser.py geçti.

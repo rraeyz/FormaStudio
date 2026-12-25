@@ -338,3 +338,8 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .section-choice button:first-child{text-align:left;overflow-wrap:anywhere;white-space:normal}
 dialog:has(.section-preview){width:min(940px,96%)}
 .section-preview{height:60vh;margin-bottom:14px}
+.design-locks{min-width:0;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}
+.design-locks legend{font-weight:650}
+.design-locks label{display:flex;align-items:center;gap:9px;margin:0;min-height:34px;cursor:pointer}
+.design-locks input{margin:0;width:17px;height:17px}
+.design-locks p{margin:8px 0 0}

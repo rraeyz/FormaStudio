@@ -75,6 +75,15 @@ function newPage(name,kind){
   return {name,title:name,tag:'',description:'',cta:kind==='contact'?'İletişime geç':'İncele',image:'',alt:'',
     blocks:kind==='contact'?[block('intro'),block('contact')]:[block('intro'),block(kind),block('contact')]};
 }
+const designFields={color:'Vurgu rengi',font:'Başlık yazı tipi',shell:'Menü biçimi',art:'Varsayılan çizim'};
+function designLocks(p){
+  return Object.keys(designFields).filter(key=>Array.isArray(p.designLocks)&&p.designLocks.includes(key));
+}
+function generatedStyle(p,patch){
+  const next={...patch};
+  for(const key of designLocks(p))delete next[key];
+  return next;
+}
 function design(p,offset=1){
   const index=(layouts.indexOf(p.layout)+offset)%layouts.length;
   const pool={
@@ -83,7 +92,7 @@ function design(p,offset=1){
     features:['arch','form','sun']
   }[sectors[briefs.findIndex(b=>b[0]===p.sector)]];
   const art=pool[index%pool.length];
-  return {...p,composition:'standard',layout:layouts[index],color:swatches[index][0],art,font:'auto'};
+  return {...p,...generatedStyle(p,{composition:'standard',layout:layouts[index],color:swatches[index][0],art,font:'auto'})};
 }
 const focusOptions={
   'left top':'Sol üst','center top':'Üst','right top':'Sağ üst',
@@ -264,7 +273,7 @@ function verifyProject(value){
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
   for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
-  const result={...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
+  const result={...clean,designLocks:designLocks(p),...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
@@ -499,7 +508,8 @@ function variants(p){
     const [preferred,font,tone,placement]=directions[layouts.indexOf(alt.layout)];
     const shell=used.has(preferred)?Object.keys(shells).find(k=>!used.has(k)):preferred;
     used.add(shell);
-    Object.assign(alt,{shell,font});
+    Object.assign(alt,generatedStyle(p,{shell,font}));
+    alt.shell=shellName(alt);
     for(const q of alt.pages)for(const b of q.blocks){
       if(b.locked||b.placement==='free'||['intro','contact'].includes(b.kind))continue;
       const list=['menu','schedule','faq','courses'].includes(b.kind);
@@ -507,7 +517,7 @@ function variants(p){
       const size=b.rows.filter(r=>!r.hidden).length;
       b.placement=size<2?'stack':size===2&&['trio','mosaic'].includes(columns)?'pair':columns;
       b.tone=tone;
-      b.center=shell==='center'&&!list;
+      b.center=alt.shell==='center'&&!list;
     }
     return alt;
   });
@@ -577,10 +587,10 @@ const collections={
 };
 function applyCollection(p,key){
   const [,index,color,art,font,tone,placement,shell]=collections[key];
-  Object.assign(p,{composition:'standard',layout:layouts[index],color,art,font,shell});
+  Object.assign(p,generatedStyle(p,{composition:'standard',layout:layouts[index],color,art,font,shell}));
   for(const page of p.pages)for(const b of page.blocks){
     if(!b.locked&&!['intro','contact'].includes(b.kind)&&b.placement!=='free')
-      Object.assign(b,{tone,placement,center:shell==='center'});
+      Object.assign(b,{tone,placement,center:shellName(p)==='center'});
   }
 }
 const shells={auto:'Standart',dark:'Koyu şerit',center:'Ortalanmış',tech:'Teknik',print:'Gazete',index:'Sol dizin',float:'Yüzen menü'};

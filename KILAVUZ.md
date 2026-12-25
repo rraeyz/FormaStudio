@@ -263,3 +263,6 @@ Yeni site oluştur ekranında marka veya sektör arayın. Mağaza için Sır ü�
 
 ### Tek bölüm ekleme
 Bölümler sekmesinde Bileşen kütüphanesini açın. Sektör örnekleri kategorisinde örneğin “mimarlık” arayın. Önizle ile bölümün kendi sitenizin renk ve yazı tipiyle nasıl göründüğüne bakın. Esc ile vazgeçebilir veya Bu bölümü ekle ile iletişimin önüne yerleştirebilirsiniz. Bölüm adını sürükleyerek de konum seçebilirsiniz. Mağaza kopyalarında ürünler gizlidir. Satışa açmadan önce stok ve kodları girin.
+
+### Tasarım tercihlerini koruma
+Tasarım sekmesinde Tasarım üretirken koru alanından vurgu rengini, başlık yazı tipini, menü biçimini ve varsayılan çizimi ayrı ayrı işaretleyebilirsiniz. Seçimler yeni kombinasyon, karşılaştırma, kodla üretim ve hazır stil işlemlerinde korunur. El ile düzenlemeye devam edebilirsiniz. Otomatik yazı tipi veya standart menü seçiliyken görünüm düzene bağlıdır. Sabit bir görünüm için belirli bir yazı tipi ve menü seçin.

@@ -67,3 +67,5 @@
 - Mağaza, mimarlık, emlak, kreatif ajans, SaaS ve kişisel portföy için 18 düzen ve üç çevrimdışı vektör çizimi eklendi.
 
 - Kütüphaneye kategori, Türkçe arama, eklemeden önce önizleme ve 36 sektör bölümü eklendi.
+
+- Tasarım üretimi ve hazır stiller için proje bazında dört bağımsız tercih kilidi eklendi.

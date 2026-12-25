@@ -52,3 +52,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 - Altı ek sektörde 18 başlangıç ve bağımsız HTML çıktısı doğrulandı. Emlak ilanları statik, SaaS içerikleri örnek ürün tanıtımıdır.
 
 - Bileşen arama, filtreleme, eklemeden önce statik önizleme, ekleme ve geri alma üç motorda doğrulandı.
+
+- Renk, başlık yazı tipi, menü ve çizim tercihlerini kilitleme doğrulandı. Otomatik değerler düzene göre yorumlanır.

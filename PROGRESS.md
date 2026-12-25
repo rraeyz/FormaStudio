@@ -162,3 +162,6 @@ model.js içinde industryCatalog tanımları her seçimde verifyProject ile yeni
 
 ### Bileşen kütüphanesi
 editor.js ve studio.css içinde kategori, arama ve betiksiz önizleme eklendi. Katalog ilk açılışta yükleniyor. 36 örnek copyLayer üzerinden çoğaltılıyor, ürün stokları aktarılmıyor. node build.mjs ve node --test test.mjs tests/*.mjs (399) geçti. python tests/library.py üç tarayıcıda geçti, CI akışına eklendi. Sırada model.js içindeki bölüm yerleşimi kilidinden bağımsız renk, tipografi ve menü kilitlerini tasarım üretimi ve JSON dönüşünde sınamak var.
+
+### Tasarım kilitleri
+model.js içindeki designLocks yalnızca dört tanımlı tercihi kabul eder. Eski projelerde seçimler boştur. Kilitler düzenlenebilir dosyaya kaydedilir, sunucu hizmet ayarlarına eklenmez. editor.js ve studio.css içinde manuel değişikliğe izin veren kontroller var. node build.mjs, node --test test.mjs tests/*.mjs (400), python tests/design_locks.py (üç motor) ve Chromium tests/browser.py geçti. tests/site.mjs ve CI güncellendi. Otomatik tercihler düzene göre görünür. Sonraki adım, tek bölümde alternatif düzen üretimi için model.js variants işlevindeki yerleşim mantığını ayırmak, kilitli ve serbest ızgaralı bölümleri koruyarak diğer bölümlerin değişmediğini sınamak.
