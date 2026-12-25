@@ -162,7 +162,7 @@ Davet komutu 48 saat geçerli, tek kullanımlık kod üretir. Kodu yalnız davet
 - Yeni hesap açmayı kapatmak için FORMA_REGISTRATION değerini 0 yapıp sunucuyu yeniden başlat. Mevcut hesaplar giriş yapabilir. Davet olmadan yeni hesap açılmaz.
 - Yetki değişikliği için `node team.mjs role atolye tasarimci viewer`, iptal için `node team.mjs revoke atolye tasarimci` kullan. Aynı alan ve üye adıyla yenileme öncesinde süresi dolmuş üyeliği iptal et.
 - Doğrudan yerel bağlantı dışında PUBLIC_ORIGIN için HTTPS kökeni gerekir. Sonuna eğik çizgi ekleme. Ağ geçidi arkasında istek sınırı sunucunun gördüğü bağlantı adresini paylaşan kullanıcılara birlikte uygulanır.
-- Veritabanı yedeğinde hesap bilgileri de bulunur. Geri yükleme üyelik, davet, oturum ve doğrulama kayıtlarını temizler. Hesaplar ve projeler korunur. Geri dönüşte parolalar yedek tarihine döner. Yeni davet verme öncesinde hesap sahiplerini doğrula. E-posta doğrulaması, unutulan parola ve ikinci faktör bu sürümde yoktur.
+- Veritabanı yedeğinde hesap bilgileri de bulunur. Geri yükleme üyelik, davet, oturum ve doğrulama kayıtlarını temizler. Hesaplar ve projeler korunur. Geri dönüşte parolalar yedek tarihine döner. Yeni davet verme öncesinde hesap sahiplerini doğrula.
 
 Docker ile aynı gizli değer ve köken ayarlarını kullan. Ek Compose dosyası yalnızca isteğe bağlı imajı seçer.
 
@@ -190,3 +190,11 @@ secrets:
 Hesap modunu açtıktan sonra güvenilir yönetici için sunucuda `node team.mjs invite atolye yonetici admin` çalıştır. Kodu ilgili kişiye güvenli kanaldan ilet. Hesap sahibinin daveti kabul etmesi gerekir. Yönetici rolü yalnız bu sunucu komutuyla verilir. Önceden tanımlanmış üyelerin yetkileri otomatik yükseltilmez.
 
 Yönetici kendi çalışma alanındaki editör ve okuyucuları **Ekip → Üyeleri yönet** ile davet edebilir, rollerini değiştirebilir ve erişimi kaldırabilir. Yönetici üyeliğini sonlandırmak için sunucuda `node team.mjs revoke atolye yonetici` kullan. Bu işlem diğer çalışma alanlarına etki etmez.
+
+### Hesap iletileri
+
+Varsayılan `FORMA_MAIL_MODE=off` ile posta gönderimi kapalıdır. Hesaplı Studio için aşağıdaki yöntemlerden birini seç. `FORMA_VERIFY_EMAIL=1` açılırsa mevcut doğrulanmamış hesaplar da giriş ekranında e-posta adresini yazıp **Doğrulama bağlantısını yenile** ile doğrulama yapmalıdır. Yeni kullanıcı doğrulamadan sonra giriş yapar ve davet kodunu kabul eder.
+
+- Yerel Linux denemesinde hesap sunucusunu başlatmadan önce `export FORMA_MAIL_DIR="$(mktemp -d)" FORMA_MAIL_MODE=local FORMA_VERIFY_EMAIL=1` çalıştır. Hem PUBLIC_ORIGIN hem BIND_HOST için 127.0.0.1 kullan. Doğrudan Node ile çalıştır. İletiler sadece sana açık dizindeki JSON dosyalarına yazılır. Metindeki bağlantıyı tarayıcıda aç. Bu dosyaları paylaşma ve denemeden sonra sil.
+- Gerçek gönderim için HTTPS, `FORMA_MAIL_MODE=smtp`, SMTP_HOST, SMTP_USER, SMTP_PASS ve SMTP_FROM gerekir. SMTP_PORT varsayılanı 465 (TLS), diğer portlarda STARTTLS zorunludur. Parolaları depo dışında sakla. Ters vekil günlüklerinde bağlantı sorgularını kaydetme. Teslimat hatalarını sunucu günlüğünden izle.
+- **Parolamı unuttum** bağlantısı 15 dakika geçerlidir. Parola yenilenince önceki oturumlar kapatılır. Adres doğrulama bağlantısı 60 dakika geçerlidir.

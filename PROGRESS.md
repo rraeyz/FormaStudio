@@ -60,3 +60,8 @@
 - accounts/server.mjs ve accounts/ui.js içinde çalışma alanına özel üye paneli, rol ve davet işlemleri. team.mjs, team.js, studio.css ve taşınabilir sürüm güncellendi.
 - node --test test.mjs tests/*.mjs ile 381 test geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde yönetici, editör, okuyucu akışlarını tamamladı.
 - Sıradaki iş isteğe bağlı e-posta doğrulama ve parola kurtarma. Yerel geliştirmede gerçek alıcıya ileti gönderme. Ardından ikinci faktör ve müşteri sitesi yönetimi.
+
+## Hesap kurtarma
+
+- accounts/mail.mjs, server.mjs, ui.js, paket kilidi ve Compose yapılandırması güncellendi. tests/accounts.py üç motorda yerel doğrulama ve sıfırlama akışını geçti. Harici SMTP denenmedi.
+- Sıradaki adım Better Auth ile isteğe bağlı iki faktörlü giriş ve kurtarma kodları.

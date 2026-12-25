@@ -35,3 +35,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Yerel etkinlikleri ad ve özel içerik kopyalamadan kaydet ve tam yedeğe dahil et.
 - [x] Davetli kullanıcı kaydı, oturum ve editör/okuyucu rolüyle ekip erişimi.
 - [x] Yönetici panelinden ekip üyeliği, davet ve rol işlemleri.
+
+- [x] Ekip hesabında yerel posta ile kurtarma ve adres doğrulama testi.

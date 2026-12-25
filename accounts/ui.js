@@ -8,6 +8,9 @@ async function accountRequest(path,body,invite=''){
   const res=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
   const data=await res.json();
   if(!res.ok){
+    if(data.code==='EMAIL_NOT_VERIFIED')throw Error('Önce e-posta adresini doğrula.');
+    if(path.startsWith('/api/auth/verify-email')||path==='/api/auth/reset-password')
+      throw Error('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.');
     if(data.error&&typeof data.error==='string')throw Error(data.error);
     if(res.status===429)throw Error('Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.');
     throw Error(path.endsWith('sign-in/email')?'E-posta veya parola geçersiz.':'İşlem tamamlanamadı. Girdiğin bilgileri kontrol et.');
@@ -32,7 +35,8 @@ function accountsDialog(){
     control.type=type;control.autocomplete=autocomplete;control.required=true;
     wrap.append(control);return wrap;
   }
-  function login(register,enabled){
+  function login(register,settings){
+    const {registration:enabled,verify,recovery}=settings;
     const name=input('Ad soyad','text','name'),email=input('E-posta','email','email');
     const password=input('Parola','password',register?'new-password':'current-password');
     const code=input('Davet kodu','password','off');
@@ -50,6 +54,10 @@ function accountsDialog(){
         if(register)body.name=name.firstElementChild.value.trim();
         const invite=code.firstElementChild.value.trim();
         await accountRequest('/api/auth/'+(register?'sign-up/email':'sign-in/email'),body,invite);
+        if(register&&verify){
+          login(false,settings);
+          return 'E-posta kutunu kontrol et. Adresini doğruladıktan sonra giriş yap ve davet kodunu kabul et.';
+        }
         if(register){
           try{await accountRequest('/team/accept',{},invite);}
           catch(error){await load();throw error;}
@@ -59,13 +67,23 @@ function accountsDialog(){
     };
     box.replaceChildren(form);
     if(enabled)box.append(button(register?'Giriş ekranına dön':'Davetle kayıt ol',()=>{
-      notice.textContent='';login(!register,enabled);
+      notice.textContent='';login(!register,settings);
     },'wide'));
+    function requestLink(path){
+      const field=email.firstElementChild;
+      if(!field.reportValidity())return;
+      run(async()=>{
+        await accountRequest('/api/auth/'+path,{email:field.value.trim()});
+        return 'Bu adres için uygun bir hesap varsa bağlantı e-posta kutuna ulaşacak.';
+      });
+    }
+    if(!register&&recovery)box.append(button('Parolamı unuttum',()=>requestLink('request-password-reset'),'wide'));
+    if(!register&&verify)box.append(button('Doğrulama bağlantısını yenile',()=>requestLink('send-verification-email'),'wide'));
   }
   async function load(){
     const data=await accountRequest('/team/account');
     if(!box.isConnected)return;
-    if(!data.spaces)return login(false,data.registration);
+    if(!data.spaces)return login(false,data);
     const profile=el('details','','options');
     const name=input('Görünen ad','text','name');
     name.firstElementChild.value=data.name;name.firstElementChild.maxLength=100;
@@ -169,3 +187,33 @@ function membersDialog(){
   showDialog('Üyeleri yönet',panel);
   update();
 }
+
+
+// Account links use a fragment, so the initial HTTP request never contains the token.
+function openAccountLink(){
+  const params=new URLSearchParams(location.hash.slice(1));
+  const verify=params.get('verify'),reset=params.get('reset');
+  if(!verify&&!reset)return;
+  history.replaceState(null,'',location.pathname);
+  const notice=el('p'),body=el('div'),submit=button(verify?'Adresi doğrula':'Yeni parolayı kaydet',apply,'primary wide');
+  const password=el('input');password.type='password';password.autocomplete='new-password';
+  password.required=true;password.minLength=12;
+  notice.setAttribute('role','status');
+  if(!verify){
+    const label=el('label','Yeni parola · en az 12 karakter');label.append(password);body.append(label);
+  }
+  body.append(submit);
+  async function apply(){
+    if(!verify&&!password.reportValidity())return;
+    submit.disabled=true;
+    try{
+      if(verify)await accountRequest('/api/auth/verify-email?token='+encodeURIComponent(verify));
+      else await accountRequest('/api/auth/reset-password',{token:reset,newPassword:password.value});
+      body.replaceChildren(button('Giriş ekranına git',accountsDialog,'primary wide'));
+      notice.textContent=verify?'E-posta adresin doğrulandı.':'Parolan yenilendi. Tekrar giriş yap.';
+    }catch(error){notice.textContent=error.message;submit.disabled=false;}
+  }
+  showDialog(verify?'E-posta doğrulaması':'Parola yenileme',notice,body);
+}
+openAccountLink();
+window.addEventListener('hashchange',openAccountLink);

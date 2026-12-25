@@ -46,3 +46,7 @@ Hesap işlemleri yalnız izin verilen Better Auth uçlarına gönderilir. Arayü
 ### Yönetici yetkisi
 
 Yalnız hesapla giren yönetici kendi alanında /team/members üzerinden üye adı, erişim türü, rol ve son kullanma tarihini görür. Sunucu işlem anında yetkiyi tekrar kontrol eder. Rol güncelleme ve iptal isteklerinde ekranda görünen önceki rol ve süre eşleşmelidir. Yönetici kayıtları panelden değiştirilemez. Hesaplar kapalıysa üye yönetim uçları da kapalıdır.
+
+## Hesap iletileri
+
+accounts/mail.mjs teslimatı, accounts/server.mjs Better Auth doğrulamasını yönetir. Bağlantı tarayıcıda adres parçasından okunup geçmişten kaldırılır. İletiler projelere veya dışa aktarılan sitelere eklenmez.

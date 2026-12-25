@@ -1,3 +1,4 @@
+import {setupMail} from './mail.mjs';
 import {betterAuth} from 'better-auth';
 import {getMigrations} from 'better-auth/db/migration';
 import {fromNodeHeaders,toNodeHandler} from 'better-auth/node';
@@ -11,9 +12,11 @@ export async function setupAccounts(db,hash){
     throw Error('Hesaplar için PUBLIC_ORIGIN adresini HTTPS veya yerel HTTP olarak ayarla.');
   if(!secret||secret.length<32)throw Error('BETTER_AUTH_SECRET için en az 32 karakterlik rastgele bir değer gerekli.');
   const registration=process.env.FORMA_REGISTRATION==='1';
+  const mail=await setupMail(origin);
   const options={
     appName:'FormaStudio',database:db,baseURL:origin,secret,
-    emailAndPassword:{enabled:true,minPasswordLength:12,disableSignUp:!registration},
+    emailAndPassword:{enabled:true,minPasswordLength:12,disableSignUp:!registration,...mail?.password},
+    emailVerification:mail?.verification,
     session:{expiresIn:7*86400,disableSessionRefresh:true},
     advanced:{ipAddress:{ipAddressHeaders:['x-forma-address']},cookiePrefix:'forma-studio',useSecureCookies:origin.startsWith('https:')},
     telemetry:{enabled:false},rateLimit:{enabled:true}
@@ -30,6 +33,11 @@ export async function setupAccounts(db,hash){
   const paths=new Set(['/api/auth/sign-in/email','/api/auth/sign-out','/api/auth/revoke-other-sessions',
     '/api/auth/update-user','/api/auth/change-password']);
   if(registration)paths.add('/api/auth/sign-up/email');
+  if(mail){
+    paths.add('/api/auth/request-password-reset');
+    paths.add('/api/auth/reset-password');
+    if(mail.verify)paths.add('/api/auth/send-verification-email');
+  }
   const session=req=>auth.api.getSession({headers:fromNodeHeaders(req.headers)});
   const membership=db.prepare(`SELECT m.space,m.name,m.role,m.digest FROM members m
     JOIN account_members a ON a.member_digest=m.digest AND a.space=m.space
@@ -53,6 +61,10 @@ export async function setupAccounts(db,hash){
   async function route(req,res,path,json){
     if(path==='/team/accounts.js'&&req.method==='GET'){
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(ui);return;
+    }
+    if(mail?.verify&&path==='/api/auth/verify-email'&&req.method==='GET'){
+      req.headers['x-forma-address']=req.socket.remoteAddress;
+      return handler(req,res);
     }
     if(req.method==='POST'){
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
@@ -94,7 +106,7 @@ export async function setupAccounts(db,hash){
     }
     if(path==='/team/account'&&req.method==='GET'){
       const current=await session(req);
-      if(!current)return json(200,{registration});
+      if(!current)return json(200,{registration,recovery:!!mail,verify:!!mail?.verify});
       const {id,name,email}=current.user;
       const spaces=membership.all(id,Date.now()).map(({space,name,role})=>({space,name,role}));
       const sessions=await auth.api.listSessions({headers:fromNodeHeaders(req.headers)});

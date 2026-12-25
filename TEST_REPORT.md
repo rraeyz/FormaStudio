@@ -78,3 +78,7 @@ Dosyaların izinleri 0600 olduğunda ilk Studio imajı /app/team.mjs okuma hatas
 ## Üyeleri yönetme
 
 Node 24 ile 381 test ve tests/accounts.py üç tarayıcı motorunda geçti. Yönetici arayüzünde davet üretildi ve ayrı hesapla kabul edildi. Çalışma alanı ayrımı, eski listedeki rolün değişmesi, okuyucuya indirme, erişim iptali ve yönetici kayıtlarını koruma doğrulandı. 390 piksel genişliğinde yatay taşma görülmedi. Chromium ekranı docs/uyeler-mobil.png içinde.
+
+## Hesap kurtarma
+
+`node --test test.mjs tests/*.mjs` 381/381 geçti. `tests/accounts.py` Chromium, Firefox ve WebKit ile yerel ileti kutusu, doğrulama, parola sıfırlama ve eski oturumun kapanmasını doğruladı. Compose hesap imajı oluşturuldu ve node kullanıcısıyla hesap bilgisi uç noktası yanıt verdi. SMTP denenmedi.

@@ -2,6 +2,11 @@
   "name": "formastudio-accounts",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24"},
-  "dependencies": {"better-auth": "1.7.32"}
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "nodemailer": "11.1.0"
+  }
 }

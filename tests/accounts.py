@@ -31,7 +31,7 @@ def open_account(page):
     click(page, "Ekip hesabı")
 
 
-def signup(page, address, code):
+def signup(page, address, code, verify=False):
     open_account(page)
     click(page, "Davetle kayıt ol")
     page.locator("#modal").get_by_label("Ad soyad").fill("Yerel Kullanıcı")
@@ -39,6 +39,9 @@ def signup(page, address, code):
     page.locator("#modal").get_by_label("E-posta", exact=True).fill(address)
     page.locator("#modal").get_by_label("Parola", exact=True).fill(password)
     click(page, "Hesap oluştur")
+    if verify:
+        expect(page.locator("#modal")).to_contain_text("E-posta kutunu kontrol et.")
+        return
     expect(page.locator("#modal")).to_contain_text("Çalışma alanları")
 
 
@@ -57,7 +60,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     origin = f"http://127.0.0.1:{port}"
     env = dict(os.environ, PORT=str(port), PUBLIC_ORIGIN=origin, FORMA_DB=str(Path(tmp)/"team.sqlite"),
                BIND_HOST="127.0.0.1", FORMA_ACCOUNTS="1", FORMA_REGISTRATION="1",
-               BETTER_AUTH_SECRET=secrets.token_hex(32))
+               FORMA_MAIL_MODE="off", FORMA_VERIFY_EMAIL="0", BETTER_AUTH_SECRET=secrets.token_hex(32))
     password = secrets.token_urlsafe(20)
 
     def cli(*args):
@@ -161,5 +164,47 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert second.request.get(origin+"/team/projects", headers=headers).status == 401
         signin(second)
         expect(second.locator("#modal")).to_contain_text("Bir çalışma alanına katılmak")
+    # Simulated mailbox is never exposed by the HTTP server.
+    import json
+    outbox = Path(tmp)/"mail"
+    outbox.mkdir(mode=0o700)
+    env.update(FORMA_MAIL_MODE="local", FORMA_MAIL_DIR=str(outbox), FORMA_VERIFY_EMAIL="1",
+               FORMA_DB=str(Path(tmp)/"mail.sqlite"), FORMA_REGISTRATION="1")
+    code = cli("invite","studio","mailtest","editor")
+
+    def open_message(page,kind):
+        messages = [json.loads(path.read_text()) for path in outbox.glob("*.json")]
+        links = [line for msg in messages for line in msg["text"].splitlines() if line.startswith(origin+"/#"+kind+"=")]
+        assert len(links) == 1
+        page.goto(links[0])
+        page.wait_for_function("location.hash === ''")
+
+    with serve(env):
+        client = browser.new_page()
+        signup(client,"editor@example.test",code,verify=True)
+        client.locator("#modal").get_by_label("E-posta",exact=True).fill("editor@example.test")
+        client.locator("#modal").get_by_label("Parola",exact=True).fill(password)
+        click(client,"Giriş yap")
+        expect(client.locator("#modal")).to_contain_text("Önce e-posta adresini doğrula.")
+        open_message(client,"verify")
+        click(client,"Adresi doğrula")
+        expect(client.locator("#modal")).to_contain_text("E-posta adresin doğrulandı.")
+        signin(client)
+        client.get_by_label("Yeni davet kodu").fill(code)
+        click(client,"Daveti kabul et")
+        expect(client.locator("#modal")).to_contain_text("studio · Editör")
+        recover = browser.new_page()
+        open_account(recover)
+        recover.locator("#modal").get_by_label("E-posta",exact=True).fill("editor@example.test")
+        click(recover,"Parolamı unuttum")
+        expect(recover.locator("#modal")).to_contain_text("uygun bir hesap varsa")
+        open_message(recover,"reset")
+        password = secrets.token_urlsafe(20)
+        recover.get_by_label("Yeni parola · en az 12 karakter").fill(password)
+        click(recover,"Yeni parolayı kaydet")
+        expect(recover.locator("#modal")).to_contain_text("Parolan yenilendi.")
+        assert client.request.get(origin+"/team/projects",headers=headers).status == 401
+        signin(recover)
+        expect(recover.locator("#modal")).to_contain_text("studio · Editör")
     browser.close()
     print("Davet, hesap, oturum, ekip yetkileri ve geri yükleme doğrulandı.")
