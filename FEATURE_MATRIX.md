@@ -12,7 +12,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | İç içe yerleşim ve çoklu seçim | Eksik | Katman modeli gerekiyor |
 | Tasarım alternatifleri | Kısmen çalışıyor | 24 × 3 çıktı genişlik kontrolünde. Sektör bazında görsel çeşitlilik onayı yok |
 | HTML, ZIP, kaynak ve sunucu çıktısı | Çalışıyor ve doğrulandı | Chromium ve Firefox HTTP akışı, Node sunucusunda örnek sipariş ve mesaj |
-| Ekip erişimi | Kısmen çalışıyor | İki rol, alan ayrımı ve revizyon testleri geçiyor. Hesap yönetimi eksik |
+| Ekip erişimi | Kısmen çalışıyor | Yönetici, editör ve okuyucu, alan ayrımı ve revizyon testleri geçiyor. Daha ayrıntılı roller eksik |
 | İşletme yönetimi ve ticaret | Kısmen çalışıyor | Talep, stok ve randevu testleri mevcut. Tam CMS ve müşteri hesapları eksik |
 | Gerçek ödeme | Test edilmedi | Yalnızca yerel simülasyon |
 | Müşteri oturumu ve hesap kurtarma | Eksik | Takip kodu hesap yerine geçmez |
@@ -26,3 +26,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Yerel medya | Çalışıyor ve doğrulandı | Üç motorda yükleme, arama, açıklama, aynı içeriği ayırma ve yedek |
 | Proje etkinlikleri | Çalışıyor ve doğrulandı | Yerel işlem geçmişi, filtreleme, tam JSON yedeği ve yeniden açılış |
 | İsteğe bağlı Studio hesabı | Kısmen çalışıyor | Davet, profil, oturum, parola değişikliği ve ekip yetkileri geçti. Parola kurtarma, e-posta doğrulama ve ikinci faktör eksik |
+| Üyeleri yönet | Çalışıyor ve doğrulandı | Yöneticiye özel liste, davet, iptal, rol değişimi ve eski liste denetimi |

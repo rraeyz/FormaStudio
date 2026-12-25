@@ -64,10 +64,12 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         return subprocess.check_output(["node", "team.mjs", *args], env=env, text=True).strip()
 
     invitation = cli("invite", "studio", "designer", "editor")
-    viewer = cli("invite", "studio", "customer", "viewer")
+    manager = cli("invite", "studio", "lead", "admin")
+    cli("invite", "other", "outsider", "viewer")
     browser_type, options = engine(pw)
     browser = browser_type.launch(**options)
     writer, reader, second = [browser.new_page() for _ in range(3)]
+    admin = browser.new_page(viewport={"width":390,"height":900})
     for tab in [writer, reader, second]:
         tab.set_default_timeout(6000)
     headers = {"Origin": origin, "X-Forma-Space": "studio"}
@@ -86,6 +88,20 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         click(writer, "studio · Editör")
         click(writer, "Aktif projeyi ekibe kaydet")
         expect(writer.locator("#modal")).to_contain_text("v1 · designer")
+        assert writer.request.get(origin+"/team/members", headers=headers).status == 403
+        assert writer.request.post(origin+"/team/members", headers=headers, data={"action":"invite","role":"viewer","name":"sample"}).status == 403
+        signup(admin, "admin@example.test", manager)
+        click(admin, "studio · Yönetici")
+        click(admin, "Üyeleri yönet")
+        expect(admin.locator(".member-row")).to_have_count(2)
+        expect(admin.locator(".members-panel")).not_to_contain_text("outsider")
+        admin.get_by_label("Üye adı", exact=True).fill("customer")
+        click(admin, "Davet oluştur")
+        code = admin.get_by_label("Tek kullanımlık davet kodu",exact=True)
+        viewer = code.input_value()
+        assert viewer
+        click(admin,"Kodu gizle")
+        expect(code).to_have_count(0)
         signup(reader, "viewer@example.test", viewer)
         click(reader, "studio · Okuyucu")
         expect(reader.locator("#modal")).to_contain_text("v1 · designer")
@@ -95,11 +111,35 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert reader.request.post(origin+"/team/accept", headers={"Origin": origin, "X-Forma-Invite": invitation}, data={}).status == 409
         click(reader, "Aç")
         expect(reader.locator("#dialog")).not_to_be_visible()
-        assert cli("role", "studio", "customer", "editor") == "1"
+        click(admin, "Listeyi yenile")
+        customer = admin.locator(".member-row").filter(has_text="customer")
+        expect(customer).to_contain_text("Hesap")
+        Path("test-output").mkdir(exist_ok=True)
+        admin.screenshot(path=f"test-output/uyeler-{browser_type.name}.png")
+        assert admin.locator("#dialog").evaluate("d=>d.scrollWidth<=d.clientWidth+1")
+        admin.once("dialog",lambda d:d.accept())
+        customer.get_by_role("button",name="Editör yap").click()
+        expect(customer).to_contain_text("Okuyucu yap")
         assert reader.request.get(origin+"/team/projects", headers=headers).json()["role"] == "editor"
         assert cli("role", "studio", "customer", "viewer") == "1"
         assert reader.request.post(origin+"/team/projects", headers=headers, data={}).status == 403
-        cli("revoke", "studio", "customer")
+        admin.once("dialog",lambda d:d.accept())
+        customer.get_by_role("button",name="Erişimi kaldır").click()
+        expect(admin.locator(".members-panel")).to_contain_text("Üyelik değişti.")
+        click(admin, "Listeyi yenile")
+        expect(customer).to_contain_text("Editör yap")
+        admin.once("dialog",lambda d:d.accept())
+        customer.get_by_role("button",name="Erişimi kaldır").click()
+        expect(customer).to_have_count(0)
+        admin.get_by_label("Üye adı", exact=True).fill("iptal")
+        click(admin,"Davet oluştur")
+        expect(code).to_be_visible()
+        admin.once("dialog",lambda d:d.accept())
+        click(admin, "Daveti iptal et")
+        expect(admin.locator(".member-row")).to_have_count(2)
+        assert admin.request.post(origin+"/team/members",headers=headers,data={"name":"lead","action":"revoke"}).status == 403
+        assert admin.request.post(origin+"/team/members",headers=headers,data={"name":"owner","action":"invite","role":"admin"}).status == 422
+        assert admin.request.get(origin+"/team/members",headers={"X-Forma-Space":"other"}).status == 403
         assert reader.request.get(origin+"/team/projects", headers=headers).status == 401
         signin(second)
         click(second, "Diğer oturumları kapat")

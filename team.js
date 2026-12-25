@@ -1,5 +1,6 @@
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
+const teamRoleNames={admin:'Yönetici',editor:'Editör',viewer:'Okuyucu'};
 let teamKey='',teamSpace='';
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
@@ -56,8 +57,9 @@ function teamDialog(){
   async function refreshList(){
     const data=await teamApi();
     const ref=teamRefs.get(state.active);
-    list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+(data.role==='editor'?'Editör':'Okuyucu')));
-    if(data.role==='editor'){
+    list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+teamRoleNames[data.role]));
+    if(data.role==='admin'&&teamSpace)list.append(button('Üyeleri yönet',membersDialog,'wide'));
+    if(['editor','admin'].includes(data.role)){
       list.append(el('p','Paylaşılan projeye özel müşteri notları da dahildir. Yalnızca bu alandaki kişilerle paylaşmak istediğin projeyi kaydet.'),
         button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
       if(ref)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));

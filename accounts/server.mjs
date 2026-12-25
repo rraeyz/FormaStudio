@@ -1,7 +1,7 @@
 import {betterAuth} from 'better-auth';
 import {getMigrations} from 'better-auth/db/migration';
 import {fromNodeHeaders,toNodeHandler} from 'better-auth/node';
-import {randomUUID} from 'node:crypto';
+import {randomBytes,randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 
 export async function setupAccounts(db,hash){
@@ -64,6 +64,34 @@ export async function setupAccounts(db,hash){
         return handler(req,res);
       }
     }
+    if(path==='/team/members'&&['GET','POST'].includes(req.method)){
+      const actor=await member(req);
+      if(actor?.role!=='admin')return json(403,{error:'Yönetici yetkisi gerekli.'});
+      if(req.method==='GET'){
+        const rows=db.prepare(`SELECT name,role,expires,CASE
+          WHEN digest LIKE 'invite:%' THEN 'invite'
+          WHEN digest LIKE 'member:%' THEN 'account'
+          ELSE 'key' END AS kind FROM members WHERE space=? ORDER BY name`).all(actor.space);
+        return json(200,{members:rows,registration});
+      }
+      const chunks=[];
+      let size=0;
+      for await(const chunk of req){
+        size+=chunk.length;
+        if(size>4096)return json(413,{error:'İstek çok büyük.'});
+        chunks.push(chunk);
+      }
+      let data;
+      try{data=JSON.parse(Buffer.concat(chunks).toString());}catch{}
+      if(typeof data?.name!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(data.name)||
+        !['invite','role','revoke'].includes(data.action)||
+        (data.action!=='revoke'&&!['editor','viewer'].includes(data.role)))
+        return json(422,{error:'Üye adı veya rol geçersiz.'});
+      const current=await member(req);
+      if(current?.digest!==actor.digest)return json(403,{error:'Oturum değişti.'});
+      const {status,body}=updateMembership(db,hash,actor,data);
+      return json(status,body);
+    }
     if(path==='/team/account'&&req.method==='GET'){
       const current=await session(req);
       if(!current)return json(200,{registration});
@@ -86,4 +114,33 @@ export async function setupAccounts(db,hash){
     return membership.all(identity.user.id,Date.now()).find(m=>m.space===req.headers['x-forma-space']);
   }
   return {route,member};
+}
+
+// Only a local operator can provision another administrator.
+function updateMembership(db,hash,actor,{name,action,role,previous,expires}){
+  db.exec('BEGIN IMMEDIATE');
+  const reject=(status,error)=>{
+    db.exec('ROLLBACK');
+    return {status,body:{error}};
+  };
+  try{
+    const now=Date.now(),space=actor.space;
+    const manager=db.prepare('SELECT role FROM members WHERE space=? AND digest=? AND expires>?').get(space,actor.digest,now);
+    if(manager?.role!=='admin')return reject(403,'Yönetici izni sona erdi.');
+    const entry=db.prepare('SELECT role,expires FROM members WHERE space=? AND name=?').get(space,name);
+    if(entry?.role==='admin')return reject(403,'Yönetici üyeliği sunucudan yönetilir.');
+    if(action==='invite'){
+      if(entry)return reject(409,'Bu üye adı kullanılıyor. Önce mevcut üyeliği kontrol et.');
+      const code=randomBytes(32).toString('base64url');
+      db.prepare('INSERT INTO members VALUES(?,?,?,?,?)').run(space,name,role,'invite:'+hash(code),now+2*86400000);
+      db.exec('COMMIT');return {status:201,body:{code}};
+    }
+    if(!entry||entry.role!==previous||entry.expires!==expires)
+      return reject(409,'Üyelik değişti. Listeyi yenile.');
+    if(action==='role'){
+      if(entry.expires<=now)return reject(409,'Üyeliğin süresi dolmuş.');
+      db.prepare('UPDATE members SET role=? WHERE space=? AND name=?').run(role,space,name);
+    }else db.prepare('DELETE FROM members WHERE space=? AND name=?').run(space,name);
+    db.exec('COMMIT');return {status:200,body:{ok:true}};
+  }catch(error){db.exec('ROLLBACK');throw error;}
 }

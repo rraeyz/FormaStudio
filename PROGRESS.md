@@ -54,3 +54,9 @@
 - accounts altında Better Auth 1.7.32, SQLite geçişi ve ayrı hesap ekranı eklendi. team.mjs, team.js ve backup.js üyelik, yazma denetimi ve geri yüklemeyi kapsıyor. compose.accounts.yaml ek hedefi seçiyor.
 - npm ci --prefix accounts --omit=dev --ignore-scripts ile kur. node build.mjs ve node --test test.mjs tests/*.mjs geçti. tests/accounts.py üç motorda geçti. Docker yerel denemesi için KURULUM.md içindeki npm_ca seçeneği kullanıldı.
 - Sıradaki iş çalışma alanı yönetici rolü, arayüzden davet, rol değiştirme ve üyelik sonlandırma. Sonrasında hesap kurtarma ve işletme paneli. WebKit editör sürüklemesi halen açık.
+
+## 10 · Ekip yönetimi
+
+- accounts/server.mjs ve accounts/ui.js içinde çalışma alanına özel üye paneli, rol ve davet işlemleri. team.mjs, team.js, studio.css ve taşınabilir sürüm güncellendi.
+- node --test test.mjs tests/*.mjs ile 381 test geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde yönetici, editör, okuyucu akışlarını tamamladı.
+- Sıradaki iş isteğe bağlı e-posta doğrulama ve parola kurtarma. Yerel geliştirmede gerçek alıcıya ileti gönderme. Ardından ikinci faktör ve müşteri sitesi yönetimi.

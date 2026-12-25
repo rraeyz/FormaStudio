@@ -74,3 +74,7 @@ Dosyaların izinleri 0600 olduğunda ilk Studio imajı /app/team.mjs okuma hatas
 - Node 24 ile 381 test geçti. Chromium, Firefox ve WebKit üzerinde tests/accounts.py davet, kayıt, giriş, profil, parola değişikliği, yetki kontrolü, rol güncelleme, üyelik iptali, diğer oturumları kapatma, kayıt kapalıyken giriş ve yedekten dönüşü doğruladı.
 - Yerel deneme veritabanındaki yedekten dönünce eski oturum ve üyelikler çalışmadı. Yeniden giriş yapan hesap davetsiz proje görmedi.
 - İsteğe bağlı Docker hedefinde npm sertifika zinciri ilk kurulumda tanınmadı. Güvenilir sistem sertifikaları npm_ca derleme sırrıyla verildi. İmaj derlendi, uid 1000 ile çalıştı ve /team/account kayıt ayarını döndürdü. Gerçek e-posta veya üretim sunucusu kullanılmadı.
+
+## Üyeleri yönetme
+
+Node 24 ile 381 test ve tests/accounts.py üç tarayıcı motorunda geçti. Yönetici arayüzünde davet üretildi ve ayrı hesapla kabul edildi. Çalışma alanı ayrımı, eski listedeki rolün değişmesi, okuyucuya indirme, erişim iptali ve yönetici kayıtlarını koruma doğrulandı. 390 piksel genişliğinde yatay taşma görülmedi. Chromium ekranı docs/uyeler-mobil.png içinde.

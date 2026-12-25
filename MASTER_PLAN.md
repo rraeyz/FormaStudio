@@ -17,7 +17,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Yerel medya dizini.
 - [x] Proje ve işlem türüyle filtrelenen yerel etkinlik geçmişi.
 - [x] Kimlik kitaplığı karşılaştırması, SQLite geçişi, davetli kayıt, oturum ve iki rol.
-- [ ] Ekip yönetim ekranı, ayrıntılı roller, hesap kurtarma, e-posta doğrulaması ve iki faktörlü giriş.
+- [x] Yönetici rolü, davet paneli ve ekip üyeliklerini düzenleme.
+- [ ] Ayrıntılı roller, hesap kurtarma, e-posta doğrulaması ve iki faktörlü giriş.
 - [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
 
 ## P2 · Editör

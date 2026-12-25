@@ -288,6 +288,14 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .activity-feed time{font-variant-numeric:tabular-nums;font-size:12px}
 @media(max-width:650px){.activity-feed li{grid-template-columns:1fr;gap:4px}}
 .account-form{float:none}
+#dialog:has(.members-panel){width:min(820px,96%)}
+.member-controls,.member-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.member-controls label{flex:1 1 160px;margin:0;min-width:0}
+.member-row{align-items:center;border-top:1px solid var(--line);padding:14px 0}
+.member-row div{flex:1 1 190px;overflow-wrap:anywhere}
+.member-row p{margin:3px 0}
+.member-row span{font-size:13px;color:var(--sub)}
+@media(max-width:500px){.member-row div{flex-basis:100%}.member-row button{flex:auto}.member-controls button{width:100%}}
 </style>
 </head>
 <body>
@@ -2934,6 +2942,7 @@ function showcaseUI(){
 ;
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
+const teamRoleNames={admin:'Yönetici',editor:'Editör',viewer:'Okuyucu'};
 let teamKey='',teamSpace='';
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
@@ -2990,8 +2999,9 @@ function teamDialog(){
   async function refreshList(){
     const data=await teamApi();
     const ref=teamRefs.get(state.active);
-    list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+(data.role==='editor'?'Editör':'Okuyucu')));
-    if(data.role==='editor'){
+    list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+teamRoleNames[data.role]));
+    if(data.role==='admin'&&teamSpace)list.append(button('Üyeleri yönet',membersDialog,'wide'));
+    if(['editor','admin'].includes(data.role)){
       list.append(el('p','Paylaşılan projeye özel müşteri notları da dahildir. Yalnızca bu alandaki kişilerle paylaşmak istediğin projeyi kaydet.'),
         button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
       if(ref)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));

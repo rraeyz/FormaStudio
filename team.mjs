@@ -21,10 +21,11 @@ db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
  CREATE TABLE IF NOT EXISTS members(space TEXT, name TEXT, role TEXT, digest TEXT UNIQUE, expires INTEGER, PRIMARY KEY(space,name));
  CREATE TABLE IF NOT EXISTS revisions(space TEXT, id TEXT, rev INTEGER, title TEXT, author TEXT, updated TEXT, data TEXT, PRIMARY KEY(space,id,rev));`);
 const hash=v=>createHash('sha256').update(v).digest('hex');
+const canWrite=role=>['admin','editor'].includes(role);
 const [command,space,name,role]=process.argv.slice(2);
 if(command){
   if(![space,name].every(s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(s)))throw Error('Alan ve kullanıcı adını gir.');
-  if(['add','invite'].includes(command)&&['editor','viewer'].includes(role)){
+  if((command==='invite'&&role==='admin')||(['add','invite'].includes(command)&&['editor','viewer'].includes(role))){
     const key=randomBytes(32).toString('base64url');
     db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,command==='invite'?'invite:'+hash(key):hash(key),Date.now()+(command==='invite'?2:30)*86400000);
     console.log(key);
@@ -48,7 +49,7 @@ const server=createServer(async(req,res)=>{
     if(req.method==='GET'&&url.pathname==='/'){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return;
     }
-    if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js'].includes(url.pathname)))
+    if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js','/team/members'].includes(url.pathname)))
       return await accounts.route(req,res,url.pathname,json);
     const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(history|[0-9]+))?)?$/);
     if(!match)return json(404,{error:'Bulunamadı.'});
@@ -68,7 +69,7 @@ const server=createServer(async(req,res)=>{
       const record=db.prepare('SELECT data FROM revisions WHERE space=? AND id=? AND rev=?').get(user.space,id,rev);
       return record?json(200,{id,rev,project:JSON.parse(record.data)}):json(404,{error:'Proje bulunamadı.'});
     }
-    if(req.method!=='POST'||version||user.role!=='editor')return json(403,{error:'Yazma izni yok.'});
+    if(req.method!=='POST'||version||!canWrite(user.role))return json(403,{error:'Yazma izni yok.'});
     const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+server.address().port;
     if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{error:'Kaynak doğrulanamadı.'});
     const chunks=[];let size=0;
@@ -84,12 +85,12 @@ const server=createServer(async(req,res)=>{
     }catch{return json(422,{error:'Geçersiz proje.'});}
     const key=id||randomUUID();
     const active=await member();
-    if(active?.role!=='editor'||active.digest!==user.digest)
+    if(!canWrite(active?.role)||active.digest!==user.digest)
       return json(403,{error:'İzin sona erdi.'});
     db.exec('BEGIN IMMEDIATE');
     try{
       const grant=db.prepare('SELECT role FROM members WHERE digest=? AND expires>?').get(user.digest,Date.now());
-      if(grant?.role!=='editor'){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
+      if(!canWrite(grant?.role)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
       const rev=latest.get(user.space,key).rev;
       if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}
       if(base!==rev){

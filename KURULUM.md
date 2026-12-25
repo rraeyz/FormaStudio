@@ -184,3 +184,9 @@ secrets:
   npm_ca:
     file: /etc/ssl/certs/ca-certificates.crt
 ```
+
+### İlk ekip yöneticisi
+
+Hesap modunu açtıktan sonra güvenilir yönetici için sunucuda `node team.mjs invite atolye yonetici admin` çalıştır. Kodu ilgili kişiye güvenli kanaldan ilet. Hesap sahibinin daveti kabul etmesi gerekir. Yönetici rolü yalnız bu sunucu komutuyla verilir. Önceden tanımlanmış üyelerin yetkileri otomatik yükseltilmez.
+
+Yönetici kendi çalışma alanındaki editör ve okuyucuları **Ekip → Üyeleri yönet** ile davet edebilir, rollerini değiştirebilir ve erişimi kaldırabilir. Yönetici üyeliğini sonlandırmak için sunucuda `node team.mjs revoke atolye yonetici` kullan. Bu işlem diğer çalışma alanlarına etki etmez.

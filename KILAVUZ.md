@@ -180,3 +180,11 @@ Medya kütüphanesi yerel çalışma alanına özeldir. Tam JSON yedeğinde kull
 ### Ekip hesabıyla çalışma
 
 Sunucuda hesap modu etkinse **Ekip → Ekip hesabı** bölümünü kullan. Yeni hesap için yöneticinin verdiği davet kodu gerekir. Daha önce hesap açtıysan giriş yap, gerekiyorsa yeni daveti kabul et ve çalışma alanını seç. Görünen adını ve parolanı profilinden değiştirebilirsin. Sayfayı yenilemeden veya alan değiştirmeden önce ekip çalışmalarını kaydet. Diğer cihazları kapatmak için hesap ekranında **Diğer oturumları kapat** düğmesini kullan.
+
+### Üyeleri yönetme
+
+Yönetici olarak giriş yaptıktan sonra alanını seç ve **Üyeleri yönet** düğmesine bas. Üye adı ve rolü seçip **Davet oluştur** ile kod üret. Kodu yalnız ilgili kişiye ilet. Gizlediğin kod tekrar gösterilmez. Kaybolan daveti iptal edip yeni davet oluşturabilirsin.
+
+**Okuyucu** ortak projeleri ve özel müşteri notlarını görebilir. **Editör** yeni proje ve sürüm de kaydedebilir. **Yönetici** ayrıca editör ve okuyucu üyeliklerini yönetir. **Erişimi kaldır** seçilen alana erişimi keser. Daha önce indirilen kopyalar cihazlarda kalır.
+
+[Telefonda üye yönetimi örneği](docs/uyeler-mobil.png)
