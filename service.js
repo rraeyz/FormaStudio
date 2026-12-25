@@ -177,7 +177,7 @@ async function runService(){
     else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
   }
-  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin):null;
+  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
   const admin=process.env.FORMA_ADMIN_KEY;
   async function dashboard(req,res,json){
     if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
@@ -254,7 +254,7 @@ async function runService(){
     };
     try{
       const url=new URL(req.url,'http://localhost');
-      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/address'||url.pathname.startsWith('/api/auth/')))
+      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
         return await customers.route(req,res,url,json);
       if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
@@ -383,7 +383,7 @@ async function runService(){
 
 
 // Serialized only for shops that opt into customer accounts.
-async function customerService(db,origin){
+async function customerService(db,origin,catalog=[]){
   const secret=process.env.FORMA_CUSTOMER_SECRET;
   if(!origin||new URL(origin).origin!==origin||
     !(/^https:\/\//.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))
@@ -421,13 +421,18 @@ async function customerService(db,origin){
     UNIQUE(customer,label))`);
   const addresses=db.prepare('SELECT id,label,address,phone,version FROM customer_addresses WHERE customer=? ORDER BY label');
   const selected=db.prepare('SELECT address,phone FROM customer_addresses WHERE customer=? AND id=? AND version=?');
-  async function changeAddress(req,json){
+  const products=new Map(catalog.map(item=>[item.id,item]));
+  db.exec(`CREATE TABLE IF NOT EXISTS customer_favorites(
+    customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE, sku TEXT NOT NULL,
+    PRIMARY KEY(customer,sku))`);
+  const saved=db.prepare('SELECT sku FROM customer_favorites WHERE customer=? ORDER BY rowid DESC');
+  async function changeCustomerData(req,json,favorite){
     if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
       return json(403,{error:'Site adresi doğrulanamadı.'});
     const chunks=[];
     let size=0;
     for await(const chunk of req){
-      if((size+=chunk.length)>4096)return json(413,{error:'Adres çok uzun.'});
+      if((size+=chunk.length)>4096)return json(413,{error:'İstek çok uzun.'});
       chunks.push(chunk);
     }
     let data;
@@ -436,6 +441,14 @@ async function customerService(db,origin){
     if(!current||current.id!==data?.customer)return json(401,{error:'Hesap değişti. Yeniden giriş yap.'});
     const {id,version,action}=data;
     const owner=current.id;
+    if(favorite){
+      if(typeof id!=='string'||!['add','remove'].includes(action))return json(422,{error:'Ürünü kontrol et.'});
+      if(action==='add'){
+        if(!products.has(id))return json(404,{error:'Bu ürün artık listede yok.'});
+        db.prepare('INSERT OR IGNORE INTO customer_favorites(customer,sku) VALUES(?,?)').run(owner,id);
+      }else db.prepare('DELETE FROM customer_favorites WHERE customer=? AND sku=?').run(owner,id);
+      return json(200,{ok:true});
+    }
     const stale=()=>json(409,{error:'Adres değişti. Sayfayı yenileyip tekrar dene.'});
     if(action!=='create'&&(typeof id!=='string'||!Number.isSafeInteger(version)))return stale();
     if(action==='delete'){
@@ -461,7 +474,8 @@ async function customerService(db,origin){
     return json(200,{ok:true});
   }
   async function route(req,res,url,json){
-    if(req.method==='POST'&&url.pathname==='/api/customer/address')return changeAddress(req,json);
+    if(req.method==='POST'&&['/api/customer/address','/api/customer/favorite'].includes(url.pathname))
+      return changeCustomerData(req,json,url.pathname==='/api/customer/favorite');
     if(req.method==='POST'&&allowed.has(url.pathname)){
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
         return json(403,{error:'Site adresi doğrulanamadı.'});
@@ -473,7 +487,8 @@ async function customerService(db,origin){
     const current=await user(req);
     if(!current)return json(200,{customer:null});
     const {id,name,email}=current;
-    const result={customer:{id,name,email,addresses:addresses.all(id)}};
+    const favorites=saved.all(id).map(({sku})=>products.get(sku)||{id:sku});
+    const result={customer:{id,name,email,addresses:addresses.all(id),favorites}};
     if(url.searchParams.has('page')){
       const page=Number(url.searchParams.get('page'));
       if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
@@ -498,7 +513,29 @@ function customerCheckout(){
   label.textContent='Kayıtlı teslimat adresi';label.append(choice);note.after(label);label.hidden=true;
   const paid=!!form.elements.address;
   if(!paid)choice.name='delivery';
+  const buttons=document.querySelectorAll('[data-favorite]');
+  function bindFavorite(button,customer){
+    const id=button.dataset.favorite;
+    const status=document.getElementById('favorite-status-'+id);
+    let active=customer.favorites.some(item=>item.id===id);
+    function draw(){
+      button.textContent=active?'Favorilerden çıkar':'Favorilere ekle';
+      button.setAttribute('aria-pressed',String(active));
+    }
+    button.hidden=false;draw();
+    button.onclick=async()=>{
+      button.disabled=true;status.textContent='';
+      try{
+        const res=await fetch('/api/customer/favorite',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({customer:customer.id,id,action:active?'remove':'add'})});
+        if(!res.ok)throw Error();
+        active=!active;draw();
+      }catch{status.textContent='Favoriler değişmedi. Hesabını kontrol et ve tekrar dene.';}
+      finally{button.disabled=false;}
+    };
+  }
   async function load(){
+    for(const button of buttons)button.hidden=true;
     label.hidden=true;
     choice.replaceChildren(new Option(paid?'Adresimi elle gireceğim':'Adres ekleme',''));
     const email=form.elements.email,name=form.elements.name;
@@ -512,6 +549,7 @@ function customerCheckout(){
     try{
       const {customer}=await (await fetch('/api/customer',{cache:'no-store'})).json();
       if(!customer)return;
+      for(const button of buttons)bindFavorite(button,customer);
       link.textContent='Hesabım ve siparişlerim';
       label.hidden=!customer.addresses.length;
       for(const entry of customer.addresses)choice.add(new Option(entry.label+' · '+entry.address,entry.id+':'+entry.version));
@@ -565,6 +603,24 @@ function customerUI(){
     $('identity').textContent=customer.email;
     $('display').value=customer.name;
     showAddresses(customer);
+    $('favorites').replaceChildren();
+    $('saved').hidden=!customer.favorites.length;
+    $('savedTitle').textContent='Favorilerim · '+customer.favorites.length;
+    for(const item of customer.favorites){
+      const card=node('article',''),remove=node('button','Favorilerden çıkar');
+      if(item.path){
+        const link=node('a',item.name+' · '+item.price);
+        link.href=item.path;
+        card.append(link,node('br',''));
+      }else card.append(node('p','Artık satışta değil · '+item.id));
+      remove.onclick=()=>run(async()=>{
+        const res=await fetch('/api/customer/favorite',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({customer:customer.id,id:item.id,action:'remove'})});
+        if(!res.ok)throw Error('Favori kaldırılamadı. Tekrar giriş yap.');
+        await load(page);return 'Ürün favorilerden çıkarıldı.';
+      });
+      card.append(remove);$('favorites').append(card);
+    }
     $('prev').disabled=page===1;$('next').disabled=!more;
     $('pages').hidden=page===1&&!more;
     if(!orders.length)$('orders').append(node('p','Bu hesapla henüz sipariş vermedin. Misafir siparişlerini mağazadaki takip koduyla sorgulayabilirsin.'));
@@ -668,6 +724,7 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <label>Teslimat adresi<textarea name="address" autocomplete="street-address" rows="3" maxlength="400" required></textarea></label>
 <label>Telefon<input name="phone" type="tel" maxlength="20" autocomplete="tel" required></label>
 <button id="saveAddress">Adres ekle</button><button type="button" id="cancelEdit" hidden>Vazgeç</button></form></details>
+<details id="saved" hidden><summary id="savedTitle"></summary><div id="favorites"></div></details>
 <h2>Siparişlerim</h2><div id="orders"></div><nav id="pages" hidden><button id="prev">Önceki</button><button id="next">Sonraki</button></nav></section></main>
 <script src="customer.js"></script></html>`;
 
@@ -1032,7 +1089,8 @@ const requestCSS=`
 .requests form{border:1px solid #8887;border-radius:12px;padding:22px;min-width:0}
 .requests :is(label,output){display:block;margin-top:16px}
 .requests :is(input,select,textarea){display:block;width:100%;min-width:0;margin-top:6px;padding:10px;border:1px solid #8888;border-radius:6px;font:inherit}
-.requests button,button[data-buy]{font:inherit;font-weight:600;border:0;margin:10px 5px 0 0;padding:12px 18px;border-radius:10px;background:var(--a);color:var(--ink);cursor:pointer}
+button[data-buy]{scroll-margin-top:120px}button[data-favorite][hidden]{display:none}
+.requests button,button[data-buy],button[data-favorite]{font:inherit;font-weight:600;border:0;margin:10px 5px 0 0;padding:12px 18px;border-radius:10px;background:var(--a);color:var(--ink);cursor:pointer}
 .requests button:disabled{opacity:.5;cursor:default}
 #basket{padding-left:18px}#basket button{min-width:40px;min-height:40px;padding:4px 9px}button[data-buy]:disabled{opacity:.6;cursor:default}
 `;
@@ -1060,8 +1118,13 @@ function serverEntries(project){
             const pos=data.indexOf(marker);
             if(pos<0)throw Error('Ürün kartı bulunamadı.');
             const end=data.indexOf('</article>',pos);
+            let favorite='';
+            if(settings.customers&&r.sku?.trim()){
+              (config.favorites??=[]).push({id,name:productInfo.name,price:productInfo.price,path:'/'+path+'#favori-'+id});
+              favorite=`<button type="button" data-favorite="${id}" hidden>Favorilere ekle</button><span id="favorite-status-${id}" role="status"></span>`;
+            }
             const product=esc(productInfo.name+' · '+r.tag);
-            data=data.slice(0,end)+`<button type="button" data-buy="${id}" data-product="${product}">Sepete ekle</button>`+data.slice(end);
+            data=data.slice(0,end)+`<button type="button" data-buy="${id}"${favorite?' id="favori-'+id+'"':''} data-product="${product}">Sepete ekle</button>`+favorite+data.slice(end);
             config.products.push(productInfo);
           });
         });

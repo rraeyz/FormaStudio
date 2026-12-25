@@ -37,3 +37,5 @@
 - Sunuculu mağazaya isteğe bağlı müşteri kaydı, profil, parola değişimi ve kişisel sipariş geçmişi eklendi.
 
 - Mağaza hesabına adres defteri ve sepette teslimat adresi seçimi eklendi.
+
+- Kalıcı ürün kodu olan mağaza kartlarına müşteriye özel favoriler eklendi.

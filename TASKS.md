@@ -46,3 +46,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Mağazada misafir ve iki ayrı müşteriyle sipariş geçmişi ve yedek geri yükleme.
 
 - [x] Adres yönetimi ve eşzamanlı sekmelerde eski adresle siparişin önlenmesi.
+
+- [x] Kalıcı mağaza favorileri ve güncel ürüne dönüş.

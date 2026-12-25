@@ -25,7 +25,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] SQLite arama, sıralama ve talep sayfalaması.
 - [x] Mağaza hesabı, profil, misafir alışverişi ve kişisel sipariş geçmişi.
 - [x] Müşteri adres defteri ve siparişte kayıtlı adres seçimi.
-- [ ] Favoriler, parola kurtarma ve doğrulama.
+- [x] Kalıcı ürün kodlarıyla müşteri favorileri.
+- [ ] Mağaza parolası kurtarma ve e-posta doğrulama.
 - [ ] Kişi bazlı işletme yönetimi ve kurulum.
 
 ## P2 · Editör

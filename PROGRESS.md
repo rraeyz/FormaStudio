@@ -89,3 +89,7 @@ model.js, editor.js, service.js, backup.js ve FormaStudio.html güncellendi. tes
 ## Adres defteri
 
 service.js, FormaStudio.html, tests/customers.py ve docs/musteri-mobil.png güncellendi. Adresler müşteri kimliği ve sürümle denetlenir. Sipariş sırasında teslimat kopyası saklanır. Üç tarayıcı geçti. Sırada kalıcı ürün kodu üzerinden mağaza favorileri var.
+
+## Favoriler
+
+service.js ve FormaStudio.html içinde müşteri kimliği ile ürün kodunu eşleyen favoriler eklendi. tests/commerce.mjs ve tests/customers.py genişletildi. 383 Node testi ve üç tarayıcı başarılı. Sonraki adım hesaplı mağazada isteğe bağlı yerel e-posta kutusu ve parola kurtarma. Studio hesaplarıyla ortak teslimat kodu kullanılabilir. Mağaza veritabanını ve gizli anahtarı ayrı tut.

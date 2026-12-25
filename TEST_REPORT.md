@@ -105,3 +105,7 @@ node build.mjs ve node --test test.mjs tests/*.mjs başarılı (382/382). tests/
 ## Adres defteri
 
 Node 382/382 başarılı. tests/customers.py Chromium, Firefox ve WebKit ile adres oluşturma, değiştirme, ayrı hesaptan görünmeme, silme ve yedekten sonra sipariş adresinin korunmasını doğruladı. Ödemesiz siparişte eski adresle ikinci sekmeden gönderim 409 döndü, stok ve sipariş listesi değişmedi. PayTR adres doldurma akışı henüz sınanmadı. Önceki hesap diliminde Chromium tests/browser.py ve tests/layouts.py geçti (792 yerleşim).
+
+## Favoriler
+
+node build.mjs ve node --test test.mjs tests/*.mjs 383/383 geçti. Kalıcı kodu olmayan kartların dışlanması ve yeniden sıralama sınandı. tests/customers.py üç tarayıcıda ekleme, diğer hesabın listesinde görünmeme, yedek dönüşü, ürüne atlama ve kaldırma işlemlerini doğruladı.

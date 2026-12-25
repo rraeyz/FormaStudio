@@ -84,6 +84,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#addresses")).to_contain_text("Örnek Sokak 1")
         old = a.context.new_page()
         old.goto(url)
+        favorite = old.locator("[data-favorite]").first
+        favorite.click()
+        expect(favorite).to_have_attribute("aria-pressed","true")
         old.locator("[data-buy]").first.click()
         old.get_by_label("Kayıtlı teslimat adresi").select_option(index=1)
         a.get_by_role("button",name="Ev adresini düzenle").click()
@@ -109,6 +112,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             assert [r["id"] for r in data["orders"]] == [own]
             assert guest_ref not in str(data) and other not in str(data)
             assert len(data["customer"]["addresses"]) == int(page==a)
+            assert len(data["customer"]["favorites"]) == int(page==a)
             assert data["orders"][0]["address"] == ("Örnek Sokak 2" if page==a else None)
             for width in (320,360,390,430,768,1024,1280,1440,1920):
                 page.set_viewport_size({"width":width,"height":844})
@@ -141,5 +145,13 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).not_to_contain_text(ref_b)
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]
+        a.locator("#savedTitle").click()
+        a.locator("#favorites a").click()
+        expect(a.locator('[data-favorite="urun0"]')).to_have_attribute("aria-pressed","true")
+        a.get_by_text("Hesabım ve siparişlerim",exact=True).click()
+        a.locator("#savedTitle").click()
+        a.locator("#favorites button").click()
+        expect(a.locator("#notice")).to_have_text("Ürün favorilerden çıkarıldı.")
+        assert a.request.get(url+"/api/customer").json()["customer"]["favorites"]==[]
     browser.close()
     print("Müşteri, misafir, sipariş ayrımı ve yedek dönüşü geçti.")

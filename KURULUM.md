@@ -225,3 +225,5 @@ Kalıcı kullanımda bir kez ürettiğin anahtarı depo dışında sakla. Her ye
 Sepetteki hesap bağlantısından kayıt ol. Hesabım sayfasında profil, parola ve siparişler yer alır. Misafir siparişleri takip koduyla sorgulanır. Hesaplı yedekler kişisel veri içerir. Geri yükleme oturumları kapatır ve hesapları yedek tarihine döndürür. Adres doğrulaması ve unutulan parola akışı henüz mağazada yoktur.
 
 **Hesabım → Adres defteri** içinde farklı başlıklarla en fazla 12 adres saklayabilirsin. Sipariş talebinde adres seçimi isteğe bağlıdır. PayTR açıkken seçim teslimat alanlarını doldurur. Siparişe kaydedilen bilgileri adres defterinden yapılan değişiklikler etkilemez.
+
+**Favorilerim** için ürün kartlarına kalıcı ve benzersiz ürün kodu gir. Aynı kodu başka bir ürün için kullanma. Müşteri giriş yaptığında bu kartlarda **Favorilere ekle** seçeneği görünür. Hesabımdaki bağlantı ürünün güncel sayfasını açar. Kaldırılmış ürünler listeden silinebilir.

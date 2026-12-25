@@ -211,3 +211,15 @@ test('Customer accounts are opt-in for shop exports only',()=>{
   }
   assert.equal(serverEntries({...shop(),orders:false,inbox:true,customers:true}).has('package.json'),false);
 });
+
+test('Favorites follow permanent product codes only, including after reordering',()=>{
+  const p={...shop(),customers:true};
+  const rows=p.pages[0].blocks[1].rows;
+  rows[1].sku=rows[1].stock='';
+  const saved=project=>JSON.parse(serverEntries(project).get('config.json')).favorites;
+  const before=saved(p);
+  assert.equal(before.length,rows.length-1);
+  rows.reverse();
+  assert.deepEqual(saved(p).find(r=>r.id==='item0'),before.find(r=>r.id==='item0'));
+  assert.equal(saved({...p,customers:false}),undefined);
+});
