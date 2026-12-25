@@ -48,3 +48,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Adres yönetimi ve eşzamanlı sekmelerde eski adresle siparişin önlenmesi.
 
 - [x] Kalıcı mağaza favorileri ve güncel ürüne dönüş.
+
+- [x] Mağaza müşteri hesabında yerel posta ile doğrulama ve parola sıfırlama.

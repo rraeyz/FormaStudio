@@ -392,9 +392,11 @@ async function customerService(db,origin,catalog=[]){
   const {betterAuth}=await import('better-auth');
   const {getMigrations}=await import('better-auth/db/migration');
   const {fromNodeHeaders,toNodeHandler}=await import('better-auth/node');
+  const mail=await setupMail(origin,'/hesabim.html');
   const options={
+    emailVerification:mail?.verification,
     database:db,baseURL:origin,secret,appName:'Mağaza',telemetry:{enabled:false},
-    emailAndPassword:{enabled:true,minPasswordLength:12},
+    emailAndPassword:{enabled:true,minPasswordLength:12,...mail?.password},
     session:{expiresIn:7*86400,disableSessionRefresh:true},
     advanced:{cookiePrefix:'forma-shop',useSecureCookies:origin.startsWith('https:'),
       ipAddress:{ipAddressHeaders:['x-shop-address']}},rateLimit:{enabled:true}
@@ -412,8 +414,14 @@ async function customerService(db,origin,catalog=[]){
     WHERE c.customer=? AND r.kind='orders' ORDER BY r.created DESC,r.id DESC LIMIT 21 OFFSET ?`);
   const allowed=new Set(['sign-up/email','sign-in/email','sign-out','update-user','change-password','revoke-other-sessions']
     .map(action=>'/api/auth/'+action));
+  if(mail){
+    allowed.add('/api/auth/request-password-reset');
+    allowed.add('/api/auth/reset-password');
+    if(mail.verify)allowed.add('/api/auth/send-verification-email');
+  }
   async function user(req){
-    return (await auth.api.getSession({headers:fromNodeHeaders(req.headers)}))?.user;
+    const account=(await auth.api.getSession({headers:fromNodeHeaders(req.headers)}))?.user;
+    return mail?.verify&&!account?.emailVerified?null:account;
   }
   db.exec(`CREATE TABLE IF NOT EXISTS customer_addresses(
     id TEXT PRIMARY KEY, customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
@@ -476,6 +484,11 @@ async function customerService(db,origin,catalog=[]){
   async function route(req,res,url,json){
     if(req.method==='POST'&&['/api/customer/address','/api/customer/favorite'].includes(url.pathname))
       return changeCustomerData(req,json,url.pathname==='/api/customer/favorite');
+    if(mail?.verify&&req.method==='GET'&&url.pathname==='/api/auth/verify-email'){
+      req.headers['x-shop-address']=req.socket.remoteAddress;
+      res.setHeader('Cache-Control','no-store');
+      return handle(req,res);
+    }
     if(req.method==='POST'&&allowed.has(url.pathname)){
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
         return json(403,{error:'Site adresi doğrulanamadı.'});
@@ -485,7 +498,7 @@ async function customerService(db,origin,catalog=[]){
     }
     if(req.method!=='GET'||url.pathname!=='/api/customer')return json(404,{error:'Bulunamadı.'});
     const current=await user(req);
-    if(!current)return json(200,{customer:null});
+    if(!current)return json(200,mail?{customer:null,recovery:true,verify:mail.verify}:{customer:null});
     const {id,name,email}=current;
     const favorites=saved.all(id).map(({sku})=>products.get(sku)||{id:sku});
     const result={customer:{id,name,email,addresses:addresses.all(id),favorites}};
@@ -572,7 +585,7 @@ function customerUI(){
   const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
   const labels={new:'Alındı',confirm:'Onaylandı',complete:'Tamamlandı',cancel:'İptal edildi',shipped:'Kargoda',
     pending:'Ödeme bekleniyor',paid:'Ödendi',test:'Test ödemesi',review:'Ödeme inceleniyor',failed:'Ödeme başarısız',expired:'Süre doldu'};
-  let page=1,register=false;
+  let page=1,register=false,verify=false,recovery=false;
   async function run(fn){
     if($('area').inert)return;
     $('area').inert=true;$('notice').textContent='İşleniyor…';
@@ -583,6 +596,8 @@ function customerUI(){
   async function send(action,body={}){
     const response=await fetch('/api/auth/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(response.status===429)throw Error('Çok fazla deneme yaptın. Biraz bekle.');
+    if(!response.ok&&(await response.json()).code==='EMAIL_NOT_VERIFIED')throw Error('Önce e-posta adresini doğrula.');
+    if(!response.ok&&action==='reset-password')throw Error('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.');
     if(!response.ok)throw Error(action==='sign-in/email'?'E-posta veya parola geçersiz.':'İşlem tamamlanamadı. Bilgilerini kontrol et.');
   }
   function mode(create){
@@ -590,12 +605,16 @@ function customerUI(){
     $('title').textContent=$('submit').textContent=create?'Hesap oluştur':'Giriş yap';
     $('toggle').textContent=create?'Zaten üyeyim':'Yeni hesap oluştur';
     $('name').hidden=!create;$('name').querySelector('input').disabled=!create;
+    $('forgot').hidden=create||!recovery;
+    $('resend').hidden=create||!verify;
     $('password').autocomplete=create?'new-password':'current-password';
   }
   async function load(target=1){
     const res=await fetch('/api/customer?page='+target,{cache:'no-store'});
     if(!res.ok)throw Error('Siparişler alınamadı.');
-    const {customer,orders,more}=await res.json();
+    const data=await res.json();
+    const {customer,orders,more}=data;
+    verify=data.verify;recovery=data.recovery;
     $('login').hidden=!!customer;$('profile').hidden=!customer;$('orders').replaceChildren();
     if(!customer){mode(false);return;}
     page=target;
@@ -677,7 +696,9 @@ function customerUI(){
     e.preventDefault();
     run(async()=>{
       await send(register?'sign-up/email':'sign-in/email',Object.fromEntries(new FormData($('login'))));
+      const pending=verify&&register;
       $('login').reset();await load();
+      if(pending)return 'E-posta kutuna gelen bağlantıyla adresini doğrula, ardından giriş yap.';
     });
   };
   $('save').onclick=()=>run(async()=>{
@@ -696,7 +717,39 @@ function customerUI(){
   $('prev').onclick=()=>run(()=>load(page-1));
   $('next').onclick=()=>run(()=>load(page+1));
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-  run(()=>load());
+  function requestLink(action){
+    const email=$('login').elements.email;
+    if(!email.reportValidity())return;
+    run(async()=>{
+      await send(action,{email:email.value.trim()});
+      return 'Uygun bir hesap varsa bağlantı e-posta kutuna ulaşacak.';
+    });
+  }
+  $('forgot').onclick=()=>requestLink('request-password-reset');
+  $('resend').onclick=()=>requestLink('send-verification-email');
+  window.addEventListener('hashchange',()=>{
+    if(/^#(verify|reset)=/.test(location.hash))location.reload();
+  });
+  const params=new URLSearchParams(location.hash.slice(1));
+  const token=params.get('verify')||params.get('reset');
+  if(!token){run(()=>load());return;}
+  history.replaceState(null,'',location.pathname);
+  const verifying=!!params.get('verify');
+  $('linkForm').hidden=false;
+  $('title').textContent=$('applyLink').textContent=verifying?'Adresi doğrula':'Parolayı yenile';
+  $('newLabel').hidden=$('newPass').disabled=verifying;
+  $('linkForm').onsubmit=e=>{
+    e.preventDefault();
+    run(async()=>{
+      if(verifying){
+        const result=await fetch('/api/auth/verify-email?token='+encodeURIComponent(token),{cache:'no-store'});
+        if(!result.ok)throw Error('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.');
+      }else await send('reset-password',{token,newPassword:$('newPass').value});
+      $('newPass').value='';$('linkForm').hidden=true;
+      await load();
+      return verifying?'E-posta adresin doğrulandı.':'Parolan yenilendi. Yeniden giriş yap.';
+    });
+  };
 }
 
 const customerHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -713,7 +766,11 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <label id="name" hidden>Ad soyad<input name="name" maxlength="100" autocomplete="name" required disabled></label>
 <label>E-posta<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
 <label>Parola · en az 12 karakter<input id="password" type="password" name="password" minlength="12" required autocomplete="current-password"></label>
-<button id="submit">Giriş yap</button><button id="toggle" type="button">Yeni hesap oluştur</button></form>
+<button id="submit">Giriş yap</button><button id="toggle" type="button">Yeni hesap oluştur</button>
+<button id="forgot" type="button" hidden>Parolamı unuttum</button>
+<button id="resend" type="button" hidden>Doğrulama bağlantısını yenile</button></form>
+<form id="linkForm" hidden method="post"><label id="newLabel">Yeni parola · en az 12 karakter<input id="newPass" type="password" minlength="12" required autocomplete="new-password"></label>
+<button id="applyLink">Parolayı yenile</button> <a href="/hesabim.html">Girişe dön</a></form>
 <section id="profile" hidden><p id="identity"></p><button id="logout">Çıkış yap</button>
 <details><summary>Profil ve parola</summary><label>Ad soyad<input id="display" maxlength="100" autocomplete="name"></label><button id="save">Adı kaydet</button>
 <form id="change" method="post"><label>Mevcut parola<input name="currentPassword" type="password" autocomplete="current-password" required></label>
@@ -1235,20 +1292,25 @@ Sürüm yenilerken mevcut veritabanını koru.`);
     entries.set('public/hesabim.html',customerHTML);
     entries.set('public/customer.js','('+customerUI.toString()+')();');
     entries.set('public/visitor.js',entries.get('public/visitor.js')+'\n('+customerCheckout.toString()+')();');
-    entries.set('customers.mjs','export default '+customerService.toString());
-    entries.set('package.json',JSON.stringify({private:true,type:'module',engines:{node:'>=24'},dependencies:{'better-auth':'1.7.32'}},null,2));
+    entries.set('customers.mjs',setupMail.toString()+'\nexport default '+customerService.toString());
+    entries.set('package.json',JSON.stringify({private:true,type:'module',engines:{node:'>=24'},dependencies:{'better-auth':'1.7.32',nodemailer:'11.1.0'}},null,2));
     entries.set('config.json',JSON.stringify(config,null,2));
     entries.set('.gitignore',entries.get('.gitignore')+'node_modules/\n');
     entries.set('.dockerignore',entries.get('.dockerignore')+'!customers.mjs\n!package.json\n');
     entries.set('Dockerfile',entries.get('Dockerfile').replace('USER node',
-      'COPY --chown=node:node customers.mjs package.json ./\nRUN npm install --omit=dev --ignore-scripts --no-audit --no-fund\nUSER node'));
-    entries.set('compose.yaml',entries.get('compose.yaml').replace('      - PUBLIC_ORIGIN','      - PUBLIC_ORIGIN\n      - FORMA_CUSTOMER_SECRET'));
+      'COPY --chown=node:node customers.mjs package.json ./\nRUN --mount=type=secret,id=npm_ca if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; npm install --omit=dev --ignore-scripts --no-audit --no-fund\nUSER node'));
+    entries.set('compose.yaml',entries.get('compose.yaml').replace('      - PUBLIC_ORIGIN','      - PUBLIC_ORIGIN\n      - FORMA_CUSTOMER_SECRET\n      - FORMA_MAIL_MODE\n      - FORMA_VERIFY_EMAIL\n      - SMTP_HOST\n      - SMTP_PORT\n      - SMTP_FROM\n      - SMTP_USER\n      - SMTP_PASS'));
     entries.set('KURULUM.txt',`Müşteri hesapları açık. Önce npm install --omit=dev --ignore-scripts çalıştır.
 PUBLIC_ORIGIN için yerelde http://127.0.0.1:3000 veya yayında HTTPS adresini kullan.
 node server.mjs key ile ayrı bir anahtar üret ve FORMA_CUSTOMER_SECRET olarak sunucuda sakla.
 Docker imajı paketleri kurar. Aynı ortam değişkenlerini Compose için de ayarla.
 Hesap adresi /hesabim.html. Misafir siparişleri sonradan hesaba aktarılmaz.
-E-posta doğrulaması ve unutulan parola henüz desteklenmiyor. Yedekler müşteri bilgilerini içerir.
+Posta varsayılan olarak kapalıdır. HTTPS üzerinde parola yenileme için FORMA_MAIL_MODE=smtp seç.
+SMTP_HOST, SMTP_PORT (varsayılan 465), SMTP_FROM, SMTP_USER ve SMTP_PASS ortam değişkenlerini tanımla.
+Adres doğrulamasını zorunlu tutmak için FORMA_VERIFY_EMAIL=1 kullan. Bağlantı sorgularını günlüklere kaydetme.
+Yerel Node denemesinde FORMA_MAIL_MODE=local ve yalnız sana açık mutlak FORMA_MAIL_DIR dizinini kullan.
+Yerel posta 127.0.0.1 veya localhost gerektirir. Test bitince ileti dosyalarını sil.
+Yedekler müşteri bilgilerini içerir. Nodemailer 11.1.0 (MIT-0) · https://nodemailer.com
 Better Auth 1.7.32 (MIT) · https://github.com/better-auth/better-auth
 
 `+entries.get('KURULUM.txt'));

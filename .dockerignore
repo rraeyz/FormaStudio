@@ -10,5 +10,5 @@ accounts/*
 !accounts/package.json
 !accounts/package-lock.json
 !accounts/server.mjs
-!accounts/mail.mjs
+!mail.js
 !accounts/ui.js

@@ -10,7 +10,8 @@ CMD ["node","team.mjs"]
 FROM base AS accounts
 COPY --chown=node:node accounts/package.json accounts/package-lock.json ./accounts/
 RUN --mount=type=secret,id=npm_ca,uid=1000 if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; npm ci --prefix accounts --omit=dev --ignore-scripts --no-audit --no-fund
-COPY --chown=node:node accounts/server.mjs accounts/mail.mjs accounts/ui.js ./accounts/
+COPY --chown=node:node accounts/server.mjs accounts/ui.js ./accounts/
+COPY --chown=node:node mail.js ./
 ENV FORMA_ACCOUNTS=1
 
 FROM base AS studio

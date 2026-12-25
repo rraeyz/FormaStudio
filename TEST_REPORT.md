@@ -109,3 +109,7 @@ Node 382/382 başarılı. tests/customers.py Chromium, Firefox ve WebKit ile adr
 ## Favoriler
 
 node build.mjs ve node --test test.mjs tests/*.mjs 383/383 geçti. Kalıcı kodu olmayan kartların dışlanması ve yeniden sıralama sınandı. tests/customers.py üç tarayıcıda ekleme, diğer hesabın listesinde görünmeme, yedek dönüşü, ürüne atlama ve kaldırma işlemlerini doğruladı.
+
+## Mağaza iletileri
+
+node --test test.mjs tests/*.mjs 383/383 geçti. tests/customers.py Chromium, Firefox ve WebKit ile yerel posta klasöründe adres doğrulama, aynı sekmede bağlantı açma, parola yenileme, eski oturumun kapanması ve yeni giriş sınandı. tests/accounts.py ve tests/browser.py Chromium ile geçti. Hesaplı mağaza ve Studio için docker compose up --build -d ile iki ayrı geçici birimde derleme, node kullanıcısı ve hesap uç noktaları doğrulandı. Ortamın sertifika paketi BuildKit npm_ca ile iletildi. Harici SMTP ve canlı ödeme denenmedi.

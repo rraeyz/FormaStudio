@@ -1,6 +1,6 @@
 # Üçüncü taraf kaynaklar
 
-Taşınabilir editör ve statik siteler hesap sunucusunun bağımlılıklarını içermez. Müşteri hesabı seçilen sunuculu mağazada Better Auth 1.7.32 (MIT) npm ile kurulur. Lisans metni aşağıdadır. Tarayıcı testleri geliştirme ortamında çalışır. Test araçları ve tarayıcı ikilileri üretilen site paketlerine dahil edilmez.
+Taşınabilir editör ve statik siteler hesap sunucusunun bağımlılıklarını içermez. Müşteri hesabı seçilen sunuculu mağazada Better Auth 1.7.32 (MIT) ve Nodemailer 11.1.0 (MIT-0) npm ile kurulur. Lisans metni aşağıdadır. Tarayıcı testleri geliştirme ortamında çalışır. Test araçları ve tarayıcı ikilileri üretilen site paketlerine dahil edilmez.
 
 | Araç | Kullanım | Lisans kaynağı |
 |---|---|---|
@@ -62,7 +62,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## Nodemailer 11.1.0 · MIT-0
 
-Yalnızca isteğe bağlı hesap sunucusunda SMTP teslimatı için kullanılır.
+İsteğe bağlı Studio ve müşteri hesabı sunucularında SMTP teslimatı için kullanılır.
 
 Copyright (c) 2011-2023 Andris Reinman
 

@@ -222,7 +222,7 @@ node server.mjs
 
 Kalıcı kullanımda bir kez ürettiğin anahtarı depo dışında sakla. Her yeniden başlatmada aynı değeri kullan. Studio veya işletme anahtarını burada kullanma. Compose paketleri derleme sırasında kurar. PUBLIC_ORIGIN ve FORMA_CUSTOMER_SECRET yine gereklidir. Yayında HTTPS kullan.
 
-Sepetteki hesap bağlantısından kayıt ol. Hesabım sayfasında profil, parola ve siparişler yer alır. Misafir siparişleri takip koduyla sorgulanır. Hesaplı yedekler kişisel veri içerir. Geri yükleme oturumları kapatır ve hesapları yedek tarihine döndürür. Adres doğrulaması ve unutulan parola akışı henüz mağazada yoktur.
+Sepetteki hesap bağlantısından kayıt ol. Hesabım sayfasında profil, parola ve siparişler yer alır. Misafir siparişleri takip koduyla sorgulanır. Hesaplı yedekler kişisel veri içerir. Geri yükleme oturumları kapatır ve hesapları yedek tarihine döndürür. Posta varsayılan olarak kapalıdır. Yukarıdaki hesap iletileri bölümündeki FORMA_MAIL_MODE ve FORMA_VERIFY_EMAIL seçenekleri mağaza sunucusunda da geçerlidir. Mağaza için ayrı bir yerel posta dizini oluştur. Hesap bağlantıları /hesabim.html sayfasını açar. SMTP kullanırken HTTPS gerekir. Mevcut doğrulanmamış müşteriler giriş ekranından doğrulama bağlantısı isteyebilir.
 
 **Hesabım → Adres defteri** içinde farklı başlıklarla en fazla 12 adres saklayabilirsin. Sipariş talebinde adres seçimi isteğe bağlıdır. PayTR açıkken seçim teslimat alanlarını doldurur. Siparişe kaydedilen bilgileri adres defterinden yapılan değişiklikler etkilemez.
 

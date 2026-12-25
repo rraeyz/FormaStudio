@@ -49,7 +49,7 @@ Yalnız hesapla giren yönetici kendi alanında /team/members üzerinden üye ad
 
 ## Hesap iletileri
 
-accounts/mail.mjs teslimatı, accounts/server.mjs Better Auth doğrulamasını yönetir. Bağlantı tarayıcıda adres parçasından okunup geçmişten kaldırılır. İletiler projelere veya dışa aktarılan sitelere eklenmez.
+mail.js iki ayrı hesap sisteminde teslimatı, accounts/server.mjs Better Auth doğrulamasını yönetir. Bağlantı tarayıcıda adres parçasından okunup geçmişten kaldırılır. İletiler projelere veya dışa aktarılan sitelere eklenmez.
 
 ## İşletme kayıtları
 

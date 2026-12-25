@@ -39,3 +39,5 @@
 - Mağaza hesabına adres defteri ve sepette teslimat adresi seçimi eklendi.
 
 - Kalıcı ürün kodu olan mağaza kartlarına müşteriye özel favoriler eklendi.
+
+- Mağaza için isteğe bağlı adres doğrulama, doğrulama bağlantısı yenileme ve parola kurtarma eklendi.

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext,Script} from 'node:vm';
-const src=['presets','art','model','experience','engine','export','backup','service','review'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const src=['presets','art','model','experience','engine','export','backup','mail','service','review'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const {fresh,generate,render,verifyProject,variants,collections,applyCollection,reviewFile,showcaseFile,showcaseUI,mergeRevision,revisionFields,serverEntries,siteEntries,placements,treatments,designScore,brandPalette}=
   runInNewContext(src+'\n;({fresh,generate,render,verifyProject,variants,collections,applyCollection,reviewFile,showcaseFile,showcaseUI,mergeRevision,revisionFields,serverEntries,siteEntries,placements,treatments,designScore,brandPalette})',
   {structuredClone,TextEncoder,Blob,atob,URL});

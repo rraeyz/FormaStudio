@@ -1,6 +1,6 @@
 export = """
 const fs=require('node:fs'), path=require('node:path');
-const source=['presets','art','model','experience','engine','export','backup','service']
+const source=['presets','art','model','experience','engine','export','backup','mail','service']
   .map(f=>fs.readFileSync(f+'.js','utf8')).join('\\n');
 const {fresh,serverEntries}=new Function(source+';return {fresh,serverEntries}')();
 const customers=process.argv[2]==='customers',shop=customers||process.argv[2]==='shop';

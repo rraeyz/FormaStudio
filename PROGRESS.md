@@ -93,3 +93,7 @@ service.js, FormaStudio.html, tests/customers.py ve docs/musteri-mobil.png günc
 ## Favoriler
 
 service.js ve FormaStudio.html içinde müşteri kimliği ile ürün kodunu eşleyen favoriler eklendi. tests/commerce.mjs ve tests/customers.py genişletildi. 383 Node testi ve üç tarayıcı başarılı. Sonraki adım hesaplı mağazada isteğe bağlı yerel e-posta kutusu ve parola kurtarma. Studio hesaplarıyla ortak teslimat kodu kullanılabilir. Mağaza veritabanını ve gizli anahtarı ayrı tut.
+
+## Mağaza hesap iletileri
+
+mail.js teslimat kodu Studio ve mağaza arasında ortak. accounts/server.mjs, Dockerfile, .dockerignore, index.html, service.js, FormaStudio.html ve test kaynakları güncellendi. 383 Node testi geçti. Üç motorda müşteri doğrulama ve parola yenileme ile oturum kapanması geçti. SMTP dışarıya gönderilmedi. İki Compose imajı da çalıştı. Sıradaki adım sürekli entegrasyonda müşteri testlerinin çalıştırılması ve P2 bölüm ağacı için kalıcı kimliklerin incelenmesi.

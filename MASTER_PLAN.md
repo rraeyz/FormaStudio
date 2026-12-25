@@ -26,7 +26,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Mağaza hesabı, profil, misafir alışverişi ve kişisel sipariş geçmişi.
 - [x] Müşteri adres defteri ve siparişte kayıtlı adres seçimi.
 - [x] Kalıcı ürün kodlarıyla müşteri favorileri.
-- [ ] Mağaza parolası kurtarma ve e-posta doğrulama.
+- [x] Mağaza parolası kurtarma ve e-posta doğrulama.
 - [ ] Kişi bazlı işletme yönetimi ve kurulum.
 
 ## P2 · Editör

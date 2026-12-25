@@ -1,4 +1,4 @@
-import {setupMail} from './mail.mjs';
+import setupMail from '../mail.js';
 import {twoFactor} from 'better-auth/plugins/two-factor';
 import {betterAuth} from 'better-auth';
 import {getMigrations} from 'better-auth/db/migration';
@@ -13,7 +13,7 @@ export async function setupAccounts(db,hash){
     throw Error('Hesaplar için PUBLIC_ORIGIN adresini HTTPS veya yerel HTTP olarak ayarla.');
   if(!secret||secret.length<32)throw Error('BETTER_AUTH_SECRET için en az 32 karakterlik rastgele bir değer gerekli.');
   const registration=process.env.FORMA_REGISTRATION==='1';
-  const mail=await setupMail(origin);
+  const mail=await setupMail(origin,'/',()=>import('nodemailer'));
   const options={
     appName:'FormaStudio',database:db,baseURL:origin,secret,
     emailAndPassword:{enabled:true,minPasswordLength:12,disableSignUp:!registration,...mail?.password},

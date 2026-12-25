@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {setImmediate as tick} from 'node:timers/promises';
 
-const source=['presets','art','model','experience','engine','export','backup','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const source=['presets','art','model','experience','engine','export','backup','mail','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const files=runInNewContext(source+'\nserverEntries({...generate({sector:7}),orders:true})',
   {URL,TextEncoder,Blob,atob,structuredClone});
 const product=JSON.parse(files.get('config.json')).products[0];

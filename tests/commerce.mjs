@@ -7,7 +7,7 @@ import {once} from 'node:events';
 import {createHmac} from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
-const source=['presets','art','model','experience','engine','export','backup','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+const source=['presets','art','model','experience','engine','export','backup','mail','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
 const {fresh,serverEntries,priceInKurus}=runInNewContext(source+'\n;({fresh,serverEntries,priceInKurus})',
   {URL,TextEncoder,Blob,atob,structuredClone});
 function shop(paytr=false){

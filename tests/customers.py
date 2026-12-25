@@ -1,6 +1,7 @@
 """Exercise customer and guest orders in a standalone, disposable shop."""
 from contextlib import contextmanager
 from pathlib import Path
+import json
 import os
 import secrets
 import socket
@@ -59,7 +60,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         sock.bind(("127.0.0.1",0))
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
-    env = dict(os.environ,PORT=str(port),PUBLIC_ORIGIN=url,BIND_HOST="127.0.0.1",
+    env = dict(os.environ,FORMA_MAIL_MODE="off",FORMA_VERIFY_EMAIL="0",PORT=str(port),PUBLIC_ORIGIN=url,BIND_HOST="127.0.0.1",
                FORMA_DB=str(root/"store.sqlite"),FORMA_CUSTOMER_SECRET=secrets.token_hex(32))
     password = secrets.token_urlsafe(20)
     driver,options = engine(pw)
@@ -153,5 +154,46 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         a.locator("#favorites button").click()
         expect(a.locator("#notice")).to_have_text("Ürün favorilerden çıkarıldı.")
         assert a.request.get(url+"/api/customer").json()["customer"]["favorites"]==[]
+    # Never contact a remote mail server. This mailbox is private to the fixture.
+    outbox=root/"mail"
+    outbox.mkdir(mode=0o700)
+    env.update(FORMA_DB=str(root/"mail.sqlite"),FORMA_MAIL_MODE="local",
+               FORMA_MAIL_DIR=str(outbox),FORMA_VERIFY_EMAIL="1")
+
+    def open_message(page,kind):
+        messages=[json.loads(f.read_text()) for f in outbox.glob("*.json")]
+        links=[line for item in messages for line in item["text"].splitlines()
+               if line.startswith(url+"/hesabim.html#"+kind+"=")]
+        assert len(links)==1
+        page.goto(links[0])
+        expect(page.locator("#linkForm")).to_be_visible()
+        assert page.url==url+"/hesabim.html"
+
+    with serve():
+        client=browser.new_page()
+        client.goto(url+"/hesabim.html")
+        client.locator("#toggle").click()
+        client.locator("#name input").fill("Yerel Deneme")
+        client.locator("#login input[type=email]").fill(first)
+        client.locator("#password").fill(password)
+        client.locator("#submit").click()
+        expect(client.locator("#notice")).to_contain_text("E-posta kutuna gelen")
+        assert not client.request.get(url+"/api/customer").json()["customer"]
+        open_message(client,"verify")
+        client.locator("#applyLink").click()
+        expect(client.locator("#notice")).to_contain_text("adresin doğrulandı")
+        account(client,first,False)
+        recover=browser.new_page()
+        recover.goto(url+"/hesabim.html")
+        recover.locator("#login input[type=email]").fill(first)
+        recover.locator("#forgot").click()
+        expect(recover.locator("#notice")).to_contain_text("Uygun bir hesap varsa")
+        open_message(recover,"reset")
+        password=secrets.token_urlsafe(24)
+        recover.locator("#newPass").fill(password)
+        recover.locator("#applyLink").click()
+        expect(recover.locator("#notice")).to_contain_text("Parolan yenilendi.")
+        assert not client.request.get(url+"/api/customer").json()["customer"]
+        account(recover,first,False)
     browser.close()
     print("Müşteri, misafir, sipariş ayrımı ve yedek dönüşü geçti.")
