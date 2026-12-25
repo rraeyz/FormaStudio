@@ -191,3 +191,6 @@ Node 401/401. tests/sections.py Chromium, Firefox ve WebKit üzerinde iptal, di�
 
 ### Medya kırpma
 Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydın korunması, klavye, sürükleme, 320–390 pikselde diyalog, iptal, açıklama, geri alma, yineleme, kayıt ve HTML içeriğini kontrol etti. Chromium tests/media.py geçti. [Kapak kırpma](docs/crop-cover.png). Önceki bölüm değişikliklerinde Chromium tests/browser.py, tests/library.py ve tests/layouts.py (792) geçti.
+
+### Studio hesabını durdurma
+401 Node testi geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçici SQLite verisiyle geçti. İki farklı çalışma alanı, eşzamanlı iki oturum, başka bir yöneticinin erişiminin korunması, yeniden başlatma sonrası girişin reddi, işlemi tekrarlama, yeniden açma ve taze oturum doğrulandı. Üretim hesabında işlem yapılmadı.

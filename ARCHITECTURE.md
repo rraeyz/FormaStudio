@@ -87,3 +87,6 @@ Sunuculu randevularda /api/next-slot bugünden itibaren 14 gün boyunca mevcut a
 
 ### Restoran kapasitesi
 service.js rezervasyona bağlı kişi sayısını parties tablosunda saklar. Her 15 dakikalık dilimde çakışan grupların kişi sayıları toplanır. Eski bireysel kayıtlar bir kişilik sayılır. Taşıma sırasında mevcut kayıt hesap dışında tutulur.
+
+### Hesap erişimi
+Studio hesap sunucusu açılışta disabled_accounts tablosunu oluşturur. Hesap durumu üyeliklerden bağımsızdır. team.mjs durdurma kaydını ve Better Auth oturumlarının silinmesini tek SQLite işlemi içinde tamamlar. Yeni oturumları Better Auth oluşturma kancası denetler. Kapanışla eşzamanlı eklemeleri SQLite tetikleyicisi de kontrol eder. Çalışma alanı yöneticisine hesap genelinde yetki verilmez.

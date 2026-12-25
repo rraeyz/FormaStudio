@@ -171,3 +171,8 @@ model.js içinde sectionDirection görünür grupları tek öğe sayıyor. edito
 
 ### Görsel kırpma
 media.js tarayıcı Canvas API ile çalışıyor. editor.js ve studio.css ortak kırpmayı proje alanlarına bağlıyor. Kütüphane kopyaları bağımsız. Projede özgün veri için geri alma geçmişi veya ayrı kütüphane kopyası gerekir. node build.mjs, node --test test.mjs tests/*.mjs (401), python tests/crop.py (üç motor), Chromium tests/media.py geçti. CI güncellendi. Sırada çalışma alanı üyeliği ile hesap genelinde devre dışı bırakma farkını incelemek var.
+
+### Studio hesabının tamamını durdurma
+team.mjs komutları, accounts/server.mjs içindeki SQLite geçişi ve Better Auth denetimi ile accounts/ui.js kullanıcı bildirimi eklendi. KURULUM.md işletmeci adımlarını açıklar. node --test test.mjs tests/*.mjs (401) ve Chromium python tests/accounts.py geçti. tests/accounts.py iki ekipte iki oturumu, sunucu yeniden başladıktan sonra engelin sürmesini ve yeniden giriş gerekliliğini kapsıyor. Hesap genelinde müdahale yalnız sunucu işletmecisine açık. Sıradaki adım, içerik yöneticisi için mevcut sürümle karşılaştırmalı alan izinlerini tanımlayıp sunucuya ve ekip paneline birlikte eklemek.
+
+Son kontrolde enabled_account_members görünümü proje yazma, değerlendirme ve yönetici işlemlerinde hesap durumunu yeniden denetliyor. tests/accounts.py son sürümde Chromium, Firefox ve WebKit üzerinde geçti. node build.mjs taşınabilir dosyada fark oluşturmadı.

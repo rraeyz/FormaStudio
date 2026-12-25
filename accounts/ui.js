@@ -8,6 +8,7 @@ async function accountRequest(path,body,invite=''){
   const res=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
   const data=await res.json();
   if(!res.ok){
+    if(data.code==='ACCOUNT_DISABLED')throw Error('Hesap devre dışı. Sunucu yöneticisine başvur.');
     if(data.code==='EMAIL_NOT_VERIFIED')throw Error('Önce e-posta adresini doğrula.');
     if(path.startsWith('/api/auth/verify-email')||path==='/api/auth/reset-password')
       throw Error('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.');

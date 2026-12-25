@@ -22,7 +22,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] İsteğe bağlı iki aşamalı giriş ve kurtarma kodları.
 - [x] Alan bazında üyelik duraklatma ve yeniden açma.
 - [x] Müşteri rolüyle tek proje sürümüne erişim ve yeni sürümü elle paylaşma.
-- [ ] Ayrıntılı roller ve hesap genelinde devre dışı bırakma.
+- [x] Sunucu işletmecisi için hesap genelinde durdurma ve yeniden açma.
+- [ ] Ayrıntılı roller ve içerik yetkileri.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.
 - [x] Mağaza hesabı, profil, misafir alışverişi ve kişisel sipariş geçmişi.

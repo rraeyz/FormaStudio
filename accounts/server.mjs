@@ -1,6 +1,7 @@
 import setupMail from '../mail.js';
 import {twoFactor} from 'better-auth/plugins/two-factor';
 import {betterAuth} from 'better-auth';
+import {APIError} from 'better-auth/api';
 import {getMigrations} from 'better-auth/db/migration';
 import {fromNodeHeaders,toNodeHandler} from 'better-auth/node';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -19,6 +20,9 @@ export async function setupAccounts(db,hash){
     emailAndPassword:{enabled:true,minPasswordLength:12,disableSignUp:!registration,...mail?.password},
     plugins:[twoFactor({issuer:'FormaStudio',backupCodeOptions:{storeBackupCodes:'encrypted'}})],
     emailVerification:mail?.verification,
+    databaseHooks:{session:{create:{before:async session=>{
+      if(disabled.get(session.userId))throw new APIError('FORBIDDEN',{code:'ACCOUNT_DISABLED',message:'Hesap devre dışı.'});
+    }}}},
     session:{expiresIn:7*86400,disableSessionRefresh:true},
     advanced:{ipAddress:{ipAddressHeaders:['x-forma-address']},cookiePrefix:'forma-studio',useSecureCookies:origin.startsWith('https:')},
     telemetry:{enabled:false},rateLimit:{enabled:true}
@@ -39,6 +43,19 @@ export async function setupAccounts(db,hash){
     rev INTEGER NOT NULL, decision TEXT NOT NULL, note TEXT NOT NULL, reviewed TEXT NOT NULL,
     PRIMARY KEY(member_digest,rev)
   )`);
+  // Also guard a session insert racing with an operator disabling the account.
+  db.exec(`CREATE TABLE IF NOT EXISTS disabled_accounts(
+    user_id TEXT PRIMARY KEY NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+    disabled_at INTEGER NOT NULL
+  );
+  CREATE VIEW IF NOT EXISTS enabled_account_members AS
+    SELECT m.*,a.user_id FROM enabled_members m
+    JOIN account_members a ON a.member_digest=m.digest AND a.space=m.space
+    WHERE NOT EXISTS(SELECT 1 FROM disabled_accounts d WHERE d.user_id=a.user_id);
+  CREATE TRIGGER IF NOT EXISTS reject_disabled_session BEFORE INSERT ON session
+    WHEN EXISTS(SELECT 1 FROM disabled_accounts WHERE user_id=NEW.userId)
+    BEGIN SELECT RAISE(ABORT,'Hesap devre dışı'); END;`);
+  const disabled=db.prepare('SELECT 1 FROM disabled_accounts WHERE user_id=?');
   const auth=betterAuth(options),handler=toNodeHandler(auth);
   const ui=readFileSync(new URL('ui.js',import.meta.url));
   const paths=new Set(['/api/auth/sign-in/email','/api/auth/sign-out','/api/auth/revoke-other-sessions',
@@ -51,17 +68,19 @@ export async function setupAccounts(db,hash){
     paths.add('/api/auth/reset-password');
     if(mail.verify)paths.add('/api/auth/send-verification-email');
   }
-  const session=req=>auth.api.getSession({headers:fromNodeHeaders(req.headers)});
-  const membership=db.prepare(`SELECT m.space,m.name,m.role,m.digest FROM enabled_members m
-    JOIN account_members a ON a.member_digest=m.digest AND a.space=m.space
-    WHERE a.user_id=? AND m.expires>?`);
+  const session=async req=>{
+    const current=await auth.api.getSession({headers:fromNodeHeaders(req.headers)});
+    return current&&!disabled.get(current.user.id)?current:null;
+  };
+  const membership=db.prepare(`SELECT m.space,m.name,m.role,m.digest FROM enabled_account_members m
+    WHERE m.user_id=? AND m.expires>?`);
   const invite=req=>'invite:'+hash(req.headers['x-forma-invite']||'');
   const lookup=db.prepare('SELECT space,name,role FROM members WHERE digest=? AND expires>?');
   function accept(req,id){
     db.exec('BEGIN IMMEDIATE');
     try{
       const digest=invite(req),entry=lookup.get(digest,Date.now());
-      if(!entry||db.prepare(`SELECT 1 FROM account_members a JOIN members m ON m.digest=a.member_digest
+      if(!entry||disabled.get(id)||db.prepare(`SELECT 1 FROM account_members a JOIN members m ON m.digest=a.member_digest
         WHERE a.user_id=? AND a.space=? AND m.expires>?`).get(id,entry.space,Date.now())){
         db.exec('ROLLBACK');return false;
       }
@@ -123,7 +142,7 @@ export async function setupAccounts(db,hash){
         if(current?.digest!==actor.digest)return json(403,{error:'Üyelik değişti.'});
         const saved=db.prepare(`INSERT OR IGNORE INTO client_reviews
           SELECT c.member_digest,c.rev,?,?,? FROM client_shares c
-          JOIN enabled_members m ON m.digest=c.member_digest
+          JOIN enabled_account_members m ON m.digest=c.member_digest
           WHERE m.role='client' AND m.expires>? AND m.digest=? AND c.project_id=? AND c.rev=?`)
           .run(data.decision,data.note.trim(),new Date().toISOString(),Date.now(),actor.digest,data.projectId,data.rev);
         if(!saved.changes)return json(409,{error:'Sürüm değişti veya değerlendirildi. Proje listesini yenile.'});
@@ -171,7 +190,7 @@ function updateMembership(db,hash,actor,{name,action,role,previous,expires,pause
   };
   try{
     const now=Date.now(),space=actor.space;
-    const manager=db.prepare('SELECT role FROM enabled_members WHERE space=? AND digest=? AND expires>?').get(space,actor.digest,now);
+    const manager=db.prepare('SELECT role FROM enabled_account_members WHERE space=? AND digest=? AND expires>?').get(space,actor.digest,now);
     if(manager?.role!=='admin')return reject(403,'Yönetici izni sona erdi.');
     const entry=db.prepare('SELECT role,expires,digest,digest IN (SELECT member_digest FROM paused_members) AS paused FROM members WHERE space=? AND name=?').get(space,name);
     if(entry?.role==='admin')return reject(403,'Yönetici üyeliği sunucudan yönetilir.');

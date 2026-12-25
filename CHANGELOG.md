@@ -73,3 +73,5 @@
 - Seçilen bölümde yerleşim alternatiflerini karşılaştırma ve tek adımda geri alma eklendi.
 
 - Çevrimdışı kırpma, altı oran seçeneği, sürükleme ve klavyeyle konumlandırma eklendi.
+
+- Studio sunucu işletmecisi, çalışma alanı üyeliklerini koruyarak bir hesabın tüm oturumlarını kapatıp yeni girişleri durdurabilir.

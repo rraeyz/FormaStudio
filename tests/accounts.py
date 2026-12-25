@@ -222,6 +222,30 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(second.locator("#modal")).to_contain_text("Diğer oturumlar kapatıldı.")
         assert writer.request.get(origin+"/team/projects", headers=headers).status == 401
         assert second.request.get(origin+"/team/projects", headers=headers).status == 200
+        def set_account(action):
+            return subprocess.check_output(["node","team.mjs",action+"-account"],env=env,
+                                           input="EDITOR@example.test\n",text=True).strip()
+        extra=cli("invite","remote","guest","viewer")
+        assert second.request.post(origin+"/team/accept",headers={"Origin":origin,"X-Forma-Invite":extra},data={}).ok
+        remote={"X-Forma-Space":"remote"}
+        assert second.request.get(origin+"/team/projects",headers=remote).ok
+        signin(writer)
+        assert set_account("disable")=="1"
+        assert set_account("disable")=="0"
+        for tab in [writer,second]:
+            for target in [headers,remote]:
+                assert tab.request.get(origin+"/team/projects",headers=target).status==401
+        assert admin.request.get(origin+"/team/members",headers=headers).ok
+    # Disablement must also survive a server restart.
+    with serve(env):
+        denied=second.request.post(origin+"/api/auth/sign-in/email",headers={"Origin":origin},
+                                   data={"email":"editor@example.test","password":password})
+        assert denied.status==403 and denied.json()["code"]=="ACCOUNT_DISABLED",denied.status
+        assert set_account("enable")=="1"
+        assert set_account("enable")=="0"
+        assert second.request.get(origin+"/team/projects",headers=headers).status==401
+        signin(second)
+        assert second.request.get(origin+"/team/projects",headers=remote).ok
         cli("backup", str(Path(tmp)/"backup.sqlite"))
         click(second, "Hesaptan çık")
         expect(second.locator("#dialog")).not_to_be_visible()

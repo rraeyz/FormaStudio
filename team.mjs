@@ -40,6 +40,25 @@ db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const canWrite=role=>['admin','editor'].includes(role);
 const [command,space,name,role]=process.argv.slice(2);
+// Only the server operator may change an identity across workspaces.
+if(['disable-account','enable-account'].includes(command)){
+  if(space!==undefined||!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='disabled_accounts'").get())
+    throw Error('Önce hesap sunucusunu başlat. E-posta adresini standart girdiden ver.');
+  if(process.stdin.isTTY)console.error('Hesabın e-posta adresini girip dosya sonu gönderin.');
+  const email=readFileSync(0,'utf8').trim().toLowerCase();
+  db.exec('BEGIN IMMEDIATE');
+  try{
+    const user=db.prepare('SELECT id FROM user WHERE email=?').get(email);
+    if(!user)throw Error('Hesap bulunamadı.');
+    const disable=command==='disable-account';
+    const result=disable?db.prepare('INSERT OR IGNORE INTO disabled_accounts VALUES(?,?)').run(user.id,Date.now()):
+      db.prepare('DELETE FROM disabled_accounts WHERE user_id=?').run(user.id);
+    if(disable)db.prepare('DELETE FROM session WHERE userId=?').run(user.id);
+    db.exec('COMMIT');
+    console.log(result.changes);
+  }catch(error){db.exec('ROLLBACK');throw error;}
+  db.close();process.exit(0);
+}
 if(command){
   if(![space,name].every(s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(s)))throw Error('Alan ve kullanıcı adını gir.');
   if((command==='invite'&&role==='admin')||(['add','invite'].includes(command)&&['editor','viewer'].includes(role))){
@@ -126,7 +145,8 @@ const server=createServer(async(req,res)=>{
       return json(403,{error:'İzin sona erdi.'});
     db.exec('BEGIN IMMEDIATE');
     try{
-      const grant=db.prepare('SELECT role FROM enabled_members WHERE digest=? AND expires>?').get(user.digest,Date.now());
+      const source=viaAccount?'enabled_account_members':'enabled_members';
+      const grant=db.prepare(`SELECT role FROM ${source} WHERE digest=? AND expires>?`).get(user.digest,Date.now());
       if(!canWrite(grant?.role)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
       const rev=latest.get(user.space,key).rev;
       if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}

@@ -83,3 +83,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Tek bölümde düzen üretimi ve kilitli bölümlerin korunması.
 
 - [x] Kütüphanede kırpılmış kopya ve projede geri alınabilir kırpma.
+
+- [x] Studio hesabını sunucu komutuyla tüm çalışma alanlarında durdurma ve yeniden açma.

@@ -238,3 +238,17 @@ node team.mjs resume ALAN AD
 ```
 
 İşlem yalnızca ilgili çalışma alanındaki sonraki sunucu isteklerini etkiler. Açık oturum, başka alanlar ve önceden kaydedilen yerel kopyalar korunur. Kalıcı kaldırma için revoke kullan. Süresi dolmuş üyeye yeni davet gerekir.
+
+### Studio hesabını tüm ekiplerde durdurma
+
+Bu işlem, sunucuya yerel erişimi olan işletmeci içindir. Tek çalışma alanında geçici ara vermek için **Üyeleri yönet** ekranındaki duraklatmayı kullanın. Hesabı tüm ekiplerde kapatmak için önce güncel Studio sunucusunu hesaplar açıkken çalıştırıp veritabanı geçişini tamamlayın. Aynı FORMA_DB dosyasını kullanan terminalde e-posta adresini standart girdiden verin.
+
+```bash
+read -r -p 'Studio hesabı e-posta adresi ' adres
+printf '%s\n' "$adres" | node team.mjs disable-account
+unset adres
+```
+
+Yeniden açmak için aynı adımlarda `disable-account` yerine `enable-account` kullanın. Sonuç 1 ise durum değişti, 0 ise hesap zaten istenen durumdaydı. Oturumlar kapatılır. Üyelik ve projeler korunur. Yeniden açıldığında kullanıcı tekrar giriş yapmalıdır. Süresi dolmuş veya ayrıca duraklatılmış üyelikler açılmaz. Bağımsız ekip anahtarları ile sitenin mağaza hesapları bu işlemin dışındadır.
+
+Eski bir yedekten dönüşte hesap durumu yedek tarihine döner. Yeniden davet göndermeden önce bu tarihten sonra kapatılan hesapları kontrol edin.
