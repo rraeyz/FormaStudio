@@ -69,3 +69,9 @@
 ## İki aşamalı giriş
 
 accounts/server.mjs Better Auth eklentisini ve SQLite geçişlerini çalıştırıyor. accounts/ui.js ve tests/accounts.py güncellendi. Üç tarayıcı geçti. Çevrimdışı dosya etkilenmedi. Sırada bağımsız işletme panelinde modül görünürlüğü ve gerçek kayıt sayaçları var.
+
+## İşletme paneli
+
+service.js ve FormaStudio.html güncellendi. tests/commerce.mjs durum çakışması ve geçmişi, tests/business.py iki bağımsız çıktıyı doğruluyor. Node 381/381, Chromium editör ve 792 yerleşim denetimi, üç motor işletme paneli geçti. Komutlar ve görüntüler TEST_REPORT.md içinde.
+
+Bir sonraki adım işletme panelindeki tüm listeyi alan isteği SQLite üzerinden arama, sıralama ve sayfalama ile değiştirmek. CLI list çıktısı ve genel sayaçlar korunmalı. Sonrasında müşteri hesaplarını Studio üyeliklerinden ayrı tutarak kurmak gerekiyor.

@@ -29,3 +29,5 @@
 - Ekip hesapları için isteğe bağlı e-posta doğrulaması ve parola yenileme eklendi.
 
 - Ekip hesaplarında iki aşamalı giriş ve kurtarma kodları kullanılabilir.
+
+- İşletme paneli etkin hizmetlere göre düzenlendi. Talep durumları SQLite geçmişine kaydediliyor.

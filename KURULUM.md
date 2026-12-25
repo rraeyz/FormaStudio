@@ -40,6 +40,8 @@ node server.mjs
 
 [Yerel işletme panelinde](http://127.0.0.1:3000/panel.html) anahtarla giriş yap. Anahtar tüm taleplere ve stok hareketlerine erişim verir. Listeyi yenile, başvuru koduyla ara veya duruma göre filtrele. Kapalı, ödenmiş ya da inceleme gerektiren işlemlerde iptal kısıtları vardır. Anahtarı değiştirdikten sonra sunucuyu yeniden başlat.
 
+Özet düğmeleri ilgili kayıtları açar ve aramayı temizler. Sayaçlar tüm kayıtları kapsar. Stok takibi yapılmıyorsa stok alanı gizlenir. **Durum geçmişi** bu sürümden itibaren kaydedilen değişiklikleri gösterir. Daha önce alınmış taleplerin eski durumları tahmin edilmez. Bir kayıt başka bir ekranda değişirse yenileyip son durumunu incele.
+
 Docker ile kurulum için açılmış ZIP klasöründe `docker compose up --build -d` kullan. Bu servisin adı `site`, ekip editörünün adı `studio` olur. Her müşteri için ayrı klasör ve farklı Compose proje adı seç. Aynı makinede birden çok mağaza çalışacaksa yerel bağlantı noktalarını ayır. Konteynerlerde veriler /data biriminde tutulur. Veri birimini silme. Tek makinede bir mağaza için tek sunucu örneği hedeflenir.
 
 ## Stok ve sipariş

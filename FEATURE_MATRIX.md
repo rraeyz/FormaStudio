@@ -13,7 +13,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Tasarım alternatifleri | Kısmen çalışıyor | 24 × 3 çıktı genişlik kontrolünde. Sektör bazında görsel çeşitlilik onayı yok |
 | HTML, ZIP, kaynak ve sunucu çıktısı | Çalışıyor ve doğrulandı | Chromium ve Firefox HTTP akışı, Node sunucusunda örnek sipariş ve mesaj |
 | Ekip erişimi | Kısmen çalışıyor | Yönetici, editör ve okuyucu, alan ayrımı ve revizyon testleri geçiyor. Daha ayrıntılı roller eksik |
-| İşletme yönetimi ve ticaret | Kısmen çalışıyor | Talep, stok ve randevu testleri mevcut. Tam CMS ve müşteri hesapları eksik |
+| İşletme yönetimi ve ticaret | Kısmen çalışıyor | Hizmete bağlı panel, SQLite durum geçmişi, stok ve talep işlemleri doğrulandı. Tam CMS ve müşteri hesapları eksik |
 | Gerçek ödeme | Test edilmedi | Yalnızca yerel simülasyon |
 | Müşteri oturumu ve hesap kurtarma | Eksik | Takip kodu hesap yerine geçmez |
 | Bağımsız medya arşivi ve yayın takvimi | Eksik | Mevcut proje içi görseller ayrı medya arşivi sunmuyor |
@@ -27,5 +27,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Proje etkinlikleri | Çalışıyor ve doğrulandı | Yerel işlem geçmişi, filtreleme, tam JSON yedeği ve yeniden açılış |
 | İsteğe bağlı Studio hesabı | Kısmen çalışıyor | Davet, profil, oturum, parola değişikliği ve ekip yetkileri geçti. Parola kurtarma ve doğrulama yerel testte geçti. Harici SMTP denenmedi |
 | Üyeleri yönet | Çalışıyor ve doğrulandı | Yöneticiye özel liste, davet, iptal, rol değişimi ve eski liste denetimi |
-
 | İki aşamalı ekip girişi | Çalışıyor | Uygulama kodu, yedek kod, yeniden başlatma ve kapatma üç motorda geçti |

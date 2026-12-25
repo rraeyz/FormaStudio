@@ -21,6 +21,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Hesap kurtarma ve e-posta doğrulaması (yerel teslimat).
 - [x] İsteğe bağlı iki aşamalı giriş ve kurtarma kodları.
 - [ ] Ayrıntılı roller ve hesap devre dışı bırakma.
+- [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
 
 ## P2 · Editör

@@ -50,3 +50,7 @@ Yalnız hesapla giren yönetici kendi alanında /team/members üzerinden üye ad
 ## Hesap iletileri
 
 accounts/mail.mjs teslimatı, accounts/server.mjs Better Auth doğrulamasını yönetir. Bağlantı tarayıcıda adres parçasından okunup geçmişten kaldırılır. İletiler projelere veya dışa aktarılan sitelere eklenmez.
+
+## İşletme kayıtları
+
+Sunuculu çıktıdaki SQLite veritabanında request_events tablosu talep oluşturma ve durum değişikliklerini tetikleyicilerle aynı işlem içinde kaydeder. Başarısız işlem geçmiş üretmez. Geçmiş yalnızca yönetim yanıtına eklenir. Eski kayıtlar korunur. Panel, etkin hizmetleri ve daha önce oluşmuş kayıt türlerini gösterir. Ekip oturumu bu panele erişim sağlamaz.

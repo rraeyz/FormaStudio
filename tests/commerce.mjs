@@ -87,8 +87,12 @@ test('Operator dashboard checks access, rejects stale stock and allows fulfillme
   assert.equal((await admin(change)).status,409);
   assert.equal(stock()[0],2);
   assert.equal((await admin({command:'confirm',id:ref})).status,200);
-  assert.equal((await admin({command:'complete',id:ref})).status,200);
+  assert.equal((await admin({command:'cancel',id:ref,previous:'new'})).status,409);
+  assert.equal((await admin({command:'complete',id:ref,previous:'confirm'})).status,200);
   assert.equal((await admin({command:'cancel',id:ref})).status,409);
+  const history=(await (await admin()).json()).requests[0].history;
+  assert.deepEqual(history.map(e=>[e.previous,e.status]),[[null,'new'],['new','confirm'],['confirm','complete']]);
+  assert.ok(history.every(e=>Number.isFinite(Date.parse(e.changed))));
   for(const page of ['operator.js','visitor.js','panel.html','index.html']){
     const result=await fetch(url+'/'+page);
     assert.equal(result.status,200);

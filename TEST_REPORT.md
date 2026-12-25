@@ -86,3 +86,10 @@ Node 24 ile 381 test ve tests/accounts.py üç tarayıcı motorunda geçti. Yön
 ## İki aşamalı giriş
 
 tests/accounts.py Chromium, Firefox ve WebKit ile geçti. Kurulum, aynı SQLite veritabanıyla sunucuyu yeniden başlatma, kod öncesi proje erişiminin kapalı olması, uygulama ve kurtarma koduyla ayrı girişler, kapatma ve yeniden parola ile giriş sınandı. Fiziksel telefon denenmedi.
+
+## Sunuculu site işletme paneli
+
+- `node build.mjs` ve `node --test test.mjs tests/*.mjs` başarılı, 381 test geçti. Eski durumla iptal reddedildi. Reddedilen işlem geçmişe girmedi.
+- `.venv/bin/python tests/business.py` ile Chromium, Firefox ve WebKit sürümleri geçti. Editörden bağımsız iki geçici çıktı, giriş, koşullu modüller, özet filtresi, arama, tamamlama, yeniden yüklenen geçmiş ve çıkış sınandı. 320, 360, 390, 430, 768, 1024, 1280, 1440 ve 1920 pikselde yatay taşma görülmedi.
+- Chromium'da tests/browser.py editör ve dışa aktarma akışı geçti. tests/layouts.py 792 denetimde sıfır hata bildirdi.
+- Test verileriyle [masaüstü](docs/isletme-1280.png) ve [mobil](docs/isletme-390.png) görüntüleri. Gerçek ödeme, telefon ve canlı sunucu denenmedi.

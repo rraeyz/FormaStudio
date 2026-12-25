@@ -2062,6 +2062,18 @@ async function runService(){
   if(await databaseTool('site',live))return;
   const db=new DatabaseSync(live);
   db.exec("PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, created TEXT, kind TEXT, status TEXT, slot TEXT, name TEXT, email TEXT, message TEXT, items TEXT); CREATE INDEX IF NOT EXISTS slot_index ON requests(slot,status)");
+  // Retain observed transitions only. Older imports have no inferred history.
+  db.exec(`CREATE TABLE IF NOT EXISTS request_events (
+      seq INTEGER PRIMARY KEY, ref TEXT NOT NULL, previous TEXT, status TEXT NOT NULL, changed TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS event_ref ON request_events(ref,seq);
+    CREATE TRIGGER IF NOT EXISTS event_created AFTER INSERT ON requests BEGIN
+      INSERT INTO request_events(ref,status,changed) VALUES(new.id,new.status,new.created);
+    END;
+    CREATE TRIGGER IF NOT EXISTS event_changed AFTER UPDATE OF status ON requests
+      WHEN old.status IS NOT new.status BEGIN
+      INSERT INTO request_events(ref,previous,status,changed)
+        VALUES(new.id,old.status,new.status,strftime('%Y-%m-%dT%H:%M:%fZ','now'));
+    END;`);
   const {createHash,createHmac,timingSafeEqual}=await import('node:crypto');
   const {isIP}=await import('node:net');
   const {PAYTR_ID:merchant,PAYTR_KEY:secret,PAYTR_SALT:salt,PUBLIC_ORIGIN:origin}=process.env;
@@ -2165,6 +2177,7 @@ async function runService(){
       transaction(()=>{
         const record=db.prepare('SELECT status FROM requests WHERE id=?').get(id);
         const payment=db.prepare('SELECT state FROM payments WHERE ref=?').get(id);
+        if(quantity?.previous!==undefined&&record?.status!==quantity.previous)throw Error('Kayıt değişti.');
         if(!record||!(['new','confirm'].includes(record.status)||(record.status==='shipped'&&command==='complete')))throw Error('Açık kayıt bulunamadı.');
         if(payment&&(payment.state!=='paid'||command==='cancel'))throw Error('Ödeme durumunu mağaza panelinden kontrol et. Bu işlem iade yapmaz.');
         if(command==='cancel')release(id);
@@ -2208,10 +2221,15 @@ async function runService(){
           if(![payload.carrier,payload.tracking].every(v=>typeof v==='string'&&v.trim()&&v.length<=80))
             return json(422,{error:'Kargo firması ve takip kodu gerekli (en fazla 80 karakter).'});
           manage('ship',payload.id,payload);
-        }else manage(payload.command,payload.id);
-      }catch{return json(409,{error:'Durumu kontrol et. Kapalı veya ödeme kısıtlamalı kayıt değiştirilemez.'});}
+        }else manage(payload.command,payload.id,payload);
+      }catch{return json(409,{error:'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
-    return json(200,{requests:manage('list'),stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
+    const {orders,book,inbox,paytr,brand}=config;
+    const requests=manage('list');
+    const byId=new Map(requests.map(row=>[row.id,row.history=[]]));
+    for(const {ref,...event} of db.prepare('SELECT ref,previous,status,changed FROM request_events ORDER BY seq').iterate())
+      byId.get(ref)?.push(event);
+    return json(200,{brand,modules:{orders,book,inbox,paytr},requests,stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT slot,coalesce(d.minutes,60) AS minutes
@@ -2369,11 +2387,40 @@ function operatorUI(){
   const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
+  function overview(data){
+    const options={all:'Tümü',new:'Yeni',confirm:'Onaylandı',complete:'Tamamlandı',cancel:'İptal'};
+    for(const kind of ['orders','book','inbox']){
+      if(data.modules[kind]||records.some(r=>r.kind===kind))options[kind]=labels[kind];
+    }
+    if(options.orders)options.shipped=labels.shipped;
+    if(data.modules.paytr||records.some(r=>r.payment))options.review='Ödeme incelemesi';
+    const filter=$('filter'),previous=filter.value;
+    filter.replaceChildren(...Object.entries(options).map(([id,label])=>new Option(label,id)));
+    if(options[previous])filter.value=previous;
+    $('numbers').replaceChildren();
+    for(const kind of ['all','new','orders','book','inbox','review']){
+      if(!options[kind])continue;
+      const tile=control(options[kind],()=>{
+        filter.value=kind;$('query').value='';draw();
+      });
+      tile.dataset.kind=kind;
+      tile.append(el('b',records.filter(r=>matches(r,kind)).length));
+      $('numbers').append(tile);
+    }
+    $('inventory').hidden=!data.stock.length;
+    $('stockTitle').textContent='Stok hareketleri · '+data.stock.length+' ürün · '+data.stock.filter(r=>!r.units).length+' tükendi';
+    $('brand').textContent=data.brand||'';
+  }
+  function matches(record,kind){
+    return kind==='all'||[record.kind,record.payment,record.status].includes(kind);
+  }
   function draw(){
     $('records').replaceChildren();
     const visible=records.filter(r=>
-      ($('filter').value==='all'||[r.kind,r.payment,r.status].includes($('filter').value))&&
+      matches(r,$('filter').value)&&
       [r.id,r.name,r.email,r.carrier,r.tracking].join(' ').toLocaleLowerCase('tr').includes($('query').value.toLocaleLowerCase('tr')));
+    $('count').textContent='Talepler · '+visible.length;
+    for(const tile of $('numbers').children)tile.setAttribute('aria-pressed',String(tile.dataset.kind===$('filter').value));
     for(const r of visible){
       const item=el('article','');
       item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
@@ -2384,7 +2431,7 @@ function operatorUI(){
       item.append(el('p',r.message),el('small',r.id),el('br',''));
       if(r.shipped)item.append(el('p',r.carrier+' · '+r.tracking+' · '+new Date(r.shipped).toLocaleDateString('tr-TR')));
       if(r.status==='shipped')item.append(control('Teslim edildi',()=>{
-        if(confirm('Teslimatı tamamla · '+r.name+'?'))refresh({command:'complete',id:r.id});
+        if(confirm('Teslimatı tamamla · '+r.name+'?'))refresh({command:'complete',id:r.id,previous:r.status});
       }));
       if(r.kind==='orders'&&r.status==='confirm'&&(!r.payment||r.payment==='paid')){
         const details=el('details',''),carrier=el('input',''),tracking=el('input','');
@@ -2401,23 +2448,37 @@ function operatorUI(){
       if(['new','confirm'].includes(r.status)&&(!r.payment||r.payment==='paid')){
         for(const [command,label] of [['confirm','Onayla'],['complete','Tamamla'],['cancel','İptal et']]){
           if(command===r.status||(r.payment&&command==='cancel'))continue;
-          item.append(control(label,()=>{if(confirm(label+' · '+r.name+'?'))refresh({command,id:r.id});}));
+          item.append(control(label,()=>{if(confirm(label+' · '+r.name+'?'))refresh({command,id:r.id,previous:r.status});}));
         }
+      }
+      if(r.history.length){
+        const history=el('details',''),events=el('ol','');
+        for(const event of r.history){
+          const status=event.previous?labels[event.previous]+' → '+labels[event.status]:labels[event.status];
+          const entry=el('li',status);
+          entry.append(el('br',''),el('small',new Date(event.changed).toLocaleString('tr-TR')));
+          events.append(entry);
+        }
+        history.append(el('summary','Durum geçmişi · '+r.history.length),events);
+        item.append(history);
       }
       $('records').append(item);
     }
-    if(!visible.length)$('records').append(el('p','Eşleşen kayıt yok.'));
+    if(!visible.length)$('records').append(el('p',records.length?'Eşleşen kayıt yok. Filtreyi veya aramayı değiştir.':'Henüz talep yok. Yeni kayıtları görmek için Yenile düğmesine bas.'));
   }
   async function refresh(body){
+    if($('panel').inert)return;
+    $('panel').inert=$('login').inert=true;
+    $('status').textContent='İşleniyor…';
     const session=key;
     try{
       const response=await fetch('/api/admin',{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)});
       const data=await response.json();if(session!==key)return;
       if(!response.ok)throw Error(data.error);
-      $('status').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
+      $('status').textContent='';
+      $('sync').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
       $('login').hidden=true;$('panel').hidden=false;
-      records=data.requests;draw();
-      $('numbers').textContent=records.filter(r=>r.status==='new').length+' yeni talep · '+records.filter(r=>r.payment==='review').length+' inceleme · '+data.stock.filter(r=>!r.units).length+' tükenen ürün';
+      records=data.requests;overview(data);draw();
       $('stock').replaceChildren();
       for(const row of data.stock){
         const card=el('article',''),input=el('input','');input.type='number';input.placeholder='± adet';input.ariaLabel=row.name+' stok farkı';
@@ -2428,7 +2489,8 @@ function operatorUI(){
           }));
         $('stock').append(card);
       }
-    }catch(err){$('status').textContent=err.message;}
+    }catch(err){$('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;}
+    finally{$('panel').inert=$('login').inert=false;}
   }
   $('login').onsubmit=e=>{e.preventDefault();key=$('pass').value.trim();$('pass').value='';refresh();};
   $('reload').onclick=()=>refresh();$('logout').onclick=()=>{key='';location.reload();};
@@ -2436,17 +2498,43 @@ function operatorUI(){
 }
 const operatorHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>İşletme paneli</title><style>
-*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:24px;color:#181c2d;background:#f2f3f9;font:15px/1.5 system-ui}
-button,input,select{font:inherit;border:1px solid #d1d3e4;border-radius:8px;padding:10px 14px;margin:4px 6px 4px 0;max-width:100%}
-button{background:#503ace;color:white;cursor:pointer;border:0}article{background:white;padding:22px;border-radius:14px;overflow-wrap:anywhere}
-#records,#stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-block:16px}
-small,#status{color:#575f78}p{white-space:pre-line}input[type=number]{max-width:114px}</style>
-<h1>İşletme paneli</h1><p id="status" role="status"></p>
-<form id="login"><input id="pass" type="password" autocomplete="off" aria-label="Yönetim anahtarı" placeholder="Yönetim anahtarı" required><button>Giriş yap</button></form>
-<main hidden id="panel"><button id="reload">Yenile</button><button id="logout">Çıkış</button><h2 id="numbers"></h2>
-<details><summary>Stok hareketleri</summary><div id="stock"></div></details>
-<h2>Talepler</h2><input type="search" id="query" placeholder="İsim, e-posta, takip kodu" aria-label="Ara">
-<select id="filter" aria-label="Filtre"><option value="all">Tüm kayıtlar</option><option value="new">Yeni</option><option value="confirm">Onaylandı</option><option value="shipped">Kargoda</option><option value="complete">Tamamlandı</option><option value="cancel">İptal</option><option value="orders">Sipariş</option><option value="book">Randevu</option><option value="inbox">Mesaj</option><option value="review">Ödeme incelemesi</option></select>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1232px;padding:clamp(16px,4vw,48px);color:#162c32;background:#f2f5f4;font:15px/1.55 system-ui;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #b6c5c5;border-radius:7px;padding:10px 14px;max-width:100%;min-width:0}
+button,summary{cursor:pointer;font-weight:600}
+button:hover{background:#e2f4ee}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #007d73;outline-offset:3px}
+form button,article button:first-of-type{background:#106458;color:white;border-color:transparent}
+form button:hover,article button:first-of-type:hover{background:#08463f}
+article,#login,#inventory{background:white;padding:22px;border:1px solid #d6e0df;border-radius:10px}
+article{min-width:0}article details{border-top:1px solid #d6e0df;padding-top:12px;margin-top:16px}
+article summary{color:#106458;font-size:14px}article ol{padding-left:22px}article li+li{margin-top:8px}article :is(input,button){margin:8px 6px 0 0}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}
+h3{font-size:21px;letter-spacing:-.02em;margin:10px 0 4px}
+header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
+#login{max-width:440px;margin-top:24px}form input,form button{width:100%;margin-top:10px}
+#actions,.tools,#numbers{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#actions{margin:12px 0 28px}#actions span{margin-right:auto}#numbers{margin-bottom:24px;align-items:stretch}
+#numbers button{flex:1 1 126px;text-align:left;background:#fff;border:1px solid #c8d6d3;padding:16px}
+#numbers button[aria-pressed=true]{background:#153d3d;color:white;border-color:#153d3d}
+#numbers button:hover{box-shadow:inset 0 0 0 2px #2c897b}
+#numbers b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+#inventory{margin-bottom:30px;padding:16px}#inventory>summary{color:#0c574e}
+#records,#stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin-block:16px}
+.tools h2{margin:0 auto 0 0}.tools input{flex:0 1 300px}
+small,#status,#actions span{color:#506264}article>small:first-child{font-weight:600;color:#106458}
+p{white-space:pre-line}input[type=number]{max-width:114px}
+@media(max-width:620px){.tools>*{width:100%;flex-basis:100%!important}#actions{margin-bottom:16px}#actions button{padding-inline:10px}
+#actions span{font-size:13px}article{padding:16px}#numbers{margin-bottom:16px;gap:6px}
+#numbers button{padding:9px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+#numbers b{font-size:18px}#inventory{margin-bottom:20px}}
+</style>
+<header><strong id="brand"></strong><h1>İşletme paneli</h1><p id="status" role="status"></p></header>
+<form id="login"><label>Yönetim anahtarı<input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
+<main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
+<nav id="numbers" aria-label="Talep özeti"></nav>
+<details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><div id="stock"></div></details>
+<div class="tools"><h2 id="count" aria-live="polite">Talepler</h2><input type="search" id="query" placeholder="Ad, e-posta veya takip kodu" aria-label="Ara">
+<select id="filter" aria-label="Filtre"></select></div>
 <div id="records"></div></main><script src="operator.js"><\/script></html>`;
 
 function visitor(products){
@@ -2645,7 +2733,7 @@ function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
   if(settings.book&&scheduleError(settings))throw Error(scheduleError(settings));
   if(!settings.inbox&&!settings.book&&!settings.orders)throw Error('Önce en az bir hizmeti aç.');
-  const entries=new Map(),config={...settings,holidays:holidays(settings),products:[],files:[]};
+  const entries=new Map(),config={...settings,brand:p.brand,holidays:holidays(settings),products:[],files:[]};
   delete config.exceptions;
   const files=fileNames(p);
   for(let [path,data] of siteEntries(p)){
