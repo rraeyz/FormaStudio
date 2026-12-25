@@ -65,3 +65,7 @@
 
 - accounts/mail.mjs, server.mjs, ui.js, paket kilidi ve Compose yapılandırması güncellendi. tests/accounts.py üç motorda yerel doğrulama ve sıfırlama akışını geçti. Harici SMTP denenmedi.
 - Sıradaki adım Better Auth ile isteğe bağlı iki faktörlü giriş ve kurtarma kodları.
+
+## İki aşamalı giriş
+
+accounts/server.mjs Better Auth eklentisini ve SQLite geçişlerini çalıştırıyor. accounts/ui.js ve tests/accounts.py güncellendi. Üç tarayıcı geçti. Çevrimdışı dosya etkilenmedi. Sırada bağımsız işletme panelinde modül görünürlüğü ve gerçek kayıt sayaçları var.

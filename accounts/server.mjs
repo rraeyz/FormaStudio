@@ -1,4 +1,5 @@
 import {setupMail} from './mail.mjs';
+import {twoFactor} from 'better-auth/plugins/two-factor';
 import {betterAuth} from 'better-auth';
 import {getMigrations} from 'better-auth/db/migration';
 import {fromNodeHeaders,toNodeHandler} from 'better-auth/node';
@@ -16,6 +17,7 @@ export async function setupAccounts(db,hash){
   const options={
     appName:'FormaStudio',database:db,baseURL:origin,secret,
     emailAndPassword:{enabled:true,minPasswordLength:12,disableSignUp:!registration,...mail?.password},
+    plugins:[twoFactor({issuer:'FormaStudio',backupCodeOptions:{storeBackupCodes:'encrypted'}})],
     emailVerification:mail?.verification,
     session:{expiresIn:7*86400,disableSessionRefresh:true},
     advanced:{ipAddress:{ipAddressHeaders:['x-forma-address']},cookiePrefix:'forma-studio',useSecureCookies:origin.startsWith('https:')},
@@ -32,6 +34,8 @@ export async function setupAccounts(db,hash){
   const ui=readFileSync(new URL('ui.js',import.meta.url));
   const paths=new Set(['/api/auth/sign-in/email','/api/auth/sign-out','/api/auth/revoke-other-sessions',
     '/api/auth/update-user','/api/auth/change-password']);
+  for(const method of ['enable','disable','verify-totp','verify-backup-code'])
+    paths.add('/api/auth/two-factor/'+method);
   if(registration)paths.add('/api/auth/sign-up/email');
   if(mail){
     paths.add('/api/auth/request-password-reset');
@@ -110,7 +114,7 @@ export async function setupAccounts(db,hash){
       const {id,name,email}=current.user;
       const spaces=membership.all(id,Date.now()).map(({space,name,role})=>({space,name,role}));
       const sessions=await auth.api.listSessions({headers:fromNodeHeaders(req.headers)});
-      return json(200,{name,email,spaces,registration,sessionCount:sessions.length});
+      return json(200,{name,email,spaces,registration,twoFactor:!!current.user.twoFactorEnabled,sessionCount:sessions.length});
     }
     if(path==='/team/accept'&&req.method==='POST'){
       const current=await session(req);

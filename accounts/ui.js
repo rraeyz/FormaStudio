@@ -13,6 +13,7 @@ async function accountRequest(path,body,invite=''){
       throw Error('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.');
     if(data.error&&typeof data.error==='string')throw Error(data.error);
     if(res.status===429)throw Error('Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.');
+    if(path.includes('/two-factor/verify-'))throw Error('Kod geçersiz veya süre doldu. Kodu kontrol et ya da yeniden giriş yap.');
     throw Error(path.endsWith('sign-in/email')?'E-posta veya parola geçersiz.':'İşlem tamamlanamadı. Girdiğin bilgileri kontrol et.');
   }
   return data;
@@ -53,7 +54,8 @@ function accountsDialog(){
         const body={email:email.firstElementChild.value.trim(),password:password.firstElementChild.value};
         if(register)body.name=name.firstElementChild.value.trim();
         const invite=code.firstElementChild.value.trim();
-        await accountRequest('/api/auth/'+(register?'sign-up/email':'sign-in/email'),body,invite);
+        const result=await accountRequest('/api/auth/'+(register?'sign-up/email':'sign-in/email'),body,invite);
+        if(result.twoFactorRedirect)return challenge();
         if(register&&verify){
           login(false,settings);
           return 'E-posta kutunu kontrol et. Adresini doğruladıktan sonra giriş yap ve davet kodunu kabul et.';
@@ -80,6 +82,66 @@ function accountsDialog(){
     if(!register&&recovery)box.append(button('Parolamı unuttum',()=>requestLink('request-password-reset'),'wide'));
     if(!register&&verify)box.append(button('Doğrulama bağlantısını yenile',()=>requestLink('send-verification-email'),'wide'));
   }
+  function challenge(setup=null,backup=false){
+    const code=input(backup?'Kurtarma kodu':'6 haneli kod','text','one-time-code');
+    const field=code.firstElementChild;
+    field.spellcheck=false;field.autocapitalize='none';
+    if(!backup){field.inputMode='numeric';field.pattern='[0-9]{6}';field.maxLength=6;}
+    const form=el('form','','account-form');
+    form.append(code,el('button','Kodu doğrula','primary wide'));
+    form.onsubmit=e=>{
+      e.preventDefault();
+      run(async()=>{
+        const method=backup?'verify-backup-code':'verify-totp';
+        await accountRequest('/api/auth/two-factor/'+method,{code:field.value.trim()});
+        await load();
+        if(setup)return 'İki aşamalı giriş etkinleştirildi.';
+        if(backup)return 'Giriş yaptın. Bu kurtarma kodu artık kullanılamaz.';
+      });
+    };
+    box.replaceChildren(el('h3','İki aşamalı giriş'));
+    if(setup){
+      const key=input('Kurulum anahtarı','text','off');
+      key.firstElementChild.readOnly=true;
+      key.firstElementChild.value=new URL(setup.totpURI).searchParams.get('secret');
+      key.firstElementChild.onclick=()=>key.firstElementChild.select();
+      const codes=el('pre',setup.backupCodes.join('\n'));
+      codes.style.columns='2';codes.style.userSelect='all';
+      const saved=input(' Kurtarma kodlarını güvenli bir yere kaydettim','checkbox','off');
+      saved.prepend(saved.firstElementChild);
+      saved.firstElementChild.style.width='auto';
+      form.prepend(saved);
+      box.append(el('p','Doğrulama uygulamanda zamana dayalı bir hesap ekle. Anahtarı elle gir ve kimseyle paylaşma.'),
+        key,el('h3','Kurtarma kodları'),el('p','Bu liste bir kez gösterilir. Telefonuna erişemezsen her kodu bir kez kullanabilirsin.'),codes);
+    }else{
+      box.append(el('p',backup?'Kullanmadığın bir kurtarma kodunu gir.':'Doğrulama uygulamandaki güncel kodu gir.'));
+    }
+    box.append(form);
+    if(!setup)box.append(button(backup?'Uygulama kodu kullan':'Kurtarma kodu kullan',()=>{
+      notice.textContent='';challenge(null,!backup);
+    },'wide'));
+    box.append(button('Vazgeç',()=>run(load),'wide'));
+    requestAnimationFrame(()=>box.querySelector('input')?.focus());
+  }
+  function factorSettings(enabled){
+    const password=input('Hesap parolası','password','current-password');
+    const form=el('form','','account-form');
+    form.append(password,el('button',enabled?'İki aşamalı girişi kapat':'Kurulumu başlat','primary wide'));
+    form.onsubmit=e=>{
+      e.preventDefault();
+      run(async()=>{
+        const result=await accountRequest('/api/auth/two-factor/'+(enabled?'disable':'enable'),
+          {password:password.firstElementChild.value});
+        if(!enabled)return challenge(result);
+        await load();return 'İki aşamalı giriş kapatıldı.';
+      });
+    };
+    box.replaceChildren(el('h3','İki aşamalı giriş'),
+      el('p',enabled?'Kapatırsan giriş için yalnızca parolan yeterli olur. Kurtarma kodların geçersiz olur.':
+        'Giriş sırasında parolandan sonra doğrulama uygulamanın ürettiği kodu girersin. Kurulum için parolanı doğrula.'),
+      form,button('Vazgeç',()=>run(load),'wide'));
+    password.firstElementChild.focus();
+  }
   async function load(){
     const data=await accountRequest('/team/account');
     if(!box.isConnected)return;
@@ -102,7 +164,9 @@ function accountsDialog(){
       });
       await load();return 'Parola güncellendi.';
     }),'wide'));
-    box.replaceChildren(el('h3',data.name),el('p',data.email+' · '+data.sessionCount+' açık oturum'),profile,el('h3','Çalışma alanları'));
+    box.replaceChildren(el('h3',data.name),el('p',data.email+' · '+data.sessionCount+' açık oturum'),profile,
+      button('İki aşamalı giriş · '+(data.twoFactor?'Açık':'Kapalı'),()=>factorSettings(data.twoFactor),'wide'),
+      el('h3','Çalışma alanları'));
     for(const space of data.spaces){
       box.append(button(space.space+' · '+teamRoleNames[space.role],()=>{
         teamSpace=space.space;

@@ -27,3 +27,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Proje etkinlikleri | Çalışıyor ve doğrulandı | Yerel işlem geçmişi, filtreleme, tam JSON yedeği ve yeniden açılış |
 | İsteğe bağlı Studio hesabı | Kısmen çalışıyor | Davet, profil, oturum, parola değişikliği ve ekip yetkileri geçti. Parola kurtarma ve doğrulama yerel testte geçti. Harici SMTP denenmedi |
 | Üyeleri yönet | Çalışıyor ve doğrulandı | Yöneticiye özel liste, davet, iptal, rol değişimi ve eski liste denetimi |
+
+| İki aşamalı ekip girişi | Çalışıyor | Uygulama kodu, yedek kod, yeniden başlatma ve kapatma üç motorda geçti |

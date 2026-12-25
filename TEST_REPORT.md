@@ -82,3 +82,7 @@ Node 24 ile 381 test ve tests/accounts.py üç tarayıcı motorunda geçti. Yön
 ## Hesap kurtarma
 
 `node --test test.mjs tests/*.mjs` 381/381 geçti. `tests/accounts.py` Chromium, Firefox ve WebKit ile yerel ileti kutusu, doğrulama, parola sıfırlama ve eski oturumun kapanmasını doğruladı. Compose hesap imajı oluşturuldu ve node kullanıcısıyla hesap bilgisi uç noktası yanıt verdi. SMTP denenmedi.
+
+## İki aşamalı giriş
+
+tests/accounts.py Chromium, Firefox ve WebKit ile geçti. Kurulum, aynı SQLite veritabanıyla sunucuyu yeniden başlatma, kod öncesi proje erişiminin kapalı olması, uygulama ve kurtarma koduyla ayrı girişler, kapatma ve yeniden parola ile giriş sınandı. Fiziksel telefon denenmedi.

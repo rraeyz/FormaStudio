@@ -37,3 +37,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Yönetici panelinden ekip üyeliği, davet ve rol işlemleri.
 
 - [x] Ekip hesabında yerel posta ile kurtarma ve adres doğrulama testi.
+
+- [x] Better Auth doğrulama uygulaması ve kurtarma kodu desteği.

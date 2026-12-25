@@ -27,3 +27,5 @@
 - Yönetici rolü, tek kullanımlık davet üretme, rol değiştirme ve erişim iptali arayüzü eklendi.
 
 - Ekip hesapları için isteğe bağlı e-posta doğrulaması ve parola yenileme eklendi.
+
+- Ekip hesaplarında iki aşamalı giriş ve kurtarma kodları kullanılabilir.

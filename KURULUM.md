@@ -198,3 +198,9 @@ Varsayılan `FORMA_MAIL_MODE=off` ile posta gönderimi kapalıdır. Hesaplı Stu
 - Yerel Linux denemesinde hesap sunucusunu başlatmadan önce `export FORMA_MAIL_DIR="$(mktemp -d)" FORMA_MAIL_MODE=local FORMA_VERIFY_EMAIL=1` çalıştır. Hem PUBLIC_ORIGIN hem BIND_HOST için 127.0.0.1 kullan. Doğrudan Node ile çalıştır. İletiler sadece sana açık dizindeki JSON dosyalarına yazılır. Metindeki bağlantıyı tarayıcıda aç. Bu dosyaları paylaşma ve denemeden sonra sil.
 - Gerçek gönderim için HTTPS, `FORMA_MAIL_MODE=smtp`, SMTP_HOST, SMTP_USER, SMTP_PASS ve SMTP_FROM gerekir. SMTP_PORT varsayılanı 465 (TLS), diğer portlarda STARTTLS zorunludur. Parolaları depo dışında sakla. Ters vekil günlüklerinde bağlantı sorgularını kaydetme. Teslimat hatalarını sunucu günlüğünden izle.
 - **Parolamı unuttum** bağlantısı 15 dakika geçerlidir. Parola yenilenince önceki oturumlar kapatılır. Adres doğrulama bağlantısı 60 dakika geçerlidir.
+
+### İki aşamalı giriş
+
+**Ekip hesabı → İki aşamalı giriş → Kurulumu başlat** ile parolanı onayla. Anahtarı doğrulama uygulamana zamana dayalı (TOTP) hesap olarak gir. Kurtarma kodlarını ayrı ve güvenli bir yerde sakla. Kurulumu 6 haneli kodla tamamla. Daha sonra her girişte uygulama kodunu veya kullanılmamış bir kurtarma kodunu gir. İki aşamalı girişi kapatmak için oturum ve parola gerekir. Parola yenileme ikinci adımı kaldırmaz.
+
+Sunucu taşınırken aynı BETTER_AUTH_SECRET değerini güvenli biçimde aktar. TOTP anahtarı ve kurtarma kodları bu değere bağlıdır. Eski yedekten dönüşte kodlar da yedek tarihindeki durumlarına döner. Yeniden davet öncesinde hesap sahibini doğrula ve kodların yenilenmesi için kurulumu tekrarlat.

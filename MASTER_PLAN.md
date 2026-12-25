@@ -19,7 +19,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Kimlik kitaplığı karşılaştırması, SQLite geçişi, davetli kayıt, oturum ve iki rol.
 - [x] Yönetici rolü, davet paneli ve ekip üyeliklerini düzenleme.
 - [x] Hesap kurtarma ve e-posta doğrulaması (yerel teslimat).
-- [ ] Ayrıntılı roller ve iki faktörlü giriş.
+- [x] İsteğe bağlı iki aşamalı giriş ve kurtarma kodları.
+- [ ] Ayrıntılı roller ve hesap devre dışı bırakma.
 - [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
 
 ## P2 · Editör

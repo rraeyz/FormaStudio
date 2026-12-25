@@ -45,11 +45,14 @@ def signup(page, address, code, verify=False):
     expect(page.locator("#modal")).to_contain_text("Çalışma alanları")
 
 
-def signin(page):
+def signin(page, challenge=False):
     open_account(page)
     page.locator("#modal").get_by_label("E-posta", exact=True).fill("editor@example.test")
     page.locator("#modal").get_by_label("Parola", exact=True).fill(password)
     click(page, "Giriş yap")
+    if challenge:
+        expect(page.get_by_label("6 haneli kod")).to_be_visible()
+        return
     expect(page.locator("#modal")).to_contain_text("Çalışma alanları")
 
 
@@ -206,5 +209,45 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert client.request.get(origin+"/team/projects",headers=headers).status == 401
         signin(recover)
         expect(recover.locator("#modal")).to_contain_text("studio · Editör")
+        # Use the library's authenticator with this disposable fixture only.
+        import base64
+        click(recover, "İki aşamalı giriş · Kapalı")
+        recover.get_by_label("Hesap parolası").fill(password)
+        click(recover, "Kurulumu başlat")
+        key = recover.get_by_label("Kurulum anahtarı").input_value()
+        codes = recover.locator("#modal pre").inner_text().splitlines()
+        assert len(set(codes)) == 10
+
+        def current_code():
+            return subprocess.run([
+                "node", "--input-type=module", "-e",
+                "import {createOTP} from '@better-auth/utils/otp';"
+                "import {readFileSync} from 'node:fs';"
+                "process.stdout.write(await createOTP(readFileSync(0)).totp())"
+            ], cwd="accounts", input=base64.b32decode(key + "=" * (-len(key) % 8)),
+                check=True, capture_output=True).stdout.decode()
+
+        recover.get_by_role("checkbox",name="Kurtarma kodlarını").check()
+        recover.get_by_label("6 haneli kod").fill(current_code())
+        click(recover, "Kodu doğrula")
+        expect(recover.locator("#modal")).to_contain_text("İki aşamalı giriş · Açık")
+    # Verify persistence across a server restart with the same database and secret.
+    with serve(env):
+        for backup in [False,True]:
+            device = browser.new_page(viewport={"width":360,"height":740})
+            signin(device, challenge=True)
+            assert device.request.get(origin+"/team/projects",headers=headers).status == 401
+            if backup:
+                click(device,"Kurtarma kodu kullan")
+                device.get_by_label("Kurtarma kodu",exact=True).fill(codes[0])
+            else:
+                device.get_by_label("6 haneli kod").fill(current_code())
+            click(device,"Kodu doğrula")
+            expect(device.locator("#modal")).to_contain_text("studio · Editör")
+        click(device, "İki aşamalı giriş · Açık")
+        device.get_by_label("Hesap parolası").fill(password)
+        click(device, "İki aşamalı girişi kapat")
+        expect(device.locator("#modal")).to_contain_text("İki aşamalı giriş · Kapalı")
+        signin(browser.new_page())
     browser.close()
     print("Davet, hesap, oturum, ekip yetkileri ve geri yükleme doğrulandı.")
