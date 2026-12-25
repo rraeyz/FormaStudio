@@ -97,3 +97,7 @@ service.js ve FormaStudio.html içinde müşteri kimliği ile ürün kodunu eşl
 ## Mağaza hesap iletileri
 
 mail.js teslimat kodu Studio ve mağaza arasında ortak. accounts/server.mjs, Dockerfile, .dockerignore, index.html, service.js, FormaStudio.html ve test kaynakları güncellendi. 383 Node testi geçti. Üç motorda müşteri doğrulama ve parola yenileme ile oturum kapanması geçti. SMTP dışarıya gönderilmedi. İki Compose imajı da çalıştı. Sıradaki adım sürekli entegrasyonda müşteri testlerinin çalıştırılması ve P2 bölüm ağacı için kalıcı kimliklerin incelenmesi.
+
+## Sürekli entegrasyon
+
+.github/workflows/test.yml bağımsız işletme ve müşteri mağazası testlerini npm ci sonrasında çalıştıracak şekilde genişletildi. Yerelde Chromium tests/browser.py ile tests/layouts.py geçti (792 kontrol). GitHub Actions sonucu ayrıca doğrulanmalı.

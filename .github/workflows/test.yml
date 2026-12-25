@@ -22,6 +22,8 @@ jobs:
       - run: python tests/media.py
       - run: npm ci --prefix accounts --omit=dev --ignore-scripts --no-audit --no-fund
       - run: python tests/accounts.py
+      - run: python tests/business.py
+      - run: python tests/customers.py
       - run: python tests/layouts.py
       - run: FORMA_TEST_FILES=1 python tests/browser.py
       - run: FORMA_TEST_FILES=1 python tests/layouts.py
