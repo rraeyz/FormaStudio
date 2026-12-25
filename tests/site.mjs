@@ -357,3 +357,16 @@ test('Contrast warnings include inherited colors and exclude unpublished cards',
   r.hidden=true;
   assert.ok(!audit(p).some(s=>s.includes('kontrastı')));
 });
+
+test('Card effects preserve zero overrides and discard invalid device values',()=>{
+  const p=fresh(0),row=p.pages[0].blocks[1].rows[0];
+  row.cardStyle={base:{tracking:2,opacity:85,font:'serif',hover:'lift',grayscale:60,brightness:88},
+    phone:{tracking:0,grayscale:0,opacity:3,brightness:400,hover:'invalid',font:'invalid'}};
+  const copy=verifyProject(JSON.parse(JSON.stringify(p)));
+  const styles=copy.pages[0].blocks[1].rows[0].cardStyle;
+  assert.deepEqual(structuredClone(styles.phone),{tracking:0,grayscale:0});
+  const html=render(copy);
+  for(const value of ['letter-spacing:0px','opacity:0.85','--photo-gray:0%','--photo-light:88%',
+    'font-family:Georgia,serif','prefers-reduced-motion:no-preference','translate:0 -4px'])
+    assert.ok(html.includes(value),value);
+});

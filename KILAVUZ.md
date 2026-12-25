@@ -222,3 +222,5 @@ Bir sonraki sürümü göstermek için üye listesini yenile ve müşteri satır
 Ekip hesabında müşteri olarak paylaşılan sürümü incele. Ekip alanında **Düzeltme iste** için en fazla 600 karakterlik bir açıklama yaz veya **Sürümü onayla** seçeneğini kullan. Onayda açıklama isteğe bağlıdır. Gönderdiğin karar o sürüm için kesindir ve siteyi yayımlamaz.
 
 Yönetici olarak **Üyeleri yönet** ekranında listeyi yenile. Müşteri satırında önceki değerlendirmeler ve güncel sürümün durumu bulunur. Yeni bir sürüm paylaştığında önceki onay yeni sürüme taşınmaz. Üyeliği kaldırmak bağlı kararları da siler. Geçmişi tutmak istiyorsan üyeliği duraklat.
+
+**Öğe biçimi** içinde yazı tipi, başlık harf aralığı, kart opaklığı, görsel parlaklığı ve gri tonlama ayarları her cihaz aralığına ayrı uygulanabilir. Etkileşim için yükselme veya çerçeve seçebilirsin. Yükselme, hareket azaltma tercihini izler. Renk kontrastı hesabı opak renkleri temel alır. Saydam kartları sitenin gerçek zemini üzerinde ayrıca kontrol et.

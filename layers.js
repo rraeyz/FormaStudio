@@ -221,7 +221,7 @@ function layerInspector(rows){
   box.open=cardInspectorOpen;
   box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
   const names={padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
-    weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı'};
+    weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı',tracking:'Başlık harf aralığı',opacity:'Opaklık',grayscale:'Gri tonlama',brightness:'Görsel parlaklığı'};
   function refreshFields(){
     const selection=rows.filter(row=>layerSelection.has(row.layerId));
     box.hidden=!selection.length;
@@ -269,13 +269,13 @@ function layerInspector(rows){
       }).filter(n=>n!==null);
       const lowest=Math.min(...ratios);
       hint.hidden=!ratios.length;
-      hint.textContent=ratios.length?'Renk kontrastı · '+lowest.toFixed(2)+':1'+
+      hint.textContent=ratios.length?'Renk kontrastı (opak renkler) · '+lowest.toFixed(2)+':1'+
         (lowest<4.5?' · Normal metin için en az 4,5:1 hedefle.':''):'';
     }
     function set(key,value){edits.set(key,value);apply.disabled=false;contrast();}
     for(const [key,[min,max]] of Object.entries(cardBounds)){
       const value=common(key);
-      const unit=key==='weight'?'':key==='leading'?' (%)':' (px)';
+      const unit=key==='weight'?'':['leading','opacity','grayscale','brightness'].includes(key)?' (%)':' (px)';
       const label=field(names[key]+unit,value==='mixed'?'':value??'',v=>set(key,v===''?null:Number(v)),'number');
       const input=label.firstElementChild;
       input.min=min;input.max=max;input.placeholder=value==='mixed'?'Farklı':inherited(key)??min+'–'+max;
@@ -283,7 +283,9 @@ function layerInspector(rows){
     }
     for(const [key,title,options] of [
       ['align','Hizalama',{left:'Sol',center:'Orta',right:'Sağ'}],
-      ['shadow','Gölge',{none:'Yok',soft:'Hafif',deep:'Belirgin'}]
+      ['font','Yazı tipi',{sans:'Modern',serif:'Klasik',mono:'Teknik'}],
+      ['shadow','Gölge',{none:'Yok',soft:'Hafif',deep:'Belirgin',hard:'Keskin'}],
+      ['hover','Etkileşim',{none:'Yok',lift:'Yükselme',outline:'Çerçeve'}]
     ]){
       const v=common(key);
       const label=select(title,v??'',{'':'Varsayılan',...(v==='mixed'?{mixed:'Farklı'}:{}),...options},

@@ -143,3 +143,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Sürüm değerlendirmesi
 390 Node testi geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde ilk sürüm için düzeltme isteğini, sonraki sürümde onayı ve yönetici geçmişini doğruladı. Boş düzeltme, eski sürüm, tekrar gönderim ve editör rolünden karar kabul edilmedi.
+
+### Kart efektleri
+391 Node testi geçti. tests/inspector.py üç motorda indirilen HTML içinde 12 genişlikte yazı tipi, harf aralığı ve opaklığı doğruladı. Hareket tercihi açık ve kapalıyken yükselme test edildi. Filtreler için CSS üretimi doğrulandı. [Telefon çıktısı](docs/kart-telefon.png)

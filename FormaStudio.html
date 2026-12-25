@@ -943,7 +943,7 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 // Only these properties and bounded primitive values can reach the stylesheet.
-const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8]};
+const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
 const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
 function cleanCardStyle(input){
   const style={};
@@ -958,7 +958,9 @@ function cleanCardStyle(input){
       if(typeof raw[key]==='string'&&validColor(raw[key]))out[key]=raw[key];
     }
     if(['left','center','right'].includes(raw.align))out.align=raw.align;
-    if(['none','soft','deep'].includes(raw.shadow))out.shadow=raw.shadow;
+    if(['sans','serif','mono'].includes(raw.font))out.font=raw.font;
+    if(['none','lift','outline'].includes(raw.hover))out.hover=raw.hover;
+    if(['none','soft','deep','hard'].includes(raw.shadow))out.shadow=raw.shadow;
     if(Object.keys(out).length)style[device]=out;
   }
   return style;
@@ -1812,13 +1814,24 @@ const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox=
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
 function cardRules(block,id){
   const ranges={base:'',tablet:'(min-width:681px) and (max-width:1024px)',phone:'(max-width:680px)'};
-  const shadows={none:'none',soft:'0 6px 20px #14204a1c',deep:'0 12px 32px #14204a33'};
+  const shadows={none:'none',soft:'0 6px 20px #14204a1c',deep:'0 12px 32px #14204a33',hard:'5px 5px 0 #14204a66'};
+  const fonts={sans:'Arial,sans-serif',serif:'Georgia,serif',mono:'monospace'};
   let css='';
   block.rows.forEach((row,index)=>{
     if(row.hidden||!row.cardStyle)return;
     const selector='#'+id+' .rows>[data-row="'+index+'"]';
     for(const [device,style] of Object.entries(cleanCardStyle(row.cardStyle))){
-      const box=[],title=[],text=[];
+      const box=[],title=[],text=[],image=[];
+      if(style.font){
+        const family='font-family:'+fonts[style.font];
+        box.push(family);title.push(family);text.push(family);
+      }
+      if(style.tracking!=null)title.push('letter-spacing:'+style.tracking+'px');
+      if(style.opacity!=null)box.push('opacity:'+style.opacity/100);
+      if(style.brightness!=null)box.push('--photo-light:'+style.brightness+'%');
+      if(style.grayscale!=null)box.push('--photo-gray:'+style.grayscale+'%');
+      if(style.brightness!=null||style.grayscale!=null)
+        image.push('filter:brightness(var(--photo-light,100%)) grayscale(var(--photo-gray,0%))');
       if(style.padding!=null)box.push('padding:'+style.padding+'px');
       if(style.radius!=null)box.push('border-radius:'+style.radius+'px');
       if(style.background)box.push('background:'+style.background);
@@ -1832,7 +1845,15 @@ function cardRules(block,id){
       if(style.text)text.push('font-size:'+style.text+'px');
       if(style.leading)text.push('line-height:'+style.leading/100);
       const rule=(suffix,list)=>list.length?selector+suffix+'{'+list.join(';')+'}':'';
-      const rules=rule('',box)+rule(' :is(h3,summary,figcaption)',title)+rule(' :is(p,blockquote)',text);
+      let rules=rule('',box)+rule(' :is(h3,summary,figcaption)',title)+rule(' :is(p,blockquote)',text)+rule(' img',image);
+      if(style.hover){
+        const active=':is(:hover,:focus-within)';
+        const lift=style.hover==='lift';
+        rules+=rule(active,['outline:'+(style.hover==='outline'?'2px solid currentColor':'revert'),'outline-offset:3px']);
+        rules+='@media(prefers-reduced-motion:no-preference){'+
+          rule('',['transition:translate 180ms ease'])+
+          rule(active,['translate:'+(lift?'0 -4px':'none')])+'}';
+      }
       css+=ranges[device]?'@media'+ranges[device]+'{'+rules+'}':rules;
     }
   });
@@ -4607,7 +4628,7 @@ function layerInspector(rows){
   box.open=cardInspectorOpen;
   box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
   const names={padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
-    weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı'};
+    weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı',tracking:'Başlık harf aralığı',opacity:'Opaklık',grayscale:'Gri tonlama',brightness:'Görsel parlaklığı'};
   function refreshFields(){
     const selection=rows.filter(row=>layerSelection.has(row.layerId));
     box.hidden=!selection.length;
@@ -4655,13 +4676,13 @@ function layerInspector(rows){
       }).filter(n=>n!==null);
       const lowest=Math.min(...ratios);
       hint.hidden=!ratios.length;
-      hint.textContent=ratios.length?'Renk kontrastı · '+lowest.toFixed(2)+':1'+
+      hint.textContent=ratios.length?'Renk kontrastı (opak renkler) · '+lowest.toFixed(2)+':1'+
         (lowest<4.5?' · Normal metin için en az 4,5:1 hedefle.':''):'';
     }
     function set(key,value){edits.set(key,value);apply.disabled=false;contrast();}
     for(const [key,[min,max]] of Object.entries(cardBounds)){
       const value=common(key);
-      const unit=key==='weight'?'':key==='leading'?' (%)':' (px)';
+      const unit=key==='weight'?'':['leading','opacity','grayscale','brightness'].includes(key)?' (%)':' (px)';
       const label=field(names[key]+unit,value==='mixed'?'':value??'',v=>set(key,v===''?null:Number(v)),'number');
       const input=label.firstElementChild;
       input.min=min;input.max=max;input.placeholder=value==='mixed'?'Farklı':inherited(key)??min+'–'+max;
@@ -4669,7 +4690,9 @@ function layerInspector(rows){
     }
     for(const [key,title,options] of [
       ['align','Hizalama',{left:'Sol',center:'Orta',right:'Sağ'}],
-      ['shadow','Gölge',{none:'Yok',soft:'Hafif',deep:'Belirgin'}]
+      ['font','Yazı tipi',{sans:'Modern',serif:'Klasik',mono:'Teknik'}],
+      ['shadow','Gölge',{none:'Yok',soft:'Hafif',deep:'Belirgin',hard:'Keskin'}],
+      ['hover','Etkileşim',{none:'Yok',lift:'Yükselme',outline:'Çerçeve'}]
     ]){
       const v=common(key);
       const label=select(title,v??'',{'':'Varsayılan',...(v==='mixed'?{mixed:'Farklı'}:{}),...options},

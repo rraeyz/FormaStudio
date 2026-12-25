@@ -39,6 +39,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] WebKit korumalı tuvalde fareyle seçim ve sürükleme.
 - [x] Kart biçimi, cihaz bazlı değerler ve seçilen renklerin kontrast uyarısı.
 - [x] Serbest ızgarada yatay hizalama, dağıtma ve sütun kılavuzları.
+- [x] Kart tipografisi, saydamlık, görsel filtreleri ve hareket tercihini izleyen etkileşim.
 - [ ] Akıllı yakalama, özellik denetçisi, bileşen varyantları ve kırılımlar.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 

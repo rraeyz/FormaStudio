@@ -38,3 +38,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Üyelik duraklatma | Çalışıyor ve doğrulandı | Hesap ve ekip anahtarları için alan bazında erişim kesme ve açma |
 | Studio müşterisi | Çalışıyor ve doğrulandı | Tek sürüm, yerel kopya, özel alanların çıkarılması ve yöneticinin sürüm değiştirmesi |
 | Müşteri değerlendirmesi | Çalışıyor ve doğrulandı | Tek karar, geçmiş, yeni sürüm ayrımı ve eski yanıtları reddetme |
+| Kart efektleri | Kısmen doğrulandı | Üç motorda tipografi, opaklık, hareket azaltma geçti. Görsel filtreleri için model ve CSS testi geçti |

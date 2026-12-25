@@ -427,7 +427,7 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 // Only these properties and bounded primitive values can reach the stylesheet.
-const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8]};
+const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
 const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
 function cleanCardStyle(input){
   const style={};
@@ -442,7 +442,9 @@ function cleanCardStyle(input){
       if(typeof raw[key]==='string'&&validColor(raw[key]))out[key]=raw[key];
     }
     if(['left','center','right'].includes(raw.align))out.align=raw.align;
-    if(['none','soft','deep'].includes(raw.shadow))out.shadow=raw.shadow;
+    if(['sans','serif','mono'].includes(raw.font))out.font=raw.font;
+    if(['none','lift','outline'].includes(raw.hover))out.hover=raw.hover;
+    if(['none','soft','deep','hard'].includes(raw.shadow))out.shadow=raw.shadow;
     if(Object.keys(out).length)style[device]=out;
   }
   return style;
