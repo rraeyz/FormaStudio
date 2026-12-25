@@ -76,3 +76,5 @@ Bölümün düz rows dizisi okuma sırasını belirler. groups içindeki items d
 SQLite içinde paused_members üyeliğe silme zinciriyle bağlıdır. enabled_members görünümü, anahtar ve hesap sorguları ile kayıt işleminin son yetki kontrolünü aynı kurala bağlar. Duraklatılan üyelik süre bitimine kadar aynı hesap için alanı ayırır.
 
 Müşteri daveti client_shares tablosunda bir üyelik, proje ve sürüme bağlanır. Davet kabulünde SQLite bağlantıyı yeni üye kimliğine taşır. Sunucu yalnızca bağlı sürümü okur, proje alanlarını doğrular ve özel bilgileri yanıt öncesinde ayıklar. Yönetici yeni sürüm paylaşırken önceki sürüm eşleşmelidir. Mağaza müşterileri bu tablonun dışında kalır.
+
+Değerlendirme kaydı client_reviews tablosunda paylaşım ve sürüm başına tektir. SQLite aynı yazma işleminde rolü, süreyi, etkin üyeliği, proje kimliğini ve sürümü kontrol eder. Yalnızca yönetici geçmişi görür. Kararlar proje JSON'una ve dışa aktarılan siteye girmez. Üyelik kaldırma ve ekip yedeğini geri yükleme paylaşımı ve bağlı kararları temizler.

@@ -72,7 +72,7 @@ const server=createServer(async(req,res)=>{
     if(req.method==='GET'&&url.pathname==='/'){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return;
     }
-    if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js','/team/members'].includes(url.pathname)))
+    if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js','/team/members','/team/review'].includes(url.pathname)))
       return await accounts.route(req,res,url.pathname,json);
     const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(history|[0-9]+))?)?$/);
     if(!match)return json(404,{error:'Bulunamadı.'});
@@ -89,8 +89,10 @@ const server=createServer(async(req,res)=>{
       if(!shared||id&&id!==shared.id)return json(404,{error:'Proje bulunamadı.'});
       const project=clientCopy(JSON.parse(shared.data));
       if(id)return json(200,{id,rev:shared.rev,project});
+      const review=db.prepare('SELECT decision,note,reviewed FROM client_reviews WHERE member_digest=? AND rev=?')
+        .get(user.digest,shared.rev);
       return json(200,{space:user.space,name:user.name,role:user.role,
-        projects:[{id:shared.id,rev:shared.rev,title:project.brand,updated:shared.updated}]});
+        projects:[{review,id:shared.id,rev:shared.rev,title:project.brand,updated:shared.updated}]});
     }
     if(req.method==='GET'){
       if(!id){

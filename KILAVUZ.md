@@ -216,3 +216,9 @@ Katmanlar panelinde aynı bölümdeki grup dışı kartları seç ve **Izgarada 
 Sunuculu Studio'da önce ekip projesini kaydet. Yönetici hesabından **Üyeleri yönet → Davet rolü → Müşteri** seç. Paylaşılacak proje ile sürümü kontrol edip davet oluştur. Müşteri o sürümü yerel kopya olarak açabilir. Ekipteki diğer projeler, geçmiş, yeni kayıtlar, özel müşteri alanları, stok miktarları ve taslak kartlar paylaşılmaz. Sitenin iletişim bilgileri, bağlantıları ve görünür görselleri kopyada yer alır. Paylaşmadan önce bunları kontrol et.
 
 Bir sonraki sürümü göstermek için üye listesini yenile ve müşteri satırındaki paylaşma düğmesine bas. Erişimi duraklatmak daha önce alınan kopyaları silmez. Aynı hesap bir çalışma alanında tek üyelik kullanabilir. **Okuyucu** rolü tüm alanı ve özel notları görebildiğinden müşteriye davet gönderirken rolü kontrol et.
+
+### Sürüm değerlendirmesi
+
+Ekip hesabında müşteri olarak paylaşılan sürümü incele. Ekip alanında **Düzeltme iste** için en fazla 600 karakterlik bir açıklama yaz veya **Sürümü onayla** seçeneğini kullan. Onayda açıklama isteğe bağlıdır. Gönderdiğin karar o sürüm için kesindir ve siteyi yayımlamaz.
+
+Yönetici olarak **Üyeleri yönet** ekranında listeyi yenile. Müşteri satırında önceki değerlendirmeler ve güncel sürümün durumu bulunur. Yeni bir sürüm paylaştığında önceki onay yeni sürüme taşınmaz. Üyeliği kaldırmak bağlı kararları da siler. Geçmişi tutmak istiyorsan üyeliği duraklat.

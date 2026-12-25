@@ -47,6 +47,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Diğer sektörler, bağımsız bölüm kilitleri, aramalı bileşenler ve medya işleme.
 
 ## P4 · İşletme
+- [x] Studio müşteri paylaşımında sürüm başına onay ve düzeltme isteği.
 - [ ] Koleksiyonlar, taslak, revizyon, onay, zamanlama ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, iade ve simüle ödeme.
 

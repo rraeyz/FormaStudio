@@ -126,3 +126,6 @@ team.mjs, accounts/server.mjs, accounts/ui.js, tests/team.mjs, tests/accounts.py
 
 ## P1 · Müşteri rolü
 team.js, team.mjs, accounts/server.mjs, accounts/ui.js, FormaStudio.html ve tests/accounts.py güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/accounts.py geçti. Bir üyeliğe tek proje sürümü bağlı. Sonraki adım seçili sürüme müşteri onayı ve düzeltme isteği eklemek.
+
+## P4 · Müşteri kararı
+team.js, team.mjs, accounts/server.mjs, accounts/ui.js, studio.css, FormaStudio.html ve tests/accounts.py değişti. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/accounts.py geçti. Üyelik silindiğinde kararlar da kaldırılır. Sonraki adım P2 kart denetçisinde tipografi, gölge ve saydamlık seçeneklerini genişletmek.

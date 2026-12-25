@@ -2,7 +2,7 @@
 
 // Loaded only by the optional team server. No account data enters the project.
 async function accountRequest(path,body,invite=''){
-  const headers=path==='/team/members'?{'X-Forma-Space':teamSpace}:{};
+  const headers=['/team/members','/team/review'].includes(path)?{'X-Forma-Space':teamSpace}:{};
   if(invite)headers['X-Forma-Invite']=invite;
   if(body)headers['Content-Type']='application/json';
   const res=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
@@ -224,12 +224,12 @@ function membersDialog(){
       intro.textContent=teamSpace+' · '+data.members.length+' kayıt. '+(data.registration?
         'Yeni hesaplar için davet gerekir.':'Yeni hesap kaydı kapalı. Davetler yalnızca mevcut hesaplarda kullanılabilir.');
       project.replaceChildren(new Option('Proje seç',''),...data.projects.map(p=>new Option(p.title+' · v'+p.rev,p.id+'@'+p.rev)));
-      list.replaceChildren(...data.members.map(item=>row(item,data.projects)));
+      list.replaceChildren(...data.members.map(item=>row(item,data.projects,data.reviews)));
       status.textContent=action?({invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.',pause:'Erişim duraklatıldı.',resume:'Erişim yeniden açıldı.',share:'Paylaşılan sürüm güncellendi.'})[action.action]:'';
     }catch(error){status.textContent=error.message;}
     finally{panel.inert=false;}
   }
-  function row(item,projects){
+  function row(item,projects,reviews){
     const {name,expires,role,kind,paused}=item;
     const card=el('article','','member-row'),info=el('div');
     const expired=expires<=Date.now();
@@ -240,6 +240,9 @@ function membersDialog(){
     if(role==='client'){
       const latest=projects.find(p=>p.id===item.projectId);
       info.append(el('p',(latest?.title||'Proje')+' · v'+item.revision));
+      const history=reviews.filter(r=>r.name===name);
+      if(!history.some(r=>r.rev===item.revision))info.append(el('p','Değerlendirme bekleniyor'));
+      for(const review of history)info.append(reviewResult(review,review.rev));
       if(!expired&&latest?.rev>item.revision)card.append(button('v'+latest.rev+' paylaş',()=>{
         if(confirm(name+' ile '+latest.title+' projesinin v'+latest.rev+' sürümü paylaşılsın mı?'))
           update({...action,action:'share',projectId:latest.id,revision:latest.rev,previousRevision:item.revision});
@@ -302,3 +305,33 @@ function openAccountLink(){
 }
 openAccountLink();
 window.addEventListener('hashchange',openAccountLink);
+
+function reviewResult(review,rev){
+  const result=el('div','','client-review');
+  result.append(el('b','v'+rev+' · '+(review.decision==='approve'?'Onaylandı':'Düzeltme istendi')),
+    el('p',new Date(review.reviewed).toLocaleString('tr-TR')));
+  if(review.note)result.append(el('p',review.note));
+  return result;
+}
+function clientReview(box,project,refresh){
+  if(project.review){box.append(reviewResult(project.review,project.rev));return;}
+  const label=el('label','Değerlendirme notu'),note=el('textarea'),status=el('p');
+  note.maxLength=600;note.rows=3;label.append(note);
+  status.setAttribute('role','status');
+  const controls=group(button('Düzeltme iste',()=>submit('changes')),button('Sürümü onayla',()=>submit('approve'),'primary'));
+  box.append(label,el('p','Kararını ekip yöneticisi görür. Her sürüm için bir kez yanıt verebilirsin.'),
+    controls,status,button('Proje listesini yenile',()=>refresh().catch(error=>{status.textContent=error.message;}),'wide'));
+  async function submit(decision){
+    if(decision==='changes'&&!note.value.trim()){
+      status.textContent='İstediğin düzeltmeyi yaz.';note.focus();return;
+    }
+    if(!confirm('v'+project.rev+' için '+(decision==='approve'?'onay':'düzeltme isteği')+' gönderilsin mi?'))return;
+    controls.inert=true;
+    status.textContent='Gönderiliyor…';
+    try{
+      await accountRequest('/team/review',{projectId:project.id,rev:project.rev,decision,note:note.value});
+      status.textContent='Değerlendirme kaydedildi.';
+      await refresh();
+    }catch(error){status.textContent=error.message;controls.inert=false;}
+  }
+}

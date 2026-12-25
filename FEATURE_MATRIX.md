@@ -37,3 +37,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Serbest ızgara | Çalışıyor ve doğrulandı | Yatay hizalama, aralıkları dağıtma ve editöre özel kılavuzlar |
 | Üyelik duraklatma | Çalışıyor ve doğrulandı | Hesap ve ekip anahtarları için alan bazında erişim kesme ve açma |
 | Studio müşterisi | Çalışıyor ve doğrulandı | Tek sürüm, yerel kopya, özel alanların çıkarılması ve yöneticinin sürüm değiştirmesi |
+| Müşteri değerlendirmesi | Çalışıyor ve doğrulandı | Tek karar, geçmiş, yeni sürüm ayrımı ve eski yanıtları reddetme |

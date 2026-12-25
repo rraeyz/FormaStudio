@@ -52,3 +52,4 @@
 - Serbest ızgarada sola, ortaya ve sağa hizalama, eşit genişlik ve aralık dağıtma eklendi.
 - Çalışma alanı üyeliği rol ve süre korunarak duraklatılıp yeniden açılabiliyor.
 - Ekip müşterisi için yalnızca seçilen proje sürümünü açan sınırlı rol eklendi.
+- Paylaşılan sürümlere müşteri onayı, düzeltme isteği ve yöneticinin görebildiği değerlendirme geçmişi eklendi.

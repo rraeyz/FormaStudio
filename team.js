@@ -69,6 +69,7 @@ function teamDialog(){
     for(const p of data.projects){
       const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+(p.author?' · '+p.author:'')+' · '+new Date(p.updated).toLocaleString('tr-TR')),
         data.role==='client'?button('Kopyayı aç',load(p.id,'',true),'wide'):group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
+      if(data.role==='client')clientReview(box,p,refreshList);
       list.append(box);
     }
     if(teamSpace){

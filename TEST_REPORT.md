@@ -140,3 +140,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Sınırlı müşteri paylaşımı
 390 Node testi ve üç motorda tests/accounts.py geçti. Ayrı projeye, geçmişe ve yazmaya erişim engellendi. Özel not, müşteri adı, teklif, proje iç adı ve taslak kart ilk sürümün yanıtında bulunmadı. Yönetici paylaşana kadar ikinci sürüm görünmedi.
+
+### Sürüm değerlendirmesi
+390 Node testi geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde ilk sürüm için düzeltme isteğini, sonraki sürümde onayı ve yönetici geçmişini doğruladı. Boş düzeltme, eski sürüm, tekrar gönderim ve editör rolünden karar kabul edilmedi.

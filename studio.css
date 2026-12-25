@@ -322,3 +322,5 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .layer-container>.wide{margin:0;text-align:left;color:var(--accent);background:var(--wash);border:0}
 .grid-tools .options{margin-bottom:8px}
 .grid-tools [aria-pressed=true]{background:var(--accent,#5140cf);color:white}
+.client-review{margin-top:10px;border-left:3px solid #7364db;padding:5px 12px;overflow-wrap:anywhere}
+.client-review p{white-space:pre-wrap}

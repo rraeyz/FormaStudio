@@ -188,15 +188,34 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert guest.request.post(projects_url,headers=headers,data={}).status==403
         view=guest.request.get(projects_url+"/"+shared,headers=headers).json()
         assert view["rev"]==1 and not any(x in str(view) for x in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","sonraki sürüm"])
+        click(guest,"Düzeltme iste")
+        expect(guest.locator("#modal")).to_contain_text("İstediğin düzeltmeyi yaz.")
+        guest.get_by_label("Değerlendirme notu").fill("Kapak başlığını kısaltalım.")
+        guest.once("dialog",lambda d:d.accept())
+        click(guest,"Düzeltme iste")
+        expect(guest.locator(".client-review")).to_contain_text("v1 · Düzeltme istendi")
+        decision={"projectId":shared,"rev":1,"decision":"approve","note":""}
+        assert guest.request.post(origin+"/team/review",headers=headers,data=decision).status==409
+        assert writer.request.post(origin+"/team/review",headers=headers,data=decision).status==403
         click(guest,"Kopyayı aç")
         expect(guest.locator("#dialog")).not_to_be_visible()
         click(admin,"Listeyi yenile")
         reviewer=admin.locator(".member-row").filter(has_text="reviewer")
         expect(reviewer).to_contain_text("iç başlık · v1")
+        expect(reviewer).to_contain_text("Kapak başlığını kısaltalım.")
         admin.once("dialog",lambda d:d.accept())
         reviewer.get_by_role("button",name="v2 paylaş").click()
         expect(reviewer).to_contain_text("iç başlık · v2")
         assert guest.request.get(projects_url+"/"+shared,headers=headers).json()["project"]["brand"]=="sonraki sürüm"
+        assert guest.request.post(origin+"/team/review",headers=headers,data=decision).status==409
+        open_account(guest)
+        click(guest,"studio · Müşteri")
+        guest.once("dialog",lambda d:d.accept())
+        click(guest,"Sürümü onayla")
+        expect(guest.locator(".client-review")).to_contain_text("v2 · Onaylandı")
+        click(admin,"Listeyi yenile")
+        expect(reviewer).to_contain_text("v2 · Onaylandı")
+        expect(reviewer.locator(".client-review")).to_have_count(2)
         guest.close()
         signin(second)
         click(second, "Diğer oturumları kapat")

@@ -34,6 +34,11 @@ export async function setupAccounts(db,hash){
     member_digest TEXT PRIMARY KEY NOT NULL REFERENCES members(digest) ON DELETE CASCADE ON UPDATE CASCADE,
     project_id TEXT NOT NULL, rev INTEGER NOT NULL
   )`);
+  db.exec(`CREATE TABLE IF NOT EXISTS client_reviews(
+    member_digest TEXT NOT NULL REFERENCES client_shares(member_digest) ON DELETE CASCADE,
+    rev INTEGER NOT NULL, decision TEXT NOT NULL, note TEXT NOT NULL, reviewed TEXT NOT NULL,
+    PRIMARY KEY(member_digest,rev)
+  )`);
   const auth=betterAuth(options),handler=toNodeHandler(auth);
   const ui=readFileSync(new URL('ui.js',import.meta.url));
   const paths=new Set(['/api/auth/sign-in/email','/api/auth/sign-out','/api/auth/revoke-other-sessions',
@@ -85,9 +90,10 @@ export async function setupAccounts(db,hash){
         return handler(req,res);
       }
     }
-    if(path==='/team/members'&&['GET','POST'].includes(req.method)){
+    const reviewing=path==='/team/review'&&req.method==='POST';
+    if(reviewing||path==='/team/members'&&['GET','POST'].includes(req.method)){
       const actor=await member(req);
-      if(actor?.role!=='admin')return json(403,{error:'Yönetici yetkisi gerekli.'});
+      if(actor?.role!==(reviewing?'client':'admin'))return json(403,{error:'Bu işlem için yetkin yok.'});
       if(req.method==='GET'){
         const rows=db.prepare(`SELECT name,role,expires,c.project_id AS projectId,c.rev AS revision,digest IN (SELECT member_digest FROM paused_members) AS paused,CASE
           WHEN digest LIKE 'invite:%' THEN 'invite'
@@ -95,7 +101,9 @@ export async function setupAccounts(db,hash){
           ELSE 'key' END AS kind FROM members LEFT JOIN client_shares c ON c.member_digest=digest WHERE space=? ORDER BY name`).all(actor.space);
         const projects=db.prepare(`SELECT id,title,rev FROM revisions r WHERE space=? AND rev=(
           SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(actor.space);
-        return json(200,{members:rows,registration,projects});
+        const reviews=db.prepare(`SELECT m.name,r.rev,r.decision,r.note,r.reviewed FROM client_reviews r
+          JOIN members m ON m.digest=r.member_digest WHERE m.space=? ORDER BY r.rev DESC`).all(actor.space);
+        return json(200,{members:rows,registration,projects,reviews});
       }
       const chunks=[];
       let size=0;
@@ -106,6 +114,21 @@ export async function setupAccounts(db,hash){
       }
       let data;
       try{data=JSON.parse(Buffer.concat(chunks).toString());}catch{}
+      if(reviewing){
+        if(typeof data?.projectId!=='string'||!Number.isSafeInteger(data.rev)||
+          !['approve','changes'].includes(data.decision)||typeof data.note!=='string'||
+          data.note.length>600||data.decision==='changes'&&!data.note.trim())
+          return json(422,{error:'Sürümü ve değerlendirme notunu kontrol et.'});
+        const current=await member(req);
+        if(current?.digest!==actor.digest)return json(403,{error:'Üyelik değişti.'});
+        const saved=db.prepare(`INSERT OR IGNORE INTO client_reviews
+          SELECT c.member_digest,c.rev,?,?,? FROM client_shares c
+          JOIN enabled_members m ON m.digest=c.member_digest
+          WHERE m.role='client' AND m.expires>? AND m.digest=? AND c.project_id=? AND c.rev=?`)
+          .run(data.decision,data.note.trim(),new Date().toISOString(),Date.now(),actor.digest,data.projectId,data.rev);
+        if(!saved.changes)return json(409,{error:'Sürüm değişti veya değerlendirildi. Proje listesini yenile.'});
+        return json(201,{ok:true});
+      }
       if(typeof data?.name!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(data.name)||
         !['invite','role','revoke','pause','resume','share'].includes(data.action)||
         (['invite','role'].includes(data.action)&&!['editor','viewer'].includes(data.role)&&!(data.action==='invite'&&data.role==='client')))
