@@ -41,3 +41,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Kart efektleri | Kısmen doğrulandı | Üç motorda tipografi, opaklık, hareket azaltma geçti. Görsel filtreleri için model ve CSS testi geçti |
 | Kart ekran sınırları | Çalışıyor ve doğrulandı | Kaydetme, geri alma, önizleme ve bağımsız HTML üç motorda geçti |
 | Kayıtlı biçimler | Çalışıyor ve doğrulandı | Üç motorda kaydetme, çoklu uygulama, silme ve geri alma |
+| Kenar yakalama | Çalışıyor ve doğrulandı | Bölüm panelindeki serbest ızgara çubuğunda fareyle taşıma ve genişlik ayarı |

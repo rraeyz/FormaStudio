@@ -42,7 +42,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Kart tipografisi, saydamlık, görsel filtreleri ve hareket tercihini izleyen etkileşim.
 - [x] Kart başına telefon ve tablet sınırları.
 - [x] Projede yeniden kullanılabilir kart biçimleri.
-- [ ] Akıllı yakalama, özellik denetçisi, bileşen varyantları ve site genelinde kırılımlar.
+- [x] Serbest ızgara çubuğunda kenar yakalama.
+- [ ] Tuvalde yakalama, özellik denetçisi, bileşen varyantları ve site genelinde kırılımlar.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
 ## P3 · Tasarım

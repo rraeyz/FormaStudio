@@ -446,7 +446,10 @@ function blockPanel(p,q){
       else bounds[node.index]={first:i===0,last:i===nodes.length-1};
     });
   }
-  markSiblings(layoutTree(b));
+  const top=layoutTree(b);
+  markSiblings(top);
+  const freeRows=top.filter(node=>node.row).map(node=>node.row);
+  const grouped=new Set(layoutRanges(b).flatMap(g=>g.layout.items));
   b.rows.forEach((r,i)=>{
     const card=el('div','','tile');
     const rowField=(k,label,kind)=>field(label,r[k]??'',v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
@@ -474,7 +477,8 @@ function blockPanel(p,q){
     card.append(field('Dış bağlantı veya ödeme sayfası (HTTPS)',r.link||'',v=>edit(item=>item.rows[i].link=v,'link'+i),'url'),
       field('Bağlantı metni',r.action||'',v=>edit(item=>item.rows[i].action=v,'action'+i)),
       select('Görünürlük',r.hidden?'hidden':'visible',{visible:'Yayında',hidden:'Taslak'},v=>edit(item=>item.rows[i].hidden=v==='hidden')));
-    if(b.placement==='free')card.append(positionBoard(r,i,patch=>edit(item=>Object.assign(item.rows[i],patch))));
+    if(b.placement==='free'&&!grouped.has(r.layerId))
+      card.append(positionBoard(r,i,patch=>edit(item=>Object.assign(item.rows[i],patch)),freeRows));
     card.append(group(up,down,button('Kaldır',()=>edit(item=>removeLayerRows(item,new Set([r.layerId]))),'danger')));
     panel.append(card);
   });
@@ -726,7 +730,7 @@ function wizard(){
 }
 
 // A twelve-column board keeps drag edits portable to narrow screens.
-function positionBoard(r,index,update){
+function positionBoard(r,index,update,siblings){
   const {span,offset}=box(r);
   const wrap=el('div','','position');
   const track=el('div','','track'),item=el('div','','position-bar');
@@ -741,16 +745,34 @@ function positionBoard(r,index,update){
     if(e.button!==0)return;
     const unit=track.getBoundingClientRect().width/12;
     const resizing=e.target===handle,origin=e.clientX;
+    const edges=new Set();
+    for(const sibling of siblings){
+      if(sibling===r||sibling.hidden)continue;
+      const pos=box(sibling);
+      edges.add(pos.offset);edges.add(pos.offset+pos.span);
+    }
+    const marker=el('i','','snap-line');
+    marker.hidden=true;track.append(marker);
     let x=offset,w=span;
     item.setPointerCapture(e.pointerId);
     item.onpointermove=event=>{
-      const d=Math.round((event.clientX-origin)/unit);
-      if(resizing)w=bound(span+d,1,12-offset,span);
-      else x=bound(offset+d,0,12-span,offset);
+      const result=snapGridBox(r,(event.clientX-origin)/unit,resizing,event.altKey?[]:edges);
+      x=result.offset;w=result.span;
       paint(x,w);
+      marker.hidden=result.guide===null;
+      if(!marker.hidden){
+        marker.style.left=result.guide/12*100+'%';
+        caption.textContent+=' · Hizalı';
+      }
     };
-    item.onpointerup=()=>{item.onpointermove=null;update({span:w,offset:x});};
-    item.onpointercancel=()=>{item.onpointermove=null;paint(offset,span);};
+    function finish(save){
+      item.onpointermove=item.onpointerup=item.onpointercancel=item.onlostpointercapture=null;
+      marker.remove();
+      if(save&&(x!==offset||w!==span))update({span:w,offset:x});
+      else paint(offset,span);
+    }
+    item.onpointerup=()=>finish(true);
+    item.onpointercancel=item.onlostpointercapture=()=>finish(false);
   };
   wrap.append(caption,track,group(...[
     ['←',offset-1,span,'Sola'],['→',offset+1,span,'Sağa'],['−',offset,span-1,'Daralt'],['+',offset,span+1,'Genişlet']
@@ -777,7 +799,7 @@ function sectionSettings(b,edit){
   }
   device.append(select('Kart köşeleri',s.radius,{'-1':'Tasarımı izle',0:'Keskin',8:'8 px',16:'16 px',32:'32 px'},v=>set('radius',Number(v))));
   panel.append(device);
-  if(s.placement==='free')panel.append(el('p','Kartı taşımak için çubuğu, genişliği değiştirmek için sağ kenarı sürükle. Çakışan kartlar sonraki satıra geçer. Telefonda tek sütun kullanılır.'));
+  if(s.placement==='free')panel.append(el('p','Kartı taşımak için çubuğu, genişliği değiştirmek için sağ kenarı sürükle. Yakın kenarlar hizalanır. Alt tuşu yakalamayı kapatır. Çakışan kartlar sonraki satıra geçer. Telefonda tek sütun kullanılır.'));
 }
 function compareDesigns(){
   const group=el('div','','compare');

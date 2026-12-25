@@ -153,3 +153,14 @@ test('Grid alignment fits whole tracks and distributes gaps within one track',()
   assert.equal(align([{span:5}],'center')[0].offset,3);
   assert.equal(align([{span:5}],'right')[0].offset,7);
 });
+
+test('Free grid snaps moving edges and resize handles within available tracks',()=>{
+  const snap=runInNewContext(source+'\n;snapGridBox');
+  const row={offset:0,span:4};
+  assert.equal(snap(row,1.34,false,[6]).offset,2);
+  assert.equal(snap(row,1.34,false,[]).offset,1);
+  assert.equal(snap(row,1.34,true,[6]).span,6);
+  assert.equal(snap(row,10,true,[6]).span,12);
+  assert.equal(snap(row,-8,true,[0]).span,1);
+  assert.equal(snap(row,-0.3,false,[0]).guide,0);
+});

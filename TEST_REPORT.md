@@ -152,3 +152,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Kayıtlı kart biçimleri
 393 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit ile kaydetme, yeniden açma, çoklu uygulama, silme, geri alma ve bağımsız HTML ölçümlerini geçti. Firefox doğrudan dosya akışı da geçti. Chromium ile tests/browser.py, tests/layouts.py (792 kontrol), tests/groups.py, tests/grid.py, tests/layers.py ve tests/marquee.py geçti.
+
+### Kenar yakalama
+394 Node testi geçti. tests/snap.py Chromium, Firefox ve WebKit üzerinde gerçek fare sürüklemesiyle hizalama çizgisini, hareketi, Alt tuşunu, geri almayı ve sağ kenardan genişlik ayarını doğruladı.

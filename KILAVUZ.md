@@ -232,3 +232,5 @@ Yönetici olarak **Üyeleri yönet** ekranında listeyi yenile. Müşteri satır
 Biçimlendirdiğin tek bir kartı seç. **Öğe biçimi → Kayıtlı biçimler** altında ad verip kaydet. Aynı projenin diğer sayfalarında da kullanabilirsin. Bir veya birden fazla kart seçip **Biçimi uygula** düğmesine bas. Cihaz biçimleri ve ekran sınırları birlikte kopyalanır. Başlık, açıklama ve fotoğraf korunur.
 
 Her projede en fazla 50 biçim saklanır. Kayıtlı biçimi silmek daha önce biçimlendirdiğin kartları değiştirmez. Geri al hem uygulama hem de silme işlemlerini geri çevirir.
+
+Serbest ızgarada kartın konum çubuğunu veya sağ kenarını sürüklerken yeşil çizgi komşu kenarla hizayı gösterir. Yakalamayı geçici olarak kapatmak için Alt tuşunu basılı tut. Ok ve genişlik düğmeleri her zaman birer sütun ilerler.

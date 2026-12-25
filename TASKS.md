@@ -66,3 +66,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Kart efektlerini ve cihaz ayarlarını bağımsız çıktıda denetle.
 - [x] Kart kırılımlarını özel genişliklerle doğrula.
 - [x] Kayıtlı kart biçimleri ve toplu uygulama.
+- [x] Serbest ızgara konum çubuğunda hizalama çizgisi ve Alt ile geçici kapatma.

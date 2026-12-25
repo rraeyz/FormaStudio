@@ -56,3 +56,4 @@
 - Kartlara yazı tipi, harf aralığı, gri tonlama, parlaklık, opaklık, keskin gölge ve etkileşim seçenekleri eklendi.
 - Seçili kartların telefon ve tablet sınırlarını bağımsız ayarlama ve sıfırlama eklendi.
 - Seçilen kartın biçimlerini adlandırarak saklama, diğer kartlara uygulama ve geri alma eklendi.
+- Serbest ızgarada taşıma ve genişlik değişikliğinde komşu kart kenarlarına yakalama eklendi.

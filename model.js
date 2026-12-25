@@ -830,3 +830,18 @@ function cardPresets(input){
   }
   return output;
 }
+
+function snapGridBox(row,delta,resizing,edges){
+  const {span,offset}=box(row);
+  const lo=resizing?1-span:-offset,hi=12-offset-span;
+  let step=Math.max(lo,Math.min(hi,Math.round(delta))),distance=0.76,guide=null;
+  for(const edge of edges){
+    for(const side of resizing?[offset+span]:[offset,offset+span]){
+      const candidate=edge-side,diff=Math.abs(candidate-delta);
+      if(candidate>=lo&&candidate<=hi&&diff<distance){
+        distance=diff;step=candidate;guide=edge;
+      }
+    }
+  }
+  return {offset:offset+(resizing?0:step),span:span+(resizing?step:0),guide};
+}

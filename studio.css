@@ -327,3 +327,4 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .card-limits{margin:10px 0;border-block:1px solid var(--line);padding:10px 0}
 .card-limits summary{cursor:pointer;font-weight:600}
 .card-limits form{display:grid;gap:8px}
+.snap-line{position:absolute;top:-5px;bottom:-5px;width:2px;transform:translateX(-1px);background:#087468;box-shadow:0 0 0 1px white;pointer-events:none}

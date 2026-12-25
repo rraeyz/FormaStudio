@@ -138,3 +138,6 @@ model.js, engine.js, layers.js, studio.css, FormaStudio.html, tests/inspector.py
 
 ## P2 · Kayıtlı biçimler
 model.js, layers.js, team.mjs, FormaStudio.html, tests/site.mjs ve tests/inspector.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs başarılı. Tarayıcı sonuçları TEST_REPORT.md içinde. Biçimler bağımsız kopya olarak uygulanır. Sonraki adım P2 serbest ızgarada komşu kart kenarlarını gösteren hizalama ve yakalama desteği. Ardından P3 sektör kompozisyonlarına geç.
+
+## P2 · Kenar yakalama
+model.js, editor.js, studio.css, FormaStudio.html, tests/workspace.mjs, tests/snap.py ve CI güncellendi. node --test test.mjs tests/*.mjs ve üç motorda tests/snap.py geçti. Bu davranış bölüm panelindeki konum çubuğuyla sınırlı. Sırada P3 fotoğrafçılık için üç ayrı sayfa yapısı ve bağımsız çıktı ölçümü var.
