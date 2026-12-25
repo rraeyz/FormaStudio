@@ -477,7 +477,7 @@ function scheduleError(s){
   return '';
 }
 function studioOptions(p){
-  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
+  return {shell:shellName(p),book:p.book===true,tables:p.book===true&&p.tables===true&&p.sector==='Restoran & kafe',inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
@@ -805,7 +805,7 @@ function templateProject(source){
   for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
     'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])project[key]='';
   project.phase=phases[0];
-  project.book=project.inbox=project.orders=project.customers=project.paytr=false;
+  project.tables=project.book=project.inbox=project.orders=project.customers=project.paytr=false;
   for(const page of project.pages)for(const block of page.blocks){
     removeLayerRows(block,new Set(block.rows.filter(row=>row.hidden).map(r=>r.layerId)));
   }
@@ -975,4 +975,50 @@ function clinicProject(key){
     ]),contact];
   }
   return project;
+}
+
+const diningStarters={ember:'Köz · Ocakbaşı',garden:'Filiz · Kahvaltı',tasting:'Sahan · Tadım menüsü'};
+function diningProject(key){
+  if(!Object.hasOwn(diningStarters,key))throw Error('Bilinmeyen restoran örneği');
+  const p=fresh(1),q=p.pages[0],[intro,menu,contact]=q.blocks;
+  const section=(kind,title,items,placement='auto')=>({kind,title,placement,rows:items.map(row)});
+  Object.assign(p,{book:true,tables:true,start:18,end:24,closed:[1],capacity:24,duration:90});
+  if(key==='ember'){
+    Object.assign(p,{brand:'Köz',layout:'Sinema',shell:'dark',font:'sans',color:'#ffa667'});
+    Object.assign(q,{title:'Ateşin başında',tag:'Adana  /  Açık ocak',description:'Patlıcanı közde, ekmeği taş fırında hazırlıyoruz. Akşam servisi için kapımız altıda açılıyor.',cta:'Ocaktan çıkanlar',image:photoSets.suma[3],alt:'Közlenmiş biberlerle tepsi kebabı'});
+    menu.title='Ocaktan';
+    menu.rows=[row(['240 ₺','Köz patlıcan','Tahini, limonu ve sarımsağı servis öncesi karıştırıyoruz.']),
+      row(['520 ₺','Tepsi kebabı','Biber, domates, maydanoz ve sıcak tırnak pide.']),
+      row(['190 ₺','Fırın helvası','Limon kabuğu ve cevizle, sıcak servis edilir.'])];
+    q.blocks=[intro,menu,section('faq','Masaya gelmeden',[
+      ['Servis','Ocak ne zaman kapanıyor?','Son sıcak yemek siparişini 22.30’da alıyoruz.'],
+      ['Alerjenler','İçerikleri nasıl öğrenebilirim?','Alerjiniz varsa siparişten önce servis ekibine danışın. Ortak mutfakta susam ve ceviz kullanıyoruz.']
+    ]),contact];
+  }else if(key==='garden'){
+    Object.assign(p,{brand:'Filiz',layout:'Dergi',shell:'center',color:'#20523c',start:8,end:16,capacity:16,duration:60});
+    Object.assign(q,{title:'Bahçede kahvaltı',tag:'Urla  /  Salıdan pazara',description:'Avluda demlenen çay, tezgâhta sabah ekmeği. Kahvaltı tabağını mevsime göre değiştiriyoruz.',cta:'Sofraya bak',image:photoSets.suma[2],alt:'Taze zahter ve sebzelerle hazırlanan salata'});
+    const platters=section('features','Kahvaltı tabakları',[
+      ['340 ₺','Bahçe','Taze otlar, lor, zeytin, domates ve ekşi mayalı ekmek.'],
+      ['290 ₺','Biber ve ceviz','Muhammara, tulum peyniri ve kızarmış köy ekmeği.']
+    ],'pair');
+    for(const [i,item] of platters.rows.entries()){
+      item.image=photoSets.suma[2-i];item.alt=i?'Cevizli muhammara':'Zahter salatası';
+    }
+    q.blocks=[intro,platters,section('menu','İçecekler',[
+      ['55 ₺','Demlik çay','İki kişilik küçük demlik.'],['100 ₺','Koruk şerbeti','Ev yapımı, nane ve buzla.']
+    ]),contact];
+  }else{
+    Object.assign(p,{brand:'Sahan',layout:'Stüdyo',shell:'print',font:'serif',color:'#eedbc6',start:17,end:23,capacity:10,duration:120});
+    Object.assign(q,{title:'Antakya’dan üç tabak',tag:'Tadım sofrası  /  980 ₺ kişi başı',description:'On kişilik tek masa etrafında, her akşam üç oturum. Menüye eşlik eden içecekler ayrıca ücretlendirilir.',cta:'Tadım sırası',image:photoSets.suma[0],alt:'Antakya mezeleri ve sıcak ekmek'});
+    const course=section('story','Tadım sırası',[
+      ['01','Biber ve nar','Muhammara, taze ceviz ve nar ekşisi.'],
+      ['02','Dağ otları','Taze zahter, kırma zeytin ve limon.'],
+      ['03','Taş fırın','Tepsi kebabı, köz biber ve ince pide.']
+    ]);
+    course.rows.forEach((item,i)=>{item.image=photoSets.suma[i+1];item.alt=menu.rows[i].title;});
+    q.blocks=[intro,course,section('schedule','Oturumlar',[
+      ['17.00','İlk sofra','Gün batımından önce.'],['19.00','Akşam sofrası','Ana servis.'],['21.00','Son sofra','Servis 23.00’te sona erer.']
+    ]),contact];
+  }
+  return p;
 }

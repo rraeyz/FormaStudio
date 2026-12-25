@@ -84,3 +84,6 @@ Kart biçimleri proje içinde en fazla 50 öğelik cardPresets dizisinde tutulur
 experienceScript, galeri ile konaklama talebi kodunu etkin seçeneklere göre HTML ve experience.js dosyasına ekler. Düzenleyici korumalı önizlemede işlevleri doğrudan çağırır.
 
 Sunuculu randevularda /api/next-slot bugünden itibaren 14 gün boyunca mevcut available işlevini kullanır. Seçim geçicidir. Kayıt sırasında uygunluk SQLite işlemi içinde tekrar sorgulanır. Klinik paketlerinde randevu mesajı alınmaz. Takvim dosyaları onaydan sonra sunulur.
+
+### Restoran kapasitesi
+service.js rezervasyona bağlı kişi sayısını parties tablosunda saklar. Her 15 dakikalık dilimde çakışan grupların kişi sayıları toplanır. Eski bireysel kayıtlar bir kişilik sayılır. Taşıma sırasında mevcut kayıt hesap dışında tutulur.

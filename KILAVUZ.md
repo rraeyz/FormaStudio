@@ -254,3 +254,6 @@ Ziyaretçi **İlk uygun saati bul** ile Türkiye saatine göre bugünden başlay
 ### Randevu saatini değiştirme
 
 İşletme panelindeki açık bir kayıtta **Randevuyu taşı** bölümünü aç. Tarih ve yeni saati seç, **Saati değiştir** düğmesiyle onayla. Eski saat boşalır, randevunun süresi, onay durumu ve takip kodu korunur. **Saat geçmişi** önceki saatleri gösterir. Yeni saati ilgili kişiye ayrıca bildir. Onaylı randevunun güncel takvim dosyası takip ekranından indirilebilir.
+
+### Masa rezervasyonu
+Yeni site oluştur ekranında restoran aratıp Köz, Filiz veya Sahan’ı seçin. Site ayarlarında masa rezervasyonu açıkken kapasiteyi toplam koltuk sayısı olarak girin. Süre, her grubun koltukları kaç dakika kullanacağını belirler. Sunuculu pakette ziyaretçi kişi sayısına uygun saatleri görebilir. Sistem belirli bir masa atamaz. Yayından önce örnek fiyatları, iletişim bilgilerini ve çalışma saatlerini kontrol edin.

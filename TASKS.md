@@ -71,3 +71,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Konaklama başlangıçları ve e-posta talebi hazırlama.
 - [x] Klinik paketlerini üç tarayıcıda geçici sunucuyla doğrula.
 - [x] Mevcut süreyi ve takip kodunu koruyarak randevu taşıma.
+
+- [x] Restoran şablonları ve eşzamanlı grup rezervasyonlarında koltuk kontrolü.

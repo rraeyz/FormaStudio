@@ -732,9 +732,36 @@ function wizard(){
     }
     return cards;
   }
-  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,el('h3','Konaklama'),starterCards(stayStarters,stayProject),
-    el('h3','Sağlık ve klinik'),starterCards(clinicStarters,clinicProject),
-    el('h3','Kendi siteni oluştur'),
+  const gallery=el('div','','starter-library'),count=el('p');
+  count.setAttribute('role','status');
+  const groups=[
+    ['Öne çıkanlar',samples],['Fotoğrafçılık',photography],['Konaklama',starterCards(stayStarters,stayProject)],
+    ['Sağlık ve klinik',starterCards(clinicStarters,clinicProject)],['Restoran ve kafe',starterCards(diningStarters,diningProject)]
+  ].map(([label,cards])=>{
+    const heading=el('h3',label);
+    gallery.append(heading,cards);
+    return {heading,cards};
+  });
+  function filter(value){
+    const term=value.trim().toLocaleLowerCase('tr-TR');
+    let total=0;
+    for(const {heading,cards} of groups){
+      let matches=0;
+      for(const card of cards.children){
+        card.hidden=!(heading.textContent+' '+card.textContent).toLocaleLowerCase('tr-TR').includes(term);
+        if(!card.hidden)matches++;
+      }
+      heading.hidden=cards.hidden=!matches;
+      total+=matches;
+    }
+    count.textContent=total?total+' başlangıç':'Eşleşme yok. Başka bir sektör veya marka ara.';
+  }
+  filter('');
+  const custom=el('h3','Kendi siteni oluştur');
+  custom.tabIndex=-1;
+  showDialog('Site oluştur',field('Şablon ara','',filter,'search'),
+    button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});},'wide'),
+    count,gallery,custom,
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),
     field('İşletmeni veya projeni anlat','',v=>info.description=v,'area'),
@@ -897,9 +924,11 @@ function serviceControls(p){
     enabled('paytr','PayTR ile ödeme'),
     el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
   if(s.book){
+    if(p.sector==='Restoran & kafe')panel.append(enabled('tables','Masa rezervasyonu'),
+      el('p','Masa rezervasyonunda her talep seçilen kişi sayısı kadar kapasite kullanır. Masa numarası atanmaz.'));
     panel.append(numeric('start','Açılış · Türkiye saati',0,23),
       numeric('end','Kapanış',1,24),
-      select('Randevu süresi',s.duration,Object.fromEntries(durations.map(d=>[d,d+' dakika'])),v=>change(n=>n.duration=Number(v))),
+      select(s.tables?'Masa kullanım süresi':'Randevu süresi',s.duration,Object.fromEntries(durations.map(d=>[d,d+' dakika'])),v=>change(n=>n.duration=Number(v))),
       numeric('capacity','Aynı anda en fazla kişi',1,100),el('h3','Çalışma günleri'));
     const days=el('div','','workdays');
     for(const i of [1,2,3,4,5,6,0]){

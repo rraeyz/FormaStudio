@@ -173,3 +173,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Randevu taşıma
 397 Node testi geçti. tests/service.mjs iki farklı kaydın aynı saate eşzamanlı taşınmasında yalnız birinin kabul edildiğini doğruladı. tests/clinics.py üç tarayıcıda taşıma, eski isteği reddetme, geçmiş, takvim kimliği ve sıra numarasını doğruladı.
+
+### Restoran ve şablon arama
+Node 398/398. FORMA_DINING=1 ile tests/clinics.py Chromium, Firefox ve WebKit üzerinde geçti. Üç tasarım, 11 genişlik, sunuculu dışa aktarım, onay, taşıma, takvim ve iptal sınandı. Chromium browser.py, clinics.py ve layouts.py geçti (792 yerleşim kontrolü). Mobil görseller [Köz](docs/meal-cinema-390.png), [Filiz](docs/meal-journal-390.png) ve [Sahan](docs/meal-studio-390.png).

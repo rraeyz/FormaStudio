@@ -146,3 +146,34 @@ test('Clinic starters keep appointment data collection out of static sites',()=>
   }
   assert.equal(plans.size,3);
 });
+
+test('Dining reservations enforce party capacity together and retain legacy booking defaults',{timeout:20000},async t=>{
+  const directory=mkdtempSync(join(tmpdir(),'forma-tables-'));
+  const {diningProject,verifyProject}=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
+    '\n;({diningProject,verifyProject})',{URL,TextEncoder,Blob,atob,structuredClone});
+  assert.equal(verifyProject({...fresh(1),book:true}).tables,false);
+  assert.equal(verifyProject({...fresh(0),book:true,tables:true}).tables,false);
+  const p=verifyProject({...diningProject('garden'),capacity:5,closed:[]});
+  assert.equal(p.tables,true);
+  assert.doesNotMatch(siteEntries(p).get('index.html'),/party-size/);
+  for(const [name,data] of serverEntries(p)){
+    const file=join(directory,name);
+    mkdirSync(dirname(file),{recursive:true});
+    writeFileSync(file,data);
+  }
+  const proc=spawn(process.execPath,['server.mjs'],{cwd:directory,env:{...process.env,PORT:'0',PUBLIC_ORIGIN:'',FORMA_DB:join(directory,'test.sqlite')}});
+  t.after(()=>{proc.kill();rmSync(directory,{recursive:true,force:true});});
+  const origin=(await once(proc.stdout,'data'))[0].toString().trim();
+  const day=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+  const slots=async n=>(await fetch(origin+'/api/slots?day='+day+'&guests='+n)).json();
+  const [slot]=await slots(5);
+  assert.ok(slot);
+  const reserve=guests=>fetch(origin+'/api/requests',{method:'POST',headers:{origin,'Content-Type':'application/json'},
+    body:JSON.stringify({name:'Ada',email:'ada@example.test',kind:'book',slot,guests})});
+  for(const n of [0,-1,6,1.5,undefined])assert.equal((await reserve(n)).status,422);
+  assert.deepEqual((await Promise.all([reserve(3),reserve(3)])).map(r=>r.status).sort(),[201,409]);
+  assert.ok((await slots(2)).includes(slot));
+  assert.ok(!(await slots(3)).includes(slot));
+  assert.equal((await reserve(2)).status,201);
+  assert.ok(!(await slots(1)).includes(slot));
+});

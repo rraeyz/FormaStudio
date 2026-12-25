@@ -153,3 +153,6 @@ art.js, presets.js, model.js, editor.js, service.js, FormaStudio.html, tests/ser
 
 ## P4 · Randevu taşıma
 service.js, FormaStudio.html, tests/clinics.py ve tests/service.mjs güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/clinics.py geçti. Bildirim elle yapılır. Sırada restoranlar için kişi sayısına göre kapasite ve üç başlangıç var.
+
+### Restoranlar
+model.js, editor.js ve studio.css içinde üç restoran başlangıcı ve arama, service.js içinde SQLite kişi kapasitesi tamamlandı. node build.mjs ve node --test test.mjs tests/*.mjs geçti (398). tests/service.mjs eşzamanlı talepleri kontrol ediyor. FORMA_DINING=1 python tests/clinics.py üç motorda geçti ve CI akışına eklendi. Masa ataması yok. Sırada altı sektör için üçer kompozisyon ve bağımsız HTML kontrolleri var.

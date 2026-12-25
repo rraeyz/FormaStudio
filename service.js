@@ -32,6 +32,8 @@ async function runService(){
   const ready=()=>merchant&&secret&&salt&&origin&&/^https:\/\/[^/]+$/.test(origin)&&new URL(origin).origin===origin;
   const products=new Map(config.products.map(r=>[r.id,r]));
   db.exec(`CREATE TABLE IF NOT EXISTS durations (ref TEXT PRIMARY KEY, minutes INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS parties (ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+      guests INTEGER NOT NULL CHECK(guests BETWEEN 1 AND 100));
     CREATE TABLE IF NOT EXISTS booking_moves (
       ref TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE, revision INTEGER NOT NULL,
       previous TEXT NOT NULL, slot TEXT NOT NULL, changed TEXT NOT NULL, PRIMARY KEY(ref,revision));
@@ -110,11 +112,11 @@ async function runService(){
   expire();
   db.exec('CREATE INDEX IF NOT EXISTS requests_created ON requests(created,id)');
   db.function('tr_lower',{deterministic:true},s=>s.toLocaleLowerCase('tr'));
-  const fields='SELECT r.*,coalesce(d.minutes,60) AS minutes,s.carrier,s.tracking,s.shipped,p.amount,p.state AS payment,coalesce(p.address,a.address) AS address,coalesce(p.phone,a.phone) AS phone';
+  const fields='SELECT r.*,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes,s.carrier,s.tracking,s.shipped,p.amount,p.state AS payment,coalesce(p.address,a.address) AS address,coalesce(p.phone,a.phone) AS phone';
   const joins=' FROM requests r LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref LEFT JOIN delivery a ON a.ref=r.id';
   const events=db.prepare('SELECT previous,status,changed FROM request_events WHERE ref=? ORDER BY seq');
   const moves=db.prepare('SELECT revision,previous,slot,changed FROM booking_moves WHERE ref=? ORDER BY revision');
-  const appointment=db.prepare(`SELECT r.slot,r.status,coalesce(d.minutes,60) AS minutes
+  const appointment=db.prepare(`SELECT r.slot,r.status,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
     FROM requests r LEFT JOIN durations d ON d.ref=r.id WHERE r.kind='book' AND r.id=?`);
   function pageOfRequests(req){
     const pageSize=24,params=new URL(req.url,'http://localhost').searchParams;
@@ -172,7 +174,7 @@ async function runService(){
         const {slot,previous,original,revision}=quantity;
         if(!record||record.status!==previous||!['new','confirm'].includes(record.status)||
            record.slot!==original||moves.all(id).length!==revision||typeof slot!=='string'||original===slot||
-           !available(slot.slice(0,10),record.minutes,id).includes(slot))throw Error('Saat veya kayıt değişti.');
+           !available(slot.slice(0,10),record.minutes,id,record.guests??1).includes(slot))throw Error('Saat veya kayıt değişti.');
         db.prepare('UPDATE requests SET slot=? WHERE id=?').run(slot,id);
         db.prepare('INSERT INTO booking_moves VALUES(?,?,?,?,?)').run(id,revision+1,original,slot,new Date().toISOString());
       });
@@ -210,7 +212,7 @@ async function runService(){
       if(params.has('appointment')){
         const id=params.get('appointment'),record=appointment.get(id);
         if(!record||!['new','confirm'].includes(record.status))return json(409,{error:'Randevuyu yenile.'});
-        const choices=available(params.get('day')||'',record.minutes,id);
+        const choices=available(params.get('day')||'',record.minutes,id,record.guests??1);
         return json(200,choices.filter(slot=>slot!==record.slot));
       }
     }
@@ -245,16 +247,17 @@ async function runService(){
     let result;
     try{result=pageOfRequests(req);db.exec('COMMIT');}
     catch(err){db.exec('ROLLBACK');throw err;}
-    return json(200,{brand,modules:{orders,book,inbox,paytr},...result,stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
+    return json(200,{brand,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},...result,stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
-  const bookings=db.prepare(`SELECT r.id,slot,coalesce(d.minutes,60) AS minutes
+  const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
     FROM requests r LEFT JOIN durations d ON d.ref=r.id
     WHERE slot>=? AND slot<? AND status!='cancel'`);
   const insert=db.prepare("INSERT INTO requests VALUES(?,?,?,'new',?,?,?,?,?)");
 
   const currentDay=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
-  function available(day,minutes=config.duration,exclude=null){
+  function available(day,minutes=config.duration,exclude=null,guests=1){
+    if(!Number.isInteger(guests)||guests<1||guests>config.capacity)return [];
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<currentDay())return [];
     const ms=Date.parse(day+'T00:00:00Z');
     if(!Number.isFinite(ms)||ms>Date.now()+180*86400000||new Date(ms).toISOString().slice(0,10)!==day)return [];
@@ -264,11 +267,11 @@ async function runService(){
     for(const row of bookings.all(day+'T00:00',day+'T24:00')){
       if(row.id===exclude)continue;
       const start=Number(row.slot.slice(11,13))*4+Number(row.slot.slice(14))/15;
-      for(let i=start;i<start+row.minutes/15;i++)busy[i]++;
+      for(let i=start;i<start+row.minutes/15;i++)busy[i]+=row.guests??1;
     }
     const slots=[];
     for(let m=config.start*60;m+minutes<=config.end*60;m+=config.duration){
-      if(busy.subarray(m/15,(m+minutes)/15).some(n=>n>=config.capacity))continue;
+      if(busy.subarray(m/15,(m+minutes)/15).some(n=>n+guests>config.capacity))continue;
       const slot=day+'T'+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
       if(Date.parse(slot+':00+03:00')>Date.now())slots.push(slot);
     }
@@ -295,16 +298,17 @@ async function runService(){
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
           return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
         }
+        const party=config.tables?Number(url.searchParams.get('guests')??1):1;
         if(url.pathname==='/api/next-slot'&&config.book){
           const first=Date.parse(currentDay()+'T00:00:00Z');
           for(let i=0;i<14;i++){
             const day=new Date(first+i*86400000).toISOString().slice(0,10);
-            const times=available(day);
+            const times=available(day,config.duration,null,party);
             if(times.length)return json(200,times);
           }
           return json(200,[]);
         }
-        if(url.pathname==='/api/slots'&&config.book)return json(200,available(url.searchParams.get('day')||''));
+        if(url.pathname==='/api/slots'&&config.book)return json(200,available(url.searchParams.get('day')||'',config.duration,null,party));
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path))return json(404,{error:'Bulunamadı.'});
         const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',xml:'application/xml',txt:'text/plain'};
@@ -335,12 +339,13 @@ async function runService(){
       const {kind,email,name,message='',items=[],slot=''}=data||{};
       if(url.pathname==='/api/track'){
         if(typeof data?.ref!=='string'||data.ref.length>48||typeof email!=='string'||email.length>254)return fail();
-        const row=db.prepare(`SELECT r.kind,r.status,r.email,r.slot,r.created,coalesce(d.minutes,60) AS minutes,p.state AS payment,s.carrier,s.tracking
+        const row=db.prepare(`SELECT r.kind,r.status,r.email,r.slot,r.created,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes,p.state AS payment,s.carrier,s.tracking
           FROM requests r LEFT JOIN shipments s ON s.ref=r.id LEFT JOIN payments p ON p.ref=r.id LEFT JOIN durations d ON d.ref=r.id
           WHERE r.id=?`).get(data.ref.trim());
         if(!row||row.email.toLowerCase()!==email.trim().toLowerCase())
           return json(404,{error:'Kod ve e-posta eşleşmedi.'});
         const result={kind:row.kind,status:row.status,payment:row.payment,carrier:row.carrier,tracking:row.tracking};
+        if(row.guests)result.guests=row.guests;
         if(row.kind==='book'&&row.status==='confirm'){
           const start=Date.parse(row.slot+':00+03:00');
           const utc=time=>new Date(time).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
@@ -349,7 +354,7 @@ async function runService(){
           const last=moves.all(data.ref.trim()).at(-1);
           result.calendar=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FormaStudio//TR//TR',
             'BEGIN:VEVENT','UID:'+uid,'SEQUENCE:'+(last?.revision||0),'DTSTAMP:'+utc(last?.changed||row.created),'DTSTART:'+utc(start),
-            'DTEND:'+utc(start+row.minutes*60000),'SUMMARY:Randevu','STATUS:CONFIRMED',
+            'DTEND:'+utc(start+row.minutes*60000),row.guests?'SUMMARY:Masa rezervasyonu · '+row.guests+' kişi':'SUMMARY:Randevu','STATUS:CONFIRMED',
             'END:VEVENT','END:VCALENDAR',''].join('\r\n');
           result.slot=row.slot;
           result.minutes=row.minutes;
@@ -360,6 +365,8 @@ async function runService(){
       if(typeof name!=='string'||!name.trim()||name.length>100||typeof email!=='string'||email.length>254||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message!=='string'||message.length>1500||
         (kind==='inbox'&&!message.trim()))return fail();
+      const guests=kind==='book'&&config.tables?data.guests:1;
+      if(!Number.isInteger(guests)||guests<1||guests>config.capacity)return fail();
       if(config.clinic&&kind==='book'&&message)return fail();
       const lines=[];
       if(kind==='orders'){
@@ -387,7 +394,7 @@ async function runService(){
       const ref=randomUUID();
       db.exec('BEGIN IMMEDIATE');
       try{
-        if(kind==='book'&&(typeof slot!=='string'||!available(slot.slice(0,10)).includes(slot))){
+        if(kind==='book'&&(typeof slot!=='string'||!available(slot.slice(0,10),config.duration,null,guests).includes(slot))){
           db.exec('ROLLBACK');return json(409,{error:'Bu saat uygun değil. Başka bir saat seç.'});
         }
         for(const line of lines){
@@ -398,6 +405,7 @@ async function runService(){
         if(pay)db.prepare("INSERT INTO payments VALUES(?,?,?,?,'pending',?,?,?)").run(ref,ref.replaceAll('-',''),amount,mode,Date.now()+45*60000,data.address,data.phone);
         if(kind==='book')db.prepare('INSERT INTO durations VALUES(?,?)').run(ref,config.duration);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
+        if(kind==='book'&&config.tables)db.prepare('INSERT INTO parties VALUES(?,?)').run(ref,guests);
         if(!pay&&kind==='orders'&&customers&&data.delivery){
           const [id,version]=typeof data.delivery==='string'?data.delivery.split(':'):[];
           const address=owner&&id&&customers.selected.get(owner.id,id,Number(version));
@@ -836,6 +844,7 @@ function operatorUI(){
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
   function overview(data){
+    if(data.modules.tables)labels.book='Rezervasyon';
     const options={all:'Tümü',new:'Yeni',confirm:'Onaylandı',complete:'Tamamlandı',cancel:'İptal'};
     for(const kind of ['orders','book','inbox']){
       if(data.modules[kind]||data.counts[kind])options[kind]=labels[kind];
@@ -895,7 +904,7 @@ function operatorUI(){
     details.ontoggle=()=>{if(details.open)load();};
     day.oninput=load;
     times.onchange=()=>{save.disabled=!times.value;};
-    details.append(el('summary','Randevuyu taşı'),dateLabel,timeLabel,notice,save);
+    details.append(el('summary',r.guests?'Rezervasyonu taşı':'Randevuyu taşı'),dateLabel,timeLabel,notice,save);
     return details;
   }
   function draw({requests:visible,total,pages,counts,modules}){
@@ -910,6 +919,7 @@ function operatorUI(){
       const item=el('article','');
       item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
         el('h3',r.name),el('p',[r.email,r.phone,r.address].filter(Boolean).join(' · ')));
+      if(r.guests)item.append(el('p','Masa rezervasyonu · '+r.guests+' kişi'));
       if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR) · '+r.minutes+' dk'));
       if(r.kind==='book'){
         if(modules.book&&['new','confirm'].includes(r.status))item.append(moveBooking(r));
@@ -1145,14 +1155,16 @@ function visitor(products){
       persist();showCart();
     };
   }
-  const day=byId('date'),hour=byId('hour');
+  const day=byId('date'),hour=byId('hour'),partySize=byId('party-size');
   let search=0;
   async function slots(next=false){
     const ticket=++search,chosen=day.value,notice=byId('slot-status');
     hour.replaceChildren(new Option('Saat aranıyor…',''));
     notice.textContent='Saat aranıyor…';
     try{
-      const res=await fetch(next?'/api/next-slot':'/api/slots?day='+encodeURIComponent(chosen),{cache:'no-store'});
+      const params=new URLSearchParams({day:chosen});
+      if(partySize)params.set('guests',partySize.value);
+      const res=await fetch((next?'/api/next-slot?':'/api/slots?')+params,{cache:'no-store'});
       if(!res.ok)throw Error();
       const times=await res.json();
       if(ticket!==search)return;
@@ -1172,6 +1184,7 @@ function visitor(products){
     day.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
     day.max=new Date(Date.now()+180*86400000).toISOString().slice(0,10);
     day.onchange=()=>slots();
+    if(partySize)partySize.onchange=()=>{if(day.value)slots();else slots(true);};
     byId('next-slot').onclick=()=>slots(true);
   }
   document.querySelectorAll('.requests form').forEach(form=>{
@@ -1180,6 +1193,7 @@ function visitor(products){
       e.preventDefault();
       const kind=form.dataset.kind;
       const payload={...Object.fromEntries(new FormData(form)),kind};
+      if(kind==='book'&&partySize)payload.guests=Number(partySize.value);
       if(kind==='orders'){
         if(sending||submit.disabled)return;
         payload.items=Array.from(cart,([id,line])=>({id,qty:line.qty}));
@@ -1199,7 +1213,7 @@ function visitor(products){
           const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Alındı',confirm:'Onaylandı',
             shipped:'Kargoda',complete:'Tamamlandı',cancel:'İptal edildi',pending:'Ödeme bekleniyor',
             test:'Test ödemesi',paid:'Ödendi',review:'Ödeme inceleniyor',failed:'Ödeme başarısız',expired:'Ödeme süresi doldu'};
-          status.textContent=[labels[info.kind],labels[info.status],labels[info.payment],info.carrier,info.tracking].filter(Boolean).join(' · ');
+          status.textContent=[info.guests?'Rezervasyon · '+info.guests+' kişi':labels[info.kind],labels[info.status],labels[info.payment],info.carrier,info.tracking].filter(Boolean).join(' · ');
           if(info.calendar){
             const link=el('a','Takvime ekle (.ics)');
             link.download='randevu.ics';
@@ -1229,6 +1243,7 @@ function visitor(products){
   });
 }
 function requestMarkup(s,hasProducts){
+  const guests=s.tables?`<label>Kişi sayısı<select id="party-size">${Array.from({length:s.capacity},(_,i)=>`<option value="${i+1}">${i+1} kişi</option>`).join('')}</select></label>`:'';
   function form(kind,title,fields,submit){
     return `<form data-kind="${kind}" method="post" action="/api/requests">
       <h3>${title}</h3>${fields}
@@ -1238,7 +1253,7 @@ function requestMarkup(s,hasProducts){
       <button type="submit" ${kind==='orders'?'id="place" disabled':''}>${submit}</button><output aria-live="polite"></output></form>`;
   }
   return `<section class="requests" id="requests"><h2>Talepler</h2>
-    <p>${s.clinic?'Randevunuz klinik onayından sonra kesinleşir. Takip kodunuzu saklayın. Sağlık bilgisi paylaşmayın.':'İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.'}</p>
+    <p>${s.tables?'Rezervasyonunuz işletme onayıyla kesinleşir. Takip kodunuzu saklayın.':s.clinic?'Randevunuz klinik onayından sonra kesinleşir. Takip kodunuzu saklayın. Sağlık bilgisi paylaşmayın.':'İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.'}</p>
     <details class="lookup"><summary>Talebimi takip et</summary>
       <form data-kind="track" method="post" action="/api/track">
         <label>Takip kodu<input name="ref" autocomplete="off" maxlength="48" required></label>
@@ -1248,7 +1263,7 @@ function requestMarkup(s,hasProducts){
     </details>
     <div class="forms">
     ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
-    ${s.book?form('book','Randevu · '+s.duration+' dk','<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>','Randevu talep et'):''}
+    ${s.book?form('book',(s.tables?'Masa rezervasyonu':'Randevu')+' · '+s.duration+' dk',guests+'<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>',s.tables?'Rezervasyon talep et':'Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
 }
@@ -1306,7 +1321,7 @@ function serverEntries(project){
         });
       }
       if(hasProducts||settings.book||settings.inbox){
-        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
+        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.tables?'<a href="#requests">Masa ayırt</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
           .replace('</style>',requestCSS+'</style>')
           .replace('</main>',()=>requestMarkup(settings,hasProducts)+'</main>')
           .replace('</body>','<script src="visitor.js" defer></script></body>');
@@ -1383,7 +1398,7 @@ node server.mjs list       Kayıtları yalnızca sunucu terminalinde gösterir
 node server.mjs confirm ID Talebi onaylar
 node server.mjs cancel ID  Talebi iptal eder ve varsa kapasiteyi açar
 node server.mjs complete ID Talebi kapatır
-Randevular Türkiye saatine göre ayarlanır. Süre ve tatiller config.json içinde saklanır. Her talep bir yer tutar.
+Randevular Türkiye saatine göre ayarlanır. Süre ve tatiller config.json içinde saklanır. Masa rezervasyonunda kişi sayısı, diğer randevularda bir yer ayrılır.
 Müşteriye e-posta ile yanıtı işletme gönderir. Node.js için veriler requests.sqlite içinde saklanır.
 Alternatif çalıştırma: docker compose up --build -d
 Konteyner komutu örneği: docker compose exec site node server.mjs list

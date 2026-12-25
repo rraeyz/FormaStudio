@@ -19,9 +19,18 @@ with sync_playwright() as pw, site_root() as origin:
     def click(name):
         editor.get_by_role("button",name=name,exact=True).click(timeout=6000)
 
-    for label,layout,minutes in [("Ardıç · Diş kliniği","grid",30),("Odak · Göz merkezi","studio",45),("Adım · Fizyoterapi","poster",60)]:
+    dining=os.getenv("FORMA_DINING")=="1"
+    meals=[("Köz · Ocakbaşı","cinema",90),("Filiz · Kahvaltı","journal",60),("Sahan · Tadım menüsü","studio",120)]
+    clinics=[("Ardıç · Diş kliniği","grid",30),("Odak · Göz merkezi","studio",45),("Adım · Fizyoterapi","poster",60)]
+    for label,layout,minutes in (meals if dining else clinics):
         editor.goto(origin+"FormaStudio.html")
         click("+ Yeni site oluştur")
+        if dining:
+            search=editor.get_by_label("Şablon ara")
+            search.fill("olmayan örnek")
+            expect(editor.locator(".starter-library button:visible")).to_have_count(0)
+            search.fill("restoran ve kafe")
+            expect(editor.locator(".starter-library button:visible")).to_have_count(3)
         click(label)
         expect(editor.frame_locator("#preview").locator("body."+layout)).to_have_count(1)
         click("Dışa aktar ↓")
@@ -44,11 +53,15 @@ with sync_playwright() as pw, site_root() as origin:
                     page.set_viewport_size({"width":width,"height":910})
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(layout,width)
                     if os.getenv("FORMA_CAPTURE") and width in (390,1440):
-                        page.screenshot(path=f"/tmp/clinic-{layout}-{width}.png",animations="disabled")
+                        page.screenshot(path=f"/tmp/{'meal' if dining else 'clinic'}-{layout}-{width}.png",animations="disabled")
                 form=page.locator('form[data-kind="book"]')
                 expect(form).to_contain_text(f"{minutes} dk")
-                expect(form.locator("textarea")).to_have_count(0)
-                form.locator("#next-slot").click()
+                if dining:
+                    seats=form.locator("#party-size option").count()
+                    form.get_by_label("Kişi sayısı").select_option(str(seats-2))
+                else:
+                    expect(form.locator("textarea")).to_have_count(0)
+                    form.locator("#next-slot").click()
                 expect(form.locator("#slot-status")).to_contain_text("İlk uygun saat seçildi")
                 slot=form.locator("#hour").input_value()
                 assert slot and slot.startswith(form.locator("#date").input_value())
@@ -56,16 +69,23 @@ with sync_playwright() as pw, site_root() as origin:
                 form.get_by_label("Ad soyad").fill("Örnek Kişi")
                 form.get_by_label("E-posta").fill(email)
                 with page.expect_response(lambda r:r.url.endswith("/api/requests")) as posted:
-                    form.get_by_role("button",name="Randevu talep et").click()
+                    form.get_by_role("button",name="Rezervasyon talep et" if dining else "Randevu talep et").click()
                 assert posted.value.status==201
                 ref=posted.value.json()["ref"]
                 expect(form.locator("output")).to_contain_text(ref)
-                assert slot not in page.request.get(url+"/api/slots?day="+slot[:10]).json()
+                query=url+"/api/slots?day="+slot[:10]
+                if dining:
+                    assert slot in page.request.get(query+"&guests=2").json()
+                    assert slot not in page.request.get(query+"&guests=3").json()
+                else:
+                    assert slot not in page.request.get(query).json()
                 admin=browser.new_page()
                 admin.goto(url+"/panel.html")
                 admin.get_by_label("Yönetim anahtarı").fill(key)
                 admin.get_by_text("Giriş yap",exact=True).click()
                 expect(admin.locator("#records")).to_contain_text(slot.replace("T"," "))
+                if dining:
+                    expect(admin.locator("#records")).to_contain_text(f"Masa rezervasyonu · {seats-2} kişi")
                 admin.on("dialog",lambda d:d.accept())
                 admin.get_by_role("button",name="Onayla",exact=True).click()
                 expect(admin.locator("#records")).to_contain_text("Onaylandı")
@@ -78,19 +98,19 @@ with sync_playwright() as pw, site_root() as origin:
                 expect(lookup.locator("output")).to_contain_text(f"{minutes} dk")
                 assert lookup.locator("a").get_attribute("href").startswith("data:text/calendar")
                 original=unquote(lookup.locator("a").get_attribute("href"))
-                admin.get_by_text("Randevuyu taşı",exact=True).click()
+                admin.get_by_text("Rezervasyonu taşı" if dining else "Randevuyu taşı",exact=True).click()
                 target=(date.fromisoformat(slot[:10])+timedelta(days=7)).isoformat()
                 admin.get_by_label("Yeni tarih").fill(target)
                 times=admin.get_by_label("Yeni saat · Türkiye")
-                expect(times.locator("option").nth(1)).to_have_attribute("value",target+("T08:00" if minutes==60 else "T09:00"))
+                expect(times.locator("option").nth(1)).to_have_attribute("value",target+({90:"T18:00",60:"T08:00",120:"T17:00"}[minutes] if dining else "T08:00" if minutes==60 else "T09:00"))
                 moved=times.select_option(index=1)[0]
                 admin.get_by_role("button",name="Saati değiştir",exact=True).click()
                 expect(admin.locator("#records")).to_contain_text(moved.replace("T"," "))
                 admin.locator("#reload").click()
                 admin.get_by_text("Saat geçmişi · 1").click()
                 expect(admin.locator("#records li").first).to_contain_text(slot.replace("T"," "))
-                assert slot in page.request.get(url+"/api/slots?day="+slot[:10]).json()
-                assert moved not in page.request.get(url+"/api/slots?day="+target).json()
+                assert slot in page.request.get(query+("&guests="+str(seats) if dining else "")).json()
+                assert moved not in page.request.get(url+"/api/slots?guests=3&day="+target).json()
                 lookup.get_by_role("button",name="Durumu sorgula").click()
                 expect(lookup.locator("output")).to_contain_text(moved.replace("T"," "))
                 updated=unquote(lookup.locator("a").get_attribute("href"))
@@ -100,8 +120,8 @@ with sync_playwright() as pw, site_root() as origin:
                     data=dict(command="reschedule",id=ref,original=slot,slot=moved,previous="confirm",revision=0)).status==409
                 admin.get_by_role("button",name="İptal et",exact=True).click()
                 expect(admin.locator("#records")).to_contain_text("İptal")
-                assert slot in page.request.get(url+"/api/slots?day="+slot[:10]).json()
-                assert moved in page.request.get(url+"/api/slots?day="+target).json()
+                assert slot in page.request.get(query+("&guests="+str(seats) if dining else "")).json()
+                assert moved in page.request.get(url+"/api/slots?guests=3&day="+target).json()
                 admin.close()
                 page.close()
             finally:

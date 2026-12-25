@@ -61,3 +61,5 @@
 - Avlu, Kıyı ve Kuzey konaklama başlangıçları ve tarih kontrollü konaklama talebi taslağı eklendi.
 - Üç klinik başlangıcı, özgün vektör çizimleri ve sunuculu randevularda ilk uygun saat araması eklendi.
 - İşletme panelinde randevu taşıma, saat geçmişi ve güncel takvim dosyası eklendi.
+
+- Yeni site sihirbazına şablon araması, üç restoran tasarımı ve sunuculu sitelere kişi sayısına göre rezervasyon eklendi.

@@ -46,3 +46,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Konaklama | Kısmen çalışıyor | Üç başlangıç, tarih ve konuk sayısıyla taslak oluşturma geçti. Canlı müsaitlik ve oda ayırma eksik |
 | Klinik başlangıçları | Çalışıyor ve doğrulandı | Üç sunuculu ZIP, uygun saat, talep, onay, takip, takvim ve iptal |
 | Randevu taşıma | Çalışıyor ve doğrulandı | Kapasite, önceki süre, eşzamanlı güncelleme, takip ve takvim |
+
+- Restoran rezervasyonu çalışıyor ve doğrulandı. Toplam koltuk kontrolü var. Masa yerleşimi ve numara ataması yok.

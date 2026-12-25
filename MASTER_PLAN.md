@@ -50,7 +50,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Fotoğrafçılık için üç kompozisyon ve klavye destekli galeri.
 - [x] Konaklama için üç başlangıç ve e-posta taslağı.
 - [x] Klinik için üç başlangıç ve sunuculu randevu akışı.
-- [ ] Restoran, mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
+- [x] Restoran için üç kompozisyon ve kişi sayısına göre rezervasyon.
+- [ ] Mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
 - [ ] Diğer sektörler, bağımsız bölüm kilitleri, aramalı bileşenler ve medya işleme.
 
 ## P4 · İşletme
