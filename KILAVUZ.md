@@ -210,3 +210,9 @@ Aynı bölümde art arda en az iki öğe seç. **Grup oluştur** altında ızgar
 ### Izgarada hizalama
 
 Katmanlar panelinde aynı bölümdeki grup dışı kartları seç ve **Izgarada hizala** ayarlarını aç. Bir hizalama işlemi tüm bölümü 12 sütunlu düzene geçirir. Geri al ile önceki düzene dönebilirsin. **Eşit genişlik** ardışık 2, 3, 4, 6 veya 12 kartı satıra yerleştirir. **Aralığı dağıt** genişlikleri korur ve kalan sütunları aralara paylaştırır. Kılavuzlar yalnızca editörde görünür.
+
+### Müşteriye tek sürüm gösterme
+
+Sunuculu Studio'da önce ekip projesini kaydet. Yönetici hesabından **Üyeleri yönet → Davet rolü → Müşteri** seç. Paylaşılacak proje ile sürümü kontrol edip davet oluştur. Müşteri o sürümü yerel kopya olarak açabilir. Ekipteki diğer projeler, geçmiş, yeni kayıtlar, özel müşteri alanları, stok miktarları ve taslak kartlar paylaşılmaz. Sitenin iletişim bilgileri, bağlantıları ve görünür görselleri kopyada yer alır. Paylaşmadan önce bunları kontrol et.
+
+Bir sonraki sürümü göstermek için üye listesini yenile ve müşteri satırındaki paylaşma düğmesine bas. Erişimi duraklatmak daha önce alınan kopyaları silmez. Aynı hesap bir çalışma alanında tek üyelik kullanabilir. **Okuyucu** rolü tüm alanı ve özel notları görebildiğinden müşteriye davet gönderirken rolü kontrol et.

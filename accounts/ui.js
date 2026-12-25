@@ -197,7 +197,11 @@ function membersDialog(){
   const intro=el('p'),controls=el('div','','member-controls');
   const name=el('input'),label=el('label','Üye adı');
   name.maxLength=48;name.placeholder='Örn. tasarimci';label.append(name);
-  const roles={viewer:'Okuyucu',editor:'Editör'};
+  const roles={viewer:'Okuyucu',editor:'Editör',client:'Müşteri'};
+  const share=el('div'),project=el('select'),projectLabel=el('label','Paylaşılacak sürüm');
+  projectLabel.append(project);
+  share.hidden=true;
+  share.append(projectLabel,el('p','Müşteri seçtiğin sürümün yerel kopyasını alabilir. Özel notlar, teklif, stok ve taslak kartlar paylaşılmaz.'));
   let role='viewer';
   status.setAttribute('role','status');
   async function update(action){
@@ -219,12 +223,13 @@ function membersDialog(){
       if(!panel.isConnected)return;
       intro.textContent=teamSpace+' · '+data.members.length+' kayıt. '+(data.registration?
         'Yeni hesaplar için davet gerekir.':'Yeni hesap kaydı kapalı. Davetler yalnızca mevcut hesaplarda kullanılabilir.');
-      list.replaceChildren(...data.members.map(row));
-      status.textContent=action?({invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.',pause:'Erişim duraklatıldı.',resume:'Erişim yeniden açıldı.'})[action.action]:'';
+      project.replaceChildren(new Option('Proje seç',''),...data.projects.map(p=>new Option(p.title+' · v'+p.rev,p.id+'@'+p.rev)));
+      list.replaceChildren(...data.members.map(item=>row(item,data.projects)));
+      status.textContent=action?({invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.',pause:'Erişim duraklatıldı.',resume:'Erişim yeniden açıldı.',share:'Paylaşılan sürüm güncellendi.'})[action.action]:'';
     }catch(error){status.textContent=error.message;}
     finally{panel.inert=false;}
   }
-  function row(item){
+  function row(item,projects){
     const {name,expires,role,kind,paused}=item;
     const card=el('article','','member-row'),info=el('div');
     const expired=expires<=Date.now();
@@ -232,9 +237,17 @@ function membersDialog(){
     const action={name,expires,previous:role,paused};
     info.append(el('b',name),el('p',type+' · '+new Date(expires).toLocaleDateString('tr-TR')));
     card.append(info,el('span',teamRoleNames[role]));
+    if(role==='client'){
+      const latest=projects.find(p=>p.id===item.projectId);
+      info.append(el('p',(latest?.title||'Proje')+' · v'+item.revision));
+      if(!expired&&latest?.rev>item.revision)card.append(button('v'+latest.rev+' paylaş',()=>{
+        if(confirm(name+' ile '+latest.title+' projesinin v'+latest.rev+' sürümü paylaşılsın mı?'))
+          update({...action,action:'share',projectId:latest.id,revision:latest.rev,previousRevision:item.revision});
+      }));
+    }
     if(role!=='admin'){
       const next=role==='editor'?'viewer':'editor';
-      if(!expired)card.append(button(teamRoleNames[next]+' yap',()=>{
+      if(!expired&&role!=='client')card.append(button(teamRoleNames[next]+' yap',()=>{
         if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'))update({...action,action:'role',role:next});
       }));
       if(!expired&&kind!=='invite')card.append(button(paused?'Yeniden aç':'Duraklat',()=>{
@@ -247,8 +260,12 @@ function membersDialog(){
     }
     return card;
   }
-  controls.append(label,select('Davet rolü',role,roles,v=>{role=v;}),
-    button('Davet oluştur',()=>update({action:'invite',name:name.value.trim(),role}),'primary'));
+  controls.append(label,select('Davet rolü',role,roles,v=>{role=v;share.hidden=v!=='client';}),share,
+    button('Davet oluştur',()=>{
+      const [projectId,revision]=project.value.split('@');
+      if(role==='client'&&!projectId){status.textContent='Önce paylaşılacak projeyi seç.';project.focus();return;}
+      update({action:'invite',name:name.value.trim(),role,...(role==='client'?{projectId,revision:Number(revision)}:{})});
+    },'primary'));
   panel.append(group(button('Ekip alanına dön',teamDialog),button('Listeyi yenile',()=>update())),
     intro,controls,el('p','Üye adı için İngilizce harf, sayı, alt çizgi veya kısa çizgi kullan. Okuyucular özel müşteri notlarını da görür.'),
     status,result,list);

@@ -9,7 +9,18 @@ import {fileURLToPath} from 'node:url';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 // Load only bundled local definitions. Project data is parsed as JSON.
-const verify=runInNewContext(read('presets.js')+'\n'+read('model.js')+'\nverifyProject',{URL});
+const {verify,clientCopy}=runInNewContext(read('presets.js')+'\n'+read('model.js')+`
+  function clientCopy(source){
+    const p=verifyProject(source);
+    for(const key of ['client','notes','quote','maintenance','plan','handover','projectName'])p[key]='';
+    p.phase=phases[0];
+    for(const page of p.pages)for(const block of page.blocks){
+      removeLayerRows(block,new Set(block.rows.filter(r=>r.hidden).map(r=>r.layerId)));
+      for(const row of block.rows)row.stock='';
+    }
+    return p;
+  }
+  ;({verify:verifyProject,clientCopy})`,{URL});
 const enabled=process.env.FORMA_ACCOUNTS==='1';
 const html=read('FormaStudio.html').replace('<html lang="tr">',enabled?
   '<html lang="tr" data-team="yes" data-accounts="yes">':'<html lang="tr" data-team="yes">')
@@ -35,7 +46,7 @@ if(command){
     db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,command==='invite'?'invite:'+hash(key):hash(key),Date.now()+(command==='invite'?2:30)*86400000);
     console.log(key);
   }else if(command==='role'&&['editor','viewer'].includes(role)){
-    console.log(db.prepare('UPDATE members SET role=? WHERE space=? AND name=?').run(role,space,name).changes);
+    console.log(db.prepare("UPDATE members SET role=? WHERE space=? AND name=? AND role<>'client'").run(role,space,name).changes);
   }else if(command==='pause'){
     console.log(db.prepare(`INSERT OR IGNORE INTO paused_members(member_digest)
       SELECT digest FROM members WHERE space=? AND name=? AND expires>? AND digest NOT LIKE 'invite:%'`)
@@ -70,6 +81,17 @@ const server=createServer(async(req,res)=>{
     const user=await member();
     if(!user)return json(401,{error:viaAccount?'Oturum veya ekip üyeliği sona erdi.':'Anahtar geçersiz veya süresi doldu.'});
     const [,id,version]=match;
+    if(user.role==='client'){
+      if(req.method!=='GET'||version)return json(403,{error:'Yalnızca paylaşılan sürümü açabilirsin.'});
+      const shared=db.prepare(`SELECT r.id,r.rev,r.updated,r.data FROM client_shares c
+        JOIN revisions r ON r.space=? AND r.id=c.project_id AND r.rev=c.rev
+        WHERE c.member_digest=?`).get(user.space,user.digest);
+      if(!shared||id&&id!==shared.id)return json(404,{error:'Proje bulunamadı.'});
+      const project=clientCopy(JSON.parse(shared.data));
+      if(id)return json(200,{id,rev:shared.rev,project});
+      return json(200,{space:user.space,name:user.name,role:user.role,
+        projects:[{id:shared.id,rev:shared.rev,title:project.brand,updated:shared.updated}]});
+    }
     if(req.method==='GET'){
       if(!id){
         const projects=db.prepare(`SELECT id,rev,title,author,updated FROM revisions AS r WHERE space=? AND rev=(

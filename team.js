@@ -1,6 +1,6 @@
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
-const teamRoleNames={admin:'Yönetici',editor:'Editör',viewer:'Okuyucu'};
+const teamRoleNames={admin:'Yönetici',client:'Müşteri',editor:'Editör',viewer:'Okuyucu'};
 let teamKey='',teamSpace='';
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
@@ -64,10 +64,11 @@ function teamDialog(){
         button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
       if(ref)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
     }
+    if(data.role==='client')list.append(el('p','Yalnızca paylaşılan sürümü görüyorsun. Değişikliklerin ekip projesine kaydedilmez.'));
     list.append(el('h3','Ortak projeler'));
     for(const p of data.projects){
-      const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+' · '+p.author+' · '+new Date(p.updated).toLocaleString('tr-TR')),
-        group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
+      const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+(p.author?' · '+p.author:'')+' · '+new Date(p.updated).toLocaleString('tr-TR')),
+        data.role==='client'?button('Kopyayı aç',load(p.id,'',true),'wide'):group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
       list.append(box);
     }
     if(teamSpace){

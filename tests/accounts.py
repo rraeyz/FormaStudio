@@ -159,6 +159,45 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert admin.request.post(origin+"/team/members",headers=headers,data={"name":"owner","action":"invite","role":"admin"}).status == 422
         assert admin.request.get(origin+"/team/members",headers={"X-Forma-Space":"other"}).status == 403
         assert reader.request.get(origin+"/team/projects", headers=headers).status == 401
+        # Share one fixed revision without the workspace's internal fields.
+        projects_url=origin+"/team/projects"
+        original=writer.request.get(projects_url,headers=headers).json()["projects"][0]["id"]
+        sample=writer.request.get(projects_url+"/"+original,headers=headers).json()["project"]
+        sample.update(projectName="iç başlık",notes="özel not",quote="özel teklif",client="özel ad")
+        sample["pages"][0]["blocks"][1]["rows"][0].update(hidden=True,title="gizli taslak")
+        shared=writer.request.post(projects_url,headers=headers,data={"project":sample,"rev":0}).json()["id"]
+        click(admin,"Listeyi yenile")
+        admin.get_by_label("Üye adı",exact=True).fill("reviewer")
+        admin.get_by_label("Davet rolü").select_option("client")
+        admin.get_by_label("Paylaşılacak sürüm").select_option(shared+"@1")
+        click(admin,"Davet oluştur")
+        invite=code.input_value()
+        sample["brand"]="sonraki sürüm"
+        assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":1}).status==201
+        guest=reader
+        assert guest.request.post(origin+"/team/accept",headers={"Origin":origin,"X-Forma-Invite":invite},data={}).status==200
+        open_account(guest)
+        click(guest,"studio · Müşteri")
+        expect(guest.get_by_role("button",name="Geçmiş",exact=True)).to_have_count(0)
+        listing=guest.request.get(projects_url,headers=headers).json()["projects"]
+        assert len(listing)==1 and listing[0]["id"]==shared and listing[0]["rev"]==1
+        assert listing[0]["title"]!="iç başlık" and "author" not in listing[0]
+        assert guest.request.get(projects_url+"/"+original,headers=headers).status==404
+        assert guest.request.get(projects_url+"/"+shared+"/history",headers=headers).status==403
+        assert guest.request.get(projects_url+"/"+shared+"/2",headers=headers).status==403
+        assert guest.request.post(projects_url,headers=headers,data={}).status==403
+        view=guest.request.get(projects_url+"/"+shared,headers=headers).json()
+        assert view["rev"]==1 and not any(x in str(view) for x in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","sonraki sürüm"])
+        click(guest,"Kopyayı aç")
+        expect(guest.locator("#dialog")).not_to_be_visible()
+        click(admin,"Listeyi yenile")
+        reviewer=admin.locator(".member-row").filter(has_text="reviewer")
+        expect(reviewer).to_contain_text("iç başlık · v1")
+        admin.once("dialog",lambda d:d.accept())
+        reviewer.get_by_role("button",name="v2 paylaş").click()
+        expect(reviewer).to_contain_text("iç başlık · v2")
+        assert guest.request.get(projects_url+"/"+shared,headers=headers).json()["project"]["brand"]=="sonraki sürüm"
+        guest.close()
         signin(second)
         click(second, "Diğer oturumları kapat")
         expect(second.locator("#modal")).to_contain_text("Diğer oturumlar kapatıldı.")

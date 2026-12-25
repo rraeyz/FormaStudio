@@ -74,3 +74,5 @@ model.js içindeki cleanCardStyle, cardStyle alanında ortak, tablet ve telefon 
 Bölümün düz rows dizisi okuma sırasını belirler. groups içindeki items dizileri kalıcı öğe kimliklerine bağlanır. layoutRanges kesişen ve kopuk aralıkları eler, layoutTree en çok dört seviyeyi oluşturur. Silme ve kesmede en az iki üyeli düzenler korunur. Eşitlenen aralıklarda iç düzen kalır. Önizleme seçim kutusu yalnızca editör belgesine eklenir.
 
 SQLite içinde paused_members üyeliğe silme zinciriyle bağlıdır. enabled_members görünümü, anahtar ve hesap sorguları ile kayıt işleminin son yetki kontrolünü aynı kurala bağlar. Duraklatılan üyelik süre bitimine kadar aynı hesap için alanı ayırır.
+
+Müşteri daveti client_shares tablosunda bir üyelik, proje ve sürüme bağlanır. Davet kabulünde SQLite bağlantıyı yeni üye kimliğine taşır. Sunucu yalnızca bağlı sürümü okur, proje alanlarını doğrular ve özel bilgileri yanıt öncesinde ayıklar. Yönetici yeni sürüm paylaşırken önceki sürüm eşleşmelidir. Mağaza müşterileri bu tablonun dışında kalır.

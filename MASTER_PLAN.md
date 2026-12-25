@@ -21,6 +21,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Hesap kurtarma ve e-posta doğrulaması (yerel teslimat).
 - [x] İsteğe bağlı iki aşamalı giriş ve kurtarma kodları.
 - [x] Alan bazında üyelik duraklatma ve yeniden açma.
+- [x] Müşteri rolüyle tek proje sürümüne erişim ve yeni sürümü elle paylaşma.
 - [ ] Ayrıntılı roller ve hesap genelinde devre dışı bırakma.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.

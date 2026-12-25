@@ -123,3 +123,6 @@ model.js, layers.js, editor.js, studio.css ve FormaStudio.html güncellendi. Mev
 
 ## P1 · Alan üyeliği
 team.mjs, accounts/server.mjs, accounts/ui.js, tests/team.mjs, tests/accounts.py ve KURULUM.md güncellendi. node --test test.mjs tests/*.mjs ve üç motorda tests/accounts.py geçti. Bu işlem tek çalışma alanıyla sınırlı. Sırada sınırlı müşteri rolü için sunucuda görünür proje içeriğini ayırma var.
+
+## P1 · Müşteri rolü
+team.js, team.mjs, accounts/server.mjs, accounts/ui.js, FormaStudio.html ve tests/accounts.py güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/accounts.py geçti. Bir üyeliğe tek proje sürümü bağlı. Sonraki adım seçili sürüme müşteri onayı ve düzeltme isteği eklemek.

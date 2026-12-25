@@ -137,3 +137,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Ekip erişimi
 390 Node testi geçti. tests/team.mjs anahtarla duraklatmayı ve yedek geri dönüşünü doğruladı. tests/accounts.py Chromium, Firefox ve WebKit ile açık hesapta erişim kesme, alan listesi, yazma engeli ve önceki rolü geri açma adımlarını geçti.
+
+### Sınırlı müşteri paylaşımı
+390 Node testi ve üç motorda tests/accounts.py geçti. Ayrı projeye, geçmişe ve yazmaya erişim engellendi. Özel not, müşteri adı, teklif, proje iç adı ve taslak kart ilk sürümün yanıtında bulunmadı. Yönetici paylaşana kadar ikinci sürüm görünmedi.
