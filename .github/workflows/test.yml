@@ -34,6 +34,7 @@ jobs:
       - run: python tests/marquee.py
       - run: python tests/recovery.py
       - run: python tests/media.py
+      - run: python tests/crop.py
       - run: npm ci --prefix accounts --omit=dev --ignore-scripts --no-audit --no-fund
       - run: python tests/accounts.py
       - run: python tests/business.py

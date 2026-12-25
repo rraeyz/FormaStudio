@@ -81,3 +81,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Tasarım tercihlerini proje dosyasında saklama ve üretim sırasında koruma.
 
 - [x] Tek bölümde düzen üretimi ve kilitli bölümlerin korunması.
+
+- [x] Kütüphanede kırpılmış kopya ve projede geri alınabilir kırpma.

@@ -269,3 +269,6 @@ Tasarım sekmesinde Tasarım üretirken koru alanından vurgu rengini, başlık 
 
 ### Tek bölümü yeniden düzenleme
 Bölümler sekmesinde bir içerik bölümü seçin. Bölüm düzenlerini karşılaştır ile farklı yerleşimleri inceleyin. Mevcut düzen düğmesi başlangıç görünümünü gösterir. Seçili düzeni uygula yalnızca bu bölümün sütun, kart stili ve hizalama ayarlarını değiştirir. Esc ile değişiklik yapmadan çıkabilirsiniz. Yerleşimi kilitli bölümlerde ve serbest ızgarada öneriler kapalıdır.
+
+### Görsel kırpma
+Medya ekranında Kırp ile bir oran seçin. Görseli sürükleyin veya klavyeyle yakınlaştırma ve konum kaydırıcılarını kullanın. Kopya olarak kaydet özgün görseli saklar, klasörü ve açıklamayı kopyalar. Projedeki Kırp düğmesi yalnız o görseli değiştirir. Geri al ile önceki kadraja dönebilirsiniz. Önceki sürümü kalıcı olarak saklamak için kütüphanede kopya oluşturun. Çıktı uzun kenarda en fazla 1800 pikseldir.

@@ -255,7 +255,7 @@ function spinPicker(frames,save){
   if(frames.length)box.append(button('Kareleri kaldır',()=>save([]),'wide'));
   return box;
 }
-function picture(label,value,fn){
+function picture(label,value,fn,altText=()=>''){
   const box=el('div');
   const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';
   file.onchange=async()=>{
@@ -272,7 +272,11 @@ function picture(label,value,fn){
   if(!teamEnabled)box.append(button('Kütüphaneden seç',()=>mediaDialog(fn),'wide',label+' için kütüphaneden seç'));
   if(value){
     const img=el('img','','preview-photo');img.src=value;img.alt=label;
-    box.append(img,button('Görseli kaldır',()=>fn(''),'wide'));
+    const close=()=>$('dialog').close();
+    const crop=button('Kırp',()=>cropDialog(value,src=>{
+      close();fn(src,altText());
+    },close),'wide',label+' görselini kırp');
+    box.append(img,crop,button('Görseli kaldır',()=>fn(''),'wide'));
   }
   return box;
 }
@@ -315,7 +319,7 @@ function heroFields(){
     picture('Sayfa kapağı',sheet().image,(v,alt='')=>change((p,q)=>{
       q.image=v;q.alt=alt;q.focus='center center';
       if(!v){q.mobileImage='';q.mobileFocus='';}
-    })),
+    }),()=>sheet().alt),
     ...(sheet().image?[
       property('Görsel açıklaması','alt','page'),
       select('Masaüstü odağı',imageFocus(sheet().focus),focusOptions,v=>change((p,q)=>q.focus=v)),
@@ -463,7 +467,7 @@ function blockPanel(p,q){
     up.disabled=bounds[i].first;down.disabled=bounds[i].last;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
-      picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';})));
+      picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';}),()=>sheet().blocks[selected].rows[i].alt));
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),

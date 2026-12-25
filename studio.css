@@ -346,3 +346,9 @@ dialog:has(.section-preview){width:min(940px,96%)}
 .section-options{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .section-options button[aria-pressed=true]{background:#174f49;color:white;border-color:#174f49}
 @media(max-width:600px){.section-options button{flex:1 1 40%;white-space:normal}.section-options+div iframe{height:42vh}}
+dialog:has(.crop-controls){width:min(600px,96%)}
+dialog:has(.crop-controls) canvas{display:block;margin:auto;max-width:100%;max-height:36vh;touch-action:none;cursor:grab;background:#eee}
+dialog:has(.crop-controls) canvas:active{cursor:grabbing}
+.crop-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.crop-controls label{margin:0}
+.crop-controls input[type=range]{padding:0;min-height:32px}

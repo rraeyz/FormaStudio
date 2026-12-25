@@ -71,3 +71,5 @@
 - Tasarım üretimi ve hazır stiller için proje bazında dört bağımsız tercih kilidi eklendi.
 
 - Seçilen bölümde yerleşim alternatiflerini karşılaştırma ve tek adımda geri alma eklendi.
+
+- Çevrimdışı kırpma, altı oran seçeneği, sürükleme ve klavyeyle konumlandırma eklendi.

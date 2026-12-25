@@ -56,3 +56,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 - Renk, başlık yazı tipi, menü ve çizim tercihlerini kilitleme doğrulandı. Otomatik değerler düzene göre yorumlanır.
 
 - İçerik bölümünde alternatif düzen üretimi ve bağımsız HTML doğrulandı. Kapak ve iletişim bu seçimin dışında.
+
+- Kütüphane kopyası ve proje kapağı kırpma üç motorda doğrulandı. Logo ve kartlar aynı aracı kullanır, ayrı uçtan uca denemeleri yapılmadı.

@@ -188,3 +188,6 @@ tests/library.py Chromium, Firefox ve WebKit üzerinde 36 seçenek, mimarlık fi
 
 ### Tek bölüm önerileri
 Node 401/401. tests/sections.py Chromium, Firefox ve WebKit üzerinde iptal, diğer proje alanlarını karşılaştırma, geri alma, yineleme, kilitleme, yeniden açma ve HTML indirme adımlarını geçti. Bağımsız sayfa 320, 390, 768 ve 1440 pikselde kontrol edildi. [Karşılaştırma ekranı](docs/section-options.png).
+
+### Medya kırpma
+Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydın korunması, klavye, sürükleme, 320–390 pikselde diyalog, iptal, açıklama, geri alma, yineleme, kayıt ve HTML içeriğini kontrol etti. Chromium tests/media.py geçti. [Kapak kırpma](docs/crop-cover.png). Önceki bölüm değişikliklerinde Chromium tests/browser.py, tests/library.py ve tests/layouts.py (792) geçti.

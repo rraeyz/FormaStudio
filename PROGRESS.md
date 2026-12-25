@@ -168,3 +168,6 @@ model.js içindeki designLocks yalnızca dört tanımlı tercihi kabul eder. Esk
 
 ### Bölüm düzeni
 model.js içinde sectionDirection görünür grupları tek öğe sayıyor. editor.js ve studio.css mevcut tasarımla karşılaştırma sunuyor. tests/site.mjs, tests/sections.py ve CI güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (401), python tests/sections.py üç motorda geçti. Kapak, iletişim, kilitli ve serbest bölümler kapsam dışı. Sonraki iş görsel kırpmada özgün kütüphane kaydını ve açıklamayı korumak.
+
+### Görsel kırpma
+media.js tarayıcı Canvas API ile çalışıyor. editor.js ve studio.css ortak kırpmayı proje alanlarına bağlıyor. Kütüphane kopyaları bağımsız. Projede özgün veri için geri alma geçmişi veya ayrı kütüphane kopyası gerekir. node build.mjs, node --test test.mjs tests/*.mjs (401), python tests/crop.py (üç motor), Chromium tests/media.py geçti. CI güncellendi. Sırada çalışma alanı üyeliği ile hesap genelinde devre dışı bırakma farkını incelemek var.
