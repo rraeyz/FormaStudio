@@ -159,3 +159,6 @@ model.js, editor.js ve studio.css içinde üç restoran başlangıcı ve arama, 
 
 ### İlk on sektör
 model.js içinde industryCatalog tanımları her seçimde verifyProject ile yeni proje oluşturur. editor.js galerisinde altı sektör daha var. art.js ve presets.js üç yerel çizim içeriyor. node build.mjs, node --test test.mjs tests/*.mjs (399), python tests/catalog.py (üç motor), Chromium tests/browser.py geçti. tests/site.mjs JSON dönüşünü, SKU ve stokları kontrol ediyor. Gerçek sipariş alınmadı. Sırada bileşen arama, filtre ve önizleme var.
+
+### Bileşen kütüphanesi
+editor.js ve studio.css içinde kategori, arama ve betiksiz önizleme eklendi. Katalog ilk açılışta yükleniyor. 36 örnek copyLayer üzerinden çoğaltılıyor, ürün stokları aktarılmıyor. node build.mjs ve node --test test.mjs tests/*.mjs (399) geçti. python tests/library.py üç tarayıcıda geçti, CI akışına eklendi. Sırada model.js içindeki bölüm yerleşimi kilidinden bağımsız renk, tipografi ve menü kilitlerini tasarım üretimi ve JSON dönüşünde sınamak var.

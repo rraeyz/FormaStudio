@@ -65,3 +65,5 @@
 - Yeni site sihirbazına şablon araması, üç restoran tasarımı ve sunuculu sitelere kişi sayısına göre rezervasyon eklendi.
 
 - Mağaza, mimarlık, emlak, kreatif ajans, SaaS ve kişisel portföy için 18 düzen ve üç çevrimdışı vektör çizimi eklendi.
+
+- Kütüphaneye kategori, Türkçe arama, eklemeden önce önizleme ve 36 sektör bölümü eklendi.

@@ -75,3 +75,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Restoran şablonları ve eşzamanlı grup rezervasyonlarında koltuk kontrolü.
 
 - [x] İlk on sektörde üçer farklı başlangıç tasarımı.
+
+- [x] Kayıtlı bölümleri ve 36 sektör örneğini arama, önizleme ve sayfaya ekleme.

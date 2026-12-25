@@ -260,3 +260,6 @@ Yeni site oluştur ekranında restoran aratıp Köz, Filiz veya Sahan’ı seçi
 
 ### Sektör kataloğu
 Yeni site oluştur ekranında marka veya sektör arayın. Mağaza için Sır üç ürünlü bir vitrin, Çanak üretim hikâyesiyle başlayan ikili bir koleksiyon, Çakıl ise tek ürün sayfası açar. Ürün kodlarını, stokları, fiyatları ve örnek metinleri yayından önce düzenleyin. Sipariş kaydı için sunuculu paketi kullanın. Örnek SaaS siteleri ürün tanıtım sayfalarıdır.
+
+### Tek bölüm ekleme
+Bölümler sekmesinde Bileşen kütüphanesini açın. Sektör örnekleri kategorisinde örneğin “mimarlık” arayın. Önizle ile bölümün kendi sitenizin renk ve yazı tipiyle nasıl göründüğüne bakın. Esc ile vazgeçebilir veya Bu bölümü ekle ile iletişimin önüne yerleştirebilirsiniz. Bölüm adını sürükleyerek de konum seçebilirsiniz. Mağaza kopyalarında ürünler gizlidir. Satışa açmadan önce stok ve kodları girin.

@@ -52,7 +52,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Klinik için üç başlangıç ve sunuculu randevu akışı.
 - [x] Restoran için üç kompozisyon ve kişi sayısına göre rezervasyon.
 - [x] Mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
-- [ ] Diğer sektörler, bağımsız bölüm kilitleri, aramalı bileşenler ve medya işleme.
+- [x] Arama, kategori ve önizlemeli bileşen kütüphanesi.
+- [ ] Diğer sektörler, bağımsız bölüm kilitleri ve medya işleme.
 
 ## P4 · İşletme
 - [x] Randevu taşıma ve saat değişikliklerinin geçmişi.
