@@ -240,3 +240,7 @@ Serbest ızgarada kartın konum çubuğunu veya sağ kenarını sürüklerken ye
 **Yeni site oluştur → Fotoğrafçılık** altında üç başlangıç bulunur. Gece günlüğü saha notları ve seçkilerle açılır. Ürün kataloğu sol menü, seri ve çekim sorularını kullanır. Yemek hikâyesinde dergi başlığı, bölünmüş kapak ve mozaik seçki bulunur. Fotoğrafları ve açıklamalarını kendi içeriğinle değiştir.
 
 Tasarım seçeneklerinden **Portfolyo fotoğraflarını büyüt** açıldığında, indirilen sitede fotoğrafı tıklayarak veya odaktayken Enter ile büyütebilirsin. Sağ ve sol oklarla gez, Esc ile kapat. Odak ilgili görsele döner.
+
+### Konaklama
+
+**Yeni site oluştur → Konaklama** altında Avlu, Kıyı ve Kuzey projeleri bulunur. Açıklamaları, saatleri ve örnek iletişim adresini işletmeye göre değiştir. Tasarım seçeneklerinden **Konaklama bilgi talebi** açıldığında geçerli e-posta adresi olan sayfalarda ziyaretçi tarih ve konuk sayısını girebilir. **Talebi hazırla** gece sayısını hesaplayıp bir metin oluşturur. Ziyaretçi e-posta uygulamasını açıp taslağı kendisi gönderebilir. Bu akış müsaitlik sorgulamaz, oda ayırmaz ve ödeme almaz.

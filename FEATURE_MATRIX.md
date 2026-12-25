@@ -43,3 +43,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Kayıtlı biçimler | Çalışıyor ve doğrulandı | Üç motorda kaydetme, çoklu uygulama, silme ve geri alma |
 | Kenar yakalama | Çalışıyor ve doğrulandı | Bölüm panelindeki serbest ızgara çubuğunda fareyle taşıma ve genişlik ayarı |
 | Fotoğrafçılık | Çalışıyor ve doğrulandı | Üç farklı sayfa yapısı ve klavyeli galeri üç motorda bağımsız HTML ile geçti |
+| Konaklama | Kısmen çalışıyor | Üç başlangıç, tarih ve konuk sayısıyla taslak oluşturma geçti. Canlı müsaitlik ve oda ayırma eksik |

@@ -168,6 +168,8 @@ function refresh(sync=true,reset=false){
       attachPreviewEditor(doc);
       attachLayerMarquee(doc);
       paintLayers(doc);
+      if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
+      if(doc.querySelector('form.stay'))mountStay(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
       frame.contentWindow.scrollTo(0,scroll);
       doc.addEventListener('click',e=>{
@@ -718,7 +720,16 @@ function wizard(){
     const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
     card.prepend(image);photography.append(card);
   }
-  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,
+  const stays=el('div','','photo-start photo-samples');
+  for(const [key,label] of Object.entries(stayStarters)){
+    const sample=stayProject(key),card=button(label,()=>add(stayProject(key)));
+    const visual=el('span');
+    if(sample.pages[0].image){
+      const img=el('img');img.src=sample.pages[0].image;img.alt='';visual.append(img);
+    }else visual.innerHTML=artwork(sample.art,sample.color);
+    card.prepend(visual);stays.append(card);
+  }
+  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,el('h3','Konaklama'),stays,
     el('h3','Kendi siteni oluştur'),
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),

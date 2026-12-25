@@ -169,37 +169,6 @@ function mountExperience(doc){
   const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
   const one=s=>doc.querySelector(s);
   const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(use('lightbox')){
-    const pictures=[...doc.querySelectorAll('.portfolio [data-row] > img')];
-    if(pictures.length){
-      const dialog=node('dialog'),large=node('img'),caption=node('p'),tools=node('div');
-      dialog.className='photo-viewer';dialog.setAttribute('aria-label','Fotoğraf gösterimi');
-      caption.setAttribute('aria-live','polite');
-      let index=0;
-      function show(i){
-        index=(i+pictures.length)%pictures.length;
-        const image=pictures[index];
-        large.src=image.src;large.alt=image.alt;
-        caption.textContent=(index+1)+' / '+pictures.length+' · '+(image.closest('[data-row]').querySelector('h3')?.textContent||image.alt);
-      }
-      const close=button('Kapat',()=>dialog.close());
-      if(pictures.length>1)tools.append(button('Önceki',()=>show(index-1)),button('Sonraki',()=>show(index+1)));
-      tools.append(close);
-      dialog.append(large,caption,tools);body.append(dialog);
-      dialog.onkeydown=e=>{
-        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-          e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
-        }
-      };
-      pictures.forEach((image,i)=>{
-        const trigger=button('',()=>{show(i);dialog.showModal();close.focus();});
-        trigger.className='photo-open';
-        trigger.setAttribute('aria-label','Büyüt · '+(image.alt||'Fotoğraf '+(i+1)));
-        trigger.setAttribute('aria-haspopup','dialog');
-        image.replaceWith(trigger);trigger.append(image);
-      });
-    }
-  }
   const theme=one('.switch-mode');
   if(theme)theme.onclick=()=>theme.setAttribute('aria-pressed',String(body.classList.toggle('alternate')));
   const clock=one('.announcement time');
@@ -524,3 +493,87 @@ dialog.photo-viewer div{display:flex;flex-wrap:wrap;justify-content:center;gap:8
 dialog.photo-viewer button{min-height:44px;padding:8px 13px;color:inherit;background:transparent;border:1px solid #aaa;cursor:pointer}
 dialog.photo-viewer button:focus-visible,.photo-open:focus-visible{outline:3px solid #ffb347;outline-offset:3px}
 `;
+
+const stayCSS=`
+#contact .stay{flex:1 0 100%;min-width:0;border-top:1px solid currentColor;padding-top:2rem}
+#contact .stay-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;align-items:end}
+.stay label{display:grid;min-width:0;gap:8px;font-size:16px;font-weight:600}
+.stay :is(input,button){min-width:0;width:100%;font:inherit;min-height:48px;padding:10px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit}
+.stay button{background:var(--ink);color:var(--a);border-color:var(--ink);cursor:pointer}
+#contact .stay :is(p,a){font-size:16px;line-height:1.55;margin:12px 0;max-width:64ch}
+#contact .stay a[hidden]{display:none}
+.stay :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+`;
+function mountStay(doc){
+  const form=doc.querySelector('form.stay');
+  if(!form)return;
+  const {arrival,departure,guests}=form.elements;
+  const result=form.querySelector('[role=status]'),link=form.querySelector('a');
+  const today=()=>{
+    const d=new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  };
+  arrival.min=today();
+  function clear(){
+    result.textContent='';link.hidden=true;link.removeAttribute('href');
+    departure.setCustomValidity('');
+  }
+  form.oninput=clear;
+  form.onsubmit=event=>{
+    event.preventDefault();clear();
+    arrival.min=today();
+    if(!form.reportValidity())return;
+    const nights=(departure.valueAsNumber-arrival.valueAsNumber)/86400000;
+    if(!(nights>0)){
+      departure.setCustomValidity('Çıkış tarihi girişten sonra olmalı.');departure.reportValidity();return;
+    }
+    const date=input=>input.value.split('-').reverse().join('.');
+    const text=date(arrival)+' giriş, '+date(departure)+' çıkış, '+nights+' gece, '+guests.value+' konuk için müsaitlik ve fiyat bilgisi alabilir miyim?';
+    result.textContent=text;
+    link.href='mailto:'+form.dataset.email+'?subject='+encodeURIComponent('Konaklama talebi')+'&body='+encodeURIComponent(text);
+    link.hidden=false;
+  };
+}
+
+function mountViewer(doc){
+  const body=doc.body;
+  const node=(tag,label='')=>{const n=doc.createElement(tag);n.textContent=label;return n;};
+  const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
+  if(doc.body.classList.contains('fx-lightbox')){
+    const pictures=[...doc.querySelectorAll('.portfolio [data-row] > img')];
+    if(pictures.length){
+      const dialog=node('dialog'),large=node('img'),caption=node('p'),tools=node('div');
+      dialog.className='photo-viewer';dialog.setAttribute('aria-label','Fotoğraf gösterimi');
+      caption.setAttribute('aria-live','polite');
+      let index=0;
+      function show(i){
+        index=(i+pictures.length)%pictures.length;
+        const image=pictures[index];
+        large.src=image.src;large.alt=image.alt;
+        caption.textContent=(index+1)+' / '+pictures.length+' · '+(image.closest('[data-row]').querySelector('h3')?.textContent||image.alt);
+      }
+      const close=button('Kapat',()=>dialog.close());
+      if(pictures.length>1)tools.append(button('Önceki',()=>show(index-1)),button('Sonraki',()=>show(index+1)));
+      tools.append(close);
+      dialog.append(large,caption,tools);body.append(dialog);
+      dialog.onkeydown=e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
+        }
+      };
+      pictures.forEach((image,i)=>{
+        const trigger=button('',()=>{show(i);dialog.showModal();close.focus();});
+        trigger.className='photo-open';
+        trigger.setAttribute('aria-label','Büyüt · '+(image.alt||'Fotoğraf '+(i+1)));
+        trigger.setAttribute('aria-haspopup','dialog');
+        image.replaceWith(trigger);trigger.append(image);
+      });
+    }
+  }
+}
+function experienceScript(flags){
+  const scripts=[mountExperience];
+  if(flags.lightbox)scripts.push(mountViewer);
+  if(flags.stay)scripts.push(mountStay);
+  return scripts.map(fn=>'('+fn.toString()+')(document);').join('\n');
+}

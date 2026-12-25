@@ -412,3 +412,24 @@ test('Photography projects keep three independent compositions and package their
   }
   assert.equal(structures.size,3);
 });
+
+test('Lodging starters use distinct editable structures and include only the selected optional runtime',()=>{
+  const {stayProject,stayStarters}=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
+    '\n;({stayProject,stayStarters})',{URL,TextEncoder,Blob,atob,structuredClone});
+  const plans=new Set();
+  for(const key in stayStarters){
+    const p=verifyProject(stayProject(key));
+    assert.equal(p.sector,'Konaklama');
+    plans.add(p.pages[0].blocks.map(b=>b.kind).join('-'));
+    const entries=siteEntries(p);
+    assert.match(entries.get('index.html'),/class="stay"/);
+    assert.match(entries.get('experience.js'),/function mountStay/);
+    assert.doesNotMatch(entries.get('experience.js'),/function mountViewer/);
+    p.effects.stay=false;
+    assert.doesNotMatch(render(p),/class="stay"|function mountStay/);
+    p.effects.stay=true;p.contact='';
+    assert.doesNotMatch(render(p),/class="stay"/);
+  }
+  assert.equal(plans.size,3);
+  assert.doesNotMatch(siteEntries(examples.photoProject('negative')).get('experience.js'),/function mountStay/);
+});

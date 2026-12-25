@@ -118,7 +118,7 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
   const enhanced=edition||styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
   const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer></script>':
-    '<script>('+mountExperience.toString()+')(document);</script>';
+    '<script>'+experienceScript(flags)+'</script>';
   const end=opts.deadline+'+03:00';
   const clock=opts.deadline&&Number.isFinite(Date.parse(end))?`<time datetime="${esc(end)}"></time>`:'';
   const notice=opts.notice.trim()?`<div class="announcement">${esc(opts.notice)}${clock}</div>`:'';
@@ -144,11 +144,19 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const links=`<nav>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
   const navigation=flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
   const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
+  const inquiry=flags.stay&&validEmail(p.contact)&&runtime!=='off'?`<form class="stay" data-email="${esc(p.contact)}">
+    <h3>Konaklama talebi</h3>
+    <p>Müsaitlik ve fiyat sormak için e-posta taslağı hazırla. Rezervasyon için işletmenin yanıtını bekle.</p>
+    <div class="stay-fields"><label>Giriş tarihi<input type="date" name="arrival" required></label>
+    <label>Çıkış tarihi<input type="date" name="departure" required></label>
+    <label>Konuk sayısı<input type="number" name="guests" required min="1" max="99" value="2"></label>
+    <button type="submit">Talebi hazırla</button></div>
+    <p role="status"></p><a hidden>E-posta uygulamasında aç</a></form>`:'';
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ${directionIcon}</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
     <p>${esc(p.address)}</p>
-    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ${directionIcon}</a>`:''}</div></section>`;
+    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ${directionIcon}</a>`:''}</div>${inquiry}</section>`;
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
@@ -161,7 +169,7 @@ ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:u
 *{box-sizing:border-box}body{margin:0;--a:${color};--ink:${ink(color)};background:#faf9f6;color:#181921;font:16px Arial,sans-serif;overflow-wrap:anywhere}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,#contact{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 header,footer{padding:24px 6%;font-size:14px}header>a{font-size:23px;font-weight:700;letter-spacing:-1px;max-width:100%}
-header>a:before{content:'✳︎';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
+header>a:before{content:'✦';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
 section{padding:6%}#intro{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(480px,53vw,800px)}
 .visual{position:absolute;inset:0 0 0 29%;z-index:-1}.visual>*{display:block;width:100%;height:100%;object-fit:cover}
 .wide header,.wide #intro{background:#0a0d19;color:white}.wide header>a:before,.wide .copy small{color:var(--a)}
@@ -393,6 +401,7 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
 ${flags.lightbox?viewerCSS:''}
+${inquiry?stayCSS:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);

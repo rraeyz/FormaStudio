@@ -58,3 +58,4 @@
 - Seçilen kartın biçimlerini adlandırarak saklama, diğer kartlara uygulama ve geri alma eklendi.
 - Serbest ızgarada taşıma ve genişlik değişikliğinde komşu kart kenarlarına yakalama eklendi.
 - Üç fotoğrafçılık başlangıcı ve klavyeyle gezilebilen portfolyo galerisi eklendi.
+- Avlu, Kıyı ve Kuzey konaklama başlangıçları ve tarih kontrollü konaklama talebi taslağı eklendi.

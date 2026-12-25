@@ -80,3 +80,5 @@ Müşteri daveti client_shares tablosunda bir üyelik, proje ve sürüme bağlan
 Değerlendirme kaydı client_reviews tablosunda paylaşım ve sürüm başına tektir. SQLite aynı yazma işleminde rolü, süreyi, etkin üyeliği, proje kimliğini ve sürümü kontrol eder. Yalnızca yönetici geçmişi görür. Kararlar proje JSON'una ve dışa aktarılan siteye girmez. Üyelik kaldırma ve ekip yedeğini geri yükleme paylaşımı ve bağlı kararları temizler.
 
 Kart biçimleri proje içinde en fazla 50 öğelik cardPresets dizisinde tutulur. Her öğe ad, doğrulanmış cardStyle ve cardBreaks alanlarından oluşur. Uygulama bağımsız kopyalar üretir. Kayıtlı biçim dizisi müşteri sürümüne veya yayımlanan HTML dosyasına girmez.
+
+experienceScript, galeri ile konaklama talebi kodunu etkin seçeneklere göre HTML ve experience.js dosyasına ekler. Düzenleyici korumalı önizlemede işlevleri doğrudan çağırır.

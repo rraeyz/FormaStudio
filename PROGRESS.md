@@ -144,3 +144,6 @@ model.js, editor.js, studio.css, FormaStudio.html, tests/workspace.mjs, tests/sn
 
 ## P3 · Fotoğrafçılık
 model.js, editor.js, engine.js, experience.js, studio.css, FormaStudio.html, tests/site.mjs, tests/photography.py ve CI değişti. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/photography.py geçti. Yerel örnek görseller yeniden kullanıldı. Sıradaki sektör konaklama. Oda seçkisi, konuk evi günlüğü ve etkinlik odaklı üç ayrı düzen kur. Gerçek müsaitlik sunucuda doğrulanana kadar rezervasyon sözü verme.
+
+## P3 · Konaklama
+model.js, editor.js, experience.js, engine.js, export.js, studio.css, FormaStudio.html, tests/site.mjs, tests/stays.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/stays.py ile tests/photography.py geçti. Gerçek rezervasyon yok. Sonraki adım klinik sektöründe üç ayrı düzen kurup mevcut randevu hizmetiyle bağımsız sunucu çıktısını doğrulamak.

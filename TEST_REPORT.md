@@ -160,3 +160,8 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 395 Node testi geçti. tests/photography.py üç motorda üç farklı projeyi tek HTML olarak indirdi. Her dosyada 11 genişlikte yatay taşma, bölüm sırası, Enter, sağ ok, Esc ve odağın dönüşü denetlendi. ZIP içerik haritası Node ile doğrulandı.
 
 [Gece günlüğü](docs/cinema-390.png) · [Ürün kataloğu](docs/catalog-1440.png) · [Yemek hikâyesi](docs/studio-390.png)
+
+### Konaklama
+396 Node testi geçti. tests/stays.py üç motorda üç HTML çıktısını 11 genişlikte doğruladı. Aynı gün çıkışı reddedildi, artık yılda iki gecelik taslak üretildi, konuk sayısı değişince eski bağlantı kaldırıldı. E-posta gönderilmedi. tests/photography.py üç motorda yeniden geçti.
+
+[Avlu](docs/stay-journal-390.png) · [Konaklama talebi](docs/stay-request.png)

@@ -340,6 +340,7 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
  .photo-start.photo-samples{grid-template-columns:repeat(3,minmax(0,1fr))}
  .photo-samples button:nth-child(3){grid-column:auto}
 }
+.photo-samples svg{display:block;width:100%;height:128px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -1137,7 +1138,7 @@ const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',g
   future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal',deco:'Art Deco',nordic:'İskandinav',swiss:'Swiss Design',maximal:'Maksimalist',soft:'Soft UI',technical:'Teknolojik'};
 const entrances={slide:'Yukarı kaydır',fade:'Solma',zoom:'Yakınlaş',side:'Soldan kaydır'};
 const extras={
-  lightbox:'Portfolyo fotoğraflarını büyüt',rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
+  stay:'Konaklama bilgi talebi',lightbox:'Portfolyo fotoğraflarını büyüt',rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
   gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
   search:'Ürün arama ve sıralama',categories:'Kategori filtresi',favorites:'Favoriler',compare:'Ürün karşılaştırma',quick:'Hızlı görünüm'
 };
@@ -1411,6 +1412,53 @@ function snapGridBox(row,delta,resizing,edges){
   return {offset:offset+(resizing?0:step),span:span+(resizing?step:0),guide};
 }
 
+const stayStarters={courtyard:'Avlu · Taş evler',coast:'Kıyı · Konuk evi',summit:'Kuzey · Gözlem kampı'};
+function stayProject(key){
+  const project=fresh(briefs.findIndex(b=>b[0]==='Konaklama'));
+  const page=project.pages[0],intro=page.blocks[0],contact=page.blocks.at(-1);
+  project.effects={stay:true};
+  const section=(kind,title,items,placement='auto')=>({kind,title,placement,rows:items.map(row)});
+  if(key==='courtyard'){
+    Object.assign(project,{layout:'Dergi',shell:'center',font:'serif',art:'arch',color:'#87442a'});
+    Object.assign(page,{title:'Avluda bir sabah',tag:'Urla  /  Konuk evleri',description:'İki taş ev, gölgeli bir avlu. Kahvaltıyı dut ağacının altında, köy fırınından gelen ekmeklerle hazırlıyoruz.',cta:'Evleri karşılaştır'});
+    page.blocks=[intro,section('features','Evler',[
+      ['2 konuk  /  32 m²','Kemer','Avluyla aynı katta. Çift kişilik yatak, basamaksız giriş ve küçük bir okuma köşesi.'],
+      ['3 konuk  /  48 m²','Teras','Dış merdivenle çıkılan üst kat. Ayrı oturma alanı ve bağlara bakan teras.']
+    ],'pair'),section('faq','Planlama',[
+      ['Saatler','Giriş ve çıkış ne zaman?','Giriş 15.00’ten sonra, çıkış 11.00’e kadar. Bavullarını erken bırakabilirsin.'],
+      ['Yol','Aracımı nereye bırakabilirim?','Köy meydanındaki otoparktan eve yürüyerek beş dakikada ulaşabilirsin.']
+    ]),contact];
+  }else if(key==='coast'){
+    Object.assign(project,{brand:'Kıyı',layout:'Tuval',shell:'print',font:'serif',art:'sun',color:'#b65235'});
+    Object.assign(page,{title:'Ada günleri',tag:'Bozcaada  /  Eski liman',description:'Sabah ilk feribotla başlar. Limana iki sokak mesafedeki konuk evimizden adayı yürüyerek keşfet.',cta:'Ada defterini aç'});
+    const guide=section('story','Ada defteri',[
+      ['Sabah','Uzun kahvaltı','Mutfağın kapısı sekizde açılır. Bahçeden gelen domates, kekik ve zeytinle güne başla.'],
+      ['Öğleden sonra','Çarşıya doğru','Seramik atölyelerine uğra. Güneş alçalınca eski değirmene doğru patikayı takip et.']
+    ]);
+    for(const [i,item] of guide.rows.entries()){
+      item.image=i?photoSets.torna[0]:photoSets.suma[0];
+      item.alt=i?'Toprak vazo ve kâseler':'Otlar ve ekmekle hazırlanan sofra';
+    }
+    page.blocks=[intro,guide,section('articles','Konaklama',[
+      ['Bahçe katı','İki kişilik oda','İncir ağacına bakan pencere, iki ayrı yatak ve duşlu banyo.'],
+      ['Üst kat','Aile odası','Liman manzaralı balkon, bir çift kişilik yatak ve iki tek kişilik yatak.']
+    ],'pair'),contact];
+  }else if(key==='summit'){
+    Object.assign(project,{brand:'Kuzey',layout:'Sinema',shell:'tech',font:'sans',color:'#d8edb5'});
+    Object.assign(page,{image:photoSets.atlas[0],alt:'Gece göğünün altında gözlemevi kubbesi',mobileFocus:'70% center',
+      title:'Göğe yakın bir gece',tag:'Erzurum  /  Gözlem kampı',description:'Akşam teleskop başında, gece dağ evinde. Kendi ekipmanını getirebilir ya da ortak teleskobu kullanabilirsin.',cta:'Programı gör'});
+    page.blocks=[intro,section('schedule','Kamp akışı',[
+      ['16.00','Dağ evine giriş','İki kişilik odalara yerleşme ve sıcak çay.'],
+      ['18.30','Sırt yürüyüşü','Gün batımından önce işaretli patikadan terasa çıkış.'],
+      ['21.00','Gözlem','Açık havada yıldız turu, bulutlu gecelerde harita atölyesi.']
+    ]),section('features','Yanına al',[
+      ['01','Kat kat giyin','Gece sıcaklığı düştüğü için rüzgâr kesen bir mont getir.'],
+      ['02','Kırmızı ışık','Gece görüşünü korumak için kırmızı filtreli bir el feneri kullan.']
+    ],'pair'),contact];
+  }else throw Error('Bilinmeyen konaklama örneği');
+  return project;
+}
+
 ;
 // Generated CSS and optional browser behavior live together so portable exports
 // need no CDN and server exports can use a separate script under their CSP.
@@ -1583,37 +1631,6 @@ function mountExperience(doc){
   const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
   const one=s=>doc.querySelector(s);
   const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(use('lightbox')){
-    const pictures=[...doc.querySelectorAll('.portfolio [data-row] > img')];
-    if(pictures.length){
-      const dialog=node('dialog'),large=node('img'),caption=node('p'),tools=node('div');
-      dialog.className='photo-viewer';dialog.setAttribute('aria-label','Fotoğraf gösterimi');
-      caption.setAttribute('aria-live','polite');
-      let index=0;
-      function show(i){
-        index=(i+pictures.length)%pictures.length;
-        const image=pictures[index];
-        large.src=image.src;large.alt=image.alt;
-        caption.textContent=(index+1)+' / '+pictures.length+' · '+(image.closest('[data-row]').querySelector('h3')?.textContent||image.alt);
-      }
-      const close=button('Kapat',()=>dialog.close());
-      if(pictures.length>1)tools.append(button('Önceki',()=>show(index-1)),button('Sonraki',()=>show(index+1)));
-      tools.append(close);
-      dialog.append(large,caption,tools);body.append(dialog);
-      dialog.onkeydown=e=>{
-        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-          e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
-        }
-      };
-      pictures.forEach((image,i)=>{
-        const trigger=button('',()=>{show(i);dialog.showModal();close.focus();});
-        trigger.className='photo-open';
-        trigger.setAttribute('aria-label','Büyüt · '+(image.alt||'Fotoğraf '+(i+1)));
-        trigger.setAttribute('aria-haspopup','dialog');
-        image.replaceWith(trigger);trigger.append(image);
-      });
-    }
-  }
   const theme=one('.switch-mode');
   if(theme)theme.onclick=()=>theme.setAttribute('aria-pressed',String(body.classList.toggle('alternate')));
   const clock=one('.announcement time');
@@ -1939,6 +1956,90 @@ dialog.photo-viewer button{min-height:44px;padding:8px 13px;color:inherit;backgr
 dialog.photo-viewer button:focus-visible,.photo-open:focus-visible{outline:3px solid #ffb347;outline-offset:3px}
 `;
 
+const stayCSS=`
+#contact .stay{flex:1 0 100%;min-width:0;border-top:1px solid currentColor;padding-top:2rem}
+#contact .stay-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;align-items:end}
+.stay label{display:grid;min-width:0;gap:8px;font-size:16px;font-weight:600}
+.stay :is(input,button){min-width:0;width:100%;font:inherit;min-height:48px;padding:10px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit}
+.stay button{background:var(--ink);color:var(--a);border-color:var(--ink);cursor:pointer}
+#contact .stay :is(p,a){font-size:16px;line-height:1.55;margin:12px 0;max-width:64ch}
+#contact .stay a[hidden]{display:none}
+.stay :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+`;
+function mountStay(doc){
+  const form=doc.querySelector('form.stay');
+  if(!form)return;
+  const {arrival,departure,guests}=form.elements;
+  const result=form.querySelector('[role=status]'),link=form.querySelector('a');
+  const today=()=>{
+    const d=new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  };
+  arrival.min=today();
+  function clear(){
+    result.textContent='';link.hidden=true;link.removeAttribute('href');
+    departure.setCustomValidity('');
+  }
+  form.oninput=clear;
+  form.onsubmit=event=>{
+    event.preventDefault();clear();
+    arrival.min=today();
+    if(!form.reportValidity())return;
+    const nights=(departure.valueAsNumber-arrival.valueAsNumber)/86400000;
+    if(!(nights>0)){
+      departure.setCustomValidity('Çıkış tarihi girişten sonra olmalı.');departure.reportValidity();return;
+    }
+    const date=input=>input.value.split('-').reverse().join('.');
+    const text=date(arrival)+' giriş, '+date(departure)+' çıkış, '+nights+' gece, '+guests.value+' konuk için müsaitlik ve fiyat bilgisi alabilir miyim?';
+    result.textContent=text;
+    link.href='mailto:'+form.dataset.email+'?subject='+encodeURIComponent('Konaklama talebi')+'&body='+encodeURIComponent(text);
+    link.hidden=false;
+  };
+}
+
+function mountViewer(doc){
+  const body=doc.body;
+  const node=(tag,label='')=>{const n=doc.createElement(tag);n.textContent=label;return n;};
+  const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
+  if(doc.body.classList.contains('fx-lightbox')){
+    const pictures=[...doc.querySelectorAll('.portfolio [data-row] > img')];
+    if(pictures.length){
+      const dialog=node('dialog'),large=node('img'),caption=node('p'),tools=node('div');
+      dialog.className='photo-viewer';dialog.setAttribute('aria-label','Fotoğraf gösterimi');
+      caption.setAttribute('aria-live','polite');
+      let index=0;
+      function show(i){
+        index=(i+pictures.length)%pictures.length;
+        const image=pictures[index];
+        large.src=image.src;large.alt=image.alt;
+        caption.textContent=(index+1)+' / '+pictures.length+' · '+(image.closest('[data-row]').querySelector('h3')?.textContent||image.alt);
+      }
+      const close=button('Kapat',()=>dialog.close());
+      if(pictures.length>1)tools.append(button('Önceki',()=>show(index-1)),button('Sonraki',()=>show(index+1)));
+      tools.append(close);
+      dialog.append(large,caption,tools);body.append(dialog);
+      dialog.onkeydown=e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
+        }
+      };
+      pictures.forEach((image,i)=>{
+        const trigger=button('',()=>{show(i);dialog.showModal();close.focus();});
+        trigger.className='photo-open';
+        trigger.setAttribute('aria-label','Büyüt · '+(image.alt||'Fotoğraf '+(i+1)));
+        trigger.setAttribute('aria-haspopup','dialog');
+        image.replaceWith(trigger);trigger.append(image);
+      });
+    }
+  }
+}
+function experienceScript(flags){
+  const scripts=[mountExperience];
+  if(flags.lightbox)scripts.push(mountViewer);
+  if(flags.stay)scripts.push(mountStay);
+  return scripts.map(fn=>'('+fn.toString()+')(document);').join('\n');
+}
+
 ;
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
@@ -2060,7 +2161,7 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
   const enhanced=edition||styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
   const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer><\/script>':
-    '<script>('+mountExperience.toString()+')(document);<\/script>';
+    '<script>'+experienceScript(flags)+'<\/script>';
   const end=opts.deadline+'+03:00';
   const clock=opts.deadline&&Number.isFinite(Date.parse(end))?`<time datetime="${esc(end)}"></time>`:'';
   const notice=opts.notice.trim()?`<div class="announcement">${esc(opts.notice)}${clock}</div>`:'';
@@ -2086,11 +2187,19 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const links=`<nav>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
   const navigation=flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
   const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
+  const inquiry=flags.stay&&validEmail(p.contact)&&runtime!=='off'?`<form class="stay" data-email="${esc(p.contact)}">
+    <h3>Konaklama talebi</h3>
+    <p>Müsaitlik ve fiyat sormak için e-posta taslağı hazırla. Rezervasyon için işletmenin yanıtını bekle.</p>
+    <div class="stay-fields"><label>Giriş tarihi<input type="date" name="arrival" required></label>
+    <label>Çıkış tarihi<input type="date" name="departure" required></label>
+    <label>Konuk sayısı<input type="number" name="guests" required min="1" max="99" value="2"></label>
+    <button type="submit">Talebi hazırla</button></div>
+    <p role="status"></p><a hidden>E-posta uygulamasında aç</a></form>`:'';
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ${directionIcon}</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
     <p>${esc(p.address)}</p>
-    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ${directionIcon}</a>`:''}</div></section>`;
+    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ${directionIcon}</a>`:''}</div>${inquiry}</section>`;
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
@@ -2103,7 +2212,7 @@ ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:u
 *{box-sizing:border-box}body{margin:0;--a:${color};--ink:${ink(color)};background:#faf9f6;color:#181921;font:16px Arial,sans-serif;overflow-wrap:anywhere}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,#contact{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 header,footer{padding:24px 6%;font-size:14px}header>a{font-size:23px;font-weight:700;letter-spacing:-1px;max-width:100%}
-header>a:before{content:'✳︎';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
+header>a:before{content:'✦';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
 section{padding:6%}#intro{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(480px,53vw,800px)}
 .visual{position:absolute;inset:0 0 0 29%;z-index:-1}.visual>*{display:block;width:100%;height:100%;object-fit:cover}
 .wide header,.wide #intro{background:#0a0d19;color:white}.wide header>a:before,.wide .copy small{color:var(--a)}
@@ -2335,6 +2444,7 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
 ${flags.lightbox?viewerCSS:''}
+${inquiry?stayCSS:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
@@ -2416,7 +2526,7 @@ function siteEntries(project){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
-    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js','('+mountExperience.toString()+')(document);');
+    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags));
     entries.set(file,html);
   });
   const base=baseURL(p);
@@ -5296,6 +5406,8 @@ function refresh(sync=true,reset=false){
       attachPreviewEditor(doc);
       attachLayerMarquee(doc);
       paintLayers(doc);
+      if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
+      if(doc.querySelector('form.stay'))mountStay(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
       frame.contentWindow.scrollTo(0,scroll);
       doc.addEventListener('click',e=>{
@@ -5846,7 +5958,16 @@ function wizard(){
     const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
     card.prepend(image);photography.append(card);
   }
-  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,
+  const stays=el('div','','photo-start photo-samples');
+  for(const [key,label] of Object.entries(stayStarters)){
+    const sample=stayProject(key),card=button(label,()=>add(stayProject(key)));
+    const visual=el('span');
+    if(sample.pages[0].image){
+      const img=el('img');img.src=sample.pages[0].image;img.alt='';visual.append(img);
+    }else visual.innerHTML=artwork(sample.art,sample.color);
+    card.prepend(visual);stays.append(card);
+  }
+  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,el('h3','Konaklama'),stays,
     el('h3','Kendi siteni oluştur'),
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),

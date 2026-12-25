@@ -613,7 +613,7 @@ const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',g
   future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal',deco:'Art Deco',nordic:'İskandinav',swiss:'Swiss Design',maximal:'Maksimalist',soft:'Soft UI',technical:'Teknolojik'};
 const entrances={slide:'Yukarı kaydır',fade:'Solma',zoom:'Yakınlaş',side:'Soldan kaydır'};
 const extras={
-  lightbox:'Portfolyo fotoğraflarını büyüt',rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
+  stay:'Konaklama bilgi talebi',lightbox:'Portfolyo fotoğraflarını büyüt',rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
   gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
   search:'Ürün arama ve sıralama',categories:'Kategori filtresi',favorites:'Favoriler',compare:'Ürün karşılaştırma',quick:'Hızlı görünüm'
 };
@@ -885,4 +885,51 @@ function snapGridBox(row,delta,resizing,edges){
     }
   }
   return {offset:offset+(resizing?0:step),span:span+(resizing?step:0),guide};
+}
+
+const stayStarters={courtyard:'Avlu · Taş evler',coast:'Kıyı · Konuk evi',summit:'Kuzey · Gözlem kampı'};
+function stayProject(key){
+  const project=fresh(briefs.findIndex(b=>b[0]==='Konaklama'));
+  const page=project.pages[0],intro=page.blocks[0],contact=page.blocks.at(-1);
+  project.effects={stay:true};
+  const section=(kind,title,items,placement='auto')=>({kind,title,placement,rows:items.map(row)});
+  if(key==='courtyard'){
+    Object.assign(project,{layout:'Dergi',shell:'center',font:'serif',art:'arch',color:'#87442a'});
+    Object.assign(page,{title:'Avluda bir sabah',tag:'Urla  /  Konuk evleri',description:'İki taş ev, gölgeli bir avlu. Kahvaltıyı dut ağacının altında, köy fırınından gelen ekmeklerle hazırlıyoruz.',cta:'Evleri karşılaştır'});
+    page.blocks=[intro,section('features','Evler',[
+      ['2 konuk  /  32 m²','Kemer','Avluyla aynı katta. Çift kişilik yatak, basamaksız giriş ve küçük bir okuma köşesi.'],
+      ['3 konuk  /  48 m²','Teras','Dış merdivenle çıkılan üst kat. Ayrı oturma alanı ve bağlara bakan teras.']
+    ],'pair'),section('faq','Planlama',[
+      ['Saatler','Giriş ve çıkış ne zaman?','Giriş 15.00’ten sonra, çıkış 11.00’e kadar. Bavullarını erken bırakabilirsin.'],
+      ['Yol','Aracımı nereye bırakabilirim?','Köy meydanındaki otoparktan eve yürüyerek beş dakikada ulaşabilirsin.']
+    ]),contact];
+  }else if(key==='coast'){
+    Object.assign(project,{brand:'Kıyı',layout:'Tuval',shell:'print',font:'serif',art:'sun',color:'#b65235'});
+    Object.assign(page,{title:'Ada günleri',tag:'Bozcaada  /  Eski liman',description:'Sabah ilk feribotla başlar. Limana iki sokak mesafedeki konuk evimizden adayı yürüyerek keşfet.',cta:'Ada defterini aç'});
+    const guide=section('story','Ada defteri',[
+      ['Sabah','Uzun kahvaltı','Mutfağın kapısı sekizde açılır. Bahçeden gelen domates, kekik ve zeytinle güne başla.'],
+      ['Öğleden sonra','Çarşıya doğru','Seramik atölyelerine uğra. Güneş alçalınca eski değirmene doğru patikayı takip et.']
+    ]);
+    for(const [i,item] of guide.rows.entries()){
+      item.image=i?photoSets.torna[0]:photoSets.suma[0];
+      item.alt=i?'Toprak vazo ve kâseler':'Otlar ve ekmekle hazırlanan sofra';
+    }
+    page.blocks=[intro,guide,section('articles','Konaklama',[
+      ['Bahçe katı','İki kişilik oda','İncir ağacına bakan pencere, iki ayrı yatak ve duşlu banyo.'],
+      ['Üst kat','Aile odası','Liman manzaralı balkon, bir çift kişilik yatak ve iki tek kişilik yatak.']
+    ],'pair'),contact];
+  }else if(key==='summit'){
+    Object.assign(project,{brand:'Kuzey',layout:'Sinema',shell:'tech',font:'sans',color:'#d8edb5'});
+    Object.assign(page,{image:photoSets.atlas[0],alt:'Gece göğünün altında gözlemevi kubbesi',mobileFocus:'70% center',
+      title:'Göğe yakın bir gece',tag:'Erzurum  /  Gözlem kampı',description:'Akşam teleskop başında, gece dağ evinde. Kendi ekipmanını getirebilir ya da ortak teleskobu kullanabilirsin.',cta:'Programı gör'});
+    page.blocks=[intro,section('schedule','Kamp akışı',[
+      ['16.00','Dağ evine giriş','İki kişilik odalara yerleşme ve sıcak çay.'],
+      ['18.30','Sırt yürüyüşü','Gün batımından önce işaretli patikadan terasa çıkış.'],
+      ['21.00','Gözlem','Açık havada yıldız turu, bulutlu gecelerde harita atölyesi.']
+    ]),section('features','Yanına al',[
+      ['01','Kat kat giyin','Gece sıcaklığı düştüğü için rüzgâr kesen bir mont getir.'],
+      ['02','Kırmızı ışık','Gece görüşünü korumak için kırmızı filtreli bir el feneri kullan.']
+    ],'pair'),contact];
+  }else throw Error('Bilinmeyen konaklama örneği');
+  return project;
 }

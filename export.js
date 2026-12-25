@@ -66,7 +66,7 @@ function siteEntries(project){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
-    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js','('+mountExperience.toString()+')(document);');
+    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags));
     entries.set(file,html);
   });
   const base=baseURL(p);
