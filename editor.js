@@ -856,12 +856,37 @@ function positionBoard(r,index,update,siblings){
   })));
   return wrap;
 }
+function compareSection(b,edit){
+  const alternatives=sectionAlternatives(b);
+  if(!alternatives.length)return;
+  const options=el('div','','section-options'),preview=el('div');
+  const apply=button('Seçili düzeni uygula',()=>{
+    $('dialog').close();
+    edit(item=>Object.assign(item,choice));
+  },'primary wide');
+  let choice;
+  function display(patch,active){
+    choice=patch;
+    for(const tab of options.children)tab.setAttribute('aria-pressed',String(tab===active));
+    apply.disabled=!patch;
+    preview.replaceChildren(sectionFrame(b.title,{...b,...patch}));
+  }
+  for(const patch of [null,...alternatives]){
+    const title=patch?placements[patch.placement]+' · '+treatments[patch.tone]:'Mevcut düzen';
+    const tab=button(title,()=>display(patch,tab));
+    options.append(tab);
+  }
+  display(alternatives[0],options.children[1]);
+  showDialog('Bölüm düzenini karşılaştır',options,preview,apply);
+}
 function sectionSettings(b,edit){
   const s=styling(b);
   const set=(k,v)=>edit(item=>item[k]=v);
   panel.append(button(s.reusable?'Kütüphaneden çıkar':'Kütüphaneye ekle',()=>set('reusable',!s.reusable),'wide'),
     el('p','Kütüphanedeki bölüm kaynağını izler. Sayfaya eklenen kopya bağımsızdır.'),
     button(s.locked?'Yerleşim kilidini aç':'Yerleşimi kilitle',()=>set('locked',!s.locked),'wide'),
+    s.locked||s.placement==='free'?el('p',s.locked?'Alternatifler için yerleşim kilidini aç.':'Serbest ızgarayı korumak için otomatik öneriler kapalı.'):
+      button('Bölüm düzenlerini karşılaştır',()=>compareSection(b,edit),'wide'),
     select('Yerleşim',s.placement,placements,v=>set('placement',v)),
     select('Kart stili',s.tone,treatments,v=>set('tone',v)),
     select('Hizalama',s.center?'center':'left',{left:'Sola',center:'Ortaya'},v=>set('center',v==='center')),
@@ -1070,7 +1095,7 @@ function insertSection(item,index){
     tab='blocks';
   });
 }
-function previewSection(label,item,insert){
+function sectionFrame(label,item){
   const frame=el('iframe','','section-preview');
   frame.title=label+' önizlemesi';
   frame.setAttribute('sandbox','');
@@ -1078,6 +1103,10 @@ function previewSection(label,item,insert){
   frame.srcdoc=render({...current(),pages:[q]},0,true,'off').replace('</head>',
     '<style>body>:not(main),main>#intro,main>#contact{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
+  return frame;
+}
+function previewSection(label,item,insert){
+  const frame=sectionFrame(label,item);
   const note=item.kind==='shop'?[el('p','Kopyalanan ürünler gizli eklenir. Ürün kodlarını ve stoklarını ayarladıktan sonra görünür yapın.')]:[];
   showDialog(label,frame,...note,button('Bu bölümü ekle',()=>{
     $('dialog').close();

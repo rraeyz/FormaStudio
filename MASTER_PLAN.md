@@ -54,6 +54,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
 - [x] Arama, kategori ve önizlemeli bileşen kütüphanesi.
 - [x] Üretilen tasarımlarda renk, yazı tipi, menü ve çizim tercihlerinin ayrı kilitlenmesi.
+- [x] Tek bölümde önizlemeli yerleşim karşılaştırması ve geri alma.
 - [ ] Diğer sektörler, bağımsız bölüm kilitleri ve medya işleme.
 
 ## P4 · İşletme

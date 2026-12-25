@@ -69,3 +69,5 @@
 - Kütüphaneye kategori, Türkçe arama, eklemeden önce önizleme ve 36 sektör bölümü eklendi.
 
 - Tasarım üretimi ve hazır stiller için proje bazında dört bağımsız tercih kilidi eklendi.
+
+- Seçilen bölümde yerleşim alternatiflerini karşılaştırma ve tek adımda geri alma eklendi.

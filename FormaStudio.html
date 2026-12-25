@@ -351,6 +351,9 @@ dialog:has(.section-preview){width:min(940px,96%)}
 .design-locks label{display:flex;align-items:center;gap:9px;margin:0;min-height:34px;cursor:pointer}
 .design-locks input{margin:0;width:17px;height:17px}
 .design-locks p{margin:8px 0 0}
+.section-options{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.section-options button[aria-pressed=true]{background:#174f49;color:white;border-color:#174f49}
+@media(max-width:600px){.section-options button{flex:1 1 40%;white-space:normal}.section-options+div iframe{height:42vh}}
 </style>
 </head>
 <body>
@@ -1064,6 +1067,29 @@ function studioOptions(p){
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
+// Count groups as one grid item. A group with no visible descendants takes no track.
+function sectionDirection(b,placement,tone,center){
+  if(b.locked||b.placement==='free'||['intro','contact'].includes(b.kind))return null;
+  const visible=node=>node.children?node.children.some(visible):!node.row.hidden;
+  const size=layoutTree(b).filter(visible).length;
+  const list=['menu','schedule','faq','courses'].includes(b.kind);
+  if(size<2)placement='stack';
+  else if((size===2||list)&&['mosaic','trio'].includes(placement))placement='pair';
+  return {placement,tone,center:center&&!list};
+}
+function sectionAlternatives(b){
+  const current=styling(b);
+  const choices=[];
+  for(const [layout,tone,center] of [
+    ['stack','line',false],['pair','soft',false],['mosaic','ink',true],
+    ['trio','paper',true],['stack','shadow',false],['pair','plain',true]
+  ]){
+    const patch=sectionDirection(b,layout,tone,center);
+    if(!patch)return [];
+    if(Object.keys(patch).some(key=>patch[key]!==current[key]))choices.push(patch);
+  }
+  return choices;
+}
 // Pair each cover with its own typography, navigation and section rhythm.
 function variants(p){
   const directions=[
@@ -1082,13 +1108,8 @@ function variants(p){
     Object.assign(alt,generatedStyle(p,{shell,font}));
     alt.shell=shellName(alt);
     for(const q of alt.pages)for(const b of q.blocks){
-      if(b.locked||b.placement==='free'||['intro','contact'].includes(b.kind))continue;
-      const list=['menu','schedule','faq','courses'].includes(b.kind);
-      const columns=list&&['mosaic','trio'].includes(placement)?'pair':placement;
-      const size=b.rows.filter(r=>!r.hidden).length;
-      b.placement=size<2?'stack':size===2&&['trio','mosaic'].includes(columns)?'pair':columns;
-      b.tone=tone;
-      b.center=alt.shell==='center'&&!list;
+      const style=sectionDirection(b,placement,tone,alt.shell==='center');
+      if(style)Object.assign(b,style);
     }
     return alt;
   });
@@ -6477,12 +6498,37 @@ function positionBoard(r,index,update,siblings){
   })));
   return wrap;
 }
+function compareSection(b,edit){
+  const alternatives=sectionAlternatives(b);
+  if(!alternatives.length)return;
+  const options=el('div','','section-options'),preview=el('div');
+  const apply=button('Seçili düzeni uygula',()=>{
+    $('dialog').close();
+    edit(item=>Object.assign(item,choice));
+  },'primary wide');
+  let choice;
+  function display(patch,active){
+    choice=patch;
+    for(const tab of options.children)tab.setAttribute('aria-pressed',String(tab===active));
+    apply.disabled=!patch;
+    preview.replaceChildren(sectionFrame(b.title,{...b,...patch}));
+  }
+  for(const patch of [null,...alternatives]){
+    const title=patch?placements[patch.placement]+' · '+treatments[patch.tone]:'Mevcut düzen';
+    const tab=button(title,()=>display(patch,tab));
+    options.append(tab);
+  }
+  display(alternatives[0],options.children[1]);
+  showDialog('Bölüm düzenini karşılaştır',options,preview,apply);
+}
 function sectionSettings(b,edit){
   const s=styling(b);
   const set=(k,v)=>edit(item=>item[k]=v);
   panel.append(button(s.reusable?'Kütüphaneden çıkar':'Kütüphaneye ekle',()=>set('reusable',!s.reusable),'wide'),
     el('p','Kütüphanedeki bölüm kaynağını izler. Sayfaya eklenen kopya bağımsızdır.'),
     button(s.locked?'Yerleşim kilidini aç':'Yerleşimi kilitle',()=>set('locked',!s.locked),'wide'),
+    s.locked||s.placement==='free'?el('p',s.locked?'Alternatifler için yerleşim kilidini aç.':'Serbest ızgarayı korumak için otomatik öneriler kapalı.'):
+      button('Bölüm düzenlerini karşılaştır',()=>compareSection(b,edit),'wide'),
     select('Yerleşim',s.placement,placements,v=>set('placement',v)),
     select('Kart stili',s.tone,treatments,v=>set('tone',v)),
     select('Hizalama',s.center?'center':'left',{left:'Sola',center:'Ortaya'},v=>set('center',v==='center')),
@@ -6691,7 +6737,7 @@ function insertSection(item,index){
     tab='blocks';
   });
 }
-function previewSection(label,item,insert){
+function sectionFrame(label,item){
   const frame=el('iframe','','section-preview');
   frame.title=label+' önizlemesi';
   frame.setAttribute('sandbox','');
@@ -6699,6 +6745,10 @@ function previewSection(label,item,insert){
   frame.srcdoc=render({...current(),pages:[q]},0,true,'off').replace('</head>',
     '<style>body>:not(main),main>#intro,main>#contact{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
+  return frame;
+}
+function previewSection(label,item,insert){
+  const frame=sectionFrame(label,item);
   const note=item.kind==='shop'?[el('p','Kopyalanan ürünler gizli eklenir. Ürün kodlarını ve stoklarını ayarladıktan sonra görünür yapın.')]:[];
   showDialog(label,frame,...note,button('Bu bölümü ekle',()=>{
     $('dialog').close();

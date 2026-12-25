@@ -493,6 +493,29 @@ function studioOptions(p){
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
+// Count groups as one grid item. A group with no visible descendants takes no track.
+function sectionDirection(b,placement,tone,center){
+  if(b.locked||b.placement==='free'||['intro','contact'].includes(b.kind))return null;
+  const visible=node=>node.children?node.children.some(visible):!node.row.hidden;
+  const size=layoutTree(b).filter(visible).length;
+  const list=['menu','schedule','faq','courses'].includes(b.kind);
+  if(size<2)placement='stack';
+  else if((size===2||list)&&['mosaic','trio'].includes(placement))placement='pair';
+  return {placement,tone,center:center&&!list};
+}
+function sectionAlternatives(b){
+  const current=styling(b);
+  const choices=[];
+  for(const [layout,tone,center] of [
+    ['stack','line',false],['pair','soft',false],['mosaic','ink',true],
+    ['trio','paper',true],['stack','shadow',false],['pair','plain',true]
+  ]){
+    const patch=sectionDirection(b,layout,tone,center);
+    if(!patch)return [];
+    if(Object.keys(patch).some(key=>patch[key]!==current[key]))choices.push(patch);
+  }
+  return choices;
+}
 // Pair each cover with its own typography, navigation and section rhythm.
 function variants(p){
   const directions=[
@@ -511,13 +534,8 @@ function variants(p){
     Object.assign(alt,generatedStyle(p,{shell,font}));
     alt.shell=shellName(alt);
     for(const q of alt.pages)for(const b of q.blocks){
-      if(b.locked||b.placement==='free'||['intro','contact'].includes(b.kind))continue;
-      const list=['menu','schedule','faq','courses'].includes(b.kind);
-      const columns=list&&['mosaic','trio'].includes(placement)?'pair':placement;
-      const size=b.rows.filter(r=>!r.hidden).length;
-      b.placement=size<2?'stack':size===2&&['trio','mosaic'].includes(columns)?'pair':columns;
-      b.tone=tone;
-      b.center=alt.shell==='center'&&!list;
+      const style=sectionDirection(b,placement,tone,alt.shell==='center');
+      if(style)Object.assign(b,style);
     }
     return alt;
   });

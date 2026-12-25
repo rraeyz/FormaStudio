@@ -266,3 +266,6 @@ Bölümler sekmesinde Bileşen kütüphanesini açın. Sektör örnekleri katego
 
 ### Tasarım tercihlerini koruma
 Tasarım sekmesinde Tasarım üretirken koru alanından vurgu rengini, başlık yazı tipini, menü biçimini ve varsayılan çizimi ayrı ayrı işaretleyebilirsiniz. Seçimler yeni kombinasyon, karşılaştırma, kodla üretim ve hazır stil işlemlerinde korunur. El ile düzenlemeye devam edebilirsiniz. Otomatik yazı tipi veya standart menü seçiliyken görünüm düzene bağlıdır. Sabit bir görünüm için belirli bir yazı tipi ve menü seçin.
+
+### Tek bölümü yeniden düzenleme
+Bölümler sekmesinde bir içerik bölümü seçin. Bölüm düzenlerini karşılaştır ile farklı yerleşimleri inceleyin. Mevcut düzen düğmesi başlangıç görünümünü gösterir. Seçili düzeni uygula yalnızca bu bölümün sütun, kart stili ve hizalama ayarlarını değiştirir. Esc ile değişiklik yapmadan çıkabilirsiniz. Yerleşimi kilitli bölümlerde ve serbest ızgarada öneriler kapalıdır.

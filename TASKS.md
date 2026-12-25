@@ -79,3 +79,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Kayıtlı bölümleri ve 36 sektör örneğini arama, önizleme ve sayfaya ekleme.
 
 - [x] Tasarım tercihlerini proje dosyasında saklama ve üretim sırasında koruma.
+
+- [x] Tek bölümde düzen üretimi ve kilitli bölümlerin korunması.

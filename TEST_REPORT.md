@@ -185,3 +185,6 @@ tests/library.py Chromium, Firefox ve WebKit üzerinde 36 seçenek, mimarlık fi
 
 ### Tasarım kilitleri
 400/400 Node testi geçti. tests/site.mjs dört tercihin 16 kombinasyonunu denedi. tests/design_locks.py Chromium, Firefox ve WebKit üzerinde hazır stil, kodla üretim, yeniden açma, kilit kaldırma ve geri alma adımlarını geçti. Chromium tests/browser.py geçti.
+
+### Tek bölüm önerileri
+Node 401/401. tests/sections.py Chromium, Firefox ve WebKit üzerinde iptal, diğer proje alanlarını karşılaştırma, geri alma, yineleme, kilitleme, yeniden açma ve HTML indirme adımlarını geçti. Bağımsız sayfa 320, 390, 768 ve 1440 pikselde kontrol edildi. [Karşılaştırma ekranı](docs/section-options.png).

@@ -54,3 +54,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 - Bileşen arama, filtreleme, eklemeden önce statik önizleme, ekleme ve geri alma üç motorda doğrulandı.
 
 - Renk, başlık yazı tipi, menü ve çizim tercihlerini kilitleme doğrulandı. Otomatik değerler düzene göre yorumlanır.
+
+- İçerik bölümünde alternatif düzen üretimi ve bağımsız HTML doğrulandı. Kapak ve iletişim bu seçimin dışında.

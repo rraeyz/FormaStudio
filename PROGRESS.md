@@ -165,3 +165,6 @@ editor.js ve studio.css içinde kategori, arama ve betiksiz önizleme eklendi. K
 
 ### Tasarım kilitleri
 model.js içindeki designLocks yalnızca dört tanımlı tercihi kabul eder. Eski projelerde seçimler boştur. Kilitler düzenlenebilir dosyaya kaydedilir, sunucu hizmet ayarlarına eklenmez. editor.js ve studio.css içinde manuel değişikliğe izin veren kontroller var. node build.mjs, node --test test.mjs tests/*.mjs (400), python tests/design_locks.py (üç motor) ve Chromium tests/browser.py geçti. tests/site.mjs ve CI güncellendi. Otomatik tercihler düzene göre görünür. Sonraki adım, tek bölümde alternatif düzen üretimi için model.js variants işlevindeki yerleşim mantığını ayırmak, kilitli ve serbest ızgaralı bölümleri koruyarak diğer bölümlerin değişmediğini sınamak.
+
+### Bölüm düzeni
+model.js içinde sectionDirection görünür grupları tek öğe sayıyor. editor.js ve studio.css mevcut tasarımla karşılaştırma sunuyor. tests/site.mjs, tests/sections.py ve CI güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (401), python tests/sections.py üç motorda geçti. Kapak, iletişim, kilitli ve serbest bölümler kapsam dışı. Sonraki iş görsel kırpmada özgün kütüphane kaydını ve açıklamayı korumak.

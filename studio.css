@@ -343,3 +343,6 @@ dialog:has(.section-preview){width:min(940px,96%)}
 .design-locks label{display:flex;align-items:center;gap:9px;margin:0;min-height:34px;cursor:pointer}
 .design-locks input{margin:0;width:17px;height:17px}
 .design-locks p{margin:8px 0 0}
+.section-options{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.section-options button[aria-pressed=true]{background:#174f49;color:white;border-color:#174f49}
+@media(max-width:600px){.section-options button{flex:1 1 40%;white-space:normal}.section-options+div iframe{height:42vh}}

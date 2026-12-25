@@ -484,3 +484,20 @@ test('Independent style locks survive generation, collections and project round 
   }
   assert.equal(verifyProject({...base,designLocks:'font'}).designLocks.length,0);
 });
+
+test('Section alternatives respect locks, groups, invisible cards and manual grid',()=>{
+  const {sectionAlternatives}=runInNewContext(source+'\n;({sectionAlternatives})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const b=block('portfolio');
+  b.rows=['one','two','three'].map(layerId=>({layerId}));
+  assert.ok(sectionAlternatives(b).some(a=>a.placement==='mosaic'));
+  b.groups=[{items:['one','two']}];
+  assert.ok(sectionAlternatives(b).every(a=>['stack','pair'].includes(a.placement)));
+  b.rows[2].hidden=true;
+  const original=JSON.stringify(b);
+  const choices=sectionAlternatives(b);
+  assert.ok(choices.length>=3&&choices.every(a=>a.placement==='stack'));
+  assert.equal(JSON.stringify(b),original);
+  for(const patch of [{locked:true},{placement:'free'},{kind:'intro'},{kind:'contact'}])
+    assert.equal(sectionAlternatives({...b,...patch}).length,0);
+});
