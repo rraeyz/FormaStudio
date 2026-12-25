@@ -933,3 +933,46 @@ function stayProject(key){
   }else throw Error('Bilinmeyen konaklama örneği');
   return project;
 }
+
+const clinicStarters={dental:'Ardıç · Diş kliniği',vision:'Odak · Göz merkezi',motion:'Adım · Fizyoterapi'};
+function clinicProject(key){
+  if(!Object.hasOwn(clinicStarters,key))throw Error('Bilinmeyen klinik örneği');
+  const project=fresh(briefs.findIndex(b=>b[0]==='Sağlık & klinik'));
+  const page=project.pages[0],intro=page.blocks[0],contact=page.blocks.at(-1);
+  const section=(kind,title,items,placement='auto')=>({kind,title,placement,rows:items.map(row)});
+  Object.assign(project,{book:true,start:9,end:18,closed:[0],capacity:1,duration:30});
+  if(key==='dental'){
+    Object.assign(project,{layout:'Vitrin',shell:'auto',color:'#125654',art:'enamel',font:'sans'});
+    Object.assign(page,{tag:'Ardıç  /  Ağız ve diş sağlığı',title:'İlk ziyaretten önce',description:'Çocuğunuzun ilk randevusu veya kendi kontrolünüz için kliniğe gelmeden önce bilmeniz gerekenler.',cta:'Ziyaret rehberi'});
+    page.blocks=[intro,section('features','Ziyaret rehberi',[
+      ['01','İlk muayene','Kayıt için görüşmeden on dakika önce danışmaya uğrayın.'],
+      ['02','Çocuklarla ziyaret','İlk görüşmede çocuğunuzla birlikte muayene odasını tanıyabilirsiniz.'],
+      ['03','Kontrol','Önceki görüşmenizi danışmaya bildirirseniz aynı hekim için uygun saatleri kontrol edebiliriz.']
+    ],'trio'),section('faq','Sık sorulanlar',[
+      ['Kayıt','Randevum ne zaman kesinleşir?','Danışma ekibi talebinizi onayladığında randevunuz kesinleşir. Yola çıkmadan önce onayınızı kontrol edin.'],
+      ['Ulaşım','Bebek arabasıyla gelebilir miyim?','Ana girişte rampa, danışmanın yanında asansör bulunur.']
+    ]),contact];
+  }else if(key==='vision'){
+    Object.assign(project,{brand:'Odak',layout:'Stüdyo',shell:'index',color:'#dce8fa',art:'iris',font:'serif',duration:45,closed:[0,6]});
+    Object.assign(page,{tag:'Göz sağlığı  /  Hasta rehberi',title:'Görüşme günü',description:'Kayıttan hekim görüşmesine kadar ziyaretinizi adım adım planlayın.',cta:'Akışı inceleyin'});
+    page.blocks=[intro,section('schedule','Ziyaret akışı',[
+      ['01','Danışma','Giriş katında kimliğinizle kayıt yaptırın.'],
+      ['02','Görüşme','Kullandığınız gözlüğü ve önceki muayene belgelerini yanınızda getirebilirsiniz.'],
+      ['03','Çıkış','Kontrol tarihi gerekiyorsa danışmada uygun saatleri birlikte inceleyebiliriz.']
+    ]),section('articles','Merkezde',[
+      ['Giriş katı','Refakatçi alanı','Bekleme salonu ve erişilebilir tuvalet danışmanın yanındadır.'],
+      ['Birinci kat','Muayene odaları','Asansörden çıktığınızda sağdaki yönlendirme levhalarını izleyin.']
+    ],'pair'),contact];
+  }else{
+    Object.assign(project,{brand:'Adım',layout:'Afiş',shell:'tech',color:'#d5e994',art:'stride',font:'sans',duration:60,start:8,end:17});
+    Object.assign(page,{tag:'Fizyoterapi  /  Bireysel seanslar',title:'Hareket alanı',description:'İlk görüşmede günlük yaşamınızı, hareket ihtiyaçlarınızı ve seans hedeflerinizi konuşalım.',cta:'Hazırlık notları'});
+    page.blocks=[intro,section('faq','Hazırlık notları',[
+      ['Kıyafet','Ne giymeliyim?','Rahat hareket edebileceğiniz kıyafetler getirebilirsiniz. Merkezde soyunma alanı bulunur.'],
+      ['Süre','Ne kadar zaman ayırmalıyım?','Bireysel görüşmeler için bir saat ayırıyoruz.']
+    ]),section('story','Seanslar',[
+      ['Tanışma','İlk görüşme','Önceliklerinizi ve günlük rutininizi fizyoterapistinizle paylaşın.'],
+      ['Devam','Takip görüşmesi','Önceki görüşmeden bu yana değişen ihtiyaçlarınızı birlikte değerlendirin.']
+    ]),contact];
+  }
+  return project;
+}

@@ -244,3 +244,9 @@ Tasarım seçeneklerinden **Portfolyo fotoğraflarını büyüt** açıldığın
 ### Konaklama
 
 **Yeni site oluştur → Konaklama** altında Avlu, Kıyı ve Kuzey projeleri bulunur. Açıklamaları, saatleri ve örnek iletişim adresini işletmeye göre değiştir. Tasarım seçeneklerinden **Konaklama bilgi talebi** açıldığında geçerli e-posta adresi olan sayfalarda ziyaretçi tarih ve konuk sayısını girebilir. **Talebi hazırla** gece sayısını hesaplayıp bir metin oluşturur. Ziyaretçi e-posta uygulamasını açıp taslağı kendisi gönderebilir. Bu akış müsaitlik sorgulamaz, oda ayırmaz ve ödeme almaz.
+
+### Klinik ve randevu
+
+**Yeni site oluştur → Sağlık ve klinik** bölümünde Ardıç (30 dakika), Odak (45 dakika) ve Adım (60 dakika) örnekleri bulunur. Yayından önce içerik, iletişim bilgileri, çalışma günleri, saatler ve gizlilik bağlantısını düzenle. Statik HTML ve ZIP bilgi sayfası sunar. Çevrimiçi randevular için **Sunuculu site · ZIP indir** paketini kullan.
+
+Ziyaretçi **İlk uygun saati bul** ile Türkiye saatine göre bugünden başlayarak 14 günü tarar. İleri tarihleri elle seçebilir. Talep saati ayırır. Yönetici onayından sonra ziyaretçi takip kodu ve e-postasıyla takvim kaydına ulaşır. İptal edilen saat yeniden kullanılabilir. Klinik randevularında serbest metin alanı bulunmaz. Bu form tıbbi kayıt tutmak için tasarlanmadı.

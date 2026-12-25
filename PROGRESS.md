@@ -147,3 +147,6 @@ model.js, editor.js, engine.js, experience.js, studio.css, FormaStudio.html, tes
 
 ## P3 · Konaklama
 model.js, editor.js, experience.js, engine.js, export.js, studio.css, FormaStudio.html, tests/site.mjs, tests/stays.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/stays.py ile tests/photography.py geçti. Gerçek rezervasyon yok. Sonraki adım klinik sektöründe üç ayrı düzen kurup mevcut randevu hizmetiyle bağımsız sunucu çıktısını doğrulamak.
+
+## P3 · Sağlık ve klinik
+art.js, presets.js, model.js, editor.js, service.js, FormaStudio.html, tests/service.mjs, tests/clinics.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/clinics.py geçti. Otomatik e-posta bildirimi yok. Sonraki adım yönetici panelinde randevu saatini güvenli biçimde değiştirmek ve değişiklik geçmişini göstermek.

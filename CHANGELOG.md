@@ -59,3 +59,4 @@
 - Serbest ızgarada taşıma ve genişlik değişikliğinde komşu kart kenarlarına yakalama eklendi.
 - Üç fotoğrafçılık başlangıcı ve klavyeyle gezilebilen portfolyo galerisi eklendi.
 - Avlu, Kıyı ve Kuzey konaklama başlangıçları ve tarih kontrollü konaklama talebi taslağı eklendi.
+- Üç klinik başlangıcı, özgün vektör çizimleri ve sunuculu randevularda ilk uygun saat araması eklendi.

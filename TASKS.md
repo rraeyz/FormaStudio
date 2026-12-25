@@ -69,3 +69,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Serbest ızgara konum çubuğunda hizalama çizgisi ve Alt ile geçici kapatma.
 - [x] Fotoğrafçılık için üç başlangıç ve galeri.
 - [x] Konaklama başlangıçları ve e-posta talebi hazırlama.
+- [x] Klinik paketlerini üç tarayıcıda geçici sunucuyla doğrula.

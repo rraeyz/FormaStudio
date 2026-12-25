@@ -110,3 +110,20 @@ test('Shift boundaries, holidays, weekly closures and booking lengths across upg
   assert.equal((await second.book(day+'T10:00')).status,409);
   await second.stop();
 });
+
+test('Clinic starters keep appointment data collection out of static sites',()=>{
+  const {clinicProject,clinicStarters,verifyProject}=runInNewContext(source+'\n;({clinicProject,clinicStarters,verifyProject})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const plans=new Set();
+  for(const key of Object.keys(clinicStarters)){
+    const p=verifyProject(JSON.parse(JSON.stringify(clinicProject(key))));
+    assert.equal(p.sector,'Sağlık & klinik');
+    plans.add(p.pages[0].blocks.map(b=>b.kind).join('/'));
+    const files=serverEntries(p),html=files.get('public/index.html');
+    assert.equal(JSON.parse(files.get('config.json')).clinic,true);
+    assert.doesNotMatch(siteEntries(p).get('index.html'),/id="next-slot"|data-kind="book"/);
+    assert.match(html,/id="next-slot"/);
+    assert.doesNotMatch(html,/name="message"|data-kind="orders"/);
+  }
+  assert.equal(plans.size,3);
+});

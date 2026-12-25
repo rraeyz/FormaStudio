@@ -263,6 +263,15 @@ async function runService(){
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
           return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
         }
+        if(url.pathname==='/api/next-slot'&&config.book){
+          const first=Date.parse(currentDay()+'T00:00:00Z');
+          for(let i=0;i<14;i++){
+            const day=new Date(first+i*86400000).toISOString().slice(0,10);
+            const times=available(day);
+            if(times.length)return json(200,times);
+          }
+          return json(200,[]);
+        }
         if(url.pathname==='/api/slots'&&config.book)return json(200,available(url.searchParams.get('day')||''));
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path))return json(404,{error:'Bulunamadı.'});
@@ -318,6 +327,7 @@ async function runService(){
       if(typeof name!=='string'||!name.trim()||name.length>100||typeof email!=='string'||email.length>254||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message!=='string'||message.length>1500||
         (kind==='inbox'&&!message.trim()))return fail();
+      if(config.clinic&&kind==='book'&&message)return fail();
       const lines=[];
       if(kind==='orders'){
         if(!Array.isArray(items)||!items.length||items.length>100)return fail();
@@ -1049,22 +1059,33 @@ function visitor(products){
     };
   }
   const day=byId('date'),hour=byId('hour');
-  async function slots(){
-    const chosen=day.value;
+  let search=0;
+  async function slots(next=false){
+    const ticket=++search,chosen=day.value,notice=byId('slot-status');
     hour.replaceChildren(new Option('Saat aranıyor…',''));
+    notice.textContent='Saat aranıyor…';
     try{
-      const res=await fetch('/api/slots?day='+encodeURIComponent(chosen));
+      const res=await fetch(next?'/api/next-slot':'/api/slots?day='+encodeURIComponent(chosen),{cache:'no-store'});
       if(!res.ok)throw Error();
       const times=await res.json();
-      if(chosen!==day.value)return;
+      if(ticket!==search)return;
+      if(next)day.value=times.length?times[0].slice(0,10):'';
       hour.replaceChildren(new Option(times.length?'Saat seç':'Uygun saat yok',''));
       times.forEach(t=>hour.add(new Option(t.slice(11),t)));
-    }catch{if(chosen===day.value)hour.replaceChildren(new Option('Saatler alınamadı',''));}
+      if(next&&times.length)hour.value=times[0];
+      notice.textContent=times.length?(next?'İlk uygun saat seçildi · '+day.value.split('-').reverse().join('.')+' '+times[0].slice(11):times.length+' uygun saat var.')
+        :(next?'Önümüzdeki 14 gün dolu. Daha ileri bir tarih seç.':'Bu gün için uygun saat yok.');
+    }catch{
+      if(ticket!==search)return;
+      hour.replaceChildren(new Option('Saatler alınamadı',''));
+      notice.textContent='Saatler alınamadı. Tekrar dene.';
+    }
   }
   if(day){
     day.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
     day.max=new Date(Date.now()+180*86400000).toISOString().slice(0,10);
-    day.onchange=slots;
+    day.onchange=()=>slots();
+    byId('next-slot').onclick=()=>slots(true);
   }
   document.querySelectorAll('.requests form').forEach(form=>{
     const submit=form.querySelector('[type=submit]'),status=form.querySelector('output');
@@ -1110,7 +1131,11 @@ function visitor(products){
           form.closest('section').append(iframe);iframe.scrollIntoView();
         }
         if(kind==='orders'){cart.clear();persist();showCart();await refreshStock();}
-        if(kind==='book')hour.replaceChildren(new Option('Önce tarih seç',''));
+        if(kind==='book'){
+          search++;
+          hour.replaceChildren(new Option('Önce tarih seç',''));
+          byId('slot-status').textContent='';
+        }
       }catch{status.textContent=kind==='track'?'Sorgu yapılamadı. Tekrar dene.':'Sonuç doğrulanamadı. Yeniden göndermeden önce işletmeye ulaş.';}
       finally{if(kind==='orders'){sending=false;showCart();}else submit.disabled=false;}
     };
@@ -1122,11 +1147,11 @@ function requestMarkup(s,hasProducts){
       <h3>${title}</h3>${fields}
       <label>Ad soyad<input name="name" autocomplete="name" maxlength="100" required></label>
       <label>E-posta<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-      <label>${kind==='inbox'?'Mesaj':'Not (isteğe bağlı)'}<textarea name="message" maxlength="1500" ${kind==='inbox'?'required':''}></textarea></label>
+      ${kind==='book'&&s.clinic?'':`<label>${kind==='inbox'?'Mesaj':'Not (isteğe bağlı)'}<textarea name="message" maxlength="1500" ${kind==='inbox'?'required':''}></textarea></label>`}
       <button type="submit" ${kind==='orders'?'id="place" disabled':''}>${submit}</button><output aria-live="polite"></output></form>`;
   }
   return `<section class="requests" id="requests"><h2>Talepler</h2>
-    <p>İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.</p>
+    <p>${s.clinic?'Randevunuz klinik onayından sonra kesinleşir. Takip kodunuzu saklayın. Sağlık bilgisi paylaşmayın.':'İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.'}</p>
     <details class="lookup"><summary>Talebimi takip et</summary>
       <form data-kind="track" method="post" action="/api/track">
         <label>Takip kodu<input name="ref" autocomplete="off" maxlength="48" required></label>
@@ -1136,11 +1161,17 @@ function requestMarkup(s,hasProducts){
     </details>
     <div class="forms">
     ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
-    ${s.book?form('book','Randevu · '+s.duration+' dk','<label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label>','Randevu talep et'):''}
+    ${s.book?form('book','Randevu · '+s.duration+' dk','<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>','Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
 }
 const requestCSS=`
+.slot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 16px}
+.slot-fields label{min-width:0}
+.requests #next-slot{background:transparent;color:inherit;border:1px solid currentColor}
+.requests #slot-status{font-size:15px;margin:10px 0 0}
+.requests [data-kind=book]:only-child{width:100%;max-width:720px}
+
 .requests .lookup{margin-top:20px}.lookup a{display:inline-block;text-decoration:underline;padding:12px 0}.lookup form{max-width:560px;margin-top:12px}
 .requests .forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;margin-top:28px}
 .requests form{border:1px solid #8887;border-radius:12px;padding:22px;min-width:0}
@@ -1153,6 +1184,7 @@ button[data-buy]{scroll-margin-top:120px}button[data-favorite][hidden]{display:n
 `;
 function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
+  if(p.sector==='Sağlık & klinik'&&settings.book)settings.clinic=true;
   if(settings.book&&scheduleError(settings))throw Error(scheduleError(settings));
   if(!settings.inbox&&!settings.book&&!settings.orders)throw Error('Önce en az bir hizmeti aç.');
   const entries=new Map(),config={...settings,brand:p.brand,holidays:holidays(settings),products:[],files:[]};
@@ -1187,7 +1219,7 @@ function serverEntries(project){
         });
       }
       if(hasProducts||settings.book||settings.inbox){
-        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
+        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
           .replace('</style>',requestCSS+'</style>')
           .replace('</main>',()=>requestMarkup(settings,hasProducts)+'</main>')
           .replace('</body>','<script src="visitor.js" defer></script></body>');

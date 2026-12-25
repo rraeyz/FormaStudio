@@ -82,3 +82,5 @@ Değerlendirme kaydı client_reviews tablosunda paylaşım ve sürüm başına t
 Kart biçimleri proje içinde en fazla 50 öğelik cardPresets dizisinde tutulur. Her öğe ad, doğrulanmış cardStyle ve cardBreaks alanlarından oluşur. Uygulama bağımsız kopyalar üretir. Kayıtlı biçim dizisi müşteri sürümüne veya yayımlanan HTML dosyasına girmez.
 
 experienceScript, galeri ile konaklama talebi kodunu etkin seçeneklere göre HTML ve experience.js dosyasına ekler. Düzenleyici korumalı önizlemede işlevleri doğrudan çağırır.
+
+Sunuculu randevularda /api/next-slot bugünden itibaren 14 gün boyunca mevcut available işlevini kullanır. Seçim geçicidir. Kayıt sırasında uygunluk SQLite işlemi içinde tekrar sorgulanır. Klinik paketlerinde randevu mesajı alınmaz. Takvim dosyaları onaydan sonra sunulur.

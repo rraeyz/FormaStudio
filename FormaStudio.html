@@ -391,7 +391,7 @@ const briefs = [
   ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Raf','#954326','clay']
 ];
 const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo','Sofra','Raf'];
-const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer'};
+const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer',enamel:'Mine',iris:'İris',stride:'Hareket'};
 function preset(i) {
   const [sector,brand,tag,title,description,cta,section,items,layout,color,art] = briefs[i];
   return {sector,brand,tag,title,description,cta,section,items,layout,color,art,
@@ -450,6 +450,21 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='enamel')return wrap(`<rect width="900" height="700" fill="#c4e6df"/>
+    <circle cx="465" cy="345" r="280" fill="${color}"/>
+    <path d="M0 580Q265 402 465 550T900 458V700H0" fill="#57998d"/>
+    <path d="M0 650Q333 528 545 604T900 551V700H0" fill="#97cdb8"/>
+    <path d="M454 165C346 107 230 177 278 315Q302 362 325 477C338 544 377 552 399 466Q458 271 505 466C528 552 575 544 588 451Q599 361 635 293C663 161 539 117 454 165" fill="#fffdf0"/>
+    <path d="M370 173Q455 162 500 212Q448 186 370 173M552 515Q574 400 612 295L581 448Q568 513 552 515" fill="#b7dbd1"/>
+    <path d="M658 65Q661 135 724 139Q662 141 658 211Q649 141 592 139Q650 134 658 65" fill="#ffda87"/>${grain}`);
+  if(kind==='iris')return wrap(`<rect width="900" height="700" fill="#163d62"/>
+    <path d="M55 350Q450 -78 845 350Q450 778 55 350" fill="#f5eedd"/>
+    <circle cx="450" cy="350" r="210" fill="#24748c"/>
+    ${repeat(120,i=>`<path d="M450 152v${45+random()*60}" transform="rotate(${i*3} 450 350)" stroke="${color}" stroke-width="3"/>`)}
+    <circle cx="450" cy="350" r="105" fill="#0b2134"/><circle cx="505" cy="285" r="32" fill="white"/>${grain}`);
+  if(kind==='stride')return wrap(`<rect width="900" height="700" fill="#203a34"/>
+    ${repeat(21,i=>`<path d="M-50 ${255+i*15} C300 ${-70+i*25} 560 ${960-i*30} 950 ${300+i*13}" fill="none" stroke="${color}" stroke-width="6"/>`)}
+    <circle cx="600" cy="205" r="82" fill="#ff8759"/>${grain}`);
   if(kind==='citrus')return wrap(`<rect width="900" height="700" fill="#f3c882"/>
     <path fill="#984329" d="M0 465 Q460 270 900 392V700H0Z"/>
     <ellipse cx="482" cy="512" rx="287" ry="56" fill="#703526"/>
@@ -1456,6 +1471,49 @@ function stayProject(key){
       ['02','Kırmızı ışık','Gece görüşünü korumak için kırmızı filtreli bir el feneri kullan.']
     ],'pair'),contact];
   }else throw Error('Bilinmeyen konaklama örneği');
+  return project;
+}
+
+const clinicStarters={dental:'Ardıç · Diş kliniği',vision:'Odak · Göz merkezi',motion:'Adım · Fizyoterapi'};
+function clinicProject(key){
+  if(!Object.hasOwn(clinicStarters,key))throw Error('Bilinmeyen klinik örneği');
+  const project=fresh(briefs.findIndex(b=>b[0]==='Sağlık & klinik'));
+  const page=project.pages[0],intro=page.blocks[0],contact=page.blocks.at(-1);
+  const section=(kind,title,items,placement='auto')=>({kind,title,placement,rows:items.map(row)});
+  Object.assign(project,{book:true,start:9,end:18,closed:[0],capacity:1,duration:30});
+  if(key==='dental'){
+    Object.assign(project,{layout:'Vitrin',shell:'auto',color:'#125654',art:'enamel',font:'sans'});
+    Object.assign(page,{tag:'Ardıç  /  Ağız ve diş sağlığı',title:'İlk ziyaretten önce',description:'Çocuğunuzun ilk randevusu veya kendi kontrolünüz için kliniğe gelmeden önce bilmeniz gerekenler.',cta:'Ziyaret rehberi'});
+    page.blocks=[intro,section('features','Ziyaret rehberi',[
+      ['01','İlk muayene','Kayıt için görüşmeden on dakika önce danışmaya uğrayın.'],
+      ['02','Çocuklarla ziyaret','İlk görüşmede çocuğunuzla birlikte muayene odasını tanıyabilirsiniz.'],
+      ['03','Kontrol','Önceki görüşmenizi danışmaya bildirirseniz aynı hekim için uygun saatleri kontrol edebiliriz.']
+    ],'trio'),section('faq','Sık sorulanlar',[
+      ['Kayıt','Randevum ne zaman kesinleşir?','Danışma ekibi talebinizi onayladığında randevunuz kesinleşir. Yola çıkmadan önce onayınızı kontrol edin.'],
+      ['Ulaşım','Bebek arabasıyla gelebilir miyim?','Ana girişte rampa, danışmanın yanında asansör bulunur.']
+    ]),contact];
+  }else if(key==='vision'){
+    Object.assign(project,{brand:'Odak',layout:'Stüdyo',shell:'index',color:'#dce8fa',art:'iris',font:'serif',duration:45,closed:[0,6]});
+    Object.assign(page,{tag:'Göz sağlığı  /  Hasta rehberi',title:'Görüşme günü',description:'Kayıttan hekim görüşmesine kadar ziyaretinizi adım adım planlayın.',cta:'Akışı inceleyin'});
+    page.blocks=[intro,section('schedule','Ziyaret akışı',[
+      ['01','Danışma','Giriş katında kimliğinizle kayıt yaptırın.'],
+      ['02','Görüşme','Kullandığınız gözlüğü ve önceki muayene belgelerini yanınızda getirebilirsiniz.'],
+      ['03','Çıkış','Kontrol tarihi gerekiyorsa danışmada uygun saatleri birlikte inceleyebiliriz.']
+    ]),section('articles','Merkezde',[
+      ['Giriş katı','Refakatçi alanı','Bekleme salonu ve erişilebilir tuvalet danışmanın yanındadır.'],
+      ['Birinci kat','Muayene odaları','Asansörden çıktığınızda sağdaki yönlendirme levhalarını izleyin.']
+    ],'pair'),contact];
+  }else{
+    Object.assign(project,{brand:'Adım',layout:'Afiş',shell:'tech',color:'#d5e994',art:'stride',font:'sans',duration:60,start:8,end:17});
+    Object.assign(page,{tag:'Fizyoterapi  /  Bireysel seanslar',title:'Hareket alanı',description:'İlk görüşmede günlük yaşamınızı, hareket ihtiyaçlarınızı ve seans hedeflerinizi konuşalım.',cta:'Hazırlık notları'});
+    page.blocks=[intro,section('faq','Hazırlık notları',[
+      ['Kıyafet','Ne giymeliyim?','Rahat hareket edebileceğiniz kıyafetler getirebilirsiniz. Merkezde soyunma alanı bulunur.'],
+      ['Süre','Ne kadar zaman ayırmalıyım?','Bireysel görüşmeler için bir saat ayırıyoruz.']
+    ]),section('story','Seanslar',[
+      ['Tanışma','İlk görüşme','Önceliklerinizi ve günlük rutininizi fizyoterapistinizle paylaşın.'],
+      ['Devam','Takip görüşmesi','Önceki görüşmeden bu yana değişen ihtiyaçlarınızı birlikte değerlendirin.']
+    ]),contact];
+  }
   return project;
 }
 
@@ -2935,6 +2993,15 @@ async function runService(){
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
           return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
         }
+        if(url.pathname==='/api/next-slot'&&config.book){
+          const first=Date.parse(currentDay()+'T00:00:00Z');
+          for(let i=0;i<14;i++){
+            const day=new Date(first+i*86400000).toISOString().slice(0,10);
+            const times=available(day);
+            if(times.length)return json(200,times);
+          }
+          return json(200,[]);
+        }
         if(url.pathname==='/api/slots'&&config.book)return json(200,available(url.searchParams.get('day')||''));
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path))return json(404,{error:'Bulunamadı.'});
@@ -2990,6 +3057,7 @@ async function runService(){
       if(typeof name!=='string'||!name.trim()||name.length>100||typeof email!=='string'||email.length>254||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message!=='string'||message.length>1500||
         (kind==='inbox'&&!message.trim()))return fail();
+      if(config.clinic&&kind==='book'&&message)return fail();
       const lines=[];
       if(kind==='orders'){
         if(!Array.isArray(items)||!items.length||items.length>100)return fail();
@@ -3721,22 +3789,33 @@ function visitor(products){
     };
   }
   const day=byId('date'),hour=byId('hour');
-  async function slots(){
-    const chosen=day.value;
+  let search=0;
+  async function slots(next=false){
+    const ticket=++search,chosen=day.value,notice=byId('slot-status');
     hour.replaceChildren(new Option('Saat aranıyor…',''));
+    notice.textContent='Saat aranıyor…';
     try{
-      const res=await fetch('/api/slots?day='+encodeURIComponent(chosen));
+      const res=await fetch(next?'/api/next-slot':'/api/slots?day='+encodeURIComponent(chosen),{cache:'no-store'});
       if(!res.ok)throw Error();
       const times=await res.json();
-      if(chosen!==day.value)return;
+      if(ticket!==search)return;
+      if(next)day.value=times.length?times[0].slice(0,10):'';
       hour.replaceChildren(new Option(times.length?'Saat seç':'Uygun saat yok',''));
       times.forEach(t=>hour.add(new Option(t.slice(11),t)));
-    }catch{if(chosen===day.value)hour.replaceChildren(new Option('Saatler alınamadı',''));}
+      if(next&&times.length)hour.value=times[0];
+      notice.textContent=times.length?(next?'İlk uygun saat seçildi · '+day.value.split('-').reverse().join('.')+' '+times[0].slice(11):times.length+' uygun saat var.')
+        :(next?'Önümüzdeki 14 gün dolu. Daha ileri bir tarih seç.':'Bu gün için uygun saat yok.');
+    }catch{
+      if(ticket!==search)return;
+      hour.replaceChildren(new Option('Saatler alınamadı',''));
+      notice.textContent='Saatler alınamadı. Tekrar dene.';
+    }
   }
   if(day){
     day.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
     day.max=new Date(Date.now()+180*86400000).toISOString().slice(0,10);
-    day.onchange=slots;
+    day.onchange=()=>slots();
+    byId('next-slot').onclick=()=>slots(true);
   }
   document.querySelectorAll('.requests form').forEach(form=>{
     const submit=form.querySelector('[type=submit]'),status=form.querySelector('output');
@@ -3782,7 +3861,11 @@ function visitor(products){
           form.closest('section').append(iframe);iframe.scrollIntoView();
         }
         if(kind==='orders'){cart.clear();persist();showCart();await refreshStock();}
-        if(kind==='book')hour.replaceChildren(new Option('Önce tarih seç',''));
+        if(kind==='book'){
+          search++;
+          hour.replaceChildren(new Option('Önce tarih seç',''));
+          byId('slot-status').textContent='';
+        }
       }catch{status.textContent=kind==='track'?'Sorgu yapılamadı. Tekrar dene.':'Sonuç doğrulanamadı. Yeniden göndermeden önce işletmeye ulaş.';}
       finally{if(kind==='orders'){sending=false;showCart();}else submit.disabled=false;}
     };
@@ -3794,11 +3877,11 @@ function requestMarkup(s,hasProducts){
       <h3>${title}</h3>${fields}
       <label>Ad soyad<input name="name" autocomplete="name" maxlength="100" required></label>
       <label>E-posta<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-      <label>${kind==='inbox'?'Mesaj':'Not (isteğe bağlı)'}<textarea name="message" maxlength="1500" ${kind==='inbox'?'required':''}></textarea></label>
+      ${kind==='book'&&s.clinic?'':`<label>${kind==='inbox'?'Mesaj':'Not (isteğe bağlı)'}<textarea name="message" maxlength="1500" ${kind==='inbox'?'required':''}></textarea></label>`}
       <button type="submit" ${kind==='orders'?'id="place" disabled':''}>${submit}</button><output aria-live="polite"></output></form>`;
   }
   return `<section class="requests" id="requests"><h2>Talepler</h2>
-    <p>İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.</p>
+    <p>${s.clinic?'Randevunuz klinik onayından sonra kesinleşir. Takip kodunuzu saklayın. Sağlık bilgisi paylaşmayın.':'İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.'}</p>
     <details class="lookup"><summary>Talebimi takip et</summary>
       <form data-kind="track" method="post" action="/api/track">
         <label>Takip kodu<input name="ref" autocomplete="off" maxlength="48" required></label>
@@ -3808,11 +3891,17 @@ function requestMarkup(s,hasProducts){
     </details>
     <div class="forms">
     ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
-    ${s.book?form('book','Randevu · '+s.duration+' dk','<label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label>','Randevu talep et'):''}
+    ${s.book?form('book','Randevu · '+s.duration+' dk','<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>','Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
 }
 const requestCSS=`
+.slot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 16px}
+.slot-fields label{min-width:0}
+.requests #next-slot{background:transparent;color:inherit;border:1px solid currentColor}
+.requests #slot-status{font-size:15px;margin:10px 0 0}
+.requests [data-kind=book]:only-child{width:100%;max-width:720px}
+
 .requests .lookup{margin-top:20px}.lookup a{display:inline-block;text-decoration:underline;padding:12px 0}.lookup form{max-width:560px;margin-top:12px}
 .requests .forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;margin-top:28px}
 .requests form{border:1px solid #8887;border-radius:12px;padding:22px;min-width:0}
@@ -3825,6 +3914,7 @@ button[data-buy]{scroll-margin-top:120px}button[data-favorite][hidden]{display:n
 `;
 function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
+  if(p.sector==='Sağlık & klinik'&&settings.book)settings.clinic=true;
   if(settings.book&&scheduleError(settings))throw Error(scheduleError(settings));
   if(!settings.inbox&&!settings.book&&!settings.orders)throw Error('Önce en az bir hizmeti aç.');
   const entries=new Map(),config={...settings,brand:p.brand,holidays:holidays(settings),products:[],files:[]};
@@ -3859,7 +3949,7 @@ function serverEntries(project){
         });
       }
       if(hasProducts||settings.book||settings.inbox){
-        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
+        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
           .replace('</style>',requestCSS+'</style>')
           .replace('</main>',()=>requestMarkup(settings,hasProducts)+'</main>')
           .replace('</body>','<script src="visitor.js" defer><\/script></body>');
@@ -5958,16 +6048,20 @@ function wizard(){
     const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
     card.prepend(image);photography.append(card);
   }
-  const stays=el('div','','photo-start photo-samples');
-  for(const [key,label] of Object.entries(stayStarters)){
-    const sample=stayProject(key),card=button(label,()=>add(stayProject(key)));
-    const visual=el('span');
-    if(sample.pages[0].image){
-      const img=el('img');img.src=sample.pages[0].image;img.alt='';visual.append(img);
-    }else visual.innerHTML=artwork(sample.art,sample.color);
-    card.prepend(visual);stays.append(card);
+  function starterCards(options,create){
+    const cards=el('div','','photo-start photo-samples');
+    for(const [key,label] of Object.entries(options)){
+      const sample=create(key),card=button(label,()=>add(create(key)));
+      const visual=el('span');
+      if(sample.pages[0].image){
+        const img=el('img');img.src=sample.pages[0].image;img.alt='';visual.append(img);
+      }else visual.innerHTML=artwork(sample.art,sample.color);
+      card.prepend(visual);cards.append(card);
+    }
+    return cards;
   }
-  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,el('h3','Konaklama'),stays,
+  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,el('h3','Konaklama'),starterCards(stayStarters,stayProject),
+    el('h3','Sağlık ve klinik'),starterCards(clinicStarters,clinicProject),
     el('h3','Kendi siteni oluştur'),
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),

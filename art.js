@@ -6,6 +6,21 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='enamel')return wrap(`<rect width="900" height="700" fill="#c4e6df"/>
+    <circle cx="465" cy="345" r="280" fill="${color}"/>
+    <path d="M0 580Q265 402 465 550T900 458V700H0" fill="#57998d"/>
+    <path d="M0 650Q333 528 545 604T900 551V700H0" fill="#97cdb8"/>
+    <path d="M454 165C346 107 230 177 278 315Q302 362 325 477C338 544 377 552 399 466Q458 271 505 466C528 552 575 544 588 451Q599 361 635 293C663 161 539 117 454 165" fill="#fffdf0"/>
+    <path d="M370 173Q455 162 500 212Q448 186 370 173M552 515Q574 400 612 295L581 448Q568 513 552 515" fill="#b7dbd1"/>
+    <path d="M658 65Q661 135 724 139Q662 141 658 211Q649 141 592 139Q650 134 658 65" fill="#ffda87"/>${grain}`);
+  if(kind==='iris')return wrap(`<rect width="900" height="700" fill="#163d62"/>
+    <path d="M55 350Q450 -78 845 350Q450 778 55 350" fill="#f5eedd"/>
+    <circle cx="450" cy="350" r="210" fill="#24748c"/>
+    ${repeat(120,i=>`<path d="M450 152v${45+random()*60}" transform="rotate(${i*3} 450 350)" stroke="${color}" stroke-width="3"/>`)}
+    <circle cx="450" cy="350" r="105" fill="#0b2134"/><circle cx="505" cy="285" r="32" fill="white"/>${grain}`);
+  if(kind==='stride')return wrap(`<rect width="900" height="700" fill="#203a34"/>
+    ${repeat(21,i=>`<path d="M-50 ${255+i*15} C300 ${-70+i*25} 560 ${960-i*30} 950 ${300+i*13}" fill="none" stroke="${color}" stroke-width="6"/>`)}
+    <circle cx="600" cy="205" r="82" fill="#ff8759"/>${grain}`);
   if(kind==='citrus')return wrap(`<rect width="900" height="700" fill="#f3c882"/>
     <path fill="#984329" d="M0 465 Q460 270 900 392V700H0Z"/>
     <ellipse cx="482" cy="512" rx="287" ry="56" fill="#703526"/>
