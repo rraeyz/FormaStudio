@@ -452,8 +452,7 @@ function blockPanel(p,q){
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
-        const copy=copyLayer(item.rows[i]);
-        Object.assign(copy,{sku:'',stock:'',hidden:true});
+        const copy=copyLayerRow(item.rows[i],'shop');
         item.rows.splice(i+1,0,copy);
       }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
       rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
@@ -913,6 +912,11 @@ function workspaceControls(){
     el('p','Ctrl / ⌘ + Z ile geri al, Shift ekleyerek yinele. F tuşuyla tam ekrana geç. Esc ile çık.'),
     button('Bitti',()=>$('dialog').close(),'wide primary'));
   const keys=e=>{
+    if(tab==='layers'&&!$('dialog').open&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&
+      !e.target.isContentEditable&&(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.type==='checkbox')&&
+      layerShortcut?.(e.key.toLowerCase())){
+      e.preventDefault();return;
+    }
     if($('dialog').open||e.target.isContentEditable||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.altKey)return;
     const k=e.key.toLowerCase();
     if(e.ctrlKey||e.metaKey){

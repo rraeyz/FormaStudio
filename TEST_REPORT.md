@@ -117,3 +117,7 @@ node --test test.mjs tests/*.mjs 383/383 geçti. tests/customers.py Chromium, Fi
 ## Katmanlar
 
 node build.mjs ve node --test test.mjs tests/*.mjs 384/384 başarılı. tests/layers.py dokuz genişlikte üç tarayıcıda çalıştı. Chromium ve Firefox tuvalde Shift ile çoklu seçim, WebKit panelde klavyeyle seçim kullandı. WebKit çerçevesindeki tıklama olayı iletilmedi. Üçünde de toplu sıra, görünürlük, geri alma, yineleme, yeniden açılış ve çıktı denetlendi. Firefox FORMA_TEST_FILES=1 ile doğrudan dosya testi geçti. Chromium tests/browser.py ve tests/layouts.py (792 denetim) geçti. [Masaüstü](docs/katmanlar.png) ve [mobil](docs/katmanlar-mobil.png).
+
+## Katman panosu
+
+node build.mjs ve node --test test.mjs tests/*.mjs 385/385 geçti. tests/layers.py üç motorda klavye kopyası, hedef seçimi, kesmeden vazgeçme, yapıştırma, kimlik koruması ve geri alma denetimlerini geçti. Firefox doğrudan dosya testi de geçti. tests/workspace.mjs mağaza kodu ve stok değerlerinin yeni kopyaya aktarılmadığını doğruladı.

@@ -31,7 +31,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 ## P2 · Editör
 - [x] Sayfa, bölüm ve öğe kimlikleri, bölüm ağacı, öğelerde çoklu seçim, toplu görünürlük ve taşıma.
-- [ ] Kesme, kopyalama, yapıştırma, iç içe Grid ve Flexbox, seçim dikdörtgeni.
+- [x] Katman panelinde aynı sayfa içinde kesme, kopyalama ve yapıştırma.
+- [ ] İç içe Grid ve Flexbox, seçim dikdörtgeni.
 - [ ] Hizalama, kılavuzlar, özellik denetçisi, bileşen varyantları ve kırılımlar.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 

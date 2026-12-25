@@ -305,3 +305,5 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .layer-row small{margin-left:auto;color:var(--sub)}
 .layer-row:has(:checked),.layer-row:hover{background:var(--wash)}
 .actions svg{display:block}
+.layer-clipboard{border-left:3px solid var(--accent);padding:8px 12px;margin-bottom:14px;background:var(--wash)}
+.layer-clipboard p,.layer-clipboard .group{margin:6px 0}

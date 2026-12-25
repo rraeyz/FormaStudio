@@ -1,8 +1,9 @@
 // Only layer IDs are saved. Selection and collapsed sections belong to this view.
 const layerSelection=new Set(),foldedLayers=new Set();
-let layerPage=null,updateLayerView=null;
+let layerPage=null,updateLayerView=null,layerClipboard=null,layerShortcut=null;
 function clearLayerState(){
   if(!layerPage)return;
+  layerClipboard=null;layerShortcut=null;
   layerSelection.clear();foldedLayers.clear();layerPage=null;updateLayerView=null;
   paintLayers();
 }
@@ -67,13 +68,61 @@ function layerPanel(p,q){
     });
   }
   const up=button('Yukarı taşı',()=>shift(-1)),down=button('Aşağı taşı',()=>shift(1));
-  for(const [key,control] of Object.entries({up,down,hide,show})){
+  const clipboard=el('div','','layer-clipboard');
+  const copy=button('Kopyala',()=>stage(false)),cut=button('Kes',()=>stage(true));
+  const destination=el('select'),tip=el('p');
+  destination.setAttribute('aria-label','Hedef bölüm');
+  tip.setAttribute('role','status');
+  const cancel=button('Vazgeç',()=>{
+    layerClipboard=null;clipboard.hidden=true;copy.focus();
+  });
+  const paste=button('Yapıştır',()=>{
+    if(!layerClipboard||clipboard.hidden)return;
+    const target=destination.value,clip=layerClipboard;
+    change((project,page)=>{
+      const inserted=pasteLayers(project,page,clip,target);
+      if(inserted.length){
+        layerSelection.clear();
+        for(const id of inserted)layerSelection.add(id);
+        foldedLayers.delete(target);
+      }
+    });
+    panel.querySelector('.layer-row input:checked')?.focus();
+  },'primary');
+  clipboard.append(tip,destination,group(paste,cancel));
+  function showClipboard(){
+    clipboard.hidden=!layerClipboard;
+    if(!layerClipboard)return;
+    const {kind,rows,cut}=layerClipboard;
+    tip.textContent=rows.length+' öğe · '+(cut?'Yapıştırdığında taşınacak.':'Hedef bölümün sonuna kopyalanacak.')+
+      (!cut&&kind==='shop'?' Ürün kopyaları kod ve stok olmadan taslağa alınır.':'');
+    const targets=q.blocks.filter(b=>b.kind===kind);
+    destination.replaceChildren(...targets.map((block,i)=>new Option((i+1)+' · '+(block.title||kinds[kind]),block.layerId)));
+    destination.value=layerClipboard.target;
+    destination.onchange=()=>{layerClipboard.target=destination.value;};
+  }
+  function stage(cut){
+    const sources=q.blocks.filter(b=>b.rows.some(isSelected));
+    if(!sources.length||sources.some(b=>b.kind!==sources[0].kind))return;
+    layerClipboard={kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
+      target:sources[0].layerId,source:cut?p:null};
+    showClipboard();
+    destination.focus();
+  }
+  if(layerClipboard?.cut&&layerClipboard.source!==p)layerClipboard=null;
+  showClipboard();
+  layerShortcut=key=>{
+    const action={c:copy,x:cut,v:paste}[key];
+    if(!action||action.disabled||(key==='v'&&clipboard.hidden))return false;
+    action.click();return true;
+  };
+  for(const [key,control] of Object.entries({up,down,hide,show,copy,cut})){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
     el('p','Öğeleri işaretle veya tuvalde Shift ile tıkla. Taşıma her bölümün kendi içinde yapılır.'),
-    group(summary,selectAll),toolbar,tree);
+    group(summary,selectAll),toolbar,clipboard,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -119,6 +168,10 @@ function layerPanel(p,q){
     summary.textContent=rows.length?layerSelection.size+' öğe seçili':'Seçilebilir öğe yok';
     selectAll.disabled=!rows.length;
     selectAll.textContent=layerSelection.size===rows.length&&rows.length?'Seçimi temizle':'Tümünü seç';
+    const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind));
+    copy.disabled=cut.disabled=kindsSelected.size!==1;
+    copy.title=cut.title=kindsSelected.size>1?'Aynı türdeki bölümlerden öğeler seç.':'';
+    if(kindsSelected.size>1)summary.textContent+=' · Kopyalamak için tek tür seç.';
     show.disabled=!rows.some(row=>isSelected(row)&&row.hidden);
     hide.disabled=!rows.some(row=>isSelected(row)&&!row.hidden);
     function movable(d){

@@ -53,3 +53,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 
 - [x] Katman kimliği, seçim, toplu taşıma, taslağa alma ve geri yükleme.
 - [ ] WebKit önizleme tıklamalarının editöre iletilmesi.
+
+- [x] Katman panosu ve mağaza kopyalarında kod çakışmasını önleme.

@@ -83,3 +83,22 @@ test('Layer IDs survive JSON, reordering and copies without collisions',()=>{
   const filled=verifyProject(saved);
   assert.ok(filled.pages[0].blocks.every(b=>/^l\d+$/.test(b.layerId)&&b.layerId!==page.layerId));
 });
+
+test('Layer clipboard never duplicates shop inventory and only moves to a matching section',()=>{
+  const {verifyProject,pasteLayers,copyLayer}=runInNewContext(source+'\n;({verifyProject,pasteLayers,copyLayer})',{URL,structuredClone});
+  const project=verifyProject(fresh(7)),page=project.pages[0],shop=page.blocks[1];
+  const original=shop.rows[0];
+  Object.assign(original,{sku:'urun1',stock:'5'});
+  const clip={kind:'shop',rows:[original],cut:true};
+  assert.equal(pasteLayers(project,page,clip,page.blocks[0].layerId).length,0);
+  assert.ok(shop.rows.includes(original));
+  const [id]=pasteLayers(project,page,{...clip,cut:false},shop.layerId);
+  const copy=shop.rows.at(-1);
+  assert.equal(copy.layerId,id);
+  assert.notEqual(id,original.layerId);
+  assert.deepEqual([copy.sku,copy.stock,copy.hidden],['','',true]);
+  assert.ok(copyLayer(shop).rows.every(r=>r.hidden&&!r.sku&&!r.stock));
+  pasteLayers(project,page,clip,shop.layerId);
+  assert.equal(shop.rows.at(-1),original);
+  assert.deepEqual([original.sku,original.stock],['urun1','5']);
+});

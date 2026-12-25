@@ -313,6 +313,8 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .layer-row small{margin-left:auto;color:var(--sub)}
 .layer-row:has(:checked),.layer-row:hover{background:var(--wash)}
 .actions svg{display:block}
+.layer-clipboard{border-left:3px solid var(--accent);padding:8px 12px;margin-bottom:14px;background:var(--wash)}
+.layer-clipboard p,.layer-clipboard .group{margin:6px 0}
 </style>
 </head>
 <body>
@@ -614,9 +616,30 @@ function copyLayer(item){
   function clear(node){
     delete node.layerId;
     node.blocks?.forEach(clear);node.rows?.forEach(clear);
+    if(node.kind==='shop')for(const row of node.rows)Object.assign(row,{sku:'',stock:'',hidden:true});
   }
   clear(copy);
   return copy;
+}
+function copyLayerRow(row,kind){
+  const result=copyLayer(row);
+  if(kind==='shop')Object.assign(result,{sku:'',stock:'',hidden:true});
+  return result;
+}
+function pasteLayers(project,page,clip,targetId){
+  const target=page.blocks.find(b=>b.layerId===targetId&&b.kind===clip.kind);
+  if(!target||!clip.rows.length)return [];
+  let rows;
+  if(clip.cut){
+    const ids=new Set(clip.rows.map(r=>r.layerId));
+    const source=page.blocks.filter(b=>b.kind===clip.kind);
+    rows=source.flatMap(b=>b.rows.filter(r=>ids.has(r.layerId)));
+    if(rows.length!==ids.size)return [];
+    for(const b of source)b.rows=b.rows.filter(r=>!ids.has(r.layerId));
+  }else rows=clip.rows.map(r=>copyLayerRow(r,clip.kind));
+  for(const row of rows)target.rows.push(row);
+  assignLayers(project);
+  return rows.map(row=>row.layerId);
 }
 function moveLayers(rows,ids,direction){
   const result=rows.slice();
@@ -4138,9 +4161,10 @@ function activityDialog(){
 ;
 // Only layer IDs are saved. Selection and collapsed sections belong to this view.
 const layerSelection=new Set(),foldedLayers=new Set();
-let layerPage=null,updateLayerView=null;
+let layerPage=null,updateLayerView=null,layerClipboard=null,layerShortcut=null;
 function clearLayerState(){
   if(!layerPage)return;
+  layerClipboard=null;layerShortcut=null;
   layerSelection.clear();foldedLayers.clear();layerPage=null;updateLayerView=null;
   paintLayers();
 }
@@ -4205,13 +4229,61 @@ function layerPanel(p,q){
     });
   }
   const up=button('Yukarı taşı',()=>shift(-1)),down=button('Aşağı taşı',()=>shift(1));
-  for(const [key,control] of Object.entries({up,down,hide,show})){
+  const clipboard=el('div','','layer-clipboard');
+  const copy=button('Kopyala',()=>stage(false)),cut=button('Kes',()=>stage(true));
+  const destination=el('select'),tip=el('p');
+  destination.setAttribute('aria-label','Hedef bölüm');
+  tip.setAttribute('role','status');
+  const cancel=button('Vazgeç',()=>{
+    layerClipboard=null;clipboard.hidden=true;copy.focus();
+  });
+  const paste=button('Yapıştır',()=>{
+    if(!layerClipboard||clipboard.hidden)return;
+    const target=destination.value,clip=layerClipboard;
+    change((project,page)=>{
+      const inserted=pasteLayers(project,page,clip,target);
+      if(inserted.length){
+        layerSelection.clear();
+        for(const id of inserted)layerSelection.add(id);
+        foldedLayers.delete(target);
+      }
+    });
+    panel.querySelector('.layer-row input:checked')?.focus();
+  },'primary');
+  clipboard.append(tip,destination,group(paste,cancel));
+  function showClipboard(){
+    clipboard.hidden=!layerClipboard;
+    if(!layerClipboard)return;
+    const {kind,rows,cut}=layerClipboard;
+    tip.textContent=rows.length+' öğe · '+(cut?'Yapıştırdığında taşınacak.':'Hedef bölümün sonuna kopyalanacak.')+
+      (!cut&&kind==='shop'?' Ürün kopyaları kod ve stok olmadan taslağa alınır.':'');
+    const targets=q.blocks.filter(b=>b.kind===kind);
+    destination.replaceChildren(...targets.map((block,i)=>new Option((i+1)+' · '+(block.title||kinds[kind]),block.layerId)));
+    destination.value=layerClipboard.target;
+    destination.onchange=()=>{layerClipboard.target=destination.value;};
+  }
+  function stage(cut){
+    const sources=q.blocks.filter(b=>b.rows.some(isSelected));
+    if(!sources.length||sources.some(b=>b.kind!==sources[0].kind))return;
+    layerClipboard={kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
+      target:sources[0].layerId,source:cut?p:null};
+    showClipboard();
+    destination.focus();
+  }
+  if(layerClipboard?.cut&&layerClipboard.source!==p)layerClipboard=null;
+  showClipboard();
+  layerShortcut=key=>{
+    const action={c:copy,x:cut,v:paste}[key];
+    if(!action||action.disabled||(key==='v'&&clipboard.hidden))return false;
+    action.click();return true;
+  };
+  for(const [key,control] of Object.entries({up,down,hide,show,copy,cut})){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
     el('p','Öğeleri işaretle veya tuvalde Shift ile tıkla. Taşıma her bölümün kendi içinde yapılır.'),
-    group(summary,selectAll),toolbar,tree);
+    group(summary,selectAll),toolbar,clipboard,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -4257,6 +4329,10 @@ function layerPanel(p,q){
     summary.textContent=rows.length?layerSelection.size+' öğe seçili':'Seçilebilir öğe yok';
     selectAll.disabled=!rows.length;
     selectAll.textContent=layerSelection.size===rows.length&&rows.length?'Seçimi temizle':'Tümünü seç';
+    const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind));
+    copy.disabled=cut.disabled=kindsSelected.size!==1;
+    copy.title=cut.title=kindsSelected.size>1?'Aynı türdeki bölümlerden öğeler seç.':'';
+    if(kindsSelected.size>1)summary.textContent+=' · Kopyalamak için tek tür seç.';
     show.disabled=!rows.some(row=>isSelected(row)&&row.hidden);
     hide.disabled=!rows.some(row=>isSelected(row)&&!row.hidden);
     function movable(d){
@@ -4723,8 +4799,7 @@ function blockPanel(p,q){
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
-        const copy=copyLayer(item.rows[i]);
-        Object.assign(copy,{sku:'',stock:'',hidden:true});
+        const copy=copyLayerRow(item.rows[i],'shop');
         item.rows.splice(i+1,0,copy);
       }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
       rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
@@ -5184,6 +5259,11 @@ function workspaceControls(){
     el('p','Ctrl / ⌘ + Z ile geri al, Shift ekleyerek yinele. F tuşuyla tam ekrana geç. Esc ile çık.'),
     button('Bitti',()=>$('dialog').close(),'wide primary'));
   const keys=e=>{
+    if(tab==='layers'&&!$('dialog').open&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&
+      !e.target.isContentEditable&&(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.type==='checkbox')&&
+      layerShortcut?.(e.key.toLowerCase())){
+      e.preventDefault();return;
+    }
     if($('dialog').open||e.target.isContentEditable||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.altKey)return;
     const k=e.key.toLowerCase();
     if(e.ctrlKey||e.metaKey){

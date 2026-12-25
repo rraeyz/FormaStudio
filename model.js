@@ -117,9 +117,30 @@ function copyLayer(item){
   function clear(node){
     delete node.layerId;
     node.blocks?.forEach(clear);node.rows?.forEach(clear);
+    if(node.kind==='shop')for(const row of node.rows)Object.assign(row,{sku:'',stock:'',hidden:true});
   }
   clear(copy);
   return copy;
+}
+function copyLayerRow(row,kind){
+  const result=copyLayer(row);
+  if(kind==='shop')Object.assign(result,{sku:'',stock:'',hidden:true});
+  return result;
+}
+function pasteLayers(project,page,clip,targetId){
+  const target=page.blocks.find(b=>b.layerId===targetId&&b.kind===clip.kind);
+  if(!target||!clip.rows.length)return [];
+  let rows;
+  if(clip.cut){
+    const ids=new Set(clip.rows.map(r=>r.layerId));
+    const source=page.blocks.filter(b=>b.kind===clip.kind);
+    rows=source.flatMap(b=>b.rows.filter(r=>ids.has(r.layerId)));
+    if(rows.length!==ids.size)return [];
+    for(const b of source)b.rows=b.rows.filter(r=>!ids.has(r.layerId));
+  }else rows=clip.rows.map(r=>copyLayerRow(r,clip.kind));
+  for(const row of rows)target.rows.push(row);
+  assignLayers(project);
+  return rows.map(row=>row.layerId);
 }
 function moveLayers(rows,ids,direction){
   const result=rows.slice();
