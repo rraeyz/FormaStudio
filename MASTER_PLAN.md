@@ -32,7 +32,9 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 ## P2 · Editör
 - [x] Sayfa, bölüm ve öğe kimlikleri, bölüm ağacı, öğelerde çoklu seçim, toplu görünürlük ve taşıma.
 - [x] Katman panelinde aynı sayfa içinde kesme, kopyalama ve yapıştırma.
-- [ ] İç içe Grid ve Flexbox, seçim dikdörtgeni.
+- [x] İç içe Grid ve Flexbox düzeni.
+- [x] Chromium ve Firefox üzerinde seçim dikdörtgeni.
+- [ ] WebKit korumalı tuvalde fareyle seçim ve sürükleme.
 - [x] Kart biçimi, cihaz bazlı değerler ve seçilen renklerin kontrast uyarısı.
 - [ ] Hizalama, kılavuzlar, özellik denetçisi, bileşen varyantları ve kırılımlar.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.

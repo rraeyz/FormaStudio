@@ -28,9 +28,23 @@ function cardRules(block,id){
   });
   return css;
 }
+const rowGroupCSS=`
+#content .module>.rows>.row-group{grid-column:1/-1;grid-row:auto}
+#content .module .rows.row-group{margin:0;padding:0;gap:var(--gap);min-width:0;max-width:100%;overflow-wrap:anywhere}
+#content .module .row-group>*{grid-column:auto;grid-row:auto;min-width:0}
+#content .module .group-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+#content .module .group-flex{display:flex;flex-wrap:wrap;align-items:stretch}
+#content .module .group-flex>*{flex:1 1 min(220px,100%)}
+#content .module .row-group article{display:block}
+#content .module .row-group article img{width:100%}
+@media(max-width:680px){
+  #content .module .group-grid{grid-template-columns:1fr}
+  #content .module .group-flex>*{flex-basis:100%}
+}
+`;
 function renderBlock(b,id,p){
   const kind=b.kind,style=styling(b);
-  const body=b.rows.map((r,i)=>{
+  const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ${directionIcon}</a>`:'';
@@ -58,7 +72,17 @@ function renderBlock(b,id,p){
     const cls=style.tone==='line'?'lined':style.tone;
     return card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
       .replace(/<\/(article|figure|details)>$/,end=>direct+spin+end);
-  }).join('');
+  });
+  function groupMarkup(nodes){
+    return nodes.map(node=>{
+      if(node.row)return cards[node.index];
+      const inner=groupMarkup(node.children);
+      if(!inner)return '';
+      const {mode,columns,gap}=node.layout;
+      return `<div class="rows row-group group-${mode}" style="--cols:${columns};--gap:${gap}px">${inner}</div>`;
+    }).join('');
+  }
+  const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
   return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
 }
 function render(project,index=0,standalone=false,runtime="inline"){
@@ -348,6 +372,7 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const pad=(range,value)=>value<0?'':'@media('+range+'){#'+ids[i]+'{padding-block:clamp(20px,'+value+'vw,180px)}}';

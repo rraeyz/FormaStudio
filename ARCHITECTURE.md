@@ -68,3 +68,7 @@ model.js sayfa, bölüm ve öğe için proje içinde benzersiz layerId ve bir la
 ## Kart biçimleri
 
 model.js içindeki cleanCardStyle, cardStyle alanında ortak, tablet ve telefon ayarlarını ayrı doğrular. Bilinmeyen alanlar atılır. engine.js yalnızca yayındaki öğeler için sınırlı CSS değerleri üretir. layers.js çoklu seçimde yalnızca değiştirilmiş alanları tek bir geçmiş adımında kaydeder.
+
+### İçerik grupları
+
+Bölümün düz rows dizisi okuma sırasını belirler. groups içindeki items dizileri kalıcı öğe kimliklerine bağlanır. layoutRanges kesişen ve kopuk aralıkları eler, layoutTree en çok dört seviyeyi oluşturur. Silme ve kesmede en az iki üyeli düzenler korunur. Eşitlenen aralıklarda iç düzen kalır. Önizleme seçim kutusu yalnızca editör belgesine eklenir.

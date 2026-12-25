@@ -102,3 +102,39 @@ test('Layer clipboard never duplicates shop inventory and only moves to a matchi
   assert.equal(shop.rows.at(-1),original);
   assert.deepEqual([original.sku,original.stock],['urun1','5']);
 });
+
+test('Container ranges preserve nesting, reject intersections and remap cloned references',()=>{
+  const {verifyProject,copyLayer,layoutTree,layoutRanges,moveGroupedRows}=runInNewContext(
+    source+'\n;({verifyProject,copyLayer,layoutTree,layoutRanges,moveGroupedRows})',{URL,structuredClone});
+  const p=verifyProject(fresh(0)),b=p.pages[0].blocks[1];
+  const ids=b.rows.map(row=>row.layerId);
+  b.groups=[{items:ids,mode:'flex',gap:1000},{items:ids.slice(0,2),columns:3},{items:ids.slice(1)},{items:ids}];
+  const ranges=layoutRanges(b);
+  assert.equal(ranges.length,2);
+  assert.equal(ranges[0].layout.gap,60);
+  assert.equal(layoutTree(b)[0].children[0].layout.columns,3);
+  const moved=moveGroupedRows(b,new Set(ids.slice(0,2)),1);
+  assert.deepEqual([...moved].map(r=>r.layerId),[ids[2],ids[0],ids[1]]);
+  p.pages[0].blocks.splice(2,0,copyLayer(b));
+  const saved=verifyProject(JSON.parse(JSON.stringify(p))),copy=saved.pages[0].blocks[2];
+  assert.equal(layoutRanges(copy).length,2);
+  assert.ok(copy.groups[0].items.every(id=>!ids.includes(id)));
+  assert.equal(layoutRanges({...b,kind:'shop'}).length,0);
+});
+
+test('Removing, cutting and filtering drafts preserve surviving nested layouts',()=>{
+  const {verifyProject,removeLayerRows,templateProject,pasteLayers}=runInNewContext(
+    source+'\n;({verifyProject,removeLayerRows,templateProject,pasteLayers})',{URL,structuredClone});
+  const p=verifyProject(fresh(0)),page=p.pages[0],b=page.blocks[1];
+  const ids=b.rows.map(row=>row.layerId);
+  b.groups=[{items:ids,mode:'flex'},{items:ids.slice(0,2),mode:'grid'}];
+  b.rows[2].hidden=true;
+  const filtered=templateProject(p).pages[0].blocks[1];
+  assert.equal(filtered.groups.length,1);
+  assert.equal(filtered.groups[0].mode,'grid');
+  pasteLayers(p,page,{kind:b.kind,rows:[b.rows[0]],cut:true},b.layerId);
+  assert.equal(b.groups.length,1);
+  assert.deepEqual([...b.groups[0].items],[...ids.slice(1)]);
+  removeLayerRows(b,new Set([ids[1]]));
+  assert.equal(b.groups,undefined);
+});

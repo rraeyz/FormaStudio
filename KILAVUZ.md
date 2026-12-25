@@ -200,3 +200,9 @@ Aynı türden öğeleri seçip **Kopyala** veya **Kes** düğmesini kullan. **He
 **Bölümler → Katmanları aç** ile bir veya daha fazla öğe seçip **Öğe biçimi** alanını aç. Ortak değerler bütün ekranlarda geçerlidir. **Biçim aralığı** menüsünden Tablet (681–1024 px) veya Telefon (680 px ve altı) seçtiğinde önizleme o boyuta geçer. Başlık ve metin boyutlarını, iç boşluğu, köşeleri, kenarlığı, renkleri, hizalamayı veya gölgeyi değiştirip **Uygula** düğmesine bas. Aralık ya da seçim değiştirmeden önce işlemi uygula.
 
 Boş bıraktığın sayısal alanlar ortak ayarı izler. Karışık seçimlerde **Farklı** görünen alanlar dokunulmadıkça korunur. **Aralığı sıfırla** sadece seçili öğelerin o aralıktaki özel değerlerini kaldırır. Renk kontrastı göstergesi, yazı ve zemin rengini belirttiğin kartların en düşük oranını verir. Bu değer sayfanın tümünün erişilebilirliğini ölçmez.
+
+### Katmanları gruplama
+
+**Bölümler → Katmanları aç** yolunu izle. Kutuları işaretle veya Chromium ve Firefox'ta kartların dışındaki boş alandan sürükle. Shift mevcut seçimi korur. Sürüklerken Esc ile vazgeçebilirsin. WebKit'te paneldeki kutuları kullan.
+
+Aynı bölümde art arda en az iki öğe seç. **Grup oluştur** altında ızgara ya da esnek sıra seçip aralığı ayarla ve **Grupla** düğmesine bas. Grubun adına tıklayarak ayarları değiştir veya grubu çöz. Tam bir grubun yanına başka kartlar seçerek dört seviyeye kadar iç içe düzen kurabilirsin. 680 piksel ve altında tek sütun kullanılır. Mağazada ürün filtrelerini korumak için gruplama kapalıdır.

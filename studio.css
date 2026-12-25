@@ -315,3 +315,8 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .card-inspector .card-fields label{align-items:stretch;gap:0}
 .card-inspector .card-fields select{margin-top:6px}
 .card-contrast:not([hidden]){display:block;font-size:12px;margin:12px 0;color:var(--sub)}
+.layer-layout .options{margin-bottom:8px}
+.layer-layout label[hidden]{display:none}
+.layer-layout input[type=number]{grid-column:auto}
+.layer-container{padding:6px 0 4px 8px;border-left:2px solid var(--accent);margin:6px 0}
+.layer-container>.wide{margin:0;text-align:left;color:var(--accent);background:var(--wash);border:0}

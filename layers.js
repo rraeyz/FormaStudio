@@ -64,7 +64,7 @@ function layerPanel(p,q){
   }
   function shift(direction){
     apply(direction<0?'up':'down',block=>{
-      block.rows=moveLayers(block.rows,layerSelection,direction);
+      block.rows=moveGroupedRows(block,layerSelection,direction);
     });
   }
   const up=button('Yukarı taşı',()=>shift(-1)),down=button('Aşağı taşı',()=>shift(1));
@@ -104,7 +104,9 @@ function layerPanel(p,q){
   function stage(cut){
     const sources=q.blocks.filter(b=>b.rows.some(isSelected));
     if(!sources.length||sources.some(b=>b.kind!==sources[0].kind))return;
-    layerClipboard={kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
+    const groups=sources.flatMap(block=>layoutRanges(block).map(r=>r.layout))
+      .filter(layout=>layout.items.every(id=>layerSelection.has(id)));
+    layerClipboard={groups,kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
       target:sources[0].layerId,source:cut?p:null};
     showClipboard();
     destination.focus();
@@ -120,10 +122,10 @@ function layerPanel(p,q){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
-  const inspector=layerInspector(rows);
+  const inspector=layerInspector(rows),layout=groupInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
-    el('p','Öğeleri işaretle veya tuvalde Shift ile tıkla. Taşıma her bölümün kendi içinde yapılır.'),
-    group(summary,selectAll),toolbar,clipboard,inspector.box,tree);
+    el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Esc ile vazgeç.'),
+    group(summary,selectAll),toolbar,clipboard,layout.box,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -146,20 +148,38 @@ function layerPanel(p,q){
     });
     groups.push({block,choose,count});
     heading.append(count);branch.append(heading,group(choose,edit));
-    block.rows.forEach((row,i)=>{
-      const label=el('label','','layer-row'),check=el('input');
-      check.type='checkbox';check.dataset.layer=row.layerId;
-      check.onchange=()=>{
-        if(check.checked)layerSelection.add(row.layerId);else layerSelection.delete(row.layerId);
-        updateLayerView();
-      };
-      label.append(check,el('span',row.title||'Öğe '+(i+1)));
-      if(row.hidden)label.append(el('small','Taslak'));
-      branch.append(label);checks.set(row.layerId,check);
-    });
+    function buildList(nodes,parent){
+      for(const node of nodes){
+        if(!node.row){
+          const container=el('div','','layer-container');
+          const {mode,items}=node.layout;
+          const pick=button((mode==='grid'?'Izgara':'Esnek sıra')+' · '+items.length,()=>{
+            layerSelection.clear();
+            for(const id of items)layerSelection.add(id);
+            updateLayerView();
+            const settings=panel.querySelector('.layer-layout details');
+            if(settings){settings.open=true;settings.querySelector('summary').focus();}
+          },'wide');
+          container.append(pick);
+          buildList(node.children,container);
+          parent.append(container);continue;
+        }
+        const {row,index:i}=node;
+        const label=el('label','','layer-row'),check=el('input');
+        check.type='checkbox';check.dataset.layer=row.layerId;
+        check.onchange=()=>{
+          if(check.checked)layerSelection.add(row.layerId);else layerSelection.delete(row.layerId);
+          updateLayerView();
+        };
+        label.append(check,el('span',row.title||'Öğe '+(i+1)));
+        if(row.hidden)label.append(el('small','Taslak'));
+        parent.append(label);checks.set(row.layerId,check);
+      }
+    }
+    buildList(layoutTree(block),branch);
     tree.append(branch);
   });
-  updateLayerView=()=>{
+  updateLayerView=(previewOnly=false)=>{
     for(const [id,check] of checks)check.checked=layerSelection.has(id);
     for(const {block,choose,count} of groups){
       const n=block.rows.filter(isSelected).length;
@@ -167,6 +187,7 @@ function layerPanel(p,q){
       choose.textContent=n===block.rows.length?'Seçimi kaldır':'Bölümü seç';
     }
     summary.textContent=rows.length?layerSelection.size+' öğe seçili':'Seçilebilir öğe yok';
+    if(previewOnly){paintLayers();return;}
     selectAll.disabled=!rows.length;
     selectAll.textContent=layerSelection.size===rows.length&&rows.length?'Seçimi temizle':'Tümünü seç';
     const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind));
@@ -176,9 +197,10 @@ function layerPanel(p,q){
     show.disabled=!rows.some(row=>isSelected(row)&&row.hidden);
     hide.disabled=!rows.some(row=>isSelected(row)&&!row.hidden);
     function movable(d){
-      return q.blocks.some(({rows})=>rows.some((row,i)=>isSelected(row)&&rows[i+d]&&!isSelected(rows[i+d])));
+      return q.blocks.some(block=>moveGroupedRows(block,layerSelection,d).some((item,i)=>item!==block.rows[i]));
     }
     up.disabled=!movable(-1);down.disabled=!movable(1);
+    layout.refresh();
     inspector.refreshFields();
     paintLayers();
   };
@@ -286,4 +308,120 @@ function layerInspector(rows){
     form.onsubmit=e=>{e.preventDefault();if(edits.size)commit(false);};
   }
   return {box,refreshFields};
+}
+
+// Only whole, contiguous ranges form containers. Overlapping selections never reorder content.
+function groupInspector(page){
+  const box=el('div','','layer-layout'),notice=el('p');
+  function refresh(){
+    box.replaceChildren();box.hidden=layerSelection.size<2;
+    if(box.hidden)return;
+    const block=page.blocks.find(b=>b.rows.filter(r=>layerSelection.has(r.layerId)).length===layerSelection.size);
+    function help(text){notice.textContent=text;box.append(notice);}
+    if(!block)return help('Gruplamak için aynı bölümden öğeler seç.');
+    if(block.kind==='shop')return help('Ürünler arama ve sıralama için ayrı kalır.');
+    const items=block.rows.filter(r=>layerSelection.has(r.layerId)).map(r=>r.layerId);
+    const layouts=layoutRanges(block).map(r=>r.layout);
+    const index=layouts.findIndex(g=>g.items.length===items.length&&g.items.every(id=>layerSelection.has(id)));
+    const current=layouts[index]||{items,mode:'grid',columns:2,gap:16};
+    if(index<0){
+      const trial=layoutRanges({...block,groups:[...layouts,current]});
+      if(trial.length!==layouts.length+1)
+        return help('Ardışık öğeler seç. Gruplar kesişemez ve en fazla dört düzey iç içe olabilir.');
+    }
+    const settings=el('details','','options');
+    const title=el('summary',index<0?'Grup oluştur':'Grup düzeni');
+    const columns=select('Grup sütunları',current.columns,{1:'1',2:'2',3:'3',4:'4'},()=>{});
+    const mode=select('Grup türü',current.mode,{grid:'Izgara',flex:'Esnek sıra'},v=>{columns.hidden=v==='flex';});
+    columns.hidden=current.mode==='flex';
+    const gap=field('Öğe aralığı (px)',current.gap,()=>{},'number');
+    Object.assign(gap.firstElementChild,{min:0,max:60,required:true});
+    function save(remove){
+      const spacing=gap.firstElementChild;
+      if(!remove&&!spacing.reportValidity())return;
+      const next=layouts.slice();
+      if(remove)next.splice(index,1);
+      else next[index<0?layouts.length:index]={
+        items,mode:mode.firstElementChild.value,columns:Number(columns.firstElementChild.value),gap:Number(spacing.value)
+      };
+      change((p,q)=>{
+        q.blocks.find(b=>b.layerId===block.layerId).groups=next;
+      });
+      panel.querySelector('.layer-layout summary')?.focus({preventScroll:true});
+    }
+    settings.append(title,mode,columns,gap,button(index<0?'Grupla':'Düzeni uygula',()=>save(false),'primary wide'));
+    if(index>=0)settings.append(button('Grubu çöz',()=>save(true),'wide'));
+    box.append(settings);
+  }
+  return {box,refresh};
+}
+
+// This overlay lives only in the editor iframe. Keep touch scrolling native.
+function attachLayerMarquee(doc){
+  let drag=null,skipClick=false;
+  const win=doc.defaultView;
+  function finish(commit){
+    if(!drag)return;
+    const {box,pointerId,target,initial}=drag;
+    drag=null;
+    if(target.hasPointerCapture(pointerId))target.releasePointerCapture(pointerId);
+    if(!box)return;
+    box.remove();
+    skipClick=true;
+    if(!commit){
+      layerSelection.clear();
+      initial.forEach(id=>layerSelection.add(id));
+    }
+    updateLayerView?.();
+  }
+  doc.addEventListener('pointerdown',event=>{
+    skipClick=false;
+    const target=event.target;
+    if(drag||tab!=='layers'||event.button!==0||!event.isPrimary||event.pointerType==='touch'||
+      !target.closest('main .module')||target.closest('[data-row],[data-edit],a,button,input,textarea,select,summary,[contenteditable],dialog'))return;
+    const items=[];
+    doc.querySelectorAll('main section').forEach((section,i)=>{
+      const block=sheet().blocks[i];
+      section.querySelectorAll('[data-row]').forEach(node=>{
+        const id=block?.rows[Number(node.dataset.row)]?.layerId;
+        if(id)items.push({node,id});
+      });
+    });
+    if(!items.length)return;
+    event.preventDefault();
+    win.focus();
+    target.setPointerCapture(event.pointerId);
+    drag={x:event.pageX,y:event.pageY,pointerId:event.pointerId,target,items,
+      initial:new Set(layerSelection),add:event.shiftKey||event.ctrlKey||event.metaKey};
+  });
+  doc.addEventListener('pointermove',event=>{
+    if(!drag||event.pointerId!==drag.pointerId)return;
+    const {x,y,initial,add,items}=drag;
+    const width=Math.abs(event.pageX-x),height=Math.abs(event.pageY-y);
+    if(!drag.box){
+      if(Math.max(width,height)<5)return;
+      drag.box=doc.createElement('div');
+      drag.box.setAttribute('aria-hidden','true');
+      drag.box.dataset.marquee='';
+      drag.box.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;border:1px solid #4935ce;background:#5945ec22;box-shadow:0 0 0 1px #ffffffb0';
+      doc.body.append(drag.box);
+    }
+    const left=Math.min(event.pageX,x)-win.scrollX,top=Math.min(event.pageY,y)-win.scrollY;
+    Object.assign(drag.box.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+    layerSelection.clear();
+    if(add)initial.forEach(id=>layerSelection.add(id));
+    for(const {node,id} of items){
+      const r=node.getBoundingClientRect();
+      if(r.width&&r.height&&r.right>left&&r.bottom>top&&r.left<left+width&&r.top<top+height)layerSelection.add(id);
+    }
+    updateLayerView?.(true);
+  });
+  doc.addEventListener('pointerup',e=>{if(e.pointerId===drag?.pointerId)finish(true);});
+  doc.addEventListener('lostpointercapture',e=>{if(e.pointerId===drag?.pointerId)finish(false);});
+  doc.addEventListener('pointercancel',()=>finish(false));
+  win.addEventListener('blur',()=>finish(false));
+  doc.addEventListener('keydown',e=>{if(e.key==='Escape')finish(false);});
+  doc.addEventListener('click',e=>{
+    if(skipClick&&e.detail){skipClick=false;e.preventDefault();e.stopImmediatePropagation();}
+  },true);
 }

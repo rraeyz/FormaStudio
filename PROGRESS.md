@@ -113,3 +113,7 @@ layers.js, model.js, editor.js, studio.css, FormaStudio.html ve katman testleri 
 ## P2 · Kart biçimlendirme
 
 model.js, layers.js, engine.js, studio.css, FormaStudio.html ve testler güncellendi. tests/inspector.py sürekli entegrasyona eklendi. 387 Node testi ve üç tarayıcı geçti. Ölçüm yalnız açıkça tanımlanan renk çiftleri içindir. Sırada içerik bölümlerinde seçili öğeleri iç içe Grid ve Flexbox gruplarında düzenleme, geri alma ve çıktı ölçümü var.
+
+## P2 · İç içe gruplar ve seçim
+
+model.js, editor.js, engine.js, layers.js, studio.css ve FormaStudio.html güncellendi. tests/workspace.mjs, tests/groups.py ve tests/marquee.py ile sürekli entegrasyon genişletildi. node build.mjs ve node --test test.mjs tests/*.mjs çalıştırıldı. 389 test geçti. Tarayıcı komutları ve WebKit sınırlaması TEST_REPORT.md içinde. Sırada serbest ızgarada seçili kartların hizalanması, eşit aralık ve çıktı kontrolü var.

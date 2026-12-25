@@ -99,9 +99,78 @@ function pageOptions(q){
 function metadata(p,q){
   return {title:q.seoTitle?.trim()||p.brand+' — '+q.title,description:q.seoDescription?.trim()||q.description};
 }
+// Contiguous groups refer to row IDs. The flat row order remains the reading order.
+function layoutRanges(block){
+  if(!Array.isArray(block.groups)||['shop','intro','contact'].includes(block.kind))return [];
+  const index=new Map(block.rows.map((row,i)=>[row.layerId,i]));
+  const candidates=[];
+  for(const entry of block.groups.slice(0,block.rows.length)){
+    if(!Array.isArray(entry?.items)||entry.items.length<2||entry.items.length>block.rows.length)continue;
+    const positions=entry.items.map(id=>index.get(id));
+    if(positions.includes(undefined)||new Set(positions).size!==positions.length)continue;
+    positions.sort((a,b)=>a-b);
+    const start=positions[0],end=positions.at(-1);
+    if(end-start+1!==positions.length)continue;
+    const items=positions.map(i=>block.rows[i].layerId);
+    const mode=entry.mode==='flex'?'flex':'grid';
+    const layout={items,mode,columns:bound(entry.columns,1,4,2),gap:bound(entry.gap,0,60,16)};
+    candidates.push({start,end,layout});
+  }
+  candidates.sort((a,b)=>a.start-b.start||b.end-a.end);
+  const result=[],stack=[];
+  for(const range of candidates){
+    while(stack.length&&range.start>stack.at(-1).end)stack.pop();
+    const parent=stack.at(-1);
+    if(parent&&(range.end>parent.end||range.start===parent.start&&range.end===parent.end))continue;
+    if(stack.length>=4)continue;
+    range.depth=stack.length;
+    result.push(range);stack.push(range);
+  }
+  return result;
+}
+function layoutTree(block){
+  const ranges=layoutRanges(block);
+  let next=0;
+  function nodes(start,end){
+    const children=[];
+    for(let i=start;i<=end;){
+      if(ranges[next]?.start===i){
+        const {layout,end:last}=ranges[next++];
+        children.push({layout,children:nodes(i,last)});
+        i=last+1;
+      }else children.push({row:block.rows[i],index:i++});
+    }
+    return children;
+  }
+  return nodes(0,block.rows.length-1);
+}
+function removeLayerRows(block,ids){
+  const ranges=layoutRanges(block);
+  block.rows=block.rows.filter(row=>!ids.has(row.layerId));
+  if(!ranges.length)return;
+  // If removing a sibling makes two ranges identical, retain the inner layout.
+  block.groups=ranges.reverse().map(({layout})=>({
+    ...layout,items:layout.items.filter(id=>!ids.has(id))
+  })).filter(layout=>layout.items.length>=2);
+  block.groups=layoutRanges(block).map(range=>range.layout);
+  if(!block.groups.length)delete block.groups;
+}
+function moveGroupedRows(block,ids,direction){
+  if(!block.groups?.length)return moveLayers(block.rows,ids,direction);
+  function arrange(nodes){
+    const chosen=new Set();
+    for(const node of nodes){
+      node.layerId=node.row?.layerId||node.layout;
+      if(node.row?ids.has(node.layerId):node.layout.items.every(id=>ids.has(id)))chosen.add(node.layerId);
+    }
+    return moveLayers(nodes,chosen,direction).flatMap(n=>n.row?[n.row]:arrange(n.children));
+  }
+  return arrange(layoutTree(block));
+}
+
 // Project-local identifiers survive reordering. Old projects acquire them on first edit.
 function assignLayers(p){
-  const seen=new Set(),missing=[];
+  const seen=new Set(),missing=[],groups=[];
   let serial=Number.isSafeInteger(p.layerSerial)&&p.layerSerial>=0&&p.layerSerial<1e12?p.layerSerial:0;
   function visit(node){
     const id=node.layerId;
@@ -111,11 +180,21 @@ function assignLayers(p){
   }
   for(const page of p.pages){
     visit(page);
-    for(const section of page.blocks){visit(section);section.rows.forEach(visit);}
+    for(const section of page.blocks){
+      visit(section);section.rows.forEach(visit);
+      if(section.groups){
+        const links=layoutRanges(section).map(({layout,start,end})=>({layout,rows:section.rows.slice(start,end+1)}));
+        groups.push({section,links});
+      }
+    }
   }
   for(const node of missing){
     do{serial=serial>=999999999999?1:serial+1;}while(seen.has('l'+serial));
     node.layerId='l'+serial;seen.add(node.layerId);
+  }
+  for(const {section,links} of groups){
+    if(links.length)section.groups=links.map(({layout,rows})=>({...layout,items:rows.map(r=>r.layerId)}));
+    else delete section.groups;
   }
   p.layerSerial=serial;
   return p;
@@ -124,7 +203,14 @@ function copyLayer(item){
   const copy=structuredClone(item);
   function clear(node){
     delete node.layerId;
-    node.blocks?.forEach(clear);node.rows?.forEach(clear);
+    node.blocks?.forEach(clear);
+    // Preserve references until assignLayers issues new IDs to the clone.
+    const ranges=node.groups?.length?layoutRanges(node):[];
+    node.rows?.forEach(clear);
+    if(ranges.length){
+      node.rows.forEach((row,i)=>{row.layerId='copy-'+i;});
+      node.groups=ranges.map(({layout,start,end})=>({...layout,items:node.rows.slice(start,end+1).map(r=>r.layerId)}));
+    }
     if(node.kind==='shop')for(const row of node.rows)Object.assign(row,{sku:'',stock:'',hidden:true});
   }
   clear(copy);
@@ -144,10 +230,16 @@ function pasteLayers(project,page,clip,targetId){
     const source=page.blocks.filter(b=>b.kind===clip.kind);
     rows=source.flatMap(b=>b.rows.filter(r=>ids.has(r.layerId)));
     if(rows.length!==ids.size)return [];
-    for(const b of source)b.rows=b.rows.filter(r=>!ids.has(r.layerId));
+    for(const b of source)removeLayerRows(b,ids);
   }else rows=clip.rows.map(r=>copyLayerRow(r,clip.kind));
   for(const row of rows)target.rows.push(row);
   assignLayers(project);
+  const mapping=new Map(clip.rows.map((item,i)=>[item.layerId,rows[i].layerId]));
+  if(clip.groups?.length){
+    const extra=clip.groups.map(g=>({...g,items:g.items.map(id=>mapping.get(id))}));
+    target.groups=[...(target.groups||[]),...extra];
+    target.groups=layoutRanges(target).map(r=>r.layout);
+  }
   return rows.map(row=>row.layerId);
 }
 function moveLayers(rows,ids,direction){
@@ -177,7 +269,7 @@ function verifyProject(value){
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {layerId:b.layerId,...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
+      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
     })};
   })};
   result.layerSerial=p.layerSerial;
@@ -664,7 +756,7 @@ function templateProject(source){
   project.phase=phases[0];
   project.book=project.inbox=project.orders=project.customers=project.paytr=false;
   for(const page of project.pages)for(const block of page.blocks){
-    block.rows=block.rows.filter(row=>!row.hidden);
+    removeLayerRows(block,new Set(block.rows.filter(row=>row.hidden).map(r=>r.layerId)));
   }
   return project;
 }

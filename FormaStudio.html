@@ -323,6 +323,11 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .card-inspector .card-fields label{align-items:stretch;gap:0}
 .card-inspector .card-fields select{margin-top:6px}
 .card-contrast:not([hidden]){display:block;font-size:12px;margin:12px 0;color:var(--sub)}
+.layer-layout .options{margin-bottom:8px}
+.layer-layout label[hidden]{display:none}
+.layer-layout input[type=number]{grid-column:auto}
+.layer-container{padding:6px 0 4px 8px;border-left:2px solid var(--accent);margin:6px 0}
+.layer-container>.wide{margin:0;text-align:left;color:var(--accent);background:var(--wash);border:0}
 </style>
 </head>
 <body>
@@ -606,9 +611,78 @@ function pageOptions(q){
 function metadata(p,q){
   return {title:q.seoTitle?.trim()||p.brand+' — '+q.title,description:q.seoDescription?.trim()||q.description};
 }
+// Contiguous groups refer to row IDs. The flat row order remains the reading order.
+function layoutRanges(block){
+  if(!Array.isArray(block.groups)||['shop','intro','contact'].includes(block.kind))return [];
+  const index=new Map(block.rows.map((row,i)=>[row.layerId,i]));
+  const candidates=[];
+  for(const entry of block.groups.slice(0,block.rows.length)){
+    if(!Array.isArray(entry?.items)||entry.items.length<2||entry.items.length>block.rows.length)continue;
+    const positions=entry.items.map(id=>index.get(id));
+    if(positions.includes(undefined)||new Set(positions).size!==positions.length)continue;
+    positions.sort((a,b)=>a-b);
+    const start=positions[0],end=positions.at(-1);
+    if(end-start+1!==positions.length)continue;
+    const items=positions.map(i=>block.rows[i].layerId);
+    const mode=entry.mode==='flex'?'flex':'grid';
+    const layout={items,mode,columns:bound(entry.columns,1,4,2),gap:bound(entry.gap,0,60,16)};
+    candidates.push({start,end,layout});
+  }
+  candidates.sort((a,b)=>a.start-b.start||b.end-a.end);
+  const result=[],stack=[];
+  for(const range of candidates){
+    while(stack.length&&range.start>stack.at(-1).end)stack.pop();
+    const parent=stack.at(-1);
+    if(parent&&(range.end>parent.end||range.start===parent.start&&range.end===parent.end))continue;
+    if(stack.length>=4)continue;
+    range.depth=stack.length;
+    result.push(range);stack.push(range);
+  }
+  return result;
+}
+function layoutTree(block){
+  const ranges=layoutRanges(block);
+  let next=0;
+  function nodes(start,end){
+    const children=[];
+    for(let i=start;i<=end;){
+      if(ranges[next]?.start===i){
+        const {layout,end:last}=ranges[next++];
+        children.push({layout,children:nodes(i,last)});
+        i=last+1;
+      }else children.push({row:block.rows[i],index:i++});
+    }
+    return children;
+  }
+  return nodes(0,block.rows.length-1);
+}
+function removeLayerRows(block,ids){
+  const ranges=layoutRanges(block);
+  block.rows=block.rows.filter(row=>!ids.has(row.layerId));
+  if(!ranges.length)return;
+  // If removing a sibling makes two ranges identical, retain the inner layout.
+  block.groups=ranges.reverse().map(({layout})=>({
+    ...layout,items:layout.items.filter(id=>!ids.has(id))
+  })).filter(layout=>layout.items.length>=2);
+  block.groups=layoutRanges(block).map(range=>range.layout);
+  if(!block.groups.length)delete block.groups;
+}
+function moveGroupedRows(block,ids,direction){
+  if(!block.groups?.length)return moveLayers(block.rows,ids,direction);
+  function arrange(nodes){
+    const chosen=new Set();
+    for(const node of nodes){
+      node.layerId=node.row?.layerId||node.layout;
+      if(node.row?ids.has(node.layerId):node.layout.items.every(id=>ids.has(id)))chosen.add(node.layerId);
+    }
+    return moveLayers(nodes,chosen,direction).flatMap(n=>n.row?[n.row]:arrange(n.children));
+  }
+  return arrange(layoutTree(block));
+}
+
 // Project-local identifiers survive reordering. Old projects acquire them on first edit.
 function assignLayers(p){
-  const seen=new Set(),missing=[];
+  const seen=new Set(),missing=[],groups=[];
   let serial=Number.isSafeInteger(p.layerSerial)&&p.layerSerial>=0&&p.layerSerial<1e12?p.layerSerial:0;
   function visit(node){
     const id=node.layerId;
@@ -618,11 +692,21 @@ function assignLayers(p){
   }
   for(const page of p.pages){
     visit(page);
-    for(const section of page.blocks){visit(section);section.rows.forEach(visit);}
+    for(const section of page.blocks){
+      visit(section);section.rows.forEach(visit);
+      if(section.groups){
+        const links=layoutRanges(section).map(({layout,start,end})=>({layout,rows:section.rows.slice(start,end+1)}));
+        groups.push({section,links});
+      }
+    }
   }
   for(const node of missing){
     do{serial=serial>=999999999999?1:serial+1;}while(seen.has('l'+serial));
     node.layerId='l'+serial;seen.add(node.layerId);
+  }
+  for(const {section,links} of groups){
+    if(links.length)section.groups=links.map(({layout,rows})=>({...layout,items:rows.map(r=>r.layerId)}));
+    else delete section.groups;
   }
   p.layerSerial=serial;
   return p;
@@ -631,7 +715,14 @@ function copyLayer(item){
   const copy=structuredClone(item);
   function clear(node){
     delete node.layerId;
-    node.blocks?.forEach(clear);node.rows?.forEach(clear);
+    node.blocks?.forEach(clear);
+    // Preserve references until assignLayers issues new IDs to the clone.
+    const ranges=node.groups?.length?layoutRanges(node):[];
+    node.rows?.forEach(clear);
+    if(ranges.length){
+      node.rows.forEach((row,i)=>{row.layerId='copy-'+i;});
+      node.groups=ranges.map(({layout,start,end})=>({...layout,items:node.rows.slice(start,end+1).map(r=>r.layerId)}));
+    }
     if(node.kind==='shop')for(const row of node.rows)Object.assign(row,{sku:'',stock:'',hidden:true});
   }
   clear(copy);
@@ -651,10 +742,16 @@ function pasteLayers(project,page,clip,targetId){
     const source=page.blocks.filter(b=>b.kind===clip.kind);
     rows=source.flatMap(b=>b.rows.filter(r=>ids.has(r.layerId)));
     if(rows.length!==ids.size)return [];
-    for(const b of source)b.rows=b.rows.filter(r=>!ids.has(r.layerId));
+    for(const b of source)removeLayerRows(b,ids);
   }else rows=clip.rows.map(r=>copyLayerRow(r,clip.kind));
   for(const row of rows)target.rows.push(row);
   assignLayers(project);
+  const mapping=new Map(clip.rows.map((item,i)=>[item.layerId,rows[i].layerId]));
+  if(clip.groups?.length){
+    const extra=clip.groups.map(g=>({...g,items:g.items.map(id=>mapping.get(id))}));
+    target.groups=[...(target.groups||[]),...extra];
+    target.groups=layoutRanges(target).map(r=>r.layout);
+  }
   return rows.map(row=>row.layerId);
 }
 function moveLayers(rows,ids,direction){
@@ -684,7 +781,7 @@ function verifyProject(value){
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {layerId:b.layerId,...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
+      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
     })};
   })};
   result.layerSerial=p.layerSerial;
@@ -1171,7 +1268,7 @@ function templateProject(source){
   project.phase=phases[0];
   project.book=project.inbox=project.orders=project.customers=project.paytr=false;
   for(const page of project.pages)for(const block of page.blocks){
-    block.rows=block.rows.filter(row=>!row.hidden);
+    removeLayerRows(block,new Set(block.rows.filter(row=>row.hidden).map(r=>r.layerId)));
   }
   return project;
 }
@@ -1715,9 +1812,23 @@ function cardRules(block,id){
   });
   return css;
 }
+const rowGroupCSS=`
+#content .module>.rows>.row-group{grid-column:1/-1;grid-row:auto}
+#content .module .rows.row-group{margin:0;padding:0;gap:var(--gap);min-width:0;max-width:100%;overflow-wrap:anywhere}
+#content .module .row-group>*{grid-column:auto;grid-row:auto;min-width:0}
+#content .module .group-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+#content .module .group-flex{display:flex;flex-wrap:wrap;align-items:stretch}
+#content .module .group-flex>*{flex:1 1 min(220px,100%)}
+#content .module .row-group article{display:block}
+#content .module .row-group article img{width:100%}
+@media(max-width:680px){
+  #content .module .group-grid{grid-template-columns:1fr}
+  #content .module .group-flex>*{flex-basis:100%}
+}
+`;
 function renderBlock(b,id,p){
   const kind=b.kind,style=styling(b);
-  const body=b.rows.map((r,i)=>{
+  const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ${directionIcon}</a>`:'';
@@ -1745,7 +1856,17 @@ function renderBlock(b,id,p){
     const cls=style.tone==='line'?'lined':style.tone;
     return card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
       .replace(/<\/(article|figure|details)>$/,end=>direct+spin+end);
-  }).join('');
+  });
+  function groupMarkup(nodes){
+    return nodes.map(node=>{
+      if(node.row)return cards[node.index];
+      const inner=groupMarkup(node.children);
+      if(!inner)return '';
+      const {mode,columns,gap}=node.layout;
+      return `<div class="rows row-group group-${mode}" style="--cols:${columns};--gap:${gap}px">${inner}</div>`;
+    }).join('');
+  }
+  const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
   return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
 }
 function render(project,index=0,standalone=false,runtime="inline"){
@@ -2035,6 +2156,7 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const pad=(range,value)=>value<0?'':'@media('+range+'){#'+ids[i]+'{padding-block:clamp(20px,'+value+'vw,180px)}}';
@@ -4300,7 +4422,7 @@ function layerPanel(p,q){
   }
   function shift(direction){
     apply(direction<0?'up':'down',block=>{
-      block.rows=moveLayers(block.rows,layerSelection,direction);
+      block.rows=moveGroupedRows(block,layerSelection,direction);
     });
   }
   const up=button('Yukarı taşı',()=>shift(-1)),down=button('Aşağı taşı',()=>shift(1));
@@ -4340,7 +4462,9 @@ function layerPanel(p,q){
   function stage(cut){
     const sources=q.blocks.filter(b=>b.rows.some(isSelected));
     if(!sources.length||sources.some(b=>b.kind!==sources[0].kind))return;
-    layerClipboard={kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
+    const groups=sources.flatMap(block=>layoutRanges(block).map(r=>r.layout))
+      .filter(layout=>layout.items.every(id=>layerSelection.has(id)));
+    layerClipboard={groups,kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
       target:sources[0].layerId,source:cut?p:null};
     showClipboard();
     destination.focus();
@@ -4356,10 +4480,10 @@ function layerPanel(p,q){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
-  const inspector=layerInspector(rows);
+  const inspector=layerInspector(rows),layout=groupInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
-    el('p','Öğeleri işaretle veya tuvalde Shift ile tıkla. Taşıma her bölümün kendi içinde yapılır.'),
-    group(summary,selectAll),toolbar,clipboard,inspector.box,tree);
+    el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Esc ile vazgeç.'),
+    group(summary,selectAll),toolbar,clipboard,layout.box,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -4382,20 +4506,38 @@ function layerPanel(p,q){
     });
     groups.push({block,choose,count});
     heading.append(count);branch.append(heading,group(choose,edit));
-    block.rows.forEach((row,i)=>{
-      const label=el('label','','layer-row'),check=el('input');
-      check.type='checkbox';check.dataset.layer=row.layerId;
-      check.onchange=()=>{
-        if(check.checked)layerSelection.add(row.layerId);else layerSelection.delete(row.layerId);
-        updateLayerView();
-      };
-      label.append(check,el('span',row.title||'Öğe '+(i+1)));
-      if(row.hidden)label.append(el('small','Taslak'));
-      branch.append(label);checks.set(row.layerId,check);
-    });
+    function buildList(nodes,parent){
+      for(const node of nodes){
+        if(!node.row){
+          const container=el('div','','layer-container');
+          const {mode,items}=node.layout;
+          const pick=button((mode==='grid'?'Izgara':'Esnek sıra')+' · '+items.length,()=>{
+            layerSelection.clear();
+            for(const id of items)layerSelection.add(id);
+            updateLayerView();
+            const settings=panel.querySelector('.layer-layout details');
+            if(settings){settings.open=true;settings.querySelector('summary').focus();}
+          },'wide');
+          container.append(pick);
+          buildList(node.children,container);
+          parent.append(container);continue;
+        }
+        const {row,index:i}=node;
+        const label=el('label','','layer-row'),check=el('input');
+        check.type='checkbox';check.dataset.layer=row.layerId;
+        check.onchange=()=>{
+          if(check.checked)layerSelection.add(row.layerId);else layerSelection.delete(row.layerId);
+          updateLayerView();
+        };
+        label.append(check,el('span',row.title||'Öğe '+(i+1)));
+        if(row.hidden)label.append(el('small','Taslak'));
+        parent.append(label);checks.set(row.layerId,check);
+      }
+    }
+    buildList(layoutTree(block),branch);
     tree.append(branch);
   });
-  updateLayerView=()=>{
+  updateLayerView=(previewOnly=false)=>{
     for(const [id,check] of checks)check.checked=layerSelection.has(id);
     for(const {block,choose,count} of groups){
       const n=block.rows.filter(isSelected).length;
@@ -4403,6 +4545,7 @@ function layerPanel(p,q){
       choose.textContent=n===block.rows.length?'Seçimi kaldır':'Bölümü seç';
     }
     summary.textContent=rows.length?layerSelection.size+' öğe seçili':'Seçilebilir öğe yok';
+    if(previewOnly){paintLayers();return;}
     selectAll.disabled=!rows.length;
     selectAll.textContent=layerSelection.size===rows.length&&rows.length?'Seçimi temizle':'Tümünü seç';
     const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind));
@@ -4412,9 +4555,10 @@ function layerPanel(p,q){
     show.disabled=!rows.some(row=>isSelected(row)&&row.hidden);
     hide.disabled=!rows.some(row=>isSelected(row)&&!row.hidden);
     function movable(d){
-      return q.blocks.some(({rows})=>rows.some((row,i)=>isSelected(row)&&rows[i+d]&&!isSelected(rows[i+d])));
+      return q.blocks.some(block=>moveGroupedRows(block,layerSelection,d).some((item,i)=>item!==block.rows[i]));
     }
     up.disabled=!movable(-1);down.disabled=!movable(1);
+    layout.refresh();
     inspector.refreshFields();
     paintLayers();
   };
@@ -4522,6 +4666,122 @@ function layerInspector(rows){
     form.onsubmit=e=>{e.preventDefault();if(edits.size)commit(false);};
   }
   return {box,refreshFields};
+}
+
+// Only whole, contiguous ranges form containers. Overlapping selections never reorder content.
+function groupInspector(page){
+  const box=el('div','','layer-layout'),notice=el('p');
+  function refresh(){
+    box.replaceChildren();box.hidden=layerSelection.size<2;
+    if(box.hidden)return;
+    const block=page.blocks.find(b=>b.rows.filter(r=>layerSelection.has(r.layerId)).length===layerSelection.size);
+    function help(text){notice.textContent=text;box.append(notice);}
+    if(!block)return help('Gruplamak için aynı bölümden öğeler seç.');
+    if(block.kind==='shop')return help('Ürünler arama ve sıralama için ayrı kalır.');
+    const items=block.rows.filter(r=>layerSelection.has(r.layerId)).map(r=>r.layerId);
+    const layouts=layoutRanges(block).map(r=>r.layout);
+    const index=layouts.findIndex(g=>g.items.length===items.length&&g.items.every(id=>layerSelection.has(id)));
+    const current=layouts[index]||{items,mode:'grid',columns:2,gap:16};
+    if(index<0){
+      const trial=layoutRanges({...block,groups:[...layouts,current]});
+      if(trial.length!==layouts.length+1)
+        return help('Ardışık öğeler seç. Gruplar kesişemez ve en fazla dört düzey iç içe olabilir.');
+    }
+    const settings=el('details','','options');
+    const title=el('summary',index<0?'Grup oluştur':'Grup düzeni');
+    const columns=select('Grup sütunları',current.columns,{1:'1',2:'2',3:'3',4:'4'},()=>{});
+    const mode=select('Grup türü',current.mode,{grid:'Izgara',flex:'Esnek sıra'},v=>{columns.hidden=v==='flex';});
+    columns.hidden=current.mode==='flex';
+    const gap=field('Öğe aralığı (px)',current.gap,()=>{},'number');
+    Object.assign(gap.firstElementChild,{min:0,max:60,required:true});
+    function save(remove){
+      const spacing=gap.firstElementChild;
+      if(!remove&&!spacing.reportValidity())return;
+      const next=layouts.slice();
+      if(remove)next.splice(index,1);
+      else next[index<0?layouts.length:index]={
+        items,mode:mode.firstElementChild.value,columns:Number(columns.firstElementChild.value),gap:Number(spacing.value)
+      };
+      change((p,q)=>{
+        q.blocks.find(b=>b.layerId===block.layerId).groups=next;
+      });
+      panel.querySelector('.layer-layout summary')?.focus({preventScroll:true});
+    }
+    settings.append(title,mode,columns,gap,button(index<0?'Grupla':'Düzeni uygula',()=>save(false),'primary wide'));
+    if(index>=0)settings.append(button('Grubu çöz',()=>save(true),'wide'));
+    box.append(settings);
+  }
+  return {box,refresh};
+}
+
+// This overlay lives only in the editor iframe. Keep touch scrolling native.
+function attachLayerMarquee(doc){
+  let drag=null,skipClick=false;
+  const win=doc.defaultView;
+  function finish(commit){
+    if(!drag)return;
+    const {box,pointerId,target,initial}=drag;
+    drag=null;
+    if(target.hasPointerCapture(pointerId))target.releasePointerCapture(pointerId);
+    if(!box)return;
+    box.remove();
+    skipClick=true;
+    if(!commit){
+      layerSelection.clear();
+      initial.forEach(id=>layerSelection.add(id));
+    }
+    updateLayerView?.();
+  }
+  doc.addEventListener('pointerdown',event=>{
+    skipClick=false;
+    const target=event.target;
+    if(drag||tab!=='layers'||event.button!==0||!event.isPrimary||event.pointerType==='touch'||
+      !target.closest('main .module')||target.closest('[data-row],[data-edit],a,button,input,textarea,select,summary,[contenteditable],dialog'))return;
+    const items=[];
+    doc.querySelectorAll('main section').forEach((section,i)=>{
+      const block=sheet().blocks[i];
+      section.querySelectorAll('[data-row]').forEach(node=>{
+        const id=block?.rows[Number(node.dataset.row)]?.layerId;
+        if(id)items.push({node,id});
+      });
+    });
+    if(!items.length)return;
+    event.preventDefault();
+    win.focus();
+    target.setPointerCapture(event.pointerId);
+    drag={x:event.pageX,y:event.pageY,pointerId:event.pointerId,target,items,
+      initial:new Set(layerSelection),add:event.shiftKey||event.ctrlKey||event.metaKey};
+  });
+  doc.addEventListener('pointermove',event=>{
+    if(!drag||event.pointerId!==drag.pointerId)return;
+    const {x,y,initial,add,items}=drag;
+    const width=Math.abs(event.pageX-x),height=Math.abs(event.pageY-y);
+    if(!drag.box){
+      if(Math.max(width,height)<5)return;
+      drag.box=doc.createElement('div');
+      drag.box.setAttribute('aria-hidden','true');
+      drag.box.dataset.marquee='';
+      drag.box.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;border:1px solid #4935ce;background:#5945ec22;box-shadow:0 0 0 1px #ffffffb0';
+      doc.body.append(drag.box);
+    }
+    const left=Math.min(event.pageX,x)-win.scrollX,top=Math.min(event.pageY,y)-win.scrollY;
+    Object.assign(drag.box.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+    layerSelection.clear();
+    if(add)initial.forEach(id=>layerSelection.add(id));
+    for(const {node,id} of items){
+      const r=node.getBoundingClientRect();
+      if(r.width&&r.height&&r.right>left&&r.bottom>top&&r.left<left+width&&r.top<top+height)layerSelection.add(id);
+    }
+    updateLayerView?.(true);
+  });
+  doc.addEventListener('pointerup',e=>{if(e.pointerId===drag?.pointerId)finish(true);});
+  doc.addEventListener('lostpointercapture',e=>{if(e.pointerId===drag?.pointerId)finish(false);});
+  doc.addEventListener('pointercancel',()=>finish(false));
+  win.addEventListener('blur',()=>finish(false));
+  doc.addEventListener('keydown',e=>{if(e.key==='Escape')finish(false);});
+  doc.addEventListener('click',e=>{
+    if(skipClick&&e.detail){skipClick=false;e.preventDefault();e.stopImmediatePropagation();}
+  },true);
 }
 
 ;
@@ -4693,6 +4953,7 @@ function refresh(sync=true,reset=false){
     try{
       const doc=frame.contentDocument;
       attachPreviewEditor(doc);
+      attachLayerMarquee(doc);
       paintLayers(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
       frame.contentWindow.scrollTo(0,scroll);
@@ -4965,12 +5226,23 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
+  const bounds=[];
+  function markSiblings(nodes){
+    nodes.forEach((node,i)=>{
+      if(node.children)markSiblings(node.children);
+      else bounds[node.index]={first:i===0,last:i===nodes.length-1};
+    });
+  }
+  markSiblings(layoutTree(b));
   b.rows.forEach((r,i)=>{
     const card=el('div','','tile');
     const rowField=(k,label,kind)=>field(label,r[k]??'',v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
-    const up=button('↑',()=>edit(item=>move(item.rows,i,i-1)),'','Satırı yukarı al');
-    const down=button('↓',()=>edit(item=>move(item.rows,i,i+1)),'','Satırı aşağı al');
-    up.disabled=i===0;down.disabled=i===b.rows.length-1;
+    function reorder(item,step){
+      item.rows=moveGroupedRows(item,new Set([r.layerId]),step);
+    }
+    const up=button('↑',()=>edit(item=>reorder(item,-1)),'','Satırı yukarı al');
+    const down=button('↓',()=>edit(item=>reorder(item,1)),'','Satırı aşağı al');
+    up.disabled=bounds[i].first;down.disabled=bounds[i].last;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';})));
@@ -4990,7 +5262,7 @@ function blockPanel(p,q){
       field('Bağlantı metni',r.action||'',v=>edit(item=>item.rows[i].action=v,'action'+i)),
       select('Görünürlük',r.hidden?'hidden':'visible',{visible:'Yayında',hidden:'Taslak'},v=>edit(item=>item.rows[i].hidden=v==='hidden')));
     if(b.placement==='free')card.append(positionBoard(r,i,patch=>edit(item=>Object.assign(item.rows[i],patch))));
-    card.append(group(up,down,button('Kaldır',()=>edit(item=>item.rows.splice(i,1)),'danger')));
+    card.append(group(up,down,button('Kaldır',()=>edit(item=>removeLayerRows(item,new Set([r.layerId]))),'danger')));
     panel.append(card);
   });
   panel.append(button('+ Öğe ekle',()=>edit(item=>item.rows.push(row())),'wide primary'),

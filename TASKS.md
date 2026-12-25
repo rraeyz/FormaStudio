@@ -57,3 +57,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Katman panosu ve mağaza kopyalarında kod çakışmasını önleme.
 
 - [x] Cihaz bazlı kart biçimi ve dışa aktarılan HTML ölçümü.
+- [x] İç içe düzenler ve seçim dikdörtgeni (Chromium, Firefox).
+- [ ] WebKit önizlemesinde fare olaylarını korumalı çerçeve içinde destekle.

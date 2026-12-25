@@ -32,3 +32,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Katmanlar | Kısmen çalışıyor | Bölüm ve öğe ağacı, çoklu seçim, toplu sıra ve taslak yönetimi geçti. WebKit tuval tıklaması açık |
 | Katman panosu | Çalışıyor | Aynı sayfadaki uyumlu bölümlerde kesme, kopyalama, yapıştırma ve geri alma üç motorda geçti |
 | Kart biçimi | Çalışıyor ve doğrulandı | Ortak, tablet ve telefon değerleri, çoklu düzenleme, geri alma ve bağımsız HTML ölçümü |
+| İç içe düzen | Çalışıyor ve doğrulandı | Mağaza dışındaki içerik kartlarında Grid ve Flexbox, bağımsız HTML, üç motor |
+| Seçim dikdörtgeni | Kısmen çalışıyor | Chromium ve Firefox geçti. WebKit'te panel kullanılıyor |

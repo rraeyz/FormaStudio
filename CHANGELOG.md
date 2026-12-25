@@ -47,3 +47,5 @@
 - Katmanlar panelinde kesme, kopyalama, yapıştırma ve işlemden vazgeçme eklendi. Mağaza kopyalarında ürün kodu ve ilk stok temizlenir.
 
 - Katman panelinde kartların renk, kenar, boşluk, gölge ve yazı biçimleri cihaza göre düzenlenebilir. Düşük renk kontrastı Kontrol ekranında bildirilir.
+
+- Katmanlarda iç içe ızgara ve esnek gruplar, grup çözme, aralık ayarı ve Chromium ile Firefox'ta tuvalde dikdörtgenle seçim eklendi.

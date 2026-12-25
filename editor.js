@@ -166,6 +166,7 @@ function refresh(sync=true,reset=false){
     try{
       const doc=frame.contentDocument;
       attachPreviewEditor(doc);
+      attachLayerMarquee(doc);
       paintLayers(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
       frame.contentWindow.scrollTo(0,scroll);
@@ -438,12 +439,23 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
+  const bounds=[];
+  function markSiblings(nodes){
+    nodes.forEach((node,i)=>{
+      if(node.children)markSiblings(node.children);
+      else bounds[node.index]={first:i===0,last:i===nodes.length-1};
+    });
+  }
+  markSiblings(layoutTree(b));
   b.rows.forEach((r,i)=>{
     const card=el('div','','tile');
     const rowField=(k,label,kind)=>field(label,r[k]??'',v=>edit(item=>item.rows[i][k]=v,'row'+selected+'-'+i+k),kind);
-    const up=button('↑',()=>edit(item=>move(item.rows,i,i-1)),'','Satırı yukarı al');
-    const down=button('↓',()=>edit(item=>move(item.rows,i,i+1)),'','Satırı aşağı al');
-    up.disabled=i===0;down.disabled=i===b.rows.length-1;
+    function reorder(item,step){
+      item.rows=moveGroupedRows(item,new Set([r.layerId]),step);
+    }
+    const up=button('↑',()=>edit(item=>reorder(item,-1)),'','Satırı yukarı al');
+    const down=button('↓',()=>edit(item=>reorder(item,1)),'','Satırı aşağı al');
+    up.disabled=bounds[i].first;down.disabled=bounds[i].last;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';})));
@@ -463,7 +475,7 @@ function blockPanel(p,q){
       field('Bağlantı metni',r.action||'',v=>edit(item=>item.rows[i].action=v,'action'+i)),
       select('Görünürlük',r.hidden?'hidden':'visible',{visible:'Yayında',hidden:'Taslak'},v=>edit(item=>item.rows[i].hidden=v==='hidden')));
     if(b.placement==='free')card.append(positionBoard(r,i,patch=>edit(item=>Object.assign(item.rows[i],patch))));
-    card.append(group(up,down,button('Kaldır',()=>edit(item=>item.rows.splice(i,1)),'danger')));
+    card.append(group(up,down,button('Kaldır',()=>edit(item=>removeLayerRows(item,new Set([r.layerId]))),'danger')));
     panel.append(card);
   });
   panel.append(button('+ Öğe ekle',()=>edit(item=>item.rows.push(row())),'wide primary'),

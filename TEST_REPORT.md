@@ -125,3 +125,9 @@ node build.mjs ve node --test test.mjs tests/*.mjs 385/385 geçti. tests/layers.
 ## Kart biçimlendirme
 
 node build.mjs ve node --test test.mjs tests/*.mjs 387/387 geçti. tests/inspector.py Chromium, Firefox ve WebKit ile iki seçili karta biçim uyguladı, sıfırlamayı geri aldı, editörü yeniden açtı ve indirilen HTML üzerinde 320, 360, 390, 430, 680, 681, 768, 1024, 1025, 1280, 1440 ve 1920 px genişliklerinde hesaplanan CSS değerlerini doğruladı. Panelde formun katman listesini örtmediği kontrol edildi. Firefox doğrudan dosya testi ve Chromium tests/browser.py geçti. [Editör](docs/bicim.png) ve [mobil çıktı](docs/bicim-mobil.png).
+
+### İç içe gruplar ve seçim
+
+Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerinde kaydetme, tekrar açma, grup çözme, kopyalama, geri alma ve indirilen HTML'yi 11 genişlikte doğruladı. Firefox doğrudan dosya testi de geçti. tests/marquee.py Chromium ve Firefox üzerinde iki yönde sürükleme, Shift ve Esc işlemlerini doğruladı. WebKit seçim kutusunu göstermedi. Chromium'da browser.py, layers.py, inspector.py ve layouts.py (792 kontrol) geçti.
+
+[Gruplar](docs/gruplar.png) · [Tuvalde seçim](docs/secim.png)
