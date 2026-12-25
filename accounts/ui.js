@@ -220,22 +220,26 @@ function membersDialog(){
       intro.textContent=teamSpace+' · '+data.members.length+' kayıt. '+(data.registration?
         'Yeni hesaplar için davet gerekir.':'Yeni hesap kaydı kapalı. Davetler yalnızca mevcut hesaplarda kullanılabilir.');
       list.replaceChildren(...data.members.map(row));
-      status.textContent=action?({invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.'})[action.action]:'';
+      status.textContent=action?({invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.',pause:'Erişim duraklatıldı.',resume:'Erişim yeniden açıldı.'})[action.action]:'';
     }catch(error){status.textContent=error.message;}
     finally{panel.inert=false;}
   }
   function row(item){
-    const {name,expires,role,kind}=item;
+    const {name,expires,role,kind,paused}=item;
     const card=el('article','','member-row'),info=el('div');
     const expired=expires<=Date.now();
-    const type=expired?'Süresi doldu':({invite:'Davet bekliyor',account:'Hesap',key:'Ekip anahtarı'})[kind];
-    const action={name,expires,previous:role};
+    const type=expired?'Süresi doldu':paused?'Duraklatıldı':({invite:'Davet bekliyor',account:'Hesap',key:'Ekip anahtarı'})[kind];
+    const action={name,expires,previous:role,paused};
     info.append(el('b',name),el('p',type+' · '+new Date(expires).toLocaleDateString('tr-TR')));
     card.append(info,el('span',teamRoleNames[role]));
     if(role!=='admin'){
       const next=role==='editor'?'viewer':'editor';
       if(!expired)card.append(button(teamRoleNames[next]+' yap',()=>{
         if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'))update({...action,action:'role',role:next});
+      }));
+      if(!expired&&kind!=='invite')card.append(button(paused?'Yeniden aç':'Duraklat',()=>{
+        const prompt=paused?'üye mevcut rolüyle tekrar erişebilsin mi?':'bu çalışma alanındaki erişim duraklatılsın mı?';
+        if(confirm(name+' için '+prompt))update({...action,action:paused?'resume':'pause'});
       }));
       card.append(button(kind==='invite'?'Daveti iptal et':'Erişimi kaldır',()=>{
         if(confirm(name+' için bu alandaki erişim kaldırılsın mı?'))update({...action,action:'revoke'});

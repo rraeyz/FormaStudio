@@ -35,3 +35,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | İç içe düzen | Çalışıyor ve doğrulandı | Mağaza dışındaki içerik kartlarında Grid ve Flexbox, bağımsız HTML, üç motor |
 | Seçim dikdörtgeni | Kısmen çalışıyor | Chromium ve Firefox geçti. WebKit'te panel kullanılıyor |
 | Serbest ızgara | Çalışıyor ve doğrulandı | Yatay hizalama, aralıkları dağıtma ve editöre özel kılavuzlar |
+| Üyelik duraklatma | Çalışıyor ve doğrulandı | Hesap ve ekip anahtarları için alan bazında erişim kesme ve açma |

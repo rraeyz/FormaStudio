@@ -24,6 +24,12 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   assert.equal((await request('')).status,401);
   const project=runInNewContext(['presets','model'].map(x=>readFileSync(x+'.js','utf8')).join('\n')+'\nfresh(1)');
   assert.equal((await request(reader,'',{rev:0,project})).status,403);
+  assert.equal(cli('pause','agency','idris'),'1');
+  assert.equal(cli('pause','agency','idris'),'0');
+  assert.equal((await request(writer)).status,401);
+  assert.equal((await request(writer,'',{rev:0,project})).status,401);
+  assert.equal((await request(other)).status,200);
+  assert.equal(cli('resume','agency','idris'),'1');
   const result=await request(writer,'',{rev:0,project});
   assert.equal(result.status,201);
   const {id}=await result.json();
@@ -49,6 +55,7 @@ test('Workspace restores revision history without reviving member keys',t=>{
   cli(file,'add','studio','member','editor');
   const db=new DatabaseSync(file);
   db.prepare('INSERT INTO revisions VALUES(?,?,?,?,?,?,?)').run('studio','p',1,'Project','member','2027','{}');
+  cli(file,'pause','studio','member');
   cli(file,'backup',copy);
   db.close();
   cli(file,'verify',copy);
@@ -56,6 +63,7 @@ test('Workspace restores revision history without reviving member keys',t=>{
   assert.throws(()=>cli(target,'restore',copy));
   const result=new DatabaseSync(target,{readOnly:true});
   assert.equal(result.prepare('SELECT count(*) n FROM members').get().n,0);
+  assert.equal(result.prepare('SELECT count(*) n FROM paused_members').get().n,0);
   assert.equal(result.prepare('SELECT title FROM revisions').get().title,'Project');
   result.close();
   cli(target,'add','studio','member','editor');

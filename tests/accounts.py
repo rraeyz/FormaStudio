@@ -127,6 +127,18 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         customer.get_by_role("button",name="Editör yap").click()
         expect(customer).to_contain_text("Okuyucu yap")
         assert reader.request.get(origin+"/team/projects", headers=headers).json()["role"] == "editor"
+        admin.once("dialog",lambda d:d.accept())
+        customer.get_by_role("button",name="Duraklat").click()
+        expect(customer).to_contain_text("Duraklatıldı")
+        assert reader.request.get(origin+"/team/projects", headers=headers).status == 401
+        assert reader.request.post(origin+"/team/projects", headers=headers, data={}).status == 401
+        assert reader.request.get(origin+"/team/account").json()["spaces"] == []
+        click(admin, "Listeyi yenile")
+        expect(customer).to_contain_text("Duraklatıldı")
+        admin.once("dialog",lambda d:d.accept())
+        customer.get_by_role("button",name="Yeniden aç").click()
+        expect(customer).to_contain_text("Hesap")
+        assert reader.request.get(origin+"/team/projects", headers=headers).json()["role"] == "editor"
         assert cli("role", "studio", "customer", "viewer") == "1"
         assert reader.request.post(origin+"/team/projects", headers=headers, data={}).status == 403
         admin.once("dialog",lambda d:d.accept())

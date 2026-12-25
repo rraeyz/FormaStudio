@@ -19,6 +19,11 @@ if(await databaseTool('team',live))process.exit(0);
 const db=new DatabaseSync(live);
 db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
  CREATE TABLE IF NOT EXISTS members(space TEXT, name TEXT, role TEXT, digest TEXT UNIQUE, expires INTEGER, PRIMARY KEY(space,name));
+ CREATE TABLE IF NOT EXISTS paused_members(
+   member_digest TEXT PRIMARY KEY NOT NULL REFERENCES members(digest) ON DELETE CASCADE
+ );
+ CREATE VIEW IF NOT EXISTS enabled_members AS SELECT * FROM members
+   WHERE digest NOT IN (SELECT member_digest FROM paused_members);
  CREATE TABLE IF NOT EXISTS revisions(space TEXT, id TEXT, rev INTEGER, title TEXT, author TEXT, updated TEXT, data TEXT, PRIMARY KEY(space,id,rev));`);
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const canWrite=role=>['admin','editor'].includes(role);
@@ -31,9 +36,16 @@ if(command){
     console.log(key);
   }else if(command==='role'&&['editor','viewer'].includes(role)){
     console.log(db.prepare('UPDATE members SET role=? WHERE space=? AND name=?').run(role,space,name).changes);
+  }else if(command==='pause'){
+    console.log(db.prepare(`INSERT OR IGNORE INTO paused_members(member_digest)
+      SELECT digest FROM members WHERE space=? AND name=? AND expires>? AND digest NOT LIKE 'invite:%'`)
+      .run(space,name,Date.now()).changes);
+  }else if(command==='resume'){
+    console.log(db.prepare(`DELETE FROM paused_members WHERE member_digest IN
+      (SELECT digest FROM members WHERE space=? AND name=? AND expires>?)`).run(space,name,Date.now()).changes);
   }else if(command==='revoke'){
     console.log(db.prepare('DELETE FROM members WHERE space=? AND name=?').run(space,name).changes);
-  }else throw Error('add, invite veya role ALAN AD editor|viewer veya revoke ALAN AD');
+  }else throw Error('add, invite veya role ALAN AD editor|viewer veya pause|resume|revoke ALAN AD');
   db.close();process.exit(0);
 }
 const accounts=enabled?await (await import('./accounts/server.mjs')).setupAccounts(db,hash):null;
@@ -54,7 +66,7 @@ const server=createServer(async(req,res)=>{
     const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(history|[0-9]+))?)?$/);
     if(!match)return json(404,{error:'Bulunamadı.'});
     const viaAccount=accounts&&!req.headers.authorization&&req.headers['x-forma-space'];
-    const member=()=>viaAccount?accounts.member(req):db.prepare('SELECT space,name,role,digest FROM members WHERE digest=? AND expires>?').get(hash((req.headers.authorization||'').replace(/^Bearer /,'')),Date.now());
+    const member=()=>viaAccount?accounts.member(req):db.prepare('SELECT space,name,role,digest FROM enabled_members WHERE digest=? AND expires>?').get(hash((req.headers.authorization||'').replace(/^Bearer /,'')),Date.now());
     const user=await member();
     if(!user)return json(401,{error:viaAccount?'Oturum veya ekip üyeliği sona erdi.':'Anahtar geçersiz veya süresi doldu.'});
     const [,id,version]=match;
@@ -89,7 +101,7 @@ const server=createServer(async(req,res)=>{
       return json(403,{error:'İzin sona erdi.'});
     db.exec('BEGIN IMMEDIATE');
     try{
-      const grant=db.prepare('SELECT role FROM members WHERE digest=? AND expires>?').get(user.digest,Date.now());
+      const grant=db.prepare('SELECT role FROM enabled_members WHERE digest=? AND expires>?').get(user.digest,Date.now());
       if(!canWrite(grant?.role)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
       const rev=latest.get(user.space,key).rev;
       if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}

@@ -227,3 +227,14 @@ Sepetteki hesap bağlantısından kayıt ol. Hesabım sayfasında profil, parola
 **Hesabım → Adres defteri** içinde farklı başlıklarla en fazla 12 adres saklayabilirsin. Sipariş talebinde adres seçimi isteğe bağlıdır. PayTR açıkken seçim teslimat alanlarını doldurur. Siparişe kaydedilen bilgileri adres defterinden yapılan değişiklikler etkilemez.
 
 **Favorilerim** için ürün kartlarına kalıcı ve benzersiz ürün kodu gir. Aynı kodu başka bir ürün için kullanma. Müşteri giriş yaptığında bu kartlarda **Favorilere ekle** seçeneği görünür. Hesabımdaki bağlantı ürünün güncel sayfasını açar. Kaldırılmış ürünler listeden silinebilir.
+
+### Ekip üyeliğini duraklatma
+
+Yönetici **Üyeleri yönet** ekranında editör ve okuyucu erişimini **Duraklat** ile geçici olarak kapatabilir. **Yeniden aç** önceki rolü ve son geçerlilik tarihini korur. Sunucu yöneticisi aynı işlemi yönetici üyeliği dahil geçerli hesap ve anahtarlarda yapabilir.
+
+```sh
+node team.mjs pause ALAN AD
+node team.mjs resume ALAN AD
+```
+
+İşlem yalnızca ilgili çalışma alanındaki sonraki sunucu isteklerini etkiler. Açık oturum, başka alanlar ve önceden kaydedilen yerel kopyalar korunur. Kalıcı kaldırma için revoke kullan. Süresi dolmuş üyeye yeni davet gerekir.

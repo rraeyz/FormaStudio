@@ -120,3 +120,6 @@ model.js, editor.js, engine.js, layers.js, studio.css ve FormaStudio.html günce
 
 ## P2 · Serbest ızgara
 model.js, layers.js, editor.js, studio.css ve FormaStudio.html güncellendi. Mevcut span ve offset alanları korundu. node --test test.mjs tests/*.mjs ve üç motorda tests/grid.py geçti. Yatay dağıtım ardışık ve grup dışı kartları kapsar. Sırada P1 ekip hesabı devre dışı bırakma, erişim denetimi ve geri açma var.
+
+## P1 · Alan üyeliği
+team.mjs, accounts/server.mjs, accounts/ui.js, tests/team.mjs, tests/accounts.py ve KURULUM.md güncellendi. node --test test.mjs tests/*.mjs ve üç motorda tests/accounts.py geçti. Bu işlem tek çalışma alanıyla sınırlı. Sırada sınırlı müşteri rolü için sunucuda görünür proje içeriğini ayırma var.

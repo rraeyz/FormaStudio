@@ -50,3 +50,4 @@
 
 - Katmanlarda iç içe ızgara ve esnek gruplar, grup çözme, aralık ayarı ve Chromium ile Firefox'ta tuvalde dikdörtgenle seçim eklendi.
 - Serbest ızgarada sola, ortaya ve sağa hizalama, eşit genişlik ve aralık dağıtma eklendi.
+- Çalışma alanı üyeliği rol ve süre korunarak duraklatılıp yeniden açılabiliyor.

@@ -20,7 +20,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Yönetici rolü, davet paneli ve ekip üyeliklerini düzenleme.
 - [x] Hesap kurtarma ve e-posta doğrulaması (yerel teslimat).
 - [x] İsteğe bağlı iki aşamalı giriş ve kurtarma kodları.
-- [ ] Ayrıntılı roller ve hesap devre dışı bırakma.
+- [x] Alan bazında üyelik duraklatma ve yeniden açma.
+- [ ] Ayrıntılı roller ve hesap genelinde devre dışı bırakma.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.
 - [x] Mağaza hesabı, profil, misafir alışverişi ve kişisel sipariş geçmişi.

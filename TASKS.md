@@ -60,3 +60,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] İç içe düzenler ve seçim dikdörtgeni (Chromium, Firefox).
 - [ ] WebKit önizlemesinde fare olaylarını korumalı çerçeve içinde destekle.
 - [x] Sütun kılavuzları ve toplu yatay hizalama.
+- [x] Üye paneli ve sunucuda erişim duraklatma.

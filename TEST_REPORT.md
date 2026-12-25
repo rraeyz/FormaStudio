@@ -134,3 +134,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Serbest ızgara
 390 Node testi geçti. tests/grid.py Chromium, Firefox ve WebKit ile hizalama, geri alma, yeniden açma ve bağımsız HTML içinde 11 genişlikte kart konumlarını doğruladı. [Kılavuzlar](docs/izgara.png)
+
+### Ekip erişimi
+390 Node testi geçti. tests/team.mjs anahtarla duraklatmayı ve yedek geri dönüşünü doğruladı. tests/accounts.py Chromium, Firefox ve WebKit ile açık hesapta erişim kesme, alan listesi, yazma engeli ve önceki rolü geri açma adımlarını geçti.
