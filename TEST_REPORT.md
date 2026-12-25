@@ -170,3 +170,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 397 Node testi geçti. tests/clinics.py Chromium, Firefox ve WebKit ile her başlangıcı editörden sunuculu ZIP olarak indirdi. Geçici SQLite ile yerel sunucuda 11 genişlikte taşma kontrolü, ilk uygun saat, kayıt, kapasite, yönetici onayı, takip, takvim bağlantısı ve iptal doğrulandı. Chromium ile tests/business.py, tests/browser.py ve tests/layouts.py (792 kontrol) geçti.
 
 [Ardıç](docs/clinic-grid-390.png) · [Odak](docs/clinic-studio-390.png) · [Adım](docs/clinic-poster-390.png)
+
+### Randevu taşıma
+397 Node testi geçti. tests/service.mjs iki farklı kaydın aynı saate eşzamanlı taşınmasında yalnız birinin kabul edildiğini doğruladı. tests/clinics.py üç tarayıcıda taşıma, eski isteği reddetme, geçmiş, takvim kimliği ve sıra numarasını doğruladı.

@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {spawn,execFileSync} from 'node:child_process';
@@ -86,11 +87,14 @@ test('Shift boundaries, holidays, weekly closures and booking lengths across upg
     for(const [name,value] of serverEntries({...p,duration})){
       const f=join(dir,name);mkdirSync(dirname(f),{recursive:true});writeFileSync(f,value);
     }
-    const env={...process.env,PORT:'0',PUBLIC_ORIGIN:'',FORMA_DB:join(dir,'calendar.sqlite')};
+    const env={...process.env,PORT:'0',PUBLIC_ORIGIN:'',FORMA_ADMIN_KEY:randomUUID(),FORMA_DB:join(dir,'calendar.sqlite')};
     const proc=spawn(process.execPath,['server.mjs'],{cwd:dir,env});
     t.after(()=>{proc.kill();});
     const origin=await once(proc.stdout,'data').then(([d])=>d.toString().trim());
     return {
+      move:(id,original,slot,revision=0)=>fetch(origin+'/api/admin',{method:'POST',
+        headers:{origin,Authorization:'Bearer '+env.FORMA_ADMIN_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({command:'reschedule',id,original,slot,revision,previous:'new'})}),
       slots:async date=>(await fetch(origin+'/api/slots?day='+date)).json(),
       book:slot=>fetch(origin+'/api/requests',{method:'POST',headers:{origin,'Content-Type':'application/json'},
         body:JSON.stringify({kind:'book',name:'Ada',email:'a@b.co',slot})}),
@@ -103,11 +107,26 @@ test('Shift boundaries, holidays, weekly closures and booking lengths across upg
     assert.deepEqual(await first.slots(off),[]);
     assert.equal((await first.book(off+'T09:00')).status,409);
   }
-  assert.equal((await first.book(day+'T09:45')).status,201);
+  const initial=await first.book(day+'T09:45');
+  assert.equal(initial.status,201);
+  const {ref}=await initial.json();
   await first.stop();
   const second=await launch(30);
   assert.deepEqual(await second.slots(day),[day+'T09:00',day+'T10:30']);
   assert.equal((await second.book(day+'T10:00')).status,409);
+  const original=day+'T09:45',target=day+'T09:30';
+  assert.equal((await second.move(ref,original,holiday+'T09:00')).status,409);
+  assert.equal((await second.move(ref,original,day+'T10:30')).status,409);
+  assert.equal((await second.move(ref,original,target)).status,200);
+  assert.deepEqual(await second.slots(day),[day+'T09:00',day+'T10:30']);
+  const reserved=await second.book(day+'T09:00');
+  assert.equal(reserved.status,201);
+  assert.equal((await second.move(ref,target,day+'T09:00',1)).status,409);
+  const next=date(10)+'T09:00';
+  const other=(await reserved.json()).ref;
+  const sameTime=await Promise.all([second.move(ref,target,next,1),
+    second.move(other,day+'T09:00',next)]);
+  assert.deepEqual(sameTime.map(r=>r.status).sort(),[200,409]);
   await second.stop();
 });
 

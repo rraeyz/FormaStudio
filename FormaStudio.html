@@ -2762,6 +2762,9 @@ async function runService(){
   const ready=()=>merchant&&secret&&salt&&origin&&/^https:\/\/[^/]+$/.test(origin)&&new URL(origin).origin===origin;
   const products=new Map(config.products.map(r=>[r.id,r]));
   db.exec(`CREATE TABLE IF NOT EXISTS durations (ref TEXT PRIMARY KEY, minutes INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS booking_moves (
+      ref TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE, revision INTEGER NOT NULL,
+      previous TEXT NOT NULL, slot TEXT NOT NULL, changed TEXT NOT NULL, PRIMARY KEY(ref,revision));
     CREATE TABLE IF NOT EXISTS delivery (ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,address TEXT NOT NULL,phone TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS shipments (ref TEXT PRIMARY KEY, carrier TEXT, tracking TEXT, shipped TEXT);
     CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
@@ -2840,6 +2843,9 @@ async function runService(){
   const fields='SELECT r.*,coalesce(d.minutes,60) AS minutes,s.carrier,s.tracking,s.shipped,p.amount,p.state AS payment,coalesce(p.address,a.address) AS address,coalesce(p.phone,a.phone) AS phone';
   const joins=' FROM requests r LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref LEFT JOIN delivery a ON a.ref=r.id';
   const events=db.prepare('SELECT previous,status,changed FROM request_events WHERE ref=? ORDER BY seq');
+  const moves=db.prepare('SELECT revision,previous,slot,changed FROM booking_moves WHERE ref=? ORDER BY revision');
+  const appointment=db.prepare(`SELECT r.slot,r.status,coalesce(d.minutes,60) AS minutes
+    FROM requests r LEFT JOIN durations d ON d.ref=r.id WHERE r.kind='book' AND r.id=?`);
   function pageOfRequests(req){
     const pageSize=24,params=new URL(req.url,'http://localhost').searchParams;
     const requested=Number(params.get('page'))||1;
@@ -2865,7 +2871,10 @@ async function runService(){
     const page=Math.max(1,Math.min(pages,Math.floor(requested)));
     const requests=db.prepare(fields+joins+where+' ORDER BY r.created '+dir+',r.id '+dir+' LIMIT ? OFFSET ?')
       .all(...args,pageSize,(page-1)*pageSize);
-    for(const row of requests)row.history=events.all(row.id);
+    for(const row of requests){
+      row.history=events.all(row.id);
+      if(row.kind==='book')row.moves=moves.all(row.id);
+    }
     return {requests,counts,page,pages,total};
   }
   function manage(command,id,quantity){
@@ -2887,10 +2896,23 @@ async function runService(){
       });
       return {command,id};
     }
+    if(command==='reschedule'&&config.book&&id){
+      transaction(()=>{
+        const record=appointment.get(id);
+        const {slot,previous,original,revision}=quantity;
+        if(!record||record.status!==previous||!['new','confirm'].includes(record.status)||
+           record.slot!==original||moves.all(id).length!==revision||typeof slot!=='string'||original===slot||
+           !available(slot.slice(0,10),record.minutes,id).includes(slot))throw Error('Saat veya kayıt değişti.');
+        db.prepare('UPDATE requests SET slot=? WHERE id=?').run(slot,id);
+        db.prepare('INSERT INTO booking_moves VALUES(?,?,?,?,?)').run(id,revision+1,original,slot,new Date().toISOString());
+      });
+      return {command,id};
+    }
     if(['confirm','cancel','complete'].includes(command)&&id){
       transaction(()=>{
         const record=db.prepare('SELECT status FROM requests WHERE id=?').get(id);
         const payment=db.prepare('SELECT state FROM payments WHERE ref=?').get(id);
+        if(quantity?.revision!==undefined&&moves.all(id).length!==quantity.revision)throw Error('Randevu değişti.');
         if(quantity?.previous!==undefined&&record?.status!==quantity.previous)throw Error('Kayıt değişti.');
         if(!record||!(['new','confirm'].includes(record.status)||(record.status==='shipped'&&command==='complete')))throw Error('Açık kayıt bulunamadı.');
         if(payment&&(payment.state!=='paid'||command==='cancel'))throw Error('Ödeme durumunu mağaza panelinden kontrol et. Bu işlem iade yapmaz.');
@@ -2913,6 +2935,15 @@ async function runService(){
     if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
     const auth=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+admin);
     if(auth.length!==expected.length||!timingSafeEqual(auth,expected))return json(401,{error:'Yönetim anahtarını kontrol et.'});
+    if(req.method==='GET'&&config.book){
+      const params=new URL(req.url,'http://localhost').searchParams;
+      if(params.has('appointment')){
+        const id=params.get('appointment'),record=appointment.get(id);
+        if(!record||!['new','confirm'].includes(record.status))return json(409,{error:'Randevuyu yenile.'});
+        const choices=available(params.get('day')||'',record.minutes,id);
+        return json(200,choices.filter(slot=>slot!==record.slot));
+      }
+    }
     if(req.method==='POST'){
       const site=origin||'http://127.0.0.1:'+server.address().port;
       if(req.headers.origin!==site||req.headers['content-type']!=='application/json')return json(403,{error:'Site adresi doğrulanamadı.'});
@@ -2923,7 +2954,7 @@ async function runService(){
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
-      if(!['stock','confirm','cancel','complete','ship'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
+      if(!['stock','confirm','cancel','complete','ship','reschedule'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         if(payload.command==='stock'){
@@ -2937,7 +2968,7 @@ async function runService(){
             return json(422,{error:'Kargo firması ve takip kodu gerekli (en fazla 80 karakter).'});
           manage('ship',payload.id,payload);
         }else manage(payload.command,payload.id,payload);
-      }catch{return json(409,{error:'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
+      }catch{return json(409,{error:payload.command==='reschedule'?'Saat doldu veya randevu değişti. Listeyi yenile.':'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     const {orders,book,inbox,paytr,brand}=config;
     db.exec('BEGIN');
@@ -2947,13 +2978,13 @@ async function runService(){
     return json(200,{brand,modules:{orders,book,inbox,paytr},...result,stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
-  const bookings=db.prepare(`SELECT slot,coalesce(d.minutes,60) AS minutes
+  const bookings=db.prepare(`SELECT r.id,slot,coalesce(d.minutes,60) AS minutes
     FROM requests r LEFT JOIN durations d ON d.ref=r.id
     WHERE slot>=? AND slot<? AND status!='cancel'`);
   const insert=db.prepare("INSERT INTO requests VALUES(?,?,?,'new',?,?,?,?,?)");
 
   const currentDay=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
-  function available(day){
+  function available(day,minutes=config.duration,exclude=null){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<currentDay())return [];
     const ms=Date.parse(day+'T00:00:00Z');
     if(!Number.isFinite(ms)||ms>Date.now()+180*86400000||new Date(ms).toISOString().slice(0,10)!==day)return [];
@@ -2961,12 +2992,13 @@ async function runService(){
     // Retain the original length of earlier bookings when the schedule changes.
     const busy=new Uint32Array(96);
     for(const row of bookings.all(day+'T00:00',day+'T24:00')){
+      if(row.id===exclude)continue;
       const start=Number(row.slot.slice(11,13))*4+Number(row.slot.slice(14))/15;
       for(let i=start;i<start+row.minutes/15;i++)busy[i]++;
     }
     const slots=[];
-    for(let m=config.start*60;m+config.duration<=config.end*60;m+=config.duration){
-      if(busy.subarray(m/15,(m+config.duration)/15).some(n=>n>=config.capacity))continue;
+    for(let m=config.start*60;m+minutes<=config.end*60;m+=config.duration){
+      if(busy.subarray(m/15,(m+minutes)/15).some(n=>n>=config.capacity))continue;
       const slot=day+'T'+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
       if(Date.parse(slot+':00+03:00')>Date.now())slots.push(slot);
     }
@@ -3044,8 +3076,9 @@ async function runService(){
           const utc=time=>new Date(time).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
           // The calendar may be shared. Keep lookup credentials and customer details out.
           const uid=createHash('sha256').update('calendar:'+data.ref.trim()).digest('hex');
+          const last=moves.all(data.ref.trim()).at(-1);
           result.calendar=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FormaStudio//TR//TR',
-            'BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+utc(row.created),'DTSTART:'+utc(start),
+            'BEGIN:VEVENT','UID:'+uid,'SEQUENCE:'+(last?.revision||0),'DTSTAMP:'+utc(last?.changed||row.created),'DTSTART:'+utc(start),
             'DTEND:'+utc(start+row.minutes*60000),'SUMMARY:Randevu','STATUS:CONFIRMED',
             'END:VEVENT','END:VCALENDAR',''].join('\r\n');
           result.slot=row.slot;
@@ -3558,7 +3591,44 @@ function operatorUI(){
     $('stockTitle').textContent='Stok hareketleri · '+data.stock.length+' ürün · '+data.stock.filter(r=>!r.units).length+' tükendi';
     $('brand').textContent=data.brand||'';
   }
-  function draw({requests:visible,total,pages,counts}){
+  function moveBooking(r){
+    const details=el('details',''),day=el('input',''),times=el('select',''),notice=el('p','');
+    details.className='move-booking';
+    day.type='date';day.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
+    day.max=new Date(Date.now()+180*86400000).toISOString().slice(0,10);
+    day.value=r.slot.slice(0,10)<day.min?day.min:r.slot.slice(0,10);
+    const dateLabel=el('label','Yeni tarih'),timeLabel=el('label','Yeni saat · Türkiye');
+    dateLabel.append(day);timeLabel.append(times);notice.setAttribute('role','status');
+    const save=control('Saati değiştir',()=>{
+      if(!times.value||!day.reportValidity())return;
+      if(confirm(r.name+' için yeni saat '+times.value.replace('T',' ')+' olsun mu?'))
+        refresh({command:'reschedule',id:r.id,slot:times.value,original:r.slot,previous:r.status,revision:r.moves.length});
+    });
+    let generation=0;
+    async function load(){
+      const token=++generation;
+      save.disabled=times.disabled=true;
+      times.replaceChildren(new Option('Saat seç',''));
+      if(!day.value||!day.checkValidity()){notice.textContent='Geçerli bir tarih seç.';return;}
+      notice.textContent='Saatler aranıyor…';
+      try{
+        const params=new URLSearchParams({appointment:r.id,day:day.value});
+        const res=await fetch('/api/admin?'+params,{headers:{Authorization:'Bearer '+key},cache:'no-store'});
+        if(!res.ok)throw Error();
+        const options=await res.json();
+        if(token!==generation)return;
+        options.forEach(slot=>times.add(new Option(slot.slice(11),slot)));
+        times.disabled=!options.length;
+        notice.textContent=options.length?'Yeni saati ilgili kişiye ayrıca bildir.':'Bu gün başka uygun saat yok.';
+      }catch{if(token===generation)notice.textContent='Saatler alınamadı. Listeyi yenile.';}
+    }
+    details.ontoggle=()=>{if(details.open)load();};
+    day.oninput=load;
+    times.onchange=()=>{save.disabled=!times.value;};
+    details.append(el('summary','Randevuyu taşı'),dateLabel,timeLabel,notice,save);
+    return details;
+  }
+  function draw({requests:visible,total,pages,counts,modules}){
     $('records').replaceChildren();
     $('count').textContent='Talepler · '+total;
     $('pagination').hidden=pages===1;
@@ -3571,6 +3641,19 @@ function operatorUI(){
       item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
         el('h3',r.name),el('p',[r.email,r.phone,r.address].filter(Boolean).join(' · ')));
       if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR) · '+r.minutes+' dk'));
+      if(r.kind==='book'){
+        if(modules.book&&['new','confirm'].includes(r.status))item.append(moveBooking(r));
+        if(r.moves.length){
+          const history=el('details',''),list=el('ol','');
+          history.append(el('summary','Saat geçmişi · '+r.moves.length),list);
+          for(const change of r.moves){
+            const entry=el('li',change.previous.replace('T',' ')+' → '+change.slot.replace('T',' '));
+            entry.append(el('br',''),el('small',new Date(change.changed).toLocaleString('tr-TR')));
+            list.append(entry);
+          }
+          item.append(history);
+        }
+      }
       if(r.payment)item.append(el('b',labels[r.payment]+' · '+(r.amount/100).toFixed(2)+' TL'));
       for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
       item.append(el('p',r.message),el('small',r.id),el('br',''));
@@ -3593,7 +3676,7 @@ function operatorUI(){
       if(['new','confirm'].includes(r.status)&&(!r.payment||r.payment==='paid')){
         for(const [command,label] of [['confirm','Onayla'],['complete','Tamamla'],['cancel','İptal et']]){
           if(command===r.status||(r.payment&&command==='cancel'))continue;
-          item.append(control(label,()=>{if(confirm(label+' · '+r.name+'?'))refresh({command,id:r.id,previous:r.status});}));
+          item.append(control(label,()=>{if(confirm(label+' · '+r.name+'?'))refresh({command,id:r.id,previous:r.status,revision:r.moves?.length});}));
         }
       }
       if(r.history.length){
@@ -3677,6 +3760,10 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #numbers button[aria-pressed=true]{background:#153d3d;color:white;border-color:#153d3d}
 #numbers button:hover{box-shadow:inset 0 0 0 2px #2c897b}
 #numbers b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+.move-booking{border-block:1px solid #d6e0df;padding:12px 0;margin:12px 0}
+.move-booking label{display:grid;gap:4px;margin-top:10px;font-weight:600}
+.move-booking :is(input,select){width:100%}
+.move-booking button:disabled{opacity:.55;cursor:default}
 #inventory{margin-bottom:30px;padding:16px}#inventory>summary{color:#0c574e}
 #records,#stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin-block:16px}
 .tools h2{margin:0 auto 0 0}.tools input{flex:0 1 300px}

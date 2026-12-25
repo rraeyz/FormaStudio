@@ -1,6 +1,8 @@
 """Run real Studio exports on loopback with a disposable appointment database."""
 import os
 from pathlib import Path
+from datetime import date, timedelta
+from urllib.parse import unquote
 import secrets
 import subprocess
 import tempfile
@@ -75,9 +77,31 @@ with sync_playwright() as pw, site_root() as origin:
                 expect(lookup.locator("output")).to_contain_text("Onaylandı")
                 expect(lookup.locator("output")).to_contain_text(f"{minutes} dk")
                 assert lookup.locator("a").get_attribute("href").startswith("data:text/calendar")
+                original=unquote(lookup.locator("a").get_attribute("href"))
+                admin.get_by_text("Randevuyu taşı",exact=True).click()
+                target=(date.fromisoformat(slot[:10])+timedelta(days=7)).isoformat()
+                admin.get_by_label("Yeni tarih").fill(target)
+                times=admin.get_by_label("Yeni saat · Türkiye")
+                expect(times.locator("option").nth(1)).to_have_attribute("value",target+("T08:00" if minutes==60 else "T09:00"))
+                moved=times.select_option(index=1)[0]
+                admin.get_by_role("button",name="Saati değiştir",exact=True).click()
+                expect(admin.locator("#records")).to_contain_text(moved.replace("T"," "))
+                admin.locator("#reload").click()
+                admin.get_by_text("Saat geçmişi · 1").click()
+                expect(admin.locator("#records li").first).to_contain_text(slot.replace("T"," "))
+                assert slot in page.request.get(url+"/api/slots?day="+slot[:10]).json()
+                assert moved not in page.request.get(url+"/api/slots?day="+target).json()
+                lookup.get_by_role("button",name="Durumu sorgula").click()
+                expect(lookup.locator("output")).to_contain_text(moved.replace("T"," "))
+                updated=unquote(lookup.locator("a").get_attribute("href"))
+                assert "SEQUENCE:1" in updated and "SEQUENCE:0" in original
+                assert updated.split("UID:")[1].splitlines()[0]==original.split("UID:")[1].splitlines()[0]
+                assert page.request.post(url+"/api/admin",headers={"Authorization":"Bearer "+key,"Origin":url},
+                    data=dict(command="reschedule",id=ref,original=slot,slot=moved,previous="confirm",revision=0)).status==409
                 admin.get_by_role("button",name="İptal et",exact=True).click()
                 expect(admin.locator("#records")).to_contain_text("İptal")
                 assert slot in page.request.get(url+"/api/slots?day="+slot[:10]).json()
+                assert moved in page.request.get(url+"/api/slots?day="+target).json()
                 admin.close()
                 page.close()
             finally:

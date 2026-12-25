@@ -150,3 +150,6 @@ model.js, editor.js, experience.js, engine.js, export.js, studio.css, FormaStudi
 
 ## P3 · Sağlık ve klinik
 art.js, presets.js, model.js, editor.js, service.js, FormaStudio.html, tests/service.mjs, tests/clinics.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/clinics.py geçti. Otomatik e-posta bildirimi yok. Sonraki adım yönetici panelinde randevu saatini güvenli biçimde değiştirmek ve değişiklik geçmişini göstermek.
+
+## P4 · Randevu taşıma
+service.js, FormaStudio.html, tests/clinics.py ve tests/service.mjs güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/clinics.py geçti. Bildirim elle yapılır. Sırada restoranlar için kişi sayısına göre kapasite ve üç başlangıç var.

@@ -250,3 +250,7 @@ Tasarım seçeneklerinden **Portfolyo fotoğraflarını büyüt** açıldığın
 **Yeni site oluştur → Sağlık ve klinik** bölümünde Ardıç (30 dakika), Odak (45 dakika) ve Adım (60 dakika) örnekleri bulunur. Yayından önce içerik, iletişim bilgileri, çalışma günleri, saatler ve gizlilik bağlantısını düzenle. Statik HTML ve ZIP bilgi sayfası sunar. Çevrimiçi randevular için **Sunuculu site · ZIP indir** paketini kullan.
 
 Ziyaretçi **İlk uygun saati bul** ile Türkiye saatine göre bugünden başlayarak 14 günü tarar. İleri tarihleri elle seçebilir. Talep saati ayırır. Yönetici onayından sonra ziyaretçi takip kodu ve e-postasıyla takvim kaydına ulaşır. İptal edilen saat yeniden kullanılabilir. Klinik randevularında serbest metin alanı bulunmaz. Bu form tıbbi kayıt tutmak için tasarlanmadı.
+
+### Randevu saatini değiştirme
+
+İşletme panelindeki açık bir kayıtta **Randevuyu taşı** bölümünü aç. Tarih ve yeni saati seç, **Saati değiştir** düğmesiyle onayla. Eski saat boşalır, randevunun süresi, onay durumu ve takip kodu korunur. **Saat geçmişi** önceki saatleri gösterir. Yeni saati ilgili kişiye ayrıca bildir. Onaylı randevunun güncel takvim dosyası takip ekranından indirilebilir.

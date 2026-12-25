@@ -70,3 +70,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Fotoğrafçılık için üç başlangıç ve galeri.
 - [x] Konaklama başlangıçları ve e-posta talebi hazırlama.
 - [x] Klinik paketlerini üç tarayıcıda geçici sunucuyla doğrula.
+- [x] Mevcut süreyi ve takip kodunu koruyarak randevu taşıma.
