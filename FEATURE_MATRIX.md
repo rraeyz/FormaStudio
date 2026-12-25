@@ -62,3 +62,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 - Hesap genelinde durdurma ve yeniden etkinleştirme yerel sunucu komutuyla çalışır. Çalışma alanı yöneticileri kendi alanlarındaki üyeliği yönetir. Mağaza kullanıcıları ayrı kalır.
 
 - Ekip içerik yöneticisi ve sürümlü metin düzenleme çalışıyor. Yayındaki siteye otomatik dağıtım yok.
+
+- Ekip metin taslakları üyelik bazında saklanır. Eski sürümün değişiklikleri elle taşınır.

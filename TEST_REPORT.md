@@ -197,3 +197,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Ekip metinleri
 401 Node testi geçti. tests/team.mjs rol kapsamı, karma değişikliklerin bütünlüğü ve çakışan sürümleri denetledi. tests/accounts.py Chromium, Firefox ve WebKit üzerinde içerik daveti, arama, değişiklik inceleme, kayıt ve tekrar açmayı doğruladı. Chromium tests/browser.py geçti. Docker studio hedefi ağsız derlendi ve content.mjs içe aktarıldı. [Karşılaştırma](docs/team-texts.png).
+
+### Kişisel taslaklar
+401 Node testi geçti. tests/team.mjs iki eşzamanlı taslak kaydının yalnız birini kabul etti. tests/accounts.py üç motorda taslağı kaydetme, yeniden açma, ekip sürümüne aktarma ve başka sürümden kalan taslağı kaldırmayı doğruladı.

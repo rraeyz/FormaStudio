@@ -87,3 +87,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Studio hesabını sunucu komutuyla tüm çalışma alanlarında durdurma ve yeniden açma.
 
 - [x] Ekip içerik yöneticisinin izinli metinleri yeni sürüme kaydetmesi.
+
+- [x] Kişisel taslak saklama, tekrar açma ve eski sürümdeki taslağı ayırma.

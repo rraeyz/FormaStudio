@@ -278,3 +278,8 @@ Medya ekranında Kırp ile bir oran seçin. Görseli sürükleyin veya klavyeyle
 Ekip alanında projenin altındaki **Metinleri düzenle** düğmesini açın. Sayfayı seçin, başlığa veya içerikte geçen bir kelimeye göre arayın. Birden fazla sayfayı düzenleyip **Değişiklikleri incele** ile eski ve yeni değerleri kontrol edin. **Yeni sürümü kaydet** ekipte yeni bir sürüm oluşturur. Açık editör kopyaları ve yayındaki site kendiliğinden güncellenmez. Başka biri bu arada bir sürüm kaydetmişse değişiklikleri kopyalayıp güncel sürümü açın.
 
 İçerik yöneticileri çalışma alanındaki tüm projelerin izinli metinlerine erişebilir. Bu rolü tek bir proje paylaşmak için kullanmayın. Özel notlar, gizli kartlar, mağaza, fiyat ve menü bölümleri bu ekrana gelmez. Editörler ve yöneticiler de bu ekranı kullanabilir.
+
+### Kişisel metin taslakları
+Metinleri düzenle ekranında **Taslağı kaydet** ile o anki değişikliklerinizi sunucuda saklayın. Yeniden açınca aynı üyelikle kaydettiğiniz metinler gelir. Taslağınız diğer üyelerin ekranında görünmez. Değişiklikleri inceleyip yeni sürümü kaydettiğinizde taslağınız kaldırılır. Başka bir sekmenin daha yeni taslağı otomatik olarak ezilmez.
+
+Ekip projesi değiştiyse eski taslaktaki metinleri kopyalayın. Taslağı kaldırarak güncel sürüme geçin. Kalıcı üyelik iptali ve ekip yedeğinden geri yükleme kişisel taslakları kaldırır. Uzun süre saklanması gereken içerikleri ekip sürümüne kaydedin.

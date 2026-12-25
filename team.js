@@ -105,21 +105,39 @@ function teamDialog(){
 // Metinler, sekmedeki tam proje kopyasından bağımsız bir sürüme bağlıdır.
 function teamTexts(title,snapshot){
   const panel=el('div','','team-texts'),status=el('p'),list=el('div','','text-fields');
-  const changes=new Map(),dialog=$('dialog'),events=new AbortController();
+  const dialog=$('dialog'),events=new AbortController();
+  let draft=snapshot.draft;
+  const outdated=()=>draft&&draft.rev!==snapshot.rev;
+  const changes=new Map(Object.entries(outdated()?{}:draft?.changes||{}));
+  const dirtyDraft=()=>{
+    if(outdated())return false;
+    const saved=draft?.changes||{};
+    return changes.size!==Object.keys(saved).length||[...changes].some(([key,v])=>saved[key]!==v);
+  };
   let pageIndex=0,query='',review=false,busy=false;
   const revision=el('p'),filters=el('div','','text-filters');
   const pages=select('İçerik sayfası',0,snapshot.pages,v=>{pageIndex=Number(v);renderFields();});
   const search=field('Metinlerde ara','',v=>{query=v.trim().toLocaleLowerCase('tr');renderFields();},'search');
   filters.append(pages,search);
   const compare=button('Değişiklikleri incele',()=>{review=!review;renderFields();});
-  const saveButton=button('Yeni sürümü kaydet',submit,'primary');
+  const saveButton=button('Yeni sürümü kaydet',()=>submit('commit'),'primary');
+  const draftButton=button('Taslağı kaydet',()=>submit('draft'));
+  const discard=button('Taslağı kaldır',()=>{
+    if(confirm('Kişisel taslak ve bu ekrandaki değişiklikler silinsin mi?'))submit('discard');
+  },'danger');
+  const stale=el('div','','text-review');
+  if(outdated()){
+    stale.append(el('b','Taslak v'+draft.rev+' sürümüne ait'),
+      el('p','Bölüm sırası değişmiş olabilir. Aşağıdaki metinleri kopyaladıktan sonra eski taslağı kaldırıp güncel sürümde düzenleyebilirsin.'));
+    for(const value of Object.values(draft.changes))stale.append(el('div',value||'Boş alan'));
+  }
   const back=button('Ekip alanına dön',()=>{
     if(!canLeave())return;
     events.abort();teamDialog();
   });
   status.setAttribute('role','status');
   function canLeave(){
-    return !busy&&(!changes.size||confirm('Kaydedilmemiş metin değişiklikleri silinsin mi?'));
+    return !busy&&(!dirtyDraft()||confirm('Kaydedilmemiş metin değişiklikleri silinsin mi?'));
   }
   function guard(event){
     if(!canLeave())event.preventDefault();
@@ -127,15 +145,22 @@ function teamTexts(title,snapshot){
   dialog.addEventListener('cancel',guard,{signal:events.signal});
   dialog.querySelector('form').addEventListener('submit',guard,{signal:events.signal});
   window.addEventListener('beforeunload',event=>{
-    if(changes.size){event.preventDefault();event.returnValue='';}
+    if(dirtyDraft()){event.preventDefault();event.returnValue='';}
   },{signal:events.signal});
   dialog.addEventListener('close',()=>events.abort(),{once:true,signal:events.signal});
   function refresh(){
     revision.textContent='Ekip sürümü · v'+snapshot.rev+' · '+changes.size+' değişiklik';
+    if(draft)revision.textContent+=' · Kişisel taslak '+new Date(draft.updated).toLocaleString('tr-TR');
+    stale.hidden=!outdated();
+    discard.hidden=!draft;
+    draftButton.disabled=!changes.size||!dirtyDraft();
+    draftButton.hidden=review||!!outdated();
     compare.disabled=!changes.size;
+    list.inert=!!outdated();
     compare.textContent=review?'Düzenlemeye dön':'Değişiklikleri incele';
     saveButton.hidden=!review;
-    filters.hidden=review;
+    filters.hidden=review||!!outdated();
+    list.hidden=!!outdated();
   }
   function renderFields(){
     refresh();list.replaceChildren();
@@ -162,11 +187,23 @@ function teamTexts(title,snapshot){
     if(!list.children.length)list.append(el('p','Eşleşen metin yok. Aramayı veya sayfayı değiştir.'));
     list.scrollTop=0;
   }
-  async function submit(){
-    if(busy||!review||!changes.size)return;
+  async function submit(action){
+    if(busy||action==='commit'&&!review||action!=='discard'&&!changes.size)return;
     busy=true;panel.inert=true;status.textContent='Kaydediliyor…';
     try{
-      const result=await teamApi('/'+snapshot.id+'/texts',{rev:snapshot.rev,changes:Object.fromEntries(changes)});
+      const edits=Object.fromEntries(changes);
+      const result=await teamApi('/'+snapshot.id+'/texts',{rev:snapshot.rev,action,stamp:draft?.stamp??null,changes:edits});
+      if(action==='draft'){
+        draft={...result.draft,changes:edits};
+        refresh();status.textContent='Kişisel taslak kaydedildi. Ekip sürümü değişmedi.';
+        return;
+      }
+      draft=null;
+      if(action==='discard'){
+        changes.clear();review=false;renderFields();
+        status.textContent='Kişisel taslak kaldırıldı.';
+        return;
+      }
       snapshot.rev=result.rev;
       for(const f of snapshot.fields)if(changes.has(f.key))f.value=changes.get(f.key);
       changes.clear();review=false;renderFields();
@@ -174,7 +211,7 @@ function teamTexts(title,snapshot){
     }catch(error){status.textContent=error.message;}
     finally{busy=false;panel.inert=false;}
   }
-  panel.append(group(back,revision),filters,list,status,group(compare,saveButton));
+  panel.append(group(back,revision),stale,filters,list,status,group(discard,draftButton,compare,saveButton));
   renderFields();
   showDialog(title+' · Metinler',panel);
   search.firstElementChild.focus();

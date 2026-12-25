@@ -179,3 +179,6 @@ Son kontrolde enabled_account_members görünümü proje yazma, değerlendirme v
 
 ### İçerik yöneticisi
 team.mjs ve content.mjs sunucuda metin kapsamını ve sürümü denetliyor. team.js ve studio.css düzenleme ve karşılaştırma ekranını, accounts sunucu ve arayüz dosyaları rol yönetimini içeriyor. Dockerfile ve .dockerignore güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (401), python tests/accounts.py üç motorda, Chromium tests/browser.py ve docker build --target studio --network=none . geçti. Kayıt ekip sürümü oluşturur, canlı siteye dağıtım yapmaz. Sırada üyeye özel metin taslağı ve çakışmada veri koruma var.
+
+### Kişisel taslaklar
+team.mjs üyelik ve proje bazında taslakları SQLite içinde tutuyor. team.js düzenleme ve karşılaştırma ekranında eski taslakları ayırıyor. node build.mjs, node --test test.mjs tests/*.mjs (401), python tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. tests/team.mjs eşzamanlı kayıt, üye ayrımı ve sürüm çakışmasını sınadı. Çakışmada otomatik birleştirme yok. Sırada Yazılar bölümünden bağımsız blog sayfaları, yazar ve kategori bilgisi üretmek var.

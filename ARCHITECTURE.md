@@ -93,3 +93,6 @@ Studio hesap sunucusu açılışta disabled_accounts tablosunu oluşturur. Hesap
 
 ### Ekip metinleri
 content.mjs güncel proje sürümünden düzenlenebilir metin listesini çıkarır. Sayfa, bölüm ve kart sıraları yalnız aynı sürümde anlamlıdır. team.mjs kayıtta üyeliği ve temel sürümü SQLite işlemi içinde denetler. Sunucu alanları tekrar çıkarıp yalnız eşleşen metinleri uygular. İstemciye tam proje, müşteri notları veya gizli kartlar gönderilmez. İçerik yöneticisi rolü çalışma alanı kapsamındadır.
+
+### Kişisel metin taslakları
+text_drafts tablosunda her üyelik ve proje için tek kayıt tutulur. Taslağın dayandığı sürüm ve rastgele kayıt kimliği güncelleme öncesi karşılaştırılır. Aynı işlemde ekip sürümü kaydedilir ve yalnız ilgili yazarın taslağı silinir. Kalıcı üyelik silme bağlı taslakları da kaldırır.

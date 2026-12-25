@@ -37,7 +37,15 @@ db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
  );
  CREATE VIEW IF NOT EXISTS enabled_members AS SELECT * FROM members
    WHERE digest NOT IN (SELECT member_digest FROM paused_members);
- CREATE TABLE IF NOT EXISTS revisions(space TEXT, id TEXT, rev INTEGER, title TEXT, author TEXT, updated TEXT, data TEXT, PRIMARY KEY(space,id,rev));`);
+ CREATE TABLE IF NOT EXISTS revisions(space TEXT, id TEXT, rev INTEGER, title TEXT, author TEXT, updated TEXT, data TEXT, PRIMARY KEY(space,id,rev));
+ CREATE TABLE IF NOT EXISTS text_drafts(
+   owner TEXT NOT NULL REFERENCES members(digest) ON DELETE CASCADE,
+   space TEXT NOT NULL,id TEXT NOT NULL,rev INTEGER NOT NULL,
+   stamp TEXT NOT NULL,updated TEXT NOT NULL,edits TEXT NOT NULL,
+   PRIMARY KEY(owner,space,id),FOREIGN KEY(space,id,rev) REFERENCES revisions(space,id,rev)
+ );`);
+const getDraft=db.prepare('SELECT rev,stamp,updated,edits FROM text_drafts WHERE owner=? AND space=? AND id=?');
+const deleteDraft=db.prepare('DELETE FROM text_drafts WHERE owner=? AND space=? AND id=?');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const canWrite=role=>['admin','editor'].includes(role);
 const [command,space,name,role]=process.argv.slice(2);
@@ -130,7 +138,11 @@ const server=createServer(async(req,res)=>{
       if(version==='history')return json(200,db.prepare('SELECT rev,title,author,updated FROM revisions WHERE space=? AND id=? ORDER BY rev DESC LIMIT 50').all(user.space,id));
       const rev=version&&!texts?Number(version):latest.get(user.space,id).rev;
       const record=db.prepare('SELECT data FROM revisions WHERE space=? AND id=? AND rev=?').get(user.space,id,rev);
-      if(texts&&record)return json(200,{id,rev,...textView(JSON.parse(record.data))});
+      if(texts&&record){
+        const saved=getDraft.get(user.digest,user.space,id);
+        const draft=saved?{rev:saved.rev,stamp:saved.stamp,updated:saved.updated,changes:JSON.parse(saved.edits)}:null;
+        return json(200,{id,rev,draft,...textView(JSON.parse(record.data))});
+      }
       return record?json(200,{id,rev,project:JSON.parse(record.data)}):json(404,{error:'Proje bulunamadı.'});
     }
     if(req.method!=='POST'||(version&&!texts)||!permitted(user.role))return json(403,{error:'Yazma izni yok.'});
@@ -142,13 +154,14 @@ const server=createServer(async(req,res)=>{
       if(size>16*1024*1024)return json(413,{error:'Proje boyutu 16 MB sınırını aşıyor.'});
       chunks.push(chunk);
     }
-    let project,base,changes;
+    let project,base,changes,action,stamp;
     try{
       const payload=JSON.parse(Buffer.concat(chunks).toString());
       base=payload.rev;
       if(texts){
-        if(Object.keys(payload).some(k=>!['rev','changes'].includes(k)))throw Error();
-        changes=payload.changes;
+        if(Object.keys(payload).some(k=>!['rev','changes','action','stamp'].includes(k)))throw Error();
+        ({changes,action='commit',stamp=null}=payload);
+        if(!['commit','draft','discard'].includes(action))throw Error();
       }else project=verify(payload.project);
     }catch{return json(422,{error:'Geçersiz proje.'});}
     const key=id||randomUUID();
@@ -166,6 +179,18 @@ const server=createServer(async(req,res)=>{
         db.exec('ROLLBACK');return json(409,{error:texts?'Yeni bir sürüm var. Metinlerini kopyalayıp güncel sürümü aç.':'Yeni bir sürüm var. Çalışmanı ayrı proje olarak kaydet veya güncel sürümü aç.'});
       }
       if(texts){
+        const owner=[user.digest,user.space,key];
+        const previous=getDraft.get(...owner);
+        if((previous?.stamp??null)!==stamp){
+          db.exec('ROLLBACK');return json(409,{error:'Taslak başka bir sekmede değişti. Metinlerini kopyalayıp ekranı yeniden aç.'});
+        }
+        if(action==='discard'){
+          deleteDraft.run(...owner);
+          db.exec('COMMIT');return json(200,{draft:null});
+        }
+        if(previous&&previous.rev!==rev){
+          db.exec('ROLLBACK');return json(409,{error:'Eski sürümdeki taslağı inceleyip kaldır.'});
+        }
         const record=db.prepare('SELECT data FROM revisions WHERE space=? AND id=? AND rev=?').get(user.space,key,rev);
         const next=updateTexts(JSON.parse(record.data),changes);
         if(!next){db.exec('ROLLBACK');return json(422,{error:'Değişiklik yok veya metin alanı geçersiz.'});}
@@ -173,6 +198,14 @@ const server=createServer(async(req,res)=>{
         if(Buffer.byteLength(JSON.stringify(project))>16*1024*1024){
           db.exec('ROLLBACK');return json(413,{error:'Proje boyutu 16 MB sınırını aşıyor.'});
         }
+        if(action==='draft'){
+          const updated=new Date().toISOString(),stamp=randomUUID();
+          db.prepare(`INSERT INTO text_drafts(owner,space,id,rev,stamp,updated,edits) VALUES(?,?,?,?,?,?,?)
+            ON CONFLICT(owner,space,id) DO UPDATE SET stamp=excluded.stamp,updated=excluded.updated,edits=excluded.edits`)
+            .run(...owner,rev,stamp,updated,JSON.stringify(changes));
+          db.exec('COMMIT');return json(200,{draft:{stamp,updated,rev}});
+        }
+        deleteDraft.run(...owner);
       }
       db.prepare('INSERT INTO revisions VALUES(?,?,?,?,?,?,?)').run(user.space,key,rev+1,project.projectName||project.brand,user.name,new Date().toISOString(),JSON.stringify(project));
       db.exec('COMMIT');return json(201,{id:key,rev:rev+1});

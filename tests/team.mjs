@@ -68,7 +68,27 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   for(const key of ['color','0.3.1.title','0.1.0.tag','notes','0.3.0.stock']){
     assert.equal((await request(content,route,{rev:1,changes:{...edit.changes,[key]:'X'}})).status,422);
   }
-  assert.equal((await request(content,route,edit)).status,201);
+  const first=await request(content,route,{...edit,action:'draft'});
+  assert.equal(first.status,200);
+  const {draft}=await first.json();
+  const getTexts=async token=>(await request(token,route)).json();
+  assert.equal((await getTexts(writer)).draft,null);
+  assert.equal((await getTexts(content)).rev,1);
+  assert.deepEqual((await getTexts(content)).draft.changes,edit.changes);
+  assert.equal((await request(content,route,edit)).status,409);
+  const later={...edit,action:'draft',stamp:draft.stamp};
+  const parallel=await Promise.all([request(content,route,later),request(content,route,later)]);
+  assert.deepEqual(parallel.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await request(content,route,{...later,action:'discard'})).status,409);
+  const stamp=(await getTexts(content)).draft.stamp;
+  assert.equal((await request(writer,route,{rev:1,changes:{'0.title':'Editörün taslağı'},action:'draft'})).status,200);
+  assert.equal((await request(content,route,{...edit,stamp})).status,201);
+  assert.equal((await getTexts(content)).draft,null);
+  const stale=(await getTexts(writer)).draft;
+  assert.equal(stale.rev,1);
+  assert.equal((await request(writer,route,{...edit,rev:2,stamp:stale.stamp})).status,409);
+  assert.equal((await request(writer,route,{rev:2,stamp:stale.stamp,action:'discard'})).status,200);
+  assert.equal((await getTexts(writer)).draft,null);
   assert.equal((await request(content,route,edit)).status,409);
   const previous=(await (await request(writer,'/'+article.id+'/1')).json()).project;
   previous.pages[0].title='Yeni başlık';

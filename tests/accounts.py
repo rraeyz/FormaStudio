@@ -178,8 +178,15 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         reader.once("dialog",lambda d:d.dismiss())
         reader.keyboard.press("Escape")
         expect(title).to_have_value("Açık havada gözlem gecesi")
+        click(reader,"Taslağı kaydet")
+        expect(texts.get_by_role("status")).to_contain_text("Kişisel taslak kaydedildi")
+        click(reader,"Ekip alanına dön")
+        expect(reader.locator("#modal")).to_contain_text("v1")
+        click(reader,"Metinleri düzenle")
+        expect(title).to_have_value("Açık havada gözlem gecesi")
+        expect(texts.get_by_role("button",name="Taslağı kaydet")).to_be_disabled()
         click(reader,"Değişiklikleri incele")
-        expect(texts.locator(".text-review")).to_contain_text("Geceyi keşfet.")
+        expect(texts.locator("article.text-review")).to_contain_text("Geceyi keşfet.")
         for width in (320,390,768,1440):
             reader.set_viewport_size({"width":width,"height":900})
             assert reader.locator("#dialog").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
@@ -190,6 +197,21 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         click(reader,"Ekip alanına dön")
         click(reader,"Metinleri düzenle")
         expect(title).to_have_value("Açık havada gözlem gecesi")
+        expect(texts.get_by_role("button",name="Taslağı kaldır")).to_have_count(0)
+        title.fill("Gece yürüyüşü taslağı")
+        click(reader,"Taslağı kaydet")
+        expect(texts.get_by_role("status")).to_contain_text("Kişisel taslak kaydedildi")
+        endpoint=origin+"/team/projects"
+        key=writer.request.get(endpoint,headers=headers).json()["projects"][0]["id"]
+        assert writer.request.post(endpoint+"/"+key+"/texts",headers=headers,
+                                   data={"rev":2,"changes":{"0.title":"Yeni ekip başlığı"}}).status==201
+        click(reader,"Ekip alanına dön")
+        click(reader,"Metinleri düzenle")
+        expect(texts).to_contain_text("Taslak v2 sürümüne ait")
+        expect(texts).to_contain_text("Gece yürüyüşü taslağı")
+        reader.once("dialog",lambda d:d.accept())
+        click(reader,"Taslağı kaldır")
+        expect(title).to_have_value("Yeni ekip başlığı")
         click(reader,"Ekip alanına dön")
         click(admin,"Listeyi yenile")
         copydesk=admin.locator(".member-row").filter(has_text="copydesk")
