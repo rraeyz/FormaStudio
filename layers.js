@@ -120,9 +120,10 @@ function layerPanel(p,q){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
+  const inspector=layerInspector(rows);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
     el('p','Öğeleri işaretle veya tuvalde Shift ile tıkla. Taşıma her bölümün kendi içinde yapılır.'),
-    group(summary,selectAll),toolbar,clipboard,tree);
+    group(summary,selectAll),toolbar,clipboard,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -178,7 +179,111 @@ function layerPanel(p,q){
       return q.blocks.some(({rows})=>rows.some((row,i)=>isSelected(row)&&rows[i+d]&&!isSelected(rows[i+d])));
     }
     up.disabled=!movable(-1);down.disabled=!movable(1);
+    inspector.refreshFields();
     paintLayers();
   };
   updateLayerView();
+}
+
+let cardDevice='base',cardInspectorOpen=false;
+function layerInspector(rows){
+  const box=el('details','','options card-inspector'),heading=el('summary','Öğe biçimi');
+  const form=el('form'),device=select('Biçim aralığı',cardDevice,cardDevices,value=>{
+    cardDevice=value;refreshFields();
+    const width={base:'100%',tablet:'768px',phone:'390px'}[value];
+    document.querySelector('[data-width="'+width+'"]')?.click();
+    frame.contentDocument?.querySelector('[data-selected]')?.scrollIntoView({block:'center'});
+  });
+  box.append(heading,device,form);
+  box.open=cardInspectorOpen;
+  box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
+  const names={padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
+    weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı'};
+  function refreshFields(){
+    const selection=rows.filter(row=>layerSelection.has(row.layerId));
+    box.hidden=!selection.length;
+    if(!selection.length)return;
+    const styles=selection.map(row=>cleanCardStyle(row.cardStyle));
+    const values=styles.map(style=>style[cardDevice]||{});
+    const inherited=key=>{
+      if(cardDevice==='base')return;
+      const value=styles[0].base?.[key];
+      if(styles.every(style=>style.base?.[key]===value))return value;
+    };
+    const edits=new Map();
+    const fields=el('div','','card-fields'),apply=el('button','Uygula','primary');
+    apply.disabled=true;
+    function commit(reset){
+      const selected=new Set(layerSelection);
+      change((project,page)=>{
+        for(const block of page.blocks)for(const row of block.rows){
+          if(!selected.has(row.layerId))continue;
+          const style=cleanCardStyle(row.cardStyle);
+          if(reset)delete style[cardDevice];
+          else{
+            const scope=style[cardDevice]??={};
+            for(const [key,value] of edits){
+              if(value===null)delete scope[key];else scope[key]=value;
+            }
+          }
+          row.cardStyle=cleanCardStyle(style);
+        }
+      });
+      panel.querySelector('.card-inspector summary')?.focus({preventScroll:true});
+    }
+    const reset=button('Aralığı sıfırla',()=>commit(true));
+    reset.disabled=!values.some(value=>Object.keys(value).length);
+    const common=key=>values.every(v=>v[key]===values[0][key])?values[0][key]:'mixed';
+    const hint=el('output','','card-contrast');
+    hint.setAttribute('role','status');
+    function contrast(){
+      const ratios=styles.map((style,i)=>{
+        const scope={...values[i]};
+        for(const [key,value] of edits){
+          if(value===null)delete scope[key];else scope[key]=value;
+        }
+        return cardContrast(cardDevice==='base'?scope:{...style.base,...scope});
+      }).filter(n=>n!==null);
+      const lowest=Math.min(...ratios);
+      hint.hidden=!ratios.length;
+      hint.textContent=ratios.length?'Renk kontrastı · '+lowest.toFixed(2)+':1'+
+        (lowest<4.5?' · Normal metin için en az 4,5:1 hedefle.':''):'';
+    }
+    function set(key,value){edits.set(key,value);apply.disabled=false;contrast();}
+    for(const [key,[min,max]] of Object.entries(cardBounds)){
+      const value=common(key);
+      const unit=key==='weight'?'':key==='leading'?' (%)':' (px)';
+      const label=field(names[key]+unit,value==='mixed'?'':value??'',v=>set(key,v===''?null:Number(v)),'number');
+      const input=label.firstElementChild;
+      input.min=min;input.max=max;input.placeholder=value==='mixed'?'Farklı':inherited(key)??min+'–'+max;
+      fields.append(label);
+    }
+    for(const [key,title,options] of [
+      ['align','Hizalama',{left:'Sol',center:'Orta',right:'Sağ'}],
+      ['shadow','Gölge',{none:'Yok',soft:'Hafif',deep:'Belirgin'}]
+    ]){
+      const v=common(key);
+      const label=select(title,v??'',{'':'Varsayılan',...(v==='mixed'?{mixed:'Farklı'}:{}),...options},
+        value=>set(key,value||null));
+      if(v==='mixed')label.querySelector('[value=mixed]').disabled=true;
+      fields.append(label);
+    }
+    for(const [key,title] of [['background','Zemin rengi'],['color','Yazı rengi'],['stroke','Kenar rengi']]){
+      const value=common(key);
+      const label=field(title,value==='mixed'?'':value??'',v=>set(key,v||null));
+      const input=label.firstElementChild;
+      input.pattern='#[0-9a-fA-F]{6}';input.placeholder=value==='mixed'?'Farklı':inherited(key)||'#rrggbb';input.maxLength=7;
+      input.title='Örnek #124c48';
+      const picker=el('input');picker.type='color';picker.setAttribute('aria-label',title+' seç');
+      picker.value=input.value||inherited(key)||(key==='background'?'#ffffff':'#142f33');
+      picker.oninput=()=>{input.value=picker.value;set(key,picker.value);};
+      input.onchange=()=>{if(validColor(input.value))picker.value=input.value;};
+      const pair=el('div','','color-pair');pair.append(label,picker);fields.append(pair);
+    }
+    contrast();
+    form.replaceChildren(el('p','Yalnız değiştirdiğin alanlar uygulanır. Değeri silerek varsayılana dön.'),
+      fields,hint,group(apply,reset));
+    form.onsubmit=e=>{e.preventDefault();if(edits.size)commit(false);};
+  }
+  return {box,refreshFields};
 }

@@ -19,6 +19,7 @@ jobs:
       - run: python tests/browser.py
       - run: python tests/dashboard.py
       - run: python tests/layers.py
+      - run: python tests/inspector.py
       - run: python tests/recovery.py
       - run: python tests/media.py
       - run: npm ci --prefix accounts --omit=dev --ignore-scripts --no-audit --no-fund

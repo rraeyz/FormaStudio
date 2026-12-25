@@ -2,12 +2,20 @@ const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const validColor = x => /^#[\da-f]{6}$/i.test(x);
 const validImage = x => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
 const validEmail = x => /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x);
-function ink(hex) {
+function luminance(hex) {
   const [r,g,b]=hex.slice(1).match(/../g).map(c=>{
     const x=parseInt(c,16)/255;
     return x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4;
   });
-  return r*.2126+g*.7152+b*.0722>.179?'#000':'#fff';
+  return r*.2126+g*.7152+b*.0722;
+}
+function ink(hex){
+  return luminance(hex)>.179?'#000':'#fff';
+}
+function cardContrast(style){
+  if(!validColor(style.color)||!validColor(style.background))return null;
+  const a=luminance(style.color),b=luminance(style.background);
+  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
 }
 
 const kinds = {
@@ -236,6 +244,16 @@ function audit(p){
           if(id)codes.add(id);
         }catch(error){warn(error.message);}
       }
+      for(const row of b.rows){
+        if(row.hidden||!row.cardStyle)continue;
+        const style=cleanCardStyle(row.cardStyle);
+        for(const [device,override] of Object.entries(style)){
+          if(device!=='base'&&!override.color&&!override.background)continue;
+          const ratio=cardContrast({...style.base,...override});
+          if(ratio!==null&&ratio<4.5)
+            warn((row.title||b.title)+' · '+cardDevices[device]+' · Yazı ve zemin renklerinin kontrastı düşük ('+ratio.toFixed(2)+':1).');
+        }
+      }
       if(b.rows.some(r=>r.link&&!safeLink(r.link)))warn('Geçersiz dış bağlantı. HTTPS kullan.');
       if(b.rows.some(r=>r.image&&!r.alt.trim()))warn(b.title+' görsellerine açıklama ekle.');
     }
@@ -316,10 +334,31 @@ function styling(b){
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
+// Only these properties and bounded primitive values can reach the stylesheet.
+const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8]};
+const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
+function cleanCardStyle(input){
+  const style={};
+  for(const device of Object.keys(cardDevices)){
+    const raw=input?.[device];
+    if(!raw||typeof raw!=='object')continue;
+    const out={};
+    for(const [key,[min,max]] of Object.entries(cardBounds)){
+      if(Number.isInteger(raw[key])&&raw[key]>=min&&raw[key]<=max)out[key]=raw[key];
+    }
+    for(const key of ['color','background','stroke']){
+      if(typeof raw[key]==='string'&&validColor(raw[key]))out[key]=raw[key];
+    }
+    if(['left','center','right'].includes(raw.align))out.align=raw.align;
+    if(['none','soft','deep'].includes(raw.shadow))out.shadow=raw.shadow;
+    if(Object.keys(out).length)style[device]=out;
+  }
+  return style;
+}
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
   const details=Object.fromEntries(['subcategory','shade','size'].map(k=>[k,typeof r[k]==='string'?r[k].trim().slice(0,80):'']));
-  return {...box(r),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];

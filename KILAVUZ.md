@@ -194,3 +194,9 @@ Yönetici olarak giriş yaptıktan sonra alanını seç ve **Üyeleri yönet** d
 **Bölümler → Katmanları aç** ile geçerli sayfanın bölümlerini ve öğelerini göster. Başlıklardan grupları daraltabilirsin. Kutuları işaretle veya desteklenen tarayıcılarda önizlemede Shift tuşuyla birden fazla karta tıkla. **Bölümü seç** o bölümün tüm öğelerini seçer. **Yukarı taşı** ve **Aşağı taşı** her bölümün içindeki sırayı değiştirir. **Taslağa al** seçilenleri çıktıdan gizler. **Yayımla** onları yeniden görünür yapar. Bu işlem siteyi internete göndermez. Toplu değişiklikler tek adımda geri alınır.
 
 Aynı türden öğeleri seçip **Kopyala** veya **Kes** düğmesini kullan. **Hedef bölüm** listesinden aynı sayfadaki uygun bölümü belirle ve **Yapıştır** ile sonuna ekle. Ctrl veya ⌘ ile C, X ve V kısayolları da çalışır. Kesilen öğeler yapıştırana kadar yerinde kalır. Katman görünümünden çıkmak panoyu temizler. Ürün kopyası taslaktır. Canlıya almadan önce ayrı ürün kodu ve stok gir.
+
+### Kartları telefona ve tablete göre biçimlendirme
+
+**Bölümler → Katmanları aç** ile bir veya daha fazla öğe seçip **Öğe biçimi** alanını aç. Ortak değerler bütün ekranlarda geçerlidir. **Biçim aralığı** menüsünden Tablet (681–1024 px) veya Telefon (680 px ve altı) seçtiğinde önizleme o boyuta geçer. Başlık ve metin boyutlarını, iç boşluğu, köşeleri, kenarlığı, renkleri, hizalamayı veya gölgeyi değiştirip **Uygula** düğmesine bas. Aralık ya da seçim değiştirmeden önce işlemi uygula.
+
+Boş bıraktığın sayısal alanlar ortak ayarı izler. Karışık seçimlerde **Farklı** görünen alanlar dokunulmadıkça korunur. **Aralığı sıfırla** sadece seçili öğelerin o aralıktaki özel değerlerini kaldırır. Renk kontrastı göstergesi, yazı ve zemin rengini belirttiğin kartların en düşük oranını verir. Bu değer sayfanın tümünün erişilebilirliğini ölçmez.

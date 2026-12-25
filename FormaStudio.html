@@ -71,7 +71,7 @@ iframe{display:block;width:100%;height:100%;margin:auto;border:0;border-radius:1
 .full{position:fixed;inset:0;background:#f3f4f8;z-index:3}
 dialog{width:min(470px,95%);padding:24px;border:0;border-radius:18px;color:inherit}
 dialog::backdrop{background:#15153070}
-form{float:right}
+dialog>form[method=dialog]{float:right}
 dialog h2{margin-top:6px}
 .project{text-align:left;overflow-wrap:anywhere}
 .project span{display:block;font-weight:400;margin-top:3px}
@@ -315,6 +315,14 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .actions svg{display:block}
 .layer-clipboard{border-left:3px solid var(--accent);padding:8px 12px;margin-bottom:14px;background:var(--wash)}
 .layer-clipboard p,.layer-clipboard .group{margin:6px 0}
+.card-inspector .card-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card-inspector .card-fields label{margin:0;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.card-inspector :is(input,select){min-height:40px;padding:7px}
+.card-inspector .color-pair{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:end;gap:4px}
+.card-inspector input[type=color]{grid-column:2;padding:2px;margin:0;height:40px}
+.card-inspector .card-fields label{align-items:stretch;gap:0}
+.card-inspector .card-fields select{margin-top:6px}
+.card-contrast:not([hidden]){display:block;font-size:12px;margin:12px 0;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -501,12 +509,20 @@ const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const validColor = x => /^#[\da-f]{6}$/i.test(x);
 const validImage = x => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
 const validEmail = x => /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x);
-function ink(hex) {
+function luminance(hex) {
   const [r,g,b]=hex.slice(1).match(/../g).map(c=>{
     const x=parseInt(c,16)/255;
     return x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4;
   });
-  return r*.2126+g*.7152+b*.0722>.179?'#000':'#fff';
+  return r*.2126+g*.7152+b*.0722;
+}
+function ink(hex){
+  return luminance(hex)>.179?'#000':'#fff';
+}
+function cardContrast(style){
+  if(!validColor(style.color)||!validColor(style.background))return null;
+  const a=luminance(style.color),b=luminance(style.background);
+  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
 }
 
 const kinds = {
@@ -735,6 +751,16 @@ function audit(p){
           if(id)codes.add(id);
         }catch(error){warn(error.message);}
       }
+      for(const row of b.rows){
+        if(row.hidden||!row.cardStyle)continue;
+        const style=cleanCardStyle(row.cardStyle);
+        for(const [device,override] of Object.entries(style)){
+          if(device!=='base'&&!override.color&&!override.background)continue;
+          const ratio=cardContrast({...style.base,...override});
+          if(ratio!==null&&ratio<4.5)
+            warn((row.title||b.title)+' · '+cardDevices[device]+' · Yazı ve zemin renklerinin kontrastı düşük ('+ratio.toFixed(2)+':1).');
+        }
+      }
       if(b.rows.some(r=>r.link&&!safeLink(r.link)))warn('Geçersiz dış bağlantı. HTTPS kullan.');
       if(b.rows.some(r=>r.image&&!r.alt.trim()))warn(b.title+' görsellerine açıklama ekle.');
     }
@@ -815,10 +841,31 @@ function styling(b){
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
+// Only these properties and bounded primitive values can reach the stylesheet.
+const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8]};
+const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
+function cleanCardStyle(input){
+  const style={};
+  for(const device of Object.keys(cardDevices)){
+    const raw=input?.[device];
+    if(!raw||typeof raw!=='object')continue;
+    const out={};
+    for(const [key,[min,max]] of Object.entries(cardBounds)){
+      if(Number.isInteger(raw[key])&&raw[key]>=min&&raw[key]<=max)out[key]=raw[key];
+    }
+    for(const key of ['color','background','stroke']){
+      if(typeof raw[key]==='string'&&validColor(raw[key]))out[key]=raw[key];
+    }
+    if(['left','center','right'].includes(raw.align))out.align=raw.align;
+    if(['none','soft','deep'].includes(raw.shadow))out.shadow=raw.shadow;
+    if(Object.keys(out).length)style[device]=out;
+  }
+  return style;
+}
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
   const details=Object.fromEntries(['subcategory','shade','size'].map(k=>[k,typeof r[k]==='string'?r[k].trim().slice(0,80):'']));
-  return {...box(r),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];
@@ -1640,6 +1687,34 @@ function editionMark(key){
 ;
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
+function cardRules(block,id){
+  const ranges={base:'',tablet:'(min-width:681px) and (max-width:1024px)',phone:'(max-width:680px)'};
+  const shadows={none:'none',soft:'0 6px 20px #14204a1c',deep:'0 12px 32px #14204a33'};
+  let css='';
+  block.rows.forEach((row,index)=>{
+    if(row.hidden||!row.cardStyle)return;
+    const selector='#'+id+' .rows>[data-row="'+index+'"]';
+    for(const [device,style] of Object.entries(cleanCardStyle(row.cardStyle))){
+      const box=[],title=[],text=[];
+      if(style.padding!=null)box.push('padding:'+style.padding+'px');
+      if(style.radius!=null)box.push('border-radius:'+style.radius+'px');
+      if(style.background)box.push('background:'+style.background);
+      if(style.color){box.push('color:'+style.color);text.push('opacity:1');}
+      if(style.align)box.push('text-align:'+style.align);
+      if(style.shadow)box.push('box-shadow:'+shadows[style.shadow]);
+      if(style.border!=null)box.push('border-width:'+style.border+'px','border-style:solid');
+      if(style.stroke)box.push('border-color:'+style.stroke);
+      if(style.title)title.push('font-size:'+style.title+'px');
+      if(style.weight)title.push('font-weight:'+style.weight);
+      if(style.text)text.push('font-size:'+style.text+'px');
+      if(style.leading)text.push('line-height:'+style.leading/100);
+      const rule=(suffix,list)=>list.length?selector+suffix+'{'+list.join(';')+'}':'';
+      const rules=rule('',box)+rule(' :is(h3,summary,figcaption)',title)+rule(' :is(p,blockquote)',text);
+      css+=ranges[device]?'@media'+ranges[device]+'{'+rules+'}':rules;
+    }
+  });
+  return css;
+}
 function renderBlock(b,id,p){
   const kind=b.kind,style=styling(b);
   const body=b.rows.map((r,i)=>{
@@ -1711,7 +1786,7 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
   const links=`<nav>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
   const navigation=flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
-  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)}  ↘</a>${player}${gallery}</div></section>`;
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ${directionIcon}</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
@@ -1964,7 +2039,7 @@ ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const pad=(range,value)=>value<0?'':'@media('+range+'){#'+ids[i]+'{padding-block:clamp(20px,'+value+'vw,180px)}}';
   return pad('min-width:681px) and (max-width:1024px',tabletPad)+pad('max-width:680px',phonePad)
-    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}');
+    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+cardRules(b,ids[i]);
 }).join('')}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
@@ -4281,9 +4356,10 @@ function layerPanel(p,q){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
+  const inspector=layerInspector(rows);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
     el('p','Öğeleri işaretle veya tuvalde Shift ile tıkla. Taşıma her bölümün kendi içinde yapılır.'),
-    group(summary,selectAll),toolbar,clipboard,tree);
+    group(summary,selectAll),toolbar,clipboard,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -4339,9 +4415,113 @@ function layerPanel(p,q){
       return q.blocks.some(({rows})=>rows.some((row,i)=>isSelected(row)&&rows[i+d]&&!isSelected(rows[i+d])));
     }
     up.disabled=!movable(-1);down.disabled=!movable(1);
+    inspector.refreshFields();
     paintLayers();
   };
   updateLayerView();
+}
+
+let cardDevice='base',cardInspectorOpen=false;
+function layerInspector(rows){
+  const box=el('details','','options card-inspector'),heading=el('summary','Öğe biçimi');
+  const form=el('form'),device=select('Biçim aralığı',cardDevice,cardDevices,value=>{
+    cardDevice=value;refreshFields();
+    const width={base:'100%',tablet:'768px',phone:'390px'}[value];
+    document.querySelector('[data-width="'+width+'"]')?.click();
+    frame.contentDocument?.querySelector('[data-selected]')?.scrollIntoView({block:'center'});
+  });
+  box.append(heading,device,form);
+  box.open=cardInspectorOpen;
+  box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
+  const names={padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
+    weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı'};
+  function refreshFields(){
+    const selection=rows.filter(row=>layerSelection.has(row.layerId));
+    box.hidden=!selection.length;
+    if(!selection.length)return;
+    const styles=selection.map(row=>cleanCardStyle(row.cardStyle));
+    const values=styles.map(style=>style[cardDevice]||{});
+    const inherited=key=>{
+      if(cardDevice==='base')return;
+      const value=styles[0].base?.[key];
+      if(styles.every(style=>style.base?.[key]===value))return value;
+    };
+    const edits=new Map();
+    const fields=el('div','','card-fields'),apply=el('button','Uygula','primary');
+    apply.disabled=true;
+    function commit(reset){
+      const selected=new Set(layerSelection);
+      change((project,page)=>{
+        for(const block of page.blocks)for(const row of block.rows){
+          if(!selected.has(row.layerId))continue;
+          const style=cleanCardStyle(row.cardStyle);
+          if(reset)delete style[cardDevice];
+          else{
+            const scope=style[cardDevice]??={};
+            for(const [key,value] of edits){
+              if(value===null)delete scope[key];else scope[key]=value;
+            }
+          }
+          row.cardStyle=cleanCardStyle(style);
+        }
+      });
+      panel.querySelector('.card-inspector summary')?.focus({preventScroll:true});
+    }
+    const reset=button('Aralığı sıfırla',()=>commit(true));
+    reset.disabled=!values.some(value=>Object.keys(value).length);
+    const common=key=>values.every(v=>v[key]===values[0][key])?values[0][key]:'mixed';
+    const hint=el('output','','card-contrast');
+    hint.setAttribute('role','status');
+    function contrast(){
+      const ratios=styles.map((style,i)=>{
+        const scope={...values[i]};
+        for(const [key,value] of edits){
+          if(value===null)delete scope[key];else scope[key]=value;
+        }
+        return cardContrast(cardDevice==='base'?scope:{...style.base,...scope});
+      }).filter(n=>n!==null);
+      const lowest=Math.min(...ratios);
+      hint.hidden=!ratios.length;
+      hint.textContent=ratios.length?'Renk kontrastı · '+lowest.toFixed(2)+':1'+
+        (lowest<4.5?' · Normal metin için en az 4,5:1 hedefle.':''):'';
+    }
+    function set(key,value){edits.set(key,value);apply.disabled=false;contrast();}
+    for(const [key,[min,max]] of Object.entries(cardBounds)){
+      const value=common(key);
+      const unit=key==='weight'?'':key==='leading'?' (%)':' (px)';
+      const label=field(names[key]+unit,value==='mixed'?'':value??'',v=>set(key,v===''?null:Number(v)),'number');
+      const input=label.firstElementChild;
+      input.min=min;input.max=max;input.placeholder=value==='mixed'?'Farklı':inherited(key)??min+'–'+max;
+      fields.append(label);
+    }
+    for(const [key,title,options] of [
+      ['align','Hizalama',{left:'Sol',center:'Orta',right:'Sağ'}],
+      ['shadow','Gölge',{none:'Yok',soft:'Hafif',deep:'Belirgin'}]
+    ]){
+      const v=common(key);
+      const label=select(title,v??'',{'':'Varsayılan',...(v==='mixed'?{mixed:'Farklı'}:{}),...options},
+        value=>set(key,value||null));
+      if(v==='mixed')label.querySelector('[value=mixed]').disabled=true;
+      fields.append(label);
+    }
+    for(const [key,title] of [['background','Zemin rengi'],['color','Yazı rengi'],['stroke','Kenar rengi']]){
+      const value=common(key);
+      const label=field(title,value==='mixed'?'':value??'',v=>set(key,v||null));
+      const input=label.firstElementChild;
+      input.pattern='#[0-9a-fA-F]{6}';input.placeholder=value==='mixed'?'Farklı':inherited(key)||'#rrggbb';input.maxLength=7;
+      input.title='Örnek #124c48';
+      const picker=el('input');picker.type='color';picker.setAttribute('aria-label',title+' seç');
+      picker.value=input.value||inherited(key)||(key==='background'?'#ffffff':'#142f33');
+      picker.oninput=()=>{input.value=picker.value;set(key,picker.value);};
+      input.onchange=()=>{if(validColor(input.value))picker.value=input.value;};
+      const pair=el('div','','color-pair');pair.append(label,picker);fields.append(pair);
+    }
+    contrast();
+    form.replaceChildren(el('p','Yalnız değiştirdiğin alanlar uygulanır. Değeri silerek varsayılana dön.'),
+      fields,hint,group(apply,reset));
+    form.onsubmit=e=>{e.preventDefault();if(edits.size)commit(false);};
+  }
+  return {box,refreshFields};
 }
 
 ;

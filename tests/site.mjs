@@ -330,3 +330,30 @@ test('Source archive separates styles, keeps optional scripts and respects an ex
   p.pages.push({...newPage('Yardım','faq'),slug:'404'});
   assert.match(sourceEntries(p).get('404.html'),/Yardım/);
 });
+
+test('Card styles validate each device and follow visible rows through JSON and CSS exports',()=>{
+  const p=fresh(0),rows=p.pages[0].blocks[1].rows;
+  rows[0].cardStyle={base:{padding:0,radius:15,stroke:'#123456',shadow:'evil',color:'invalid'},
+    phone:{title:21,text:-5,align:'center'},tablet:{title:27},desktop:{title:80}};
+  rows[1].hidden=true;
+  rows[1].cardStyle={base:{color:'#f013ac'}};
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(structuredClone(clean.pages[0].blocks[1].rows[0].cardStyle),
+    {base:{padding:0,radius:15,stroke:'#123456'},phone:{title:21,align:'center'},tablet:{title:27}});
+  const {sourceEntries}=runInNewContext(source+'\n;({sourceEntries})',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(const html of [render(clean),siteEntries(clean).get('index.html'),sourceEntries(clean).get('css/site-1.css')]){
+    assert.match(html,/padding:0px;border-radius:15px;border-color:#123456/);
+    assert.match(html,/font-size:21px/);
+    assert.doesNotMatch(html,/#f013ac|evil/);
+  }
+});
+
+test('Contrast warnings include inherited colors and exclude unpublished cards',()=>{
+  const p=fresh(0),r=p.pages[0].blocks[1].rows[0];
+  r.cardStyle={base:{background:'#ffffff',color:'#000000'},phone:{color:'#eeeeee'}};
+  const issues=audit(p).filter(s=>s.includes('kontrastı'));
+  assert.equal(issues.length,1);
+  assert.match(issues[0],/Telefon/);
+  r.hidden=true;
+  assert.ok(!audit(p).some(s=>s.includes('kontrastı')));
+});

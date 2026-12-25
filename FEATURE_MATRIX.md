@@ -31,3 +31,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Mağaza hesapları | Kısmen çalışıyor | Kayıt, giriş, çıkış, profil, parola değişimi ve sipariş ayrımı geçti. Adres defteri ve favoriler geçti. Doğrulama ve parola kurtarma yerel kutuyla geçti. Harici SMTP denenmedi |
 | Katmanlar | Kısmen çalışıyor | Bölüm ve öğe ağacı, çoklu seçim, toplu sıra ve taslak yönetimi geçti. WebKit tuval tıklaması açık |
 | Katman panosu | Çalışıyor | Aynı sayfadaki uyumlu bölümlerde kesme, kopyalama, yapıştırma ve geri alma üç motorda geçti |
+| Kart biçimi | Çalışıyor ve doğrulandı | Ortak, tablet ve telefon değerleri, çoklu düzenleme, geri alma ve bağımsız HTML ölçümü |

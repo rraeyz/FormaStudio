@@ -1,5 +1,33 @@
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
+function cardRules(block,id){
+  const ranges={base:'',tablet:'(min-width:681px) and (max-width:1024px)',phone:'(max-width:680px)'};
+  const shadows={none:'none',soft:'0 6px 20px #14204a1c',deep:'0 12px 32px #14204a33'};
+  let css='';
+  block.rows.forEach((row,index)=>{
+    if(row.hidden||!row.cardStyle)return;
+    const selector='#'+id+' .rows>[data-row="'+index+'"]';
+    for(const [device,style] of Object.entries(cleanCardStyle(row.cardStyle))){
+      const box=[],title=[],text=[];
+      if(style.padding!=null)box.push('padding:'+style.padding+'px');
+      if(style.radius!=null)box.push('border-radius:'+style.radius+'px');
+      if(style.background)box.push('background:'+style.background);
+      if(style.color){box.push('color:'+style.color);text.push('opacity:1');}
+      if(style.align)box.push('text-align:'+style.align);
+      if(style.shadow)box.push('box-shadow:'+shadows[style.shadow]);
+      if(style.border!=null)box.push('border-width:'+style.border+'px','border-style:solid');
+      if(style.stroke)box.push('border-color:'+style.stroke);
+      if(style.title)title.push('font-size:'+style.title+'px');
+      if(style.weight)title.push('font-weight:'+style.weight);
+      if(style.text)text.push('font-size:'+style.text+'px');
+      if(style.leading)text.push('line-height:'+style.leading/100);
+      const rule=(suffix,list)=>list.length?selector+suffix+'{'+list.join(';')+'}':'';
+      const rules=rule('',box)+rule(' :is(h3,summary,figcaption)',title)+rule(' :is(p,blockquote)',text);
+      css+=ranges[device]?'@media'+ranges[device]+'{'+rules+'}':rules;
+    }
+  });
+  return css;
+}
 function renderBlock(b,id,p){
   const kind=b.kind,style=styling(b);
   const body=b.rows.map((r,i)=>{
@@ -71,7 +99,7 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
   const links=`<nav>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
   const navigation=flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
-  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)}  ↘</a>${player}${gallery}</div></section>`;
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ${directionIcon}</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
@@ -324,7 +352,7 @@ ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const pad=(range,value)=>value<0?'':'@media('+range+'){#'+ids[i]+'{padding-block:clamp(20px,'+value+'vw,180px)}}';
   return pad('min-width:681px) and (max-width:1024px',tabletPad)+pad('max-width:680px',phonePad)
-    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}');
+    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+cardRules(b,ids[i]);
 }).join('')}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>

@@ -64,3 +64,7 @@ model.js müşteri hesabını sadece sipariş açıkken kabul eder. service.js y
 ## Katman modeli
 
 model.js sayfa, bölüm ve öğe için proje içinde benzersiz layerId ve bir layerSerial sayacı tutar. Sürüm 2 projelerinde eksik, yinelenen ve geçersiz kimlikler onarılır. Sıralama mevcut kimlikleri korur. Kopyalama yeni kimlik üretir. layers.js seçimi bir Set içinde tutar. Seçili kart çerçevesi yalnız editörün önizleme belgesine uygulanır.
+
+## Kart biçimleri
+
+model.js içindeki cleanCardStyle, cardStyle alanında ortak, tablet ve telefon ayarlarını ayrı doğrular. Bilinmeyen alanlar atılır. engine.js yalnızca yayındaki öğeler için sınırlı CSS değerleri üretir. layers.js çoklu seçimde yalnızca değiştirilmiş alanları tek bir geçmiş adımında kaydeder.

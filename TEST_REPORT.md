@@ -121,3 +121,7 @@ node build.mjs ve node --test test.mjs tests/*.mjs 384/384 başarılı. tests/la
 ## Katman panosu
 
 node build.mjs ve node --test test.mjs tests/*.mjs 385/385 geçti. tests/layers.py üç motorda klavye kopyası, hedef seçimi, kesmeden vazgeçme, yapıştırma, kimlik koruması ve geri alma denetimlerini geçti. Firefox doğrudan dosya testi de geçti. tests/workspace.mjs mağaza kodu ve stok değerlerinin yeni kopyaya aktarılmadığını doğruladı.
+
+## Kart biçimlendirme
+
+node build.mjs ve node --test test.mjs tests/*.mjs 387/387 geçti. tests/inspector.py Chromium, Firefox ve WebKit ile iki seçili karta biçim uyguladı, sıfırlamayı geri aldı, editörü yeniden açtı ve indirilen HTML üzerinde 320, 360, 390, 430, 680, 681, 768, 1024, 1025, 1280, 1440 ve 1920 px genişliklerinde hesaplanan CSS değerlerini doğruladı. Panelde formun katman listesini örtmediği kontrol edildi. Firefox doğrudan dosya testi ve Chromium tests/browser.py geçti. [Editör](docs/bicim.png) ve [mobil çıktı](docs/bicim-mobil.png).

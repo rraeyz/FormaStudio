@@ -55,3 +55,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [ ] WebKit önizleme tıklamalarının editöre iletilmesi.
 
 - [x] Katman panosu ve mağaza kopyalarında kod çakışmasını önleme.
+
+- [x] Cihaz bazlı kart biçimi ve dışa aktarılan HTML ölçümü.

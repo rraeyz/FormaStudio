@@ -45,3 +45,5 @@
 - Bölümler paneline katman ağacı, çoklu öğe seçimi, toplu sıralama ve görünürlük eklendi. Ayar, geri alma ve bağlantı simgeleri SVG ile çiziliyor.
 
 - Katmanlar panelinde kesme, kopyalama, yapıştırma ve işlemden vazgeçme eklendi. Mağaza kopyalarında ürün kodu ve ilk stok temizlenir.
+
+- Katman panelinde kartların renk, kenar, boşluk, gölge ve yazı biçimleri cihaza göre düzenlenebilir. Düşük renk kontrastı Kontrol ekranında bildirilir.

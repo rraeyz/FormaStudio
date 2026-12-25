@@ -109,3 +109,7 @@ model.js, layers.js, editor.js, engine.js, index.html, studio.css ve FormaStudio
 ## P2 · Katman panosu
 
 layers.js, model.js, editor.js, studio.css, FormaStudio.html ve katman testleri güncellendi. Node 385/385 ve üç tarayıcı geçti. Sırada seçilen öğelere tablet ve telefon için bağımsız biçim ayarlarının uygulanması ve dışa aktarılan sayfada ölçülmesi var.
+
+## P2 · Kart biçimlendirme
+
+model.js, layers.js, engine.js, studio.css, FormaStudio.html ve testler güncellendi. tests/inspector.py sürekli entegrasyona eklendi. 387 Node testi ve üç tarayıcı geçti. Ölçüm yalnız açıkça tanımlanan renk çiftleri içindir. Sırada içerik bölümlerinde seçili öğeleri iç içe Grid ve Flexbox gruplarında düzenleme, geri alma ve çıktı ölçümü var.
