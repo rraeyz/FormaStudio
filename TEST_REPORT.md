@@ -93,3 +93,7 @@ tests/accounts.py Chromium, Firefox ve WebKit ile geçti. Kurulum, aynı SQLite 
 - `.venv/bin/python tests/business.py` ile Chromium, Firefox ve WebKit sürümleri geçti. Editörden bağımsız iki geçici çıktı, giriş, koşullu modüller, özet filtresi, arama, tamamlama, yeniden yüklenen geçmiş ve çıkış sınandı. 320, 360, 390, 430, 768, 1024, 1280, 1440 ve 1920 pikselde yatay taşma görülmedi.
 - Chromium'da tests/browser.py editör ve dışa aktarma akışı geçti. tests/layouts.py 792 denetimde sıfır hata bildirdi.
 - Test verileriyle [masaüstü](docs/isletme-1280.png) ve [mobil](docs/isletme-390.png) görüntüleri. Gerçek ödeme, telefon ve canlı sunucu denenmedi.
+
+## Talep sayfalaması
+
+node --test test.mjs tests/*.mjs 381/381 geçti. tests/business.py Chromium, Firefox ve WebKit üzerinde 26 kayıtta filtrelenmiş toplam 25, ilk yanıt 24 kayıt, sonraki sayfa 1 kayıt, tarih sırası, Türkçe İ araması ve değişmeyen genel sayaç doğrulandı. Bu örnek bir yük testi değildir.

@@ -104,8 +104,41 @@ async function runService(){
     return result.token;
   }
   expire();
+  db.exec('CREATE INDEX IF NOT EXISTS requests_created ON requests(created,id)');
+  db.function('tr_lower',{deterministic:true},s=>s.toLocaleLowerCase('tr'));
+  const fields='SELECT r.*,coalesce(d.minutes,60) AS minutes,s.carrier,s.tracking,s.shipped,p.amount,p.state AS payment,p.address,p.phone';
+  const joins=' FROM requests r LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref';
+  const events=db.prepare('SELECT previous,status,changed FROM request_events WHERE ref=? ORDER BY seq');
+  function pageOfRequests(req){
+    const pageSize=24,params=new URL(req.url,'http://localhost').searchParams;
+    const requested=Number(params.get('page'))||1;
+    const filter=params.get('filter')||'all';
+    const dir=params.get('sort')==='oldest'?'ASC':'DESC';
+    const query=decodeURIComponent(req.headers['x-forma-search']||'').trim().slice(0,254).toLocaleLowerCase('tr');
+    const terms=[],args=[];
+    if(filter!=='all'){
+      const column=['orders','book','inbox'].includes(filter)?'r.kind':filter==='review'?'p.state':'r.status';
+      terms.push(column+'=?');args.push(filter);
+    }
+    if(query){
+      terms.push("instr(tr_lower(concat_ws(' ',r.id,r.name,r.email,s.carrier,s.tracking)),?)>0");
+      args.push(query);
+    }
+    const where=terms.length?' WHERE '+terms.join(' AND '):'';
+    const counts=db.prepare(`SELECT count(*) AS "all",count(*) FILTER(WHERE status='new') AS "new",
+      count(*) FILTER(WHERE kind='orders') AS orders,count(*) FILTER(WHERE kind='book') AS book,
+      count(*) FILTER(WHERE kind='inbox') AS inbox,
+      (SELECT count(*) FROM payments WHERE state='review') AS review FROM requests`).get();
+    const total=where?db.prepare('SELECT count(*) AS n'+joins+where).get(...args).n:counts.all;
+    const pages=Math.max(1,Math.ceil(total/pageSize));
+    const page=Math.max(1,Math.min(pages,Math.floor(requested)));
+    const requests=db.prepare(fields+joins+where+' ORDER BY r.created '+dir+',r.id '+dir+' LIMIT ? OFFSET ?')
+      .all(...args,pageSize,(page-1)*pageSize);
+    for(const row of requests)row.history=events.all(row.id);
+    return {requests,counts,page,pages,total};
+  }
   function manage(command,id,quantity){
-    if(command==='list')return db.prepare('SELECT r.*,coalesce(d.minutes,60) AS minutes,s.carrier,s.tracking,s.shipped,p.amount,p.state AS payment,p.address,p.phone FROM requests r LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref ORDER BY created DESC').all();
+    if(command==='list')return db.prepare(fields+joins+' ORDER BY created DESC').all();
     if(command==='stock'){
       if(id){
         if(!/^\d{1,7}$/.test(quantity)||!db.prepare('UPDATE inventory SET units=? WHERE sku=?').run(Number(quantity),id).changes)throw Error('Ürün kodunu ve miktarı kontrol et.');
@@ -175,11 +208,11 @@ async function runService(){
       }catch{return json(409,{error:'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     const {orders,book,inbox,paytr,brand}=config;
-    const requests=manage('list');
-    const byId=new Map(requests.map(row=>[row.id,row.history=[]]));
-    for(const {ref,...event} of db.prepare('SELECT ref,previous,status,changed FROM request_events ORDER BY seq').iterate())
-      byId.get(ref)?.push(event);
-    return json(200,{brand,modules:{orders,book,inbox,paytr},requests,stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
+    db.exec('BEGIN');
+    let result;
+    try{result=pageOfRequests(req);db.exec('COMMIT');}
+    catch(err){db.exec('ROLLBACK');throw err;}
+    return json(200,{brand,modules:{orders,book,inbox,paytr},...result,stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT slot,coalesce(d.minutes,60) AS minutes
@@ -332,7 +365,7 @@ async function runService(){
 
 function operatorUI(){
   const $=id=>document.getElementById(id);
-  let key='',records=[];
+  let key='',page=1,timer,revision=0,stockSnapshot;
   const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
   const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
@@ -340,36 +373,36 @@ function operatorUI(){
   function overview(data){
     const options={all:'Tümü',new:'Yeni',confirm:'Onaylandı',complete:'Tamamlandı',cancel:'İptal'};
     for(const kind of ['orders','book','inbox']){
-      if(data.modules[kind]||records.some(r=>r.kind===kind))options[kind]=labels[kind];
+      if(data.modules[kind]||data.counts[kind])options[kind]=labels[kind];
     }
     if(options.orders)options.shipped=labels.shipped;
-    if(data.modules.paytr||records.some(r=>r.payment))options.review='Ödeme incelemesi';
+    if(data.modules.paytr||data.counts.review)options.review='Ödeme incelemesi';
     const filter=$('filter'),previous=filter.value;
     filter.replaceChildren(...Object.entries(options).map(([id,label])=>new Option(label,id)));
     if(options[previous])filter.value=previous;
+    const focused=document.activeElement?.dataset.kind;
     $('numbers').replaceChildren();
     for(const kind of ['all','new','orders','book','inbox','review']){
       if(!options[kind])continue;
       const tile=control(options[kind],()=>{
-        filter.value=kind;$('query').value='';draw();
+        filter.value=kind;$('query').value='';refresh(null,1);
       });
       tile.dataset.kind=kind;
-      tile.append(el('b',records.filter(r=>matches(r,kind)).length));
+      tile.append(el('b',data.counts[kind]));
       $('numbers').append(tile);
+      if(focused===kind)tile.focus({preventScroll:true});
     }
     $('inventory').hidden=!data.stock.length;
     $('stockTitle').textContent='Stok hareketleri · '+data.stock.length+' ürün · '+data.stock.filter(r=>!r.units).length+' tükendi';
     $('brand').textContent=data.brand||'';
   }
-  function matches(record,kind){
-    return kind==='all'||[record.kind,record.payment,record.status].includes(kind);
-  }
-  function draw(){
+  function draw({requests:visible,total,pages,counts}){
     $('records').replaceChildren();
-    const visible=records.filter(r=>
-      matches(r,$('filter').value)&&
-      [r.id,r.name,r.email,r.carrier,r.tracking].join(' ').toLocaleLowerCase('tr').includes($('query').value.toLocaleLowerCase('tr')));
-    $('count').textContent='Talepler · '+visible.length;
+    $('count').textContent='Talepler · '+total;
+    $('pagination').hidden=pages===1;
+    $('position').textContent=page+' / '+pages;
+    $('prev').disabled=page===1;
+    $('next').disabled=page===pages;
     for(const tile of $('numbers').children)tile.setAttribute('aria-pressed',String(tile.dataset.kind===$('filter').value));
     for(const r of visible){
       const item=el('article','');
@@ -414,21 +447,28 @@ function operatorUI(){
       }
       $('records').append(item);
     }
-    if(!visible.length)$('records').append(el('p',records.length?'Eşleşen kayıt yok. Filtreyi veya aramayı değiştir.':'Henüz talep yok. Yeni kayıtları görmek için Yenile düğmesine bas.'));
+    if(!visible.length)$('records').append(el('p',counts.all?'Eşleşen kayıt yok. Filtreyi veya aramayı değiştir.':'Henüz talep yok. Yeni kayıtları görmek için Yenile düğmesine bas.'));
   }
-  async function refresh(body){
+  async function refresh(body,target=page){
     if($('panel').inert)return;
-    $('panel').inert=$('login').inert=true;
+    clearTimeout(timer);
+    const id=++revision;
+    $('panel').inert=!!body;
+    $('login').inert=true;
     $('status').textContent='İşleniyor…';
     const session=key;
     try{
-      const response=await fetch('/api/admin',{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)});
-      const data=await response.json();if(session!==key)return;
+      const params=new URLSearchParams({page:target,filter:$('filter').value,sort:$('sort').value});
+      const response=await fetch('/api/admin?'+params,{headers:{'X-Forma-Search':encodeURIComponent($('query').value),Authorization:'Bearer '+key,'Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)});
+      const data=await response.json();if(session!==key||revision!==id)return;
       if(!response.ok)throw Error(data.error);
       $('status').textContent='';
       $('sync').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
       $('login').hidden=true;$('panel').hidden=false;
-      records=data.requests;overview(data);draw();
+      page=data.page;overview(data);draw(data);
+      const snapshot=JSON.stringify(data.stock);
+      if(snapshot===stockSnapshot&&body?.command!=='stock')return;
+      stockSnapshot=snapshot;
       $('stock').replaceChildren();
       for(const row of data.stock){
         const card=el('article',''),input=el('input','');input.type='number';input.placeholder='± adet';input.ariaLabel=row.name+' stok farkı';
@@ -439,12 +479,18 @@ function operatorUI(){
           }));
         $('stock').append(card);
       }
-    }catch(err){$('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;}
-    finally{$('panel').inert=$('login').inert=false;}
+    }catch(err){if(id===revision)$('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;}
+    finally{if(id===revision)$('panel').inert=$('login').inert=false;}
   }
   $('login').onsubmit=e=>{e.preventDefault();key=$('pass').value.trim();$('pass').value='';refresh();};
   $('reload').onclick=()=>refresh();$('logout').onclick=()=>{key='';location.reload();};
-  $('query').oninput=draw;$('filter').onchange=draw;
+  $('query').oninput=()=>{
+    revision++;clearTimeout(timer);
+    timer=setTimeout(()=>refresh(null,1),220);
+  };
+  $('filter').onchange=$('sort').onchange=()=>refresh(null,1);
+  $('prev').onclick=()=>refresh(null,page-1);
+  $('next').onclick=()=>refresh(null,page+1);
 }
 const operatorHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>İşletme paneli</title><style>
@@ -462,6 +508,7 @@ h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04
 h3{font-size:21px;letter-spacing:-.02em;margin:10px 0 4px}
 header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #login{max-width:440px;margin-top:24px}form input,form button{width:100%;margin-top:10px}
+#pagination{margin-top:12px}#position{margin:0 12px}button:disabled{cursor:default;opacity:.6}
 #actions,.tools,#numbers{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #actions{margin:12px 0 28px}#actions span{margin-right:auto}#numbers{margin-bottom:24px;align-items:stretch}
 #numbers button{flex:1 1 126px;text-align:left;background:#fff;border:1px solid #c8d6d3;padding:16px}
@@ -483,8 +530,10 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
 <nav id="numbers" aria-label="Talep özeti"></nav>
 <details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><div id="stock"></div></details>
-<div class="tools"><h2 id="count" aria-live="polite">Talepler</h2><input type="search" id="query" placeholder="Ad, e-posta veya takip kodu" aria-label="Ara">
-<select id="filter" aria-label="Filtre"></select></div>
+<div class="tools"><h2 id="count" aria-live="polite">Talepler</h2><input type="search" id="query" maxlength="254" placeholder="Ad, e-posta veya takip kodu" aria-label="Ara">
+<select id="filter" aria-label="Filtre"></select>
+<select id="sort" aria-label="Sıralama"><option value="newest">Önce en yeni</option><option value="oldest">Önce en eski</option></select></div>
+<nav id="pagination" hidden aria-label="Sayfalar"><button id="prev">Önceki</button> <span id="position" aria-live="polite"></span> <button id="next">Sonraki</button></nav>
 <div id="records"></div></main><script src="operator.js"></script></html>`;
 
 function visitor(products){

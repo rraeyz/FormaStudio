@@ -15,4 +15,4 @@ Güncel kapsam için FEATURE_MATRIX.md, test kanıtları için TEST_REPORT.md ve
 
 ## İşletme paneli güncellemesi
 
-Önceki panel her hizmette mağaza filtrelerini gösteriyordu ve taleplerin yalnızca son durumu saklanıyordu. Yeni sürümde bağımsız mesaj sitesi ve mağaza çıktıları sınandı. Yönetim anahtarı ortak olduğu için geçmişten işlemi yapan kişi belirlenemez. Panel tüm kayıtları tek istekte alıyor. Büyük veri kümelerinde sunucu tarafında sayfalama gerekli.
+Önceki panel her hizmette mağaza filtrelerini gösteriyordu ve taleplerin yalnızca son durumu saklanıyordu. Yeni sürümde bağımsız mesaj sitesi ve mağaza çıktıları sınandı. Yönetim anahtarı ortak olduğu için geçmişten işlemi yapan kişi belirlenemez. Talep sayfalaması SQLite katmanına taşındı. Stok listesi hâlâ tek yanıtta geliyor. Büyük veri kümesi performansı ölçülmedi.

@@ -67,6 +67,26 @@ with sync_playwright() as pw:
                 page.locator("#query").fill("")
                 page.locator("#filter").select_option("new")
                 expect(page.locator("#records article")).to_have_count(2 if mode=="shop" else 1)
+                if mode=="contact":
+                    for i in range(24):
+                        assert page.request.post(url+"/api/requests",headers={"Origin":url},
+                            data=dict(name=f"İpek {i}",kind="inbox",message="Bilgi",email="info@example.test")).ok
+                    with page.expect_response(lambda r: "/api/admin?" in r.url) as response:
+                        page.locator("#reload").click()
+                    data = response.value.json()
+                    assert data["total"] == 25 and len(data["requests"]) == 24
+                    expect(page.locator("#records article")).to_have_count(24)
+                    expect(page.locator("#position")).to_have_text("1 / 2")
+                    page.locator("#next").click()
+                    expect(page.locator("#records article")).to_have_count(1)
+                    expect(page.locator("#position")).to_have_text("2 / 2")
+                    page.locator("#sort").select_option("oldest")
+                    expect(page.locator("#records article").first).to_contain_text("Deniz Aydın")
+                    page.locator("#query").fill("ipek 17")
+                    expect(page.locator("#records article")).to_have_count(1)
+                    expect(page.locator("#records")).to_contain_text("İpek 17")
+                    expect(page.locator("#pagination")).to_be_hidden()
+                    expect(page.locator('#numbers [data-kind="all"] b')).to_have_text("26")
                 page.locator("#logout").click()
                 expect(page.locator("#pass")).to_be_visible()
                 page.close()

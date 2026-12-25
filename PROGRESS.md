@@ -75,3 +75,9 @@ accounts/server.mjs Better Auth eklentisini ve SQLite geçişlerini çalıştır
 service.js ve FormaStudio.html güncellendi. tests/commerce.mjs durum çakışması ve geçmişi, tests/business.py iki bağımsız çıktıyı doğruluyor. Node 381/381, Chromium editör ve 792 yerleşim denetimi, üç motor işletme paneli geçti. Komutlar ve görüntüler TEST_REPORT.md içinde.
 
 Bir sonraki adım işletme panelindeki tüm listeyi alan isteği SQLite üzerinden arama, sıralama ve sayfalama ile değiştirmek. CLI list çıktısı ve genel sayaçlar korunmalı. Sonrasında müşteri hesaplarını Studio üyeliklerinden ayrı tutarak kurmak gerekiyor.
+
+## İşletme panelinde sayfalama
+
+service.js, FormaStudio.html, tests/business.py ve docs/isletme görüntüleri güncellendi. node build.mjs, 381 Node testi ve üç tarayıcıda işletme paneli geçti. Talep listesi ve geçmişi sayfalıdır. Stok listesi henüz sayfalanmıyor.
+
+Sıradaki P1 adımı sunuculu site dışa aktarımında isteğe bağlı müşteri hesabı modülünü başlatmak. İlk test, geçici bir mağazada iki müşteri oluşturup yalnızca giriş sırasında kendi hesaplarına bağlanmış siparişlerini görebildiklerini doğrulamalı. Eski misafir siparişlerini yalnızca eşleşen e-posta ile otomatik bağlama. Ortak işletme anahtarının yerine kişi bazlı yetki, P2–P5 ve tam WebKit editör testi açık.

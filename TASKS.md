@@ -41,4 +41,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Better Auth doğrulama uygulaması ve kurtarma kodu desteği.
 
 - [x] Bağımsız işletme panelinin mobil görünümü, hizmet seçimi ve durum geçmişi.
-- [ ] İşletme kayıtlarında sunucu tarafında filtreleme ve sayfalama.
+- [x] İşletme kayıtlarında sunucu tarafında filtreleme ve sayfalama.
