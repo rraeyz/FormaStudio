@@ -89,3 +89,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Ekip içerik yöneticisinin izinli metinleri yeni sürüme kaydetmesi.
 
 - [x] Kişisel taslak saklama, tekrar açma ve eski sürümdeki taslağı ayırma.
+
+- [x] Yazı ayrıntıları, metin ve metadata doğrulaması, blog çıktıları.

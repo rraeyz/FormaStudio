@@ -96,3 +96,6 @@ content.mjs güncel proje sürümünden düzenlenebilir metin listesini çıkar�
 
 ### Kişisel metin taslakları
 text_drafts tablosunda her üyelik ve proje için tek kayıt tutulur. Taslağın dayandığı sürüm ve rastgele kayıt kimliği güncelleme öncesi karşılaştırılır. Aynı işlemde ekip sürümü kaydedilir ve yalnız ilgili yazarın taslağı silinir. Kalıcı üyelik silme bağlı taslakları da kaldırır.
+
+### Blog çıktısı
+Modelde isteğe bağlı articleBody, articleAuthor, articleDate, articleTags ve articleSlug yalnız articles satırlarında korunur. articleFiles önce normal sayfaları, ardından açık yazı adreslerini ve otomatik başlıkları dikkate alır. export.js görselleri tekrar kullanır. Tek sayfalık çıktıda details, ZIP içinde BlogPosting verisine sahip bağlantılı HTML kullanılır.

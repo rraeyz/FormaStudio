@@ -283,3 +283,9 @@ Ekip alanında projenin altındaki **Metinleri düzenle** düğmesini açın. Sa
 Metinleri düzenle ekranında **Taslağı kaydet** ile o anki değişikliklerinizi sunucuda saklayın. Yeniden açınca aynı üyelikle kaydettiğiniz metinler gelir. Taslağınız diğer üyelerin ekranında görünmez. Değişiklikleri inceleyip yeni sürümü kaydettiğinizde taslağınız kaldırılır. Başka bir sekmenin daha yeni taslağı otomatik olarak ezilmez.
 
 Ekip projesi değiştiyse eski taslaktaki metinleri kopyalayın. Taslağı kaldırarak güncel sürüme geçin. Kalıcı üyelik iptali ve ekip yedeğinden geri yükleme kişisel taslakları kaldırır. Uzun süre saklanması gereken içerikleri ekip sürümüne kaydedin.
+
+### Yazı sayfası oluşturma
+
+Bölümler içinde Yazılar bölümünü açın. Kategori, başlık ve kısa özeti doldurun. **Yazı ayrıntıları** altında tam metin girin. Paragrafları boş satırla ayırabilirsiniz. Yazar, tarih, virgülle ayrılmış etiketler ve yazı adresi isteğe bağlıdır. Tarih alanı zamanlama yapmaz. Hazır olmayan yazılar için Görünürlük alanında Taslak seçin.
+
+Tek dosyalı HTML’de **Yazıyı oku** ile metin açılır. Site, kaynak ve sunuculu ZIP paketlerinde tam metin girilen her görünür yazı ayrı bir sayfa alır. Kalıcı bağlantı için yazı adresi alanına örneğin kis-treni girin. Dosya adı yazi-kis-treni.html olur. Çakışan adreslere numara eklenir. Site adresi girildiyse yazılar site haritasına dahil edilir.

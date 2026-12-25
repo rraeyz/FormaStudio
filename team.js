@@ -180,7 +180,7 @@ function teamTexts(title,snapshot){
           if(v===f.value)changes.delete(f.key);
           else changes.set(f.key,v);
           refresh();
-        },/\.(body|description)$/.test(f.key)||value.includes('\n')?'area':'text');
+        },/\.(body|description|articleBody)$/.test(f.key)||value.includes('\n')?'area':'text');
         list.append(input);
       }
     }

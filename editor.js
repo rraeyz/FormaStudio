@@ -468,6 +468,15 @@ function blockPanel(p,q){
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';}),()=>sheet().blocks[selected].rows[i].alt));
+    if(b.kind==='articles'){
+      const post=el('details','','options');
+      post.append(el('summary','Yazı ayrıntıları'),el('p','Yukarıdaki yazı liste özetidir. Tam metin girersen ZIP paketinde ayrı bir sayfa oluşur. Paragraflar arasında boş satır bırak.'),
+        rowField('articleBody','Tam metin','area'),rowField('articleAuthor','Yazar'),
+        rowField('articleDate','Yazı tarihi','date'),el('p','Tarih bilgi amaçlıdır. Yayına hazır olmayan yazılarda Taslak seç.'),
+        rowField('articleTags','Etiketler · virgülle ayır'),rowField('articleSlug','Yazı adresi · isteğe bağlı'),
+        el('p','Örnek adres: yazi-kent-rehberi.html. Boş bırakırsan başlık kullanılır.'));
+      card.append(post);
+    }
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
@@ -653,13 +662,13 @@ function download(file,data,type='text/html;charset=utf-8'){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function exportDialog(){
-  const p=current(),issues=audit(p);
+  const p=current(),issues=audit(p),posts=articleFiles(p).size;
   showDialog('Dışa aktar',el('p',issues.length?issues.length+' öneri var. Kontrol sekmesini gözden geçir.':'Temel içerik kontrolleri geçti.'),
     button('Tüm site · ZIP indir',()=>{
       try{download('forma-site.zip',zip(siteEntries(p)));}
       catch{alert('Paket oluşturulamadı. Görselleri ve proje boyutunu kontrol et.');}
     },'primary wide'),
-    el('p',p.pages.length+' bağlı sayfa ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
+    el('p',p.pages.length+' bağlı sayfa'+(posts?', '+posts+' yazı sayfası':'')+' ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
     button('Kaynak paketi · ZIP indir',()=>{
       try{download('forma-kaynak.zip',zip(sourceEntries(p)));}
       catch{alert('Kaynak paketi hazırlanamadı. Görselleri ve proje boyutunu kontrol et.');}

@@ -79,3 +79,5 @@
 - İçerik yöneticisi rolü ve metinleri önceki sürümle karşılaştırarak kaydetme eklendi.
 
 - İçerik ekranında kişisel taslaklar ve çakışma uyarıları eklendi.
+
+- Blog yazıları tek HTML içinde açılır, ZIP içinde bağımsız bağlantılı sayfalara dönüşür.

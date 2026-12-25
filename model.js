@@ -278,7 +278,7 @@ function verifyProject(value){
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
+      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
@@ -293,19 +293,49 @@ function baseURL(p){
     return u.href.replace(/\/?$/,'/');
   }catch{return '';}
 }
+function articleFields(r){
+  const post={};
+  for(const key of ['articleBody','articleAuthor','articleSlug','articleTags']){
+    if(typeof r[key]==='string'&&r[key].trim())post[key]=r[key];
+  }
+  const date=r.articleDate;
+  if(typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))
+    &&new Date(date).toISOString().slice(0,10)===date)post.articleDate=date;
+  return post;
+}
+function articleFiles(p,files=fileNames(p)){
+  const articles=new Map(),used=new Set(files.map(file=>file.slice(0,-5)));
+  const items=[];
+  p.pages.forEach((q,index)=>q.blocks.forEach((block,i)=>{
+    if(block.kind!=='articles')return;
+    for(const row of block.rows){
+      if(!row.hidden&&row.articleBody?.trim())items.push({row,back:files[index]+'#part-'+i,section:block.title});
+    }
+  }));
+  for(const fixed of [true,false])for(const item of items){
+    const {row}=item;
+    if(Boolean(row.articleSlug?.trim())!==fixed)continue;
+    const path=allocateFile('yazi-'+(fixed?row.articleSlug:row.title),used);
+    articles.set(row,{...item,path});
+  }
+  return articles;
+}
+function allocateFile(label,used){
+  let slug=label.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').slice(0,60).replace(/^-|-$/g,'')||'sayfa';
+  if(/^(con|prn|aux|nul|com\d|lpt\d)$/.test(slug))slug='sayfa-'+slug;
+  let name=slug;
+  for(let n=2;used.has(name);n++)name=slug+'-'+n;
+  used.add(name);
+  return name+'.html';
+}
 function fileNames(p){
   const used=new Set(['index','panel','checkout']);
   const names=['index.html'];
   // Allocate explicit addresses before automatic ones, even after reordering.
   for(const fixed of [true,false])p.pages.forEach((q,i)=>{
     if(!i||Boolean(q.slug?.trim())!==fixed)return;
-    let slug=(fixed?q.slug:q.name).toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-      .replace(/[^a-z0-9]+/g,'-').slice(0,60).replace(/^-|-$/g,'')||'sayfa';
-    if(/^(con|prn|aux|nul|com\d|lpt\d)$/.test(slug))slug='sayfa-'+slug;
-    let name=slug;
-    for(let n=2;used.has(name);n++)name=slug+'-'+n;
-    used.add(name);
-    names[i]=name+'.html';
+    names[i]=allocateFile(fixed?q.slug:q.name,used);
   });
   return names;
 }

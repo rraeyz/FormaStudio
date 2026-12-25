@@ -868,7 +868,7 @@ function verifyProject(value){
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
+      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
@@ -883,19 +883,49 @@ function baseURL(p){
     return u.href.replace(/\/?$/,'/');
   }catch{return '';}
 }
+function articleFields(r){
+  const post={};
+  for(const key of ['articleBody','articleAuthor','articleSlug','articleTags']){
+    if(typeof r[key]==='string'&&r[key].trim())post[key]=r[key];
+  }
+  const date=r.articleDate;
+  if(typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))
+    &&new Date(date).toISOString().slice(0,10)===date)post.articleDate=date;
+  return post;
+}
+function articleFiles(p,files=fileNames(p)){
+  const articles=new Map(),used=new Set(files.map(file=>file.slice(0,-5)));
+  const items=[];
+  p.pages.forEach((q,index)=>q.blocks.forEach((block,i)=>{
+    if(block.kind!=='articles')return;
+    for(const row of block.rows){
+      if(!row.hidden&&row.articleBody?.trim())items.push({row,back:files[index]+'#part-'+i,section:block.title});
+    }
+  }));
+  for(const fixed of [true,false])for(const item of items){
+    const {row}=item;
+    if(Boolean(row.articleSlug?.trim())!==fixed)continue;
+    const path=allocateFile('yazi-'+(fixed?row.articleSlug:row.title),used);
+    articles.set(row,{...item,path});
+  }
+  return articles;
+}
+function allocateFile(label,used){
+  let slug=label.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').slice(0,60).replace(/^-|-$/g,'')||'sayfa';
+  if(/^(con|prn|aux|nul|com\d|lpt\d)$/.test(slug))slug='sayfa-'+slug;
+  let name=slug;
+  for(let n=2;used.has(name);n++)name=slug+'-'+n;
+  used.add(name);
+  return name+'.html';
+}
 function fileNames(p){
   const used=new Set(['index','panel','checkout']);
   const names=['index.html'];
   // Allocate explicit addresses before automatic ones, even after reordering.
   for(const fixed of [true,false])p.pages.forEach((q,i)=>{
     if(!i||Boolean(q.slug?.trim())!==fixed)return;
-    let slug=(fixed?q.slug:q.name).toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-      .replace(/[^a-z0-9]+/g,'-').slice(0,60).replace(/^-|-$/g,'')||'sayfa';
-    if(/^(con|prn|aux|nul|com\d|lpt\d)$/.test(slug))slug='sayfa-'+slug;
-    let name=slug;
-    for(let n=2;used.has(name);n++)name=slug+'-'+n;
-    used.add(name);
-    names[i]=name+'.html';
+    names[i]=allocateFile(fixed?q.slug:q.name,used);
   });
   return names;
 }
@@ -2391,7 +2421,19 @@ const rowGroupCSS=`
   #content .module .group-flex>*{flex-basis:100%}
 }
 `;
-function renderBlock(b,id,p){
+function postDetails(row){
+  const {articleDate:date,articleAuthor:author,articleTags:tags,articleBody:body}=articleFields(row);
+  const minutes=body?Math.ceil(body.trim().split(/\s+/).length/200):0;
+  const info=[author?.trim()?esc(author.trim()):'',date?`<time datetime="${date}">${date.split('-').reverse().join('.')}</time>`:'',
+    minutes?minutes+' dk okuma':''].filter(Boolean).join(' · ');
+  const labels=[...new Set((tags||'').split(',').map(s=>s.trim()).filter(Boolean))];
+  return {
+    meta:info?`<div class="post-info">${info}</div>`:'',
+    content:body?body.trim().split(/\r?\n\s*\n/).map(text=>'<p>'+esc(text).replace(/\r?\n/g,'<br>')+'</p>').join(''):'',
+    tags:labels.length?'<div class="post-tags">'+labels.map(tag=>'<span>'+esc(tag)+'</span>').join('')+'</div>':''
+  };
+}
+function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
@@ -2413,7 +2455,14 @@ function renderBlock(b,id,p){
       case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p></div><b>${tag}</b></article>`;
       case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
       case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p></div></article>`;
-      case 'articles':case 'story':return `<article>${image}<div>${about}</div></article>`;
+      case 'articles':{
+        const {meta,content,tags}=postDetails(r);
+        const file=articles?.get(r);
+        const more=file?`<a class="post-link" href="${file.path}" aria-label="${title} yazısını oku">Yazıyı oku →</a>`:
+          content?`<details class="post-full"><summary>Yazıyı oku</summary>${content}${tags}</details>`:tags;
+        return `<article>${image}<div>${about}${meta}${more}</div></article>`;
+      }
+      case 'story':return `<article>${image}<div>${about}</div></article>`;
       case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
@@ -2434,7 +2483,7 @@ function renderBlock(b,id,p){
   const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
   return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
 }
-function render(project,index=0,standalone=false,runtime="inline"){
+function render(project,index=0,standalone=false,runtime="inline",articles){
   const p=project.version?project:migrate(project);
   const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476';
   let mode=modes[layouts.indexOf(p.layout)];
@@ -2731,6 +2780,11 @@ ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
 ${flags.lightbox?viewerCSS:''}
 ${inquiry?stayCSS:''}
+${q.blocks.some(b=>b.kind==='articles'&&b.rows.some(r=>!r.hidden&&(r.articleBody||r.articleTags||r.articleAuthor||r.articleDate)))?`
+.articles .post-info,.articles .post-tags{font:normal 14px/1.5 system-ui;margin-block:14px}
+.articles .post-tags{display:flex;flex-wrap:wrap;gap:8px}.post-tags span{padding:3px 10px;border:1px solid currentColor}
+.articles .post-link,.articles .post-full summary{font:600 16px/1.5 system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.articles .post-link{display:inline-block;padding:8px 0}.articles .post-full p{margin-top:1em}.articles article>div{min-width:0}`:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
@@ -2739,7 +2793,7 @@ ${q.blocks.map((b,i)=>{
     +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+cardRules(b,ids[i]);
 }).join('')}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
-<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
+<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
 <footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;
 }
 
@@ -2792,10 +2846,42 @@ function zip(entries){
   end.setUint32(16,offset,true);
   return new Blob([...files,...directory,end.buffer],{type:'application/zip'});
 }
+function articleDocument(p,{row:r,path,section,back},asset){
+  const {meta,content,tags}=postDetails(r),base=baseURL(p),canonical=base?base+path:'';
+  const title=r.title.trim()||section||'Yazı',description=r.body.trim()||r.articleBody.slice(0,160);
+  const schema={'@context':'https://schema.org','@type':'BlogPosting',headline:title,description,inLanguage:'tr',
+    ...(canonical?{url:canonical}:{}),...(r.articleAuthor?{author:{'@type':'Person',name:r.articleAuthor}}:{}),
+    ...(r.articleDate?{datePublished:r.articleDate}:{}),...(r.tag?{articleSection:r.tag}:{}),
+    ...(r.articleTags?{keywords:r.articleTags}:{}),...(base&&asset?{image:base+asset}:{})};
+  const font={mono:'monospace',sans:'Arial,sans-serif'}[p.font]||'Georgia,serif';
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} · ${esc(p.brand)}</title><meta name="description" content="${esc(description)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
+${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
+${asset&&base?`<meta property="og:image" content="${esc(base+asset)}"><meta property="og:image:alt" content="${esc(r.alt)}">`:''}
+<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}<\/script>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 6vw;background:#faf9f6;color:#202127;font:17px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:22px 0;border-bottom:1px solid #bbb}
+a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+header a:first-child{font-weight:750;letter-spacing:-.04em;font-size:24px;text-decoration:none}
+main{max-width:960px;margin:clamp(32px,7vw,110px) auto}article>div,article>p,h1{max-width:720px;margin:1.3em auto}
+h1{font:normal clamp(38px,6.3vw,84px)/1.03 ${font};letter-spacing:-.045em;text-wrap:balance;margin:.32em auto}
+article>p{font:clamp(18px,1.65vw,22px)/1.72 ${font}}article>p.lead{font:clamp(19px,1.9vw,24px)/1.52 system-ui;color:#45484c}
+img{width:100%;display:block;margin:36px 0}.category{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:650}
+.category:before{content:'';display:inline-block;width:32px;height:6px;margin-right:12px;background:${p.color};vertical-align:middle}
+.post-info,.post-tags,footer{font-size:14px}.post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}.post-tags span{border:1px solid #bbb;padding:4px 12px}
+footer{border-top:1px solid #bbb;border-bottom:none}
+</style></head><body id="top"><header><a href="index.html">${esc(p.brand)}</a><a href="${back}">← ${esc(section||'Yazılar')}</a></header>
+<main><article><div class="category">${esc(r.tag||section)}</div><h1>${esc(title)}</h1>${meta}
+${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" alt="${esc(r.alt)}">`:''}
+${content}${tags}</article></main><footer><a href="${back}">Yazılara dön</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
+}
 function siteEntries(project){
   const p=verifyProject(project),entries=new Map(),assets=new Map(),files=fileNames(p);
+  const articles=articleFiles(p,files);
   files.forEach((file,i)=>{
-    let html=render(p,i,false,"file").replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
+    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
         const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
         const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');
@@ -2815,6 +2901,10 @@ function siteEntries(project){
     if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags));
     entries.set(file,html);
   });
+  for(const post of articles.values()){
+    entries.set(post.path,articleDocument(p,post,assets.get(post.row.image)));
+    files.push(post.path);
+  }
   const base=baseURL(p);
   if(base){
     entries.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
@@ -2829,7 +2919,7 @@ ${files.map((f,i)=>`<url><loc>${esc(base+(i?f:''))}</loc></url>`).join('\n')}
 // Keep page-specific styles in separate files. Reuse identical CSS across pages.
 function sourceEntries(project){
   const p=verifyProject(project),entries=siteEntries(p),styles=new Map();
-  for(const name of fileNames(p)){
+  for(const name of [...entries.keys()].filter(key=>key.endsWith('.html'))){
     const html=entries.get(name).replace(/<style>([\s\S]*?)<\/style>/,(_,css)=>{
       if(!styles.has(css)){
         const path='css/site-'+(styles.size+1)+'.css';
@@ -4757,7 +4847,7 @@ function teamTexts(title,snapshot){
           if(v===f.value)changes.delete(f.key);
           else changes.set(f.key,v);
           refresh();
-        },/\.(body|description)$/.test(f.key)||value.includes('\n')?'area':'text');
+        },/\.(body|description|articleBody)$/.test(f.key)||value.includes('\n')?'area':'text');
         list.append(input);
       }
     }
@@ -6323,6 +6413,15 @@ function blockPanel(p,q){
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
       picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';}),()=>sheet().blocks[selected].rows[i].alt));
+    if(b.kind==='articles'){
+      const post=el('details','','options');
+      post.append(el('summary','Yazı ayrıntıları'),el('p','Yukarıdaki yazı liste özetidir. Tam metin girersen ZIP paketinde ayrı bir sayfa oluşur. Paragraflar arasında boş satır bırak.'),
+        rowField('articleBody','Tam metin','area'),rowField('articleAuthor','Yazar'),
+        rowField('articleDate','Yazı tarihi','date'),el('p','Tarih bilgi amaçlıdır. Yayına hazır olmayan yazılarda Taslak seç.'),
+        rowField('articleTags','Etiketler · virgülle ayır'),rowField('articleSlug','Yazı adresi · isteğe bağlı'),
+        el('p','Örnek adres: yazi-kent-rehberi.html. Boş bırakırsan başlık kullanılır.'));
+      card.append(post);
+    }
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
@@ -6508,13 +6607,13 @@ function download(file,data,type='text/html;charset=utf-8'){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function exportDialog(){
-  const p=current(),issues=audit(p);
+  const p=current(),issues=audit(p),posts=articleFiles(p).size;
   showDialog('Dışa aktar',el('p',issues.length?issues.length+' öneri var. Kontrol sekmesini gözden geçir.':'Temel içerik kontrolleri geçti.'),
     button('Tüm site · ZIP indir',()=>{
       try{download('forma-site.zip',zip(siteEntries(p)));}
       catch{alert('Paket oluşturulamadı. Görselleri ve proje boyutunu kontrol et.');}
     },'primary wide'),
-    el('p',p.pages.length+' bağlı sayfa ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
+    el('p',p.pages.length+' bağlı sayfa'+(posts?', '+posts+' yazı sayfası':'')+' ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
     button('Kaynak paketi · ZIP indir',()=>{
       try{download('forma-kaynak.zip',zip(sourceEntries(p)));}
       catch{alert('Kaynak paketi hazırlanamadı. Görselleri ve proje boyutunu kontrol et.');}

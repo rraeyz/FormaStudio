@@ -64,6 +64,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 ## P4 · İşletme
 - [x] Randevu taşıma ve saat değişikliklerinin geçmişi.
 - [x] Studio müşteri paylaşımında sürüm başına onay ve düzeltme isteği.
+- [x] Yazı detay sayfaları, yazar, tarih, etiket ve site haritası.
 - [ ] Koleksiyonlar, taslak, revizyon, onay, zamanlama ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, iade ve simüle ödeme.
 

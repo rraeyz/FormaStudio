@@ -177,3 +177,41 @@ test('Dining reservations enforce party capacity together and retain legacy book
   assert.equal((await reserve(2)).status,201);
   assert.ok(!(await slots(1)).includes(slot));
 });
+
+test('Blog pages keep distinct addresses and exclude draft content across exports',()=>{
+  const {sourceEntries,render,verifyProject,newPage}=runInNewContext(source+'\n;({sourceEntries,render,verifyProject,newPage})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const p=fresh(4);
+  p.inbox=true;p.url='https://example.org/dergi/';p.notes='Özel yazışma';
+  p.pages.push({...newPage('Başka sayfa','features'),slug:'yazi-istanbul'});
+  const rows=p.pages[0].blocks[1].rows;
+  Object.assign(rows[0],{title:'İstanbul',articleBody:'Birinci paragraf\n\nİkinci paragraf',articleDate:'2026-02-30',
+    articleAuthor:'Deniz </script>',articleTags:'Kent, Tarih, Kent',image:'data:image/png;base64,AQID',alt:'Kıyı'});
+  Object.assign(rows[1],{articleSlug:'İstanbul',articleBody:'Özel adresli yazı',articleDate:'2024-02-29'});
+  rows.push({...rows[0],hidden:true,articleBody:'Bekleyen yazı',articleSlug:'gizli'});
+  const q=verifyProject(JSON.parse(JSON.stringify(p)));
+  const index='yazi-istanbul-2.html',auto='yazi-istanbul-3.html';
+  const files=siteEntries(q),bundle=sourceEntries(q),hosted=serverEntries(q);
+  assert.ok(files.get(index).includes('Özel adresli yazı'));
+  assert.ok(files.get(index).includes('29.02.2024'));
+  assert.ok(files.get('index.html').includes('href="'+auto+'"'));
+  const article=files.get(auto);
+  assert.match(article,/<p>Birinci paragraf<\/p><p>İkinci paragraf<\/p>/);
+  assert.equal(article.match(/<span>Kent<\/span>/g).length,1);
+  assert.match(article,/src="assets\/image-[0-9a-f]+.png"/);
+  const schema=JSON.parse(article.match(/application\/ld\+json">([^<]+)/)[1]);
+  assert.equal(schema['@type'],'BlogPosting');
+  assert.equal(schema.author.name,rows[0].articleAuthor);
+  assert.equal(schema.datePublished,undefined);
+  assert.equal(schema.url,p.url+auto);
+  assert.ok(files.get('sitemap.xml').includes(schema.url));
+  assert.ok(bundle.get(auto).includes('rel="stylesheet"'));
+  assert.equal(hosted.get('public/'+auto),article);
+  const standalone=render(q,0,true);
+  assert.ok(standalone.includes('<details class="post-full">'));
+  assert.ok(standalone.includes('Birinci paragraf'));
+  assert.ok(!standalone.includes(auto));
+  for(const html of [standalone,...files.values(),...hosted.values(),...bundle.values()]){
+    if(typeof html==='string')assert.doesNotMatch(html,/Bekleyen yazı|Özel yazışma|yazi-gizli/);
+  }
+});

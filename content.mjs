@@ -23,6 +23,7 @@ function textFields(project,visit){
         const card=(key,label)=>field(group,i+'.'+j+'.',row,key,number+'. '+label);
         card('title',b.kind==='faq'?'Soru':'Başlık');
         card('body',b.kind==='faq'?'Yanıt':'Metin');
+        if(b.kind==='articles'&&row.articleBody)card('articleBody','Tam metin');
         if(row.image)card('alt','Görsel açıklaması');
       }
     }

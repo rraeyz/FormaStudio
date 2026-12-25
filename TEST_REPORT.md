@@ -200,3 +200,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Kişisel taslaklar
 401 Node testi geçti. tests/team.mjs iki eşzamanlı taslak kaydının yalnız birini kabul etti. tests/accounts.py üç motorda taslağı kaydetme, yeniden açma, ekip sürümüne aktarma ve başka sürümden kalan taslağı kaldırmayı doğruladı.
+
+### Blog çıktıları
+402 Node testi geçti. tests/service.mjs çakışan adresler, taslak gizliliği, şema, tarih, görsel ve sunucu paketini doğruladı. tests/blog.py üç motorda klavye ile tek HTML, iki ZIP türü, yazı bağlantısı, listeye dönüş ve 9 genişlikte taşma kontrolünü geçti. [Mobil yazı](docs/post-390.png).

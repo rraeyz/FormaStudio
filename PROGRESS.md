@@ -182,3 +182,6 @@ team.mjs ve content.mjs sunucuda metin kapsamını ve sürümü denetliyor. team
 
 ### Kişisel taslaklar
 team.mjs üyelik ve proje bazında taslakları SQLite içinde tutuyor. team.js düzenleme ve karşılaştırma ekranında eski taslakları ayırıyor. node build.mjs, node --test test.mjs tests/*.mjs (401), python tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. tests/team.mjs eşzamanlı kayıt, üye ayrımı ve sürüm çakışmasını sınadı. Çakışmada otomatik birleştirme yok. Sırada Yazılar bölümünden bağımsız blog sayfaları, yazar ve kategori bilgisi üretmek var.
+
+### Blog sayfaları
+editor.js, model.js, engine.js, export.js ve ekip metin ekranında tam yazı desteği eklendi. node build.mjs, node --test test.mjs tests/*.mjs (402), python tests/blog.py üç motorda geçti. tests/service.mjs sunucu paketindeki dosyayı karşılaştırdı. Blog testi CI kapsamına alındı. Canlı CMS veya zamanlanmış yayın henüz yok. Sırada 14 sektör için başlangıç tasarımları var.

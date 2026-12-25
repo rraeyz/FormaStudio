@@ -46,10 +46,42 @@ function zip(entries){
   end.setUint32(16,offset,true);
   return new Blob([...files,...directory,end.buffer],{type:'application/zip'});
 }
+function articleDocument(p,{row:r,path,section,back},asset){
+  const {meta,content,tags}=postDetails(r),base=baseURL(p),canonical=base?base+path:'';
+  const title=r.title.trim()||section||'Yazı',description=r.body.trim()||r.articleBody.slice(0,160);
+  const schema={'@context':'https://schema.org','@type':'BlogPosting',headline:title,description,inLanguage:'tr',
+    ...(canonical?{url:canonical}:{}),...(r.articleAuthor?{author:{'@type':'Person',name:r.articleAuthor}}:{}),
+    ...(r.articleDate?{datePublished:r.articleDate}:{}),...(r.tag?{articleSection:r.tag}:{}),
+    ...(r.articleTags?{keywords:r.articleTags}:{}),...(base&&asset?{image:base+asset}:{})};
+  const font={mono:'monospace',sans:'Arial,sans-serif'}[p.font]||'Georgia,serif';
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} · ${esc(p.brand)}</title><meta name="description" content="${esc(description)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
+${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
+${asset&&base?`<meta property="og:image" content="${esc(base+asset)}"><meta property="og:image:alt" content="${esc(r.alt)}">`:''}
+<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 6vw;background:#faf9f6;color:#202127;font:17px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:22px 0;border-bottom:1px solid #bbb}
+a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+header a:first-child{font-weight:750;letter-spacing:-.04em;font-size:24px;text-decoration:none}
+main{max-width:960px;margin:clamp(32px,7vw,110px) auto}article>div,article>p,h1{max-width:720px;margin:1.3em auto}
+h1{font:normal clamp(38px,6.3vw,84px)/1.03 ${font};letter-spacing:-.045em;text-wrap:balance;margin:.32em auto}
+article>p{font:clamp(18px,1.65vw,22px)/1.72 ${font}}article>p.lead{font:clamp(19px,1.9vw,24px)/1.52 system-ui;color:#45484c}
+img{width:100%;display:block;margin:36px 0}.category{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:650}
+.category:before{content:'';display:inline-block;width:32px;height:6px;margin-right:12px;background:${p.color};vertical-align:middle}
+.post-info,.post-tags,footer{font-size:14px}.post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}.post-tags span{border:1px solid #bbb;padding:4px 12px}
+footer{border-top:1px solid #bbb;border-bottom:none}
+</style></head><body id="top"><header><a href="index.html">${esc(p.brand)}</a><a href="${back}">← ${esc(section||'Yazılar')}</a></header>
+<main><article><div class="category">${esc(r.tag||section)}</div><h1>${esc(title)}</h1>${meta}
+${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" alt="${esc(r.alt)}">`:''}
+${content}${tags}</article></main><footer><a href="${back}">Yazılara dön</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
+}
 function siteEntries(project){
   const p=verifyProject(project),entries=new Map(),assets=new Map(),files=fileNames(p);
+  const articles=articleFiles(p,files);
   files.forEach((file,i)=>{
-    let html=render(p,i,false,"file").replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
+    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
         const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
         const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');
@@ -69,6 +101,10 @@ function siteEntries(project){
     if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags));
     entries.set(file,html);
   });
+  for(const post of articles.values()){
+    entries.set(post.path,articleDocument(p,post,assets.get(post.row.image)));
+    files.push(post.path);
+  }
   const base=baseURL(p);
   if(base){
     entries.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
@@ -83,7 +119,7 @@ ${files.map((f,i)=>`<url><loc>${esc(base+(i?f:''))}</loc></url>`).join('\n')}
 // Keep page-specific styles in separate files. Reuse identical CSS across pages.
 function sourceEntries(project){
   const p=verifyProject(project),entries=siteEntries(p),styles=new Map();
-  for(const name of fileNames(p)){
+  for(const name of [...entries.keys()].filter(key=>key.endsWith('.html'))){
     const html=entries.get(name).replace(/<style>([\s\S]*?)<\/style>/,(_,css)=>{
       if(!styles.has(css)){
         const path='css/site-'+(styles.size+1)+'.css';

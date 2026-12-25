@@ -64,3 +64,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 - Ekip içerik yöneticisi ve sürümlü metin düzenleme çalışıyor. Yayındaki siteye otomatik dağıtım yok.
 
 - Ekip metin taslakları üyelik bazında saklanır. Eski sürümün değişiklikleri elle taşınır.
+
+- Blog ayrıntıları ve bağımsız çıktı doğrulandı. Tarih yalnız gösterim içindir. Sunuculu pakette yazılar statik HTML olarak üretilir.

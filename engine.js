@@ -62,7 +62,19 @@ const rowGroupCSS=`
   #content .module .group-flex>*{flex-basis:100%}
 }
 `;
-function renderBlock(b,id,p){
+function postDetails(row){
+  const {articleDate:date,articleAuthor:author,articleTags:tags,articleBody:body}=articleFields(row);
+  const minutes=body?Math.ceil(body.trim().split(/\s+/).length/200):0;
+  const info=[author?.trim()?esc(author.trim()):'',date?`<time datetime="${date}">${date.split('-').reverse().join('.')}</time>`:'',
+    minutes?minutes+' dk okuma':''].filter(Boolean).join(' · ');
+  const labels=[...new Set((tags||'').split(',').map(s=>s.trim()).filter(Boolean))];
+  return {
+    meta:info?`<div class="post-info">${info}</div>`:'',
+    content:body?body.trim().split(/\r?\n\s*\n/).map(text=>'<p>'+esc(text).replace(/\r?\n/g,'<br>')+'</p>').join(''):'',
+    tags:labels.length?'<div class="post-tags">'+labels.map(tag=>'<span>'+esc(tag)+'</span>').join('')+'</div>':''
+  };
+}
+function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
@@ -84,7 +96,14 @@ function renderBlock(b,id,p){
       case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p></div><b>${tag}</b></article>`;
       case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
       case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p></div></article>`;
-      case 'articles':case 'story':return `<article>${image}<div>${about}</div></article>`;
+      case 'articles':{
+        const {meta,content,tags}=postDetails(r);
+        const file=articles?.get(r);
+        const more=file?`<a class="post-link" href="${file.path}" aria-label="${title} yazısını oku">Yazıyı oku →</a>`:
+          content?`<details class="post-full"><summary>Yazıyı oku</summary>${content}${tags}</details>`:tags;
+        return `<article>${image}<div>${about}${meta}${more}</div></article>`;
+      }
+      case 'story':return `<article>${image}<div>${about}</div></article>`;
       case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
@@ -105,7 +124,7 @@ function renderBlock(b,id,p){
   const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
   return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
 }
-function render(project,index=0,standalone=false,runtime="inline"){
+function render(project,index=0,standalone=false,runtime="inline",articles){
   const p=project.version?project:migrate(project);
   const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476';
   let mode=modes[layouts.indexOf(p.layout)];
@@ -402,6 +421,11 @@ ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
 ${flags.lightbox?viewerCSS:''}
 ${inquiry?stayCSS:''}
+${q.blocks.some(b=>b.kind==='articles'&&b.rows.some(r=>!r.hidden&&(r.articleBody||r.articleTags||r.articleAuthor||r.articleDate)))?`
+.articles .post-info,.articles .post-tags{font:normal 14px/1.5 system-ui;margin-block:14px}
+.articles .post-tags{display:flex;flex-wrap:wrap;gap:8px}.post-tags span{padding:3px 10px;border:1px solid currentColor}
+.articles .post-link,.articles .post-full summary{font:600 16px/1.5 system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.articles .post-link{display:inline-block;padding:8px 0}.articles .post-full p{margin-top:1em}.articles article>div{min-width:0}`:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
@@ -410,6 +434,6 @@ ${q.blocks.map((b,i)=>{
     +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+cardRules(b,ids[i]);
 }).join('')}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
-<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p)).join('')}</main>
+<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
 <footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;
 }
