@@ -118,6 +118,7 @@ function travel(source,dest){
   refresh();save();
 }
 function openProject(i,added=false){
+  clearLayerState();
   $('dialog').close();state.active=i;page=0;selected=-1;
   before.length=after.length=0;lastKey='';tab='site';
   refresh(true,true);save(added);
@@ -134,6 +135,7 @@ function add(p,type='created'){
   openProject(i,true);
 }
 function openPage(i){
+  clearLayerState();
   page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
 }
 function switchTab(name,index=-1){
@@ -142,7 +144,7 @@ function switchTab(name,index=-1){
 }
 function refresh(sync=true,reset=false){
   const p=current();
-  if(sync)controls();
+  if(sync){assignLayers(p);controls();}
   $('undo').disabled=!before.length;
   $('redo').disabled=!after.length;
   const notice=$('filename');
@@ -164,9 +166,11 @@ function refresh(sync=true,reset=false){
     try{
       const doc=frame.contentDocument;
       attachPreviewEditor(doc);
+      paintLayers(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
       frame.contentWindow.scrollTo(0,scroll);
       doc.addEventListener('click',e=>{
+        if(tab==='layers'&&pickLayer(e))return;
         if(e.target.closest('button,input,select,summary'))return;
         const link=e.target.closest('a');
         if(link){
@@ -387,7 +391,7 @@ function pagePanel(p,q){
     property('SEO başlığı','seoTitle','page'),property('SEO açıklaması','seoDescription','page','area'),
     Object.assign(el('div','','search-preview'),{id:'search-preview'}),
     button('Sayfayı çoğalt',()=>change(n=>{
-      const copy=structuredClone(n.pages[page]);copy.name+=' (2)';copy.slug='';page=n.pages.push(copy)-1;
+      const copy=copyLayer(n.pages[page]);copy.name+=' (2)';copy.slug='';page=n.pages.push(copy)-1;
     }),'wide'));
   updateSearchPreview(p);
   if(p.pages.length>1)panel.append(button('Sayfayı kaldır',()=>{
@@ -398,7 +402,7 @@ function pagePanel(p,q){
 function blockPanel(p,q){
   const b=q.blocks[selected];
   if(!b){
-    panel.append(el('h2','Bölümler'),el('p','Sırayı sürükleyerek değiştir. Önizlemede başlığa veya metne çift tıklayarak düzenleyebilirsin.'));
+    panel.append(el('h2','Bölümler'),button('Katmanları aç',()=>switchTab('layers'),'wide'),el('p','Sırayı sürükleyerek değiştir. Önizlemede başlığa veya metne çift tıklayarak düzenleyebilirsin.'));
     q.blocks.forEach((item,i)=>panel.append(sortLine(i,q.blocks.length,item.title||kinds[item.kind],
       ()=>switchTab('blocks',i),(a,b)=>change((n,s)=>move(s.blocks,a,b)),false)));
     panel.append(button('+ Bölüm ekle',()=>chooseBlock('Bölüm seç',kind=>{
@@ -448,7 +452,7 @@ function blockPanel(p,q){
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
-        const copy=structuredClone(item.rows[i]);
+        const copy=copyLayer(item.rows[i]);
         Object.assign(copy,{sku:'',stock:'',hidden:true});
         item.rows.splice(i+1,0,copy);
       }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
@@ -464,7 +468,7 @@ function blockPanel(p,q){
     panel.append(card);
   });
   panel.append(button('+ Öğe ekle',()=>edit(item=>item.rows.push(row())),'wide primary'),
-    button('Bölümü çoğalt',()=>change((n,s)=>s.blocks.splice(selected+1,0,structuredClone(b))),'wide'),
+    button('Bölümü çoğalt',()=>change((n,s)=>s.blocks.splice(selected+1,0,copyLayer(b))),'wide'),
     button('Bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
 }
 function thumbnail(i){
@@ -596,9 +600,10 @@ async function runWidths(e){
 }
 function controls(){
   const scroll=document.querySelector('aside').scrollTop;
-  for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===tab);
+  for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===(tab==='layers'?'blocks':tab));
+  if(tab!=='layers')clearLayerState();
   panel.replaceChildren();
-  ({site:sitePanel,pages:pagePanel,blocks:blockPanel,design:designPanel,client:clientPanel,audit:auditPanel})[tab](current(),sheet());
+  ({site:sitePanel,pages:pagePanel,blocks:blockPanel,layers:layerPanel,design:designPanel,client:clientPanel,audit:auditPanel})[tab](current(),sheet());
   document.querySelector('aside').scrollTop=scroll;
 }
 function download(file,data,type='text/html;charset=utf-8'){
@@ -788,7 +793,7 @@ function compareDesigns(){
 function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
-  css.textContent='[data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
+  css.textContent='[data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
   doc.head.append(css);
   const bind=(node,fn)=>{
     if(!node)return;
@@ -943,7 +948,7 @@ function directionGallery(p,create){
 let inserting=null;
 function insertSection(item,index){
   change((n,q)=>{
-    const copy=structuredClone(item);
+    const copy=copyLayer(item);
     copy.reusable=false;
     selected=index;
     q.blocks.splice(index,0,copy);

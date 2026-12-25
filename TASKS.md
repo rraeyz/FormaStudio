@@ -50,3 +50,6 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Kalıcı mağaza favorileri ve güncel ürüne dönüş.
 
 - [x] Mağaza müşteri hesabında yerel posta ile doğrulama ve parola sıfırlama.
+
+- [x] Katman kimliği, seçim, toplu taşıma, taslağa alma ve geri yükleme.
+- [ ] WebKit önizleme tıklamalarının editöre iletilmesi.

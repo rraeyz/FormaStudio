@@ -60,3 +60,7 @@ Panelde GET /api/admin yanıtı en fazla 24 talep içerir. page, pages, total ve
 ## Mağaza kimliği
 
 model.js müşteri hesabını sadece sipariş açıkken kabul eder. service.js yalnız seçilen paketlere customers.mjs ve hesap sayfasını ekler. Better Auth mağazanın SQLite dosyasını ve bağımsız gizli anahtarını kullanır. Sepetteki hesap kimliği oturum değişikliğini saptar. Yetki sunucudaki oturumdan gelir. customer_orders ile talep aynı işlemde kaydedilir. E-posta eşleşmesi üyelik oluşturmaz. Önceki misafir siparişlerinin takibi değişmez.
+
+## Katman modeli
+
+model.js sayfa, bölüm ve öğe için proje içinde benzersiz layerId ve bir layerSerial sayacı tutar. Sürüm 2 projelerinde eksik, yinelenen ve geçersiz kimlikler onarılır. Sıralama mevcut kimlikleri korur. Kopyalama yeni kimlik üretir. layers.js seçimi bir Set içinde tutar. Seçili kart çerçevesi yalnız editörün önizleme belgesine uygulanır.

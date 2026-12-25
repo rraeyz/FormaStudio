@@ -67,3 +67,19 @@ test('Activity imports are bounded and exclude arbitrary fields and unknown even
   assert.equal(workspace.meta[1].activity.length,0);
   assert.ok(!JSON.stringify(workspace.projects).includes('"activity"'));
 });
+
+test('Layer IDs survive JSON, reordering and copies without collisions',()=>{
+  const {verifyProject,copyLayer,moveLayers}=runInNewContext(source+'\n;({verifyProject,copyLayer,moveLayers})',{URL,structuredClone});
+  const original=verifyProject(fresh(0)),page=original.pages[0],block=page.blocks[1];
+  const ids=block.rows.map(r=>r.layerId);
+  block.rows=moveLayers(block.rows,new Set(ids.slice(0,2)),1);
+  page.blocks.unshift(copyLayer(block));
+  const saved=verifyProject(JSON.parse(JSON.stringify(original)));
+  const all=saved.pages.flatMap(q=>[q,...q.blocks,...q.blocks.flatMap(b=>b.rows)]).map(node=>node.layerId);
+  assert.equal(new Set(all).size,all.length);
+  assert.deepEqual([...saved.pages[0].blocks[2].rows.map(r=>r.layerId)],[ids[2],ids[0],ids[1]]);
+  saved.pages[0].blocks[0].layerId=page.layerId;
+  saved.pages[0].blocks[1].layerId='invalid';
+  const filled=verifyProject(saved);
+  assert.ok(filled.pages[0].blocks.every(b=>/^l\d+$/.test(b.layerId)&&b.layerId!==page.layerId));
+});

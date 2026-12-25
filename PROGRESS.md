@@ -101,3 +101,7 @@ mail.js teslimat kodu Studio ve mağaza arasında ortak. accounts/server.mjs, Do
 ## Sürekli entegrasyon
 
 .github/workflows/test.yml bağımsız işletme ve müşteri mağazası testlerini npm ci sonrasında çalıştıracak şekilde genişletildi. Yerelde Chromium tests/browser.py ile tests/layouts.py geçti (792 kontrol). GitHub Actions sonucu ayrıca doğrulanmalı.
+
+## P2 · Katmanlar
+
+model.js, layers.js, editor.js, engine.js, index.html, studio.css ve FormaStudio.html güncellendi. tests/workspace.mjs ve tests/layers.py genişletildi. 384 Node testi, üç motor ve Firefox dosya testi geçti. WebKit önizlemesinde doğrudan seçim çalışmıyor. Sırada seçili öğelerin aynı türden bölümler arasında güvenli kopyalanması ve taşınması var. Mağaza kopyalarının SKU ve stoklarını çoğaltma.

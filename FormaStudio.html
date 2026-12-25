@@ -296,6 +296,23 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .member-row p{margin:3px 0}
 .member-row span{font-size:13px;color:var(--sub)}
 @media(max-width:500px){.member-row div{flex-basis:100%}.member-row button{flex:auto}.member-controls button{width:100%}}
+
+/* Bölüm ve öğe katmanları */
+.layer-status{margin:0;font-weight:600}
+.layer-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+.layer-list{border-block:1px solid var(--line)}
+.layer-list details{border-block:1px solid var(--line);padding:8px 0}
+.layer-list summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere;padding:8px 0}
+.layer-list summary span{float:right;font-size:12px;color:var(--sub);font-weight:500}
+.layer-list .group{flex-wrap:nowrap}
+.layer-list b{min-width:0;overflow-wrap:anywhere}
+.layer-list button{padding:8px}
+.layer-row{display:flex;align-items:center;gap:9px;padding:9px;margin:1px 0;min-height:42px;font-size:13px;cursor:pointer;border-radius:6px}
+.layer-row input{width:17px;height:17px;flex:none;accent-color:var(--accent);margin:0}
+.layer-row span{overflow-wrap:anywhere}
+.layer-row small{margin-left:auto;color:var(--sub)}
+.layer-row:has(:checked),.layer-row:hover{background:var(--wash)}
+.actions svg{display:block}
 </style>
 </head>
 <body>
@@ -304,9 +321,9 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
     <button id="files">Projeler</button>
     <span role="status" id="status">Açılıyor…</span>
     <div class="actions">
-      <button id="workspace" aria-label="Çalışma alanı" title="Çalışma alanı">⚙</button>
-      <button id="undo" aria-label="Geri al" title="Geri al">↶</button>
-      <button id="redo" aria-label="Yinele" title="Yinele">↷</button>
+      <button id="workspace" aria-label="Çalışma alanı" title="Çalışma alanı"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6h4V4zM12 14v6h4v-6z"/></svg></button>
+      <button id="undo" aria-label="Geri al" title="Geri al"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l-6 6 6 6M3 11h11a7 7 0 0 1 7 7"/></svg></button>
+      <button id="redo" aria-label="Yinele" title="Yinele"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l6 6-6 6m6-6H10a7 7 0 0 0-7 7"/></svg></button>
     </div>
     <button id="export" class="primary">Dışa aktar ↓</button>
   </header>
@@ -571,6 +588,45 @@ function pageOptions(q){
 function metadata(p,q){
   return {title:q.seoTitle?.trim()||p.brand+' — '+q.title,description:q.seoDescription?.trim()||q.description};
 }
+// Project-local identifiers survive reordering. Old projects acquire them on first edit.
+function assignLayers(p){
+  const seen=new Set(),missing=[];
+  let serial=Number.isSafeInteger(p.layerSerial)&&p.layerSerial>=0&&p.layerSerial<1e12?p.layerSerial:0;
+  function visit(node){
+    const id=node.layerId;
+    if(typeof id==='string'&&/^l[1-9][0-9]{0,11}$/.test(id)&&!seen.has(id)){
+      seen.add(id);serial=Math.max(serial,Number(id.slice(1)));
+    }else missing.push(node);
+  }
+  for(const page of p.pages){
+    visit(page);
+    for(const section of page.blocks){visit(section);section.rows.forEach(visit);}
+  }
+  for(const node of missing){
+    do{serial=serial>=999999999999?1:serial+1;}while(seen.has('l'+serial));
+    node.layerId='l'+serial;seen.add(node.layerId);
+  }
+  p.layerSerial=serial;
+  return p;
+}
+function copyLayer(item){
+  const copy=structuredClone(item);
+  function clear(node){
+    delete node.layerId;
+    node.blocks?.forEach(clear);node.rows?.forEach(clear);
+  }
+  clear(copy);
+  return copy;
+}
+function moveLayers(rows,ids,direction){
+  const result=rows.slice();
+  if(direction>0)result.reverse();
+  for(let i=1;i<result.length;i++){
+    if(ids.has(result[i].layerId)&&!ids.has(result[i-1].layerId))
+      [result[i-1],result[i]]=[result[i],result[i-1]];
+  }
+  return direction>0?result.reverse():result;
+}
 function verifyProject(value){
   const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
   const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
@@ -584,14 +640,16 @@ function verifyProject(value){
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
   for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
-  return {...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
+  const result={...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
-    return {...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
+    return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({...fields(r,'tag title body image alt'),...itemOptions(r)}))};
+      return {layerId:b.layerId,...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
     })};
   })};
+  result.layerSerial=p.layerSerial;
+  return assignLayers(result);
 }
 function baseURL(p){
   try{
@@ -1557,13 +1615,14 @@ function editionMark(key){
 }
 
 ;
+const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
 function renderBlock(b,id,p){
   const kind=b.kind,style=styling(b);
   const body=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
-    const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ↗</a>`:'';
+    const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ${directionIcon}</a>`:'';
     const tag=esc(r.tag),title=esc(kind==='shop'?productName(r):r.title),copy=esc(r.body);
     const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
     const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
@@ -1573,7 +1632,7 @@ function renderBlock(b,id,p){
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
     const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
-    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ↗</a>`:'';
+    const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ${directionIcon}</a>`:'';
     const card=()=>{switch(kind){
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
@@ -1627,14 +1686,14 @@ function render(project,index=0,standalone=false,runtime="inline"){
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
-  const links=`<nav>${nav}<a href="#contact">İletişim ↗</a></nav>`;
+  const links=`<nav>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
   const navigation=flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
   const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)}  ↘</a>${player}${gallery}</div></section>`;
   const contact=`<section id="contact"><h2>İletişim</h2><div>
-    ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ↗</a>`:esc(p.contact)}
+    ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ${directionIcon}</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
     <p>${esc(p.address)}</p>
-    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ↗</a>`:''}</div></section>`;
+    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ${directionIcon}</a>`:''}</div></section>`;
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
@@ -4077,6 +4136,139 @@ function activityDialog(){
 }
 
 ;
+// Only layer IDs are saved. Selection and collapsed sections belong to this view.
+const layerSelection=new Set(),foldedLayers=new Set();
+let layerPage=null,updateLayerView=null;
+function clearLayerState(){
+  if(!layerPage)return;
+  layerSelection.clear();foldedLayers.clear();layerPage=null;updateLayerView=null;
+  paintLayers();
+}
+function paintLayers(doc=frame.contentDocument){
+  if(!doc)return;
+  doc.querySelectorAll('[data-selected]').forEach(node=>node.removeAttribute('data-selected'));
+  if(tab!=='layers'||!layerSelection.size)return;
+  doc.querySelectorAll('main section').forEach((section,i)=>{
+    const block=sheet().blocks[i];
+    section.querySelectorAll('[data-row]').forEach(node=>{
+      const id=block?.rows[Number(node.dataset.row)]?.layerId;
+      if(layerSelection.has(id))node.setAttribute('data-selected','');
+    });
+  });
+}
+function pickLayer(event){
+  const node=event.target.closest('[data-row]');
+  if(!node||event.target.closest('button,input,select,[contenteditable]'))return false;
+  const index=[...node.ownerDocument.querySelectorAll('main section')].indexOf(node.closest('section'));
+  const block=sheet().blocks[index];
+  const id=block?.rows[Number(node.dataset.row)]?.layerId;
+  if(!id)return false;
+  event.preventDefault();
+  const add=event.ctrlKey||event.metaKey||event.shiftKey;
+  if(!add)layerSelection.clear();
+  if(add&&layerSelection.has(id))layerSelection.delete(id);else layerSelection.add(id);
+  const parent=panel.querySelector('[data-group="'+block.layerId+'"]');
+  if(parent)parent.open=true;
+  updateLayerView?.();
+  return true;
+}
+function layerPanel(p,q){
+  if(layerPage!==q.layerId)clearLayerState();
+  layerPage=q.layerId;
+  const rows=q.blocks.flatMap(b=>b.rows),all=new Set(rows.map(r=>r.layerId));
+  for(const id of layerSelection)if(!all.has(id))layerSelection.delete(id);
+  const isSelected=row=>layerSelection.has(row.layerId);
+  const summary=el('p','','layer-status');
+  summary.setAttribute('role','status');
+  const toolbar=el('div','','layer-tools'),tree=el('div','','layer-list');
+  const checks=new Map(),groups=[];
+  const selectAll=button('Tümünü seç',()=>{
+    if(layerSelection.size===rows.length)layerSelection.clear();
+    else for(const row of rows)layerSelection.add(row.layerId);
+    updateLayerView();
+  });
+  function apply(action,fn){
+    change((project,page)=>{for(const section of page.blocks)fn(section);});
+    const next=panel.querySelector('[data-batch="'+action+'"]');
+    (next?.disabled?panel.querySelector('.layer-status'):next)?.focus({preventScroll:true});
+  }
+  const show=button('Yayımla',()=>visibility(false));
+  const hide=button('Taslağa al',()=>visibility(true));
+  function visibility(hidden){
+    apply(hidden?'hide':'show',block=>{
+      for(const row of block.rows)if(isSelected(row))row.hidden=hidden;
+    });
+  }
+  function shift(direction){
+    apply(direction<0?'up':'down',block=>{
+      block.rows=moveLayers(block.rows,layerSelection,direction);
+    });
+  }
+  const up=button('Yukarı taşı',()=>shift(-1)),down=button('Aşağı taşı',()=>shift(1));
+  for(const [key,control] of Object.entries({up,down,hide,show})){
+    control.dataset.batch=key;toolbar.append(control);
+  }
+  summary.tabIndex=-1;
+  panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
+    el('p','Öğeleri işaretle veya tuvalde Shift ile tıkla. Taşıma her bölümün kendi içinde yapılır.'),
+    group(summary,selectAll),toolbar,tree);
+  q.blocks.forEach((block,index)=>{
+    const title=block.title||kinds[block.kind];
+    const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
+    if(!block.rows.length){
+      tree.append(group(el('b',title),edit));return;
+    }
+    const branch=el('details'),heading=el('summary',title),count=el('span');
+    branch.dataset.group=block.layerId;
+    branch.open=!foldedLayers.has(block.layerId);
+    branch.ontoggle=()=>{
+      if(!branch.isConnected)return;
+      if(branch.open)foldedLayers.delete(block.layerId);else foldedLayers.add(block.layerId);
+    };
+    const choose=button('Bölümü seç',()=>{
+      const remove=block.rows.every(isSelected);
+      for(const row of block.rows){
+        if(remove)layerSelection.delete(row.layerId);else layerSelection.add(row.layerId);
+      }
+      updateLayerView();
+    });
+    groups.push({block,choose,count});
+    heading.append(count);branch.append(heading,group(choose,edit));
+    block.rows.forEach((row,i)=>{
+      const label=el('label','','layer-row'),check=el('input');
+      check.type='checkbox';check.dataset.layer=row.layerId;
+      check.onchange=()=>{
+        if(check.checked)layerSelection.add(row.layerId);else layerSelection.delete(row.layerId);
+        updateLayerView();
+      };
+      label.append(check,el('span',row.title||'Öğe '+(i+1)));
+      if(row.hidden)label.append(el('small','Taslak'));
+      branch.append(label);checks.set(row.layerId,check);
+    });
+    tree.append(branch);
+  });
+  updateLayerView=()=>{
+    for(const [id,check] of checks)check.checked=layerSelection.has(id);
+    for(const {block,choose,count} of groups){
+      const n=block.rows.filter(isSelected).length;
+      count.textContent=n+' / '+block.rows.length;
+      choose.textContent=n===block.rows.length?'Seçimi kaldır':'Bölümü seç';
+    }
+    summary.textContent=rows.length?layerSelection.size+' öğe seçili':'Seçilebilir öğe yok';
+    selectAll.disabled=!rows.length;
+    selectAll.textContent=layerSelection.size===rows.length&&rows.length?'Seçimi temizle':'Tümünü seç';
+    show.disabled=!rows.some(row=>isSelected(row)&&row.hidden);
+    hide.disabled=!rows.some(row=>isSelected(row)&&!row.hidden);
+    function movable(d){
+      return q.blocks.some(({rows})=>rows.some((row,i)=>isSelected(row)&&rows[i+d]&&!isSelected(rows[i+d])));
+    }
+    up.disabled=!movable(-1);down.disabled=!movable(1);
+    paintLayers();
+  };
+  updateLayerView();
+}
+
+;
 'use strict';
 const $=id=>document.getElementById(id);
 const frame=$('preview'),panel=$('panel'),modal=$('modal');
@@ -4197,6 +4389,7 @@ function travel(source,dest){
   refresh();save();
 }
 function openProject(i,added=false){
+  clearLayerState();
   $('dialog').close();state.active=i;page=0;selected=-1;
   before.length=after.length=0;lastKey='';tab='site';
   refresh(true,true);save(added);
@@ -4213,6 +4406,7 @@ function add(p,type='created'){
   openProject(i,true);
 }
 function openPage(i){
+  clearLayerState();
   page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
 }
 function switchTab(name,index=-1){
@@ -4221,7 +4415,7 @@ function switchTab(name,index=-1){
 }
 function refresh(sync=true,reset=false){
   const p=current();
-  if(sync)controls();
+  if(sync){assignLayers(p);controls();}
   $('undo').disabled=!before.length;
   $('redo').disabled=!after.length;
   const notice=$('filename');
@@ -4243,9 +4437,11 @@ function refresh(sync=true,reset=false){
     try{
       const doc=frame.contentDocument;
       attachPreviewEditor(doc);
+      paintLayers(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
       frame.contentWindow.scrollTo(0,scroll);
       doc.addEventListener('click',e=>{
+        if(tab==='layers'&&pickLayer(e))return;
         if(e.target.closest('button,input,select,summary'))return;
         const link=e.target.closest('a');
         if(link){
@@ -4466,7 +4662,7 @@ function pagePanel(p,q){
     property('SEO başlığı','seoTitle','page'),property('SEO açıklaması','seoDescription','page','area'),
     Object.assign(el('div','','search-preview'),{id:'search-preview'}),
     button('Sayfayı çoğalt',()=>change(n=>{
-      const copy=structuredClone(n.pages[page]);copy.name+=' (2)';copy.slug='';page=n.pages.push(copy)-1;
+      const copy=copyLayer(n.pages[page]);copy.name+=' (2)';copy.slug='';page=n.pages.push(copy)-1;
     }),'wide'));
   updateSearchPreview(p);
   if(p.pages.length>1)panel.append(button('Sayfayı kaldır',()=>{
@@ -4477,7 +4673,7 @@ function pagePanel(p,q){
 function blockPanel(p,q){
   const b=q.blocks[selected];
   if(!b){
-    panel.append(el('h2','Bölümler'),el('p','Sırayı sürükleyerek değiştir. Önizlemede başlığa veya metne çift tıklayarak düzenleyebilirsin.'));
+    panel.append(el('h2','Bölümler'),button('Katmanları aç',()=>switchTab('layers'),'wide'),el('p','Sırayı sürükleyerek değiştir. Önizlemede başlığa veya metne çift tıklayarak düzenleyebilirsin.'));
     q.blocks.forEach((item,i)=>panel.append(sortLine(i,q.blocks.length,item.title||kinds[item.kind],
       ()=>switchTab('blocks',i),(a,b)=>change((n,s)=>move(s.blocks,a,b)),false)));
     panel.append(button('+ Bölüm ekle',()=>chooseBlock('Bölüm seç',kind=>{
@@ -4527,7 +4723,7 @@ function blockPanel(p,q){
     if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
-        const copy=structuredClone(item.rows[i]);
+        const copy=copyLayer(item.rows[i]);
         Object.assign(copy,{sku:'',stock:'',hidden:true});
         item.rows.splice(i+1,0,copy);
       }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
@@ -4543,7 +4739,7 @@ function blockPanel(p,q){
     panel.append(card);
   });
   panel.append(button('+ Öğe ekle',()=>edit(item=>item.rows.push(row())),'wide primary'),
-    button('Bölümü çoğalt',()=>change((n,s)=>s.blocks.splice(selected+1,0,structuredClone(b))),'wide'),
+    button('Bölümü çoğalt',()=>change((n,s)=>s.blocks.splice(selected+1,0,copyLayer(b))),'wide'),
     button('Bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
 }
 function thumbnail(i){
@@ -4675,9 +4871,10 @@ async function runWidths(e){
 }
 function controls(){
   const scroll=document.querySelector('aside').scrollTop;
-  for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===tab);
+  for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===(tab==='layers'?'blocks':tab));
+  if(tab!=='layers')clearLayerState();
   panel.replaceChildren();
-  ({site:sitePanel,pages:pagePanel,blocks:blockPanel,design:designPanel,client:clientPanel,audit:auditPanel})[tab](current(),sheet());
+  ({site:sitePanel,pages:pagePanel,blocks:blockPanel,layers:layerPanel,design:designPanel,client:clientPanel,audit:auditPanel})[tab](current(),sheet());
   document.querySelector('aside').scrollTop=scroll;
 }
 function download(file,data,type='text/html;charset=utf-8'){
@@ -4867,7 +5064,7 @@ function compareDesigns(){
 function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
-  css.textContent='[data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
+  css.textContent='[data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
   doc.head.append(css);
   const bind=(node,fn)=>{
     if(!node)return;
@@ -5022,7 +5219,7 @@ function directionGallery(p,create){
 let inserting=null;
 function insertSection(item,index){
   change((n,q)=>{
-    const copy=structuredClone(item);
+    const copy=copyLayer(item);
     copy.reusable=false;
     selected=index;
     q.blocks.splice(index,0,copy);

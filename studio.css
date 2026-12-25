@@ -288,3 +288,20 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .member-row p{margin:3px 0}
 .member-row span{font-size:13px;color:var(--sub)}
 @media(max-width:500px){.member-row div{flex-basis:100%}.member-row button{flex:auto}.member-controls button{width:100%}}
+
+/* Bölüm ve öğe katmanları */
+.layer-status{margin:0;font-weight:600}
+.layer-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+.layer-list{border-block:1px solid var(--line)}
+.layer-list details{border-block:1px solid var(--line);padding:8px 0}
+.layer-list summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere;padding:8px 0}
+.layer-list summary span{float:right;font-size:12px;color:var(--sub);font-weight:500}
+.layer-list .group{flex-wrap:nowrap}
+.layer-list b{min-width:0;overflow-wrap:anywhere}
+.layer-list button{padding:8px}
+.layer-row{display:flex;align-items:center;gap:9px;padding:9px;margin:1px 0;min-height:42px;font-size:13px;cursor:pointer;border-radius:6px}
+.layer-row input{width:17px;height:17px;flex:none;accent-color:var(--accent);margin:0}
+.layer-row span{overflow-wrap:anywhere}
+.layer-row small{margin-left:auto;color:var(--sub)}
+.layer-row:has(:checked),.layer-row:hover{background:var(--wash)}
+.actions svg{display:block}

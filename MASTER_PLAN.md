@@ -30,7 +30,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Kişi bazlı işletme yönetimi ve kurulum.
 
 ## P2 · Editör
-- [ ] Kalıcı kimlikler, katman ağacı, iç içe Grid ve Flexbox, çoklu seçim.
+- [x] Sayfa, bölüm ve öğe kimlikleri, bölüm ağacı, öğelerde çoklu seçim, toplu görünürlük ve taşıma.
+- [ ] Kesme, kopyalama, yapıştırma, iç içe Grid ve Flexbox, seçim dikdörtgeni.
 - [ ] Hizalama, kılavuzlar, özellik denetçisi, bileşen varyantları ve kırılımlar.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 

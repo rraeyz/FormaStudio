@@ -113,3 +113,7 @@ node build.mjs ve node --test test.mjs tests/*.mjs 383/383 geçti. Kalıcı kodu
 ## Mağaza iletileri
 
 node --test test.mjs tests/*.mjs 383/383 geçti. tests/customers.py Chromium, Firefox ve WebKit ile yerel posta klasöründe adres doğrulama, aynı sekmede bağlantı açma, parola yenileme, eski oturumun kapanması ve yeni giriş sınandı. tests/accounts.py ve tests/browser.py Chromium ile geçti. Hesaplı mağaza ve Studio için docker compose up --build -d ile iki ayrı geçici birimde derleme, node kullanıcısı ve hesap uç noktaları doğrulandı. Ortamın sertifika paketi BuildKit npm_ca ile iletildi. Harici SMTP ve canlı ödeme denenmedi.
+
+## Katmanlar
+
+node build.mjs ve node --test test.mjs tests/*.mjs 384/384 başarılı. tests/layers.py dokuz genişlikte üç tarayıcıda çalıştı. Chromium ve Firefox tuvalde Shift ile çoklu seçim, WebKit panelde klavyeyle seçim kullandı. WebKit çerçevesindeki tıklama olayı iletilmedi. Üçünde de toplu sıra, görünürlük, geri alma, yineleme, yeniden açılış ve çıktı denetlendi. Firefox FORMA_TEST_FILES=1 ile doğrudan dosya testi geçti. Chromium tests/browser.py ve tests/layouts.py (792 denetim) geçti. [Masaüstü](docs/katmanlar.png) ve [mobil](docs/katmanlar-mobil.png).

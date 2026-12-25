@@ -41,3 +41,5 @@
 - Kalıcı ürün kodu olan mağaza kartlarına müşteriye özel favoriler eklendi.
 
 - Mağaza için isteğe bağlı adres doğrulama, doğrulama bağlantısı yenileme ve parola kurtarma eklendi.
+
+- Bölümler paneline katman ağacı, çoklu öğe seçimi, toplu sıralama ve görünürlük eklendi. Ayar, geri alma ve bağlantı simgeleri SVG ile çiziliyor.

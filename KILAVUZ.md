@@ -188,3 +188,7 @@ Yönetici olarak giriş yaptıktan sonra alanını seç ve **Üyeleri yönet** d
 **Okuyucu** ortak projeleri ve özel müşteri notlarını görebilir. **Editör** yeni proje ve sürüm de kaydedebilir. **Yönetici** ayrıca editör ve okuyucu üyeliklerini yönetir. **Erişimi kaldır** seçilen alana erişimi keser. Daha önce indirilen kopyalar cihazlarda kalır.
 
 [Telefonda üye yönetimi örneği](docs/uyeler-mobil.png)
+
+## Katmanlarda birlikte düzenleme
+
+**Bölümler → Katmanları aç** ile geçerli sayfanın bölümlerini ve öğelerini göster. Başlıklardan grupları daraltabilirsin. Kutuları işaretle veya desteklenen tarayıcılarda önizlemede Shift tuşuyla birden fazla karta tıkla. **Bölümü seç** o bölümün tüm öğelerini seçer. **Yukarı taşı** ve **Aşağı taşı** her bölümün içindeki sırayı değiştirir. **Taslağa al** seçilenleri çıktıdan gizler. **Yayımla** onları yeniden görünür yapar. Bu işlem siteyi internete göndermez. Toplu değişiklikler tek adımda geri alınır.

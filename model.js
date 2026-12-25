@@ -91,6 +91,45 @@ function pageOptions(q){
 function metadata(p,q){
   return {title:q.seoTitle?.trim()||p.brand+' — '+q.title,description:q.seoDescription?.trim()||q.description};
 }
+// Project-local identifiers survive reordering. Old projects acquire them on first edit.
+function assignLayers(p){
+  const seen=new Set(),missing=[];
+  let serial=Number.isSafeInteger(p.layerSerial)&&p.layerSerial>=0&&p.layerSerial<1e12?p.layerSerial:0;
+  function visit(node){
+    const id=node.layerId;
+    if(typeof id==='string'&&/^l[1-9][0-9]{0,11}$/.test(id)&&!seen.has(id)){
+      seen.add(id);serial=Math.max(serial,Number(id.slice(1)));
+    }else missing.push(node);
+  }
+  for(const page of p.pages){
+    visit(page);
+    for(const section of page.blocks){visit(section);section.rows.forEach(visit);}
+  }
+  for(const node of missing){
+    do{serial=serial>=999999999999?1:serial+1;}while(seen.has('l'+serial));
+    node.layerId='l'+serial;seen.add(node.layerId);
+  }
+  p.layerSerial=serial;
+  return p;
+}
+function copyLayer(item){
+  const copy=structuredClone(item);
+  function clear(node){
+    delete node.layerId;
+    node.blocks?.forEach(clear);node.rows?.forEach(clear);
+  }
+  clear(copy);
+  return copy;
+}
+function moveLayers(rows,ids,direction){
+  const result=rows.slice();
+  if(direction>0)result.reverse();
+  for(let i=1;i<result.length;i++){
+    if(ids.has(result[i].layerId)&&!ids.has(result[i-1].layerId))
+      [result[i-1],result[i]]=[result[i],result[i-1]];
+  }
+  return direction>0?result.reverse():result;
+}
 function verifyProject(value){
   const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
   const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
@@ -104,14 +143,16 @@ function verifyProject(value){
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
   for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
-  return {...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
+  const result={...clean,...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
-    return {...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
+    return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({...fields(r,'tag title body image alt'),...itemOptions(r)}))};
+      return {layerId:b.layerId,...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
     })};
   })};
+  result.layerSerial=p.layerSerial;
+  return assignLayers(result);
 }
 function baseURL(p){
   try{

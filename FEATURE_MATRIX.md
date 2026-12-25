@@ -29,3 +29,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Üyeleri yönet | Çalışıyor ve doğrulandı | Yöneticiye özel liste, davet, iptal, rol değişimi ve eski liste denetimi |
 | İki aşamalı ekip girişi | Çalışıyor | Uygulama kodu, yedek kod, yeniden başlatma ve kapatma üç motorda geçti |
 | Mağaza hesapları | Kısmen çalışıyor | Kayıt, giriş, çıkış, profil, parola değişimi ve sipariş ayrımı geçti. Adres defteri ve favoriler geçti. Doğrulama ve parola kurtarma yerel kutuyla geçti. Harici SMTP denenmedi |
+| Katmanlar | Kısmen çalışıyor | Bölüm ve öğe ağacı, çoklu seçim, toplu sıra ve taslak yönetimi geçti. WebKit tuval tıklaması açık |
