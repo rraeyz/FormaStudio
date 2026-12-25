@@ -101,3 +101,7 @@ node --test test.mjs tests/*.mjs 381/381 geçti. tests/business.py Chromium, Fir
 ## Mağaza hesapları
 
 node build.mjs ve node --test test.mjs tests/*.mjs başarılı (382/382). tests/customers.py Chromium, Firefox ve WebKit ile ayrı sunuculu çıktı üzerinde geçti. Üretilen package.json ile geçici dizinde npm install --omit=dev --ignore-scripts çalıştırıldı. Testte FORMA_TEST_MODULES o dizindeki node_modules yoluna ayarlandı. Varsayılan yol accounts/node_modules. Profil, parola değişimi, misafir ve iki üye, sipariş ayrımı, çıkış, yeniden giriş, yedekten dönüş ve dokuz genişlik doğrulandı. [Mobil örnek](docs/musteri-mobil.png). Chromium tests/business.py geçti. Müşteri hesaplı Docker imajı henüz sınanmadı.
+
+## Adres defteri
+
+Node 382/382 başarılı. tests/customers.py Chromium, Firefox ve WebKit ile adres oluşturma, değiştirme, ayrı hesaptan görünmeme, silme ve yedekten sonra sipariş adresinin korunmasını doğruladı. Ödemesiz siparişte eski adresle ikinci sekmeden gönderim 409 döndü, stok ve sipariş listesi değişmedi. PayTR adres doldurma akışı henüz sınanmadı. Önceki hesap diliminde Chromium tests/browser.py ve tests/layouts.py geçti (792 yerleşim).

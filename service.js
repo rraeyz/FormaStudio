@@ -32,6 +32,7 @@ async function runService(){
   const ready=()=>merchant&&secret&&salt&&origin&&/^https:\/\/[^/]+$/.test(origin)&&new URL(origin).origin===origin;
   const products=new Map(config.products.map(r=>[r.id,r]));
   db.exec(`CREATE TABLE IF NOT EXISTS durations (ref TEXT PRIMARY KEY, minutes INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS delivery (ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,address TEXT NOT NULL,phone TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS shipments (ref TEXT PRIMARY KEY, carrier TEXT, tracking TEXT, shipped TEXT);
     CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
     CREATE TABLE IF NOT EXISTS payments (ref TEXT PRIMARY KEY, oid TEXT UNIQUE, amount INTEGER, mode TEXT, state TEXT, expires INTEGER, address TEXT, phone TEXT);`);
@@ -106,8 +107,8 @@ async function runService(){
   expire();
   db.exec('CREATE INDEX IF NOT EXISTS requests_created ON requests(created,id)');
   db.function('tr_lower',{deterministic:true},s=>s.toLocaleLowerCase('tr'));
-  const fields='SELECT r.*,coalesce(d.minutes,60) AS minutes,s.carrier,s.tracking,s.shipped,p.amount,p.state AS payment,p.address,p.phone';
-  const joins=' FROM requests r LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref';
+  const fields='SELECT r.*,coalesce(d.minutes,60) AS minutes,s.carrier,s.tracking,s.shipped,p.amount,p.state AS payment,coalesce(p.address,a.address) AS address,coalesce(p.phone,a.phone) AS phone';
+  const joins=' FROM requests r LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN durations d ON d.ref=r.id LEFT JOIN payments p ON r.id=p.ref LEFT JOIN delivery a ON a.ref=r.id';
   const events=db.prepare('SELECT previous,status,changed FROM request_events WHERE ref=? ORDER BY seq');
   function pageOfRequests(req){
     const pageSize=24,params=new URL(req.url,'http://localhost').searchParams;
@@ -253,7 +254,7 @@ async function runService(){
     };
     try{
       const url=new URL(req.url,'http://localhost');
-      if(customers&&(url.pathname==='/api/customer'||url.pathname.startsWith('/api/auth/')))
+      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/address'||url.pathname.startsWith('/api/auth/')))
         return await customers.route(req,res,url,json);
       if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
@@ -354,6 +355,14 @@ async function runService(){
         if(pay)db.prepare("INSERT INTO payments VALUES(?,?,?,?,'pending',?,?,?)").run(ref,ref.replaceAll('-',''),amount,mode,Date.now()+45*60000,data.address,data.phone);
         if(kind==='book')db.prepare('INSERT INTO durations VALUES(?,?)').run(ref,config.duration);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
+        if(!pay&&kind==='orders'&&customers&&data.delivery){
+          const [id,version]=typeof data.delivery==='string'?data.delivery.split(':'):[];
+          const address=owner&&id&&customers.selected.get(owner.id,id,Number(version));
+          if(!address){
+            db.exec('ROLLBACK');return json(409,{error:'Teslimat adresi değişti. Sayfayı yenile.'});
+          }
+          db.prepare('INSERT INTO delivery VALUES(?,?,?)').run(ref,address.address,address.phone);
+        }
         if(owner)db.prepare('INSERT INTO customer_orders(ref,customer) VALUES(?,?)').run(ref,owner.id);
         db.exec('COMMIT');
       }catch(e){db.exec('ROLLBACK');throw e;}
@@ -396,16 +405,63 @@ async function customerService(db,origin){
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
-  const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,s.carrier,s.tracking,p.state AS payment
+  const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
     FROM customer_orders c JOIN requests r ON r.id=c.ref
     LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
+    LEFT JOIN delivery a ON a.ref=r.id
     WHERE c.customer=? AND r.kind='orders' ORDER BY r.created DESC,r.id DESC LIMIT 21 OFFSET ?`);
   const allowed=new Set(['sign-up/email','sign-in/email','sign-out','update-user','change-password','revoke-other-sessions']
     .map(action=>'/api/auth/'+action));
   async function user(req){
     return (await auth.api.getSession({headers:fromNodeHeaders(req.headers)}))?.user;
   }
+  db.exec(`CREATE TABLE IF NOT EXISTS customer_addresses(
+    id TEXT PRIMARY KEY, customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+    label TEXT NOT NULL, address TEXT NOT NULL, phone TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1,
+    UNIQUE(customer,label))`);
+  const addresses=db.prepare('SELECT id,label,address,phone,version FROM customer_addresses WHERE customer=? ORDER BY label');
+  const selected=db.prepare('SELECT address,phone FROM customer_addresses WHERE customer=? AND id=? AND version=?');
+  async function changeAddress(req,json){
+    if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
+      return json(403,{error:'Site adresi doğrulanamadı.'});
+    const chunks=[];
+    let size=0;
+    for await(const chunk of req){
+      if((size+=chunk.length)>4096)return json(413,{error:'Adres çok uzun.'});
+      chunks.push(chunk);
+    }
+    let data;
+    try{data=JSON.parse(Buffer.concat(chunks).toString());}catch{}
+    const current=await user(req);
+    if(!current||current.id!==data?.customer)return json(401,{error:'Hesap değişti. Yeniden giriş yap.'});
+    const {id,version,action}=data;
+    const owner=current.id;
+    const stale=()=>json(409,{error:'Adres değişti. Sayfayı yenileyip tekrar dene.'});
+    if(action!=='create'&&(typeof id!=='string'||!Number.isSafeInteger(version)))return stale();
+    if(action==='delete'){
+      const result=db.prepare('DELETE FROM customer_addresses WHERE customer=? AND id=? AND version=?').run(owner,id,version);
+      return result.changes?json(200,{ok:true}):stale();
+    }
+    const {label,address,phone}=data;
+    if(!['create','edit'].includes(action)||typeof label!=='string'||!label.trim()||label.length>48||
+       typeof address!=='string'||!address.trim()||address.length>400||
+       typeof phone!=='string'||!/^\+?[\d ()-]{7,20}$/.test(phone)||phone.replace(/\D/g,'').length<7)
+      return json(422,{error:'Adres başlığını, adresi ve en az 7 rakamlı telefonu kontrol et.'});
+    const fields=[label.trim(),address.trim(),phone.trim()];
+    if(action==='create'){
+      const result=db.prepare(`INSERT OR IGNORE INTO customer_addresses(id,customer,label,address,phone)
+        SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM customer_addresses WHERE customer=?)<12`)
+        .run(crypto.randomUUID(),owner,...fields,owner);
+      if(!result.changes)return json(409,{error:'Farklı bir başlık kullan. En fazla 12 adres saklayabilirsin.'});
+    }else{
+      const result=db.prepare(`UPDATE OR IGNORE customer_addresses SET label=?,address=?,phone=?,version=version+1
+        WHERE customer=? AND id=? AND version=?`).run(...fields,owner,id,version);
+      if(!result.changes)return json(409,{error:'Adres değişmiş veya bu başlık kullanılıyor. Listeyi kontrol et.'});
+    }
+    return json(200,{ok:true});
+  }
   async function route(req,res,url,json){
+    if(req.method==='POST'&&url.pathname==='/api/customer/address')return changeAddress(req,json);
     if(req.method==='POST'&&allowed.has(url.pathname)){
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
         return json(403,{error:'Site adresi doğrulanamadı.'});
@@ -417,7 +473,7 @@ async function customerService(db,origin){
     const current=await user(req);
     if(!current)return json(200,{customer:null});
     const {id,name,email}=current;
-    const result={customer:{id,name,email}};
+    const result={customer:{id,name,email,addresses:addresses.all(id)}};
     if(url.searchParams.has('page')){
       const page=Number(url.searchParams.get('page'));
       if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
@@ -427,7 +483,7 @@ async function customerService(db,origin){
     }
     return json(200,result);
   }
-  return {route,user};
+  return {route,user,selected};
 }
 
 function customerCheckout(){
@@ -438,10 +494,17 @@ function customerCheckout(){
   form.querySelector('h3').after(link,note);
   const owner=document.createElement('input');
   owner.type='hidden';owner.name='customer';form.append(owner);
+  const label=document.createElement('label'),choice=document.createElement('select');
+  label.textContent='Kayıtlı teslimat adresi';label.append(choice);note.after(label);label.hidden=true;
+  const paid=!!form.elements.address;
+  if(!paid)choice.name='delivery';
   async function load(){
+    label.hidden=true;
+    choice.replaceChildren(new Option(paid?'Adresimi elle gireceğim':'Adres ekleme',''));
     const email=form.elements.email,name=form.elements.name;
     owner.value=owner.defaultValue='';
     if(email.readOnly){
+      if(paid)form.elements.phone.value=form.elements.address.value='';
       email.readOnly=false;email.value=email.defaultValue='';name.value=name.defaultValue='';
     }
     link.textContent='Giriş yap veya hesap oluştur';
@@ -450,6 +513,13 @@ function customerCheckout(){
       const {customer}=await (await fetch('/api/customer',{cache:'no-store'})).json();
       if(!customer)return;
       link.textContent='Hesabım ve siparişlerim';
+      label.hidden=!customer.addresses.length;
+      for(const entry of customer.addresses)choice.add(new Option(entry.label+' · '+entry.address,entry.id+':'+entry.version));
+      if(paid)choice.onchange=()=>{
+        const entry=customer.addresses[choice.selectedIndex-1];
+        form.elements.phone.value=entry?.phone||'';
+        form.elements.address.value=entry?.address||'';
+      };
       note.textContent='Sipariş bu hesaba kaydedilecek.';
       owner.value=owner.defaultValue=customer.id;
       email.value=email.defaultValue=customer.email;email.readOnly=true;
@@ -494,6 +564,7 @@ function customerUI(){
     $('title').textContent='Hesabım';
     $('identity').textContent=customer.email;
     $('display').value=customer.name;
+    showAddresses(customer);
     $('prev').disabled=page===1;$('next').disabled=!more;
     $('pages').hidden=page===1&&!more;
     if(!orders.length)$('orders').append(node('p','Bu hesapla henüz sipariş vermedin. Misafir siparişlerini mağazadaki takip koduyla sorgulayabilirsin.'));
@@ -502,10 +573,49 @@ function customerUI(){
       card.append(node('strong',[labels[order.status],labels[order.payment]].filter(Boolean).join(' · ')),
         node('p',new Date(order.created).toLocaleString('tr-TR')),node('small','Takip kodu · '+order.id));
       for(const item of order.items)card.append(node('p',item.qty+' × '+item.name+' · '+item.price));
+      if(order.address)card.append(node('p','Teslimat · '+order.address));
       if(order.tracking)card.append(node('p','Kargo · '+order.carrier+' · '+order.tracking));
       $('orders').append(card);
     }
   }
+  let customerId,editing;
+  function editAddress(record){
+    editing=record;
+    const form=$('addressForm');
+    for(const key of ['label','address','phone'])form.elements[key].value=record?.[key]||'';
+    $('cancelEdit').hidden=!record;
+    $('saveAddress').textContent=record?'Adresi güncelle':'Adres ekle';
+  }
+  async function mutateAddress(action,record,fields={}){
+    const response=await fetch('/api/customer/address',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...fields,customer:customerId,action,id:record?.id,version:record?.version})});
+    if(!response.ok)throw Error((await response.json()).error||'Adres kaydedilemedi.');
+    editAddress(null);
+    await load(page);
+    return action==='delete'?'Adres silindi.':'Adres kaydedildi.';
+  }
+  function showAddresses(customer){
+    customerId=customer.id;
+    $('addresses').replaceChildren();
+    for(const record of customer.addresses){
+      const card=node('article',''),edit=node('button','Düzenle'),remove=node('button','Sil');
+      edit.setAttribute('aria-label',record.label+' adresini düzenle');
+      remove.setAttribute('aria-label',record.label+' adresini sil');
+      edit.onclick=()=>{editAddress(record);$('addressForm').elements.label.focus();};
+      remove.onclick=()=>{
+        if(confirm(record.label+' adresi silinsin mi? Önceki siparişler etkilenmez.'))
+          run(()=>mutateAddress('delete',record));
+      };
+      card.append(node('strong',record.label),node('p',record.address),node('p',record.phone),edit,remove);
+      $('addresses').append(card);
+    }
+  }
+  $('cancelEdit').onclick=()=>editAddress(null);
+  $('addressForm').onsubmit=e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData($('addressForm')));
+    run(()=>mutateAddress(editing?'edit':'create',editing,data));
+  };
   $('toggle').onclick=()=>mode(!register);
   $('login').onsubmit=e=>{
     e.preventDefault();
@@ -538,8 +648,8 @@ const customerHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta n
 *{box-sizing:border-box}body{max-width:760px;margin:auto;padding:clamp(18px,5vw,56px);font:16px/1.5 system-ui;color:#183635;background:#f2f6f5;overflow-wrap:anywhere}
 a,summary{color:#135e55;font-weight:600}h1{letter-spacing:-.04em;margin-bottom:10px}h2{margin:32px 0 12px}
 article,#login,details{background:white;border:1px solid #cddad8;border-radius:10px;padding:20px;margin-bottom:14px}
-#login{max-width:460px}input,button{font:inherit;border-radius:6px;padding:11px 14px;border:1px solid #869b99;max-width:100%}
-input{display:block;width:100%;margin:5px 0 14px}button,summary{cursor:pointer}button{background:#125c52;color:white;border-color:transparent;margin:6px 4px 6px 0}
+#login{max-width:460px}input,textarea,button{font:inherit;border-radius:6px;padding:11px 14px;border:1px solid #869b99;max-width:100%}
+input,textarea{display:block;width:100%;margin:5px 0 14px}#addresses article{background:#f2f6f5;padding:12px}button,summary{cursor:pointer}button{background:#125c52;color:white;border-color:transparent;margin:6px 4px 6px 0}
 #toggle,#logout{background:white;border-color:#869b99;color:#125c52}button:disabled{opacity:.55}summary{padding:6px 0}
 strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;outline-offset:3px}
 </style><a href="/#requests">Mağazaya dön</a><h1 id="title">Hesabım</h1><p id="notice" role="status"></p>
@@ -553,6 +663,11 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <form id="change" method="post"><label>Mevcut parola<input name="currentPassword" type="password" autocomplete="current-password" required></label>
 <label>Yeni parola · en az 12 karakter<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
 <button>Parolayı değiştir</button></form></details>
+<details><summary>Adres defteri</summary><div id="addresses"></div>
+<form id="addressForm" method="post"><label>Adres başlığı<input name="label" maxlength="48" placeholder="Ev, iş" required></label>
+<label>Teslimat adresi<textarea name="address" autocomplete="street-address" rows="3" maxlength="400" required></textarea></label>
+<label>Telefon<input name="phone" type="tel" maxlength="20" autocomplete="tel" required></label>
+<button id="saveAddress">Adres ekle</button><button type="button" id="cancelEdit" hidden>Vazgeç</button></form></details>
 <h2>Siparişlerim</h2><div id="orders"></div><nav id="pages" hidden><button id="prev">Önceki</button><button id="next">Sonraki</button></nav></section></main>
 <script src="customer.js"></script></html>`;
 

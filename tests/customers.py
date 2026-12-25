@@ -33,7 +33,7 @@ def account(page,email,register):
     expect(page.locator("#identity")).to_have_text(email)
 
 
-def order(page,email,guest=False):
+def order(page,email,guest=False,deliver=False):
     page.goto(url)
     page.locator("[data-buy]").first.click()
     form = page.locator('form[data-kind="orders"]')
@@ -43,6 +43,8 @@ def order(page,email,guest=False):
         form.locator('[name="email"]').fill(email)
     else:
         expect(form.locator('[name="email"]')).to_have_value(email)
+    if deliver:
+        form.get_by_label("Kayıtlı teslimat adresi").select_option(index=1)
     with page.expect_response(url+"/api/requests") as response:
         page.locator("#place").click()
     assert response.value.status == 201
@@ -62,7 +64,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     password = secrets.token_urlsafe(20)
     driver,options = engine(pw)
     browser = driver.launch(**options)
-    a,b = [browser.new_page(viewport={"width":390,"height":844}) for _ in range(2)]
+    a,b = [browser.new_context(viewport={"width":390,"height":844}).new_page() for _ in range(2)]
     a.set_default_timeout(6000)
     b.set_default_timeout(6000)
     first,second = "deniz@example.test","ege@example.test"
@@ -70,11 +72,34 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         guest_ref = order(a,first,True)
         account(a,first,True)
         expect(a.locator("#orders")).to_contain_text("henüz")
-        a.locator("summary").click()
+        a.get_by_text("Profil ve parola",exact=True).click()
         a.locator("#display").fill("Deniz Aydın")
         a.locator("#save").click()
         expect(a.locator("#notice")).to_have_text("Profil kaydedildi.")
-        ref_a = order(a,first)
+        a.get_by_text("Adres defteri",exact=True).click()
+        a.get_by_label("Adres başlığı").fill("Ev")
+        a.get_by_label("Teslimat adresi").fill("Örnek Sokak 1")
+        a.get_by_label("Telefon").fill("5555555555")
+        a.locator("#saveAddress").click()
+        expect(a.locator("#addresses")).to_contain_text("Örnek Sokak 1")
+        old = a.context.new_page()
+        old.goto(url)
+        old.locator("[data-buy]").first.click()
+        old.get_by_label("Kayıtlı teslimat adresi").select_option(index=1)
+        a.get_by_role("button",name="Ev adresini düzenle").click()
+        a.get_by_label("Teslimat adresi").fill("Örnek Sokak 2")
+        a.locator("#saveAddress").click()
+        expect(a.locator("#addresses")).to_contain_text("Örnek Sokak 2")
+        stock = a.request.get(url+"/api/catalog").json()
+        with old.expect_response(url+"/api/requests") as result:
+            old.locator("#place").click()
+        assert result.value.status == 409
+        expect(old.locator('form[data-kind="orders"] output')).to_contain_text("adres")
+        assert a.request.get(url+"/api/catalog").json() == stock
+        assert a.request.get(url+"/api/customer?page=1").json()["orders"] == []
+        old.get_by_label("Kayıtlı teslimat adresi").select_option(index=0)
+        old.close()
+        ref_a = order(a,first,deliver=True)
         account(b,second,True)
         ref_b = order(b,second)
         for page,own,other in [(a,ref_a,ref_b),(b,ref_b,ref_a)]:
@@ -83,12 +108,19 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             data = page.request.get(url+"/api/customer?page=1").json()
             assert [r["id"] for r in data["orders"]] == [own]
             assert guest_ref not in str(data) and other not in str(data)
+            assert len(data["customer"]["addresses"]) == int(page==a)
+            assert data["orders"][0]["address"] == ("Örnek Sokak 2" if page==a else None)
             for width in (320,360,390,430,768,1024,1280,1440,1920):
                 page.set_viewport_size({"width":width,"height":844})
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 if os.getenv("FORMA_CAPTURE") and width==390 and page==a:
                     page.screenshot(path="/tmp/customer-mobile.png",full_page=True)
-        a.locator("summary").click()
+        a.get_by_text("Profil ve parola",exact=True).click()
+        a.get_by_text("Adres defteri",exact=True).click()
+        a.once("dialog",lambda dialog:dialog.accept())
+        a.get_by_role("button",name="Ev adresini sil").click()
+        expect(a.locator("#notice")).to_have_text("Adres silindi.")
+        expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         a.locator('[name="currentPassword"]').fill(password)
         password = secrets.token_urlsafe(20)
         a.locator('[name="newPassword"]').fill(password)
@@ -107,5 +139,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         account(a,first,False)
         expect(a.locator("#orders")).to_contain_text(ref_a)
         expect(a.locator("#orders")).not_to_contain_text(ref_b)
+        expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
+        assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]
     browser.close()
     print("Müşteri, misafir, sipariş ayrımı ve yedek dönüşü geçti.")

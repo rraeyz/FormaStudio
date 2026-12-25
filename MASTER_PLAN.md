@@ -24,7 +24,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.
 - [x] Mağaza hesabı, profil, misafir alışverişi ve kişisel sipariş geçmişi.
-- [ ] Müşteri adresleri, favoriler, parola kurtarma ve doğrulama.
+- [x] Müşteri adres defteri ve siparişte kayıtlı adres seçimi.
+- [ ] Favoriler, parola kurtarma ve doğrulama.
 - [ ] Kişi bazlı işletme yönetimi ve kurulum.
 
 ## P2 · Editör

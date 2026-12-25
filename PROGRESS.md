@@ -85,3 +85,7 @@ Sıradaki P1 adımı sunuculu site dışa aktarımında isteğe bağlı müşter
 ## Müşteri hesapları
 
 model.js, editor.js, service.js, backup.js ve FormaStudio.html güncellendi. tests/store_fixture.py bağımsız paket sağlar. tests/customers.py üç motorda, Node 382 testte başarılı. Ayrıntılar TEST_REPORT.md içinde. Sonraki adım kayıtlı teslimat adreslerini hesaba bağlamak ve sipariş formunda seçim sunmak.
+
+## Adres defteri
+
+service.js, FormaStudio.html, tests/customers.py ve docs/musteri-mobil.png güncellendi. Adresler müşteri kimliği ve sürümle denetlenir. Sipariş sırasında teslimat kopyası saklanır. Üç tarayıcı geçti. Sırada kalıcı ürün kodu üzerinden mağaza favorileri var.
