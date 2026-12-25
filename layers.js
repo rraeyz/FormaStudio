@@ -9,6 +9,7 @@ function clearLayerState(){
 }
 function paintLayers(doc=frame.contentDocument){
   if(!doc)return;
+  doc.documentElement.toggleAttribute('data-guides',tab==='layers'&&showGridGuides);
   doc.querySelectorAll('[data-selected]').forEach(node=>node.removeAttribute('data-selected'));
   if(tab!=='layers'||!layerSelection.size)return;
   doc.querySelectorAll('main section').forEach((section,i)=>{
@@ -122,10 +123,10 @@ function layerPanel(p,q){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
-  const inspector=layerInspector(rows),layout=groupInspector(q);
+  const inspector=layerInspector(rows),layout=groupInspector(q),grid=gridInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
     el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Esc ile vazgeç.'),
-    group(summary,selectAll),toolbar,clipboard,layout.box,inspector.box,tree);
+    group(summary,selectAll),toolbar,clipboard,layout.box,grid.container,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -200,7 +201,7 @@ function layerPanel(p,q){
       return q.blocks.some(block=>moveGroupedRows(block,layerSelection,d).some((item,i)=>item!==block.rows[i]));
     }
     up.disabled=!movable(-1);down.disabled=!movable(1);
-    layout.refresh();
+    layout.refresh();grid.refresh();
     inspector.refreshFields();
     paintLayers();
   };
@@ -424,4 +425,58 @@ function attachLayerMarquee(doc){
   doc.addEventListener('click',e=>{
     if(skipClick&&e.detail){skipClick=false;e.preventDefault();e.stopImmediatePropagation();}
   },true);
+}
+
+let showGridGuides=false;
+function gridInspector(page){
+  const container=el('div','','grid-tools');
+  function refresh(){
+    container.replaceChildren();
+    const block=page.blocks.find(b=>b.rows.some(r=>layerSelection.has(r.layerId)));
+    if(!block)return;
+    const rows=block.rows.filter(r=>layerSelection.has(r.layerId));
+    if(rows.length!==layerSelection.size||layoutRanges(block).some(g=>g.layout.items.some(id=>layerSelection.has(id))))return;
+    const settings=el('details','','options');
+    settings.append(el('summary','Izgarada hizala'),
+      el('p','Bölüm 12 sütunlu serbest ızgaraya geçer. Çakışan kartlar alt satıra iner. Telefonda tek sütun korunur.'));
+    const controls=el('div','','layer-tools');
+    const adjacent=block.rows.indexOf(rows.at(-1))-block.rows.indexOf(rows[0])===rows.length-1;
+    for(const [mode,label] of Object.entries({left:'Sola hizala',center:'Ortala',right:'Sağa hizala',equal:'Eşit genişlik',spread:'Aralığı dağıt'})){
+      const batch=['equal','spread'].includes(mode);
+      if(batch&&rows.length<2)continue;
+      const boxes=alignGridRows(rows,mode);
+      const action=button(label,()=>{
+        change((p,q)=>{
+          const section=q.blocks.find(b=>b.layerId===block.layerId);
+          section.placement='free';
+          section.rows.filter(r=>layerSelection.has(r.layerId)).forEach((r,i)=>Object.assign(r,boxes[i]));
+        });
+        const next=panel.querySelector('.grid-tools details');
+        next.open=true;
+        next.querySelector('[data-align="'+mode+'"]').focus({preventScroll:true});
+      });
+      action.dataset.align=mode;
+      action.disabled=!boxes.length||batch&&!adjacent;
+      controls.append(action);
+    }
+    settings.append(controls);
+    if(rows.length>1){
+      if(!adjacent)settings.append(el('p','Dağıtmak için ardışık kartlar seç.'));
+      else{
+        if(12%rows.length)settings.append(el('p','Eşit genişlik için 2, 3, 4, 6 veya 12 kart seç.'));
+        if(!alignGridRows(rows,'spread').length)settings.append(el('p','Aralığı dağıtmak için toplam genişlik en fazla 12 sütun olmalı.'));
+      }
+    }
+    if(block.placement==='free'){
+      const guides=button('Sütun kılavuzları',()=>{
+        showGridGuides=!showGridGuides;
+        guides.setAttribute('aria-pressed',String(showGridGuides));
+        paintLayers();
+      },'wide');
+      guides.setAttribute('aria-pressed',String(showGridGuides));
+      settings.append(guides);
+    }
+    container.append(settings);
+  }
+  return {container,refresh};
 }

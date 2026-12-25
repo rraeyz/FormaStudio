@@ -138,3 +138,18 @@ test('Removing, cutting and filtering drafts preserve surviving nested layouts',
   removeLayerRows(b,new Set([ids[1]]));
   assert.equal(b.groups,undefined);
 });
+
+test('Grid alignment fits whole tracks and distributes gaps within one track',()=>{
+  const align=runInNewContext(source+'\n;alignGridRows');
+  for(let n=2;n<=13;n++){
+    const rows=Array.from({length:n},()=>({span:1}));
+    const equal=align(rows,'equal'),spread=align(rows,'spread');
+    assert.equal(equal.length,12%n?0:n);
+    if(n>12){assert.equal(spread.length,0);continue;}
+    assert.equal(spread.at(-1).offset,11);
+    const gaps=spread.slice(1).map((r,i)=>r.offset-spread[i].offset-1);
+    assert.ok(Math.min(...gaps)>=0&&Math.max(...gaps)-Math.min(...gaps)<=1);
+  }
+  assert.equal(align([{span:5}],'center')[0].offset,3);
+  assert.equal(align([{span:5}],'right')[0].offset,7);
+});

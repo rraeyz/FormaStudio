@@ -328,6 +328,8 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .layer-layout input[type=number]{grid-column:auto}
 .layer-container{padding:6px 0 4px 8px;border-left:2px solid var(--accent);margin:6px 0}
 .layer-container>.wide{margin:0;text-align:left;color:var(--accent);background:var(--wash);border:0}
+.grid-tools .options{margin-bottom:8px}
+.grid-tools [aria-pressed=true]{background:var(--accent,#5140cf);color:white}
 </style>
 </head>
 <body>
@@ -1295,6 +1297,28 @@ function mediaCollection(items=[],recover=false){
     unique.set(item.src,{src:item.src,name:text('name',120)||'Görsel',folder:text('folder',60),alt:text('alt',300)});
   }
   return [...unique.values()];
+}
+
+// Keep integer tracks so that the panel, preview and exported grid agree.
+function alignGridRows(rows,mode){
+  const n=rows.length;
+  if(!n)return [];
+  if(mode==='equal'){
+    if(12%n)return [];
+    return rows.map((_,i)=>({span:12/n,offset:i*12/n}));
+  }
+  const boxes=rows.map(box);
+  if(mode==='spread'){
+    const free=12-boxes.reduce((sum,r)=>sum+r.span,0);
+    if(n<2||free<0)return [];
+    let used=0;
+    return boxes.map(({span},i)=>{
+      const offset=used+Math.round(i*free/(n-1));
+      used+=span;
+      return {span,offset};
+    });
+  }
+  return boxes.map(({span})=>({span,offset:mode==='right'?12-span:mode==='center'?Math.floor((12-span)/2):0}));
 }
 
 ;
@@ -4367,6 +4391,7 @@ function clearLayerState(){
 }
 function paintLayers(doc=frame.contentDocument){
   if(!doc)return;
+  doc.documentElement.toggleAttribute('data-guides',tab==='layers'&&showGridGuides);
   doc.querySelectorAll('[data-selected]').forEach(node=>node.removeAttribute('data-selected'));
   if(tab!=='layers'||!layerSelection.size)return;
   doc.querySelectorAll('main section').forEach((section,i)=>{
@@ -4480,10 +4505,10 @@ function layerPanel(p,q){
     control.dataset.batch=key;toolbar.append(control);
   }
   summary.tabIndex=-1;
-  const inspector=layerInspector(rows),layout=groupInspector(q);
+  const inspector=layerInspector(rows),layout=groupInspector(q),grid=gridInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
     el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Esc ile vazgeç.'),
-    group(summary,selectAll),toolbar,clipboard,layout.box,inspector.box,tree);
+    group(summary,selectAll),toolbar,clipboard,layout.box,grid.container,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -4558,7 +4583,7 @@ function layerPanel(p,q){
       return q.blocks.some(block=>moveGroupedRows(block,layerSelection,d).some((item,i)=>item!==block.rows[i]));
     }
     up.disabled=!movable(-1);down.disabled=!movable(1);
-    layout.refresh();
+    layout.refresh();grid.refresh();
     inspector.refreshFields();
     paintLayers();
   };
@@ -4782,6 +4807,60 @@ function attachLayerMarquee(doc){
   doc.addEventListener('click',e=>{
     if(skipClick&&e.detail){skipClick=false;e.preventDefault();e.stopImmediatePropagation();}
   },true);
+}
+
+let showGridGuides=false;
+function gridInspector(page){
+  const container=el('div','','grid-tools');
+  function refresh(){
+    container.replaceChildren();
+    const block=page.blocks.find(b=>b.rows.some(r=>layerSelection.has(r.layerId)));
+    if(!block)return;
+    const rows=block.rows.filter(r=>layerSelection.has(r.layerId));
+    if(rows.length!==layerSelection.size||layoutRanges(block).some(g=>g.layout.items.some(id=>layerSelection.has(id))))return;
+    const settings=el('details','','options');
+    settings.append(el('summary','Izgarada hizala'),
+      el('p','Bölüm 12 sütunlu serbest ızgaraya geçer. Çakışan kartlar alt satıra iner. Telefonda tek sütun korunur.'));
+    const controls=el('div','','layer-tools');
+    const adjacent=block.rows.indexOf(rows.at(-1))-block.rows.indexOf(rows[0])===rows.length-1;
+    for(const [mode,label] of Object.entries({left:'Sola hizala',center:'Ortala',right:'Sağa hizala',equal:'Eşit genişlik',spread:'Aralığı dağıt'})){
+      const batch=['equal','spread'].includes(mode);
+      if(batch&&rows.length<2)continue;
+      const boxes=alignGridRows(rows,mode);
+      const action=button(label,()=>{
+        change((p,q)=>{
+          const section=q.blocks.find(b=>b.layerId===block.layerId);
+          section.placement='free';
+          section.rows.filter(r=>layerSelection.has(r.layerId)).forEach((r,i)=>Object.assign(r,boxes[i]));
+        });
+        const next=panel.querySelector('.grid-tools details');
+        next.open=true;
+        next.querySelector('[data-align="'+mode+'"]').focus({preventScroll:true});
+      });
+      action.dataset.align=mode;
+      action.disabled=!boxes.length||batch&&!adjacent;
+      controls.append(action);
+    }
+    settings.append(controls);
+    if(rows.length>1){
+      if(!adjacent)settings.append(el('p','Dağıtmak için ardışık kartlar seç.'));
+      else{
+        if(12%rows.length)settings.append(el('p','Eşit genişlik için 2, 3, 4, 6 veya 12 kart seç.'));
+        if(!alignGridRows(rows,'spread').length)settings.append(el('p','Aralığı dağıtmak için toplam genişlik en fazla 12 sütun olmalı.'));
+      }
+    }
+    if(block.placement==='free'){
+      const guides=button('Sütun kılavuzları',()=>{
+        showGridGuides=!showGridGuides;
+        guides.setAttribute('aria-pressed',String(showGridGuides));
+        paintLayers();
+      },'wide');
+      guides.setAttribute('aria-pressed',String(showGridGuides));
+      settings.append(guides);
+    }
+    container.append(settings);
+  }
+  return {container,refresh};
 }
 
 ;
@@ -5592,6 +5671,7 @@ function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
   css.textContent='[data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
+  css.textContent+='@media(min-width:681px){[data-guides] .module.free>.rows{position:relative}[data-guides] .module.free>.rows::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to right,#6545ff22 0 6.958333%,#6545ff77 6.958333% calc(6.958333% + 1px),transparent calc(6.958333% + 1px) 8.458333%)}}';
   doc.head.append(css);
   const bind=(node,fn)=>{
     if(!node)return;

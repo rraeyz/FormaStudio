@@ -21,6 +21,7 @@ jobs:
       - run: python tests/layers.py
       - run: python tests/inspector.py
       - run: python tests/groups.py
+      - run: python tests/grid.py
       - run: python tests/marquee.py
       - run: python tests/recovery.py
       - run: python tests/media.py

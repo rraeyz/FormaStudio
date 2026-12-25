@@ -805,6 +805,7 @@ function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
   css.textContent='[data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
+  css.textContent+='@media(min-width:681px){[data-guides] .module.free>.rows{position:relative}[data-guides] .module.free>.rows::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to right,#6545ff22 0 6.958333%,#6545ff77 6.958333% calc(6.958333% + 1px),transparent calc(6.958333% + 1px) 8.458333%)}}';
   doc.head.append(css);
   const bind=(node,fn)=>{
     if(!node)return;

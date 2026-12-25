@@ -206,3 +206,7 @@ Boş bıraktığın sayısal alanlar ortak ayarı izler. Karışık seçimlerde 
 **Bölümler → Katmanları aç** yolunu izle. Kutuları işaretle veya Chromium ve Firefox'ta kartların dışındaki boş alandan sürükle. Shift mevcut seçimi korur. Sürüklerken Esc ile vazgeçebilirsin. WebKit'te paneldeki kutuları kullan.
 
 Aynı bölümde art arda en az iki öğe seç. **Grup oluştur** altında ızgara ya da esnek sıra seçip aralığı ayarla ve **Grupla** düğmesine bas. Grubun adına tıklayarak ayarları değiştir veya grubu çöz. Tam bir grubun yanına başka kartlar seçerek dört seviyeye kadar iç içe düzen kurabilirsin. 680 piksel ve altında tek sütun kullanılır. Mağazada ürün filtrelerini korumak için gruplama kapalıdır.
+
+### Izgarada hizalama
+
+Katmanlar panelinde aynı bölümdeki grup dışı kartları seç ve **Izgarada hizala** ayarlarını aç. Bir hizalama işlemi tüm bölümü 12 sütunlu düzene geçirir. Geri al ile önceki düzene dönebilirsin. **Eşit genişlik** ardışık 2, 3, 4, 6 veya 12 kartı satıra yerleştirir. **Aralığı dağıt** genişlikleri korur ve kalan sütunları aralara paylaştırır. Kılavuzlar yalnızca editörde görünür.

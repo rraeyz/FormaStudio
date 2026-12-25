@@ -131,3 +131,6 @@ node build.mjs ve node --test test.mjs tests/*.mjs 387/387 geçti. tests/inspect
 Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerinde kaydetme, tekrar açma, grup çözme, kopyalama, geri alma ve indirilen HTML'yi 11 genişlikte doğruladı. Firefox doğrudan dosya testi de geçti. tests/marquee.py Chromium ve Firefox üzerinde iki yönde sürükleme, Shift ve Esc işlemlerini doğruladı. WebKit seçim kutusunu göstermedi. Chromium'da browser.py, layers.py, inspector.py ve layouts.py (792 kontrol) geçti.
 
 [Gruplar](docs/gruplar.png) · [Tuvalde seçim](docs/secim.png)
+
+### Serbest ızgara
+390 Node testi geçti. tests/grid.py Chromium, Firefox ve WebKit ile hizalama, geri alma, yeniden açma ve bağımsız HTML içinde 11 genişlikte kart konumlarını doğruladı. [Kılavuzlar](docs/izgara.png)

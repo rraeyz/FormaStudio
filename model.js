@@ -784,3 +784,25 @@ function mediaCollection(items=[],recover=false){
   }
   return [...unique.values()];
 }
+
+// Keep integer tracks so that the panel, preview and exported grid agree.
+function alignGridRows(rows,mode){
+  const n=rows.length;
+  if(!n)return [];
+  if(mode==='equal'){
+    if(12%n)return [];
+    return rows.map((_,i)=>({span:12/n,offset:i*12/n}));
+  }
+  const boxes=rows.map(box);
+  if(mode==='spread'){
+    const free=12-boxes.reduce((sum,r)=>sum+r.span,0);
+    if(n<2||free<0)return [];
+    let used=0;
+    return boxes.map(({span},i)=>{
+      const offset=used+Math.round(i*free/(n-1));
+      used+=span;
+      return {span,offset};
+    });
+  }
+  return boxes.map(({span})=>({span,offset:mode==='right'?12-span:mode==='center'?Math.floor((12-span)/2):0}));
+}

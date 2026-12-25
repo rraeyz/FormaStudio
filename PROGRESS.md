@@ -117,3 +117,6 @@ model.js, layers.js, engine.js, studio.css, FormaStudio.html ve testler güncell
 ## P2 · İç içe gruplar ve seçim
 
 model.js, editor.js, engine.js, layers.js, studio.css ve FormaStudio.html güncellendi. tests/workspace.mjs, tests/groups.py ve tests/marquee.py ile sürekli entegrasyon genişletildi. node build.mjs ve node --test test.mjs tests/*.mjs çalıştırıldı. 389 test geçti. Tarayıcı komutları ve WebKit sınırlaması TEST_REPORT.md içinde. Sırada serbest ızgarada seçili kartların hizalanması, eşit aralık ve çıktı kontrolü var.
+
+## P2 · Serbest ızgara
+model.js, layers.js, editor.js, studio.css ve FormaStudio.html güncellendi. Mevcut span ve offset alanları korundu. node --test test.mjs tests/*.mjs ve üç motorda tests/grid.py geçti. Yatay dağıtım ardışık ve grup dışı kartları kapsar. Sırada P1 ekip hesabı devre dışı bırakma, erişim denetimi ve geri açma var.

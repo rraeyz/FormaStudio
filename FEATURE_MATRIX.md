@@ -34,3 +34,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Kart biçimi | Çalışıyor ve doğrulandı | Ortak, tablet ve telefon değerleri, çoklu düzenleme, geri alma ve bağımsız HTML ölçümü |
 | İç içe düzen | Çalışıyor ve doğrulandı | Mağaza dışındaki içerik kartlarında Grid ve Flexbox, bağımsız HTML, üç motor |
 | Seçim dikdörtgeni | Kısmen çalışıyor | Chromium ve Firefox geçti. WebKit'te panel kullanılıyor |
+| Serbest ızgara | Çalışıyor ve doğrulandı | Yatay hizalama, aralıkları dağıtma ve editöre özel kılavuzlar |
