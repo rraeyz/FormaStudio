@@ -712,7 +712,13 @@ function wizard(){
     const image=el('img');image.alt='';image.src=photoSets[key][0];
     card.prepend(image);samples.append(card);
   }
-  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,
+  const photography=el('div','','photo-start photo-samples');
+  for(const [key,label,set] of [['negative','Gece günlüğü','atlas'],['still','Ürün kataloğu','torna'],['kitchen','Yemek hikâyesi','suma']]){
+    const card=button(label,()=>add(photoProject(key)));
+    const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
+    card.prepend(image);photography.append(card);
+  }
+  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,
     el('h3','Kendi siteni oluştur'),
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),

@@ -155,3 +155,8 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Kenar yakalama
 394 Node testi geçti. tests/snap.py Chromium, Firefox ve WebKit üzerinde gerçek fare sürüklemesiyle hizalama çizgisini, hareketi, Alt tuşunu, geri almayı ve sağ kenardan genişlik ayarını doğruladı.
+
+### Fotoğrafçılık
+395 Node testi geçti. tests/photography.py üç motorda üç farklı projeyi tek HTML olarak indirdi. Her dosyada 11 genişlikte yatay taşma, bölüm sırası, Enter, sağ ok, Esc ve odağın dönüşü denetlendi. ZIP içerik haritası Node ile doğrulandı.
+
+[Gece günlüğü](docs/cinema-390.png) · [Ürün kataloğu](docs/catalog-1440.png) · [Yemek hikâyesi](docs/studio-390.png)

@@ -613,7 +613,7 @@ const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',g
   future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal',deco:'Art Deco',nordic:'İskandinav',swiss:'Swiss Design',maximal:'Maksimalist',soft:'Soft UI',technical:'Teknolojik'};
 const entrances={slide:'Yukarı kaydır',fade:'Solma',zoom:'Yakınlaş',side:'Soldan kaydır'};
 const extras={
-  rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
+  lightbox:'Portfolyo fotoğraflarını büyüt',rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
   gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
   search:'Ürün arama ve sıralama',categories:'Kategori filtresi',favorites:'Favoriler',compare:'Ürün karşılaştırma',quick:'Hızlı görünüm'
 };
@@ -644,7 +644,48 @@ function experience(p){
 // Each starter is a new editable project. Assets are copied into normal image
 // fields so the export never needs the studio's example library.
 const compositions={standard:'Seçili düzen',atelier:'Atölye · ürün vitrini',feast:'Sofra · fotoğraflı menü'};
+// Photography starters use embedded originals and normal editable blocks.
+function photographyStarter(key){
+  const project=fresh(briefs.findIndex(b=>b[0]==='Fotoğrafçılık'));
+  const page=project.pages[0],intro=page.blocks[0],contact=page.blocks.at(-1);
+  const section=(kind,title,rows,placement='auto')=>({kind,title,rows,placement});
+  const print=(set,i,tag,title,body,alt)=>({...row([tag,title,body]),image:photoSets[set][i],alt});
+  const clay=[
+    print('torna',1,'01 / Taşçömlek','Kulpun gölgesi','Kupanın içindeki sır ile dışındaki mat yüzey aynı ışıkta.','Açık renk seramik kupa'),
+    print('torna',2,'02 / Porselen','Kenar çizgisi','Tabağın dalgalı kenarını izleyen ince bir gölge.','Dalgalı kenarlı seramik tabak'),
+    print('torna',3,'03 / Taşçömlek','İç bükey','Kâsenin ağzından dibine doğru değişen toprak tonları.','Sırlı seramik kâse')
+  ];
+  const table=[
+    print('suma',1,'01 / Biber','Kırmızı','Ceviz ve biberin arasına süzülen zeytinyağı.','Cevizli muhammara tabağı'),
+    print('suma',2,'02 / Zahter','Yeşil','İnce dallar, taze yapraklar ve nar ekşisi.','Taze zahter salatası'),
+    print('suma',3,'03 / Fırın','Kor','Tepsi fırından çıkar çıkmaz, kenarları hâlâ köpürürken.','Fırında pişmiş tepsi kebabı')
+  ];
+  project.effects={lightbox:true};
+  if(key==='negative'){
+    Object.assign(project,{brand:'Uzun Poz',layout:'Sinema',shell:'dark',font:'serif',color:'#edc291'});
+    Object.assign(page,{mobileFocus:'70% center',tag:'Fotoğraf günlüğü  /  Doğu Anadolu',title:'Gece vardiyası',description:'Son otobüsün ardından karanlıkta kalan yollar ve ışığı hiç sönmeyen gözlem odası.',cta:'Saha notlarını oku',image:photoSets.atlas[0],alt:'Samanyolu altında aydınlatılmış gözlemevi'});
+    page.blocks=[intro,section('articles','Saha notları',[
+      row(['18.40','Mavi saat','Kubbeye ulaşınca makineyi çantadan çıkardım. Günün son ışığı metal yüzeyde birkaç dakika daha kaldı.']),
+      row(['23.15','Yıldız izi','Deklanşörü açık bıraktım. Vadinin içinden geçen tek bir aracın ışığı yolu yeniden çizdi.'])
+    ],'pair'),section('portfolio','Gündüz işleri',[clay[1],table[0]],'pair'),contact];
+  }else if(key==='still'){
+    Object.assign(project,{brand:'Form Fotoğraf',layout:'Katalog',shell:'index',font:'sans',color:'#253d32'});
+    Object.assign(page,{tag:'Ürün fotoğrafı  /  İzmir',title:'Nesne etütleri',description:'Bağımsız tasarımcılar için katalog çekimleri. Dokuyu gösteren yan ışık, yalın fon ve tutarlı ölçek.',cta:'Kataloğu incele',image:photoSets.torna[0],alt:'Zeytin dalı, toprak vazo ve seramik kâseler'});
+    page.blocks=[intro,section('portfolio','Seramik serisi',clay,'trio'),section('faq','Çekim süreci',[
+      row(['01','Nasıl teklif alırım?','Ürün sayısını, malzemeleri ve fotoğrafları kullanacağın mecraları yaz. Birlikte çekim listesi çıkaralım.']),
+      row(['02','Dosyalar nasıl teslim edilir?','Baskı için yüksek çözünürlüklü dosyaları ve mağaza için sıkıştırılmış kopyaları ayrı klasörlerde teslim ediyorum.'])
+    ]),contact];
+  }else{
+    Object.assign(project,{brand:'Sofra Defteri',layout:'Stüdyo',shell:'print',font:'serif',color:'#f3e9d5'});
+    Object.assign(page,{tag:'Yemek fotoğrafçılığı  /  Hatay',title:'Bir sofra, üç renk',description:'Antakya mutfağını gün ışığında, servis başlamadan hemen önce fotoğraflıyorum.',cta:'Çekimlere bak',image:photoSets.suma[0],alt:'Taş fırın ekmeğiyle Hatay mezeleri'});
+    page.blocks=[intro,section('portfolio','Mutfaktan',table,'mosaic'),section('story','Objektifin arkasında',[
+      print('torna',0,'Hazırlık','Tabak seçimi','Çekime yemek pişmeden başlıyorum. Açık renk sırların pencere ışığını nasıl taşıdığına bakıp her tarif için ayrı bir zemin seçiyorum.','El yapımı seramikler ve zeytin dalı')
+    ]),contact];
+  }
+  return project;
+}
 function photoProject(key){
+  if(['negative','still','kitchen'].includes(key))return photographyStarter(key);
   if(key==='atlas'){
     const p=fresh(12),q=p.pages[0];
     Object.assign(p,{layout:'Sinema',density:'premium',aesthetic:'technical',color:'#9de7de',

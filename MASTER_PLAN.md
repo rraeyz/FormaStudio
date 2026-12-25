@@ -47,7 +47,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
 ## P3 · Tasarım
-- [ ] Fotoğraf, otel, klinik, restoran, mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
+- [x] Fotoğrafçılık için üç kompozisyon ve klavye destekli galeri.
+- [ ] Otel, klinik, restoran, mağaza, mimarlık, emlak, ajans, SaaS ve portfolyo için üçer özgün kompozisyon.
 - [ ] Diğer sektörler, bağımsız bölüm kilitleri, aramalı bileşenler ve medya işleme.
 
 ## P4 · İşletme

@@ -141,3 +141,6 @@ model.js, layers.js, team.mjs, FormaStudio.html, tests/site.mjs ve tests/inspect
 
 ## P2 · Kenar yakalama
 model.js, editor.js, studio.css, FormaStudio.html, tests/workspace.mjs, tests/snap.py ve CI güncellendi. node --test test.mjs tests/*.mjs ve üç motorda tests/snap.py geçti. Bu davranış bölüm panelindeki konum çubuğuyla sınırlı. Sırada P3 fotoğrafçılık için üç ayrı sayfa yapısı ve bağımsız çıktı ölçümü var.
+
+## P3 · Fotoğrafçılık
+model.js, editor.js, engine.js, experience.js, studio.css, FormaStudio.html, tests/site.mjs, tests/photography.py ve CI değişti. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/photography.py geçti. Yerel örnek görseller yeniden kullanıldı. Sıradaki sektör konaklama. Oda seçkisi, konuk evi günlüğü ve etkinlik odaklı üç ayrı düzen kur. Gerçek müsaitlik sunucuda doğrulanana kadar rezervasyon sözü verme.

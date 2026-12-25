@@ -393,3 +393,22 @@ test('Project-only card presets retain allowed styles without leaking into publi
   assert.ok(!render(clean).includes(sample.name));
   for(const file of siteEntries(clean).values())if(typeof file==='string')assert.ok(!file.includes(sample.name));
 });
+
+test('Photography projects keep three independent compositions and package their own media',()=>{
+  const structures=new Set();
+  for(const key of ['negative','still','kitchen']){
+    const p=verifyProject(examples.photoProject(key));
+    const page=p.pages[0],gallery=page.blocks.find(b=>b.kind==='portfolio');
+    assert.equal(p.sector,'Fotoğrafçılık');
+    structures.add(page.blocks.map(b=>b.kind).join('-'));
+    assert.ok(gallery.rows.every(r=>r.alt&&r.image));
+    const entries=siteEntries(p);
+    assert.match(entries.get('index.html'),/fx-lightbox/);
+    assert.ok(entries.has('experience.js'));
+    assert.ok([...entries.keys()].filter(k=>k.startsWith('assets/')).length>=3);
+    assert.doesNotMatch(entries.get('index.html'),/data:image|photos\.js/);
+    p.effects.lightbox=false;
+    assert.doesNotMatch(render(p),/photo-viewer|fx-lightbox/);
+  }
+  assert.equal(structures.size,3);
+});

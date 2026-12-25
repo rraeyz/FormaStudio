@@ -336,6 +336,10 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .card-limits summary{cursor:pointer;font-weight:600}
 .card-limits form{display:grid;gap:8px}
 .snap-line{position:absolute;top:-5px;bottom:-5px;width:2px;transform:translateX(-1px);background:#087468;box-shadow:0 0 0 1px white;pointer-events:none}
+@media(min-width:620px){
+ .photo-start.photo-samples{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .photo-samples button:nth-child(3){grid-column:auto}
+}
 </style>
 </head>
 <body>
@@ -1133,7 +1137,7 @@ const aesthetics={auto:'Yoğunluğa göre',minimal:'Minimalist',luxury:'Lüks',g
   future:'Fütüristik',business:'Kurumsal',bento:'Bento',cinema:'Sinematik',nature:'Organik',neon:'Koyu neon',press:'Editoryal',deco:'Art Deco',nordic:'İskandinav',swiss:'Swiss Design',maximal:'Maksimalist',soft:'Soft UI',technical:'Teknolojik'};
 const entrances={slide:'Yukarı kaydır',fade:'Solma',zoom:'Yakınlaş',side:'Soldan kaydır'};
 const extras={
-  rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
+  lightbox:'Portfolyo fotoğraflarını büyüt',rail:'Kapak galerisi',theme:'Açık / koyu mod',menu:'Açılır bölüm menüsü',motion:'Kaydırma animasyonu',
   gradient:'Hareketli renk geçişi',depth:'Paralaks',tilt:'Kart eğimi',cursor:'Özel imleç',
   search:'Ürün arama ve sıralama',categories:'Kategori filtresi',favorites:'Favoriler',compare:'Ürün karşılaştırma',quick:'Hızlı görünüm'
 };
@@ -1164,7 +1168,48 @@ function experience(p){
 // Each starter is a new editable project. Assets are copied into normal image
 // fields so the export never needs the studio's example library.
 const compositions={standard:'Seçili düzen',atelier:'Atölye · ürün vitrini',feast:'Sofra · fotoğraflı menü'};
+// Photography starters use embedded originals and normal editable blocks.
+function photographyStarter(key){
+  const project=fresh(briefs.findIndex(b=>b[0]==='Fotoğrafçılık'));
+  const page=project.pages[0],intro=page.blocks[0],contact=page.blocks.at(-1);
+  const section=(kind,title,rows,placement='auto')=>({kind,title,rows,placement});
+  const print=(set,i,tag,title,body,alt)=>({...row([tag,title,body]),image:photoSets[set][i],alt});
+  const clay=[
+    print('torna',1,'01 / Taşçömlek','Kulpun gölgesi','Kupanın içindeki sır ile dışındaki mat yüzey aynı ışıkta.','Açık renk seramik kupa'),
+    print('torna',2,'02 / Porselen','Kenar çizgisi','Tabağın dalgalı kenarını izleyen ince bir gölge.','Dalgalı kenarlı seramik tabak'),
+    print('torna',3,'03 / Taşçömlek','İç bükey','Kâsenin ağzından dibine doğru değişen toprak tonları.','Sırlı seramik kâse')
+  ];
+  const table=[
+    print('suma',1,'01 / Biber','Kırmızı','Ceviz ve biberin arasına süzülen zeytinyağı.','Cevizli muhammara tabağı'),
+    print('suma',2,'02 / Zahter','Yeşil','İnce dallar, taze yapraklar ve nar ekşisi.','Taze zahter salatası'),
+    print('suma',3,'03 / Fırın','Kor','Tepsi fırından çıkar çıkmaz, kenarları hâlâ köpürürken.','Fırında pişmiş tepsi kebabı')
+  ];
+  project.effects={lightbox:true};
+  if(key==='negative'){
+    Object.assign(project,{brand:'Uzun Poz',layout:'Sinema',shell:'dark',font:'serif',color:'#edc291'});
+    Object.assign(page,{mobileFocus:'70% center',tag:'Fotoğraf günlüğü  /  Doğu Anadolu',title:'Gece vardiyası',description:'Son otobüsün ardından karanlıkta kalan yollar ve ışığı hiç sönmeyen gözlem odası.',cta:'Saha notlarını oku',image:photoSets.atlas[0],alt:'Samanyolu altında aydınlatılmış gözlemevi'});
+    page.blocks=[intro,section('articles','Saha notları',[
+      row(['18.40','Mavi saat','Kubbeye ulaşınca makineyi çantadan çıkardım. Günün son ışığı metal yüzeyde birkaç dakika daha kaldı.']),
+      row(['23.15','Yıldız izi','Deklanşörü açık bıraktım. Vadinin içinden geçen tek bir aracın ışığı yolu yeniden çizdi.'])
+    ],'pair'),section('portfolio','Gündüz işleri',[clay[1],table[0]],'pair'),contact];
+  }else if(key==='still'){
+    Object.assign(project,{brand:'Form Fotoğraf',layout:'Katalog',shell:'index',font:'sans',color:'#253d32'});
+    Object.assign(page,{tag:'Ürün fotoğrafı  /  İzmir',title:'Nesne etütleri',description:'Bağımsız tasarımcılar için katalog çekimleri. Dokuyu gösteren yan ışık, yalın fon ve tutarlı ölçek.',cta:'Kataloğu incele',image:photoSets.torna[0],alt:'Zeytin dalı, toprak vazo ve seramik kâseler'});
+    page.blocks=[intro,section('portfolio','Seramik serisi',clay,'trio'),section('faq','Çekim süreci',[
+      row(['01','Nasıl teklif alırım?','Ürün sayısını, malzemeleri ve fotoğrafları kullanacağın mecraları yaz. Birlikte çekim listesi çıkaralım.']),
+      row(['02','Dosyalar nasıl teslim edilir?','Baskı için yüksek çözünürlüklü dosyaları ve mağaza için sıkıştırılmış kopyaları ayrı klasörlerde teslim ediyorum.'])
+    ]),contact];
+  }else{
+    Object.assign(project,{brand:'Sofra Defteri',layout:'Stüdyo',shell:'print',font:'serif',color:'#f3e9d5'});
+    Object.assign(page,{tag:'Yemek fotoğrafçılığı  /  Hatay',title:'Bir sofra, üç renk',description:'Antakya mutfağını gün ışığında, servis başlamadan hemen önce fotoğraflıyorum.',cta:'Çekimlere bak',image:photoSets.suma[0],alt:'Taş fırın ekmeğiyle Hatay mezeleri'});
+    page.blocks=[intro,section('portfolio','Mutfaktan',table,'mosaic'),section('story','Objektifin arkasında',[
+      print('torna',0,'Hazırlık','Tabak seçimi','Çekime yemek pişmeden başlıyorum. Açık renk sırların pencere ışığını nasıl taşıdığına bakıp her tarif için ayrı bir zemin seçiyorum.','El yapımı seramikler ve zeytin dalı')
+    ]),contact];
+  }
+  return project;
+}
 function photoProject(key){
+  if(['negative','still','kitchen'].includes(key))return photographyStarter(key);
   if(key==='atlas'){
     const p=fresh(12),q=p.pages[0];
     Object.assign(p,{layout:'Sinema',density:'premium',aesthetic:'technical',color:'#9de7de',
@@ -1538,6 +1583,37 @@ function mountExperience(doc){
   const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
   const one=s=>doc.querySelector(s);
   const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(use('lightbox')){
+    const pictures=[...doc.querySelectorAll('.portfolio [data-row] > img')];
+    if(pictures.length){
+      const dialog=node('dialog'),large=node('img'),caption=node('p'),tools=node('div');
+      dialog.className='photo-viewer';dialog.setAttribute('aria-label','Fotoğraf gösterimi');
+      caption.setAttribute('aria-live','polite');
+      let index=0;
+      function show(i){
+        index=(i+pictures.length)%pictures.length;
+        const image=pictures[index];
+        large.src=image.src;large.alt=image.alt;
+        caption.textContent=(index+1)+' / '+pictures.length+' · '+(image.closest('[data-row]').querySelector('h3')?.textContent||image.alt);
+      }
+      const close=button('Kapat',()=>dialog.close());
+      if(pictures.length>1)tools.append(button('Önceki',()=>show(index-1)),button('Sonraki',()=>show(index+1)));
+      tools.append(close);
+      dialog.append(large,caption,tools);body.append(dialog);
+      dialog.onkeydown=e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
+        }
+      };
+      pictures.forEach((image,i)=>{
+        const trigger=button('',()=>{show(i);dialog.showModal();close.focus();});
+        trigger.className='photo-open';
+        trigger.setAttribute('aria-label','Büyüt · '+(image.alt||'Fotoğraf '+(i+1)));
+        trigger.setAttribute('aria-haspopup','dialog');
+        image.replaceWith(trigger);trigger.append(image);
+      });
+    }
+  }
   const theme=one('.switch-mode');
   if(theme)theme.onclick=()=>theme.setAttribute('aria-pressed',String(body.classList.toggle('alternate')));
   const clock=one('.announcement time');
@@ -1850,6 +1926,19 @@ function editionMark(key){
   return '<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">'+shape+'</svg>';
 }
 
+const viewerCSS=`
+.portfolio button.photo-open{display:block;position:relative;width:100%;margin:0 0 18px;padding:0;border:0;background:none;cursor:zoom-in}
+.portfolio button.photo-open img{display:block;width:100%;margin:0}
+.portfolio button.photo-open:after{content:'+';position:absolute;bottom:10px;right:10px;width:36px;line-height:36px;border-radius:50%;font-size:22px;background:#101117d9;color:white}
+dialog.photo-viewer{width:min(1080px,96vw);max-height:96vh;background:#151515;color:#fafafa;border:0;padding:16px;text-align:center;overflow:auto;overflow-wrap:anywhere}
+dialog.photo-viewer::backdrop{background:#080809e6}
+dialog.photo-viewer img{display:block;object-fit:contain;width:100%;height:65vh}
+dialog.photo-viewer p{margin:12px auto}
+dialog.photo-viewer div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+dialog.photo-viewer button{min-height:44px;padding:8px 13px;color:inherit;background:transparent;border:1px solid #aaa;cursor:pointer}
+dialog.photo-viewer button:focus-visible,.photo-open:focus-visible{outline:3px solid #ffb347;outline-offset:3px}
+`;
+
 ;
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
@@ -2014,7 +2103,7 @@ ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:u
 *{box-sizing:border-box}body{margin:0;--a:${color};--ink:${ink(color)};background:#faf9f6;color:#181921;font:16px Arial,sans-serif;overflow-wrap:anywhere}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,#contact{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 header,footer{padding:24px 6%;font-size:14px}header>a{font-size:23px;font-weight:700;letter-spacing:-1px;max-width:100%}
-header>a:before{content:'✳';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
+header>a:before{content:'✳︎';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
 section{padding:6%}#intro{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(480px,53vw,800px)}
 .visual{position:absolute;inset:0 0 0 29%;z-index:-1}.visual>*{display:block;width:100%;height:100%;object-fit:cover}
 .wide header,.wide #intro{background:#0a0d19;color:white}.wide header>a:before,.wide .copy small{color:var(--a)}
@@ -2245,6 +2334,7 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${flags.lightbox?viewerCSS:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
@@ -5750,7 +5840,13 @@ function wizard(){
     const image=el('img');image.alt='';image.src=photoSets[key][0];
     card.prepend(image);samples.append(card);
   }
-  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,
+  const photography=el('div','','photo-start photo-samples');
+  for(const [key,label,set] of [['negative','Gece günlüğü','atlas'],['still','Ürün kataloğu','torna'],['kitchen','Yemek hikâyesi','suma']]){
+    const card=button(label,()=>add(photoProject(key)));
+    const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
+    card.prepend(image);photography.append(card);
+  }
+  showDialog('Site oluştur',el('p','Fotoğraflı örnek seçerek yeni bir proje aç. Görseller yapay zekâyla üretildi ve değiştirilebilir.'),samples,el('h3','Fotoğrafçılık'),photography,
     el('h3','Kendi siteni oluştur'),
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),

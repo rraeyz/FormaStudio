@@ -234,3 +234,9 @@ Biçimlendirdiğin tek bir kartı seç. **Öğe biçimi → Kayıtlı biçimler*
 Her projede en fazla 50 biçim saklanır. Kayıtlı biçimi silmek daha önce biçimlendirdiğin kartları değiştirmez. Geri al hem uygulama hem de silme işlemlerini geri çevirir.
 
 Serbest ızgarada kartın konum çubuğunu veya sağ kenarını sürüklerken yeşil çizgi komşu kenarla hizayı gösterir. Yakalamayı geçici olarak kapatmak için Alt tuşunu basılı tut. Ok ve genişlik düğmeleri her zaman birer sütun ilerler.
+
+### Fotoğrafçılık
+
+**Yeni site oluştur → Fotoğrafçılık** altında üç başlangıç bulunur. Gece günlüğü saha notları ve seçkilerle açılır. Ürün kataloğu sol menü, seri ve çekim sorularını kullanır. Yemek hikâyesinde dergi başlığı, bölünmüş kapak ve mozaik seçki bulunur. Fotoğrafları ve açıklamalarını kendi içeriğinle değiştir.
+
+Tasarım seçeneklerinden **Portfolyo fotoğraflarını büyüt** açıldığında, indirilen sitede fotoğrafı tıklayarak veya odaktayken Enter ile büyütebilirsin. Sağ ve sol oklarla gez, Esc ile kapat. Odak ilgili görsele döner.

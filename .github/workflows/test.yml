@@ -23,6 +23,7 @@ jobs:
       - run: python tests/groups.py
       - run: python tests/grid.py
       - run: python tests/snap.py
+      - run: python tests/photography.py
       - run: python tests/marquee.py
       - run: python tests/recovery.py
       - run: python tests/media.py

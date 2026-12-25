@@ -169,6 +169,37 @@ function mountExperience(doc){
   const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
   const one=s=>doc.querySelector(s);
   const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(use('lightbox')){
+    const pictures=[...doc.querySelectorAll('.portfolio [data-row] > img')];
+    if(pictures.length){
+      const dialog=node('dialog'),large=node('img'),caption=node('p'),tools=node('div');
+      dialog.className='photo-viewer';dialog.setAttribute('aria-label','Fotoğraf gösterimi');
+      caption.setAttribute('aria-live','polite');
+      let index=0;
+      function show(i){
+        index=(i+pictures.length)%pictures.length;
+        const image=pictures[index];
+        large.src=image.src;large.alt=image.alt;
+        caption.textContent=(index+1)+' / '+pictures.length+' · '+(image.closest('[data-row]').querySelector('h3')?.textContent||image.alt);
+      }
+      const close=button('Kapat',()=>dialog.close());
+      if(pictures.length>1)tools.append(button('Önceki',()=>show(index-1)),button('Sonraki',()=>show(index+1)));
+      tools.append(close);
+      dialog.append(large,caption,tools);body.append(dialog);
+      dialog.onkeydown=e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
+        }
+      };
+      pictures.forEach((image,i)=>{
+        const trigger=button('',()=>{show(i);dialog.showModal();close.focus();});
+        trigger.className='photo-open';
+        trigger.setAttribute('aria-label','Büyüt · '+(image.alt||'Fotoğraf '+(i+1)));
+        trigger.setAttribute('aria-haspopup','dialog');
+        image.replaceWith(trigger);trigger.append(image);
+      });
+    }
+  }
   const theme=one('.switch-mode');
   if(theme)theme.onclick=()=>theme.setAttribute('aria-pressed',String(body.classList.toggle('alternate')));
   const clock=one('.announcement time');
@@ -480,3 +511,16 @@ function editionMark(key){
     '<path d="M6 35Q19 29 30 6M13 30Q2 25 7 14q9 6 6 16M20 22Q10 15 16 7q8 5 4 15M24 16Q24 4 35 3q0 10-11 13M15 29q9-8 18-3-7 10-18 3M22 21q6-8 15-6-3 8-15 6"/>';
   return '<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">'+shape+'</svg>';
 }
+
+const viewerCSS=`
+.portfolio button.photo-open{display:block;position:relative;width:100%;margin:0 0 18px;padding:0;border:0;background:none;cursor:zoom-in}
+.portfolio button.photo-open img{display:block;width:100%;margin:0}
+.portfolio button.photo-open:after{content:'+';position:absolute;bottom:10px;right:10px;width:36px;line-height:36px;border-radius:50%;font-size:22px;background:#101117d9;color:white}
+dialog.photo-viewer{width:min(1080px,96vw);max-height:96vh;background:#151515;color:#fafafa;border:0;padding:16px;text-align:center;overflow:auto;overflow-wrap:anywhere}
+dialog.photo-viewer::backdrop{background:#080809e6}
+dialog.photo-viewer img{display:block;object-fit:contain;width:100%;height:65vh}
+dialog.photo-viewer p{margin:12px auto}
+dialog.photo-viewer div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+dialog.photo-viewer button{min-height:44px;padding:8px 13px;color:inherit;background:transparent;border:1px solid #aaa;cursor:pointer}
+dialog.photo-viewer button:focus-visible,.photo-open:focus-visible{outline:3px solid #ffb347;outline-offset:3px}
+`;
