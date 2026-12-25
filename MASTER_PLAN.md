@@ -16,7 +16,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Yeniden kullanılabilir yerel şablonlar ve müşteri dizini.
 - [x] Yerel medya dizini.
 - [x] Proje ve işlem türüyle filtrelenen yerel etkinlik geçmişi.
-- [ ] Kimlik kitaplığı karşılaştırması, SQLite geçişleri, hesaplar, davet, oturum ve rol matrisi.
+- [x] Kimlik kitaplığı karşılaştırması, SQLite geçişi, davetli kayıt, oturum ve iki rol.
+- [ ] Ekip yönetim ekranı, ayrıntılı roller, hesap kurtarma, e-posta doğrulaması ve iki faktörlü giriş.
 - [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
 
 ## P2 · Editör

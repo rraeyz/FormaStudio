@@ -139,3 +139,48 @@ FORMA_TEST_FILES=1 .venv/bin/python tests/layouts.py
 ```
 
 Chromium sürükleme testinde fare kullanılır. Diğer iki motorda sürükleme olayları programla gönderilir. Bu kontrol fiziksel sürükleme deneyimini doğrulamaz. Yönetilen tarayıcılarda dosya açma engellenirse HTTP sonucu çevrimdışı test olarak sayılmaz.
+
+## Davetli Studio hesapları
+
+Bu isteğe bağlı mod yalnızca ekip sunucusunu etkiler. Tek dosyalı editör ve üretilen müşteri siteleri ayrı kalır. Hesapları açmadan önce ekip veritabanını yedekle. Node.js 24 kullan. İlk çalıştırmada Better Auth kendi tablolarını mevcut SQLite veritabanına ekler. Eski ekip anahtarları kullanılabilir.
+
+Yerel deneme için depo kökünde aşağıdaki komutları çalıştır. Her başlatmada aynı gizli değeri kullan. Örnekteki ilk oluşturma komutunu yalnızca yeni bir ortamda çalıştır. Değeri güvenli bir gizli bilgi yöneticisinde sakla. Git'e ekleme.
+
+```sh
+npm ci --prefix accounts --omit=dev --ignore-scripts
+export PUBLIC_ORIGIN=http://127.0.0.1:3100
+export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+export FORMA_ACCOUNTS=1
+export FORMA_REGISTRATION=1
+node team.mjs invite atolye tasarimci editor
+node team.mjs
+```
+
+Davet komutu 48 saat geçerli, tek kullanımlık kod üretir. Kodu yalnız davet ettiğin kişiye güvenli kanaldan ilet. Ekip üyesi **Ekip → Ekip hesabı → Davetle kayıt ol** adımlarını izler. Mevcut kullanıcı giriş yaptıktan sonra **Yeni davet kodu** alanını kullanır. Üyelik kabulden itibaren 30 gün sürer. Ekipteki tüm kullanıcılar özel müşteri notlarını görebilir. Son müşteriye sunum göndermek için inceleme çıktısını tercih et.
+
+- **Profil ve parola** ile görünen adını veya parolanı değiştir. Çalışma alanındaki üye adı sabit kalır. Parola değişikliği diğer oturumları kapatır.
+- Yeni hesap açmayı kapatmak için FORMA_REGISTRATION değerini 0 yapıp sunucuyu yeniden başlat. Mevcut hesaplar giriş yapabilir. Davet olmadan yeni hesap açılmaz.
+- Yetki değişikliği için `node team.mjs role atolye tasarimci viewer`, iptal için `node team.mjs revoke atolye tasarimci` kullan. Aynı alan ve üye adıyla yenileme öncesinde süresi dolmuş üyeliği iptal et.
+- Doğrudan yerel bağlantı dışında PUBLIC_ORIGIN için HTTPS kökeni gerekir. Sonuna eğik çizgi ekleme. Ağ geçidi arkasında istek sınırı sunucunun gördüğü bağlantı adresini paylaşan kullanıcılara birlikte uygulanır.
+- Veritabanı yedeğinde hesap bilgileri de bulunur. Geri yükleme üyelik, davet, oturum ve doğrulama kayıtlarını temizler. Hesaplar ve projeler korunur. Geri dönüşte parolalar yedek tarihine döner. Yeni davet verme öncesinde hesap sahiplerini doğrula. E-posta doğrulaması, unutulan parola ve ikinci faktör bu sürümde yoktur.
+
+Docker ile aynı gizli değer ve köken ayarlarını kullan. Ek Compose dosyası yalnızca isteğe bağlı imajı seçer.
+
+```sh
+docker compose -f compose.yaml -f compose.accounts.yaml up --build -d
+docker compose -f compose.yaml -f compose.accounts.yaml exec studio node team.mjs invite atolye yeniuye viewer
+```
+
+Yerel tarayıcı testi için bağımlılıklar kurulduktan sonra `.venv/bin/python tests/accounts.py` çalıştır. Test geçici SQLite dosyaları ve ayrı tarayıcı profilleri kullanır.
+
+Kurumsal ağda npm sertifika zinciri sistem imajınca tanınmıyorsa doğrulanmış kök sertifika paketini BuildKit derleme sırrı olarak bağlayabilirsin. Örneğin aşağıdaki içeriği ayrı bir Compose dosyasına kaydedip komuta üçüncü bir `-f` parametresi ekle. Yol, derleme makinesinin güvenilir PEM paketine karşılık gelmelidir. Sertifikalar imaja kaydedilmez.
+
+```yaml
+services:
+  studio:
+    build:
+      secrets: [npm_ca]
+secrets:
+  npm_ca:
+    file: /etc/ssl/certs/ca-certificates.crt
+```

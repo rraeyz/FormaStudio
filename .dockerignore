@@ -5,3 +5,9 @@
 !presets.js
 !model.js
 !backup.js
+!accounts/
+accounts/*
+!accounts/package.json
+!accounts/package-lock.json
+!accounts/server.mjs
+!accounts/ui.js

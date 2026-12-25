@@ -1,6 +1,6 @@
 # Üçüncü taraf kaynaklar
 
-Bu geliştirme kapsamında dağıtılan uygulamaya harici kitaplık, font veya görsel paketi eklenmedi. Tarayıcı testleri geliştirme ortamında çalışır. Test araçları ve tarayıcı ikilileri üretilen site paketlerine dahil edilmez.
+Taşınabilir editör ve üretilen siteler hesap sunucusunun bağımlılıklarını içermez. Tarayıcı testleri geliştirme ortamında çalışır. Test araçları ve tarayıcı ikilileri üretilen site paketlerine dahil edilmez.
 
 | Araç | Kullanım | Lisans kaynağı |
 |---|---|---|
@@ -8,3 +8,54 @@ Bu geliştirme kapsamında dağıtılan uygulamaya harici kitaplık, font veya g
 | Node.js 24 | Derleme, test, isteğe bağlı sunucu | [Node.js lisansı ve bileşen bildirimleri](https://github.com/nodejs/node/blob/v24.x/LICENSE) |
 
 Mevcut gömülü görsellerin kaynakları ve yeniden dağıtım koşulları ayrıca doğrulanmalıdır. Yeni kaynaklar için köken, sürüm, lisans metni, atıf zorunluluğu ve dağıtıldığı paket kaydedilir.
+
+## İsteğe bağlı ekip hesabı sunucusu
+
+Better Auth 1.7.32 ve bağımlılıkları yalnızca hesap modu için kurulur. Sürüm ve paket bütünlük bilgileri accounts/package-lock.json içindedir. MIT bildirimleri kurulan paketler içinde dağıtılır.
+
+| Paket | Sürüm | Lisans |
+|---|---|---|
+| @better-auth/core | 1.7.32 | MIT |
+| @better-auth/drizzle-adapter | 1.7.32 | MIT |
+| @better-auth/kysely-adapter | 1.7.32 | MIT |
+| @better-auth/memory-adapter | 1.7.32 | MIT |
+| @better-auth/mongo-adapter | 1.7.32 | MIT |
+| @better-auth/prisma-adapter | 1.7.32 | MIT |
+| @better-auth/telemetry | 1.7.32 | MIT |
+| @better-auth/utils | 0.5.3 | MIT |
+| @better-fetch/fetch | 1.3.3 | MIT |
+| @noble/ciphers | 2.5.0 | MIT |
+| @noble/hashes | 2.5.1 | MIT |
+| @standard-schema/spec | 1.1.0 | MIT |
+| better-auth | 1.7.32 | MIT |
+| better-call | 1.4.6 | MIT |
+| defu | 6.1.7 | MIT |
+| jose | 6.3.1 | MIT |
+| kysely | 0.29.10 | MIT |
+| nanostores | 1.5.5 | MIT |
+| rou3 | 0.9.2 | MIT |
+| set-cookie-parser | 3.2.3 | MIT |
+| zod | 4.6.7 | MIT |
+
+### Better Auth lisans metni
+
+The MIT License (MIT)
+Copyright (c) 2024 - present, Bereket Engida
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the “Software”), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.

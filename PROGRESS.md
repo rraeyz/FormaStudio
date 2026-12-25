@@ -48,3 +48,9 @@
 - model.js üst veri doğrulaması, editor.js işlem kaydı, dashboard.js ve studio.css filtreli liste, FormaStudio.html derlemesi tamamlandı. tests/workspace.mjs ve tests/dashboard.py genişletildi.
 - Node 24 ile 381 test ve üç motorda proje merkezi testleri geçti.
 - Sıradaki iş isteğe bağlı ekip hesapları. Node SQLite üzerinde Better Auth kayıt denemesi başarılı. Hesap oluşturmayı çalışma alanı üyeliğinden ayır ve anahtarlı erişimi koru.
+
+## 9 · İsteğe bağlı Studio hesapları
+
+- accounts altında Better Auth 1.7.32, SQLite geçişi ve ayrı hesap ekranı eklendi. team.mjs, team.js ve backup.js üyelik, yazma denetimi ve geri yüklemeyi kapsıyor. compose.accounts.yaml ek hedefi seçiyor.
+- npm ci --prefix accounts --omit=dev --ignore-scripts ile kur. node build.mjs ve node --test test.mjs tests/*.mjs geçti. tests/accounts.py üç motorda geçti. Docker yerel denemesi için KURULUM.md içindeki npm_ca seçeneği kullanıldı.
+- Sıradaki iş çalışma alanı yönetici rolü, arayüzden davet, rol değiştirme ve üyelik sonlandırma. Sonrasında hesap kurtarma ve işletme paneli. WebKit editör sürüklemesi halen açık.

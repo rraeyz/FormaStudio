@@ -34,3 +34,11 @@ Normal içe aktarma bir bozuk proje varsa tüm dosyayı reddeder. Açılışta k
 ## Proje etkinlikleri
 
 Üst verideki activity dizisi son 100 işlem türü ve zaman damgasını içerir. Bilinmeyen işlem türleri, geçersiz tarihler ve fazladan alanlar içe alınmaz. Adlar gösterim sırasında projenin güncel verisinden okunur. Proje JSON dosyasına veya yayımlanan sayfalara katılmaz. Bir çalışma alanı kopyalandığında özgün etkinlik dizisi korunur.
+
+## İsteğe bağlı Studio hesapları
+
+Better Auth 1.7.32 doğrudan Node 24 DatabaseSync ile kayıt ve oturum deneyinde doğrulandı. Auth.js Core 0.41.3 daha küçük bir çekirdek sunuyor. Bu senaryoda parola, kullanıcı saklama ve oturum akışlarını birlikte sağladığı için Better Auth seçildi. Tek başına Argon2 veya WebAuthn kitaplığı hesap ve oturum katmanını karşılamıyor. Paketler yalnız accounts dizininde çözülür. Varsayılan Docker hedefi ve çevrimdışı editör kuruluma ihtiyaç duymaz.
+
+Sunucu kendi SQLite dosyasında Better Auth geçişlerini yalnız hesap modu açıkken uygular. Kullanıcı kimliği çalışma alanı yetkisi sağlamaz. Davet kabulü tek işlem içinde daveti tüketir ve account_members aracılığıyla bir üyeliğe bağlar. Üyelikteki rol ve süre her erişimde okunur. Proje yazımı sırasında izin ve revizyon yeniden kontrol edilir. Ekip anahtarı ve hesap erişimi alternatif yollardır. İsteklerde seçilen çalışma alanı sunucudaki üyelik listesinde bulunmalıdır.
+
+Hesap işlemleri yalnız izin verilen Better Auth uçlarına gönderilir. Arayüz aynı kaynaktan yüklenir. Tarayıcıdaki proje ve çalışma alanı yedeklerine hesap, oturum ve davet bilgileri eklenmez. SQLite yedeği özel veridir. Yetkileri ve oturumları yeniden etkinleştirmemek için geri yüklemede ilgili kayıtlar temizlenir.

@@ -68,3 +68,9 @@ Dosyaların izinleri 0600 olduğunda ilk Studio imajı /app/team.mjs okuma hatas
 ## Etkinlik geçmişi
 
 381 Node testi geçti. tests/dashboard.py Chromium, Firefox ve WebKit'te kopyalama, yeniden adlandırma, favori, arşiv, arşivden çıkarma, yedeği geri okuma ve işlem filtresini doğruladı. 320 pikselde iletişim kutusu taşmadı. tests/workspace.mjs geçersiz olaylar, sınırlı geçmiş, eski üst veriler ve özel alanların ayrımını sınadı.
+
+## Davetli Studio hesapları
+
+- Node 24 ile 381 test geçti. Chromium, Firefox ve WebKit üzerinde tests/accounts.py davet, kayıt, giriş, profil, parola değişikliği, yetki kontrolü, rol güncelleme, üyelik iptali, diğer oturumları kapatma, kayıt kapalıyken giriş ve yedekten dönüşü doğruladı.
+- Yerel deneme veritabanındaki yedekten dönünce eski oturum ve üyelikler çalışmadı. Yeniden giriş yapan hesap davetsiz proje görmedi.
+- İsteğe bağlı Docker hedefinde npm sertifika zinciri ilk kurulumda tanınmadı. Güvenilir sistem sertifikaları npm_ca derleme sırrıyla verildi. İmaj derlendi, uid 1000 ile çalıştı ve /team/account kayıt ayarını döndürdü. Gerçek e-posta veya üretim sunucusu kullanılmadı.

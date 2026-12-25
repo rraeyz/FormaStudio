@@ -279,3 +279,4 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .activity-feed b{color:var(--ink)}
 .activity-feed time{font-variant-numeric:tabular-nums;font-size:12px}
 @media(max-width:650px){.activity-feed li{grid-template-columns:1fr;gap:4px}}
+.account-form{float:none}

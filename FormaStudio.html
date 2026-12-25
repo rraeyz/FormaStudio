@@ -287,6 +287,7 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .activity-feed b{color:var(--ink)}
 .activity-feed time{font-variant-numeric:tabular-nums;font-size:12px}
 @media(max-width:650px){.activity-feed li{grid-template-columns:1fr;gap:4px}}
+.account-form{float:none}
 </style>
 </head>
 <body>
@@ -2022,7 +2023,13 @@ async function databaseTool(kind,live){
       try{
         validate(copy);
         // Never re-enable keys revoked after a snapshot was taken.
-        if(command==='restore'&&kind==='team')copy.exec('DELETE FROM members');
+        if(command==='restore'&&kind==='team'){
+          copy.exec('DELETE FROM members');
+          const has=copy.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name=?");
+          for(const table of ['account_members','session','verification']){
+            if(has.get(table))copy.exec('DELETE FROM "'+table+'"');
+          }
+        }
       }finally{copy.close();}
       linkSync(tmp,target);
       console.log('Doğrulandı · '+target);
@@ -2927,14 +2934,14 @@ function showcaseUI(){
 ;
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
-let teamKey='';
+let teamKey='',teamSpace='';
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
   dirty=unsaved.size>0;
   $('status').textContent=dirty?'Bekleyen proje · '+unsaved.size:'Ekip alanı';
 }
 async function teamApi(path='',body){
-  const headers={Authorization:'Bearer '+teamKey};
+  const headers=teamSpace?{'X-Forma-Space':teamSpace}:{Authorization:'Bearer '+teamKey};
   const options={headers,cache:'no-store'};
   if(body){
     headers['Content-Type']='application/json';
@@ -2952,7 +2959,10 @@ function teamDialog(){
   const run=fn=>async()=>{
     message.textContent='İşleniyor…';
     try{await fn();message.textContent='';}
-    catch(err){message.textContent=err.message;}
+    catch(err){
+      message.textContent=err.message;
+      if(teamSpace&&!list.children.length)list.append(button('Hesaptan çık',run(accountLogout),'wide'));
+    }
   };
   function load(id,path='',copy=false){
     return run(async()=>{
@@ -2992,17 +3002,28 @@ function teamDialog(){
         group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
       list.append(box);
     }
+    if(teamSpace){
+      list.append(button('Alan seçim ekranına dön',()=>{
+        if(dirty&&!confirm('Kaydedilmemiş değişiklikler var. Sekme yenilensin mi?'))return;
+        dirty=false;location.reload();
+      },'wide'),button('Hesaptan çık',run(accountLogout),'wide'));
+      return;
+    }
     list.append(button('Ekipten çık',()=>{
       if(dirty&&!confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?'))return;
       teamKey='';dirty=false;location.reload();
     },'wide'));
   }
   showDialog('Ekip alanı',el('p','Bu oturumda kayıt elle yapılır. Sayfayı yenilemeden önce bekleyen projeleri kaydet.'),button('Sekmedeki projeler ve JSON aktarımı',projectsDialog,'wide'),message,list);
-  if(teamKey)run(refreshList)();
-  else list.append(login,button('Bağlan',run(async()=>{
-    teamKey=login.value.trim();
-    try{await refreshList();}catch(err){teamKey='';throw err;}
-  }),'wide primary'));
+  if(teamKey||teamSpace)run(refreshList)();
+  else{
+    if(document.documentElement.dataset.accounts==='yes')
+      list.append(button('Ekip hesabı',accountsDialog,'primary wide'),el('p','Veya mevcut ekip anahtarınla bağlan.'));
+    list.append(login,button('Bağlan',run(async()=>{
+      teamKey=login.value.trim();
+      try{await refreshList();}catch(err){teamKey='';throw err;}
+    }),'wide primary'));
+  }
 }
 
 ;

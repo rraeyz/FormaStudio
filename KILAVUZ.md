@@ -176,3 +176,7 @@ Medya kütüphanesi yerel çalışma alanına özeldir. Tam JSON yedeğinde kull
 ### Etkinlik geçmişi
 
 **Projeler → Etkinlik geçmişi** içinde proje ve işlem türüyle filtrele. Her proje için son 100 işlem saklanır. Ad değişikliği, çoğaltma, klasör taşıma, arşivleme, favoriler ve sürüm işlemleri burada görünür. Kayıtlar projenin güncel adıyla gösterilir. Eski adlar ve notlar geçmişe kopyalanmaz. Liste tam JSON yedeğiyle taşınır. Eski yedeklerde geçmiş boş başlar. Bu liste yerel çalışma alanına aittir.
+
+### Ekip hesabıyla çalışma
+
+Sunucuda hesap modu etkinse **Ekip → Ekip hesabı** bölümünü kullan. Yeni hesap için yöneticinin verdiği davet kodu gerekir. Daha önce hesap açtıysan giriş yap, gerekiyorsa yeni daveti kabul et ve çalışma alanını seç. Görünen adını ve parolanı profilinden değiştirebilirsin. Sayfayı yenilemeden veya alan değiştirmeden önce ekip çalışmalarını kaydet. Diğer cihazları kapatmak için hesap ekranında **Diğer oturumları kapat** düğmesini kullan.

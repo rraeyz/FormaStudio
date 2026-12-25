@@ -33,3 +33,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Temiz Docker birimlerinde Studio ile üretilen mağazayı yönetici yetkisi olmadan çalıştır.
 - [x] 32 görsellik JSON içeriğini ikinci tarayıcı profilinde birebir karşılaştır.
 - [x] Yerel etkinlikleri ad ve özel içerik kopyalamadan kaydet ve tam yedeğe dahil et.
+- [x] Davetli kullanıcı kaydı, oturum ve editör/okuyucu rolüyle ekip erişimi.

@@ -25,3 +25,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Müşteri dizini | Kısmen çalışıyor | Proje bilgileri ada göre gruplanıyor. Kalıcı müşteri hesabı yok |
 | Yerel medya | Çalışıyor ve doğrulandı | Üç motorda yükleme, arama, açıklama, aynı içeriği ayırma ve yedek |
 | Proje etkinlikleri | Çalışıyor ve doğrulandı | Yerel işlem geçmişi, filtreleme, tam JSON yedeği ve yeniden açılış |
+| İsteğe bağlı Studio hesabı | Kısmen çalışıyor | Davet, profil, oturum, parola değişikliği ve ekip yetkileri geçti. Parola kurtarma, e-posta doğrulama ve ikinci faktör eksik |

@@ -1,0 +1,7 @@
+services:
+  studio:
+    build:
+      target: accounts
+    environment:
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET gerekli}
+      FORMA_REGISTRATION: ${FORMA_REGISTRATION:-0}

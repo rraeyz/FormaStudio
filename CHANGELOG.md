@@ -23,3 +23,4 @@
 - Yerel medya kütüphanesinden kapak, mobil görsel, logo ve kart fotoğrafı seçimi eklendi.
 - Yalnız sahibinin okuyabildiği kaynaklarla Docker imajı üretildiğinde oluşan erişim hatası Studio ve sunuculu paketlerde giderildi.
 - Proje merkezinde işlem türüne ve projeye göre filtrelenebilen yerel etkinlik geçmişi eklendi.
+- Davetli Studio hesapları, profil, parola değişikliği, oturum kapatma ve ekip rollerini değiştirme eklendi. Anahtarlı ve çevrimdışı kullanım korunuyor.
