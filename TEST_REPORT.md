@@ -146,3 +146,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Kart efektleri
 391 Node testi geçti. tests/inspector.py üç motorda indirilen HTML içinde 12 genişlikte yazı tipi, harf aralığı ve opaklığı doğruladı. Hareket tercihi açık ve kapalıyken yükselme test edildi. Filtreler için CSS üretimi doğrulandı. [Telefon çıktısı](docs/kart-telefon.png)
+
+### Özel ekran sınırları
+392 Node testi geçti. Chromium, Firefox ve WebKit ile tests/inspector.py sırasız sınırların engellenmesini, sıfırlamayı, geri almayı, yeniden açmayı ve ikinci HTML çıktısında 390, 820, 821, 1120, 1121, 1440 pikselde iki kartın ölçümünü doğruladı.

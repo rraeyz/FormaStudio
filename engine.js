@@ -1,12 +1,13 @@
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
 function cardRules(block,id){
-  const ranges={base:'',tablet:'(min-width:681px) and (max-width:1024px)',phone:'(max-width:680px)'};
   const shadows={none:'none',soft:'0 6px 20px #14204a1c',deep:'0 12px 32px #14204a33',hard:'5px 5px 0 #14204a66'};
   const fonts={sans:'Arial,sans-serif',serif:'Georgia,serif',mono:'monospace'};
   let css='';
   block.rows.forEach((row,index)=>{
     if(row.hidden||!row.cardStyle)return;
+    const {phone,tablet}=cardBreaks(row.cardBreaks);
+    const ranges={base:'',tablet:`(min-width:${phone+1}px) and (max-width:${tablet}px)`,phone:`(max-width:${phone}px)`};
     const selector='#'+id+' .rows>[data-row="'+index+'"]';
     for(const [device,style] of Object.entries(cleanCardStyle(row.cardStyle))){
       const box=[],title=[],text=[],image=[];

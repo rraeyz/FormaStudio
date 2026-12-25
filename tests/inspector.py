@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
     for width in (320,390,768,1440):
         page.set_viewport_size({"width":width,"height":940})
         assert page.evaluate("""() => {
-            const form=document.querySelector('.card-inspector form').getBoundingClientRect();
+            const form=document.querySelector('.card-inspector > form').getBoundingClientRect();
             const tree=document.querySelector('.layer-list').getBoundingClientRect();
             return form.bottom<=tree.top && form.height>100;
         }"""),width
@@ -97,5 +97,33 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
     expect(cards.first).to_have_css("translate","0px -4px")
     output.emulate_media(reduced_motion="reduce")
     expect(cards.first).to_have_css("translate","none")
+    page.keyboard.press("Escape")
+    page.get_by_text("Ekran sınırları",exact=True).click()
+    phone=page.get_by_label("Telefon üst sınırı (px)")
+    tablet=page.get_by_label("Tablet üst sınırı (px)")
+    phone.fill("820")
+    tablet.fill("810")
+    click("Sınırları uygula")
+    assert not tablet.evaluate("el=>el.validity.valid")
+    tablet.fill("1120")
+    click("Sınırları uygula")
+    click("680 ve 1024 px değerlerine dön")
+    expect(phone).to_have_value("680")
+    click("Geri al")
+    expect(phone).to_have_value("820")
+    page.wait_for_function("!saving && !dirty")
+    page.reload()
+    enter()
+    scope.select_option("tablet")
+    expect(page.frame_locator("#preview").locator("[data-row] h3").first).to_have_css("font-size","24px")
+    click("Dışa aktar ↓")
+    with page.expect_download() as download:
+        click("Bu sayfa · HTML indir")
+    download.value.save_as(Path(tmp)/"custom.html")
+    output.goto(site+"custom.html")
+    for width,size in [(390,18),(820,18),(821,24),(1120,24),(1121,30),(1440,30)]:
+        output.set_viewport_size({"width":width,"height":940})
+        for i in (0,1):
+            expect(cards.nth(i).locator("h3")).to_have_css("font-size",str(size)+"px")
     assert not errors,errors
     browser.close()

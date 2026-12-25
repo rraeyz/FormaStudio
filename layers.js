@@ -215,9 +215,21 @@ function layerInspector(rows){
     cardDevice=value;refreshFields();
     const width={base:'100%',tablet:'768px',phone:'390px'}[value];
     document.querySelector('[data-width="'+width+'"]')?.click();
+    const selected=rows.filter(row=>layerSelection.has(row.layerId));
+    if(value!=='base'&&selected.some(r=>r.cardBreaks)){
+      const limits=selected.map(row=>cardBreaks(row.cardBreaks));
+      const max=Math.min(...limits.map(item=>item[value]));
+      const min=value==='phone'?320:Math.max(...limits.map(item=>item.phone))+1;
+      if(min<=max){
+        const target=Math.max(min,Math.min(max,parseInt(width)));
+        frame.dataset.device=(target+frame.offsetWidth-frame.clientWidth)+'px';
+        frame.style.width=frame.dataset.device;
+      }
+    }
     frame.contentDocument?.querySelector('[data-selected]')?.scrollIntoView({block:'center'});
   });
-  box.append(heading,device,form);
+  const limits=el('details','','card-limits');
+  box.append(heading,limits,device,form);
   box.open=cardInspectorOpen;
   box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
   const names={padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
@@ -226,6 +238,7 @@ function layerInspector(rows){
     const selection=rows.filter(row=>layerSelection.has(row.layerId));
     box.hidden=!selection.length;
     if(!selection.length)return;
+    cardLimitFields(limits,selection);
     const styles=selection.map(row=>cleanCardStyle(row.cardStyle));
     const values=styles.map(style=>style[cardDevice]||{});
     const inherited=key=>{
@@ -481,4 +494,39 @@ function gridInspector(page){
     container.append(settings);
   }
   return {container,refresh};
+}
+
+function cardLimitFields(panelBox,selection){
+  const pairs=selection.map(r=>cardBreaks(r.cardBreaks));
+  const form=el('form'),inputs={};
+  const caption=el('summary','Ekran sınırları');
+  const message=el('p','Yalnızca seçili kartların biçimini etkiler. Sınırlar aralığa dahildir.');
+  panelBox.replaceChildren(caption,message,form);
+  for(const [key,title,min,max] of [['phone','Telefon üst sınırı',320,960],['tablet','Tablet üst sınırı',321,1920]]){
+    const same=pairs.every(pair=>pair[key]===pairs[0][key]);
+    const fieldBox=field(title+' (px)',same?pairs[0][key]:'',()=>inputs.tablet.setCustomValidity(''),'number');
+    const input=inputs[key]=fieldBox.firstElementChild;
+    Object.assign(input,{min,max,required:true,placeholder:'Farklı'});
+    form.append(fieldBox);
+  }
+  function apply(reset){
+    const limits={phone:inputs.phone.valueAsNumber,tablet:inputs.tablet.valueAsNumber};
+    if(!reset&&limits.phone>=limits.tablet){
+      inputs.tablet.setCustomValidity('Tablet sınırı telefon sınırından büyük olmalı.');
+      inputs.tablet.reportValidity();return;
+    }
+    change((p,q)=>{
+      for(const b of q.blocks)for(const row of b.rows)if(layerSelection.has(row.layerId)){
+        if(reset)delete row.cardBreaks;
+        else row.cardBreaks={...limits};
+      }
+    });
+    const next=panel.querySelector('.card-limits');
+    next.open=true;next.querySelector('summary').focus({preventScroll:true});
+  }
+  form.onsubmit=event=>{event.preventDefault();apply(false);};
+  const save=el('button','Sınırları uygula','primary wide');
+  const reset=button('680 ve 1024 px değerlerine dön',()=>apply(true),'wide');
+  reset.type='button';
+  form.append(save,reset);
 }

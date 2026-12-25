@@ -54,3 +54,4 @@
 - Ekip müşterisi için yalnızca seçilen proje sürümünü açan sınırlı rol eklendi.
 - Paylaşılan sürümlere müşteri onayı, düzeltme isteği ve yöneticinin görebildiği değerlendirme geçmişi eklendi.
 - Kartlara yazı tipi, harf aralığı, gri tonlama, parlaklık, opaklık, keskin gölge ve etkileşim seçenekleri eklendi.
+- Seçili kartların telefon ve tablet sınırlarını bağımsız ayarlama ve sıfırlama eklendi.

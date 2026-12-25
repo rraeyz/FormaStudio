@@ -324,3 +324,6 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .grid-tools [aria-pressed=true]{background:var(--accent,#5140cf);color:white}
 .client-review{margin-top:10px;border-left:3px solid #7364db;padding:5px 12px;overflow-wrap:anywhere}
 .client-review p{white-space:pre-wrap}
+.card-limits{margin:10px 0;border-block:1px solid var(--line);padding:10px 0}
+.card-limits summary{cursor:pointer;font-weight:600}
+.card-limits form{display:grid;gap:8px}

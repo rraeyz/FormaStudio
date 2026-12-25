@@ -370,3 +370,16 @@ test('Card effects preserve zero overrides and discard invalid device values',()
     'font-family:Georgia,serif','prefers-reduced-motion:no-preference','translate:0 -4px'])
     assert.ok(html.includes(value),value);
 });
+
+test('Independent card breakpoints survive import and reject unordered limits',()=>{
+  const p=fresh(0),rows=p.pages[0].blocks[1].rows;
+  for(const row of rows)row.cardStyle={phone:{title:18},tablet:{title:26}};
+  rows[0].cardBreaks={phone:820,tablet:1120};
+  rows[1].cardBreaks={phone:940,tablet:810};
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(structuredClone(clean.pages[0].blocks[1].rows[1].cardBreaks),{phone:680,tablet:1024});
+  const html=render(clean);
+  assert.ok(html.includes('@media(min-width:821px) and (max-width:1120px)'));
+  assert.ok(html.includes('@media(max-width:820px)'));
+  assert.ok(!html.includes('@media(max-width:940px)'));
+});

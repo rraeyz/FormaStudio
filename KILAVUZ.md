@@ -224,3 +224,5 @@ Ekip hesabında müşteri olarak paylaşılan sürümü incele. Ekip alanında *
 Yönetici olarak **Üyeleri yönet** ekranında listeyi yenile. Müşteri satırında önceki değerlendirmeler ve güncel sürümün durumu bulunur. Yeni bir sürüm paylaştığında önceki onay yeni sürüme taşınmaz. Üyeliği kaldırmak bağlı kararları da siler. Geçmişi tutmak istiyorsan üyeliği duraklat.
 
 **Öğe biçimi** içinde yazı tipi, başlık harf aralığı, kart opaklığı, görsel parlaklığı ve gri tonlama ayarları her cihaz aralığına ayrı uygulanabilir. Etkileşim için yükselme veya çerçeve seçebilirsin. Yükselme, hareket azaltma tercihini izler. Renk kontrastı hesabı opak renkleri temel alır. Saydam kartları sitenin gerçek zemini üzerinde ayrıca kontrol et.
+
+**Öğe biçimi → Ekran sınırları** içinde telefon üst sınırını 320–960 piksel, tablet üst sınırını daha büyük bir değerle en fazla 1920 piksel olarak kaydet. Örneğin 820 ve 1120 seçilirse 820 dahil telefon, 821–1120 tablet, daha geniş ekranlarda ortak biçim geçerlidir. Sınırlar yalnızca seçilen kartların biçimlerini etkiler. **680 ve 1024 px değerlerine dön** ile biçimlerini silmeden varsayılan aralıkları geri getirebilirsin.

@@ -429,6 +429,12 @@ function styling(b){
 // Only these properties and bounded primitive values can reach the stylesheet.
 const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
 const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
+function cardBreaks(value){
+  const {phone,tablet}=value||{};
+  if(Number.isInteger(phone)&&phone>=320&&phone<=960&&
+    Number.isInteger(tablet)&&tablet>phone&&tablet<=1920)return {phone,tablet};
+  return {phone:680,tablet:1024};
+}
 function cleanCardStyle(input){
   const style={};
   for(const device of Object.keys(cardDevices)){
@@ -452,7 +458,7 @@ function cleanCardStyle(input){
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
   const details=Object.fromEntries(['subcategory','shade','size'].map(k=>[k,typeof r[k]==='string'?r[k].trim().slice(0,80):'']));
-  return {...box(r),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),...(r.cardBreaks?{cardBreaks:cardBreaks(r.cardBreaks)}:{}),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];

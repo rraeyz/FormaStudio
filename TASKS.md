@@ -64,3 +64,4 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Müşteri rolüyle seçili sürümü paylaşma ve güncelleme.
 - [x] Sürüm bazında müşteri kararlarını saklama ve gösterme.
 - [x] Kart efektlerini ve cihaz ayarlarını bağımsız çıktıda denetle.
+- [x] Kart kırılımlarını özel genişliklerle doğrula.

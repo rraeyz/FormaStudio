@@ -132,3 +132,6 @@ team.js, team.mjs, accounts/server.mjs, accounts/ui.js, studio.css, FormaStudio.
 
 ## P2 · Kart efektleri
 model.js, engine.js, layers.js, FormaStudio.html, tests/inspector.py ve tests/site.mjs güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/inspector.py geçti. Opaklık sonrası gerçek kontrast ölçülmüyor. Sırada kart bazında özel ekran aralıklarını doğrulama ve çıktı desteği var.
+
+## P2 · Özel ekran sınırları
+model.js, engine.js, layers.js, studio.css, FormaStudio.html, tests/inspector.py ve tests/site.mjs güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/inspector.py geçti. Sayfa ve bölüm yerleşimi önceki sınırları korur. Sırada kart biçimlerini tekrar kullanılabilir varyant olarak kaydetme var.

@@ -332,6 +332,9 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .grid-tools [aria-pressed=true]{background:var(--accent,#5140cf);color:white}
 .client-review{margin-top:10px;border-left:3px solid #7364db;padding:5px 12px;overflow-wrap:anywhere}
 .client-review p{white-space:pre-wrap}
+.card-limits{margin:10px 0;border-block:1px solid var(--line);padding:10px 0}
+.card-limits summary{cursor:pointer;font-weight:600}
+.card-limits form{display:grid;gap:8px}
 </style>
 </head>
 <body>
@@ -945,6 +948,12 @@ function styling(b){
 // Only these properties and bounded primitive values can reach the stylesheet.
 const cardBounds={padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
 const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
+function cardBreaks(value){
+  const {phone,tablet}=value||{};
+  if(Number.isInteger(phone)&&phone>=320&&phone<=960&&
+    Number.isInteger(tablet)&&tablet>phone&&tablet<=1920)return {phone,tablet};
+  return {phone:680,tablet:1024};
+}
 function cleanCardStyle(input){
   const style={};
   for(const device of Object.keys(cardDevices)){
@@ -968,7 +977,7 @@ function cleanCardStyle(input){
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
   const details=Object.fromEntries(['subcategory','shade','size'].map(k=>[k,typeof r[k]==='string'?r[k].trim().slice(0,80):'']));
-  return {...box(r),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  return {...box(r),...(r.cardBreaks?{cardBreaks:cardBreaks(r.cardBreaks)}:{}),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];
@@ -1813,12 +1822,13 @@ function editionMark(key){
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
 function cardRules(block,id){
-  const ranges={base:'',tablet:'(min-width:681px) and (max-width:1024px)',phone:'(max-width:680px)'};
   const shadows={none:'none',soft:'0 6px 20px #14204a1c',deep:'0 12px 32px #14204a33',hard:'5px 5px 0 #14204a66'};
   const fonts={sans:'Arial,sans-serif',serif:'Georgia,serif',mono:'monospace'};
   let css='';
   block.rows.forEach((row,index)=>{
     if(row.hidden||!row.cardStyle)return;
+    const {phone,tablet}=cardBreaks(row.cardBreaks);
+    const ranges={base:'',tablet:`(min-width:${phone+1}px) and (max-width:${tablet}px)`,phone:`(max-width:${phone}px)`};
     const selector='#'+id+' .rows>[data-row="'+index+'"]';
     for(const [device,style] of Object.entries(cleanCardStyle(row.cardStyle))){
       const box=[],title=[],text=[],image=[];
@@ -4622,9 +4632,21 @@ function layerInspector(rows){
     cardDevice=value;refreshFields();
     const width={base:'100%',tablet:'768px',phone:'390px'}[value];
     document.querySelector('[data-width="'+width+'"]')?.click();
+    const selected=rows.filter(row=>layerSelection.has(row.layerId));
+    if(value!=='base'&&selected.some(r=>r.cardBreaks)){
+      const limits=selected.map(row=>cardBreaks(row.cardBreaks));
+      const max=Math.min(...limits.map(item=>item[value]));
+      const min=value==='phone'?320:Math.max(...limits.map(item=>item.phone))+1;
+      if(min<=max){
+        const target=Math.max(min,Math.min(max,parseInt(width)));
+        frame.dataset.device=(target+frame.offsetWidth-frame.clientWidth)+'px';
+        frame.style.width=frame.dataset.device;
+      }
+    }
     frame.contentDocument?.querySelector('[data-selected]')?.scrollIntoView({block:'center'});
   });
-  box.append(heading,device,form);
+  const limits=el('details','','card-limits');
+  box.append(heading,limits,device,form);
   box.open=cardInspectorOpen;
   box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
   const names={padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
@@ -4633,6 +4655,7 @@ function layerInspector(rows){
     const selection=rows.filter(row=>layerSelection.has(row.layerId));
     box.hidden=!selection.length;
     if(!selection.length)return;
+    cardLimitFields(limits,selection);
     const styles=selection.map(row=>cleanCardStyle(row.cardStyle));
     const values=styles.map(style=>style[cardDevice]||{});
     const inherited=key=>{
@@ -4888,6 +4911,41 @@ function gridInspector(page){
     container.append(settings);
   }
   return {container,refresh};
+}
+
+function cardLimitFields(panelBox,selection){
+  const pairs=selection.map(r=>cardBreaks(r.cardBreaks));
+  const form=el('form'),inputs={};
+  const caption=el('summary','Ekran sınırları');
+  const message=el('p','Yalnızca seçili kartların biçimini etkiler. Sınırlar aralığa dahildir.');
+  panelBox.replaceChildren(caption,message,form);
+  for(const [key,title,min,max] of [['phone','Telefon üst sınırı',320,960],['tablet','Tablet üst sınırı',321,1920]]){
+    const same=pairs.every(pair=>pair[key]===pairs[0][key]);
+    const fieldBox=field(title+' (px)',same?pairs[0][key]:'',()=>inputs.tablet.setCustomValidity(''),'number');
+    const input=inputs[key]=fieldBox.firstElementChild;
+    Object.assign(input,{min,max,required:true,placeholder:'Farklı'});
+    form.append(fieldBox);
+  }
+  function apply(reset){
+    const limits={phone:inputs.phone.valueAsNumber,tablet:inputs.tablet.valueAsNumber};
+    if(!reset&&limits.phone>=limits.tablet){
+      inputs.tablet.setCustomValidity('Tablet sınırı telefon sınırından büyük olmalı.');
+      inputs.tablet.reportValidity();return;
+    }
+    change((p,q)=>{
+      for(const b of q.blocks)for(const row of b.rows)if(layerSelection.has(row.layerId)){
+        if(reset)delete row.cardBreaks;
+        else row.cardBreaks={...limits};
+      }
+    });
+    const next=panel.querySelector('.card-limits');
+    next.open=true;next.querySelector('summary').focus({preventScroll:true});
+  }
+  form.onsubmit=event=>{event.preventDefault();apply(false);};
+  const save=el('button','Sınırları uygula','primary wide');
+  const reset=button('680 ve 1024 px değerlerine dön',()=>apply(true),'wide');
+  reset.type='button';
+  form.append(save,reset);
 }
 
 ;
