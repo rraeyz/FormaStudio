@@ -31,8 +31,8 @@ async function databaseTool(kind,live){
       try{
         validate(copy);
         // Never re-enable keys revoked after a snapshot was taken.
-        if(command==='restore'&&kind==='team'){
-          copy.exec('DELETE FROM members');
+        if(command==='restore'){
+          if(kind==='team')copy.exec('DELETE FROM members');
           const has=copy.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name=?");
           for(const table of ['account_members','session','verification']){
             if(has.get(table))copy.exec('DELETE FROM "'+table+'"');

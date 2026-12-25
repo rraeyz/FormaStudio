@@ -33,3 +33,5 @@
 - İşletme paneli etkin hizmetlere göre düzenlendi. Talep durumları SQLite geçmişine kaydediliyor.
 
 - İşletme talepleri SQLite üzerinden aranabiliyor ve tarihe göre sıralanabiliyor. Panel 24 kayıtlık sayfalar kullanıyor.
+
+- Sunuculu mağazaya isteğe bağlı müşteri kaydı, profil, parola değişimi ve kişisel sipariş geçmişi eklendi.

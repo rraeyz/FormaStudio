@@ -832,7 +832,9 @@ function serviceControls(p){
   panel.append(el('hr'),el('h3','Sunucu hizmetleri'),
     el('p','Bu formlar yalnızca sunuculu ZIP paketinde çalışır. Önizleme ve statik çıktılar veri toplamaz.'),
     enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Randevu takvimi'));
-  if(s.orders)panel.append(enabled('paytr','PayTR ile ödeme'),
+  if(s.orders)panel.append(enabled('customers','Müşteri hesapları ve sipariş geçmişi'),
+    el('p','Hesaplı mağaza için sunucuda paket kurulumu ve ayrı bir anahtar gerekir. Misafir siparişi açık kalır.'),
+    enabled('paytr','PayTR ile ödeme'),
     el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
   if(s.book){
     panel.append(numeric('start','Açılış · Türkiye saati',0,23),

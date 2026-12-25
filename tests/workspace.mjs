@@ -42,13 +42,14 @@ test('Reusable templates omit private fields, hidden rows and live service setti
   const raw=fresh(7);
   for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
     'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])raw[key]='PRIVATE';
-  Object.assign(raw,{book:true,inbox:true,orders:true,paytr:true});
+  Object.assign(raw,{book:true,inbox:true,orders:true,customers:true,paytr:true});
   const row=raw.pages[0].blocks[1].rows[0];
   row.hidden=true;row.body='PRIVATE';
   const template=verifyTemplate({name:'  Vitrin  ',project:raw});
   assert.equal(template.name,'Vitrin');
   assert.doesNotMatch(JSON.stringify(template),/PRIVATE/);
   assert.equal(template.project.orders,false);
+  assert.equal(template.project.customers,false);
   assert.equal(template.project.paytr,false);
   assert.equal(raw.client,'PRIVATE');
   assert.equal(raw.pages[0].blocks[1].rows[0].body,'PRIVATE');

@@ -198,3 +198,16 @@ test('Variant stocks require unique product keys and retain color and size',()=>
   rows[0].sku=rows[1].sku;
   assert.throws(()=>serverEntries(p),/Tekrarlanan/);
 });
+
+test('Customer accounts are opt-in for shop exports only',()=>{
+  for(const value of [undefined,false,'true',true]){
+    const files=serverEntries({...shop(),customers:value});
+    const enabled=value===true;
+    for(const name of ['package.json','customers.mjs','public/customer.js','public/hesabim.html'])
+      assert.equal(files.has(name),enabled);
+    assert.equal(files.get('compose.yaml').includes('FORMA_CUSTOMER_SECRET'),enabled);
+    assert.equal(files.get('Dockerfile').includes('npm install'),enabled);
+    assert.equal(JSON.parse(files.get('config.json')).customers,enabled);
+  }
+  assert.equal(serverEntries({...shop(),orders:false,inbox:true,customers:true}).has('package.json'),false);
+});

@@ -754,7 +754,7 @@ function scheduleError(s){
   return '';
 }
 function studioOptions(p){
-  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,paytr:p.orders===true&&p.paytr===true,
+  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
@@ -1041,7 +1041,7 @@ function templateProject(source){
   for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
     'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])project[key]='';
   project.phase=phases[0];
-  project.book=project.inbox=project.orders=project.paytr=false;
+  project.book=project.inbox=project.orders=project.customers=project.paytr=false;
   for(const page of project.pages)for(const block of page.blocks){
     block.rows=block.rows.filter(row=>!row.hidden);
   }
@@ -2031,8 +2031,8 @@ async function databaseTool(kind,live){
       try{
         validate(copy);
         // Never re-enable keys revoked after a snapshot was taken.
-        if(command==='restore'&&kind==='team'){
-          copy.exec('DELETE FROM members');
+        if(command==='restore'){
+          if(kind==='team')copy.exec('DELETE FROM members');
           const has=copy.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name=?");
           for(const table of ['account_members','session','verification']){
             if(has.get(table))copy.exec('DELETE FROM "'+table+'"');
@@ -2226,6 +2226,7 @@ async function runService(){
     else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
   }
+  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin):null;
   const admin=process.env.FORMA_ADMIN_KEY;
   async function dashboard(req,res,json){
     if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
@@ -2302,6 +2303,8 @@ async function runService(){
     };
     try{
       const url=new URL(req.url,'http://localhost');
+      if(customers&&(url.pathname==='/api/customer'||url.pathname.startsWith('/api/auth/')))
+        return await customers.route(req,res,url,json);
       if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
@@ -2313,7 +2316,7 @@ async function runService(){
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path))return json(404,{error:'Bulunamadı.'});
         const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',xml:'application/xml',txt:'text/plain'};
-        if(path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
+        if(path==='hesabim.html'||path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
         const file=readFileSync(new URL('public/'+path,root));
         res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(file);
       }
@@ -2373,6 +2376,12 @@ async function runService(){
           ids.add(item.id);lines.push({...products.get(item.id),qty:item.qty});
         }
       }
+      let owner;
+      if(kind==='orders'&&customers&&data.customer){
+        owner=await customers.user(req);
+        if(!owner||owner.id!==data.customer||owner.email!==email.trim())
+          return json(409,{error:'Hesap değişti. Sayfayı yenile ve sipariş bilgilerini kontrol et.'});
+      }
       const pay=config.paytr&&kind==='orders';
       const amount=pay?lines.reduce((sum,i)=>sum+i.minor*i.qty,0):0;
       if(pay){
@@ -2395,6 +2404,7 @@ async function runService(){
         if(pay)db.prepare("INSERT INTO payments VALUES(?,?,?,?,'pending',?,?,?)").run(ref,ref.replaceAll('-',''),amount,mode,Date.now()+45*60000,data.address,data.phone);
         if(kind==='book')db.prepare('INSERT INTO durations VALUES(?,?)').run(ref,config.duration);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
+        if(owner)db.prepare('INSERT INTO customer_orders(ref,customer) VALUES(?,?)').run(ref,owner.id);
         db.exec('COMMIT');
       }catch(e){db.exec('ROLLBACK');throw e;}
       if(pay){
@@ -2412,6 +2422,189 @@ async function runService(){
   server.listen(Number(process.env.PORT||3000),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));
 }
 
+
+// Serialized only for shops that opt into customer accounts.
+async function customerService(db,origin){
+  const secret=process.env.FORMA_CUSTOMER_SECRET;
+  if(!origin||new URL(origin).origin!==origin||
+    !(/^https:\/\//.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))
+    throw Error('PUBLIC_ORIGIN için HTTPS veya yerel HTTP adresi gerekli.');
+  if(!secret||secret.length<32)throw Error('FORMA_CUSTOMER_SECRET için en az 32 karakterlik bağımsız bir anahtar gerekli.');
+  const {betterAuth}=await import('better-auth');
+  const {getMigrations}=await import('better-auth/db/migration');
+  const {fromNodeHeaders,toNodeHandler}=await import('better-auth/node');
+  const options={
+    database:db,baseURL:origin,secret,appName:'Mağaza',telemetry:{enabled:false},
+    emailAndPassword:{enabled:true,minPasswordLength:12},
+    session:{expiresIn:7*86400,disableSessionRefresh:true},
+    advanced:{cookiePrefix:'forma-shop',useSecureCookies:origin.startsWith('https:'),
+      ipAddress:{ipAddressHeaders:['x-shop-address']}},rateLimit:{enabled:true}
+  };
+  await (await getMigrations(options)).runMigrations();
+  db.exec(`CREATE TABLE IF NOT EXISTS customer_orders(
+    ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+    customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
+    CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
+  const auth=betterAuth(options),handle=toNodeHandler(auth);
+  const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,s.carrier,s.tracking,p.state AS payment
+    FROM customer_orders c JOIN requests r ON r.id=c.ref
+    LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
+    WHERE c.customer=? AND r.kind='orders' ORDER BY r.created DESC,r.id DESC LIMIT 21 OFFSET ?`);
+  const allowed=new Set(['sign-up/email','sign-in/email','sign-out','update-user','change-password','revoke-other-sessions']
+    .map(action=>'/api/auth/'+action));
+  async function user(req){
+    return (await auth.api.getSession({headers:fromNodeHeaders(req.headers)}))?.user;
+  }
+  async function route(req,res,url,json){
+    if(req.method==='POST'&&allowed.has(url.pathname)){
+      if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
+        return json(403,{error:'Site adresi doğrulanamadı.'});
+      req.headers['x-shop-address']=req.socket.remoteAddress;
+      res.setHeader('Cache-Control','no-store');
+      return handle(req,res);
+    }
+    if(req.method!=='GET'||url.pathname!=='/api/customer')return json(404,{error:'Bulunamadı.'});
+    const current=await user(req);
+    if(!current)return json(200,{customer:null});
+    const {id,name,email}=current;
+    const result={customer:{id,name,email}};
+    if(url.searchParams.has('page')){
+      const page=Number(url.searchParams.get('page'));
+      if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
+      const rows=history.all(id,(page-1)*20);
+      result.more=rows.length>20;
+      result.orders=rows.slice(0,20).map(row=>({...row,items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
+    }
+    return json(200,result);
+  }
+  return {route,user};
+}
+
+function customerCheckout(){
+  const form=document.querySelector('form[data-kind="orders"]');
+  if(!form)return;
+  const link=document.createElement('a'),note=document.createElement('p');
+  link.href='/hesabim.html';link.textContent='Giriş yap veya hesap oluştur';
+  form.querySelector('h3').after(link,note);
+  const owner=document.createElement('input');
+  owner.type='hidden';owner.name='customer';form.append(owner);
+  async function load(){
+    const email=form.elements.email,name=form.elements.name;
+    owner.value=owner.defaultValue='';
+    if(email.readOnly){
+      email.readOnly=false;email.value=email.defaultValue='';name.value=name.defaultValue='';
+    }
+    link.textContent='Giriş yap veya hesap oluştur';
+    note.textContent='Misafir olarak da sipariş verebilirsin.';
+    try{
+      const {customer}=await (await fetch('/api/customer',{cache:'no-store'})).json();
+      if(!customer)return;
+      link.textContent='Hesabım ve siparişlerim';
+      note.textContent='Sipariş bu hesaba kaydedilecek.';
+      owner.value=owner.defaultValue=customer.id;
+      email.value=email.defaultValue=customer.email;email.readOnly=true;
+      name.value=name.defaultValue=customer.name;
+    }catch{note.textContent='Hesap bilgisi alınamadı. Sipariş misafir olarak gönderilecek.';}
+  }
+  window.addEventListener('pageshow',load);
+}
+
+function customerUI(){
+  const $=id=>document.getElementById(id);
+  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
+  const labels={new:'Alındı',confirm:'Onaylandı',complete:'Tamamlandı',cancel:'İptal edildi',shipped:'Kargoda',
+    pending:'Ödeme bekleniyor',paid:'Ödendi',test:'Test ödemesi',review:'Ödeme inceleniyor',failed:'Ödeme başarısız',expired:'Süre doldu'};
+  let page=1,register=false;
+  async function run(fn){
+    if($('area').inert)return;
+    $('area').inert=true;$('notice').textContent='İşleniyor…';
+    try{$('notice').textContent=await fn()||'';}
+    catch(err){$('notice').textContent=err instanceof TypeError?'Bağlantıyı kontrol edip tekrar dene.':err.message;}
+    finally{$('area').inert=false;}
+  }
+  async function send(action,body={}){
+    const response=await fetch('/api/auth/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(response.status===429)throw Error('Çok fazla deneme yaptın. Biraz bekle.');
+    if(!response.ok)throw Error(action==='sign-in/email'?'E-posta veya parola geçersiz.':'İşlem tamamlanamadı. Bilgilerini kontrol et.');
+  }
+  function mode(create){
+    register=create;
+    $('title').textContent=$('submit').textContent=create?'Hesap oluştur':'Giriş yap';
+    $('toggle').textContent=create?'Zaten üyeyim':'Yeni hesap oluştur';
+    $('name').hidden=!create;$('name').querySelector('input').disabled=!create;
+    $('password').autocomplete=create?'new-password':'current-password';
+  }
+  async function load(target=1){
+    const res=await fetch('/api/customer?page='+target,{cache:'no-store'});
+    if(!res.ok)throw Error('Siparişler alınamadı.');
+    const {customer,orders,more}=await res.json();
+    $('login').hidden=!!customer;$('profile').hidden=!customer;$('orders').replaceChildren();
+    if(!customer){mode(false);return;}
+    page=target;
+    $('title').textContent='Hesabım';
+    $('identity').textContent=customer.email;
+    $('display').value=customer.name;
+    $('prev').disabled=page===1;$('next').disabled=!more;
+    $('pages').hidden=page===1&&!more;
+    if(!orders.length)$('orders').append(node('p','Bu hesapla henüz sipariş vermedin. Misafir siparişlerini mağazadaki takip koduyla sorgulayabilirsin.'));
+    for(const order of orders){
+      const card=node('article','');
+      card.append(node('strong',[labels[order.status],labels[order.payment]].filter(Boolean).join(' · ')),
+        node('p',new Date(order.created).toLocaleString('tr-TR')),node('small','Takip kodu · '+order.id));
+      for(const item of order.items)card.append(node('p',item.qty+' × '+item.name+' · '+item.price));
+      if(order.tracking)card.append(node('p','Kargo · '+order.carrier+' · '+order.tracking));
+      $('orders').append(card);
+    }
+  }
+  $('toggle').onclick=()=>mode(!register);
+  $('login').onsubmit=e=>{
+    e.preventDefault();
+    run(async()=>{
+      await send(register?'sign-up/email':'sign-in/email',Object.fromEntries(new FormData($('login'))));
+      $('login').reset();await load();
+    });
+  };
+  $('save').onclick=()=>run(async()=>{
+    const name=$('display').value.trim();
+    if(!name)throw Error('Adını gir.');
+    await send('update-user',{name});await load(page);return 'Profil kaydedildi.';
+  });
+  $('change').onsubmit=e=>{
+    e.preventDefault();
+    run(async()=>{
+      await send('change-password',{...Object.fromEntries(new FormData($('change'))),revokeOtherSessions:true});
+      $('change').reset();return 'Parolan değişti. Diğer oturumlar kapatıldı.';
+    });
+  };
+  $('logout').onclick=()=>run(async()=>{await send('sign-out');location.replace('/hesabim.html');});
+  $('prev').onclick=()=>run(()=>load(page-1));
+  $('next').onclick=()=>run(()=>load(page+1));
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+  run(()=>load());
+}
+
+const customerHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Hesabım</title><style>
+*{box-sizing:border-box}body{max-width:760px;margin:auto;padding:clamp(18px,5vw,56px);font:16px/1.5 system-ui;color:#183635;background:#f2f6f5;overflow-wrap:anywhere}
+a,summary{color:#135e55;font-weight:600}h1{letter-spacing:-.04em;margin-bottom:10px}h2{margin:32px 0 12px}
+article,#login,details{background:white;border:1px solid #cddad8;border-radius:10px;padding:20px;margin-bottom:14px}
+#login{max-width:460px}input,button{font:inherit;border-radius:6px;padding:11px 14px;border:1px solid #869b99;max-width:100%}
+input{display:block;width:100%;margin:5px 0 14px}button,summary{cursor:pointer}button{background:#125c52;color:white;border-color:transparent;margin:6px 4px 6px 0}
+#toggle,#logout{background:white;border-color:#869b99;color:#125c52}button:disabled{opacity:.55}summary{padding:6px 0}
+strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;outline-offset:3px}
+</style><a href="/#requests">Mağazaya dön</a><h1 id="title">Hesabım</h1><p id="notice" role="status"></p>
+<main id="area"><form id="login" hidden method="post">
+<label id="name" hidden>Ad soyad<input name="name" maxlength="100" autocomplete="name" required disabled></label>
+<label>E-posta<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+<label>Parola · en az 12 karakter<input id="password" type="password" name="password" minlength="12" required autocomplete="current-password"></label>
+<button id="submit">Giriş yap</button><button id="toggle" type="button">Yeni hesap oluştur</button></form>
+<section id="profile" hidden><p id="identity"></p><button id="logout">Çıkış yap</button>
+<details><summary>Profil ve parola</summary><label>Ad soyad<input id="display" maxlength="100" autocomplete="name"></label><button id="save">Adı kaydet</button>
+<form id="change" method="post"><label>Mevcut parola<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+<label>Yeni parola · en az 12 karakter<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+<button>Parolayı değiştir</button></form></details>
+<h2>Siparişlerim</h2><div id="orders"></div><nav id="pages" hidden><button id="prev">Önceki</button><button id="next">Sonraki</button></nav></section></main>
+<script src="customer.js"><\/script></html>`;
 
 function operatorUI(){
   const $=id=>document.getElementById(id);
@@ -2909,6 +3102,29 @@ Tek çekim ve TL desteklenir. Test siparişleri satışa çevrilmez ve stokları
 https://dev.paytr.com/iframe-api/iframe-api-1-adim
 https://dev.paytr.com/iframe-api/iframe-api-2-adim
 Sürüm yenilerken mevcut veritabanını koru.`);
+  if(settings.customers){
+    config.files.push('hesabim.html','customer.js');
+    entries.set('public/hesabim.html',customerHTML);
+    entries.set('public/customer.js','('+customerUI.toString()+')();');
+    entries.set('public/visitor.js',entries.get('public/visitor.js')+'\n('+customerCheckout.toString()+')();');
+    entries.set('customers.mjs','export default '+customerService.toString());
+    entries.set('package.json',JSON.stringify({private:true,type:'module',engines:{node:'>=24'},dependencies:{'better-auth':'1.7.32'}},null,2));
+    entries.set('config.json',JSON.stringify(config,null,2));
+    entries.set('.gitignore',entries.get('.gitignore')+'node_modules/\n');
+    entries.set('.dockerignore',entries.get('.dockerignore')+'!customers.mjs\n!package.json\n');
+    entries.set('Dockerfile',entries.get('Dockerfile').replace('USER node',
+      'COPY --chown=node:node customers.mjs package.json ./\nRUN npm install --omit=dev --ignore-scripts --no-audit --no-fund\nUSER node'));
+    entries.set('compose.yaml',entries.get('compose.yaml').replace('      - PUBLIC_ORIGIN','      - PUBLIC_ORIGIN\n      - FORMA_CUSTOMER_SECRET'));
+    entries.set('KURULUM.txt',`Müşteri hesapları açık. Önce npm install --omit=dev --ignore-scripts çalıştır.
+PUBLIC_ORIGIN için yerelde http://127.0.0.1:3000 veya yayında HTTPS adresini kullan.
+node server.mjs key ile ayrı bir anahtar üret ve FORMA_CUSTOMER_SECRET olarak sunucuda sakla.
+Docker imajı paketleri kurar. Aynı ortam değişkenlerini Compose için de ayarla.
+Hesap adresi /hesabim.html. Misafir siparişleri sonradan hesaba aktarılmaz.
+E-posta doğrulaması ve unutulan parola henüz desteklenmiyor. Yedekler müşteri bilgilerini içerir.
+Better Auth 1.7.32 (MIT) · https://github.com/better-auth/better-auth
+
+`+entries.get('KURULUM.txt'));
+  }
   return entries;
 }
 
@@ -4401,7 +4617,9 @@ function serviceControls(p){
   panel.append(el('hr'),el('h3','Sunucu hizmetleri'),
     el('p','Bu formlar yalnızca sunuculu ZIP paketinde çalışır. Önizleme ve statik çıktılar veri toplamaz.'),
     enabled('inbox','İletişim formu'),enabled('orders','Ürün siparişi ve sepet'),enabled('book','Randevu takvimi'));
-  if(s.orders)panel.append(enabled('paytr','PayTR ile ödeme'),
+  if(s.orders)panel.append(enabled('customers','Müşteri hesapları ve sipariş geçmişi'),
+    el('p','Hesaplı mağaza için sunucuda paket kurulumu ve ayrı bir anahtar gerekir. Misafir siparişi açık kalır.'),
+    enabled('paytr','PayTR ile ödeme'),
     el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
   if(s.book){
     panel.append(numeric('start','Açılış · Türkiye saati',0,23),

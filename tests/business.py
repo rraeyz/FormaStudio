@@ -7,19 +7,7 @@ import tempfile
 from playwright.sync_api import sync_playwright, expect
 from runtime import engine
 
-export = """
-const fs=require('node:fs'), path=require('node:path');
-const source=['presets','art','model','experience','engine','export','backup','service']
-  .map(f=>fs.readFileSync(f+'.js','utf8')).join('\\n');
-const {fresh,serverEntries}=new Function(source+';return {fresh,serverEntries}')();
-const shop=process.argv[2]==='shop';
-const p={...fresh(7),brand:'Mavi Atölye',inbox:true,orders:shop,book:shop,paytr:false};
-if(shop)p.pages[0].blocks[1].rows.forEach((r,i)=>Object.assign(r,{sku:'urun'+i,stock:'2'}));
-for(const [name,value] of serverEntries(p)){
-  const file=path.join(process.argv[1],name);
-  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,value);
-}
-"""
+from store_fixture import export
 
 with sync_playwright() as pw:
     driver, options = engine(pw)

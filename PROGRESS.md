@@ -81,3 +81,7 @@ Bir sonraki adım işletme panelindeki tüm listeyi alan isteği SQLite üzerind
 service.js, FormaStudio.html, tests/business.py ve docs/isletme görüntüleri güncellendi. node build.mjs, 381 Node testi ve üç tarayıcıda işletme paneli geçti. Talep listesi ve geçmişi sayfalıdır. Stok listesi henüz sayfalanmıyor.
 
 Sıradaki P1 adımı sunuculu site dışa aktarımında isteğe bağlı müşteri hesabı modülünü başlatmak. İlk test, geçici bir mağazada iki müşteri oluşturup yalnızca giriş sırasında kendi hesaplarına bağlanmış siparişlerini görebildiklerini doğrulamalı. Eski misafir siparişlerini yalnızca eşleşen e-posta ile otomatik bağlama. Ortak işletme anahtarının yerine kişi bazlı yetki, P2–P5 ve tam WebKit editör testi açık.
+
+## Müşteri hesapları
+
+model.js, editor.js, service.js, backup.js ve FormaStudio.html güncellendi. tests/store_fixture.py bağımsız paket sağlar. tests/customers.py üç motorda, Node 382 testte başarılı. Ayrıntılar TEST_REPORT.md içinde. Sonraki adım kayıtlı teslimat adreslerini hesaba bağlamak ve sipariş formunda seçim sunmak.

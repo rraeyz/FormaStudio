@@ -1,6 +1,6 @@
 # Üçüncü taraf kaynaklar
 
-Taşınabilir editör ve üretilen siteler hesap sunucusunun bağımlılıklarını içermez. Tarayıcı testleri geliştirme ortamında çalışır. Test araçları ve tarayıcı ikilileri üretilen site paketlerine dahil edilmez.
+Taşınabilir editör ve statik siteler hesap sunucusunun bağımlılıklarını içermez. Müşteri hesabı seçilen sunuculu mağazada Better Auth 1.7.32 (MIT) npm ile kurulur. Lisans metni aşağıdadır. Tarayıcı testleri geliştirme ortamında çalışır. Test araçları ve tarayıcı ikilileri üretilen site paketlerine dahil edilmez.
 
 | Araç | Kullanım | Lisans kaynağı |
 |---|---|---|

@@ -23,7 +23,9 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Ayrıntılı roller ve hesap devre dışı bırakma.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.
-- [ ] Bağımsız işletme yönetimi, kurulum ve müşteri hesapları.
+- [x] Mağaza hesabı, profil, misafir alışverişi ve kişisel sipariş geçmişi.
+- [ ] Müşteri adresleri, favoriler, parola kurtarma ve doğrulama.
+- [ ] Kişi bazlı işletme yönetimi ve kurulum.
 
 ## P2 · Editör
 - [ ] Kalıcı kimlikler, katman ağacı, iç içe Grid ve Flexbox, çoklu seçim.

@@ -56,3 +56,7 @@ accounts/mail.mjs teslimatı, accounts/server.mjs Better Auth doğrulamasını y
 Sunuculu çıktıdaki SQLite veritabanında request_events tablosu talep oluşturma ve durum değişikliklerini tetikleyicilerle aynı işlem içinde kaydeder. Başarısız işlem geçmiş üretmez. Geçmiş yalnızca yönetim yanıtına eklenir. Eski kayıtlar korunur. Panel, etkin hizmetleri ve daha önce oluşmuş kayıt türlerini gösterir. Ekip oturumu bu panele erişim sağlamaz.
 
 Panelde GET /api/admin yanıtı en fazla 24 talep içerir. page, pages, total ve counts alanlarını kullan. Arama ifadesi URL günlüklerine girmemesi için X-Forma-Search başlığında yüzde kodlamasıyla gönderilir. SQLite sorgusu Türkçe küçük harf dönüşümü uygular. CLI list tam döküm vermeyi sürdürür.
+
+## Mağaza kimliği
+
+model.js müşteri hesabını sadece sipariş açıkken kabul eder. service.js yalnız seçilen paketlere customers.mjs ve hesap sayfasını ekler. Better Auth mağazanın SQLite dosyasını ve bağımsız gizli anahtarını kullanır. Sepetteki hesap kimliği oturum değişikliğini saptar. Yetki sunucudaki oturumdan gelir. customer_orders ile talep aynı işlemde kaydedilir. E-posta eşleşmesi üyelik oluşturmaz. Önceki misafir siparişlerinin takibi değişmez.

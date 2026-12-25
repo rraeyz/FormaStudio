@@ -97,3 +97,7 @@ tests/accounts.py Chromium, Firefox ve WebKit ile geçti. Kurulum, aynı SQLite 
 ## Talep sayfalaması
 
 node --test test.mjs tests/*.mjs 381/381 geçti. tests/business.py Chromium, Firefox ve WebKit üzerinde 26 kayıtta filtrelenmiş toplam 25, ilk yanıt 24 kayıt, sonraki sayfa 1 kayıt, tarih sırası, Türkçe İ araması ve değişmeyen genel sayaç doğrulandı. Bu örnek bir yük testi değildir.
+
+## Mağaza hesapları
+
+node build.mjs ve node --test test.mjs tests/*.mjs başarılı (382/382). tests/customers.py Chromium, Firefox ve WebKit ile ayrı sunuculu çıktı üzerinde geçti. Üretilen package.json ile geçici dizinde npm install --omit=dev --ignore-scripts çalıştırıldı. Testte FORMA_TEST_MODULES o dizindeki node_modules yoluna ayarlandı. Varsayılan yol accounts/node_modules. Profil, parola değişimi, misafir ve iki üye, sipariş ayrımı, çıkış, yeniden giriş, yedekten dönüş ve dokuz genişlik doğrulandı. [Mobil örnek](docs/musteri-mobil.png). Chromium tests/business.py geçti. Müşteri hesaplı Docker imajı henüz sınanmadı.

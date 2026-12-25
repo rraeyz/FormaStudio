@@ -42,3 +42,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 
 - [x] Bağımsız işletme panelinin mobil görünümü, hizmet seçimi ve durum geçmişi.
 - [x] İşletme kayıtlarında sunucu tarafında filtreleme ve sayfalama.
+
+- [x] Mağazada misafir ve iki ayrı müşteriyle sipariş geçmişi ve yedek geri yükleme.

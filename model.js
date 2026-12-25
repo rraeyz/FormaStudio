@@ -274,7 +274,7 @@ function scheduleError(s){
   return '';
 }
 function studioOptions(p){
-  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,paytr:p.orders===true&&p.paytr===true,
+  return {shell:shellName(p),book:p.book===true,inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
@@ -561,7 +561,7 @@ function templateProject(source){
   for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
     'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])project[key]='';
   project.phase=phases[0];
-  project.book=project.inbox=project.orders=project.paytr=false;
+  project.book=project.inbox=project.orders=project.customers=project.paytr=false;
   for(const page of project.pages)for(const block of page.blocks){
     block.rows=block.rows.filter(row=>!row.hidden);
   }

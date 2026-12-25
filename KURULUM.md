@@ -206,3 +206,20 @@ Varsayılan `FORMA_MAIL_MODE=off` ile posta gönderimi kapalıdır. Hesaplı Stu
 **Ekip hesabı → İki aşamalı giriş → Kurulumu başlat** ile parolanı onayla. Anahtarı doğrulama uygulamana zamana dayalı (TOTP) hesap olarak gir. Kurtarma kodlarını ayrı ve güvenli bir yerde sakla. Kurulumu 6 haneli kodla tamamla. Daha sonra her girişte uygulama kodunu veya kullanılmamış bir kurtarma kodunu gir. İki aşamalı girişi kapatmak için oturum ve parola gerekir. Parola yenileme ikinci adımı kaldırmaz.
 
 Sunucu taşınırken aynı BETTER_AUTH_SECRET değerini güvenli biçimde aktar. TOTP anahtarı ve kurtarma kodları bu değere bağlıdır. Eski yedekten dönüşte kodlar da yedek tarihindeki durumlarına döner. Yeniden davet öncesinde hesap sahibini doğrula ve kodların yenilenmesi için kurulumu tekrarlat.
+
+## Sunuculu mağazada müşteri hesapları
+
+Sunucu hizmetlerinde **Ürün siparişi ve sepet** ile **Müşteri hesapları ve sipariş geçmişi** seçeneklerini açıp sunuculu ZIP indir. Bu ayar herkese açık müşteri kaydını etkinleştirir. Çevrimdışı editör ve statik çıktı için kurulum gerekmez.
+
+Yerel denemede paketi aç ve Node.js 24 ile kendi klasöründe çalıştır.
+
+```sh
+npm install --omit=dev --ignore-scripts
+export PUBLIC_ORIGIN=http://127.0.0.1:3000
+export FORMA_CUSTOMER_SECRET="$(node server.mjs key)"
+node server.mjs
+```
+
+Kalıcı kullanımda bir kez ürettiğin anahtarı depo dışında sakla. Her yeniden başlatmada aynı değeri kullan. Studio veya işletme anahtarını burada kullanma. Compose paketleri derleme sırasında kurar. PUBLIC_ORIGIN ve FORMA_CUSTOMER_SECRET yine gereklidir. Yayında HTTPS kullan.
+
+Sepetteki hesap bağlantısından kayıt ol. Hesabım sayfasında profil, parola ve siparişler yer alır. Misafir siparişleri takip koduyla sorgulanır. Hesaplı yedekler kişisel veri içerir. Geri yükleme oturumları kapatır ve hesapları yedek tarihine döndürür. Adres doğrulaması ve unutulan parola akışı henüz mağazada yoktur.
