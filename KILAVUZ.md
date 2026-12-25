@@ -257,3 +257,6 @@ Ziyaretçi **İlk uygun saati bul** ile Türkiye saatine göre bugünden başlay
 
 ### Masa rezervasyonu
 Yeni site oluştur ekranında restoran aratıp Köz, Filiz veya Sahan’ı seçin. Site ayarlarında masa rezervasyonu açıkken kapasiteyi toplam koltuk sayısı olarak girin. Süre, her grubun koltukları kaç dakika kullanacağını belirler. Sunuculu pakette ziyaretçi kişi sayısına uygun saatleri görebilir. Sistem belirli bir masa atamaz. Yayından önce örnek fiyatları, iletişim bilgilerini ve çalışma saatlerini kontrol edin.
+
+### Sektör kataloğu
+Yeni site oluştur ekranında marka veya sektör arayın. Mağaza için Sır üç ürünlü bir vitrin, Çanak üretim hikâyesiyle başlayan ikili bir koleksiyon, Çakıl ise tek ürün sayfası açar. Ürün kodlarını, stokları, fiyatları ve örnek metinleri yayından önce düzenleyin. Sipariş kaydı için sunuculu paketi kullanın. Örnek SaaS siteleri ürün tanıtım sayfalarıdır.

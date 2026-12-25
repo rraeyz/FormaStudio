@@ -6,6 +6,27 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='terrace')return wrap(`
+    <rect width="900" height="700" fill="#b3cfce"/><circle cx="650" cy="145" r="88" fill="#fff1ce"/>
+    <path fill="#b87b59" d="M0 390L590 125 900 260V700H0Z"/>
+    <path fill="#713e30" d="M590 125L900 260V700H590Z"/>
+    <path fill="#f2d6a9" d="M0 480L425 320V700H0Z"/>
+    <path fill="#fff0cf" d="M425 320L900 420V700H425Z"/>
+    ${repeat(4,i=>`<path fill="#363933" transform="translate(${465+i*116} ${440+i*22})" d="M0 300V48a46 48 0 0 1 92 0V300"/>`)}
+    <path fill="${color}" d="M0 650L425 582 900 675V700H0Z"/>${grain}`);
+  if(kind==='tower')return wrap(`
+    <rect width="900" height="700" fill="#dde4e0"/>
+    <path fill="#263b44" d="M55 700V272L487 66 850 268V700Z"/>
+    <path fill="${color}" d="M487 66L850 268V700H487Z"/>
+    ${repeat(11,i=>`<path stroke="#efe7d9" stroke-width="12" fill="none" d="M55 ${272+i*43}L487 ${66+i*61} 850 ${268+i*43}"/>`)}
+    ${repeat(8,i=>`<path stroke="#fff" stroke-opacity=".5" stroke-width="4" d="M${65+i*54} ${276-i*26}V700"/>`)}${grain}`);
+  if(kind==='pipeline')return wrap(`
+    <rect width="900" height="700" fill="#10242d"/>
+    <g stroke="#a1c5c4" opacity=".18">${repeat(19,i=>`<path d="M${i*50} 0V700M0 ${i*50}H900"/>`)}</g>
+    ${repeat(5,i=>`<path fill="none" stroke="${i===2?color:'#8aaeb4'}" stroke-width="5" d="M150 ${150+i*100}C355 ${150+i*100} 300 350 450 350S545 ${550-i*100} 750 ${550-i*100}"/>
+      <circle fill="#e0ffef" r="12" cx="150" cy="${150+i*100}"/><circle fill="${color}" r="15" cx="750" cy="${150+i*100}"/>`)}
+    <rect x="364" y="264" width="172" height="172" rx="40" fill="${color}"/>
+    <path stroke="#10242d" stroke-width="14" fill="none" d="M408 351l30 30 57-65"/>`);
   if(kind==='enamel')return wrap(`<rect width="900" height="700" fill="#c4e6df"/>
     <circle cx="465" cy="345" r="280" fill="${color}"/>
     <path d="M0 580Q265 402 465 550T900 458V700H0" fill="#57998d"/>

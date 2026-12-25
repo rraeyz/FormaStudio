@@ -156,3 +156,6 @@ service.js, FormaStudio.html, tests/clinics.py ve tests/service.mjs güncellendi
 
 ### Restoranlar
 model.js, editor.js ve studio.css içinde üç restoran başlangıcı ve arama, service.js içinde SQLite kişi kapasitesi tamamlandı. node build.mjs ve node --test test.mjs tests/*.mjs geçti (398). tests/service.mjs eşzamanlı talepleri kontrol ediyor. FORMA_DINING=1 python tests/clinics.py üç motorda geçti ve CI akışına eklendi. Masa ataması yok. Sırada altı sektör için üçer kompozisyon ve bağımsız HTML kontrolleri var.
+
+### İlk on sektör
+model.js içinde industryCatalog tanımları her seçimde verifyProject ile yeni proje oluşturur. editor.js galerisinde altı sektör daha var. art.js ve presets.js üç yerel çizim içeriyor. node build.mjs, node --test test.mjs tests/*.mjs (399), python tests/catalog.py (üç motor), Chromium tests/browser.py geçti. tests/site.mjs JSON dönüşünü, SKU ve stokları kontrol ediyor. Gerçek sipariş alınmadı. Sırada bileşen arama, filtre ve önizleme var.

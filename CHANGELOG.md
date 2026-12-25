@@ -63,3 +63,5 @@
 - İşletme panelinde randevu taşıma, saat geçmişi ve güncel takvim dosyası eklendi.
 
 - Yeni site sihirbazına şablon araması, üç restoran tasarımı ve sunuculu sitelere kişi sayısına göre rezervasyon eklendi.
+
+- Mağaza, mimarlık, emlak, kreatif ajans, SaaS ve kişisel portföy için 18 düzen ve üç çevrimdışı vektör çizimi eklendi.

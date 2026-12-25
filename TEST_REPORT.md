@@ -176,3 +176,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Restoran ve şablon arama
 Node 398/398. FORMA_DINING=1 ile tests/clinics.py Chromium, Firefox ve WebKit üzerinde geçti. Üç tasarım, 11 genişlik, sunuculu dışa aktarım, onay, taşıma, takvim ve iptal sınandı. Chromium browser.py, clinics.py ve layouts.py geçti (792 yerleşim kontrolü). Mobil görseller [Köz](docs/meal-cinema-390.png), [Filiz](docs/meal-journal-390.png) ve [Sahan](docs/meal-studio-390.png).
+
+### Sektör kataloğu
+node --test test.mjs tests/*.mjs ile 399 test geçti. tests/catalog.py Chromium, Firefox ve WebKit üzerinde 18 HTML indirmesini, her birinde 11 ekran genişliğini kontrol etti. Üç motorda toplam 594 yatay taşma kontrolü geçti. Chromium tests/browser.py geçti. Mobil örnekler [Sır](docs/catalog-0-0-390.png), [Saçak](docs/catalog-1-0-390.png), [Koy](docs/catalog-2-1-390.png), [Baskı](docs/catalog-3-0-390.png), [Hat](docs/catalog-4-0-390.png), [Ece Bal](docs/catalog-5-0-390.png).

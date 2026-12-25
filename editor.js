@@ -720,6 +720,7 @@ function wizard(){
     const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
     card.prepend(image);photography.append(card);
   }
+  let visualId=0;
   function starterCards(options,create){
     const cards=el('div','','photo-start photo-samples');
     for(const [key,label] of Object.entries(options)){
@@ -727,7 +728,10 @@ function wizard(){
       const visual=el('span');
       if(sample.pages[0].image){
         const img=el('img');img.src=sample.pages[0].image;img.alt='';visual.append(img);
-      }else visual.innerHTML=artwork(sample.art,sample.color);
+      }else{
+        const prefix='sample-'+ ++visualId+'-';
+        visual.innerHTML=artwork(sample.art,sample.color).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
+      }
       card.prepend(visual);cards.append(card);
     }
     return cards;
@@ -736,7 +740,10 @@ function wizard(){
   count.setAttribute('role','status');
   const groups=[
     ['Öne çıkanlar',samples],['Fotoğrafçılık',photography],['Konaklama',starterCards(stayStarters,stayProject)],
-    ['Sağlık ve klinik',starterCards(clinicStarters,clinicProject)],['Restoran ve kafe',starterCards(diningStarters,diningProject)]
+    ['Sağlık ve klinik',starterCards(clinicStarters,clinicProject)],['Restoran ve kafe',starterCards(diningStarters,diningProject)],
+    ...Object.entries(industryCatalog).map(([sector,entries])=>[
+      sector,starterCards(entries.map(item=>item.brand+' · '+item.tag),key=>industryProject(sector,Number(key)))
+    ])
   ].map(([label,cards])=>{
     const heading=el('h3',label);
     gallery.append(heading,cards);

@@ -1022,3 +1022,107 @@ function diningProject(key){
   }
   return p;
 }
+
+// Katalog tanımları yalnızca içerik taşır. Her seçimde yeni, bağımsız bir proje üretilir.
+const industryCatalog=(()=>{
+  const section=(kind,title,rows,placement='auto')=>({kind,title,rows,placement});
+  const story=(title,tag,heading,body)=>section('story',title,[[tag,heading,body]]);
+  const faq=(title,question,answer)=>section('faq',title,[['',question,answer]]);
+  const gallery=(title,rows,placement='pair')=>section('portfolio',title,rows,placement);
+  const cards=(title,rows)=>section('features',title,rows,'pair');
+  const design=(brand,tag,layout,shell,font,color,art,title,description,cta,...sections)=>
+    ({brand,tag,layout,shell,font,color,art,title,description,cta,sections});
+  const shop=(title,placement,...products)=>section('shop',title,products,placement);
+  return {
+    'E-ticaret vitrini':[
+      design('Sır','Seramik dükkânı','Raf','center','serif','#81361e','clay','Gündelik taş çamuru','Kahveden akşam yemeğine, elde sırlanmış üç parça.','Ürünlere bak',
+        shop('Sofra serisi','trio',1,2,3),
+        faq('Bakım','Makinede yıkanabilir mi?','Kısa programı seçin ve parçaları aralıklı yerleştirin.')),
+      design('Çanak','Küçük seri','Dergi','print','serif','#284f55','clay','Sırın iki tonu','Mavi ve kum rengi aynı fırında nasıl değişiyor? Bu seriyi iki ayrı yüzeyle denedik.','Üretimi incele',
+        story('Fırın günlüğü','İznik','Kobalt ve kül','İlk pişirimden sonra tabakları kobalta daldırıp kenarlarını süngerle siliyoruz.'),
+        shop('Son pişirim','pair',2,1)),
+      design('Çakıl','Tek ürün','Tuval','dark','sans','#e2b38a','clay','Bir kâse, iki öğün','Sabah yoğurdu, akşam çorbası için geniş ağızlı, alacalı bir kâse.','Kâseyi incele',
+        shop('Taş serisi','stack',3),
+        cards('Ölçü ve teslimat',[['18 cm','Çap','Her parçada birkaç milimetre fark olabilir.'],['3 gün','Kargoya teslim','Oluklu kartonla tek tek paketliyoruz.']]))
+    ],
+    'Mimarlık':[
+      design('Saçak','Konut mimarisi','Dergi','print','serif','#633321','terrace','Gölgenin planı','Ege evlerinde günlük yaşamın avluyla kurduğu ilişkiyi inceliyoruz.','Evleri gez',
+        gallery('Avlulu evler',[['Urla','İki avlu','Yaşlı zeytinin çevresinde iki kuşak.','terrace'],['Foça','Kemer ev','Eski taş duvarın ardında bir yazlık.','arch']]),
+        story('Ofis','İzmir','İlk çizgi','Araziyi farklı saatlerde yürüyüp gölge haritasını çıkarıyoruz.')),
+      design('Pafta','Yapı arşivi','Katalog','index','mono','#203e48','tower','Kent katları','Ankara’da çalışma yapılarının değişen cephelerini yıllara göre izleyin.','Dizine git',
+        section('articles','Yapı dizini',[['2025','Ulus Han','Pasaj katı yeniden sokağa açıldı.'],['2023','Söğütözü','Güney cephesine hareketli gölgeleme eklendi.']],'stack'),
+        cards('Araştırma',[['01','Ölçüm','Cephedeki tekrar aralıkları.'],['02','Kesit','Giriş katının sokakla ilişkisi.']])),
+      design('Revak','Restorasyon','Sinema','float','serif','#ffd19a','arch','Hanın ikinci hayatı','Bursa’da eski bir ipek hanını ortak çalışma alanına dönüştürdük.','Hikâyeyi oku',
+        story('Koruma','Hanlar Bölgesi','Taşın izi','Kemerlerdeki onarımları tarih sırasıyla belgeledik.'),
+        gallery('Uygulama',[['Kesit','İç avlu','Geri alınabilir ahşap oturma elemanları.','terrace']],'stack'))
+    ],
+    'Emlak':[
+      design('Yaka','Satılık konut','Katalog','tech','sans','#235541','tower','Kadıköy seçkisi','Rıhtıma yürüyüş mesafesinde iki farklı yaşam alanı.','İlanlara bak',
+        gallery('Satılık daireler',[['8.400.000 ₺','Yeldeğirmeni','2+1 · Net 82 m² · İkinci kat','arch'],['11.500.000 ₺','Moda','3+1 · Net 116 m² · Teraslı','terrace']]),
+        faq('Yerinde görme','Ne zaman gezebilirim?','İlan adını ve uygun olduğunuz günü iletin. Ev sahibiyle saati netleştirelim.')),
+      design('Koy','Yazlık kiralama','Panorama','dark','serif','#ffcf92','sun','Bir yaz Datça’da','Mayıs ve eylül arasında aylık kiralanan tek katlı taş ev.','Evi tanı',
+        story('Taş ev','Eski Datça','Bahçeye açılan odalar','İki yatak odası ve açık mutfak ortak bir verandaya bakıyor.'),
+        section('prices','Aylık kira',[['45.000 ₺','Mayıs','Su ve internet dahil.'],['68.000 ₺','Temmuz','Bahçe bakımı dahil.']],'pair')),
+      design('Kat','Ofis kiralama','Vitrin','center','sans','#164261','tower','İzmir’de ofis bul','Bayraklı’da ekibinize uygun ofisi kişi sayısına göre seçin.','Planları karşılaştır',
+        cards('Boş ofisler',[['6 kişi','65 m²','Aylık 32.000 ₺ · Mobilyalı'],['18 kişi','178 m²','Aylık 75.000 ₺ · İki toplantı odası']]),
+        section('schedule','Tanıtım saatleri',[['Salı','10.00–12.00','Lobide buluşma.'],['Cuma','14.00–16.00','Önceden randevu alın.']]))
+    ],
+    'Kreatif ajans':[
+      design('Baskı','Ambalaj tasarımı','Afiş','dark','sans','#faff76','citrus','Rafta ilk bakış','Gıda markaları için ambalaj, etiket ve raf düzeni tasarlıyoruz.','Serilere bak',
+        gallery('Etiketler',[['Meyve suyu','Sıkım','Mevsime göre değişen narenciye desenleri.','citrus'],['Kahve','Kil','Taş çamurundan saklama kavanozu.','clay'],['Çay','Gün','Soğuk çay serisi.','sun']],'mosaic'),
+        cards('Teslim',[['01','Prototip','Birebir ölçekte raf denemesi.'],['02','Baskı','Matbaada renk kontrolü.']])),
+      design('Akort','Hareketli grafik','Sinema','float','sans','#ffae92','form','Sesin çizgisi','Sahneler ve festivaller için müzikle hareket eden görsel kimlikler kuruyoruz.','Süreci gör',
+        section('schedule','Prova takvimi',[['İlk hafta','Ses haritası','Parçanın ritmini ve geçişlerini çıkarıyoruz.'],['İkinci hafta','Sahne testi','Ekran ölçülerinde prova yapıyoruz.']]),
+        gallery('Sahne',[['Turne','Yörünge','Kubbe için gökyüzü projeksiyonu.','space']],'stack')),
+      design('Satır','İçerik stüdyosu','Dergi','print','serif','#873423','arch','Şehrin yayın masası','Kültür kurumları için sergi metinleri yazıyor, kent rehberleri hazırlıyoruz.','Dosyaları oku',
+        section('articles','Dosyalar',[['Beyoğlu','Pasajlar','Hanların içinden geçen bir yürüyüş rotası.'],['Haliç','Kıyı belleği','Tersane işçileriyle sözlü tarih çalışması.']]),
+        story('Birlikte çalışma','Yayın','İlk toplantı','Okur kitlesini, yayın takvimini ve baskı adedini birlikte belirliyoruz.'))
+    ],
+    'SaaS & girişim':[
+      design('Hat','Sipariş otomasyonu','Panorama','tech','mono','#80edc9','pipeline','Siparişten depoya','Mağaza siparişlerini depoya aktarın, eksik adresleri paketlemeden önce yakalayın.','Akışı gör',
+        cards('Kontrol adımları',[['01','Adresi doğrula','Eksik ilçeleri inceleme kuyruğuna al.'],['02','Fişi hazırla','Onaylanan siparişi depoya ilet.']]),
+        section('prices','Paketler',[['490 ₺ / ay','Küçük mağaza','500 sipariş'],['990 ₺ / ay','Depo','2.000 sipariş']],'pair')),
+      design('Vardiya','Ekip planlama','Vitrin','center','sans','#195847','stride','Haftayı paylaş','Kafenin açılış ve kapanış ekiplerini tek takvimde planlayın.','Örneği incele',
+        section('schedule','Pazartesi örneği',[['07.30','Açılış','Tezgâh ve fırın hazırlığı.'],['15.30','Devir','Kasayı sayıp stok listesini aktarın.']]),
+        faq('Planlama','İzinli günler nasıl işlenir?','Ekip takviminde günü seçip izin türünü kaydedin.')),
+      design('İzlek','Raporlama','Stüdyo','index','sans','#abd6fb','pipeline','Veriden karara','Ajansınızın müşteri raporlarını her ay aynı şablonla hazırlayın.','Planları gör',
+        section('prices','Abonelikler',[['290 ₺ / ay','Bağımsız','Üç müşteri dosyası.'],['890 ₺ / ay','Ajans','Yirmi müşteri dosyası.']],'pair'),
+        story('Örnek rapor','Aylık özet','Bir sayfada kampanya','Harcama, erişim ve ekibin yorumunu tek belgede birleştirin.'))
+    ],
+    'Portföy & kişisel':[
+      design('Ece Bal','İllüstratör','Tuval','index','sans','#ffbd85','sun','Güneş defteri','Kıyı kasabalarında tuttuğum eskiz defterlerinden baskılar.','Baskılara göz at',
+        gallery('İki renk',[['Linol','İskele','Akşamın son vapuru.','sun'],['Serigrafi','Bahçe','Portakal ağaçları arasında.','citrus']]),
+        faq('Baskılar','Nasıl sipariş verebilirim?','Eser adı ve istediğiniz ölçüyle bana yazın.')),
+      design('Can Ural','Ürün tasarımcısı','Afiş','tech','mono','#a6ffd4','pipeline','Karmaşayı çiziyorum','Lojistik ekipleri için kullanılabilir araçlar tasarlıyorum.','Deneyime git',
+        section('schedule','Deneyim',[['2024–','Depo yazılımı','El terminali arayüzleri.'],['2021–23','Rota planlama','Sürücü araştırmaları.']]),
+        story('Vaka çalışması','Saha','Eldivenle kullanım','Depoda dokunma hedeflerini büyütüp işlemleri tek ele taşıdık.')),
+      design('Lale Su','Bağımsız yazar','Dergi','print','serif','#633553','terrace','Yol kenarı notları','Gittiğim kentleri pazarlarından ve istasyonlarından okuyorum.','Yazıları oku',
+        section('articles','Gezi yazıları',[['Kars','Doğuya açılan peron','Karın ilk sesi trenin camında duyuluyor.'],['Tire','Salı sabahı','Önce ot satıcıları geliyor meydana.']],'stack'),
+        cards('Çalışmalarım',[['Yayın','Deneme','Kent ve gündelik yaşam.'],['Atölye','Gezi yazısı','Yürüyerek yazma çalışmaları.']]))
+    ]
+  };
+})();
+
+function industryProject(sector,index){
+  const entry=Object.hasOwn(industryCatalog,sector)&&industryCatalog[sector][index];
+  if(!entry||!Number.isInteger(index))throw Error('Bilinmeyen sektör şablonu');
+  const {brand,tag,layout,shell,font,color,art,title,description,cta,sections}=entry;
+  const p=fresh(briefs.findIndex(b=>b[0]===sector)),q=p.pages[0],[intro,products,contact]=q.blocks;
+  Object.assign(p,{brand,layout,shell,font,color,art});
+  Object.assign(q,{title,tag,description,cta});
+  q.blocks=[intro,...sections.map(({kind,title,placement,rows})=>{
+    if(kind==='shop'){
+      p.orders=true;
+      p.effects={search:rows.length>1,categories:rows.length>1,favorites:true};
+      const cover=rows.length===1?rows[0]:0;
+      q.image=photoSets.torna[cover];
+      q.alt=cover?products.rows[cover-1].title:'Toprak vazo ve iki seramik kâse';
+      return {kind,title,placement,rows:rows.map(id=>{
+        const item=products.rows[id-1];
+        return {...item,sku:'SRM-'+id,stock:'12',image:photoSets.torna[id],alt:item.title};
+      })};
+    }
+    return {kind,title,placement,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto'}))};
+  }),contact];
+  return verifyProject(p);
+}

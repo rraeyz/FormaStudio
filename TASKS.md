@@ -73,3 +73,5 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Mevcut süreyi ve takip kodunu koruyarak randevu taşıma.
 
 - [x] Restoran şablonları ve eşzamanlı grup rezervasyonlarında koltuk kontrolü.
+
+- [x] İlk on sektörde üçer farklı başlangıç tasarımı.

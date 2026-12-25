@@ -48,3 +48,5 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Randevu taşıma | Çalışıyor ve doğrulandı | Kapasite, önceki süre, eşzamanlı güncelleme, takip ve takvim |
 
 - Restoran rezervasyonu çalışıyor ve doğrulandı. Toplam koltuk kontrolü var. Masa yerleşimi ve numara ataması yok.
+
+- Altı ek sektörde 18 başlangıç ve bağımsız HTML çıktısı doğrulandı. Emlak ilanları statik, SaaS içerikleri örnek ürün tanıtımıdır.

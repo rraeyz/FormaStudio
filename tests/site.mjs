@@ -433,3 +433,32 @@ test('Lodging starters use distinct editable structures and include only the sel
   assert.equal(plans.size,3);
   assert.doesNotMatch(siteEntries(examples.photoProject('negative')).get('experience.js'),/function mountStay/);
 });
+
+test('Industry catalog exports independent, editable designs with distinct section orders',()=>{
+  const {industryCatalog,industryProject}=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
+    '\n;({industryCatalog,industryProject})',{URL,TextEncoder,Blob,atob,structuredClone});
+  assert.equal(Object.keys(industryCatalog).length,6);
+  for(const [sector,entries] of Object.entries(industryCatalog)){
+    assert.equal(entries.length,3);
+    const projects=entries.map((entry,i)=>{
+      const p=industryProject(sector,i);
+      assert.equal(p.sector,sector);
+      const q=p.pages[0];
+      assert.equal(q.title,entry.title);
+      q.blocks[1].rows[0].title='Düzenlenmiş başlık';
+      const copy=verifyProject(JSON.parse(JSON.stringify(p)));
+      assert.equal(render(copy),render(p));
+      assert.ok(siteEntries(copy).get('index.html').includes('Düzenlenmiş başlık'));
+      assert.notEqual(industryProject(sector,i).pages[0].blocks[1].rows[0].title,'Düzenlenmiş başlık');
+      assert.equal(copy.orders,sector==='E-ticaret vitrini');
+      if(copy.orders){
+        const products=copy.pages[0].blocks.find(b=>b.kind==='shop').rows;
+        assert.equal(new Set(products.map(r=>r.sku)).size,3-i);
+        assert.ok(products.every(r=>r.sku&&r.stock==='12'&&r.image&&r.alt));
+      }
+      return p;
+    });
+    for(const key of ['layout','shell'])assert.equal(new Set(projects.map(p=>p[key])).size,3,sector);
+    assert.equal(new Set(projects.map(p=>p.pages[0].blocks.map(b=>b.kind).join(','))).size,3,sector);
+  }
+});
