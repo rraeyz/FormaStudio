@@ -78,3 +78,5 @@ SQLite içinde paused_members üyeliğe silme zinciriyle bağlıdır. enabled_me
 Müşteri daveti client_shares tablosunda bir üyelik, proje ve sürüme bağlanır. Davet kabulünde SQLite bağlantıyı yeni üye kimliğine taşır. Sunucu yalnızca bağlı sürümü okur, proje alanlarını doğrular ve özel bilgileri yanıt öncesinde ayıklar. Yönetici yeni sürüm paylaşırken önceki sürüm eşleşmelidir. Mağaza müşterileri bu tablonun dışında kalır.
 
 Değerlendirme kaydı client_reviews tablosunda paylaşım ve sürüm başına tektir. SQLite aynı yazma işleminde rolü, süreyi, etkin üyeliği, proje kimliğini ve sürümü kontrol eder. Yalnızca yönetici geçmişi görür. Kararlar proje JSON'una ve dışa aktarılan siteye girmez. Üyelik kaldırma ve ekip yedeğini geri yükleme paylaşımı ve bağlı kararları temizler.
+
+Kart biçimleri proje içinde en fazla 50 öğelik cardPresets dizisinde tutulur. Her öğe ad, doğrulanmış cardStyle ve cardBreaks alanlarından oluşur. Uygulama bağımsız kopyalar üretir. Kayıtlı biçim dizisi müşteri sürümüne veya yayımlanan HTML dosyasına girmez.

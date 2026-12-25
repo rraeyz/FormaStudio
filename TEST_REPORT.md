@@ -149,3 +149,6 @@ Node 24 ile 389 test geçti. tests/groups.py Chromium, Firefox ve WebKit üzerin
 
 ### Özel ekran sınırları
 392 Node testi geçti. Chromium, Firefox ve WebKit ile tests/inspector.py sırasız sınırların engellenmesini, sıfırlamayı, geri almayı, yeniden açmayı ve ikinci HTML çıktısında 390, 820, 821, 1120, 1121, 1440 pikselde iki kartın ölçümünü doğruladı.
+
+### Kayıtlı kart biçimleri
+393 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit ile kaydetme, yeniden açma, çoklu uygulama, silme, geri alma ve bağımsız HTML ölçümlerini geçti. Firefox doğrudan dosya akışı da geçti. Chromium ile tests/browser.py, tests/layouts.py (792 kontrol), tests/groups.py, tests/grid.py, tests/layers.py ve tests/marquee.py geçti.

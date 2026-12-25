@@ -272,6 +272,8 @@ function verifyProject(value){
       return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r)}))};
     })};
   })};
+  const variants=cardPresets(p.cardPresets);
+  if(variants.length)result.cardPresets=variants;
   result.layerSerial=p.layerSerial;
   return assignLayers(result);
 }
@@ -813,4 +815,18 @@ function alignGridRows(rows,mode){
     });
   }
   return boxes.map(({span})=>({span,offset:mode==='right'?12-span:mode==='center'?Math.floor((12-span)/2):0}));
+}
+
+function cardPresets(input){
+  if(!Array.isArray(input))return [];
+  const output=[],seen=new Set();
+  for(const item of input.slice(0,50)){
+    if(typeof item?.name!=='string')continue;
+    const name=item.name.trim().slice(0,60),key=name.toLocaleLowerCase('tr-TR');
+    const cardStyle=cleanCardStyle(item.cardStyle);
+    if(!name||seen.has(key)||!Object.keys(cardStyle).length)continue;
+    output.push({name,cardStyle,cardBreaks:cardBreaks(item.cardBreaks)});
+    seen.add(key);
+  }
+  return output;
 }

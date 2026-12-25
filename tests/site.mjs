@@ -383,3 +383,13 @@ test('Independent card breakpoints survive import and reject unordered limits',(
   assert.ok(html.includes('@media(max-width:820px)'));
   assert.ok(!html.includes('@media(max-width:940px)'));
 });
+
+test('Project-only card presets retain allowed styles without leaking into published files',()=>{
+  const p=fresh(0);
+  const sample={name:'İç stil 123',notes:'özel',cardStyle:{base:{radius:18,shadow:'bad'}},cardBreaks:{phone:500,tablet:950}};
+  p.cardPresets=[sample,{...sample,name:'iç stil 123'},null,{name:'Boş'}];
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(structuredClone(clean.cardPresets),[{name:sample.name,cardStyle:{base:{radius:18}},cardBreaks:sample.cardBreaks}]);
+  assert.ok(!render(clean).includes(sample.name));
+  for(const file of siteEntries(clean).values())if(typeof file==='string')assert.ok(!file.includes(sample.name));
+});

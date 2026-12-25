@@ -135,3 +135,6 @@ model.js, engine.js, layers.js, FormaStudio.html, tests/inspector.py ve tests/si
 
 ## P2 · Özel ekran sınırları
 model.js, engine.js, layers.js, studio.css, FormaStudio.html, tests/inspector.py ve tests/site.mjs güncellendi. node build.mjs, node --test test.mjs tests/*.mjs ve üç motorda tests/inspector.py geçti. Sayfa ve bölüm yerleşimi önceki sınırları korur. Sırada kart biçimlerini tekrar kullanılabilir varyant olarak kaydetme var.
+
+## P2 · Kayıtlı biçimler
+model.js, layers.js, team.mjs, FormaStudio.html, tests/site.mjs ve tests/inspector.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs başarılı. Tarayıcı sonuçları TEST_REPORT.md içinde. Biçimler bağımsız kopya olarak uygulanır. Sonraki adım P2 serbest ızgarada komşu kart kenarlarını gösteren hizalama ve yakalama desteği. Ardından P3 sektör kompozisyonlarına geç.

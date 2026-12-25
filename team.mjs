@@ -12,6 +12,7 @@ const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const {verify,clientCopy}=runInNewContext(read('presets.js')+'\n'+read('model.js')+`
   function clientCopy(source){
     const p=verifyProject(source);
+    delete p.cardPresets;
     for(const key of ['client','notes','quote','maintenance','plan','handover','projectName'])p[key]='';
     p.phase=phases[0];
     for(const page of p.pages)for(const block of page.blocks){

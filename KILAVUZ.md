@@ -226,3 +226,9 @@ Yönetici olarak **Üyeleri yönet** ekranında listeyi yenile. Müşteri satır
 **Öğe biçimi** içinde yazı tipi, başlık harf aralığı, kart opaklığı, görsel parlaklığı ve gri tonlama ayarları her cihaz aralığına ayrı uygulanabilir. Etkileşim için yükselme veya çerçeve seçebilirsin. Yükselme, hareket azaltma tercihini izler. Renk kontrastı hesabı opak renkleri temel alır. Saydam kartları sitenin gerçek zemini üzerinde ayrıca kontrol et.
 
 **Öğe biçimi → Ekran sınırları** içinde telefon üst sınırını 320–960 piksel, tablet üst sınırını daha büyük bir değerle en fazla 1920 piksel olarak kaydet. Örneğin 820 ve 1120 seçilirse 820 dahil telefon, 821–1120 tablet, daha geniş ekranlarda ortak biçim geçerlidir. Sınırlar yalnızca seçilen kartların biçimlerini etkiler. **680 ve 1024 px değerlerine dön** ile biçimlerini silmeden varsayılan aralıkları geri getirebilirsin.
+
+### Kart biçimini yeniden kullanma
+
+Biçimlendirdiğin tek bir kartı seç. **Öğe biçimi → Kayıtlı biçimler** altında ad verip kaydet. Aynı projenin diğer sayfalarında da kullanabilirsin. Bir veya birden fazla kart seçip **Biçimi uygula** düğmesine bas. Cihaz biçimleri ve ekran sınırları birlikte kopyalanır. Başlık, açıklama ve fotoğraf korunur.
+
+Her projede en fazla 50 biçim saklanır. Kayıtlı biçimi silmek daha önce biçimlendirdiğin kartları değiştirmez. Geri al hem uygulama hem de silme işlemlerini geri çevirir.

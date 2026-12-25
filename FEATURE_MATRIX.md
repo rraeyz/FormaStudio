@@ -40,3 +40,4 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Müşteri değerlendirmesi | Çalışıyor ve doğrulandı | Tek karar, geçmiş, yeni sürüm ayrımı ve eski yanıtları reddetme |
 | Kart efektleri | Kısmen doğrulandı | Üç motorda tipografi, opaklık, hareket azaltma geçti. Görsel filtreleri için model ve CSS testi geçti |
 | Kart ekran sınırları | Çalışıyor ve doğrulandı | Kaydetme, geri alma, önizleme ve bağımsız HTML üç motorda geçti |
+| Kayıtlı biçimler | Çalışıyor ve doğrulandı | Üç motorda kaydetme, çoklu uygulama, silme ve geri alma |
