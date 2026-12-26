@@ -271,3 +271,5 @@ tests/publishing.py üç motorda eski anahtarın taşınmasını, yeni görevlin
 İnceleme döngüsü ve yedekler için 409 Node testi ve tests/publishing.py Chromium, Firefox ve WebKit akışları geçti. Geçici veritabanında backup, verify, restore sonrası yayın, taslak ve not okundu. Geri yüklenen dosyada görevli sayısı sıfırdı. Mobil Chromium görüntüsü docs/yazi-duzeltme.png incelendi. Notta görülen HTML etiketi düz metin denemesidir.
 
 Panelden yazı oluşturma için 409 Node testi geçti. tests/publishing.py Chromium, Firefox ve WebKit ile görevlinin eklediği taslağı, aynı başlığa iki ayrı adres atanmasını, görünür kartı, site haritasını, yayımlanmamış adreste 404 yanıtını ve yeniden başlatma sonrası iki sürümü doğruladı.
+
+Yayından kaldırma için 409 Node testi ve tests/publishing.py üç motorda geçti. Studio yazısında planın iptali, 404, diğer kartın korunması, site haritasından çıkma ve son taslağın tekrar yayını sınandı. Panelden oluşturulan yazıda da kaldırma ve yeniden yayın doğrulandı.

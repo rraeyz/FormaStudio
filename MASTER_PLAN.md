@@ -82,6 +82,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] İçerik görevlisi taslak kaydı ve site sahibine özel yayın yetkisi.
 - [x] Blog taslaklarında inceleme, düzeltme notu ve sahibin yayını.
 - [x] Panelden yeni yazı, çakışmasız adres, liste kartı ve site haritası.
+- [x] Site sahibinin yazıyı yayından kaldırması ve yeniden yayımlaması.
 - [ ] Dinamik koleksiyonlar, özel alanlar ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 

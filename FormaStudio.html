@@ -2730,8 +2730,10 @@ function renderBlock(b,id,p,articles){
     }
     };
     const cls=style.tone==='line'?'lined':style.tone;
-    return card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
+    const rendered=card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
       .replace(/<\/(article|figure|details)>$/,end=>direct+spin+end);
+    const post=kind==='articles'&&articles?.get(r);
+    return post?.hosted?`<!--entry:${post.path}-->${rendered}<!--end-entry-->`:rendered;
   });
   function groupMarkup(nodes){
     return nodes.map(node=>{
@@ -3530,6 +3532,10 @@ function blogService(db,config,transaction){
         if(!Number.isSafeInteger(data.time)||data.time<=now||data.time>now+366*86400000)
           return [422,{error:'Önümüzdeki bir yıl içinde bir yayın zamanı seç.'}];
         scheduled=version;publish_at=data.time;
+      }else if(action==='unpublish'&&live){
+        live=0;
+        scheduled=publish_at=null;
+        note=feedback.get(path,rec.version)?.note;
       }else if(action==='cancel'&&scheduled){
         note=feedback.get(path,rec.version)?.note;
         scheduled=publish_at=null;
@@ -3566,12 +3572,20 @@ function blogService(db,config,transaction){
         cards.get(id).push('<article><div>'+publishedCard(rowAt(slug,live),slug)+'</div></article>');
       }
     }
-    if(sitemap)return file.toString().replace('</urlset>',()=>urls.join('\n')+'</urlset>');
+    if(sitemap){
+      const base=baseURL(config.blogStyle);
+      const hidden=new Set(config.posts.filter(post=>!state(post.path,now).live).map(post=>esc(base+post.path)));
+      return file.toString().replace(/<url><loc>([^<]+)<\/loc><\/url>/g,(line,url)=>hidden.has(url)?'':line)
+        .replace('</urlset>',()=>urls.join('\n')+'</urlset>');
+    }
     return file.toString().replace(/<!--feed:(part-\d+)-->/g,(_,id)=>cards.get(id)?.join('')||'')
-      .replace(/<!--blog:([a-z0-9-]+\.html)-->[\s\S]*?<!--end-blog-->/g,(original,slug)=>{
-      if(!posts.has(slug))return original;
-      return publishedCard(rowAt(slug,state(slug,now).live),slug);
-    });
+      .replace(/<!--entry:([a-z0-9-]+\.html)-->([\s\S]*?)<!--end-entry-->/g,(_,slug,card)=>{
+        if(!posts.has(slug))return '';
+        const live=state(slug,now).live;
+        if(!live)return '';
+        return card.replace(/<!--blog:[a-z0-9-]+\.html-->[\s\S]*?<!--end-blog-->/,
+          ()=>publishedCard(rowAt(slug,live),slug));
+      });
   }
   return {posts,read,save,render,reviews};
 }
@@ -4617,7 +4631,8 @@ const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi<span id
 <button>Taslağı kaydet</button></form>
 <div class="blog-tools" id="blogActions"><button id="blogPublish">Şimdi yayımla</button>
 <label>Yayın zamanı · cihaz saati<input type="datetime-local" id="blogTime"></label>
-<button id="blogSchedule">Yayın planla</button><button id="blogCancel">Planı kaldır</button></div>
+<button id="blogSchedule">Yayın planla</button><button id="blogCancel">Planı kaldır</button>
+<button id="blogUnpublish">Yayından kaldır</button></div>
 <form id="blogReview" hidden method="post">
 <label>Düzeltme notu<textarea id="blogNote" required maxlength="1000" rows="3"></textarea></label>
 <button>Düzeltme iste</button></form>
@@ -4653,6 +4668,8 @@ function blogUI(paths,authorization,writer){
     get('blogView').hidden=!record.live;
     get('blogDestination').textContent='Bölüm · '+record.section+' · '+record.path;
     get('blogPublish').disabled=get('blogSchedule').disabled=locked||record.version===record.live;
+    get('blogUnpublish').hidden=!record.live;
+    get('blogUnpublish').disabled=locked;
     get('blogCancel').hidden=!record.scheduled;
     get('blogCancel').disabled=locked;
     form.querySelector('button').disabled=!!note.value||creating();
@@ -4661,7 +4678,7 @@ function blogUI(paths,authorization,writer){
     note.disabled=review.querySelector('button').disabled=dirty||creating();
     get('blogFeedback').hidden=!record.review;
     get('blogFeedback').textContent=record.review?.note?'Düzeltme istendi · '+record.review.note:'İnceleme bekliyor';
-    get('blogState').textContent=(record.live?'Yayında · '+record.live:'Henüz yayımlanmadı')+' / Son sürüm · '+record.version+
+    get('blogState').textContent=(record.live?'Yayında · '+record.live:'Yayında değil')+' / Son sürüm · '+record.version+
       (record.scheduled?' / Planlı · '+record.scheduled+' · '+date(record.publish_at):'');
   }
   function discard(){return !(dirty||note.value||creating())||confirm('Kaydetmediğin metin silinecek. Devam edilsin mi?');}
@@ -4676,7 +4693,8 @@ function blogUI(paths,authorization,writer){
       payload.time=new Date(get('blogTime').value).getTime();
       if(!Number.isFinite(payload.time)){notice.textContent='Yayın tarihi ve saati seç.';get('blogTime').focus();return;}
     }
-    const labels={publish:'Kaydedilen son sürüm hemen yayımlansın mı? Varsa yayın planı kalkacak.',
+    const labels={unpublish:'Yazı, listeden ve site haritasından kaldırılacak. Varsa yayın planı iptal edilecek. Sürümler korunacak. Devam edilsin mi?',
+      publish:'Kaydedilen son sürüm hemen yayımlansın mı? Varsa yayın planı kalkacak.',
       schedule:'Son sürüm bu tarih için planlansın mı? Önceki plan değişecek.',cancel:'Yayın planı kaldırılsın mı?'};
     if(labels[action]&&!confirm(labels[action]))return;
     busy=panel.inert=true;
@@ -4701,7 +4719,7 @@ function blogUI(paths,authorization,writer){
       get('blogEdit').hidden=false;
       update();
       notice.textContent=dirty?'Önceki sürüm açıldı. Geri almak için taslak olarak kaydet.':
-        ({create:'Yeni taslak oluşturuldu.',revise:'Düzeltme istendi.',draft:'Taslak kaydedildi.',publish:'Yazı yayımlandı.',schedule:'Yayın planlandı.',cancel:'Plan kaldırıldı.'}[action]||'Yazı yüklendi.');
+        ({unpublish:'Yazı yayından kaldırıldı.',create:'Yeni taslak oluşturuldu.',revise:'Düzeltme istendi.',draft:'Taslak kaydedildi.',publish:'Yazı yayımlandı.',schedule:'Yayın planlandı.',cancel:'Plan kaldırıldı.'}[action]||'Yazı yüklendi.');
     }catch(error){
       if(record){post.value=record.path;history.value=String(record.selected);}
       notice.textContent=error instanceof TypeError?'Sunucuya ulaşılamadı. Metnin bu sekmede duruyor.':error.message;
@@ -4717,7 +4735,7 @@ function blogUI(paths,authorization,writer){
   note.oninput=update;
   form.oninput=()=>{dirty=true;update();notice.textContent='Kaydedilmemiş değişiklikler var.';};
   form.onsubmit=e=>{e.preventDefault();load('draft');};
-  for(const name of ['Publish','Schedule','Cancel'])get('blog'+name).onclick=()=>load(name.toLowerCase());
+  for(const name of ['Publish','Schedule','Cancel','Unpublish'])get('blog'+name).onclick=()=>load(name.toLowerCase());
   window.addEventListener('beforeunload',e=>{if(dirty||note.value||creating()){e.preventDefault();e.returnValue='';}});
   panel.hidden=false;
   return list;
@@ -4736,7 +4754,7 @@ function operatorUI(mountBlog){
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
     const verbs={'blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
-      'blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
+      'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
       'return-decline':'İadeyi reddetti','return-receive':'İade ürününü aldı','return-record':'Harici geri ödeme kaydı ekledi'};

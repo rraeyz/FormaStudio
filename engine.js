@@ -125,8 +125,10 @@ function renderBlock(b,id,p,articles){
     }
     };
     const cls=style.tone==='line'?'lined':style.tone;
-    return card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
+    const rendered=card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
       .replace(/<\/(article|figure|details)>$/,end=>direct+spin+end);
+    const post=kind==='articles'&&articles?.get(r);
+    return post?.hosted?`<!--entry:${post.path}-->${rendered}<!--end-entry-->`:rendered;
   });
   function groupMarkup(nodes){
     return nodes.map(node=>{

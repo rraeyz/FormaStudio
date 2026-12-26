@@ -247,3 +247,6 @@ service.js, tests/publishing.py, panel görüntüleri ve belgeler güncellendi. 
 
 ### Panelden yazı oluşturma
 engine.js, service.js, tests/publishing.py ve belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409) ve python tests/publishing.py üç motorda geçti. Tek sunucuda mevcut blog bölümüne yeni kayıt eklenir. Panelden kapak ekleme açık. Sıradaki iş yayın kaldırma ve yeniden yayımlama akışını liste, detay, zamanlama ve site haritasıyla birlikte sınamak.
+
+### Yazıyı yayından kaldırma
+engine.js, service.js, tests/publishing.py ve belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409) ve python tests/publishing.py üç motorda geçti. Statik kopyalar etkilenmez. Sıradaki iş panelde oluşturulan yazıların bölüm bağlantısını Studio sırası değiştiğinde korumak ve paket yenileme testi eklemek. Sonrasında koleksiyonlar ve özel alanlara devam et.

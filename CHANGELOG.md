@@ -136,3 +136,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Yazı yönetimine inceleme sayıları ve sürümlere bağlı düzeltme notları eklendi.
 
 - Yönetim panelinden yeni yazı oluşturma, benzersiz adres ve dinamik site haritası eklendi.
+
+- Blog yazılarını sürüm geçmişini kaybetmeden yayından kaldırma ve yeniden yayımlama eklendi.

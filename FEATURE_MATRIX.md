@@ -65,7 +65,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 
 - Ekip metin taslakları üyelik bazında saklanır. Eski sürümün değişiklikleri elle taşınır.
 
-- Blog ayrıntıları ve bağımsız çıktı doğrulandı. Tarih yalnız gösterim içindir. Sunuculu pakette yazılar statik HTML olarak üretilir.
+- Blog ayrıntıları ve bağımsız çıktı doğrulandı. Tarih yalnız gösterim içindir. Sunuculu pakette ilk HTML çıktısı kurulu site veritabanından güncellenir.
 
 - 24 sektörde üçer başlangıç, üç ek örnek ve 120 katalog bölümü var. Şablonlar örnek içerik sunar. Sektöre özel canlı veri hizmetleri ayrıca yapılandırılır.
 
@@ -108,7 +108,7 @@ Site sahibi diğer oturumları tarayıcı ve saat bilgisiyle ayırt edip tek tek
 ### Yerel parola yenileme
 Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme sonrası tüm sahip oturumlarını kapatma doğrulandı. Harici e-posta servisi gerekmez.
 
-Kurulu blog yönetimi kısmen çalışıyor. Mevcut yazıların metni, yayımlanması, zamanlaması ve sürümleri doğrulandı. Panelden yeni adres ekleme doğrulandı. Yayından kaldırma açık.
+Kurulu blog yönetimi kısmen çalışıyor. Mevcut yazıların metni, yayımlanması, zamanlaması ve sürümleri doğrulandı. Panelden yeni adres ekleme doğrulandı. Yayından kaldırma doğrulandı.
 
 İçerik görevlisi doğrulandı. Yazı geçmişi ve taslak erişimi var. Yayın, müşteri ve görevli yönetimi sunucuda engellenir.
 

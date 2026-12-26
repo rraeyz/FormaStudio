@@ -146,3 +146,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Taslağı geri gönderme, yeniden inceleme ve yedekten dönüşü sına.
 
 - [x] Yeni yazının gizliliğini, yayınını ve sunucu yeniden başlatmasını doğrula.
+
+- [x] Kurulu blogda yayından kaldırma ve yeniden yayımlamayı üç motorda sına.

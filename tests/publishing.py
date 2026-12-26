@@ -134,7 +134,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         assert set(dashboard) == {"brand","posts","user","reviews"}
         assert visitor.request.get(api+"?appointment=1",headers=limited).status == 403
         assert visitor.request.post(api,headers=limited,data=dict(command="grant",name="Ata",role="operations")).status == 403
-        for action in ["publish","cancel","schedule","revise"]:
+        for action in ["publish","cancel","schedule","revise","unpublish"]:
             assert visitor.request.post(post,headers=limited,data=dict(action=action,version=8)).status == 403
         writer = browser.new_page(viewport={"width":360,"height":800})
         writer.goto(url+"/panel.html")
@@ -194,6 +194,24 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         expect(visitor.locator("h1")).to_have_text("Görevlinin yazısı · Kıyı")
         expect(page.locator("#blogCounts")).to_be_empty()
         assert "Başlığa yer" not in visitor.content()
+        title.fill("Yeni yayın planı")
+        save.click()
+        expect(notice).to_have_text("Taslak kaydedildi.")
+        schedule()
+        page.locator("#blogUnpublish").click()
+        expect(notice).to_have_text("Yazı yayından kaldırıldı.")
+        expect(page.locator("#blogCancel")).to_be_hidden()
+        expect(page.locator("#blogView")).to_be_hidden()
+        assert visitor.request.get(url+"/"+path).status == 404
+        listing = visitor.request.get(url+"/").text()
+        assert path not in listing and "Görevlinin yazısı" not in listing
+        assert "yazi-ikinci.html" in listing
+        assert path not in visitor.request.get(url+"/sitemap.xml").text()
+        page.locator("#blogPublish").click()
+        expect(notice).to_have_text("Yazı yayımlandı.")
+        visitor.reload()
+        expect(visitor.locator("h1")).to_have_text("Yeni yayın planı")
+        assert path in visitor.request.get(url+"/sitemap.xml").text()
         writer.locator("#blogNew summary").click()
         writer.locator("#blogCreate [name=title]").fill("İlk")
         writer.locator("#blogCreate [name=articleBody]").fill("Ada vapurunda yaz akşamları")
@@ -218,6 +236,13 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         expect(visitor.locator("h1")).to_have_text("İlk")
         expect(visitor.locator("body")).to_contain_text("Ada vapurunda yaz akşamları")
         assert "https://example.org/"+new_path in visitor.request.get(url+"/sitemap.xml").text()
+        page.locator("#blogUnpublish").click()
+        expect(notice).to_have_text("Yazı yayından kaldırıldı.")
+        assert visitor.request.get(url+"/"+new_path).status == 404
+        for suffix in ["/","/sitemap.xml"]:
+            assert new_path not in visitor.request.get(url+suffix).text()
+        page.locator("#blogPublish").click()
+        expect(notice).to_have_text("Yazı yayımlandı.")
         page.locator("#blogNew summary").click()
         page.locator("#blogCreate [name=title]").fill("İlk")
         page.locator("#blogCreate [name=articleBody]").fill("Bekleyen yeni yazı")
