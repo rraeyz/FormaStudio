@@ -501,3 +501,24 @@ test('Section alternatives respect locks, groups, invisible cards and manual gri
   for(const patch of [{locked:true},{placement:'free'},{kind:'intro'},{kind:'contact'}])
     assert.equal(sectionAlternatives({...b,...patch}).length,0);
 });
+
+test('Kapak düzeni ve alt bilgi üretim, hazır stil ve yedek dönüşünde bağımsız kalır',()=>{
+  const {variants,seededDirections,applyCollection}=runInNewContext(source+'\n;({variants,seededDirections,applyCollection})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  for(const footer of ['auto','directory','center']){
+    const p=verifyProject({...fresh(7),composition:'atelier',shell:'dark',footer,designLocks:['cover','footer']});
+    const preset=structuredClone(p);
+    applyCollection(preset,'hotel');
+    const options=[preset,design(p),...variants(p),...seededDirections(p,'35')];
+    assert.ok(options.some(v=>v.shell!==p.shell));
+    for(const option of options){
+      const saved=verifyProject(JSON.parse(JSON.stringify(option)));
+      assert.equal(saved.layout,p.layout);
+      assert.equal(saved.composition,'atelier');
+      assert.ok(render(saved).includes('class="foot-'+(footer==='auto'?'dark':footer)+'"'));
+    }
+  }
+  const p=verifyProject({...fresh(7),footer:'directory',designLocks:['footer']});
+  assert.ok(variants(p).every(v=>v.layout!==p.layout&&v.footer==='directory'));
+  assert.equal(verifyProject({...p,footer:'bad'}).footer,'auto');
+});

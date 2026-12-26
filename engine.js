@@ -319,11 +319,15 @@ body[class] #intro{display:flex;flex-direction:column-reverse;align-items:stretc
 }
 
 
-.shell-dark header,.shell-dark footer{background:#0d1019;color:white}
+.shell-dark header,footer.foot-dark{background:#0d1019;color:white}
 .shell-dark header>a:before{color:${ink(color)==='#000'?color:'#fff'}}
+footer.foot-center{flex-direction:column;text-align:center;gap:14px;padding-block:42px;border-top:1px solid #8886}
+footer.foot-directory{border-top:2px solid;align-items:baseline;gap:24px;padding-block:40px}
+.foot-directory .foot-links{flex:1 1 280px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:14px}
+.foot-links a{text-decoration:underline;text-underline-offset:4px}
 .shell-center header{flex-direction:column;gap:20px;text-align:center}.shell-center nav{justify-content:center}
 .shell-center header>a{font-size:clamp(24px,3vw,46px)}
-.shell-tech header,.shell-tech footer{font:13px monospace;letter-spacing:.04em;text-transform:uppercase;border-block:1px dashed}
+.shell-tech header,footer.foot-tech{font:13px monospace;letter-spacing:.04em;text-transform:uppercase;border-block:1px dashed}
 .shell-tech :is(.action,nav a:last-child){border-radius:0}
 .shell-tech header>a:before{content:'[+]';font:18px monospace}
 .shell-print header{border-block:4px double;justify-content:center;margin-inline:6%;padding-inline:0}
@@ -449,5 +453,5 @@ ${q.blocks.map((b,i)=>{
 }).join('')}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer>© ${name}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;
+<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;
 }

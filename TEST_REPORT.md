@@ -215,3 +215,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Ürün kartı
 404 Node testi geçti. tests/products.py Chromium, Firefox ve WebKit üzerinde kayıt, yeniden açma, HTML, ZIP, kaynak paketi, Enter ile açma, hızlı görünüm ve Escape ile kapatma adımlarını doğruladı. 320, 390, 768 ve 1440 pikselde yatay taşma görülmedi. [390 pikselde ürün](docs/product-card.png). Sunucu paketindeki içerik ve taslak ayrımı tests/commerce.mjs ile kontrol edildi.
+
+### Kapak ve alt bilgi
+405 Node testi geçti. tests/design_locks.py Chromium, Firefox ve WebKit üzerinde altı kilidi, beş alt bilgi biçimini 320/390/768/1024/1440 pikselde ve klavye ile [dizin bağlantısını](docs/directory-footer.png) doğruladı. Chromium tests/browser.py ve tests/layouts.py (792 kontrol) geçti.

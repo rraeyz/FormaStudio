@@ -303,3 +303,6 @@ Mağaza panelinde **İade talepleri** filtresini seç. Kararının yanında mü�
 
 ### Ürün bilgileri
 Bölümlerden mağaza bölümünü seç. Ürün ayrıntılarını açıp teknik özellik, bakım veya teslimat bilgisini gir. Doldurulan alanlar ürün kartında görünür. En az birini doldurduğunda tanımlı ürün kodu, renk ve boyut da listelenir. Stok miktarı bu açıklamaya eklenmez.
+
+### Kapak ve alt bilgi kilitleri
+Tasarım sekmesinde **Kapak düzeni tercihi** sayfa kompozisyonunu ve yerleşimi korur. Yazı tipi, çizim ve renk ayrı seçimlerdir. **Alt bilgi biçimi** ile bağlantı dizini, sade, teknik, ortalanmış veya koyu şerit seçebilirsin. Menüyle uyumlu seçeneğinde kilidi açtığında yeni tasarım mevcut alt bilgi biçimini sabitler. Alt bilgi dizini tek sayfada bölümlere, çok sayfalı pakette sayfalara gider. Kilitler elle düzenlemeyi engellemez.

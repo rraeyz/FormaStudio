@@ -60,7 +60,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Tek bölümde önizlemeli yerleşim karşılaştırması ve geri alma.
 - [x] Medya ve proje görsellerinde çevrimdışı kırpma ve bağımsız kopya.
 - [x] 24 sektörde üçer başlangıç, grup filtresi ve telefon önizlemesi.
-- [ ] Bağımsız kapak ve alt bilgi kilitleri ile ek medya biçimleri.
+- [x] Bağımsız kapak ve alt bilgi kilitleri.
+- [ ] Ek medya biçimleri.
 
 ## P4 · İşletme
 - [x] Ürün kartında teknik bilgiler, bakım ve teslimat.

@@ -77,3 +77,6 @@ Hesaplı mağazada tüm sipariş için iade talebi, karar, ürün teslimi ve har
 
 ### Ürün kartı
 Teknik özellikler, bakım ve teslimat bilgileri kartta açılabilir, hızlı görünüm ve karşılaştırmada okunabilir. Ayrı ürün sayfası yok.
+
+### Kapak ve alt bilgi
+Tasarım üretirken kapak düzeni ve alt bilgi biçimi ayrı korunabilir. Beş alt bilgi biçimine otomatik menü uyumu eşlik eder.

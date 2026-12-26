@@ -75,13 +75,24 @@ function newPage(name,kind){
   return {name,title:name,tag:'',description:'',cta:kind==='contact'?'İletişime geç':'İncele',image:'',alt:'',
     blocks:kind==='contact'?[block('intro'),block('contact')]:[block('intro'),block(kind),block('contact')]};
 }
-const designFields={color:'Vurgu rengi',font:'Başlık yazı tipi',shell:'Menü biçimi',art:'Varsayılan çizim'};
+const footers={auto:'Menüyle uyumlu',plain:'Sade',dark:'Koyu şerit',tech:'Teknik',center:'Ortalanmış',directory:'Bağlantı dizini'};
+function footerName(p){
+  if(Object.hasOwn(footers,p.footer)&&p.footer!=='auto')return p.footer;
+  return ['dark','tech'].includes(shellName(p))?shellName(p):'plain';
+}
+const designFields={color:'Vurgu rengi',font:'Başlık yazı tipi',shell:'Menü biçimi',art:'Varsayılan çizim',cover:'Kapak düzeni',footer:'Alt bilgi biçimi'};
 function designLocks(p){
   return Object.keys(designFields).filter(key=>Array.isArray(p.designLocks)&&p.designLocks.includes(key));
 }
 function generatedStyle(p,patch){
   const next={...patch};
-  for(const key of designLocks(p))delete next[key];
+  const locks=designLocks(p);
+  for(const key of locks)delete next[key];
+  if(locks.includes('cover')){
+    delete next.layout;
+    delete next.composition;
+  }
+  if(locks.includes('footer')&&'shell' in next)next.footer=footerName(p);
   return next;
 }
 function design(p,offset=1){
@@ -523,7 +534,7 @@ function scheduleError(s){
   return '';
 }
 function studioOptions(p){
-  return {shell:shellName(p),book:p.book===true,tables:p.book===true&&p.tables===true&&p.sector==='Restoran & kafe',inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
+  return {shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables:p.book===true&&p.tables===true&&p.sector==='Restoran & kafe',inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
@@ -565,10 +576,10 @@ function variants(p){
   const used=new Set();
   return Array.from({length:5},(_,i)=>{
     const alt=structuredClone(design(p,i+1));
-    const [preferred,font,tone,placement]=directions[layouts.indexOf(alt.layout)];
+    const [preferred,font,tone,placement]=directions[(layouts.indexOf(p.layout)+i+1)%layouts.length];
     const shell=used.has(preferred)?Object.keys(shells).find(k=>!used.has(k)):preferred;
     used.add(shell);
-    Object.assign(alt,generatedStyle(p,{shell,font}));
+    Object.assign(alt,generatedStyle(p,{shell,font,footer:['dark','directory','center','tech','plain'][i]}));
     alt.shell=shellName(alt);
     for(const q of alt.pages)for(const b of q.blocks){
       const style=sectionDirection(b,placement,tone,alt.shell==='center');
@@ -642,7 +653,7 @@ const collections={
 };
 function applyCollection(p,key){
   const [,index,color,art,font,tone,placement,shell]=collections[key];
-  Object.assign(p,generatedStyle(p,{composition:'standard',layout:layouts[index],color,art,font,shell}));
+  Object.assign(p,generatedStyle(p,{composition:'standard',layout:layouts[index],color,art,font,shell,footer:'auto'}));
   for(const page of p.pages)for(const b of page.blocks){
     if(!b.locked&&!['intro','contact'].includes(b.kind)&&b.placement!=='free')
       Object.assign(b,{tone,placement,center:shellName(p)==='center'});

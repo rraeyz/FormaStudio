@@ -538,7 +538,7 @@ function designLockPanel(p){
     label.append(input,el('span',name+' tercihi'));
     group.append(label);
   }
-  group.append(el('p','Hazır stiller de bu seçimlere uyar. Otomatik yazı tipi ve standart menü düzene göre görünüm değiştirebilir.'));
+  group.append(el('p','Kapak kilidi düzeni ve sayfa kompozisyonunu korur. Hazır stiller de bu seçimlere uyar. Otomatik yazı tipi ve standart menü düzene göre görünüm değiştirebilir.'));
   return group;
 }
 function designPanel(p){
@@ -582,6 +582,7 @@ function designPanel(p){
     el('p','Sayfalar ve metinler korunur. Kilitlenmemiş tasarım tercihleri değişebilir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
+    select('Alt bilgi biçimi',p.footer||'auto',footers,v=>change(n=>n.footer=v)),
     grid,matchingDesign(p),paletteControl(p),el('h3','Önerilen renkler'),strip,
     field('Vurgu rengi',p.color,v=>change(n=>n.color=v),'color'),
     select('Başlık yazı tipi',p.font,typefaces,v=>change(n=>n.font=v)),
@@ -955,13 +956,14 @@ function compareDesigns(){
     toggle.textContent=phone?'Masaüstü görünümü':'Mobil görünüm';
   });
   controls.append(toggle,button('Sunumu indir',()=>download('tasarim-secimi.html',showcaseFile(current(),page))),button('Vazgeç',()=>$('dialog').close()));
-  variants(current()).forEach(v=>{
+  variants(current()).forEach((v,i)=>{
+    const label=(i+1)+' · '+v.layout;
     const option=el('div');
-    const preview=el('iframe');preview.title=v.layout;preview.setAttribute('sandbox','');
+    const preview=el('iframe');preview.title=label;preview.setAttribute('sandbox','');
     preview.srcdoc=render(v,page,false,'off');
     const clip=el('div','','clip');clip.append(preview);
     preview.tabIndex=-1;
-    option.append(clip,el('small',shells[v.shell]+' · '+typefaces[v.font]),button(v.layout+' seç',()=>{
+    option.append(clip,el('small',shells[v.shell]+' · '+typefaces[v.font]),button(label+' seç',()=>{
       $('dialog').close();change(n=>Object.assign(n,v));
     },'wide'));
     group.append(option);
@@ -1116,7 +1118,7 @@ function directionGallery(p,create){
   function refreshDirections(value){
     grid.replaceChildren();
     for(const v of seededDirections(p,value)){
-      const option=button(v.layout+' · '+shells[v.shell],()=>{
+      const option=button((grid.childElementCount+1)+' · '+v.layout+' · '+shells[v.shell],()=>{
         if(create)add(v);
         else{$('dialog').close();change(n=>Object.assign(n,v));}
       },'project');

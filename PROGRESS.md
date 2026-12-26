@@ -197,3 +197,6 @@ service.js içindeki stock_alerts tablosu SKU başına sınırı saklıyor. node
 
 ### Ürün bilgileri
 model.js, editor.js, engine.js ve experience.js güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (404) geçti. python tests/products.py üç motorda geçti ve CI kapsamına eklendi. Ayrı ürün adresi henüz yok. Sırada kapak yerleşimi ve alt bilgi tercihlerinin tasarım üretiminden bağımsız korunması var.
+
+### Kapak ve alt bilgi
+model.js, editor.js, engine.js, tests/site.mjs ve tests/design_locks.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (405) geçti. python tests/design_locks.py üç motorda, tests/browser.py ve tests/layouts.py Chromium üzerinde geçti. Kilitler şablon üretimindeki tercihleri korur. Sonraki adım site genelinde kart biçimleri ve bölüm boşluklarının telefon ve tablet sınırları.
