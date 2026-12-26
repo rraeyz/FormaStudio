@@ -291,6 +291,22 @@ function recordSchema(block){
 function recordSignature(block){
   return JSON.stringify(recordSchema(block));
 }
+function supportsRecordPage(kind){
+  return !['intro','contact','shop','articles'].includes(kind);
+}
+function recordPageFields(row){
+  const fields={};
+  for(const [key,max] of [['recordBody',60000],['recordSlug',120]]){
+    if(row[key]===undefined)continue;
+    if(typeof row[key]!=='string'||row[key].length>max)throw Error('Kayıt ayrıntılarını kontrol et.');
+    if(row[key].trim())fields[key]=row[key];
+  }
+  return fields;
+}
+function publicFacts(block,row){
+  return recordSchema(block).filter(field=>field.visible&&row.recordValues?.[field.id]?.trim())
+    .map(({label,type,id})=>({label,type,value:row.recordValues[id]}));
+}
 function recordData(schema,row){
   const values={};
   for(const {id,type} of schema){
@@ -323,7 +339,7 @@ function verifyProject(value){
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       const schema=recordSchema(b);
-      return {layerId:b.layerId,...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
+      return {layerId:b.layerId,...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
@@ -355,19 +371,22 @@ function articleFields(r){
     &&new Date(date).toISOString().slice(0,10)===date)post.articleDate=date;
   return post;
 }
-function articleFiles(p,files=fileNames(p)){
+function articleFiles(p,files=fileNames(p),includeRecords=false){
   const articles=new Map(),used=new Set(files.map(file=>file.slice(0,-5)));
   const items=[];
   p.pages.forEach((q,index)=>q.blocks.forEach((block,i)=>{
-    if(block.kind!=='articles')return;
+    const record=block.kind!=='articles';
+    if(record&&(!includeRecords||!supportsRecordPage(block.kind)))return;
     for(const row of block.rows){
-      if(!row.hidden&&row.articleBody?.trim())items.push({row,back:files[index]+'#part-'+i,section:block.title});
+      if(row.hidden||!(record?row.recordBody:row.articleBody)?.trim())continue;
+      items.push({row,record,back:files[index]+'#part-'+i,section:block.title,facts:publicFacts(block,row)});
     }
   }));
   for(const fixed of [true,false])for(const item of items){
-    const {row}=item;
-    if(Boolean(row.articleSlug?.trim())!==fixed)continue;
-    const path=allocateFile('yazi-'+(fixed?row.articleSlug:row.title),used);
+    const {row,record}=item;
+    const slug=record?row.recordSlug:row.articleSlug;
+    if(Boolean(slug?.trim())!==fixed)continue;
+    const path=allocateFile((record?'kayit-':'yazi-')+(fixed?slug:row.title),used);
     articles.set(row,{...item,path});
   }
   return articles;

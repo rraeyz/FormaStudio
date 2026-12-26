@@ -144,3 +144,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Bölüm kartlarına metin, sayı ve tarih alanları ile ayrı yayın görünürlüğü eklendi.
 
 - Kart koleksiyonlarına isteğe bağlı Türkçe arama, alan filtreleri ve eşleşme sayısı eklendi.
+
+- Kartlara isteğe bağlı ayrıntı metni, ayrı bağlantı ve site haritası kaydı eklendi. Blog ayrıntılarında açık özel alanlar gösteriliyor.

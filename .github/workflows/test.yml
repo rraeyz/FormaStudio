@@ -32,6 +32,7 @@ jobs:
       - run: python tests/starters.py
       - run: python tests/blog.py
       - run: python tests/records.py
+      - run: python tests/record_pages.py
       - run: python tests/publishing.py
       - run: python tests/products.py
       - run: python tests/library.py

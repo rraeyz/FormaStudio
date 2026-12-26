@@ -78,9 +78,20 @@ function publishedCard(row,path){
   const title=esc(row.title);
   return `<small>${esc(row.tag)}</small><h3>${title}</h3><p>${esc(row.body)}</p>${postDetails(row).meta}<a class="post-link" href="${path}" aria-label="${title} yazısını oku">Yazıyı oku →</a>`;
 }
+function recordText(body){
+  return body.trim().split(/\r?\n\s*\n/).map(text=>'<p>'+esc(text).replace(/\r?\n/g,'<br>')+'</p>').join('');
+}
+function recordFacts(facts){
+  if(!facts?.length)return '';
+  const entries=facts.map(({label,type,value})=>{
+    const text=type==='date'?`<time datetime="${esc(value)}">${esc(value.split('-').reverse().join('.'))}</time>`:
+      esc(type==='number'?value.replace('.',','):value);
+    return `<div><dt>${esc(label)}</dt><dd>${text}</dd></div>`;
+  }).join('');
+  return `<dl class="record-fields">${entries}</dl>`;
+}
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
-  const visibleFields=recordSchema(b).filter(field=>field.visible);
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
@@ -101,22 +112,21 @@ function renderBlock(b,id,p,articles){
       const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
       return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
     }
-    const entries=visibleFields.map(({id,label,type})=>{
-      const value=r.recordValues?.[id];
-      if(!value?.trim())return '';
-      const text=type==='date'?`<time datetime="${esc(value)}">${esc(value.split('-').reverse().join('.'))}</time>`:
-        esc(type==='number'?value.replace('.',','):value);
-      return `<div><dt>${esc(label)}</dt><dd>${text}</dd></div>`;
-    }).join('');
-    const details=entries?`<dl class="record-fields">${entries}</dl>`:'';
+    const details=recordFacts(publicFacts(b,r));
+    let more='';
+    if(supportsRecordPage(kind)&&r.recordBody?.trim()){
+      const file=articles?.get(r);
+      more=file?`<a class="record-more" href="${file.path}" aria-label="${title} ayrıntıları">Ayrıntıları incele →</a>`:
+        `<details class="record-more"><summary>Ayrıntıları incele</summary>${recordText(r.recordBody)}</details>`;
+    }
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ${directionIcon}</a>`:'';
     const card=()=>{switch(kind){
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
-      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p>${details}</div><b>${tag}</b></article>`;
+      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p>${details}${more}</div><b>${tag}</b></article>`;
       case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
-      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p>${details}</div></article>`;
+      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p>${details}${more}</div></article>`;
       case 'articles':{
         const {meta,content,tags}=postDetails(r);
         const file=articles?.get(r);
@@ -128,14 +138,14 @@ function renderBlock(b,id,p,articles){
         const more=content?`<details class="post-full"><summary>Yazıyı oku</summary>${content}${tags}</details>`:tags;
         return `<article>${image}<div>${about}${meta}${more}</div></article>`;
       }
-      case 'story':return `<article>${image}<div>${about}</div></article>`;
+      case 'story':return `<article>${image}<div>${about}${details}${more}</div></article>`;
       case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails():''}${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
     };
     const cls=style.tone==='line'?'lined':style.tone;
     const rendered=card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
-      .replace(/<\/(article|figure|details)>$/,end=>(['menu','schedule'].includes(kind)?'':details)+direct+spin+end);
+      .replace(/<\/(article|figure|details)>$/,end=>(['menu','schedule','story'].includes(kind)?'':details+more)+direct+spin+end);
     const post=kind==='articles'&&articles?.get(r);
     return post?.hosted?`<!--entry:${post.path}-->${rendered}<!--end-entry-->`:rendered;
   });
@@ -465,6 +475,10 @@ ${q.blocks.some(b=>b.kind==='articles'&&b.rows.some(r=>!r.hidden&&(r.articleBody
 .articles .post-tags{display:flex;flex-wrap:wrap;gap:8px}.post-tags span{padding:3px 10px;border:1px solid currentColor}
 .articles .post-link,.articles .post-full summary{font:600 16px/1.5 system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .articles .post-link{display:inline-block;padding:8px 0}.articles .post-full p{margin-top:1em}.articles article>div{min-width:0}`:''}
+${q.blocks.some(b=>supportsRecordPage(b.kind)&&b.rows.some(r=>!r.hidden&&r.recordBody?.trim()))?`
+.module .record-more{display:block;margin-top:16px;font:normal 16px/1.6 system-ui;overflow-wrap:anywhere}
+.module a.record-more,.module .record-more summary{font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:10px 0}
+.module .record-more p{margin:12px 0}`:''}
 ${records?`
 [data-record-search] [hidden]{display:none!important}
 .record-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 26px;font:normal 16px/1.5 system-ui;min-width:0}

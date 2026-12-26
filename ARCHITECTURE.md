@@ -131,3 +131,5 @@ blog_extra.source ilk Studio yazısının adresini saklar. Sunucu her başlangı
 Koleksiyon şeması sürüm 2 içinde isteğe bağlı recordFields dizisidir. Bölümdeki f1 benzeri kimlikler satırın recordValues nesnesine bağlanır. verifyProject alan türü ve sınırlarını doğrular. Adlar değişse de anahtarlar korunur. Yalnızca visible değeri boolean true olan alanlar yayımlanır. Katman panosu aynı tür ve şemaya sahip bölümler arasında taşıma yapar.
 
 Koleksiyon araması recordSearch ile bölüm bazında etkinleşir. mountRecordSearch yalnızca ziyaretçiye sunulan HTML içinden değer toplar. Ek ağ isteği yoktur. Tek sayfa ve dosya paketleri için experienceScript işlevi bu kodu gerektiğinde ekler. Mağaza filtreleri ayrı kalır.
+
+articleFiles, includeRecords açıkken recordBody içeren görünür kartları da toplar. Normal sayfa adresleri korunur, sonra özel adresler ve otomatik adresler ayrılır. kayit- ve yazi- ön ekleri ayrıdır. publicFacts yalnızca açık alanları aktarır. Kayıt sayfaları WebPage, blog yazıları BlogPosting olarak işaretlenir. Yalnızca yazılar blogService için toplanır.

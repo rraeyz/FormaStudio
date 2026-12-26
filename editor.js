@@ -591,6 +591,16 @@ function blockPanel(p,q){
         el('p','Örnek adres: yazi-kent-rehberi.html. Boş bırakırsan başlık kullanılır.'));
       card.append(post);
     }
+    if(supportsRecordPage(b.kind)){
+      const extra=el('details','','options');
+      const body=rowField('recordBody','Ayrıntı metni','area');
+      const slug=rowField('recordSlug','Kayıt adresi · isteğe bağlı');
+      body.children[0].maxLength=60000;
+      slug.children[0].maxLength=120;
+      extra.append(el('summary','Kayıt ayrıntıları'),
+        el('p','Ayrıntı metni eklediğinde ZIP paketinde ayrı sayfa, tek HTML dosyasında açılır metin oluşur. Adresi boş bırakırsan başlık kullanılır.'),body,slug);
+      card.append(extra);
+    }
     collectionInputs(card,b,r,i,edit);
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
@@ -787,13 +797,14 @@ function download(file,data,type='text/html;charset=utf-8'){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function exportDialog(){
-  const p=current(),issues=audit(p),posts=articleFiles(p).size;
+  const p=current(),issues=audit(p),pages=[...articleFiles(p,fileNames(p),true).values()];
+  const posts=pages.filter(item=>!item.record).length,records=pages.length-posts;
   showDialog('Dışa aktar',el('p',issues.length?issues.length+' öneri var. Kontrol sekmesini gözden geçir.':'Temel içerik kontrolleri geçti.'),
     button('Tüm site · ZIP indir',()=>{
       try{download('forma-site.zip',zip(siteEntries(p)));}
       catch{alert('Paket oluşturulamadı. Görselleri ve proje boyutunu kontrol et.');}
     },'primary wide'),
-    el('p',p.pages.length+' bağlı sayfa'+(posts?', '+posts+' yazı sayfası':'')+' ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
+    el('p',p.pages.length+' bağlı sayfa'+(posts?', '+posts+' yazı sayfası':'')+(records?', '+records+' kayıt sayfası':'')+' ve kullanılan görseller.'+(baseURL(p)?' Site haritası ve robots.txt dahil.':' Site haritası için Site sekmesinde adres gir.')),
     button('Kaynak paketi · ZIP indir',()=>{
       try{download('forma-kaynak.zip',zip(sourceEntries(p)));}
       catch{alert('Kaynak paketi hazırlanamadı. Görselleri ve proje boyutunu kontrol et.');}

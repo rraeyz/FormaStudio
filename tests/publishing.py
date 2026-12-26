@@ -13,6 +13,11 @@ from store_fixture import export
 fixture = export.replace("fresh(7)", "fresh(4)").replace("for(const [name,value]", """
 p.url="https://example.org/";
 const rows=p.pages[0].blocks[1].rows;
+p.pages[0].blocks[1].recordFields=[{id:'f1',type:'text',label:'Rota',visible:true},
+  {id:'f2',type:'text',label:'Harcama',visible:false}];
+rows[0].recordValues={f1:'Bostanlı',f2:'İç bütçe'};
+const route={kind:'features',title:'Rotalar',rows:[{title:'Kordon',body:'Sahil',tag:'İzmir',image:'',alt:'',recordBody:'Bisiklet rotası'}]};
+p.pages[0].blocks.splice(2,0,route);
 Object.assign(rows[0],{title:'İlk yazı',articleBody:'Açılış metni',articleSlug:'ilk'});
 Object.assign(rows[1],{title:'İkinci',articleBody:'Diğer yazı',articleSlug:'ikinci'});
 for(const [name,value]""")
@@ -36,6 +41,10 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         driver, options = engine(pw)
         browser = driver.launch(**options)
         page, other, visitor = [browser.new_page() for _ in range(3)]
+        visitor.goto(url+"/kayit-kordon.html")
+        expect(visitor.locator("h1")).to_have_text("Kordon")
+        expect(visitor.locator("main")).to_contain_text("Bisiklet rotası")
+        assert "İç bütçe" not in (Path(root)/"config.json").read_text()
         path = "yazi-ilk.html"
         api = url+"/api/admin"
         post = api+"?post="+path
@@ -81,6 +90,8 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         expect(visitor.locator("body")).to_contain_text("<mark>Satır</mark>")
         assert not visitor.locator("mark").count()
         expect(visitor.locator(".post-tags")).to_contain_text("Kent")
+        expect(visitor.locator(".record-fields dd")).to_have_text("Bostanlı")
+        assert "İç bütçe" not in visitor.content()
         visitor.goto(url+"/")
         for text in ["Kıyı defteri","Bir pazar sabahı","Ece Deniz"]:
             expect(visitor.locator("body")).to_contain_text(text)

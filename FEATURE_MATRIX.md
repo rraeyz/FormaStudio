@@ -119,3 +119,5 @@ Bölüm sırası değiştiğinde bağlantı doğrulandı. Eski veritabanını il
 Koleksiyon alanları kısmen çalışıyor. Özel alanlar ve yayın görünürlüğü kartlarda doğrulandı. Bölümler arası ortak kayıt kaynağı yok.
 
 İsteğe bağlı kart araması ve özel alan filtreleri üç tarayıcıda doğrulandı. Arama bölümle sınırlıdır.
+
+Kayıt ayrıntıları doğrulandı. Kartlar için HTML sayfaları pakete eklenir. Blog dışındaki kayıtlar için sunucudan düzenleme açık.

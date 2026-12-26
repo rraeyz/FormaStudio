@@ -2440,7 +2440,7 @@ function serverEntries(project){
     config.blogPages=[...new Set(posts.map(item=>item.back.split('#')[0]))];
     config.blogStyle={brand:p.brand,font:p.font,color:p.color,url:p.url};
     entries.set('config.json',JSON.stringify(config,null,2));
-    blogSource='const esc='+esc.toString()+';\n'+[allocateFile,articleFields,postDetails,baseURL,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
+    blogSource='const esc='+esc.toString()+';\n'+[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
   }
   entries.set('server.mjs',blogSource+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim

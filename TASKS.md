@@ -154,3 +154,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Koleksiyon özel alanlarında kayıt, geri yükleme, görünürlük ve geri almayı doğrula.
 
 - [x] Kart aramasını tek HTML, statik ZIP ve kaynak paketinde sına.
+
+- [x] Kayıt ayrıntılarını bağımsız paketlerde ve tek HTML dosyasında doğrula.

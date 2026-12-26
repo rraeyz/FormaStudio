@@ -301,3 +301,39 @@ test('Kart arama kodu yalnızca etkinleştirildiğinde yüklenir ve alt sayfada 
   assert.match(sourceEntries(p).get('js/experience.js'),/mountRecordSearch/);
   assert.match(serverEntries(p).get('public/experience.js'),/mountRecordSearch/);
 });
+
+test('Kayıt sayfası adresleri açık sayfalardan sonra ayrılır ve gizli alanlar paketlere girmez',()=>{
+  const {newPage,sourceEntries,verifyProject,render}=runInNewContext(source+'\n;({newPage,sourceEntries,verifyProject,render})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const p={...fresh(3),inbox:true,url:'https://example.org/projeler/'};
+  const b=p.pages[0].blocks[1];
+  p.pages.push({...newPage('Kent','features'),slug:'kayit-kent'});
+  b.recordFields=[{id:'f1',label:'Konum',type:'text',visible:true},{id:'f2',label:'Teklif tutarı',type:'number',visible:false}];
+  Object.assign(b.rows[0],{title:'Kent',recordBody:'Birinci\n\n<em>İkinci</em>',recordValues:{f1:'Van',f2:'4567890'}});
+  Object.assign(b.rows[1],{recordSlug:'Kent',recordBody:'Sabit adres',image:'data:image/png;base64,AQID',alt:'Göl'});
+  b.rows.push({...b.rows[0],recordBody:'Taslak proje',hidden:true,recordSlug:'sakli'});
+  const q=verifyProject(JSON.parse(JSON.stringify(p)));
+  const files=siteEntries(q),hosted=serverEntries(q),sourceFiles=sourceEntries(q);
+  const auto='kayit-kent-3.html',fixed='kayit-kent-2.html';
+  assert.match(files.get(fixed),/Sabit adres/);
+  assert.match(files.get(fixed),/src="assets\/image-[0-9a-f]+.png" alt="Göl"/);
+  assert.match(files.get(auto),/<p>Birinci<\/p><p>&lt;em&gt;İkinci&lt;\/em&gt;<\/p>/);
+  assert.match(files.get(auto),/<dt>Konum<\/dt><dd>Van<\/dd>/);
+  assert.match(files.get(auto),/href="index.html#part-1"/);
+  assert.ok(files.get('sitemap.xml').includes(p.url+auto));
+  assert.ok(files.get('index.html').includes('href="'+auto+'"'));
+  assert.ok(sourceFiles.get(auto).includes('rel="stylesheet"'));
+  assert.equal(hosted.get('public/'+auto),files.get(auto));
+  assert.equal(JSON.parse(hosted.get('config.json')).posts,undefined);
+  const schema=JSON.parse(files.get(auto).match(/application\/ld\+json">([^<]+)/)[1]);
+  assert.equal(schema['@type'],'WebPage');
+  assert.equal(schema.url,p.url+auto);
+  const single=render(q,0,true);
+  assert.match(single,/<details class="record-more">/);
+  assert.ok(!single.includes(auto));
+  for(const file of [single,...files.values(),...hosted.values(),...sourceFiles.values()]){
+    if(typeof file==='string')assert.doesNotMatch(file,/Taslak proje|kayit-sakli|Teklif tutarı|4567890/);
+  }
+  b.rows[0].recordBody='x'.repeat(60001);
+  assert.throws(()=>verifyProject(p),/Kayıt/);
+});

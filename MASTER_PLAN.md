@@ -86,6 +86,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Sunucu paketi yenilenince panel yazılarını kaynak bölüme bağla.
 - [x] Bölüm tabanlı koleksiyonlar için özel metin, sayı ve tarih alanları.
 - [x] Kart araması ve yayımlanan özel alanlara göre süzme.
+- [x] Kartlardan ayrıntı sayfaları, benzersiz adresler ve site haritası üretme.
 - [ ] Dinamik sayfalar, ortak veri kaynakları ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 

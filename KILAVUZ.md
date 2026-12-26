@@ -376,3 +376,11 @@ Bölümler sekmesinde bir kart bölümünü seçip **Koleksiyon alanları** baş
 İki ile otuz arasında farklı değeri bulunan ve her değeri en çok 64 karakter olan açık alanlar seçim kutusu olarak sunulur. Aynı anda birkaç filtre seçilebilir. **Temizle** tüm sonuçları geri getirir. Ürün vitrini kendi mağaza filtrelerini kullanır.
 
 [Mobil arama görünümü](docs/koleksiyon-arama.png)
+
+### Kartların ayrıntı sayfaları
+
+Örneğin proje galerisi, etkinlik takvimi veya ekip bölümündeki bir kartta **Kayıt ayrıntıları** başlığını aç. Ayrıntı metnini gir. Paragrafları boş satırla ayır. Bir bağlantıyı uzun süre kullanacaksan isteğe bağlı kayıt adresini de belirle. Örneğin “Kıyı Atlası” için kayit-kiyi-atlasi.html üretilir. Adres doluysa sonuna sayı gelir.
+
+Tek HTML dosyasında metin kartın içinde açılır. Statik, kaynak ve sunuculu paketlerde görünür kayıt için ayrı HTML sayfası oluşur. Bu sayfada kartın fotoğrafı, özeti ve açık özel alanları bulunur. Site adresi girildiyse bağlantı site haritasına eklenir. Sunuculu pakette bu kayıtlar Studio’dan güncellenir. Yazı ve ürün bölümlerinde kendi ayrıntıları kullanılır.
+
+[Telefonda kayıt sayfası](docs/kayit-detay.png)
