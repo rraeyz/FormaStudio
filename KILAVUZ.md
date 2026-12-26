@@ -300,3 +300,6 @@ Mağaza panelinde **İade talepleri** filtresini seç. Kararının yanında mü�
 
 ### Azalan ürünleri bulma
 İşletme panelinde **Stok hareketleri** bölümünden ürün adını veya kodunu ara. Adet cinsinden uyarı sınırını girip kaydet. Örneğin 7 seçtiğinde 1–7 adet kalan ürünler **Azalanlar** listesinde, stok sıfırlandığında **Tükenenler** listesinde görünür. Sınırı 0 yaparak düşük stok uyarısını kapatabilirsin. Güncel durumu görmek için paneli yenile.
+
+### Ürün bilgileri
+Bölümlerden mağaza bölümünü seç. Ürün ayrıntılarını açıp teknik özellik, bakım veya teslimat bilgisini gir. Doldurulan alanlar ürün kartında görünür. En az birini doldurduğunda tanımlı ürün kodu, renk ve boyut da listelenir. Stok miktarı bu açıklamaya eklenmez.

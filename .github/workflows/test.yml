@@ -30,6 +30,7 @@ jobs:
       - run: python tests/catalog.py
       - run: python tests/starters.py
       - run: python tests/blog.py
+      - run: python tests/products.py
       - run: python tests/library.py
       - run: python tests/design_locks.py
       - run: python tests/sections.py

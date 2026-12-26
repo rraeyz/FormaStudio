@@ -194,3 +194,6 @@ service.js ve tests/customers.py güncellendi. node build.mjs ve node --test tes
 
 ### Stok uyarısı
 service.js içindeki stock_alerts tablosu SKU başına sınırı saklıyor. node build.mjs ve node --test test.mjs tests/*.mjs (403) geçti. tests/commerce.mjs ve tests/customers.py güncellendi. python tests/customers.py üç motorda geçti. Panel yenilenince uyarı hesaplanır. E-posta gönderilmez. Sıradaki adım ürün kartında isteğe bağlı ayrıntıların dışa aktarımı.
+
+### Ürün bilgileri
+model.js, editor.js, engine.js ve experience.js güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (404) geçti. python tests/products.py üç motorda geçti ve CI kapsamına eklendi. Ayrı ürün adresi henüz yok. Sırada kapak yerleşimi ve alt bilgi tercihlerinin tasarım üretiminden bağımsız korunması var.

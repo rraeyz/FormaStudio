@@ -88,6 +88,14 @@ function renderBlock(b,id,p,articles){
     const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
     const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
+    function productDetails(){
+      const values=productFields(r);
+      if(!Object.keys(values).length)return '';
+      const list=[['Ürün kodu',sku],['Renk',shade],['Boyut',size],['Teknik özellikler',values.specs],
+        ['Kullanım ve bakım',values.care],['Hazırlık ve teslimat',values.dispatch]];
+      const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
+      return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
+    }
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ${directionIcon}</a>`:'';
     const card=()=>{switch(kind){
@@ -104,7 +112,7 @@ function renderBlock(b,id,p,articles){
         return `<article>${image}<div>${about}${meta}${more}</div></article>`;
       }
       case 'story':return `<article>${image}<div>${about}</div></article>`;
-      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${order}</article>`;
+      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails():''}${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
     };
@@ -422,6 +430,11 @@ ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
 ${flags.lightbox?viewerCSS:''}
 ${inquiry?stayCSS:''}
+${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).length))?`
+:is(.shop,.product-dialog) .product-info{margin-block:14px;border-block:1px solid currentColor;font:normal 15px/1.55 system-ui;text-align:start;overflow-wrap:anywhere}
+:is(.shop,.product-dialog) .product-info summary{padding-block:12px;cursor:pointer;font-weight:600}
+:is(.shop,.product-dialog) .product-info dl{margin:0 0 16px}:is(.shop,.product-dialog) .product-info dt{font-weight:600;margin-top:12px}
+:is(.shop,.product-dialog) .product-info dd{margin:2px 0;white-space:pre-line}`:''}
 ${q.blocks.some(b=>b.kind==='articles'&&b.rows.some(r=>!r.hidden&&(r.articleBody||r.articleTags||r.articleAuthor||r.articleDate)))?`
 .articles .post-info,.articles .post-tags{font:normal 14px/1.5 system-ui;margin-block:14px}
 .articles .post-tags{display:flex;flex-wrap:wrap;gap:8px}.post-tags span{padding:3px 10px;border:1px solid currentColor}

@@ -212,3 +212,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Stok uyarısı
 403 Node testi geçti. tests/commerce.mjs geçersiz değer, eski sınırla yazma ve siparişten sonra sınırın korunmasını doğruladı. tests/customers.py Chromium, Firefox ve WebKit ile arama, eşik, filtre ve yedek dönüşünü doğruladı. [Dar ekran](docs/stock-panel.png).
+
+### Ürün kartı
+404 Node testi geçti. tests/products.py Chromium, Firefox ve WebKit üzerinde kayıt, yeniden açma, HTML, ZIP, kaynak paketi, Enter ile açma, hızlı görünüm ve Escape ile kapatma adımlarını doğruladı. 320, 390, 768 ve 1440 pikselde yatay taşma görülmedi. [390 pikselde ürün](docs/product-card.png). Sunucu paketindeki içerik ve taslak ayrımı tests/commerce.mjs ile kontrol edildi.

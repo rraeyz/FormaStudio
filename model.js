@@ -278,7 +278,7 @@ function verifyProject(value){
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):{})}))};
+      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
@@ -292,6 +292,13 @@ function baseURL(p){
     if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)return '';
     return u.href.replace(/\/?$/,'/');
   }catch{return '';}
+}
+function productFields(row){
+  const result={};
+  for(const key of ['specs','care','dispatch']){
+    if(typeof row[key]==='string'&&row[key].trim())result[key]=row[key];
+  }
+  return result;
 }
 function articleFields(r){
   const post={};

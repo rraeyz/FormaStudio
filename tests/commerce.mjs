@@ -8,7 +8,7 @@ import {createHmac} from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
 const source=['presets','art','model','experience','engine','export','backup','mail','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
-const {fresh,serverEntries,priceInKurus}=runInNewContext(source+'\n;({fresh,serverEntries,priceInKurus})',
+const {fresh,serverEntries,priceInKurus,verifyProject}=runInNewContext(source+'\n;({fresh,serverEntries,priceInKurus,verifyProject})',
   {URL,TextEncoder,Blob,atob,structuredClone});
 function shop(paytr=false){
   const p={...fresh(7),orders:true,paytr};
@@ -239,4 +239,17 @@ test('Ürün uyarı sınırı stoktan bağımsız kaydedilir ve eski panel deği
   assert.equal(rows[0].threshold,2);
   assert.equal(rows[1].threshold,0);
   assert.equal((await admin({...update,previous:2,threshold:0})).status,200);
+});
+
+test('Ürün bilgileri proje dönüşünde ve sunuculu çıktıda korunur, taslaklar yayımlanmaz',()=>{
+  const project=shop(),rows=project.pages[0].blocks[1].rows;
+  Object.assign(rows[0],{specs:'350 ml <kupa>',care:'Elde yıkayın',dispatch:12});
+  Object.assign(rows[1],{specs:'TASLAK-ÜRÜN',hidden:true});
+  const cleaned=verifyProject(JSON.parse(JSON.stringify(project)));
+  assert.equal(cleaned.pages[0].blocks[1].rows[0].dispatch,undefined);
+  const html=serverEntries(cleaned).get('public/index.html');
+  assert.match(html,/350 ml &lt;kupa&gt;/);
+  assert.match(html,/Elde yıkayın/);
+  assert.doesNotMatch(html,/TASLAK-ÜRÜN/);
+  assert.equal(html.match(/class="product-info"/g).length,1);
 });

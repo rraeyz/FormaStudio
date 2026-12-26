@@ -479,7 +479,12 @@ function blockPanel(p,q){
     }
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
-    if(b.kind==='shop')card.append(spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
+    if(b.kind==='shop'){
+      const info=el('details','','options');
+      info.append(el('summary','Ürün ayrıntıları'),el('p','Doldurduğun alanlar ürün kartında açılır.'),
+        rowField('specs','Teknik özellikler','area'),rowField('care','Kullanım ve bakım','area'),
+        rowField('dispatch','Hazırlık ve teslimat','area'));
+      card.append(info,spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
         const copy=copyLayerRow(item.rows[i],'shop');
@@ -487,6 +492,7 @@ function blockPanel(p,q){
       }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
       rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
+    }
     if(r.image)card.append(rowField('alt','Görsel açıklaması'),
       select('Fotoğraf odağı',imageFocus(r.focus),focusOptions,v=>edit(item=>item.rows[i].focus=v)));
     card.append(field('Dış bağlantı veya ödeme sayfası (HTTPS)',r.link||'',v=>edit(item=>item.rows[i].link=v,'link'+i),'url'),

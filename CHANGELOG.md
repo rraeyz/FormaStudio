@@ -89,3 +89,6 @@ Hesaplı mağazada tüm sipariş için iade talebi, karar, ürün teslimi ve har
 
 ### Stok takibi
 İşletme panelinde ürün bazında uyarı sınırı, kod ve ad araması, azalan ve tükenen ürün filtreleri eklendi. Bildirimler panelle sınırlı.
+
+### Ürün kartı
+Teknik özellikler, bakım ve teslimat bilgileri kartta açılabilir, hızlı görünüm ve karşılaştırmada okunabilir. Ayrı ürün sayfası yok.

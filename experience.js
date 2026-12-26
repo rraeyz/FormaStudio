@@ -284,7 +284,11 @@ function mountExperience(doc){
         photo.onlostpointercapture=()=>photo.onpointermove=null;
         item.append(photo,range);
       }else if(image)item.append(image);
-      for(const n of card.querySelectorAll('h3,strong,p,.direct,.more'))item.append(n.cloneNode(true));
+      for(const n of card.querySelectorAll('h3,strong,p,.product-info,.direct,.more')){
+        const copy=n.cloneNode(true);
+        if(copy.tagName==='DETAILS')copy.open=true;
+        item.append(copy);
+      }
       grid.append(item);
     }
     dialog.onclose=()=>dialog.remove();
@@ -368,7 +372,7 @@ function mountExperience(doc){
     if(tools.children.length){tools.append(output);shop.insertBefore(tools,rows);}
     for(const card of cards){
       const title=card.querySelector('h3').textContent;
-      card.dataset.search=[title,card.dataset.category,card.dataset.subcategory,card.querySelector('p').textContent,card.querySelector('.product-label')?.textContent].join(' ');
+      card.dataset.search=[title,card.dataset.category,card.dataset.subcategory,card.querySelector('p').textContent,card.querySelector('.product-label')?.textContent,card.dataset.productKey,card.querySelector('.product-info dl')?.textContent].join(' ');
       const actions=node('div');actions.className='store-actions';
       if(card.querySelector('template[data-spin]'))actions.append(button('360° döndür',()=>show([card],true)));
       if(use('quick'))actions.append(button('Hızlı bak',()=>show([card])));
