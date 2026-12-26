@@ -247,3 +247,6 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 
 ### Görevli erişimi
 407 Node testi geçti. tests/commerce.mjs yalnızca yetkili veri, iptal, süre sonu ve yedekten dönünce görevli erişimlerinin silinmesini doğruladı. tests/business.py ve tests/customers.py Chromium, Firefox ve WebKit üzerinde geçti. Stok görevlisi randevu sorgusuna 403 alır. İptal edilen anahtarla yenileme giriş ekranına döner. [320 pikselde görevli paneli](docs/staff-panel.png).
+
+### Panel geçmişi
+408 Node testi geçti. tests/commerce.mjs geçmiş tablosunda yazma hatası oluşturup stok işleminin geri alındığını, eski stokla tekrar denemenin geçmişe eklenmediğini ve görevlinin kayıtlara erişemediğini doğruladı. tests/business.py üç motorda işlem sırası, görevli bilgisi, iptal ve görünürlüğü doğruladı. Chromium tests/customers.py ve tests/clinics.py geçti.

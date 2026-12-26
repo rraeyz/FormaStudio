@@ -105,3 +105,6 @@ Sunucu paketinde order_returns tablosunun anahtarı sipariş kimliğidir. INSERT
 
 ### İşletme görevlileri
 Sunuculu site kendi SQLite veritabanında staff_keys tablosu kullanır. Kişisel anahtar iki bağımsız randomUUID ile üretilir. Tabloda yalnızca ana yönetim anahtarına bağlı HMAC-SHA256 özeti, kişi etiketi, rol, kimlik ve son geçerlilik zamanı bulunur. Yönetim anahtarı yoksa panel kapalıdır. Her istek sunucuda denetlenir. POST gövdesi okunduktan sonra yetki yeniden doğrulanır. Stok rolü için talepler sorgulanmadan yalnızca stok yanıtı oluşturulur. Geri yüklemede personel erişimleri kopyadan silinir. Anahtarı bilen kişi ilgili yetkiyi kullanabildiğinden bu model kişi kimliği doğrulaması sağlamaz.
+
+### Panel geçmişi
+Yönetim API'sinde başarılı değişiklikle panel_history satırı aynı SQLite işlemine bağlıdır. İşletme ve stok görevlilerine bu tablo gönderilmez. En fazla 500 kayıtta zaman, rol, görevli adı ve kimliği, işlem türü ve hedef tutulur. Hedef, talep kimliği, stok kodu veya görevli adıdır. Anahtar değeri, teslimat bilgileri, ödeme referansı, serbest metin yanıtları ve müşteri mesajları kaydedilmez. Yönetim API'si dışındaki CLI ve otomatik ödeme durumları bu günlüğün dışındadır.

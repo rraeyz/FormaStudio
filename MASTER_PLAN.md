@@ -12,6 +12,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Firefox ile doğrudan dosya açılışı ve yeni Docker birimlerinde Studio ile sunuculu site doğrulaması.
 
 ## P1 · Platform
+- [x] İşletme panelinde site sahibine özel işlem geçmişi.
 - [x] Yerel proje merkezi, arşiv, yedekler ve görünüm tercihleri.
 - [x] Yeniden kullanılabilir yerel şablonlar ve müşteri dizini.
 - [x] Yerel medya dizini.

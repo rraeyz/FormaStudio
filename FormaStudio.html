@@ -3357,6 +3357,9 @@ async function runService(){
       reason TEXT NOT NULL,requested TEXT NOT NULL,decision TEXT CHECK(decision IN ('accept','decline')),
       response TEXT,decided TEXT,received TEXT,receipt TEXT,recorded TEXT);
     CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
+    CREATE TABLE IF NOT EXISTS panel_history (
+      seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, actor TEXT NOT NULL, role TEXT NOT NULL,
+      staff_id TEXT, action TEXT NOT NULL, target TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS staff_keys (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('operations','inventory')),
       digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL);
@@ -3368,6 +3371,8 @@ async function runService(){
     if(product.stock!=null)db.prepare('INSERT OR IGNORE INTO inventory VALUES(?,?)').run(product.id,product.stock);
   }
   function transaction(fn){
+    // Panel commands reuse their outer transaction so the history entry is atomic.
+    if(db.isTransaction)return fn();
     db.exec('BEGIN IMMEDIATE');
     try{const result=fn();db.exec('COMMIT');return result;}
     catch(error){db.exec('ROLLBACK');throw error;}
@@ -3599,38 +3604,48 @@ async function runService(){
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       // Reading the body may have yielded to a revocation request.
-      if(!dashboardUser(header))return denied();
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(staffAction&&user.role!=='owner')return denied();
       if(!staffAction&&(!['stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
-        if(staffAction){
-          changeResult=staffChange(payload);
-          if(!changeResult)return json(422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'});
-        }else if(payload.command==='return'){
-          if(!updateReturn(payload))return json(409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'});
-        }else if(payload.command==='threshold'){
-          const {previous,threshold}=payload;
-          if(![previous,threshold].every(n=>Number.isInteger(n)&&n>=0&&n<=9999999))
-            return json(422,{error:'Uyarı sınırı 0 ile 9999999 arasında bir tam sayı olmalı.'});
-          const result=db.prepare(`INSERT INTO stock_alerts(sku,threshold)
-            SELECT sku,? FROM inventory LEFT JOIN stock_alerts USING(sku)
-            WHERE sku=? AND coalesce(threshold,0)=?
-            ON CONFLICT(sku) DO UPDATE SET threshold=excluded.threshold`).run(threshold,payload.id,previous);
-          if(!result.changes)return json(409,{error:'Uyarı sınırı değişti. Listeyi yenile.'});
-        }else if(payload.command==='stock'){
-          const {units,change}=payload;
-          if(!Number.isInteger(units)||!Number.isInteger(change)||Math.abs(change)>9999999||units+change<0||units+change>9999999)
-            return json(422,{error:'Miktarı kontrol et.'});
-          const r=db.prepare('UPDATE inventory SET units=units+? WHERE sku=? AND units=?').run(change,payload.id,units);
-          if(!r.changes)return json(409,{error:'Stok değişti. Listeyi yenile.'});
-        }else if(payload.command==='ship'){
-          if(![payload.carrier,payload.tracking].every(v=>typeof v==='string'&&v.trim()&&v.length<=80))
-            return json(422,{error:'Kargo firması ve takip kodu gerekli (en fazla 80 karakter).'});
-          manage('ship',payload.id,payload);
-        }else manage(payload.command,payload.id,payload);
+        const failure=transaction(()=>{
+          if(!dashboardUser(header))return [403,{error:'Erişim kaldırıldı.'}];
+          const member=payload.command==='revoke'&&typeof payload.id==='string'
+            ?db.prepare('SELECT name FROM staff_keys WHERE id=?').get(payload.id):null;
+          if(staffAction){
+            changeResult=staffChange(payload);
+            if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
+          }else if(payload.command==='return'){
+            if(!updateReturn(payload))return [409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'}];
+          }else if(payload.command==='threshold'){
+            const {previous,threshold}=payload;
+            if(![previous,threshold].every(n=>Number.isInteger(n)&&n>=0&&n<=9999999))
+              return [422,{error:'Uyarı sınırı 0 ile 9999999 arasında bir tam sayı olmalı.'}];
+            const result=db.prepare(`INSERT INTO stock_alerts(sku,threshold)
+              SELECT sku,? FROM inventory LEFT JOIN stock_alerts USING(sku)
+              WHERE sku=? AND coalesce(threshold,0)=?
+              ON CONFLICT(sku) DO UPDATE SET threshold=excluded.threshold`).run(threshold,payload.id,previous);
+            if(!result.changes)return [409,{error:'Uyarı sınırı değişti. Listeyi yenile.'}];
+          }else if(payload.command==='stock'){
+            const {units,change}=payload;
+            if(!Number.isInteger(units)||!Number.isInteger(change)||Math.abs(change)>9999999||units+change<0||units+change>9999999)
+              return [422,{error:'Miktarı kontrol et.'}];
+            const r=db.prepare('UPDATE inventory SET units=units+? WHERE sku=? AND units=?').run(change,payload.id,units);
+            if(!r.changes)return [409,{error:'Stok değişti. Listeyi yenile.'}];
+          }else if(payload.command==='ship'){
+            if(![payload.carrier,payload.tracking].every(v=>typeof v==='string'&&v.trim()&&v.length<=80))
+              return [422,{error:'Kargo firması ve takip kodu gerekli (en fazla 80 karakter).'}];
+            manage('ship',payload.id,payload);
+          }else manage(payload.command,payload.id,payload);
+          const action=payload.command==='return'?'return-'+payload.step:payload.command;
+          const target=payload.command==='grant'?payload.name.trim():member?.name||payload.id;
+          db.prepare('INSERT INTO panel_history(changed,actor,role,staff_id,action,target) VALUES(?,?,?,?,?,?)')
+            .run(Date.now(),user.name||'Site sahibi',user.role,user.id||null,action,target);
+          db.exec('DELETE FROM panel_history WHERE seq<=(SELECT max(seq)-500 FROM panel_history)');
+        });
+        if(failure)return json(...failure);
       }catch{return json(409,{error:payload.command==='reschedule'?'Saat doldu veya randevu değişti. Listeyi yenile.':'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     const {orders,book,inbox,paytr,brand}=config;
@@ -3641,7 +3656,8 @@ async function runService(){
     try{result=pageOfRequests(req);db.exec('COMMIT');}
     catch(err){db.exec('ROLLBACK');throw err;}
     const staff=user.role==='owner'?db.prepare('SELECT id,name,role,expires FROM staff_keys WHERE expires>? ORDER BY expires').all(Date.now()):undefined;
-    return json(200,{brand,user,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all():undefined;
+    return json(200,{brand,user,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -4270,7 +4286,20 @@ function operatorUI(){
   function accessPanel(data){
     const roles={owner:'Site sahibi',operations:'İşletme görevlisi',inventory:'Stok görevlisi'};
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
-    $('access').hidden=!data.staff;
+    $('access').hidden=$('activity').hidden=!data.staff;
+    $('events').replaceChildren();
+    const verbs={grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
+      threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
+      ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
+      'return-decline':'İadeyi reddetti','return-receive':'İade ürününü aldı','return-record':'Harici geri ödeme kaydı ekledi'};
+    for(const entry of data.activity||[]){
+      const item=el('li','');
+      const identifier=entry.staff_id?' · '+roles[entry.role]+' · '+entry.staff_id.slice(0,8):'';
+      item.append(el('strong',entry.actor+identifier),el('div',verbs[entry.action]||entry.action),
+        el('small',entry.target+' · '+new Date(entry.changed).toLocaleString('tr-TR')));
+      $('events').append(item);
+    }
+    if(!data.activity?.length)$('events').append(el('li','Henüz panelde işlem yapılmadı.'));
     $('grants').replaceChildren();
     if(!data.staff)return;
     $('inventoryRole').disabled=!data.stock.length||!data.modules.orders;
@@ -4588,6 +4617,9 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #stock article{overflow-wrap:anywhere}
 #inventory>p{margin-top:14px;color:#506264}
 [hidden]{display:none!important}
+#events{padding-inline-start:22px;max-height:46vh;overflow:auto}
+#events li{padding:10px 0;border-bottom:1px solid #c8d6d3}
+#activity summary{color:#106458;margin-bottom:14px}
 #access{margin-bottom:22px;border-block:1px solid #c8d6d3;padding:15px 0}
 #access summary{color:#106458}
 #access p{margin-top:10px}
@@ -4620,6 +4652,8 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <div id="issued" hidden><p role="status">Bu anahtar yalnızca şimdi gösterilir. Güvenli şekilde iletip kapat.</p>
 <label>Yeni görevli anahtarı<input id="issuedKey" readonly autocomplete="off"></label><button id="dismissKey">Anahtarı gizle</button></div>
 <div id="grants"></div></details>
+<details id="activity" hidden><summary>Panel işlem geçmişi</summary>
+<p>Son 50 başarılı değişiklik gösterilir. Görevli adının yanındaki kısa kod erişim kaydını belirtir.</p><ol id="events"></ol></details>
 <nav id="numbers" aria-label="Talep özeti"></nav>
 <details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><p>Stok, belirlediğin sınıra veya altına düştüğünde burada uyarı görünür. 0 yalnızca tükenenleri işaretler.</p>
 <div class="tools"><input id="stockSearch" type="search" placeholder="Ürün veya stok kodu" aria-label="Stokta ara">

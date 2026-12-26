@@ -218,3 +218,6 @@ editor.js ile media.js içe aktarmada ortak biçim listesi kullanıyor. Proje ş
 
 ### İşletme görevlileri
 service.js ve backup.js görevli erişimleri için süreli anahtar ve geri yüklemede erişim temizliği içeriyor. node build.mjs, node --test test.mjs tests/*.mjs (407, tests/commerce.mjs dahil) ve üç motorda python tests/business.py ile python tests/customers.py geçti. Yetki modele göre sunucuda uygulanıyor. Kişi doğrulaması ve parola oturumu henüz yok. Sırada başarılı yönetim işlemlerinin aynı SQLite işleminde kaydedilip yalnızca site sahibine gösterilmesi var.
+
+### Panel geçmişi
+service.js, tests/commerce.mjs ve tests/business.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (408) geçti. python tests/business.py üç motorda, python tests/customers.py ve python tests/clinics.py Chromium'da geçti. Kayıtlar yönetim API'siyle sınırlı. Yalnızca site sahibi görebilir. Görevli kimliği anahtara dayanıyor. Sonraki adım sunuculu site kurulumunda yerel önkoşul kontrolü ve yönlendirmeli ilk yönetici oluşturmayı mevcut anahtar kurulumlarıyla uyumlu tasarlamak. Ardından içerik koleksiyonları, yayın takvimi ve ticaret modülleri açık.

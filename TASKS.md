@@ -123,3 +123,6 @@ AVIF fotoğraf yükleme ve 960 piksel mobil kopya üretme doğrulandı. AVIF ola
 
 ### İşletme paneli erişimleri
 Site sahibi, işletme ve stok görevlerine ayrı yetkiler tanımlandı. Kişiye özel 30 günlük anahtar oluşturma, iptal, süre sonu ve yedek dönüşü doğrulandı. Personel parola oturumu ve kişi bazlı işlem günlüğü eksik.
+
+### Panel işlem geçmişi
+Site sahibi görevli adı, hedef ve zamanla birlikte son 50 başarılı panel değişikliğini görebilir. Veritabanında 500 kayıt saklanır.

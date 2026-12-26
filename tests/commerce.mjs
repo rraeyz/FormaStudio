@@ -274,11 +274,17 @@ test('İşletme görevlileri anahtar yönetemez, stok görevlisi müşteri veris
   assert.ok(op.issued&&op.issued!==issued);
   const operator=await (await admin(null,op.issued)).json();
   assert.equal(operator.requests[0].id,ref);
-  assert.ok(!operator.staff&&!operator.issued);
+  assert.ok(!operator.staff&&!operator.issued&&!operator.activity);
   assert.equal((await admin(grant,op.issued)).status,403);
   assert.equal((await admin({command:'revoke',id:staff[0].id},op.issued)).status,403);
   assert.ok((await admin({command:'confirm',id:ref},op.issued)).ok);
   const list=await (await admin()).text();
+  const {activity}=JSON.parse(list);
+  assert.deepEqual(activity.map(a=>a.action),['confirm','grant','threshold','grant']);
+  assert.equal(activity[0].actor,'Ekip');
+  assert.equal(activity[2].staff_id,staff[0].id);
+  assert.equal(activity[2].target,'item0');
+  assert.ok(!JSON.stringify(activity).includes('a@shop.test'));
   assert.ok(!list.includes(issued)&&!list.includes(op.issued)&&!list.includes('digest'));
   const db=new DatabaseSync(join(dir,'requests.sqlite'));
   assert.ok(!JSON.stringify(db.prepare('SELECT * FROM staff_keys').all()).includes(issued));
@@ -293,4 +299,20 @@ test('İşletme görevlileri anahtar yönetemez, stok görevlisi müşteri veris
   const restored=new DatabaseSync(target);
   assert.equal(restored.prepare('SELECT count(*) AS n FROM staff_keys').get().n,0);
   restored.close();
+});
+
+test('İşlem geçmişine yazılamadığında stok değişikliği de geri alınır',async t=>{
+  const {dir,admin,stock}=await launch(t,shop());
+  const {DatabaseSync}=await import('node:sqlite');
+  const db=new DatabaseSync(join(dir,'requests.sqlite'));
+  db.exec("CREATE TRIGGER simulate_failure BEFORE INSERT ON panel_history BEGIN SELECT RAISE(ABORT,'test'); END");
+  const update={command:'stock',id:'item0',units:1,change:3};
+  assert.equal((await admin(update)).status,409);
+  assert.equal(stock()[0],1);
+  db.exec('DROP TRIGGER simulate_failure');
+  assert.ok((await admin(update)).ok);
+  assert.equal(stock()[0],4);
+  assert.equal((await admin(update)).status,409);
+  assert.equal((await (await admin()).json()).activity.length,1);
+  db.close();
 });

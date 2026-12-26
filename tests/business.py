@@ -70,7 +70,7 @@ with sync_playwright() as pw:
                     worker.locator("#pass").fill(token)
                     worker.locator("#login button").click()
                     expect(worker.locator("#inventory")).to_be_visible()
-                    for selector in ["#requests","#numbers","#access"]:
+                    for selector in ["#requests","#numbers","#access","#activity"]:
                         expect(worker.locator(selector)).to_be_hidden()
                     assert not worker.locator("#records").inner_text()
                     assert worker.request.get(url+"/api/admin?appointment=x",headers={"Authorization":"Bearer "+token}).status==403
@@ -84,6 +84,13 @@ with sync_playwright() as pw:
                         page.locator("#access").screenshot(path="/tmp/staff.png")
                     page.get_by_role("button",name="Erişimi kaldır").click()
                     expect(page.locator("#grants")).to_contain_text("Etkin görevli anahtarı yok")
+                    page.locator("#activity summary").click()
+                    events=page.locator("#events li")
+                    expect(events.first).to_contain_text("Erişimi kaldırdı")
+                    expect(events.nth(1)).to_contain_text("Stok miktarını değiştirdi")
+                    expect(events.nth(1)).to_contain_text("Depo görevlisi")
+                    assert token not in page.locator("#events").inner_text()
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                     worker.locator("#reload").click()
                     expect(worker.locator("#login")).to_be_visible()
                     worker.close()
