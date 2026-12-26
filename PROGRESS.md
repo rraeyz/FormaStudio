@@ -241,3 +241,6 @@ editor.js, engine.js, export.js ve service.js içine mevcut yazıları yönetme 
 
 ### İçerik görevlisi
 service.js, tests/publishing.py, kılavuz ve panel görüntüsü güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409), python tests/publishing.py üç motorda, python tests/business.py Chromium’da geçti. Görevli tüm yazıları görür. Sıradaki adım sahibin düzeltme notu göndermesi ve inceleme bekleyen taslakları bulması.
+
+### Yazı incelemesi
+service.js, tests/publishing.py, panel görüntüleri ve belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409) ve python tests/publishing.py üç motorda geçti. Görevli taslağı, düzeltme isteği, güncelleme, yayın ve bağımsız yedekten dönüş sınandı. Ayrı kişi ataması yok. Sonraki adım Studio adresleriyle çakışmayan yeni yazıları panelden oluşturmak. Önce tests/publishing.py içinde gizli ilk taslak, liste kartı, site haritası ve sunucu yeniden başlatma senaryolarını ekle. Adres ve bölüm ilişkisini SQLite içinde sakla.

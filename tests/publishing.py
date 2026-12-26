@@ -130,10 +130,10 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         page.locator("#dismissKey").click()
         limited = {**headers,"Authorization":"Bearer "+token}
         dashboard = visitor.request.get(api,headers=limited).json()
-        assert set(dashboard) == {"brand","posts","user"}
+        assert set(dashboard) == {"brand","posts","user","reviews"}
         assert visitor.request.get(api+"?appointment=1",headers=limited).status == 403
         assert visitor.request.post(api,headers=limited,data=dict(command="grant",name="Ata",role="operations")).status == 403
-        for action in ["publish","cancel","schedule"]:
+        for action in ["publish","cancel","schedule","revise"]:
             assert visitor.request.post(post,headers=limited,data=dict(action=action,version=8)).status == 403
         writer = browser.new_page(viewport={"width":360,"height":800})
         writer.goto(url+"/panel.html")
@@ -152,10 +152,47 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         expect(title).to_have_value("Görevlinin yazısı")
         activity = page.request.get(api,headers=headers).json()["activity"][0]
         assert activity["actor"] == "Selin" and activity["role"] == "content" and activity["action"] == "blog-draft"
+        expect(page.locator("#blogCounts")).to_contain_text("1 inceleme")
+        expect(writer.locator("#blogReview")).to_be_hidden()
+        feedback = "Başlığa yer ekleyelim. <em>Kıyı</em>"
+        page.locator("#blogNote").fill(feedback)
+        expect(page.locator("#blogPublish")).to_be_disabled()
+        expect(title).not_to_be_editable()
+        page.locator("#blogReview button").click()
+        expect(notice).to_have_text("Düzeltme istendi.")
+        expect(page.locator("#blogCounts")).to_contain_text("1 düzeltme")
+        writer.locator("#blogReload").click()
+        expect(writer.locator("#blogFeedback")).to_contain_text(feedback)
+        assert not writer.locator("#blogFeedback em").count()
+        if os.getenv("FORMA_CAPTURE"):
+            writer.locator("#blogPanel").screenshot(path="docs/yazi-duzeltme.png")
+        snapshot = Path(root)/"snapshot.sqlite"
+        restored = Path(root)/"restored.sqlite"
+        for cmd in ["backup","verify","restore"]:
+            subprocess.run(["node","server.mjs",cmd,str(snapshot)],cwd=root,
+                           env=dict(env,FORMA_DB=str(restored if cmd=="restore" else db)),check=True,
+                           stdout=subprocess.PIPE)
+        with sqlite3.connect(restored) as copy:
+            assert copy.execute("SELECT count(*) FROM staff_keys").fetchone()[0] == 0
+            current, live = copy.execute("SELECT version,live FROM blog_entries WHERE path=?",(path,)).fetchone()
+            assert copy.execute("SELECT note FROM blog_reviews WHERE path=? AND version=?",(path,current)).fetchone()[0] == feedback
+            for ver, expected in [(current,"Görevlinin yazısı"), (live,"İlk yazı")]:
+                row = copy.execute("SELECT content FROM blog_revisions WHERE path=? AND version=?",(path,ver)).fetchone()
+                assert expected in row[0]
+        visitor.reload()
+        assert "Başlığa yer" not in visitor.content()
+        expect(visitor.locator("h1")).to_have_text("İlk yazı")
+        writer.locator('#blogForm [name=title]').fill("Görevlinin yazısı · Kıyı")
+        writer.locator("#blogForm button").click()
+        expect(writer.locator("#blogFeedback")).to_have_text("İnceleme bekliyor")
+        page.locator("#blogReload").click()
+        expect(title).to_have_value("Görevlinin yazısı · Kıyı")
         page.locator("#blogPublish").click()
         expect(notice).to_have_text("Yazı yayımlandı.")
         visitor.reload()
-        expect(visitor.locator("h1")).to_have_text("Görevlinin yazısı")
+        expect(visitor.locator("h1")).to_have_text("Görevlinin yazısı · Kıyı")
+        expect(page.locator("#blogCounts")).to_be_empty()
+        assert "Başlığa yer" not in visitor.content()
         page.locator("#grants article").filter(has_text="Selin").locator("button").click()
         expect(page.locator("#grants")).not_to_contain_text("Selin")
         assert visitor.request.get(post,headers=limited).status == 401

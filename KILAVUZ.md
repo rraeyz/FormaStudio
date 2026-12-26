@@ -342,3 +342,11 @@ Son 50 sürümden birini seçip taslak olarak kaydetmek önceki içeriği geri g
 [Yazı yönetimi ekranı](docs/yazi-yonetimi.png)
 
 **İçerik görevlisi** erişimi için site sahibi olarak Görevli erişimleri bölümünde ad ve rol seç. Bir kez gösterilen anahtarı güvenle ilet. 30 günlük bu erişimle görevli tüm yazıların eski sürümlerini okuyabilir ve taslak kaydedebilir. Site sahibi işlem geçmişinden kaydı bulup yazıyı yeniler, metni inceler ve yayımlar veya planlar. Görevlinin müşteri, stok, yayın ve erişim yönetimi yetkisi yoktur.
+
+### İnceleme ve düzeltme
+
+İçerik görevlisinin kaydettiği taslak otomatik olarak incelemeye girer. Site sahibi paneli yenileyerek **Yazı yönetimi** başlığındaki sayıları ve yazı listesindeki durumları görür. Açık bir yazının metnini güncellemek için **Yazıyı yenile** düğmesini kullan. Site sahibi bir taslağı yayımlayabilir, zamanlayabilir veya en fazla 1000 karakterlik notla görevliye geri gönderebilir. Görevlinin yeni kaydı yeniden incelemeye girer. Site sahibi metni kendisi değiştirip kaydederse taslak artık inceleme sırasında görünmez.
+
+Düzeltme notları tüm içerik görevlilerine ve site sahibine görünür. İlgili sürümü seçerek eski notu okuyabilirsin. Ziyaretçiler bu notları göremez. Bir taslağı geri göndermek daha önce planlanmış ayrı bir sürümün yayınını durdurmaz.
+
+[Telefonda düzeltme notu](docs/yazi-duzeltme.png)

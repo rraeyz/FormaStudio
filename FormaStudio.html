@@ -3429,6 +3429,8 @@ function blogService(db,config,transaction){
   db.exec(`CREATE TABLE IF NOT EXISTS blog_entries (
     path TEXT PRIMARY KEY, version INTEGER NOT NULL, live INTEGER NOT NULL,
     scheduled INTEGER, publish_at INTEGER);
+    CREATE TABLE IF NOT EXISTS blog_reviews (
+    path TEXT NOT NULL, version INTEGER NOT NULL, note TEXT NOT NULL, PRIMARY KEY(path,version));
     CREATE TABLE IF NOT EXISTS blog_revisions (
     path TEXT NOT NULL, version INTEGER NOT NULL, changed INTEGER NOT NULL,
     content TEXT NOT NULL, PRIMARY KEY(path,version));`);
@@ -3454,12 +3456,17 @@ function blogService(db,config,transaction){
     const value=revision.get(path,version);
     return value&&JSON.parse(value.content);
   }
+  const feedback=db.prepare('SELECT note FROM blog_reviews WHERE path=? AND version=?');
+  function reviews(){
+    return db.prepare(`SELECT path, length(note)>0 AS returned FROM blog_reviews
+      JOIN blog_entries USING(path,version)`).all().filter(item=>posts.has(item.path));
+  }
   function read(path,version){
     const rec=state(path,Date.now());
     const selected=version||rec.version;
     const row=rowAt(path,selected);
     if(!row)return null;
-    return {...rec,selected,row,history:history.all(path)};
+    return {...rec,selected,row,history:history.all(path),review:feedback.get(path,selected),reviews:reviews()};
   }
   function save(path,data,user){
     return transaction(()=>{
@@ -3469,7 +3476,13 @@ function blogService(db,config,transaction){
       let {live,scheduled,publish_at}=rec;
       const version=rec.version+1;
       const row=rowAt(path,rec.version);
-      if(action==='draft'){
+      let note;
+      if(action==='revise'){
+        if(feedback.get(path,rec.version)?.note!=='')return [409,{error:'İnceleme bekleyen bir taslak seç.'}];
+        note=typeof data.note==='string'?data.note.trim():'';
+        if(!note||note.length>1000)return [422,{error:'En fazla 1000 karakterlik bir düzeltme notu yaz.'}];
+      }else if(action==='draft'){
+        if(user.role==='content')note='';
         for(const [key,limit] of Object.entries({title:240,body:2000,articleAuthor:120,articleTags:500,articleBody:60000})){
           const value=data.row?.[key];
           if(typeof value!=='string'||value.length>limit)return [422,{error:'Yazı alanlarını ve uzunluklarını kontrol et.'}];
@@ -3484,8 +3497,10 @@ function blogService(db,config,transaction){
           return [422,{error:'Önümüzdeki bir yıl içinde bir yayın zamanı seç.'}];
         scheduled=version;publish_at=data.time;
       }else if(action==='cancel'&&scheduled){
+        note=feedback.get(path,rec.version)?.note;
         scheduled=publish_at=null;
       }else return [422,{error:'Yayın işlemini kontrol et.'}];
+      if(note!==undefined)db.prepare('INSERT INTO blog_reviews VALUES(?,?,?)').run(path,version,note);
       insert.run(path,version,now,JSON.stringify(row));
       db.prepare('UPDATE blog_entries SET version=?,live=?,scheduled=?,publish_at=? WHERE path=?')
         .run(version,live,scheduled,publish_at,path);
@@ -3507,7 +3522,7 @@ function blogService(db,config,transaction){
       return publishedCard(rowAt(slug,state(slug,now).live),slug);
     });
   }
-  return {posts,read,save,render};
+  return {posts,read,save,render,reviews};
 }
 
 async function runService(){
@@ -3801,7 +3816,7 @@ async function runService(){
     const writer=user.role==='content';
     if(writer&&post===null){
       if(req.method!=='GET'||query.has('appointment'))return json(403,{error:'Yalnızca yazı taslaklarını düzenleyebilirsin.'});
-      return json(200,{brand:config.brand,user,posts:Array.from(blog.posts.keys())});
+      return json(200,{brand:config.brand,user,posts:Array.from(blog.posts.keys()),reviews:blog.reviews()});
     }
     if(post!==null){
       if(!writer&&user.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
@@ -3894,7 +3909,7 @@ async function runService(){
     const staff=user.role==='owner'?db.prepare('SELECT id,name,role,expires FROM staff_keys WHERE expires>? ORDER BY expires').all(Date.now()):undefined;
     const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all():undefined;
     const posts=blog&&user.role==='owner'?Array.from(blog.posts.keys()):undefined;
-    return json(200,{brand,user,posts,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -4525,7 +4540,7 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <h2>Siparişlerim</h2><div id="orders"></div><nav id="pages" hidden><button id="prev">Önceki</button><button id="next">Sonraki</button></nav></section></main>
 <script src="customer.js"><\/script></html>`;
 
-const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi</summary>
+const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi<span id="blogCounts"></span></summary>
 <p id="blogHint">Adresler ve kapaklar Studio’dan gelir. Buradaki değişiklikler bu sunucuda saklanır.</p>
 <div class="blog-tools"><label>Yazı<select id="blogPost"></select></label><button id="blogReload">Yazıyı yenile</button></div>
 <p id="blogNotice" role="status"></p>
@@ -4533,6 +4548,7 @@ const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi</summar
 <div class="blog-tools"><label>Son 50 sürüm<select id="blogVersion"></select></label>
 <a id="blogView" target="_blank" rel="noopener">Yayındaki yazıyı aç</a></div>
 <p id="blogState"></p>
+<p id="blogFeedback" hidden></p>
 <form id="blogForm" method="post">
 <label>Başlık<input name="title" required maxlength="240"></label>
 <label>Liste özeti<textarea name="body" rows="3" maxlength="2000"></textarea></label>
@@ -4542,6 +4558,9 @@ const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi</summar
 <div class="blog-tools" id="blogActions"><button id="blogPublish">Şimdi yayımla</button>
 <label>Yayın zamanı · cihaz saati<input type="datetime-local" id="blogTime"></label>
 <button id="blogSchedule">Yayın planla</button><button id="blogCancel">Planı kaldır</button></div>
+<form id="blogReview" hidden method="post">
+<label>Düzeltme notu<textarea id="blogNote" required maxlength="1000" rows="3"></textarea></label>
+<button>Düzeltme iste</button></form>
 </div></details>`;
 function blogUI(paths,authorization,writer){
   const get=id=>document.getElementById(id);
@@ -4554,18 +4573,36 @@ function blogUI(paths,authorization,writer){
     get('blogHint').textContent='Taslakları kaydedebilirsin. Site sahibi inceleyip yayımlayabilir.';
   }
   for(const path of paths)post.add(new Option(path,path));
+  const note=get('blogNote'),review=get('blogReview');
+  function list(items){
+    const labels=new Map(items.map(item=>[item.path,item.returned?'Düzeltme istendi':'İnceleme bekliyor']));
+    const count=items.filter(item=>!item.returned).length;
+    get('blogCounts').textContent=items.length?' · '+count+' inceleme · '+(items.length-count)+' düzeltme':'';
+    for(const option of post.options){
+      const label=labels.get(option.value);
+      option.textContent=option.value+(label?' · '+label:'');
+    }
+  }
   function update(){
-    get('blogPublish').disabled=get('blogSchedule').disabled=dirty||record.version===record.live;
+    const locked=dirty||!!note.value;
+    get('blogPublish').disabled=get('blogSchedule').disabled=locked||record.version===record.live;
     get('blogCancel').hidden=!record.scheduled;
-    get('blogCancel').disabled=dirty;
+    get('blogCancel').disabled=locked;
+    form.querySelector('button').disabled=!!note.value;
+    for(const field of form.elements)if(field.name)field.readOnly=!!note.value;
+    review.hidden=writer||record.review?.note!==''||record.selected!==record.version;
+    note.disabled=review.querySelector('button').disabled=dirty;
+    get('blogFeedback').hidden=!record.review;
+    get('blogFeedback').textContent=record.review?.note?'Düzeltme istendi · '+record.review.note:'İnceleme bekliyor';
     get('blogState').textContent='Yayında · '+record.live+' / Son sürüm · '+record.version+
       (record.scheduled?' / Planlı · '+record.scheduled+' · '+date(record.publish_at):'');
   }
-  function discard(){return !dirty||confirm('Kaydetmediğin metin silinecek. Devam edilsin mi?');}
+  function discard(){return !(dirty||note.value)||confirm('Kaydetmediğin metin silinecek. Devam edilsin mi?');}
   async function load(action='',version=0){
     if(busy)return;
     const params=new URLSearchParams({post:post.value,version});
     const payload={action,version:record?.version};
+    if(action==='revise')payload.note=note.value;
     if(action==='draft')payload.row=Object.fromEntries(new FormData(form));
     if(action==='schedule'){
       payload.time=new Date(get('blogTime').value).getTime();
@@ -4582,6 +4619,8 @@ function blogUI(paths,authorization,writer){
       const data=await response.json();
       if(!response.ok)throw Error(data.error);
       record=data;
+      list(data.reviews);
+      note.value='';
       dirty=record.selected!==record.version;
       history.replaceChildren(...record.history.map(item=>new Option(item.version+' · '+date(item.changed),item.version)));
       history.value=String(record.selected);
@@ -4591,7 +4630,7 @@ function blogUI(paths,authorization,writer){
       get('blogEdit').hidden=false;
       update();
       notice.textContent=dirty?'Önceki sürüm açıldı. Geri almak için taslak olarak kaydet.':
-        ({draft:'Taslak kaydedildi.',publish:'Yazı yayımlandı.',schedule:'Yayın planlandı.',cancel:'Plan kaldırıldı.'}[action]||'Yazı yüklendi.');
+        ({revise:'Düzeltme istendi.',draft:'Taslak kaydedildi.',publish:'Yazı yayımlandı.',schedule:'Yayın planlandı.',cancel:'Plan kaldırıldı.'}[action]||'Yazı yüklendi.');
     }catch(error){
       if(record){post.value=record.path;history.value=String(record.selected);}
       notice.textContent=error instanceof TypeError?'Sunucuya ulaşılamadı. Metnin bu sekmede duruyor.':error.message;
@@ -4601,16 +4640,19 @@ function blogUI(paths,authorization,writer){
   post.onchange=()=>{if(discard())load();else post.value=record.path;};
   history.onchange=()=>{if(discard())load('',Number(history.value));else history.value=String(record.selected);};
   get('blogReload').onclick=()=>{if(discard())load();};
+  review.onsubmit=e=>{e.preventDefault();load('revise');};
+  note.oninput=update;
   form.oninput=()=>{dirty=true;update();notice.textContent='Kaydedilmemiş değişiklikler var.';};
   form.onsubmit=e=>{e.preventDefault();load('draft');};
   for(const name of ['Publish','Schedule','Cancel'])get('blog'+name).onclick=()=>load(name.toLowerCase());
-  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+  window.addEventListener('beforeunload',e=>{if(dirty||note.value){e.preventDefault();e.returnValue='';}});
   panel.hidden=false;
+  return list;
 }
 
 function operatorUI(mountBlog){
   const $=id=>document.getElementById(id);
-  let key='',page=1,timer,revision=0,stockSnapshot;
+  let key='',page=1,timer,revision=0,stockSnapshot,updateReviews;
   const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
   const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
@@ -4620,7 +4662,7 @@ function operatorUI(mountBlog){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
+    const verbs={'blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
@@ -4875,9 +4917,10 @@ function operatorUI(mountBlog){
       accessPanel(data);
       const writer=data.user.role==='content';
       if(data.posts&&mountBlog){
-        mountBlog(data.posts,authorization,writer);
+        updateReviews=mountBlog(data.posts,authorization,writer);
         mountBlog=null;
       }
+      if(data.reviews)updateReviews?.(data.reviews);
       if(writer){
         $('numbers').hidden=$('requests').hidden=$('inventory').hidden=true;
         $('brand').textContent=data.brand||'';
@@ -5604,6 +5647,7 @@ function serverEntries(project){
 #blogPanel textarea{padding:12px;resize:vertical;border:1px solid #859b97;border-radius:6px;line-height:1.6}
 #blogPanel textarea:focus-visible{outline:3px solid #007d73}
 #blogPanel p{margin:14px 0;color:#394f50}
+#blogPanel #blogFeedback{border-left:4px solid #ae6719;background:#fff5df;color:#633a10;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 #blogPanel .blog-tools{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #blogPanel .blog-tools label{flex:1 1 280px}
 #blogPanel a{color:#07594e}

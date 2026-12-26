@@ -132,3 +132,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Kurulu blogda mevcut yazılar için taslak, sürümler, planlı yayın ve çakışma koruması eklendi.
 
 - İçerik görevlisi rolü ve taslak sahibini gösteren işlem geçmişi eklendi.
+
+- Yazı yönetimine inceleme sayıları ve sürümlere bağlı düzeltme notları eklendi.

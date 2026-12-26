@@ -80,7 +80,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Yazı detay sayfaları, yazar, tarih, etiket ve site haritası.
 - [x] Kurulu blogda taslak, sürümler, geri alma, zamanlama ve anında yayın.
 - [x] İçerik görevlisi taslak kaydı ve site sahibine özel yayın yetkisi.
-- [ ] Koleksiyonlar, içerik onayı ve sektör modülleri.
+- [x] Blog taslaklarında inceleme, düzeltme notu ve sahibin yayını.
+- [ ] Dinamik koleksiyonlar, özel alanlar ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim

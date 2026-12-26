@@ -111,3 +111,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 Kurulu blog yönetimi kısmen çalışıyor. Mevcut yazıların metni, yayımlanması, zamanlaması ve sürümleri doğrulandı. Panelden yeni adres ekleme ve yayından kaldırma açık.
 
 İçerik görevlisi doğrulandı. Yazı geçmişi ve taslak erişimi var. Yayın, müşteri ve görevli yönetimi sunucuda engellenir.
+
+Blogda inceleme ve düzeltme döngüsü doğrulandı. Görevliye özel atama ve bildirim yok.

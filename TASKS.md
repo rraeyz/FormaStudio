@@ -142,3 +142,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Bağımsız yayın akışını iki sekme ve ziyaretçiyle üç tarayıcıda doğrula.
 
 - [x] İçerik görevlisini yayın ve müşteri işlemlerinden ayır.
+
+- [x] Taslağı geri gönderme, yeniden inceleme ve yedekten dönüşü sına.
