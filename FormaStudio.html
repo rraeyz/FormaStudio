@@ -3353,7 +3353,38 @@ async function ownerService(live,origin,secret,initialize){
     const result=await auth.api.getSession({headers:fromNodeHeaders(req.headers)});
     return result?.user.id===accounts[0].id;
   }
+  async function manageSessions(req,json){
+    if(req.headers.authorization)return json(403,{error:'Site sahibi oturumu gerekli.'});
+    let id;
+    if(req.method==='POST'){
+      if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
+        return json(403,{error:'Site adresi doğrulanamadı.'});
+      let raw='';
+      for await(const part of req){
+        raw+=part;
+        if(raw.length>512)return json(413,{error:'İstek çok büyük.'});
+      }
+      try{id=JSON.parse(raw)?.id;}catch{}
+      if(typeof id!=='string'||!id)return json(422,{error:'Oturum seç.'});
+    }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
+    const headers=fromNodeHeaders(req.headers);
+    const current=await auth.api.getSession({headers});
+    if(current?.user.id!==accounts[0].id)return json(401,{error:'Yeniden giriş yap.'});
+    const sessions=await auth.api.listSessions({headers});
+    if(id){
+      const record=sessions.find(row=>row.id===id);
+      if(!record||record.id===current.session.id)return json(409,{error:'Başka bir açık oturum seç.'});
+      await auth.api.revokeSession({headers,body:{token:record.token}});
+      return json(200,{ok:true});
+    }
+    return json(200,sessions.map(row=>({
+      id:row.id,current:row.id===current.session.id,created:row.createdAt,expires:row.expiresAt,
+      browser:/Edg\//.test(row.userAgent)?'Edge':/Firefox|FxiOS/.test(row.userAgent)?'Firefox':
+        /Chrome|CriOS/.test(row.userAgent)?'Chrome':/Safari/.test(row.userAgent)?'Safari':'Tarayıcı'
+    })));
+  }
   async function route(req,res,json){
+    if(req.url==='/api/owner/sessions')return manageSessions(req,json);
     if(req.method!=='POST'||!['/api/owner/sign-in/email','/api/owner/sign-out','/api/owner/change-password'].includes(req.url))
       return json(404,{error:'Bulunamadı.'});
     if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
@@ -4324,6 +4355,9 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <form id="linkForm" hidden method="post"><label id="newLabel">Yeni parola · en az 12 karakter<input id="newPass" type="password" minlength="12" required autocomplete="new-password"></label>
 <button id="applyLink">Parolayı yenile</button> <a href="/hesabim.html">Girişe dön</a></form>
 <section id="profile" hidden><p id="identity"></p>
+<details id="sessions" hidden><summary>Etkin oturumlar</summary>
+<p id="sessionNotice" role="status"></p><button id="sessionRefresh">Oturumları yenile</button>
+<ul id="sessionList"></ul></details>
 <details id="security" hidden><summary>Parola değiştir</summary>
 <form id="ownerChange" method="post"><label>Mevcut parola<input id="oldPassword" type="password" required autocomplete="current-password"></label>
 <label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>
@@ -4599,7 +4633,7 @@ function operatorUI(){
       $('status').textContent='';
       $('sync').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
       $('ownerLogin').hidden=$('login').hidden=true;$('panel').hidden=false;
-      $('security').hidden=!!key;
+      $('sessions').hidden=$('security').hidden=!!key;
       accessPanel(data);
       const stockOnly=data.user.role==='inventory';
       $('numbers').hidden=$('requests').hidden=stockOnly;
@@ -4657,6 +4691,36 @@ function operatorUI(){
       finally{target.inert=false;}
     };
   }
+  async function loadSessions(id){
+    if($('sessionList').inert||key)return;
+    const list=$('sessionList'),notice=$('sessionNotice');
+    list.inert=$('sessionRefresh').disabled=true;
+    notice.textContent='Oturumlar kontrol ediliyor…';
+    try{
+      if(id)await ownerAction('sessions',{id});
+      const response=await fetch('/api/owner/sessions',{cache:'no-store'});
+      if(response.status===401){location.reload();return;}
+      if(!response.ok)throw Error();
+      const rows=await response.json();
+      list.replaceChildren();
+      const time=value=>new Date(value).toLocaleString('tr-TR');
+      for(const row of rows){
+        const item=el('li','');
+        item.append(el('strong',row.browser+(row.current?' · Bu oturum':'')),
+          el('div','Giriş · '+time(row.created)),el('div','Bitiş · '+time(row.expires)));
+        if(!row.current)item.append(control('Oturumu kapat',()=>{
+          if(confirm(row.browser+' · '+time(row.created)+' oturumu kapatılsın mı?'))loadSessions(row.id);
+        }));
+        list.append(item);
+      }
+      notice.textContent=(id?'Oturum kapatıldı. ':'')+rows.length+' etkin oturum';
+    }catch{
+      list.replaceChildren();
+      notice.textContent='Oturum bilgisi alınamadı. Listeyi yenile.';
+    }finally{list.inert=$('sessionRefresh').disabled=false;}
+  }
+  $('sessions').ontoggle=()=>{if($('sessions').open)loadSessions();};
+  $('sessionRefresh').onclick=()=>loadSessions();
   submit('ownerLogin',async()=>{
     await ownerAction('sign-in/email',{email:$('ownerEmail').value.trim(),password:$('ownerPassword').value});
     key='';
@@ -4666,6 +4730,7 @@ function operatorUI(){
     await ownerAction('change-password',{currentPassword:$('oldPassword').value,newPassword:$('newPassword').value,revokeOtherSessions:true});
     $('status').textContent='Parola değiştirildi. Diğer oturumlar kapatıldı.';
     $('security').open=false;
+    if($('sessions').open)await loadSessions();
   });
   $('reload').onclick=()=>refresh();
   $('logout').onclick=async()=>{
@@ -4708,7 +4773,11 @@ article summary{color:#106458;font-size:14px}article ol{padding-left:22px}articl
 h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}
 h3{font-size:21px;letter-spacing:-.02em;margin:10px 0 4px}
 header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
-#ownerLogin,#login,#ownerChange{max-width:440px;margin:24px 0}#security{margin-bottom:18px}form input,form button{width:100%;margin-top:10px}
+#ownerLogin,#login,#ownerChange{max-width:440px;margin:24px 0}#security,#sessions{margin-bottom:18px}
+#sessionList{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+#sessionList li{padding:16px;background:white;border:1px solid #c8d6d3;border-radius:8px}
+#sessionNotice,#sessionList button{margin-top:10px}
+form input,form button{width:100%;margin-top:10px}
 #pagination{margin-top:12px}#position{margin:0 12px}button:disabled{cursor:default;opacity:.6}
 #actions,.tools,#numbers{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #actions{margin:12px 0 28px}#actions span{margin-right:auto}#numbers{margin-bottom:24px;align-items:stretch}
@@ -4758,6 +4827,9 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <form id="login" method="post"><label><span id="keyLabel">Yönetim anahtarı</span><input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
 <p id="identity"></p>
+<details id="sessions" hidden><summary>Etkin oturumlar</summary>
+<p id="sessionNotice" role="status"></p><button id="sessionRefresh">Oturumları yenile</button>
+<ul id="sessionList"></ul></details>
 <details id="security" hidden><summary>Parola değiştir</summary>
 <form id="ownerChange" method="post"><label>Mevcut parola<input id="oldPassword" type="password" required autocomplete="current-password"></label>
 <label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>

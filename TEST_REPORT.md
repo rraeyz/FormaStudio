@@ -256,3 +256,6 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 
 ### Site sahibi hesabı
 408 Node testi geçti. tests/owner.py Chromium, Firefox ve WebKit'te [giriş ekranı](docs/owner-login.png), parola tekrarı, müşteriyle aynı e-posta, görevli rolü, çerez kapsamı, diğer oturumun kapanması, eksik sırla başlatmanın reddi ve çıkışı doğruladı. Chromium'da FORMA_OWNER_ONLY=1 ile müşteri modülü kapalı paket, tests/business.py ve FORMA_SETUP_CUSTOMERS=1 ile tests/setup.py geçti.
+
+### Etkin oturumlar
+408 Node testi geçti. tests/owner.py üç motorda iki oturumu listeleme, görevli ve müşteri ayrımı, tek oturum iptali, eski isteğin reddi ve mevcut oturumun korunmasını doğruladı. Ağ yanıtındaki alanlar kimlik, güncel oturum işareti, başlangıç, bitiş ve tarayıcı etiketiyle sınırlı.

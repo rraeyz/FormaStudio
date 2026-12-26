@@ -229,3 +229,6 @@ Devam için main dalında git status -sb ve MASTER_PLAN.md kontrolüyle başla. 
 
 ### Yerel site sahibi
 service.js ve kurulum çıktısı, tests/owner.py ve CI güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (408) geçti. python tests/owner.py üç motorda, FORMA_OWNER_ONLY=1 python tests/owner.py ve eski kurulum ile iş paneli Chromium'da geçti. Tek sahip yerel sihirbazla oluşturulur. Parolayla giriş mevcut anahtar akışının yanında isteğe bağlıdır. Sırada site sahibine etkin oturumlarını listeleme ve ayrı ayrı sonlandırma eklemek var.
+
+### Etkin oturumlar
+service.js içinde Better Auth oturum listeleme ve kapatma panelle bağlandı. Oturum belirteçleri liste yanıtına eklenmiyor. node build.mjs, node --test test.mjs tests/*.mjs (408) ve python tests/owner.py üç motorda geçti. Sırada yerel yönetici için tek kullanımlık parola kurtarma var.

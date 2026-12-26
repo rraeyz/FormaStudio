@@ -327,3 +327,5 @@ Sunuculu pakette Node.js 24 ile **kur.mjs** ilk kurulum için, **baslat.mjs** so
 
 ### Site sahibi oturumu
 Parolalı kurulum seçtiysen işletme panelindeki **Site sahibi** bölümünden giriş yap. **Parola değiştir** bölümünde mevcut parolanı ve yeni parolanı gir. Değişiklik diğer açık oturumlarını sonlandırır. Paylaşılan cihazdan ayrılırken **Çıkış** düğmesini kullan. Müşteri hesabın ve site sahibi hesabın aynı e-postayı kullansa bile erişimleri ayrıdır.
+
+**Etkin oturumlar** bölümünde tarayıcı adı, giriş ve bitiş zamanı görünür. Başka bir cihazda açık kalan oturumu seçip **Oturumu kapat** düğmesine bas. Bu oturumu kapatmak için üstteki **Çıkış** düğmesini kullan. Tarayıcı adı yaklaşık bir tanımlayıcıdır ve fiziksel cihazı doğrulamaz.

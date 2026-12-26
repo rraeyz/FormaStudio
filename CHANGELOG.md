@@ -122,3 +122,6 @@ Sunuculu pakette kur.mjs ve baslat.mjs eklendi. İlk site sahibi anahtarı, bağ
 
 ### Site sahibi girişi
 Yerel sihirbazda isteğe bağlı parolalı site sahibi, müşteri oturumundan ayrım, parola değişimi ve çıkış doğrulandı. Sahip hesabı için e-posta ile kurtarma yok.
+
+### Etkin yönetici oturumları
+Site sahibi diğer oturumları tarayıcı ve saat bilgisiyle ayırt edip tek tek kapatabilir. Görevliler ve müşteriler listeye erişemez.

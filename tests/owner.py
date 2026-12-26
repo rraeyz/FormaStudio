@@ -86,6 +86,27 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
         second=new_tab()
         login(second,password)
         expect(second.locator("#panel")).to_be_visible()
+        sessions=site+"/api/owner/sessions"
+        assert p.request.get(sessions,headers=worker).status==403
+        if customers:
+            assert client.request.get(sessions).status==401
+        rows=p.request.get(sessions).json()
+        assert len(rows)==2 and all(set(r)=={"current","id","browser","created","expires"} for r in rows)
+        current=next(r["id"] for r in rows if r["current"])
+        other=next(r["id"] for r in rows if not r["current"])
+        assert p.request.post(sessions,headers=headers,data={"id":current}).status==409
+        p.locator("#sessions summary").click()
+        expect(p.locator("#sessionList li")).to_have_count(2)
+        p.once("dialog",lambda d:d.accept())
+        p.locator("#sessionList button").click()
+        expect(p.locator("#sessionList li")).to_have_count(1)
+        assert second.request.get(api).status==401
+        assert p.request.post(sessions,headers=headers,data={"id":other}).status==409
+        assert p.request.get(api).ok
+        login(second,password)
+        expect(second.locator("#panel")).to_be_visible()
+        p.locator("#sessionRefresh").click()
+        expect(p.locator("#sessionList li")).to_have_count(2)
         p.locator("#security summary").click()
         p.locator("#oldPassword").fill(password)
         password=secrets.token_urlsafe(24)
@@ -93,6 +114,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
         p.locator("#ownerChange button").click()
         expect(p.locator("#status")).to_contain_text("Parola değiştirildi")
         assert second.request.get(api).status==401
+        expect(p.locator("#sessionList li")).to_have_count(1)
         assert p.request.get(api).ok
         p.locator("#logout").click()
         expect(p.locator("#ownerLogin")).to_be_visible()
