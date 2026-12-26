@@ -315,3 +315,6 @@ Bölümü serbest ızgaraya geçir. Katmanlar içinde gruba bağlı olmayan tek 
 
 ### Mobil kapak kopyası
 AVIF fotoğraflar tarayıcı destekliyorsa yerelde okunur. Görsel, taşınabilir projede ve çıktıda WebP veya PNG olarak saklanır. Uzun kenarı 960 pikseli aşan kapakta **Kapaktan mobil kopya oluştur** düğmesiyle ikinci bir boyut oluşturabilirsin. Kopya ancak dosya boyutu küçülüyorsa eklenir. Ana görsel korunur. Önceden seçilmiş mobil görselin üzerine yazılmaz. Mobil kopya 680 piksel ve daha dar ekranlarda gösterilir. Tek HTML dosyasında iki boyut da gömülüdür. ZIP çıktısında dosyalar ayrıdır.
+
+### İşletme panelini paylaşma
+Sunuculu sitenin sahibi **Görevli erişimleri** altında kişi başına bir anahtar oluşturabilir. **Stok görevlisi** siparişleri veya müşteri bilgilerini göremez. **İşletme görevlisi** müşterilere ve tüm işletme kayıtlarına erişir. Anahtarlar 30 gün sonra sona erer. Erişimi erken sonlandırmak için ilgili kişinin **Erişimi kaldır** düğmesini kullan. Görevli girişleri Studio hesabından ayrıdır. Ayrıntılar KURULUM.md içinde.

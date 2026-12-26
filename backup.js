@@ -34,7 +34,7 @@ async function databaseTool(kind,live){
         if(command==='restore'){
           if(kind==='team')copy.exec('DELETE FROM members');
           const has=copy.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name=?");
-          for(const table of ['account_members','session','verification']){
+          for(const table of ['account_members','session','verification','staff_keys']){
             if(has.get(table))copy.exec('DELETE FROM "'+table+'"');
           }
         }

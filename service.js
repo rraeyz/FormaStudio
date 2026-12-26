@@ -44,6 +44,9 @@ async function runService(){
       reason TEXT NOT NULL,requested TEXT NOT NULL,decision TEXT CHECK(decision IN ('accept','decline')),
       response TEXT,decided TEXT,received TEXT,receipt TEXT,recorded TEXT);
     CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
+    CREATE TABLE IF NOT EXISTS staff_keys (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('operations','inventory')),
+      digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS stock_alerts (
       sku TEXT PRIMARY KEY REFERENCES inventory(sku) ON DELETE CASCADE,
       threshold INTEGER NOT NULL CHECK(threshold BETWEEN 0 AND 9999999));
@@ -230,13 +233,42 @@ async function runService(){
   }
   const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
   const admin=process.env.FORMA_ADMIN_KEY;
+  const staffDigest=key=>createHmac('sha256',admin).update('staff:'+key).digest('hex');
+  const staffLookup=db.prepare('SELECT id,name,role FROM staff_keys WHERE digest=? AND expires>?');
+  function dashboardUser(header){
+    const expected=Buffer.from('Bearer '+admin),auth=Buffer.from(header);
+    if(auth.length===expected.length&&timingSafeEqual(auth,expected))return {role:'owner'};
+    if(!header.startsWith('Bearer staff-'))return;
+    return staffLookup.get(staffDigest(header.slice(7)),Date.now());
+  }
+  function staffChange(payload){
+    if(payload.command==='revoke'){
+      if(typeof payload.id!=='string'||!db.prepare('DELETE FROM staff_keys WHERE id=?').run(payload.id).changes)return null;
+      return {};
+    }
+    const name=typeof payload.name==='string'?payload.name.trim():'';
+    if(!name||name.length>80||!['operations','inventory'].includes(payload.role))return null;
+    if(payload.role==='inventory'&&(!config.orders||!db.prepare('SELECT 1 FROM inventory LIMIT 1').get()))return null;
+    return transaction(()=>{
+      db.prepare('DELETE FROM staff_keys WHERE expires<=?').run(Date.now());
+      if(db.prepare('SELECT count(*) AS total FROM staff_keys').get().total>=50)return null;
+      const token='staff-'+randomUUID()+randomUUID();
+      db.prepare('INSERT INTO staff_keys VALUES(?,?,?,?,?)').run(randomUUID(),name,payload.role,staffDigest(token),Date.now()+30*86400000);
+      return {issued:token};
+    });
+  }
   async function dashboard(req,res,json){
     if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
-    const auth=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+admin);
-    if(auth.length!==expected.length||!timingSafeEqual(auth,expected))return json(401,{error:'Yönetim anahtarını kontrol et.'});
+    const header=req.headers.authorization||'';
+    const user=dashboardUser(header);
+    if(!user)return json(401,{error:'Yönetim anahtarı geçersiz veya süresi dolmuş.'});
+    const stockOnly=user.role==='inventory';
+    const denied=()=>json(403,{error:'Bu işlem için yetkin yok.'});
+    let changeResult;
     if(req.method==='GET'&&config.book){
       const params=new URL(req.url,'http://localhost').searchParams;
       if(params.has('appointment')){
+        if(stockOnly)return denied();
         const id=params.get('appointment'),record=appointment.get(id);
         if(!record||!['new','confirm'].includes(record.status))return json(409,{error:'Randevuyu yenile.'});
         const choices=available(params.get('day')||'',record.minutes,id,record.guests??1);
@@ -253,10 +285,18 @@ async function runService(){
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
-      if(!['stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
+      // Reading the body may have yielded to a revocation request.
+      if(!dashboardUser(header))return denied();
+      if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
+      const staffAction=['grant','revoke'].includes(payload?.command);
+      if(staffAction&&user.role!=='owner')return denied();
+      if(!staffAction&&(!['stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
-        if(payload.command==='return'){
+        if(staffAction){
+          changeResult=staffChange(payload);
+          if(!changeResult)return json(422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'});
+        }else if(payload.command==='return'){
           if(!updateReturn(payload))return json(409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'});
         }else if(payload.command==='threshold'){
           const {previous,threshold}=payload;
@@ -281,11 +321,14 @@ async function runService(){
       }catch{return json(409,{error:payload.command==='reschedule'?'Saat doldu veya randevu değişti. Listeyi yenile.':'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     const {orders,book,inbox,paytr,brand}=config;
+    const stock=db.prepare('SELECT sku,units,coalesce(threshold,0) AS threshold FROM inventory LEFT JOIN stock_alerts USING(sku) ORDER BY sku').all().map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}));
+    if(stockOnly)return json(200,{brand,user,stock});
     db.exec('BEGIN');
     let result;
     try{result=pageOfRequests(req);db.exec('COMMIT');}
     catch(err){db.exec('ROLLBACK');throw err;}
-    return json(200,{brand,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},...result,stock:db.prepare('SELECT sku,units,coalesce(threshold,0) AS threshold FROM inventory LEFT JOIN stock_alerts USING(sku) ORDER BY sku').all().map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
+    const staff=user.role==='owner'?db.prepare('SELECT id,name,role,expires FROM staff_keys WHERE expires>? ORDER BY expires').all(Date.now()):undefined;
+    return json(200,{brand,user,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -911,6 +954,41 @@ function operatorUI(){
   const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
+  function accessPanel(data){
+    const roles={owner:'Site sahibi',operations:'İşletme görevlisi',inventory:'Stok görevlisi'};
+    $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
+    $('access').hidden=!data.staff;
+    $('grants').replaceChildren();
+    if(!data.staff)return;
+    $('inventoryRole').disabled=!data.stock.length||!data.modules.orders;
+    $('inventoryRole').hidden=$('stockScope').hidden=$('inventoryRole').disabled;
+    if($('inventoryRole').disabled)$('staffRole').value='operations';
+    if(data.issued){
+      $('staffName').value='';
+      $('issuedKey').value=data.issued;
+      $('issued').hidden=false;
+    }
+    for(const member of data.staff){
+      const row=el('article','');
+      row.append(el('strong',member.name),el('p',roles[member.role]+' · Son gün '+new Date(member.expires).toLocaleString('tr-TR')),
+        control('Erişimi kaldır',()=>{
+          if(confirm(member.name+' için bu anahtar iptal edilsin mi?'))refresh({command:'revoke',id:member.id});
+        }));
+      $('grants').append(row);
+    }
+    if(!data.staff.length)$('grants').append(el('p','Etkin görevli anahtarı yok.'));
+  }
+  function forgetIssued(){
+    $('issuedKey').value='';
+    $('issued').hidden=true;
+  }
+  $('dismissKey').onclick=forgetIssued;
+  $('access').ontoggle=()=>{if(!$('access').open)forgetIssued();};
+  $('grantForm').onsubmit=e=>{
+    e.preventDefault();
+    if(!$('staffName').value.trim())return $('staffName').focus();
+    refresh({command:'grant',name:$('staffName').value,role:$('staffRole').value});
+  };
   function overview(data){
     if(data.modules.tables)labels.book='Rezervasyon';
     const options={all:'Tümü',new:'Yeni',confirm:'Onaylandı',complete:'Tamamlandı',cancel:'İptal'};
@@ -935,9 +1013,7 @@ function operatorUI(){
       $('numbers').append(tile);
       if(focused===kind)tile.focus({preventScroll:true});
     }
-    $('inventory').hidden=!data.stock.length;
-    $('stockTitle').textContent='Stok hareketleri · '+data.stock.length+' ürün · '+data.stock.filter(r=>stockState(r)==='low').length+' azaldı · '+data.stock.filter(r=>!r.units).length+' tükendi';
-    $('brand').textContent=data.brand||'';
+
   }
   function stockState(row){
     return !row.units?'empty':row.units<=row.threshold?'low':'ready';
@@ -1102,17 +1178,28 @@ function operatorUI(){
     const id=++revision;
     $('panel').inert=!!body;
     $('login').inert=true;
+    if(body?.command==='revoke')forgetIssued();
     $('status').textContent='İşleniyor…';
     const session=key;
     try{
       const params=new URLSearchParams({page:target,filter:$('filter').value,sort:$('sort').value});
       const response=await fetch('/api/admin?'+params,{headers:{'X-Forma-Search':encodeURIComponent($('query').value),Authorization:'Bearer '+key,'Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)});
       const data=await response.json();if(session!==key||revision!==id)return;
-      if(!response.ok)throw Error(data.error);
+      if(!response.ok){
+        if(response.status===401&&!$('panel').hidden){key='';location.reload();return;}
+        throw Error(data.error);
+      }
       $('status').textContent='';
       $('sync').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
       $('login').hidden=true;$('panel').hidden=false;
-      page=data.page;overview(data);draw(data);
+      accessPanel(data);
+      const stockOnly=data.user.role==='inventory';
+      $('numbers').hidden=$('requests').hidden=stockOnly;
+      if(stockOnly)$('inventory').open=true;
+      else{page=data.page;overview(data);draw(data);}
+      $('inventory').hidden=!data.stock.length;
+      $('stockTitle').textContent='Stok hareketleri · '+data.stock.length+' ürün · '+data.stock.filter(r=>stockState(r)==='low').length+' azaldı · '+data.stock.filter(r=>!r.units).length+' tükendi';
+      $('brand').textContent=data.brand||'';
       const snapshot=JSON.stringify(data.stock);
       if(snapshot===stockSnapshot&&body?.command!=='stock')return;
       stockSnapshot=snapshot;
@@ -1142,6 +1229,8 @@ function operatorUI(){
     }catch(err){if(id===revision)$('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;}
     finally{if(id===revision)$('panel').inert=$('login').inert=false;}
   }
+  window.addEventListener('pagehide',()=>{forgetIssued();key='';});
+  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   $('login').onsubmit=e=>{e.preventDefault();key=$('pass').value.trim();$('pass').value='';refresh();};
   $('reload').onclick=()=>refresh();$('logout').onclick=()=>{key='';location.reload();};
   $('query').oninput=()=>{
@@ -1185,6 +1274,15 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #stock label:before{display:block;content:"";border-top:1px solid #d6e0df;margin:16px 0 10px}
 #stock article{overflow-wrap:anywhere}
 #inventory>p{margin-top:14px;color:#506264}
+[hidden]{display:none!important}
+#access{margin-bottom:22px;border-block:1px solid #c8d6d3;padding:15px 0}
+#access summary{color:#106458}
+#access p{margin-top:10px}
+#access form,#grants{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;align-items:end}
+#access select,#issued input{display:block;width:100%;margin-top:10px}
+#grants{margin-top:14px}
+#issued{padding:16px;background:#fff6dd;margin-top:14px}
+#issued button{margin-top:10px}
 #inventory{margin-bottom:30px;padding:16px}#inventory>summary{color:#0c574e}
 .return-panel{padding:16px;border-left:3px solid #106458;background:#f2f6f5;margin-block:14px;overflow-wrap:anywhere}
 .return-panel input{width:100%}
@@ -1200,16 +1298,25 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <header><strong id="brand"></strong><h1>İşletme paneli</h1><p id="status" role="status"></p></header>
 <form id="login"><label>Yönetim anahtarı<input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
+<p id="identity"></p>
+<details id="access" hidden><summary>Görevli erişimleri</summary>
+<p>İşletme görevlisi müşteri bilgilerini görebilir ve etkin hizmetlerdeki tüm kayıtları yönetebilir. <span id="stockScope">Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarıyla çalışır.</span> Anahtarlar 30 gün geçerlidir.</p>
+<form id="grantForm"><label>Görevli adı<input id="staffName" required maxlength="80" autocomplete="off"></label>
+<label>Görevli rolü<select id="staffRole"><option id="inventoryRole" value="inventory">Stok görevlisi</option><option value="operations">İşletme görevlisi</option></select></label>
+<button>Anahtar oluştur</button></form>
+<div id="issued" hidden><p role="status">Bu anahtar yalnızca şimdi gösterilir. Güvenli şekilde iletip kapat.</p>
+<label>Yeni görevli anahtarı<input id="issuedKey" readonly autocomplete="off"></label><button id="dismissKey">Anahtarı gizle</button></div>
+<div id="grants"></div></details>
 <nav id="numbers" aria-label="Talep özeti"></nav>
 <details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><p>Stok, belirlediğin sınıra veya altına düştüğünde burada uyarı görünür. 0 yalnızca tükenenleri işaretler.</p>
 <div class="tools"><input id="stockSearch" type="search" placeholder="Ürün veya stok kodu" aria-label="Stokta ara">
 <select id="stockFilter" aria-label="Stok durumu"><option value="all">Tüm ürünler</option><option value="low">Azalanlar</option><option value="empty">Tükenenler</option><option value="ready">Stokta yeterli</option></select>
 <span id="stockCount" role="status"></span></div><div id="stock"></div></details>
-<div class="tools"><h2 id="count" aria-live="polite">Talepler</h2><input type="search" id="query" maxlength="254" placeholder="Ad, e-posta veya takip kodu" aria-label="Ara">
+<section id="requests"><div class="tools"><h2 id="count" aria-live="polite">Talepler</h2><input type="search" id="query" maxlength="254" placeholder="Ad, e-posta veya takip kodu" aria-label="Ara">
 <select id="filter" aria-label="Filtre"></select>
 <select id="sort" aria-label="Sıralama"><option value="newest">Önce en yeni</option><option value="oldest">Önce en eski</option></select></div>
 <nav id="pagination" hidden aria-label="Sayfalar"><button id="prev">Önceki</button> <span id="position" aria-live="polite"></span> <button id="next">Sonraki</button></nav>
-<div id="records"></div></main><script src="operator.js"></script></html>`;
+<div id="records"></div></section></main><script src="operator.js"></script></html>`;
 
 function visitor(products){
   const byId=id=>document.getElementById(id);
@@ -1535,6 +1642,9 @@ Sunucuyu dizin listeleyen bir statik servisten sunma. Veriler requests.sqlite do
 Veri saklama, yedekleme, aydınlatma metni ve silme süreçlerini işletme belirlemelidir.
 node server.mjs key        Yönetim anahtarı üretir. FORMA_ADMIN_KEY olarak sunucuda tanımla.
 Panel: /panel.html (anahtar tanımlanmadığı sürece veri erişimi kapalıdır).
+Site sahibi Görevli erişimleri bölümünden kişiye özel 30 günlük anahtar oluşturur. Ana yönetim anahtarını paylaşma.
+İşletme görevlisi müşteri verilerine erişir ve talepleri yönetir. Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarını yönetir.
+İşten ayrılanların erişimini kaldır. Geri yüklemeden sonra görevli anahtarlarını yeniden oluştur.
 node server.mjs backup /data/yedek.sqlite    Yeni bir dosyaya yedek alır
 node server.mjs verify /data/yedek.sqlite    SQLite bütünlüğünü ve tablo adlarını denetler
 FORMA_DB=/data/yeni.sqlite node server.mjs restore /data/yedek.sqlite

@@ -253,3 +253,44 @@ test('Ürün bilgileri proje dönüşünde ve sunuculu çıktıda korunur, tasla
   assert.doesNotMatch(html,/TASLAK-ÜRÜN/);
   assert.equal(html.match(/class="product-info"/g).length,1);
 });
+
+test('İşletme görevlileri anahtar yönetemez, stok görevlisi müşteri verisi alamaz',async t=>{
+  const {dir,send,admin,cli}=await launch(t,shop());
+  const {DatabaseSync}=await import('node:sqlite');
+  const {ref}=await (await send()).json();
+  const grant={command:'grant',name:'Depo',role:'inventory'};
+  assert.equal((await admin({...grant,role:'owner'})).status,422);
+  assert.equal((await admin({...grant,name:'  '})).status,422);
+  const {issued,staff}=await (await admin(grant)).json();
+  assert.ok(issued&&staff.length===1);
+  const stock=await (await admin(null,issued)).json();
+  assert.deepEqual(Object.keys(stock).sort(),['brand','stock','user']);
+  assert.equal(stock.user.role,'inventory');
+  assert.ok(!JSON.stringify(stock).includes(ref));
+  assert.ok((await admin({command:'threshold',id:'item0',threshold:5,previous:0},issued)).ok);
+  for(const command of ['confirm','ship','return','reschedule','grant','revoke'])
+    assert.equal((await admin({command,id:ref},issued)).status,403);
+  const op=await (await admin({...grant,name:'Ekip',role:'operations'})).json();
+  assert.ok(op.issued&&op.issued!==issued);
+  const operator=await (await admin(null,op.issued)).json();
+  assert.equal(operator.requests[0].id,ref);
+  assert.ok(!operator.staff&&!operator.issued);
+  assert.equal((await admin(grant,op.issued)).status,403);
+  assert.equal((await admin({command:'revoke',id:staff[0].id},op.issued)).status,403);
+  assert.ok((await admin({command:'confirm',id:ref},op.issued)).ok);
+  const list=await (await admin()).text();
+  assert.ok(!list.includes(issued)&&!list.includes(op.issued)&&!list.includes('digest'));
+  const db=new DatabaseSync(join(dir,'requests.sqlite'));
+  assert.ok(!JSON.stringify(db.prepare('SELECT * FROM staff_keys').all()).includes(issued));
+  const copy=join(dir,'staff.sqlite'),target=join(dir,'restored-staff.sqlite');
+  cli('backup',copy);
+  assert.ok((await admin({command:'revoke',id:staff[0].id})).ok);
+  assert.equal((await admin(null,issued)).status,401);
+  db.exec('UPDATE staff_keys SET expires=0');
+  db.close();
+  assert.equal((await admin(null,op.issued)).status,401);
+  execFileSync(process.execPath,['server.mjs','restore',copy],{cwd:dir,env:{...process.env,FORMA_DB:target},stdio:'pipe'});
+  const restored=new DatabaseSync(target);
+  assert.equal(restored.prepare('SELECT count(*) AS n FROM staff_keys').get().n,0);
+  restored.close();
+});

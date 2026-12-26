@@ -102,3 +102,6 @@ Modelde isteğe bağlı articleBody, articleAuthor, articleDate, articleTags ve 
 
 ### Mağaza iadeleri
 Sunucu paketinde order_returns tablosunun anahtarı sipariş kimliğidir. INSERT SELECT oturum sahibini ve tamamlanmış siparişi birlikte denetler. Koşullu UPDATE karar, teslim ve harici referans sırasını korur. Müşteri yanıtına harici işlem referansı eklenmez. Ödeme ve stok tabloları bu akıştan bağımsızdır.
+
+### İşletme görevlileri
+Sunuculu site kendi SQLite veritabanında staff_keys tablosu kullanır. Kişisel anahtar iki bağımsız randomUUID ile üretilir. Tabloda yalnızca ana yönetim anahtarına bağlı HMAC-SHA256 özeti, kişi etiketi, rol, kimlik ve son geçerlilik zamanı bulunur. Yönetim anahtarı yoksa panel kapalıdır. Her istek sunucuda denetlenir. POST gövdesi okunduktan sonra yetki yeniden doğrulanır. Stok rolü için talepler sorgulanmadan yalnızca stok yanıtı oluşturulur. Geri yüklemede personel erişimleri kopyadan silinir. Anahtarı bilen kişi ilgili yetkiyi kullanabildiğinden bu model kişi kimliği doğrulaması sağlamaz.

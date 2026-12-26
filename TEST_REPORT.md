@@ -244,3 +244,6 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 
 ### AVIF ve mobil kapak
 406 Node testi geçti. tests/media.py Chromium, Firefox ve WebKit ile 1920 × 1080 AVIF deneme görselinin içe aktarılmasını, tekrarlı ve bozuk dosyaları, mobil kopyayı geri alıp yinelemeyi, yeniden açmayı ve bağımsız HTML'de 1800/960 piksel kaynak seçimini doğruladı. tests/fixtures/teal.avif tek renkli yerel test verisidir.
+
+### Görevli erişimi
+407 Node testi geçti. tests/commerce.mjs yalnızca yetkili veri, iptal, süre sonu ve yedekten dönünce görevli erişimlerinin silinmesini doğruladı. tests/business.py ve tests/customers.py Chromium, Firefox ve WebKit üzerinde geçti. Stok görevlisi randevu sorgusuna 403 alır. İptal edilen anahtarla yenileme giriş ekranına döner. [320 pikselde görevli paneli](docs/staff-panel.png).

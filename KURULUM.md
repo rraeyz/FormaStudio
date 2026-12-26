@@ -266,3 +266,12 @@ LIGHTHOUSE="$olcum/node_modules/.bin/lighthouse" python tests/metrics.py
 ```
 
 Yalnızca belirli örnekleri ölçmek için komutun sonuna örneğin `suma dental` ekle. Araç geçici dizindeki statik siteyi yalnızca 127.0.0.1 üzerinden açar. Mobil benzetim raporları test-output altında lighthouse- ile başlayan JSON dosyalarına yazılır. Her çalıştırmada ilgili raporlar yenilenir. Bu raporları sürüm kontrolüne ekleme.
+
+### Sunuculu sitede görevli erişimleri
+Site sahibi yönetim anahtarını yalnızca kendi girişinde kullanır. HTTPS üzerinden `/panel.html` sayfasını açıp **Görevli erişimleri** altında ad ve rol seç. Oluşturulan anahtarı yalnızca ilgili kişiye güvenli biçimde ilet. Anahtar kapatıldıktan sonra gösterilmez. Kaybolursa erişimi kaldırıp yenisini oluştur. Her görevli aynı giriş sayfasında kendi anahtarını kullanır. Anahtar 30 gün geçerlidir. Bir sitede en fazla 50 etkin görevli anahtarı bulunur.
+
+- **Stok görevlisi** yalnızca ürünleri, stokları ve uyarı sınırlarını görüp miktar ve sınırları günceller. Bu rol stok takibi etkin mağazalarda sunulur.
+- **İşletme görevlisi** müşteri iletişim bilgileri dahil tüm işletme kayıtlarını görüp işleyebilir. Anahtar oluşturamaz ve iptal edemez.
+- **Site sahibi** görevli erişimlerini de yönetir. **Erişimi kaldır** sonraki sunucu isteğinden itibaren geçerlidir. Daha önce görüntülenmiş veriler uzaktan silinmez.
+
+Görevli anahtarları Studio üyeliklerinden ve mağaza müşterilerinin hesaplarından bağımsızdır. Ana yönetim anahtarını değiştirirsen bağlı anahtarlar çalışmaz. Eski ana yönetim anahtarlarını tekrar kullanma. `restore` komutuyla geri yükleme tüm görevli anahtarlarını temizler. Yetkileri yeniden oluştur.

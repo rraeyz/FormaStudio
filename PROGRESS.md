@@ -215,3 +215,6 @@ tests/metrics.py, KURULUM.md ve THIRD_PARTY_LICENSES.md güncellendi. LIGHTHOUSE
 
 ### AVIF ve mobil kapak
 editor.js ile media.js içe aktarmada ortak biçim listesi kullanıyor. Proje şeması aynı kaldı. node build.mjs, node --test test.mjs tests/*.mjs (406) ve tests/fixtures/teal.avif ile python tests/media.py üç motorda geçti. Çıktı WebP veya PNG. Sırada işletme panelinde tek anahtara bağımlılığı azaltmak için sunuculu site kurulumunu ve kullanıcı rollerini incelemek var.
+
+### İşletme görevlileri
+service.js ve backup.js görevli erişimleri için süreli anahtar ve geri yüklemede erişim temizliği içeriyor. node build.mjs, node --test test.mjs tests/*.mjs (407, tests/commerce.mjs dahil) ve üç motorda python tests/business.py ile python tests/customers.py geçti. Yetki modele göre sunucuda uygulanıyor. Kişi doğrulaması ve parola oturumu henüz yok. Sırada başarılı yönetim işlemlerinin aynı SQLite işleminde kaydedilip yalnızca site sahibine gösterilmesi var.

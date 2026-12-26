@@ -55,7 +55,41 @@ with sync_playwright() as pw:
                 page.locator("#query").fill("")
                 page.locator("#filter").select_option("new")
                 expect(page.locator("#records article")).to_have_count(2 if mode=="shop" else 1)
+                page.locator("#access summary").click()
+                if mode=="shop":
+                    page.get_by_label("Görevli adı").fill("Depo görevlisi")
+                    page.get_by_label("Görevli rolü").select_option("inventory")
+                    page.get_by_role("button",name="Anahtar oluştur").click()
+                    issued=page.get_by_label("Yeni görevli anahtarı")
+                    expect(issued).to_be_visible()
+                    token=issued.input_value()
+                    page.locator("#dismissKey").click()
+                    expect(issued).to_have_value("")
+                    worker=browser.new_page(viewport={"width":390,"height":850})
+                    worker.goto(url+"/panel.html")
+                    worker.locator("#pass").fill(token)
+                    worker.locator("#login button").click()
+                    expect(worker.locator("#inventory")).to_be_visible()
+                    for selector in ["#requests","#numbers","#access"]:
+                        expect(worker.locator(selector)).to_be_hidden()
+                    assert not worker.locator("#records").inner_text()
+                    assert worker.request.get(url+"/api/admin?appointment=x",headers={"Authorization":"Bearer "+token}).status==403
+                    worker.locator("#stock input[type=number]").first.fill("3")
+                    worker.on("dialog",lambda d:d.accept())
+                    worker.locator("#stock").get_by_role("button",name="Güncelle").first.click()
+                    expect(worker.locator("#stock article").first).to_contain_text("3 adet")
+                    page.set_viewport_size({"width":320,"height":880})
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    if os.getenv("FORMA_CAPTURE"):
+                        page.locator("#access").screenshot(path="/tmp/staff.png")
+                    page.get_by_role("button",name="Erişimi kaldır").click()
+                    expect(page.locator("#grants")).to_contain_text("Etkin görevli anahtarı yok")
+                    worker.locator("#reload").click()
+                    expect(worker.locator("#login")).to_be_visible()
+                    worker.close()
                 if mode=="contact":
+                    expect(page.locator("#inventoryRole")).to_have_js_property("disabled",True)
+                    expect(page.locator("#staffRole")).to_have_value("operations")
                     for i in range(24):
                         assert page.request.post(url+"/api/requests",headers={"Origin":url},
                             data=dict(name=f"İpek {i}",kind="inbox",message="Bilgi",email="info@example.test")).ok

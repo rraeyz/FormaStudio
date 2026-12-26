@@ -32,7 +32,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Müşteri adres defteri ve siparişte kayıtlı adres seçimi.
 - [x] Kalıcı ürün kodlarıyla müşteri favorileri.
 - [x] Mağaza parolası kurtarma ve e-posta doğrulama.
-- [ ] Kişi bazlı işletme yönetimi ve kurulum.
+- [x] İşletme paneli için kişiye özel ve süreli stok ve işletme anahtarları.
+- [ ] İşletme yöneticisi hesapları, oturumlar ve kurulum.
 
 ## P2 · Editör
 - [x] Sayfa, bölüm ve öğe kimlikleri, bölüm ağacı, öğelerde çoklu seçim, toplu görünürlük ve taşıma.
