@@ -324,3 +324,6 @@ Site sahibinin görebildiği **Panel işlem geçmişi**, son 50 başarılı değ
 
 ### Yerel site kurulumu
 Sunuculu pakette Node.js 24 ile **kur.mjs** ilk kurulum için, **baslat.mjs** sonraki açılışlar için kullanılır. Adımlar ve yedek dönüşü KURULUM.md içinde. Taşınabilir editörün açılması için bu işlemler gerekmez.
+
+### Site sahibi oturumu
+Parolalı kurulum seçtiysen işletme panelindeki **Site sahibi** bölümünden giriş yap. **Parola değiştir** bölümünde mevcut parolanı ve yeni parolanı gir. Değişiklik diğer açık oturumlarını sonlandırır. Paylaşılan cihazdan ayrılırken **Çıkış** düğmesini kullan. Müşteri hesabın ve site sahibi hesabın aynı e-postayı kullansa bile erişimleri ayrıdır.

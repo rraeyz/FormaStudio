@@ -1,0 +1,111 @@
+"""Yerel site sahibinin mağaza ve görevli oturumlarından ayrılması."""
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import tempfile
+from playwright.sync_api import sync_playwright,expect
+from runtime import engine
+from store_fixture import export
+
+with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
+    driver,options=engine(pw)
+    browser=driver.launch(**options)
+    root=Path(tmp)
+    customers=not os.getenv("FORMA_OWNER_ONLY")
+    subprocess.run(["node","-e",export,tmp,"customers" if customers else "shop"],check=True)
+    modules=Path(os.getenv("FORMA_TEST_MODULES","accounts/node_modules")).resolve()
+    (root/"node_modules").symlink_to(modules,target_is_directory=True)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1",0))
+        port=s.getsockname()[1]
+    email="owner@example.test"
+    password=secrets.token_urlsafe(24)
+    def new_tab():
+        tab=browser.new_page(viewport={"width":390,"height":860})
+        tab.set_default_timeout(8000)
+        return tab
+    p=new_tab()
+    wizard=subprocess.Popen(["node","kur.mjs"],cwd=root,stdout=subprocess.PIPE,text=True)
+    try:
+        p.goto(wizard.stdout.readline().strip())
+        p.locator("#port").fill(str(port))
+        p.locator("#useOwner").check()
+        p.locator("#email").fill(email)
+        p.locator("#password").fill(password)
+        p.locator("#confirm").fill(password+"1")
+        p.locator("#save").click()
+        expect(p.locator("#notice")).to_contain_text("uyuşmuyor")
+        p.locator("#confirm").fill(password)
+        p.locator("#save").click()
+        expect(p.locator("#ownerDone")).to_be_visible(timeout=16000)
+        expect(p.locator("#key")).to_have_value("")
+        assert wizard.wait(timeout=8)==0
+    finally:
+        if wizard.poll() is None:
+            wizard.terminate()
+            wizard.wait()
+    settings=(root/"yerel-veri/ayarlar.env").read_text()
+    assert password not in settings
+    master=dict(line.split("=",1) for line in settings.splitlines())["FORMA_ADMIN_KEY"]
+    assert (root/"yerel-veri/site.sqlite.owner.sqlite").is_file()
+    server=subprocess.Popen(["node","baslat.mjs"],cwd=root,stdout=subprocess.PIPE,text=True)
+    try:
+        site=server.stdout.readline().strip()
+        api=site+"/api/admin"
+        panel=site+"/panel.html"
+        headers={"Origin":site}
+        def login(tab,pw):
+            tab.goto(panel)
+            tab.locator("#ownerEmail").fill(email)
+            tab.locator("#ownerPassword").fill(pw)
+            tab.locator("#ownerLogin button").click()
+        assert p.request.get(api,headers={"Authorization":"Bearer "+master}).status==401
+        assert p.request.post(site+"/api/owner/sign-up/email",headers=headers,data={}).status==404
+        if customers:
+            client=new_tab()
+            assert client.request.post(site+"/api/auth/sign-up/email",headers=headers,
+                data=dict(name="Deneme",email=email,password=secrets.token_urlsafe(20))).ok
+            assert client.request.get(site+"/api/customer").json()["customer"]["email"]==email
+            assert client.request.get(api).status==401
+        login(p,password)
+        expect(p.locator("#panel")).to_be_visible()
+        if customers:
+            assert p.request.get(site+"/api/customer").json()=={"customer":None}
+        cookie=next(c for c in p.context.cookies() if c["name"].startswith("forma-owner-") and "session_token" in c["name"])
+        assert cookie["httpOnly"] and cookie["sameSite"]=="Strict" and cookie["path"]=="/api"
+        assert p.request.post(site+"/api/owner/sign-out",headers={"Origin":"https://other.example"},data={}).status==403
+        assert p.request.get(api).json()["user"]["role"]=="owner"
+        p.reload()
+        expect(p.locator("#panel")).to_be_visible()
+        grant=p.request.post(api,headers=headers,data=dict(command="grant",role="inventory",name="Depo"))
+        assert grant.ok
+        worker={"Authorization":"Bearer "+grant.json()["issued"]}
+        assert p.request.get(api,headers=worker).json()["user"]["role"]=="inventory"
+        second=new_tab()
+        login(second,password)
+        expect(second.locator("#panel")).to_be_visible()
+        p.locator("#security summary").click()
+        p.locator("#oldPassword").fill(password)
+        password=secrets.token_urlsafe(24)
+        p.locator("#newPassword").fill(password)
+        p.locator("#ownerChange button").click()
+        expect(p.locator("#status")).to_contain_text("Parola değiştirildi")
+        assert second.request.get(api).status==401
+        assert p.request.get(api).ok
+        p.locator("#logout").click()
+        expect(p.locator("#ownerLogin")).to_be_visible()
+        assert p.request.get(api).status==401
+        if os.getenv("FORMA_CAPTURE"):
+            p.screenshot(path="/tmp/owner-login.png")
+        login(p,password)
+        expect(p.locator("#panel")).to_be_visible()
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    finally:
+        server.terminate()
+        server.wait(timeout=8)
+        env=dict(os.environ,FORMA_DB=str(root/"yerel-veri/site.sqlite"),FORMA_ADMIN_KEY=master,FORMA_OWNER_SECRET="")
+    result=subprocess.run(["node","server.mjs"],cwd=root,env=env,capture_output=True,timeout=8)
+    assert result.returncode!=0 and "oturum sırrı eksik" in result.stderr.decode()
+    browser.close()

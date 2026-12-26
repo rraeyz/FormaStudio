@@ -111,3 +111,6 @@ Yönetim API'sinde başarılı değişiklikle panel_history satırı aynı SQLit
 
 ### Yerel kurulum süreci
 kur.mjs tek kullanımlık bağlantıyla yalnızca 127.0.0.1 üzerinde çalışır. İlk açılışta Node, SQLite ve seçilen müşteri bağımlılıklarını denetler. Yönetim anahtarı paket oluşturulduktan sonra yerel makinede üretilir. Kurulum POST isteğinin kaynağı ve oturum belirteci denetlenir. Kurulum, mevcut requests.sqlite veya yerel-veri klasörü varsa durur. İsteğe bağlı geri yükleme normal restore komutunu kullanır. init tabloları ve seçilen müşteri şemasını oluşturur. baslat.mjs yalnızca gereken yerel ayarları yeni Node sürecine aktarır. Ödeme ve posta kimlik bilgileri aktarılmaz.
+
+### Site sahibi kimliği
+Yerel sihirbaz, Better Auth kuruluysa ilk sahibin parolasını alt sürecin standart girdisinden iletir. Sahip için ayrı SQLite dosyası, oturum sırrı, çerez öneki ve /api/owner yolu kullanılır. Kayıt işlemi yalnızca ilk kurulumda sunucu içinde yapılır. Oturum sekiz saat geçerlidir. Yetki denetiminde açıkça sunulan görevli anahtarı oturum çerezinden önceliklidir. Sahip oturumu etkinleştirilmişse ana yönetim anahtarı panel girişinde kabul edilmez. Sahip dosyası varken sırrın eksik olması sunucunun başlamasını engeller. Normal site yedeği yalnızca işletme veritabanını taşır.

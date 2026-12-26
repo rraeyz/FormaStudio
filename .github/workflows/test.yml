@@ -44,6 +44,8 @@ jobs:
       - run: python tests/business.py
       - run: python tests/customers.py
       - run: FORMA_SETUP_CUSTOMERS=1 python tests/setup.py
+      - run: python tests/owner.py
+      - run: FORMA_OWNER_ONLY=1 python tests/owner.py
       - run: python tests/layouts.py
       - run: FORMA_TEST_FILES=1 python tests/browser.py
       - run: FORMA_TEST_FILES=1 python tests/layouts.py

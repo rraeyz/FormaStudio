@@ -97,4 +97,7 @@ Site sahibi, işletme ve stok görevlerine ayrı yetkiler tanımlandı. Kişiye 
 Site sahibi görevli adı, hedef ve zamanla birlikte son 50 başarılı panel değişikliğini görebilir. Veritabanında 500 kayıt saklanır.
 
 ### Yerel kurulum sihirbazı
-Sunuculu pakette kur.mjs ve baslat.mjs eklendi. İlk site sahibi anahtarı, bağımlılık denetimi, temiz kurulum ve yedekten geri yükleme çalışıyor. İnternete açık kurulum ve parolalı ilk yönetici hesabı kapsam dışında.
+Sunuculu pakette kur.mjs ve baslat.mjs eklendi. İlk site sahibi anahtarı, bağımlılık denetimi, temiz kurulum ve yedekten geri yükleme çalışıyor. Yerel sihirbazda isteğe bağlı parolalı site sahibi destekleniyor. İnternete açık kurulum kapsam dışında.
+
+### Site sahibi girişi
+Yerel sihirbazda isteğe bağlı parolalı site sahibi, müşteri oturumundan ayrım, parola değişimi ve çıkış doğrulandı. Sahip hesabı için e-posta ile kurtarma yok.

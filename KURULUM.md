@@ -287,3 +287,11 @@ Görevli anahtarları Studio üyeliklerinden ve mağaza müşterilerinin hesapla
 `yerel-veri/ayarlar.env` yönetim anahtarı ve varsa müşteri hesabı sırrını, `yerel-veri/site.sqlite` işletme kayıtlarını tutar. Bu dosyaları ve yedekleri yayımlama. Yedekleme komutu paket dizininde `node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite` şeklindedir. Hedef dosya mevcut olmamalıdır.
 
 Yerel başlatıcı ödeme ve posta gönderimini etkinleştirmez. Genel erişim, HTTPS ve Docker için elle yapılandırma bölümünü izle. Kurulum sihirbazı yayın sunucusunun bir rotası değildir.
+
+### Site sahibinin parolayla giriş yapması
+
+Yerel kurulumda site sahibi hesabı isteğe bağlıdır. Müşteri hesabı içeren pakette Better Auth zaten bağımlılıklar arasındadır. Diğer sunuculu paketlerde bu seçeneği açmak için paket dizininde `npm install --no-save --ignore-scripts better-auth@1.7.32` çalıştır. Ardından `node kur.mjs` komutunu kullan.
+
+Sihirbazda **Site sahibi e-posta ve parolayla giriş yapsın** seçeneğini işaretle. E-posta adresini ve en az 12 karakterli benzersiz parolanı gir. Bu seçim ana anahtarla sahip girişini kapatır. Görevli anahtarları kullanılabilir. İşaretlemezsen mevcut anahtar sistemi devam eder. `node baslat.mjs` ile başlatıp `/panel.html` adresine git.
+
+Site sahibi verileri `yerel-veri/site.sqlite.owner.sqlite` dosyasında, ayrı oturum sırrı `yerel-veri/ayarlar.env` içinde tutulur. İkisini de gizli tut. E-posta doğrulaması veya e-postayla kurtarma yoktur. Yönetim erişimini kaybedersen site dosyalarına yetkili erişimle mevcut işletme yedeğini al. Paketi boş bir klasöre çıkarıp yedekten kurarken yeni site sahibi oluştur. Site yedeği eski sahip hesabını, parolasını veya oturumlarını taşımaz. Eski sunucuyu durdur ve yeni kurulumdaki verileri doğrulamadan özgün dosyaları silme.

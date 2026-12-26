@@ -253,3 +253,6 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 
 ### Yerel kurulum
 408 Node testi geçti. FORMA_SETUP_CUSTOMERS=1 python tests/setup.py Chromium, Firefox ve WebKit üzerinden [sihirbazı](docs/kurulum.png), dolu bağlantı noktasını, temiz kurulumu, yedekten dönüşü ve ikinci kuruluma karşı mevcut dosyaların korunmasını doğruladı. Yeni site sahibinin girişi, eski anahtarın reddi, özel dosyaların web üzerinden sunulmaması ve müşteri hesapları açık paketin yerel başlatılması denetlendi. Linux ve Node.js 24 kullanıldı. Windows, macOS ve canlı dağıtım denenmedi.
+
+### Site sahibi hesabı
+408 Node testi geçti. tests/owner.py Chromium, Firefox ve WebKit'te [giriş ekranı](docs/owner-login.png), parola tekrarı, müşteriyle aynı e-posta, görevli rolü, çerez kapsamı, diğer oturumun kapanması, eksik sırla başlatmanın reddi ve çıkışı doğruladı. Chromium'da FORMA_OWNER_ONLY=1 ile müşteri modülü kapalı paket, tests/business.py ve FORMA_SETUP_CUSTOMERS=1 ile tests/setup.py geçti.

@@ -34,7 +34,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Kalıcı ürün kodlarıyla müşteri favorileri.
 - [x] Mağaza parolası kurtarma ve e-posta doğrulama.
 - [x] İşletme paneli için kişiye özel ve süreli stok ve işletme anahtarları.
-- [ ] İşletme yöneticisi hesapları, oturumlar ve kurulum.
+- [x] Yerel site sahibi hesabı, oturum ve parola değişimi.
+- [ ] Çoklu yönetici hesapları ve kurtarma.
 
 ## P2 · Editör
 - [x] Sayfa, bölüm ve öğe kimlikleri, bölüm ağacı, öğelerde çoklu seçim, toplu görünürlük ve taşıma.
@@ -83,4 +84,5 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Altı örnek statik sitede Lighthouse mobil ölçümü ve kategori başına 90 hedefi.
 - [ ] WCAG 2.2 AA elle incelemesi ve gerçek cihaz kontrolü.
 - [x] Yerel sihirbaz, ilk site sahibi anahtarı, temiz kurulum ve yedekten başlatma.
-- [ ] Parolalı ilk yönetici hesabı ve üretim kurulumu rehberi.
+- [x] Yerel sihirbazda parolalı ilk yönetici hesabı.
+- [ ] Parolalı yönetici için üretim kurulumu rehberi.

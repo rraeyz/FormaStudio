@@ -3313,9 +3313,61 @@ if(typeof module!=='undefined')module.exports=setupMail;
 ;
 // Functions in this file are also serialized into the optional server ZIP.
 // They must be self-contained and must never embed the editor's project state.
+// Only the local installer can provision an owner. No public registration route.
+async function ownerService(live,origin,secret,initialize){
+  const {DatabaseSync}=await import('node:sqlite');
+  const {readFileSync,existsSync}=await import('node:fs');
+  const {createHash}=await import('node:crypto');
+  const {betterAuth}=await import('better-auth');
+  const {getMigrations}=await import('better-auth/db/migration');
+  const {fromNodeHeaders,toNodeHandler}=await import('better-auth/node');
+  if(!origin||new URL(origin).origin!==origin||
+    !/^https:\/\//.test(origin)&&!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin))
+    throw Error('Site sahibi için yerel HTTP veya HTTPS adresi gerekli.');
+  if(secret.length<32||secret===process.env.FORMA_CUSTOMER_SECRET||secret===process.env.FORMA_ADMIN_KEY)
+    throw Error('Site sahibi için bağımsız bir oturum sırrı gerekli.');
+  const path=live+'.owner.sqlite';
+  if(!initialize&&!existsSync(path))throw Error('Site sahibi veritabanı bulunamadı.');
+  const db=new DatabaseSync(path);
+  const prefix='forma-owner-'+createHash('sha256').update(secret).digest('hex').slice(0,16);
+  const options={database:db,baseURL:origin,basePath:'/api/owner',secret,appName:'Site sahibi',
+    telemetry:{enabled:false},emailAndPassword:{enabled:true,minPasswordLength:12,maxPasswordLength:128,
+      disableSignUp:!initialize,autoSignIn:false},
+    session:{expiresIn:8*3600,disableSessionRefresh:true},
+    advanced:{cookiePrefix:prefix,useSecureCookies:origin.startsWith('https:'),
+      defaultCookieAttributes:{httpOnly:true,sameSite:'strict',path:'/api'},
+      ipAddress:{ipAddressHeaders:['x-panel-address']}},
+    rateLimit:{enabled:true,window:60,max:30,customRules:{'/sign-in/email':{window:60,max:5}}}};
+  await (await getMigrations(options)).runMigrations();
+  const auth=betterAuth(options),handle=toNodeHandler(auth);
+  if(initialize){
+    if(db.prepare('SELECT 1 FROM user').get())throw Error('Site sahibi zaten var.');
+    const {email,password}=JSON.parse(readFileSync(0,'utf8'));
+    await auth.api.signUpEmail({body:{name:'Site sahibi',email,password}});
+    db.close();
+    return;
+  }
+  const accounts=db.prepare('SELECT id FROM user').all();
+  if(accounts.length!==1)throw Error('Tek bir site sahibi gerekli.');
+  async function active(req){
+    const result=await auth.api.getSession({headers:fromNodeHeaders(req.headers)});
+    return result?.user.id===accounts[0].id;
+  }
+  async function route(req,res,json){
+    if(req.method!=='POST'||!['/api/owner/sign-in/email','/api/owner/sign-out','/api/owner/change-password'].includes(req.url))
+      return json(404,{error:'Bulunamadı.'});
+    if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
+      return json(403,{error:'Site adresi doğrulanamadı.'});
+    req.headers['x-panel-address']=req.socket.remoteAddress;
+    res.setHeader('Cache-Control','no-store');
+    return handle(req,res);
+  }
+  return {active,route};
+}
+
 async function runService(){
   const {createServer}=await import('node:http');
-  const {readFileSync}=await import('node:fs');
+  const {readFileSync,existsSync}=await import('node:fs');
   const {DatabaseSync}=await import('node:sqlite');
   const {randomUUID}=await import('node:crypto');
   const {fileURLToPath}=await import('node:url');
@@ -3323,6 +3375,8 @@ async function runService(){
   const config=JSON.parse(readFileSync(new URL('config.json',root),'utf8'));
   const live=process.env.FORMA_DB||fileURLToPath(new URL('requests.sqlite',root));
   if(await databaseTool('site',live))return;
+  if(!process.env.FORMA_OWNER_SECRET&&existsSync(live+'.owner.sqlite')&&!process.argv[2])
+    throw Error('Site sahibinin oturum sırrı eksik. yerel-veri ayarlarını kontrol et.');
   const db=new DatabaseSync(live);
   db.exec("PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, created TEXT, kind TEXT, status TEXT, slot TEXT, name TEXT, email TEXT, message TEXT, items TEXT); CREATE INDEX IF NOT EXISTS slot_index ON requests(slot,status)");
   // Retain observed transitions only. Older imports have no inferred history.
@@ -3550,13 +3604,14 @@ async function runService(){
     db.close();return;
   }
   const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
+  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command==='init'):null;
   if(command==='init'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
   const staffDigest=key=>createHmac('sha256',admin).update('staff:'+key).digest('hex');
   const staffLookup=db.prepare('SELECT id,name,role FROM staff_keys WHERE digest=? AND expires>?');
   function dashboardUser(header){
     const expected=Buffer.from('Bearer '+admin),auth=Buffer.from(header);
-    if(auth.length===expected.length&&timingSafeEqual(auth,expected))return {role:'owner'};
+    if(!owner&&auth.length===expected.length&&timingSafeEqual(auth,expected))return {role:'owner'};
     if(!header.startsWith('Bearer staff-'))return;
     return staffLookup.get(staffDigest(header.slice(7)),Date.now());
   }
@@ -3579,7 +3634,8 @@ async function runService(){
   async function dashboard(req,res,json){
     if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
     const header=req.headers.authorization||'';
-    const user=dashboardUser(header);
+    const bySession=!header&&owner;
+    const user=bySession?(await owner.active(req)?{role:'owner'}:null):dashboardUser(header);
     if(!user)return json(401,{error:'Yönetim anahtarı geçersiz veya süresi dolmuş.'});
     const stockOnly=user.role==='inventory';
     const denied=()=>json(403,{error:'Bu işlem için yetkin yok.'});
@@ -3606,13 +3662,14 @@ async function runService(){
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
+      if(bySession&&!await owner.active(req))return denied();
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(staffAction&&user.role!=='owner')return denied();
       if(!staffAction&&(!['stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
-          if(!dashboardUser(header))return [403,{error:'Erişim kaldırıldı.'}];
+          if(!bySession&&!dashboardUser(header))return [403,{error:'Erişim kaldırıldı.'}];
           const member=payload.command==='revoke'&&typeof payload.id==='string'
             ?db.prepare('SELECT name FROM staff_keys WHERE id=?').get(payload.id):null;
           if(staffAction){
@@ -3702,6 +3759,9 @@ async function runService(){
       const url=new URL(req.url,'http://localhost');
       if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/return'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
         return await customers.route(req,res,url,json);
+      if(url.pathname==='/api/owner'&&req.method==='GET')
+        return json(200,{enabled:!!owner,active:!!owner&&await owner.active(req)});
+      if(owner&&url.pathname.startsWith('/api/owner/'))return await owner.route(req,res,json);
       if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
@@ -3788,10 +3848,10 @@ async function runService(){
           ids.add(item.id);lines.push({...products.get(item.id),qty:item.qty});
         }
       }
-      let owner;
+      let customerOwner;
       if(kind==='orders'&&customers&&data.customer){
-        owner=await customers.user(req);
-        if(!owner||owner.id!==data.customer||owner.email!==email.trim())
+        customerOwner=await customers.user(req);
+        if(!customerOwner||customerOwner.id!==data.customer||customerOwner.email!==email.trim())
           return json(409,{error:'Hesap değişti. Sayfayı yenile ve sipariş bilgilerini kontrol et.'});
       }
       const pay=config.paytr&&kind==='orders';
@@ -3819,13 +3879,13 @@ async function runService(){
         if(kind==='book'&&config.tables)db.prepare('INSERT INTO parties VALUES(?,?)').run(ref,guests);
         if(!pay&&kind==='orders'&&customers&&data.delivery){
           const [id,version]=typeof data.delivery==='string'?data.delivery.split(':'):[];
-          const address=owner&&id&&customers.selected.get(owner.id,id,Number(version));
+          const address=customerOwner&&id&&customers.selected.get(customerOwner.id,id,Number(version));
           if(!address){
             db.exec('ROLLBACK');return json(409,{error:'Teslimat adresi değişti. Sayfayı yenile.'});
           }
           db.prepare('INSERT INTO delivery VALUES(?,?,?)').run(ref,address.address,address.phone);
         }
-        if(owner)db.prepare('INSERT INTO customer_orders(ref,customer) VALUES(?,?)').run(ref,owner.id);
+        if(customerOwner)db.prepare('INSERT INTO customer_orders(ref,customer) VALUES(?,?)').run(ref,customerOwner.id);
         db.exec('COMMIT');
       }catch(e){db.exec('ROLLBACK');throw e;}
       if(pay){
@@ -4263,7 +4323,11 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <button id="resend" type="button" hidden>Doğrulama bağlantısını yenile</button></form>
 <form id="linkForm" hidden method="post"><label id="newLabel">Yeni parola · en az 12 karakter<input id="newPass" type="password" minlength="12" required autocomplete="new-password"></label>
 <button id="applyLink">Parolayı yenile</button> <a href="/hesabim.html">Girişe dön</a></form>
-<section id="profile" hidden><p id="identity"></p><button id="logout">Çıkış yap</button>
+<section id="profile" hidden><p id="identity"></p>
+<details id="security" hidden><summary>Parola değiştir</summary>
+<form id="ownerChange" method="post"><label>Mevcut parola<input id="oldPassword" type="password" required autocomplete="current-password"></label>
+<label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>
+<button>Parolayı değiştir ve diğer oturumları kapat</button></form></details><button id="logout">Çıkış yap</button>
 <details><summary>Profil ve parola</summary><label>Ad soyad<input id="display" maxlength="100" autocomplete="name"></label><button id="save">Adı kaydet</button>
 <form id="change" method="post"><label>Mevcut parola<input name="currentPassword" type="password" autocomplete="current-password" required></label>
 <label>Yeni parola · en az 12 karakter<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
@@ -4393,7 +4457,7 @@ function operatorUI(){
       notice.textContent='Saatler aranıyor…';
       try{
         const params=new URLSearchParams({appointment:r.id,day:day.value});
-        const res=await fetch('/api/admin?'+params,{headers:{Authorization:'Bearer '+key},cache:'no-store'});
+        const res=await fetch('/api/admin?'+params,{headers:authorization(),cache:'no-store'});
         if(!res.ok)throw Error();
         const options=await res.json();
         if(token!==generation)return;
@@ -4526,7 +4590,7 @@ function operatorUI(){
     const session=key;
     try{
       const params=new URLSearchParams({page:target,filter:$('filter').value,sort:$('sort').value});
-      const response=await fetch('/api/admin?'+params,{headers:{'X-Forma-Search':encodeURIComponent($('query').value),Authorization:'Bearer '+key,'Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)});
+      const response=await fetch('/api/admin?'+params,{headers:{'X-Forma-Search':encodeURIComponent($('query').value),...authorization(),'Content-Type':'application/json'},method:body?'POST':'GET',body:body&&JSON.stringify(body)});
       const data=await response.json();if(session!==key||revision!==id)return;
       if(!response.ok){
         if(response.status===401&&!$('panel').hidden){key='';location.reload();return;}
@@ -4534,7 +4598,8 @@ function operatorUI(){
       }
       $('status').textContent='';
       $('sync').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
-      $('login').hidden=true;$('panel').hidden=false;
+      $('ownerLogin').hidden=$('login').hidden=true;$('panel').hidden=false;
+      $('security').hidden=!!key;
       accessPanel(data);
       const stockOnly=data.user.role==='inventory';
       $('numbers').hidden=$('requests').hidden=stockOnly;
@@ -4575,7 +4640,51 @@ function operatorUI(){
   window.addEventListener('pagehide',()=>{forgetIssued();key='';});
   window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   $('login').onsubmit=e=>{e.preventDefault();key=$('pass').value.trim();$('pass').value='';refresh();};
-  $('reload').onclick=()=>refresh();$('logout').onclick=()=>{key='';location.reload();};
+  const authorization=()=>key?{Authorization:'Bearer '+key}:{};
+  async function ownerAction(path,body){
+    const result=await fetch('/api/owner/'+path,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body),cache:'no-store'});
+    if(result.status===429)throw Error('Çok fazla deneme yapıldı. Bir dakika bekle.');
+    if(!result.ok)throw Error('İşlem tamamlanamadı. Giriş bilgilerini kontrol et.');
+  }
+  function submit(form,action){
+    $(form).onsubmit=async e=>{
+      e.preventDefault();
+      const target=e.currentTarget;
+      target.inert=true;
+      try{await action();target.reset();}
+      catch(error){$('status').textContent=error instanceof TypeError?'Sunucuya ulaşılamadı.':error.message;}
+      finally{target.inert=false;}
+    };
+  }
+  submit('ownerLogin',async()=>{
+    await ownerAction('sign-in/email',{email:$('ownerEmail').value.trim(),password:$('ownerPassword').value});
+    key='';
+    await refresh();
+  });
+  submit('ownerChange',async()=>{
+    await ownerAction('change-password',{currentPassword:$('oldPassword').value,newPassword:$('newPassword').value,revokeOtherSessions:true});
+    $('status').textContent='Parola değiştirildi. Diğer oturumlar kapatıldı.';
+    $('security').open=false;
+  });
+  $('reload').onclick=()=>refresh();
+  $('logout').onclick=async()=>{
+    try{
+      if(!key)await ownerAction('sign-out',{});
+      key='';location.reload();
+    }catch{$('status').textContent='Oturum kapatılamadı. Bağlantıyı kontrol edip yeniden dene.';}
+  };
+  async function sessionCheck(){
+    try{
+      const state=await (await fetch('/api/owner',{cache:'no-store'})).json();
+      if(!state.enabled||key)return;
+      $('ownerLogin').hidden=false;
+      $('keyLabel').textContent='Görevli anahtarı';
+      if(state.active)await refresh();
+    }catch{$('status').textContent='Oturum kontrol edilemedi. Sayfayı yenile.';}
+  }
+  sessionCheck();
+
   $('query').oninput=()=>{
     revision++;clearTimeout(timer);
     timer=setTimeout(()=>refresh(null,1),220);
@@ -4593,13 +4702,13 @@ button,summary{cursor:pointer;font-weight:600}
 button:hover{background:#e2f4ee}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #007d73;outline-offset:3px}
 form button,article button:first-of-type{background:#106458;color:white;border-color:transparent}
 form button:hover,article button:first-of-type:hover{background:#08463f}
-article,#login,#inventory{background:white;padding:22px;border:1px solid #d6e0df;border-radius:10px}
+article,#login,#ownerLogin,#inventory{background:white;padding:22px;border:1px solid #d6e0df;border-radius:10px}
 article{min-width:0}article details{border-top:1px solid #d6e0df;padding-top:12px;margin-top:16px}
 article summary{color:#106458;font-size:14px}article ol{padding-left:22px}article li+li{margin-top:8px}article :is(input,button){margin:8px 6px 0 0}
 h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}
 h3{font-size:21px;letter-spacing:-.02em;margin:10px 0 4px}
 header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
-#login{max-width:440px;margin-top:24px}form input,form button{width:100%;margin-top:10px}
+#ownerLogin,#login,#ownerChange{max-width:440px;margin:24px 0}#security{margin-bottom:18px}form input,form button{width:100%;margin-top:10px}
 #pagination{margin-top:12px}#position{margin:0 12px}button:disabled{cursor:default;opacity:.6}
 #actions,.tools,#numbers{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #actions{margin:12px 0 28px}#actions span{margin-right:auto}#numbers{margin-bottom:24px;align-items:stretch}
@@ -4642,9 +4751,17 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 #numbers b{font-size:18px}#inventory{margin-bottom:20px}}
 </style>
 <header><strong id="brand"></strong><h1>İşletme paneli</h1><p id="status" role="status"></p></header>
-<form id="login"><label>Yönetim anahtarı<input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
+<form id="ownerLogin" hidden method="post"><h2>Site sahibi</h2>
+<label>E-posta<input id="ownerEmail" type="email" required autocomplete="username"></label>
+<label>Parola<input id="ownerPassword" type="password" required autocomplete="current-password"></label>
+<button>Oturum aç</button></form>
+<form id="login" method="post"><label><span id="keyLabel">Yönetim anahtarı</span><input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
 <p id="identity"></p>
+<details id="security" hidden><summary>Parola değiştir</summary>
+<form id="ownerChange" method="post"><label>Mevcut parola<input id="oldPassword" type="password" required autocomplete="current-password"></label>
+<label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>
+<button>Parolayı değiştir ve diğer oturumları kapat</button></form></details>
 <details id="access" hidden><summary>Görevli erişimleri</summary>
 <p>İşletme görevlisi müşteri bilgilerini görebilir ve etkin hizmetlerdeki tüm kayıtları yönetebilir. <span id="stockScope">Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarıyla çalışır.</span> Anahtarlar 30 gün geçerlidir.</p>
 <form id="grantForm"><label>Görevli adı<input id="staffName" required maxlength="80" autocomplete="off"></label>
@@ -4903,6 +5020,8 @@ async function localInstaller(){
     try{await import('better-auth');await import('nodemailer');}
     catch{throw Error('Müşteri hesapları için önce npm install --omit=dev --ignore-scripts çalıştır.');}
   }
+  let canCreateOwner=false;
+  try{await import('better-auth');canCreateOwner=true;}catch{}
   const folder='yerel-veri';
   const target=resolve(folder,'site.sqlite');
   if(existsSync(folder)||existsSync('requests.sqlite'))
@@ -4919,20 +5038,22 @@ async function localInstaller(){
     });
   }
   let base,busy=false;
-  function initialize(port,useBackup){
+  function initialize(port,useBackup,owner){
     const admin=secret();
     const vars={PORT:String(port),BIND_HOST:'127.0.0.1',PUBLIC_ORIGIN:'http://127.0.0.1:'+port,
       FORMA_ADMIN_KEY:admin,FORMA_DB:'./yerel-veri/site.sqlite',PAYTR_MODE:'test',FORMA_MAIL_MODE:'off'};
     if(config.customers)vars.FORMA_CUSTOMER_SECRET=secret();
+    if(owner)vars.FORMA_OWNER_SECRET=secret();
     const run=(...args)=>execFileSync(process.execPath,['server.mjs',...args],
-      {env:{...vars,FORMA_DB:target},stdio:'pipe',timeout:30000});
+      {env:{...vars,FORMA_DB:target},stdio:'pipe',timeout:30000,
+        input:owner&&args[0]==='init'?JSON.stringify(owner):''});
     mkdirSync(folder,{mode:0o700});
     try{
       if(useBackup)run('restore','yedek.sqlite');
       run('init');
       writeFileSync(resolve(folder,'ayarlar.env'),Object.entries(vars).map(([k,v])=>k+'='+v).join('\n')+'\n',
         {flag:'wx',mode:0o600});
-      return {admin,site:vars.PUBLIC_ORIGIN};
+      return {admin:owner?undefined:admin,site:vars.PUBLIC_ORIGIN};
     }catch(error){
       rmSync(folder,{recursive:true,force:true});
       throw error;
@@ -4946,13 +5067,20 @@ async function localInstaller(){
       get('notice').textContent='Terminaldeki tam bağlantıyı aç.';
       get('form').hidden=true;
     }
+    get('useOwner').onchange=()=>{
+      get('account').disabled=get('account').hidden=!get('useOwner').checked;
+    };
     get('form').onsubmit=async e=>{
       e.preventDefault();
+      const owner=get('useOwner').checked?{email:get('email').value.trim(),password:get('password').value}:null;
+      if(owner&&owner.password!==get('confirm').value){
+        get('notice').textContent='Parolalar uyuşmuyor.';get('confirm').focus();return;
+      }
       get('save').disabled=true;
       get('notice').textContent='Veritabanı hazırlanıyor…';
       try{
         const response=await fetch('/kur',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-          body:JSON.stringify({port:get('port').valueAsNumber,restore:get('restore').checked})});
+          body:JSON.stringify({owner,port:get('port').valueAsNumber,restore:get('restore').checked})});
         if(response.status===409){
           get('notice').textContent='Bağlantı noktası kullanımda. Başka bir numara seç.';
           get('save').disabled=false;
@@ -4963,9 +5091,12 @@ async function localInstaller(){
         get('form').hidden=true;
         get('result').hidden=false;
         get('notice').textContent='Kurulum tamamlandı. Site henüz çalışmıyor.';
-        get('key').value=data.admin;
+        get('password').value=get('confirm').value='';
+        get('credentials').hidden=!!owner;
+        get('ownerDone').hidden=!owner;
+        get('key').value=data.admin||'';
         get('address').textContent=data.site+'/panel.html';
-        get('key').focus();
+        if(!owner)get('key').focus();
       }catch{
         get('notice').textContent='Kurulum tamamlanamadı. Bağlantının süresini, yedeği ve klasör izinlerini kontrol et.';
         get('save').disabled=false;
@@ -4979,7 +5110,7 @@ async function localInstaller(){
 *{box-sizing:border-box}body{background:#f1f5f4;color:#173331;font:16px/1.55 system-ui;margin:0;padding:5vw}
 main{max-width:620px;margin:auto;padding:clamp(18px,4vw,44px);background:white;border:1px solid #cfddda;border-radius:12px;overflow-wrap:anywhere}
 h1{font-size:clamp(24px,5vw,36px);line-height:1.15;letter-spacing:-.04em;margin:12px 0}
-strong,#notice{color:#075d50}input,button{font:inherit;border:1px solid #859b97;padding:10px 14px;border-radius:6px}
+strong,#notice{color:#075d50}fieldset{min-width:0;margin:14px 0;border:1px solid #859b97}input,button{font:inherit;border:1px solid #859b97;padding:10px 14px;border-radius:6px}
 input:not([type=checkbox]){width:100%;display:block;margin:5px 0 16px}
 button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:disabled{opacity:.65}
 :focus-visible{outline:3px solid #ab5100;outline-offset:3px}code{display:block;background:#eef4f3;padding:10px}
@@ -4987,10 +5118,17 @@ button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:dis
 <p>Node.js ve SQLite hazır. Veriler yerel-veri klasörüne kaydedilir. Site yalnızca bu bilgisayardan açılır.</p>
 <p>Bu kurulumda ödeme ve e-posta gönderimi kapalıdır. Siteyi internete açmak için KURULUM.txt dosyasına bak.</p>
 <form id="form"><label>Bağlantı noktası<input id="port" type="number" min="1024" max="65535" value="3000" required></label>
+<label ${canCreateOwner?'':'hidden'}><input type="checkbox" id="useOwner"> Site sahibi e-posta ve parolayla giriş yapsın</label>
+<fieldset id="account" disabled hidden><legend>Site sahibi</legend>
+<label>E-posta<input id="email" type="email" autocomplete="username" required maxlength="254"></label>
+<label>Parola · en az 12 karakter<input id="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+<label>Parolayı yinele<input id="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+<p>Yönetim anahtarıyla sahip girişi kapanır. Parolayı güvenli bir yerde sakla. E-posta ile kurtarma yok.</p></fieldset>
+<p ${canCreateOwner?'hidden':''}>Parolalı giriş seçeneği için paket klasöründe npm install --no-save --ignore-scripts better-auth@1.7.32 çalıştırıp sihirbazı yeniden aç.</p>
 <label ${restore?'':'hidden'}><input id="restore" type="checkbox"> yedek.sqlite dosyasını geri yükle. Eski görevli erişimleri ve oturumlar silinir.</label>
 <p>${restore?'Yedek seçilmezse boş veritabanı oluşturulur.':'Yedekten dönmek için yedek.sqlite dosyasını paket klasörüne koyup kurulumu yeniden başlat.'}</p>
-<button id="save">Veritabanı ve yönetim anahtarı oluştur</button></form><p role="status" id="notice"></p>
-<section id="result" hidden><div id="credentials"><label>Site sahibinin yönetim anahtarı<input id="key" readonly autocomplete="off"></label>
+<button id="save">Yerel siteyi hazırla</button></form><p role="status" id="notice"></p>
+<section id="result" hidden><p id="ownerDone" hidden>Site sahibi hesabı oluşturuldu. Panelde e-posta ve parolanı kullan.</p><div id="credentials"><label>Site sahibinin yönetim anahtarı<input id="key" readonly autocomplete="off"></label>
 <p>Anahtarı özel olarak sakla. yerel-veri klasörünü paylaşma.</p><button id="hide">Anahtarı gizle</button></div>
 <p>Paket klasöründe şu komutu çalıştır</p><code>node baslat.mjs</code><p>Ardından işletme panelini aç</p><code id="address"></code></section></main>
 <script src="/kur.js"><\/script></html>`;
@@ -5009,19 +5147,24 @@ button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:dis
       req.headers['content-type']!=='application/json')return send(403);
     try{
       let raw='';
+      req.setEncoding('utf8');
       for await(const part of req){
         raw+=part;
-        if(raw.length>512)return send(413);
+        if(raw.length>4096)return send(413);
       }
       let data;
       try{data=JSON.parse(raw);}catch{return send(400);}
       if(!Number.isInteger(data?.port)||data.port<1024||data.port>65535||typeof data.restore!=='boolean'||
         data.restore&&!restore)return send(422);
+      const account=data.owner;
+      if(account!=null&&(!canCreateOwner||typeof account.email!=='string'||account.email.length>254||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account.email)||typeof account.password!=='string'||
+        account.password.length<12||account.password.length>128))return send(422);
       if(Date.now()>=expires)return send(410);
       if(busy)return send(423);
       busy=true;
       if(!await portAvailable(data.port)){busy=false;return send(409);}
-      const result=initialize(data.port,data.restore);
+      const result=initialize(data.port,data.restore,account);
       send(201,'application/json',JSON.stringify(result));
       server.close();
     }catch{busy=false;send(400);}
@@ -5046,6 +5189,7 @@ async function localStart(){
   if(!/^\d{4,5}$/.test(local.PORT)||!local.FORMA_ADMIN_KEY)throw Error('Yerel ayarlar eksik.');
   const env={PORT:local.PORT,BIND_HOST:'127.0.0.1',PUBLIC_ORIGIN:'http://127.0.0.1:'+local.PORT,
     FORMA_ADMIN_KEY:local.FORMA_ADMIN_KEY,FORMA_DB:'./yerel-veri/site.sqlite',PAYTR_MODE:'test',FORMA_MAIL_MODE:'off'};
+  if(local.FORMA_OWNER_SECRET)env.FORMA_OWNER_SECRET=local.FORMA_OWNER_SECRET;
   if(local.FORMA_CUSTOMER_SECRET)env.FORMA_CUSTOMER_SECRET=local.FORMA_CUSTOMER_SECRET;
   const child=spawn(process.execPath,['server.mjs'],{env,stdio:'inherit'});
   for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>child.kill(signal));
@@ -5109,7 +5253,7 @@ function serverEntries(project){
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('kur.mjs','await ('+localInstaller.toString()+')();');
   entries.set('baslat.mjs','await ('+localStart.toString()+')();');
-  entries.set('server.mjs',databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  entries.set('server.mjs',ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data
@@ -5121,7 +5265,7 @@ EXPOSE 3000
 CMD ["node","server.mjs"]
 `);
   entries.set('.dockerignore','*\n!Dockerfile\n!server.mjs\n!config.json\n!public/\n!public/**\n');
-  entries.set('.gitignore','.env*\n*.sqlite*\nyerel-veri/\n');
+  entries.set('.gitignore','.env*\n*.sqlite*\nyerel-veri/\nnode_modules/\n');
   entries.set('compose.yaml',`services:
   site:
     build: .
@@ -5151,7 +5295,12 @@ volumes:
 
   entries.set('KURULUM.txt',`Yerel kurulum için Node.js 24 ile node kur.mjs çalıştır. Yazılan özel bağlantıyı bu bilgisayarda 10 dakika içinde aç.
 Yedekten başlamak için önce kendi site yedeğini yedek.sqlite adıyla paket klasörüne koy. Mevcut kurulumu değiştirme.
-Anahtarı kaydet, node baslat.mjs ile yerel siteyi aç. Durdurmak için Ctrl+C kullan.
+Parolalı site sahibi için Better Auth 1.7.32 (MIT) gerekir. Müşteri hesabı olmayan paketlerde kurulumdan önce
+npm install --no-save --ignore-scripts better-auth@1.7.32 çalıştır. Sihirbazda parolalı girişi seç.
+Bu seçimde site sahibi için anahtar girişi kapanır. Görevli anahtarları kullanılabilir.
+Parolalı giriş seçmezsen oluşturulan yönetim anahtarını sakla. node baslat.mjs ile yerel siteyi aç. Durdurmak için Ctrl+C kullan.
+Parolayı değiştirmek için panelde Parola değiştir bölümüne gir. E-posta ile parola kurtarma yok.
+Site yedeği sahip hesabını içermez. Yedekten yeni kurulum yaparken site sahibini yeniden tanımla.
 Yerel yedek almak için node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite çalıştır.
 yerel-veri klasörünü gizli tut. İçinde anahtarlar ve müşteri verileri var. Ödeme ve e-posta yerel başlatıcıda kapalıdır.
 
@@ -5208,7 +5357,6 @@ Sürüm yenilerken mevcut veritabanını koru.`);
     entries.set('customers.mjs',setupMail.toString()+'\nexport default '+customerService.toString());
     entries.set('package.json',JSON.stringify({private:true,type:'module',engines:{node:'>=24'},dependencies:{'better-auth':'1.7.32',nodemailer:'11.1.0'}},null,2));
     entries.set('config.json',JSON.stringify(config,null,2));
-    entries.set('.gitignore',entries.get('.gitignore')+'node_modules/\n');
     entries.set('.dockerignore',entries.get('.dockerignore')+'!customers.mjs\n!package.json\n');
     entries.set('Dockerfile',entries.get('Dockerfile').replace('USER node',
       'COPY --chown=node:node customers.mjs package.json ./\nRUN --mount=type=secret,id=npm_ca if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; npm install --omit=dev --ignore-scripts --no-audit --no-fund\nUSER node'));
