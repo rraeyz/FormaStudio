@@ -212,3 +212,6 @@ layers.js, editor.js, tests/canvas.py ve CI güncellendi. node build.mjs, node -
 
 ### Lighthouse
 tests/metrics.py, KURULUM.md ve THIRD_PARTY_LICENSES.md güncellendi. LIGHTHOUSE ortam değişkeni ile python tests/metrics.py ve python tests/metrics.py dental courtyard saas çalıştırıldı. Altı örnekte performans 93–100, diğer üç kategoride 100. Sonuçlar yerel benzetimle sınırlı. Sırada tarayıcının desteklediği AVIF dosyalarını içe alarak çevrimdışı projelere uyumlu görsele dönüştürmek var.
+
+### AVIF ve mobil kapak
+editor.js ile media.js içe aktarmada ortak biçim listesi kullanıyor. Proje şeması aynı kaldı. node build.mjs, node --test test.mjs tests/*.mjs (406) ve tests/fixtures/teal.avif ile python tests/media.py üç motorda geçti. Çıktı WebP veya PNG. Sırada işletme panelinde tek anahtara bağımlılığı azaltmak için sunuculu site kurulumunu ve kullanıcı rollerini incelemek var.

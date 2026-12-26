@@ -4,7 +4,7 @@
 function mediaDialog(selectImage){
   const grid=el('div','','library media-grid'),status=el('p'),search=el('input');
   const drop=el('label','Görselleri buraya bırak veya dosya seç','media-drop'),file=el('input');
-  file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';drop.append(file);
+  file.type='file';file.multiple=true;file.accept=photoTypes.join(',');drop.append(file);
   status.setAttribute('role','status');
   search.type='search';search.ariaLabel='Görsel ara';search.placeholder='Ad, klasör veya açıklama ara';
   let limit=12;
@@ -77,7 +77,7 @@ function mediaDialog(selectImage){
   search.oninput=()=>{limit=12;display();};
   const back=selectImage?button('Vazgeç',()=>$('dialog').close()):button('Projelere dön',projectsDialog);
   function showLibrary(){
-    showDialog('Medya kütüphanesi',back,el('p','JPEG, PNG veya WebP · Dosya başına en fazla 12 MB. Uzun kenar 1800 piksele küçültülür.'),
+    showDialog('Medya kütüphanesi',back,el('p','JPEG, PNG, WebP veya tarayıcının desteklediği AVIF · Dosya başına en fazla 12 MB. Uzun kenar 1800 piksele küçültülür.'),
     drop,status,search,grid);
     display();search.focus();
   }

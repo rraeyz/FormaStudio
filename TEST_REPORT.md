@@ -241,3 +241,6 @@ Lighthouse 13.9.1, Chromium 156.0.8078.79 ve varsayılan mobil benzetim kullanı
 | Hat | 100 | 0,8 sn | 20 ms |
 
 Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında garanti vermez. WCAG uygunluğu için ayrıca elle inceleme gerekir. Suma için görsel boyutları ve ana iş parçacığı yükü izlenmeli.
+
+### AVIF ve mobil kapak
+406 Node testi geçti. tests/media.py Chromium, Firefox ve WebKit ile 1920 × 1080 AVIF deneme görselinin içe aktarılmasını, tekrarlı ve bozuk dosyaları, mobil kopyayı geri alıp yinelemeyi, yeniden açmayı ve bağımsız HTML'de 1800/960 piksel kaynak seçimini doğruladı. tests/fixtures/teal.avif tek renkli yerel test verisidir.

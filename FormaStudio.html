@@ -5302,7 +5302,7 @@ function teamTexts(title,snapshot){
 function mediaDialog(selectImage){
   const grid=el('div','','library media-grid'),status=el('p'),search=el('input');
   const drop=el('label','Görselleri buraya bırak veya dosya seç','media-drop'),file=el('input');
-  file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';drop.append(file);
+  file.type='file';file.multiple=true;file.accept=photoTypes.join(',');drop.append(file);
   status.setAttribute('role','status');
   search.type='search';search.ariaLabel='Görsel ara';search.placeholder='Ad, klasör veya açıklama ara';
   let limit=12;
@@ -5375,7 +5375,7 @@ function mediaDialog(selectImage){
   search.oninput=()=>{limit=12;display();};
   const back=selectImage?button('Vazgeç',()=>$('dialog').close()):button('Projelere dön',projectsDialog);
   function showLibrary(){
-    showDialog('Medya kütüphanesi',back,el('p','JPEG, PNG veya WebP · Dosya başına en fazla 12 MB. Uzun kenar 1800 piksele küçültülür.'),
+    showDialog('Medya kütüphanesi',back,el('p','JPEG, PNG, WebP veya tarayıcının desteklediği AVIF · Dosya başına en fazla 12 MB. Uzun kenar 1800 piksele küçültülür.'),
     drop,status,search,grid);
     display();search.focus();
   }
@@ -6716,20 +6716,52 @@ function property(label,key,scope='site',kind='text'){
   const obj=scope==='site'?current():sheet();
   return field(label,obj[key]??'',v=>change((p,q)=>{(scope==='site'?p:q)[key]=v;},scope+page+key),kind);
 }
+const photoTypes=['image/jpeg','image/png','image/webp','image/avif'];
 async function compressPhoto(f,limit){
-  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12000000)throw Error();
+  if(!photoTypes.includes(f.type)||f.size>12000000)throw Error();
   const bitmap=await createImageBitmap(f);
-  const scale=Math.min(1,limit/Math.max(bitmap.width,bitmap.height));
+  try{return scaledPhoto(bitmap,limit);}
+  finally{bitmap.close();}
+}
+function scaledPhoto(image,limit){
+  const scale=Math.min(1,limit/Math.max(image.width,image.height));
   const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
-  bitmap.close();
-  return canvas.toDataURL('image/webp',.86);
+  canvas.width=Math.max(1,Math.round(image.width*scale));
+  canvas.height=Math.max(1,Math.round(image.height*scale));
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+  const encoded=canvas.toDataURL('image/webp',.86);
+  if(!validImage(encoded))throw Error();
+  return encoded;
+}
+function mobileCoverControl(){
+  const group=el('div'),status=el('p');
+  status.setAttribute('role','status');
+  const create=button('Kapaktan mobil kopya oluştur',async()=>{
+    const original=sheet();
+    const image=new Image();
+    image.src=original.image;
+    create.disabled=true;
+    status.textContent='Mobil kopya hazırlanıyor…';
+    try{
+      await image.decode();
+      if(!group.isConnected||sheet()!==original)return;
+      if(Math.max(image.width,image.height)<=960){
+        status.textContent='Kapak zaten 960 piksel veya daha küçük.';return;
+      }
+      const copy=scaledPhoto(image,960);
+      if(copy.length>=original.image.length){
+        status.textContent='Küçültülen dosya daha az yer kaplamadığı için ana kapak korundu.';return;
+      }
+      change((p,q)=>{q.mobileImage=copy;q.mobileFocus=imageFocus(q.focus);});
+    }catch{status.textContent='Mobil kopya oluşturulamadı. Ayrı bir görsel seçebilirsin.';}
+    finally{create.disabled=false;}
+  },'wide');
+  group.append(create,status);
+  return group;
 }
 function spinPicker(frames,save){
   const box=el('details'),file=el('input');
-  file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp';
+  file.type='file';file.multiple=true;file.accept=photoTypes.join(',');
   box.append(el('summary','360° ürün görünümü'+(frames.length?' · '+frames.length+' kare':'')),
     el('p','Aynı ürünü farklı açılardan gösteren 2–36 fotoğraf seç. Dosyalar adlarına göre sıralanır.'),file);
   file.onchange=async()=>{
@@ -6744,7 +6776,7 @@ function spinPicker(frames,save){
         if(current()!==old||page!==oldPage||selected!==oldBlock)throw Error();
       }
       save(urls);
-    }catch{alert('Yükleme tamamlanamadı. Her biri en fazla 12 MB olan 2–36 JPEG, PNG veya WebP seç ve yüklenmesini bekle.');}
+    }catch{alert('Yükleme tamamlanamadı. Her biri en fazla 12 MB olan 2–36 JPEG, PNG, WebP veya tarayıcının desteklediği AVIF seç ve yüklenmesini bekle.');}
     finally{file.value='';file.disabled=false;}
   };
   if(frames.length)box.append(button('Kareleri kaldır',()=>save([]),'wide'));
@@ -6752,7 +6784,7 @@ function spinPicker(frames,save){
 }
 function picture(label,value,fn,altText=()=>''){
   const box=el('div');
-  const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';
+  const file=el('input');file.type='file';file.accept=photoTypes.join(',');
   file.onchange=async()=>{
     const f=file.files[0];if(!f)return;
     const old=current(),oldPage=page,oldBlock=selected;
@@ -6760,7 +6792,7 @@ function picture(label,value,fn,altText=()=>''){
       const url=await compressPhoto(f,1800);
       if(current()!==old||oldPage!==page||oldBlock!==selected)throw Error();
       fn(url);
-    }catch{alert('Yükleme tamamlanamadı. En fazla 12 MB JPEG, PNG veya WebP seç ve yüklenmesini bekle.');}
+    }catch{alert('Yükleme tamamlanamadı. En fazla 12 MB JPEG, PNG, WebP veya tarayıcının desteklediği AVIF seç ve yüklenmesini bekle.');}
     file.value='';
   };
   const l=el('label',label);l.append(file);box.append(l);
@@ -6819,6 +6851,7 @@ function heroFields(){
       property('Görsel açıklaması','alt','page'),
       select('Masaüstü odağı',imageFocus(sheet().focus),focusOptions,v=>change((p,q)=>q.focus=v)),
       picture('Mobil kapak (isteğe bağlı)',sheet().mobileImage,v=>change((p,q)=>q.mobileImage=v)),
+      ...(!sheet().mobileImage?[mobileCoverControl()]:[]),
       select('Mobil odak',pageOptions(sheet()).mobileFocus,focusOptions,v=>change((p,q)=>q.mobileFocus=v)),
       el('p','680 piksel ve altında mobil kapak kullanılır. Ayrı fotoğraf seçmezsen ana görsel kullanılır. İki görsel de aynı açıklamayı paylaşır.')
     ]:[])];

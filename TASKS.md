@@ -117,3 +117,6 @@ Serbest ızgaradaki tek kartı kenara hizalama, taşıma ve genişliğini deği�
 
 ### Mobil ölçümler
 Altı örnek sitenin statik çıktısı Lighthouse ile ölçüldü. Komutlar KURULUM.md, sonuçlar TEST_REPORT.md içinde.
+
+### Görsel biçimleri
+AVIF fotoğraf yükleme ve 960 piksel mobil kopya üretme doğrulandı. AVIF olarak dışa aktarma yok.

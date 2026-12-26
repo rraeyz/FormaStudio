@@ -86,3 +86,6 @@ Kart biçimleri ve bölüm boşlukları için tüm sayfalarda ortak telefon ve t
 
 ### Tuvalde kart yerleşimi
 Serbest ızgaradaki tek kartı kenara hizalama, taşıma ve genişliğini değiştirme eklendi. İç içe grup taşıma ve dokunmatik sürükleme kapsam dışında.
+
+### Görsel biçimleri
+AVIF fotoğraf yükleme ve 960 piksel mobil kopya üretme doğrulandı. AVIF olarak dışa aktarma yok.

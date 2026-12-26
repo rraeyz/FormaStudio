@@ -1,4 +1,5 @@
 """Local image library, export isolation and backup round trip."""
+from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from runtime import engine, site_root
 
@@ -53,6 +54,47 @@ with sync_playwright() as pw, site_root() as origin:
     click("Projeler")
     click("Medya")
     expect(p.locator(".media-grid img")).to_have_attribute("alt", "Örnek başlık")
+    p.keyboard.press("Escape")
+    p.reload()
+    sample=Path(__file__).parent/"fixtures"/"teal.avif"
+    source={"name":sample.name,"mimeType":"image/avif","buffer":sample.read_bytes()}
+    click("Projeler")
+    click("Medya")
+    files=p.locator(".media-drop input")
+    assert "image/avif" in files.get_attribute("accept").split(",")
+    upload_status=p.locator("dialog [role=status]")
+    files.set_input_files([source,source,dict(source,buffer=b"broken")])
+    expect(upload_status).to_have_text("1 yeni görsel · 1 tekrar · 1 okunamayan dosya")
+    image=p.locator(".media-grid img").first
+    expect(image).to_have_js_property("naturalWidth",1800)
+    assert image.get_attribute("src").startswith(("data:image/webp;","data:image/png;"))
+    p.keyboard.press("Escape")
+    p.get_by_label("Sayfa kapağı",exact=True).set_input_files(source)
+    expect(p.locator("#panel .preview-photo").first).to_have_js_property("naturalWidth",1800)
+    p.wait_for_function("!dirty && !saving")
+    p.reload()
+    expect(p.locator("#panel .preview-photo").first).to_have_js_property("naturalWidth",1800)
+    mobile="Kapaktan mobil kopya oluştur"
+    click(mobile)
+    pictures=p.locator("#panel .preview-photo")
+    expect(pictures.nth(1)).to_have_js_property("naturalWidth",960)
+    click("Geri al")
+    expect(pictures).to_have_count(1)
+    click("Yinele")
+    expect(pictures.nth(1)).to_have_js_property("naturalWidth",960)
+    p.wait_for_function("!dirty && !saving")
+    p.reload()
+    expect(p.get_by_role("button",name=mobile)).to_have_count(0)
+    click("Dışa aktar ↓")
+    with p.expect_download() as export:
+        click("Bu sayfa · HTML indir")
+    text=export.value.path().read_text()
+    assert "data:image/avif" not in text
+    site=browser.new_page()
+    site.set_content(text)
+    expect(site.locator("picture img").first).to_have_js_property("naturalWidth",1800)
+    site.set_viewport_size({"width":390,"height":844})
+    expect(site.locator("picture img").first).to_have_js_property("naturalWidth",960)
     assert not errors, errors
     browser.close()
     print("Görsel yükleme, tekrar kontrolü, açıklama, kaldırma, HTML ve JSON doğrulandı.")

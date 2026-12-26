@@ -167,7 +167,7 @@ Dişli simgesiyle tema, yan panel genişliği ve ölçeği ayarla. Metin düzenl
 
 ### Yerel medya kütüphanesi
 
-**Projeler → Medya** bölümüne JPEG, PNG veya WebP yükle. Aynı işlenmiş görsel ikinci kez eklenmez. **Düzenle** ile isim, klasör ve görsel açıklamasını kaydet. Arama üç alanı da tarar.
+**Projeler → Medya** bölümüne JPEG, PNG, WebP veya tarayıcının desteklediği AVIF yükle. Aynı işlenmiş görsel ikinci kez eklenmez. **Düzenle** ile isim, klasör ve görsel açıklamasını kaydet. Arama üç alanı da tarar.
 
 Kapak, mobil kapak, logo veya kart fotoğrafı alanında **Kütüphaneden seç** düğmesine bas. Ana kapak ve kart fotoğrafına kayıtlı açıklama da taşınır. Mobil kapak ana kapakla aynı açıklamayı kullanır. Projede bağımsız bir kopya saklanır. Kütüphaneden kaldırmak mevcut projeleri etkilemez.
 
@@ -312,3 +312,6 @@ Tasarım sekmesinde **Site genelinde ekran sınırları** bölümünü aç. Tele
 
 ### Tuvalde kart taşıma
 Bölümü serbest ızgaraya geçir. Katmanlar içinde gruba bağlı olmayan tek kart seç. 681 piksel ve üzerindeki önizlemede sol üst tutamaçtan yatay taşı, sağ üstten genişliği değiştir. Diğer kartın kenarına yaklaştığında hizalama çizgisi görünür. Alt yakalamayı geçici olarak kapatır, Esc işlemi iptal eder. Klavye için **Izgarada hizala** bölümündeki taşıma ve genişlik düğmelerini kullan. Çakışan kartlar alt satıra geçer. Telefonda tek sütun korunur.
+
+### Mobil kapak kopyası
+AVIF fotoğraflar tarayıcı destekliyorsa yerelde okunur. Görsel, taşınabilir projede ve çıktıda WebP veya PNG olarak saklanır. Uzun kenarı 960 pikseli aşan kapakta **Kapaktan mobil kopya oluştur** düğmesiyle ikinci bir boyut oluşturabilirsin. Kopya ancak dosya boyutu küçülüyorsa eklenir. Ana görsel korunur. Önceden seçilmiş mobil görselin üzerine yazılmaz. Mobil kopya 680 piksel ve daha dar ekranlarda gösterilir. Tek HTML dosyasında iki boyut da gömülüdür. ZIP çıktısında dosyalar ayrıdır.
