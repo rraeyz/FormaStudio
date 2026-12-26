@@ -8,15 +8,15 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | JSON yedeği | Çalışıyor ve doğrulandı | Çalışma alanı mevcut projelere eklenir. Tarih ve arşiv korunur |
 | Sürüm geçmişi ve geri alma | Çalışıyor ve doğrulandı | Adlandırılmış sürümü geri yükleme ve geri alma Node testinde |
 | Taşınabilir HTML | Kısmen çalışıyor | Firefox doğrudan dosya açılışı geçti. Yönetilen Chromium doğrudan dosyayı engelliyor |
-| Görsel düzenleme | Kısmen çalışıyor | Chromium fare ile sürükleme geçti. Firefox sentetik. WebKit sürükleme senaryosu başarısız |
-| İç içe yerleşim ve çoklu seçim | Eksik | Katman modeli gerekiyor |
+| Görsel düzenleme | Kısmen çalışıyor | Serbest kartlar üç motorda fareyle taşındı. Bölüm sürükleme WebKit üzerinde doğrulanmadı |
+| İç içe yerleşim ve çoklu seçim | Kısmen çalışıyor | Grid ve Flexbox grupları ve kart seçimi geçti. Tuvalde grup taşıma eksik |
 | Tasarım alternatifleri | Kısmen çalışıyor | 24 × 3 çıktı genişlik kontrolünde. Sektör bazında görsel çeşitlilik onayı yok |
 | HTML, ZIP, kaynak ve sunucu çıktısı | Çalışıyor ve doğrulandı | Chromium ve Firefox HTTP akışı, Node sunucusunda örnek sipariş ve mesaj |
 | Ekip erişimi | Kısmen çalışıyor | Yönetici, editör ve okuyucu, alan ayrımı ve revizyon testleri geçiyor. Daha ayrıntılı roller eksik |
 | İşletme yönetimi ve ticaret | Kısmen çalışıyor | Hizmete bağlı panel, sayfalama, SQLite durum geçmişi, stok ve talep işlemleri doğrulandı. Tam CMS eksik |
 | Gerçek ödeme | Test edilmedi | Yalnızca yerel simülasyon |
-| Müşteri oturumu ve hesap kurtarma | Eksik | Takip kodu hesap yerine geçmez |
-| Bağımsız medya arşivi ve yayın takvimi | Eksik | Mevcut proje içi görseller ayrı medya arşivi sunmuyor |
+| Müşteri oturumu ve hesap kurtarma | Çalışıyor ve doğrulandı | Sunuculu mağazada yerel posta ile doğrulama ve kurtarma üç motorda geçti |
+| Bağımsız medya arşivi ve yayın takvimi | Kısmen çalışıyor | Yerel arşiv doğrulandı. Zamanlı yayın eksik |
 | WCAG ve performans hedefleri | Test edilmedi | Bu sürüm için ölçüm yok |
 | Docker | Çalışıyor ve doğrulandı | Studio ve üretilen mağaza yeni birimlerle başlatıldı. İki hizmet de HTTP yanıtı verdi |
 | Yerel kurtarma | Çalışıyor ve doğrulandı | Üç motorda geçici oturum, ham veri ve sağlam kopya |
@@ -83,3 +83,6 @@ Tasarım üretirken kapak düzeni ve alt bilgi biçimi ayrı korunabilir. Beş a
 
 ### Site ekran sınırları
 Kart biçimleri ve bölüm boşlukları için tüm sayfalarda ortak telefon ve tablet üst sınırı eklendi. Kart bazında geçersiz kılınabilir.
+
+### Tuvalde kart yerleşimi
+Serbest ızgaradaki tek kartı kenara hizalama, taşıma ve genişliğini değiştirme eklendi. İç içe grup taşıma ve dokunmatik sürükleme kapsam dışında.

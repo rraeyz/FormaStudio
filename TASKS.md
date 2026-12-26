@@ -111,3 +111,6 @@ Kart biçimleri ve bölüm boşlukları için tüm sayfalarda ortak telefon ve t
 
 ### Korumalı önizlemede seçim
 WebKit üzerinde katman seçimi ve sürükleyerek seçim kutusu çizme doğrulandı. Önizleme betik izinleri değişmedi.
+
+### Tuvalde kart yerleşimi
+Serbest ızgaradaki tek kartı kenara hizalama, taşıma ve genişliğini değiştirme eklendi. İç içe grup taşıma ve dokunmatik sürükleme kapsam dışında.

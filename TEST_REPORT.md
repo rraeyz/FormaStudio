@@ -224,3 +224,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### WebKit seçim düzeltmesi
 406 Node testi geçti. tests/layers.py ve tests/marquee.py Chromium, Firefox ve WebKit üzerinde fare ile Shift seçimini, ileri ve ters sürüklemeyi ve Esc ile iptali doğruladı. WebKit ek olarak tekerlekle kaydırma, tam ekran ve sekme değişiminde olay hedeflerini denetledi. Bu sonuç fiziksel dokunmatik girdi veya bölüm sıralama testini kapsamaz.
+
+### Tuvalde serbest kart
+406 Node testi geçti. tests/canvas.py Chromium, Firefox ve WebKit üzerinde fareyle taşıma, kenara yakalama, Alt ile serbest hareket, Esc ile iptal, klavye odağı, geri alma, genişlik, yeniden açma ve mobil HTML çıktısını doğruladı. Chromium tests/grid.py geçti. [Hizalama anı](docs/tuval-hizalama.png).

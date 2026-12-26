@@ -309,3 +309,6 @@ Tasarım sekmesinde **Kapak düzeni tercihi** sayfa kompozisyonunu ve yerleşimi
 
 ### Site genelinde ekran sınırları
 Tasarım sekmesinde **Site genelinde ekran sınırları** bölümünü aç. Telefon için 320–960 piksel, tablet için daha büyük ve en çok 1920 piksel seç. Sınır değerleri aralığa dahildir. Tüm sayfaların kart biçimleri ve bölüm boşlukları bu ayarı kullanır. Ayrı sınır tanımlı bir kartın ortak ayarlara dönmesi için Katmanlar içinde kartı seç, Öğe biçimi altında **Site sınırlarını kullan** düğmesine bas. Menü ve temel yerleşim eşikleri değişmez.
+
+### Tuvalde kart taşıma
+Bölümü serbest ızgaraya geçir. Katmanlar içinde gruba bağlı olmayan tek kart seç. 681 piksel ve üzerindeki önizlemede sol üst tutamaçtan yatay taşı, sağ üstten genişliği değiştir. Diğer kartın kenarına yaklaştığında hizalama çizgisi görünür. Alt yakalamayı geçici olarak kapatır, Esc işlemi iptal eder. Klavye için **Izgarada hizala** bölümündeki taşıma ve genişlik düğmelerini kullan. Çakışan kartlar alt satıra geçer. Telefonda tek sütun korunur.

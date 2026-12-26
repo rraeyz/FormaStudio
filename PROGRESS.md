@@ -206,3 +206,6 @@ model.js, layers.js, editor.js ve engine.js içinde siteBreaks alanı varsayıla
 
 ### WebKit katman seçimi
 layers.js önizlemede dinleyici çalışmıyorsa Katmanlar sekmesinde fare olaylarını editörden alır. editor.js ve studio.css sekme ve tam ekran sınırını uygular. node build.mjs ve node --test test.mjs tests/*.mjs (406) geçti. python tests/layers.py ve python tests/marquee.py üç motorda geçti. Sırada serbest ızgarada seçili kartı tuvalden hizalama ve genişletme var.
+
+### Tuvalde serbest kart
+layers.js, editor.js, tests/canvas.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (406) ve python tests/canvas.py üç motorda geçti. python tests/grid.py Chromium üzerinde geçti. İç içe ve çoklu kartlar için doğrudan taşıma yok. Sonraki adım bağımsız örnek çıktılarda Lighthouse ölçümü ve bulunan sorunların giderilmesi.

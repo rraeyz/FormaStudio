@@ -978,6 +978,16 @@ function attachPreviewEditor(doc){
   const css=doc.createElement('style');
   css.textContent='[data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
   css.textContent+='@media(min-width:681px){[data-guides] .module.free>.rows{position:relative}[data-guides] .module.free>.rows::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to right,#6545ff22 0 6.958333%,#6545ff77 6.958333% calc(6.958333% + 1px),transparent calc(6.958333% + 1px) 8.458333%)}}';
+  css.textContent+=`
+    [data-grid-grip]{display:none}
+    @media(min-width:681px){
+      .free>.rows>[data-selected]{position:relative}
+      [data-grid-grip]{display:grid;place-items:center;position:absolute;top:2px;z-index:20;
+        width:26px;height:26px;background:#065e52;color:white;border:1px solid white;
+        border-radius:5px;font:600 17px/1 system-ui;cursor:ew-resize;user-select:none}
+      [data-grid-grip=move]{left:2px;cursor:grab}
+      [data-grid-grip=resize]{right:2px}
+    }`;
   doc.head.append(css);
   const bind=(node,fn)=>{
     if(!node)return;
