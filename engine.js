@@ -164,7 +164,8 @@ function renderBlock(b,id,p,articles){
 }
 function render(project,index=0,standalone=false,runtime="inline",articles){
   const p=project.version?project:migrate(project);
-  const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476';
+  const sourcePage=p.pages[index];
+  const q={...sourcePage,blocks:sourcePage.blocks.map(b=>resolveSection(p,b))},color=validColor(p.color)?p.color:'#ffb476';
   let mode=modes[layouts.indexOf(p.layout)];
   const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
   const opts=experience(p),flags=opts.flags;

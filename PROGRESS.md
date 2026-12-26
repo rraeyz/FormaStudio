@@ -262,3 +262,6 @@ model.js, editor.js, engine.js, experience.js, export.js, tests/records.py ve te
 
 ### Kayıt sayfaları
 model.js, engine.js, editor.js, export.js, service.js, tests/service.mjs, tests/record_pages.py, tests/publishing.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (413) ve iki Playwright akışı üç motorda geçti. Sunuculu kayıt sayfaları statik. Sırada bölüm içeriğini başka sayfada ortak kaynaktan göstermek ve bağı koparabilmek var.
+
+### Bağlı koleksiyonlar
+model.js, editor.js, engine.js, layers.js, tests/service.mjs, tests/shared_records.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (414), python tests/shared_records.py üç motorda, FORMA_BROWSER=firefox FORMA_TEST_FILES=1 ile iki yeni akış ve Chromium tests/browser.py geçti. Aynı projenin mağaza ve blog dışındaki kartları bağlanabilir. Sonraki adım P2 menü kırılımını site genelinde doğrulamak. engine.js, model.js ve editor.js içindeki menü yapısını incele, dar ekranda klavye ile açılıp kapanan gezinme, odak dönüşü, özel sınır ve paket testlerini ekle. Daha sonra P1 çoklu yönetici ve P4 sunucu koleksiyonları açık.

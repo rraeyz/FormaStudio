@@ -108,7 +108,7 @@ function layerPanel(p,q){
     const {kind,rows,cut}=layerClipboard;
     tip.textContent=rows.length+' öğe · '+(cut?'Yapıştırdığında taşınacak.':'Hedef bölümün sonuna kopyalanacak.')+
       (!cut&&kind==='shop'?' Ürün kopyaları kod ve stok olmadan taslağa alınır.':'');
-    const targets=q.blocks.filter(b=>b.kind===kind&&recordSignature(b)===layerClipboard.signature);
+    const targets=q.blocks.filter(b=>!b.recordSource&&b.kind===kind&&recordSignature(b)===layerClipboard.signature);
     destination.replaceChildren(...targets.map((block,i)=>new Option((i+1)+' · '+(block.title||kinds[kind]),block.layerId)));
     destination.value=layerClipboard.target;
     destination.onchange=()=>{layerClipboard.target=destination.value;};

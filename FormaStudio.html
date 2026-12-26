@@ -902,7 +902,7 @@ function copyLayerRow(row,kind){
 }
 function pasteLayers(project,page,clip,targetId){
   const target=page.blocks.find(b=>b.layerId===targetId&&b.kind===clip.kind);
-  if(!target||!clip.rows.length||recordSignature(target)!==(clip.signature||'[]'))return [];
+  if(!target||target.recordSource||!clip.rows.length||recordSignature(target)!==(clip.signature||'[]'))return [];
   let rows;
   if(clip.cut){
     const ids=new Set(clip.rows.map(r=>r.layerId));
@@ -933,6 +933,36 @@ function moveLayers(rows,ids,direction){
 const recordTypes={text:'Metin',number:'Sayı',date:'Tarih'};
 function hasRecordSearch(block){
   return block.recordSearch===true&&!['intro','contact','shop'].includes(block.kind);
+}
+// A linked section owns its presentation, while the source owns all records.
+function collectionSource(p,id){
+  for(const page of p.pages){
+    const block=page.blocks.find(b=>b.layerId===id);
+    if(block&&!block.recordSource&&supportsRecordPage(block.kind))return {page,block};
+  }
+}
+function linkedSection(source){
+  if(source.recordSource||!source.layerId||!supportsRecordPage(source.kind))throw Error('Kaynak bölüm geçersiz.');
+  return {...styling(source),kind:source.kind,title:source.title,reusable:false,
+    recordSearch:hasRecordSearch(source),recordSource:source.layerId,rows:[]};
+}
+function resolveSection(p,block){
+  if(!block.recordSource)return block;
+  const source=collectionSource(p,block.recordSource)?.block;
+  if(!source||source.kind!==block.kind||block.rows.length)throw Error('Bağlı koleksiyonun kaynağı geçersiz.');
+  return {...block,rows:source.rows,groups:source.groups,recordFields:source.recordFields};
+}
+function detachSection(p,block){
+  if(!block.recordSource)return;
+  const copy=copyLayer(resolveSection(p,block));
+  delete block.recordSource;
+  block.rows=copy.rows;
+  if(copy.groups)block.groups=copy.groups;
+  if(copy.recordFields)block.recordFields=copy.recordFields;
+}
+function linkedViews(p,sources){
+  const ids=new Set(sources.map(b=>b.layerId));
+  return p.pages.flatMap(q=>q.blocks.filter(b=>b.recordSource&&ids.has(b.recordSource)&&!sources.includes(b)));
 }
 function recordSchema(block){
   const fields=block.recordFields;
@@ -998,12 +1028,23 @@ function verifyProject(value){
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       const schema=recordSchema(b);
-      return {layerId:b.layerId,...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
+      if(b.recordSource!==undefined)requireValue(typeof b.recordSource==='string'&&/^l[1-9]\d{0,11}$/.test(b.recordSource)&&!b.rows.length&&!schema.length&&!b.reusable);
+      return {layerId:b.layerId,...(b.recordSource?{recordSource:b.recordSource}:{}),...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
   if(variants.length)result.cardPresets=variants;
   result.layerSerial=p.layerSerial;
+  const links=result.pages.flatMap(page=>page.blocks.filter(b=>b.recordSource));
+  if(links.length){
+    const ids=new Map();
+    for(const page of result.pages)for(const node of [page,...page.blocks,...page.blocks.flatMap(b=>b.rows)])
+      ids.set(node.layerId,(ids.get(node.layerId)||0)+1);
+    for(const link of links){
+      if(ids.get(link.recordSource)!==1)throw Error('Bağlı koleksiyonun kaynağı eksik veya yinelenmiş.');
+      resolveSection(result,link);
+    }
+  }
   return assignLayers(result);
 }
 function baseURL(p){
@@ -1094,7 +1135,8 @@ function audit(p){
     seen.add(q.name.trim().toLocaleLowerCase('tr'));
     if(q.mobileImage&&!q.image)warn('Mobil kapak için önce ana görseli ekle.');
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
-    for(const b of q.blocks){
+    for(const block of q.blocks){
+      const b=resolveSection(p,block);
       if(['intro','contact'].includes(b.kind))continue;
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
       if(p.orders&&b.kind==='shop')for(const [k,r] of b.rows.entries()){
@@ -2903,7 +2945,8 @@ function renderBlock(b,id,p,articles){
 }
 function render(project,index=0,standalone=false,runtime="inline",articles){
   const p=project.version?project:migrate(project);
-  const q=p.pages[index],color=validColor(p.color)?p.color:'#ffb476';
+  const sourcePage=p.pages[index];
+  const q={...sourcePage,blocks:sourcePage.blocks.map(b=>resolveSection(p,b))},color=validColor(p.color)?p.color:'#ffb476';
   let mode=modes[layouts.indexOf(p.layout)];
   const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
   const opts=experience(p),flags=opts.flags;
@@ -7037,7 +7080,7 @@ function layerPanel(p,q){
     const {kind,rows,cut}=layerClipboard;
     tip.textContent=rows.length+' öğe · '+(cut?'Yapıştırdığında taşınacak.':'Hedef bölümün sonuna kopyalanacak.')+
       (!cut&&kind==='shop'?' Ürün kopyaları kod ve stok olmadan taslağa alınır.':'');
-    const targets=q.blocks.filter(b=>b.kind===kind&&recordSignature(b)===layerClipboard.signature);
+    const targets=q.blocks.filter(b=>!b.recordSource&&b.kind===kind&&recordSignature(b)===layerClipboard.signature);
     destination.replaceChildren(...targets.map((block,i)=>new Option((i+1)+' · '+(block.title||kinds[kind]),block.layerId)));
     destination.value=layerClipboard.target;
     destination.onchange=()=>{layerClipboard.target=destination.value;};
@@ -8093,10 +8136,59 @@ function pagePanel(p,q){
     }),'wide'));
   updateSearchPreview(p);
   if(p.pages.length>1)panel.append(button('Sayfayı kaldır',()=>{
-    if(confirm(q.name+' sayfası kaldırılsın mı?'))change(n=>{n.pages.splice(page,1);page=Math.max(0,page-1);});
+    const count=linkedViews(p,q.blocks).length;
+    if(confirm(q.name+' sayfası kaldırılsın mı?'+(count?' '+count+' bağlı bölüm bağımsız kopyaya dönüşecek.':'')))change(n=>{
+      for(const link of linkedViews(n,n.pages[page].blocks))detachSection(n,link);
+      n.pages.splice(page,1);page=Math.max(0,page-1);
+    });
   },'wide danger'));
 }
 
+function sharedRecords(p,b){
+  const targets=p.pages.filter(q=>q!==sheet());
+  const links=linkedViews(p,[b]);
+  const box=el('details','','options');
+  box.append(el('summary','Başka sayfada göster · '+links.length),
+    el('p','Bağlı bölümlerde kayıtlar ve özel alanlar buradan güncellenir. Başlık ve yerleşim sayfaya özeldir.'));
+  if(!targets.length)box.append(el('p','Önce Sayfalar sekmesinden ikinci bir sayfa ekle.'));
+  else{
+    let target=targets[0].layerId;
+    const options=Object.fromEntries(targets.map(q=>[q.layerId,q.name||'Adsız sayfa']));
+    box.append(select('Hedef sayfa',target,options,v=>target=v),
+      button('Bağlı bölüm ekle',()=>change((next,sourcePage)=>{
+        const source=sourcePage.blocks[selected];
+        page=next.pages.findIndex(q=>q.layerId===target);
+        const dest=next.pages[page];
+        selected=dest.blocks.findIndex(item=>item.kind==='contact');
+        dest.blocks.splice(selected,0,linkedSection(source));
+      },'',true),'wide primary'));
+  }
+  for(const link of links){
+    const index=p.pages.findIndex(q=>q.blocks.includes(link));
+    box.append(button(p.pages[index].name+' · '+link.title,()=>{
+      openPage(index);
+      switchTab('blocks',p.pages[index].blocks.indexOf(link));
+    },'wide'));
+  }
+  panel.append(box);
+}
+function linkedControls(p,b,edit){
+  const {block:source,page:origin}=collectionSource(p,b.recordSource);
+  const pageIndex=p.pages.indexOf(origin);
+  const set=(key,value)=>edit(item=>item[key]=value);
+  panel.append(el('h3','Bağlı koleksiyon'),el('p',origin.name+' · '+source.title+' · '+source.rows.filter(r=>!r.hidden).length+' yayında'),
+    button('Kaynak kayıtları düzenle',()=>{
+      openPage(pageIndex);
+      switchTab('blocks',origin.blocks.indexOf(source));
+    },'wide primary'),
+    field('Bölüm başlığı',b.title,value=>edit(item=>item.title=value,'section'+selected)),
+    select('Yerleşim',b.placement,placements,v=>set('placement',v)),
+    select('Kart stili',b.tone,treatments,v=>set('tone',v)),
+    select('Kartlarda arama',hasRecordSearch(b)?'on':'off',{off:'Kapalı',on:'Arama ve filtreleri göster'},v=>set('recordSearch',v==='on')),
+    button('Bağımsız kopyaya dönüştür',()=>change((next,q)=>detachSection(next,q.blocks[selected])),'wide'),
+    el('p','Bağımsız kopya mevcut kayıtları korur. Sonraki kaynak değişiklikleri buraya yansımaz.'),
+    button('Bağlı bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
+}
 function collectionPanel(block,edit){
   const definitions=recordSchema(block);
   const box=el('details','','options collection-settings');
@@ -8207,6 +8299,8 @@ function blockPanel(p,q){
   if(b.kind==='intro'){panel.append(...heroFields());return;}
   if(b.kind==='contact'){panel.append(...contactFields());return;}
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
+  if(b.recordSource){linkedControls(p,b,edit);return;}
+  if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
     schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
@@ -8287,7 +8381,14 @@ function blockPanel(p,q){
   });
   panel.append(button('+ Öğe ekle',()=>edit(item=>item.rows.push(row())),'wide primary'),
     button('Bölümü çoğalt',()=>change((n,s)=>s.blocks.splice(selected+1,0,copyLayer(b))),'wide'),
-    button('Bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
+    button('Bölümü kaldır',()=>{
+      const count=linkedViews(p,[b]).length;
+      if(count&&!confirm(count+' bağlı bölüm bağımsız kopyaya dönüşecek. Kaynak kaldırılsın mı?'))return;
+      change((n,s)=>{
+        for(const link of linkedViews(n,[s.blocks[selected]]))detachSection(n,link);
+        s.blocks.splice(selected,1);selected=-1;
+      });
+    },'danger wide'));
 }
 function thumbnail(i){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -8794,6 +8895,7 @@ function attachPreviewEditor(doc){
   doc.querySelectorAll('main section').forEach((section,i)=>{
     if(!section.classList.contains('module'))return;
     bind(section.querySelector('h2'),(q,v)=>q.blocks[i].title=v);
+    if(sheet().blocks[i]?.recordSource)return;
     section.querySelectorAll('[data-row]').forEach(card=>{
       const j=Number(card.dataset.row);
       for(const [selector,key] of [['h3','title'],['p,blockquote','body'],['small,b,strong','tag']]){

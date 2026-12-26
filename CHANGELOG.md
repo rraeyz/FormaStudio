@@ -146,3 +146,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Kart koleksiyonlarına isteğe bağlı Türkçe arama, alan filtreleri ve eşleşme sayısı eklendi.
 
 - Kartlara isteğe bağlı ayrıntı metni, ayrı bağlantı ve site haritası kaydı eklendi. Blog ayrıntılarında açık özel alanlar gösteriliyor.
+
+- Aynı proje içinde kayıtları tek bölümden yönetme, farklı sayfalarda gösterme ve bağımsız kopyaya dönüştürme eklendi.

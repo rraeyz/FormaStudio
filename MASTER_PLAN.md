@@ -87,7 +87,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Bölüm tabanlı koleksiyonlar için özel metin, sayı ve tarih alanları.
 - [x] Kart araması ve yayımlanan özel alanlara göre süzme.
 - [x] Kartlardan ayrıntı sayfaları, benzersiz adresler ve site haritası üretme.
-- [ ] Dinamik sayfalar, ortak veri kaynakları ve sektör modülleri.
+- [x] Aynı proje içindeki kart bölümleri için ortak kaynak, bağlantıyı ayırma ve tek ayrıntı adresi.
+- [ ] Sunucu tabanlı dinamik koleksiyonlar ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim

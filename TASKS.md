@@ -156,3 +156,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Kart aramasını tek HTML, statik ZIP ve kaynak paketinde sına.
 
 - [x] Kayıt ayrıntılarını bağımsız paketlerde ve tek HTML dosyasında doğrula.
+
+- [x] Bağlı koleksiyonları, kaynağı kaldırmayı ve geri almayı üç tarayıcıda doğrula.

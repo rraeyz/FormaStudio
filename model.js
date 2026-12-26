@@ -243,7 +243,7 @@ function copyLayerRow(row,kind){
 }
 function pasteLayers(project,page,clip,targetId){
   const target=page.blocks.find(b=>b.layerId===targetId&&b.kind===clip.kind);
-  if(!target||!clip.rows.length||recordSignature(target)!==(clip.signature||'[]'))return [];
+  if(!target||target.recordSource||!clip.rows.length||recordSignature(target)!==(clip.signature||'[]'))return [];
   let rows;
   if(clip.cut){
     const ids=new Set(clip.rows.map(r=>r.layerId));
@@ -274,6 +274,36 @@ function moveLayers(rows,ids,direction){
 const recordTypes={text:'Metin',number:'Sayı',date:'Tarih'};
 function hasRecordSearch(block){
   return block.recordSearch===true&&!['intro','contact','shop'].includes(block.kind);
+}
+// A linked section owns its presentation, while the source owns all records.
+function collectionSource(p,id){
+  for(const page of p.pages){
+    const block=page.blocks.find(b=>b.layerId===id);
+    if(block&&!block.recordSource&&supportsRecordPage(block.kind))return {page,block};
+  }
+}
+function linkedSection(source){
+  if(source.recordSource||!source.layerId||!supportsRecordPage(source.kind))throw Error('Kaynak bölüm geçersiz.');
+  return {...styling(source),kind:source.kind,title:source.title,reusable:false,
+    recordSearch:hasRecordSearch(source),recordSource:source.layerId,rows:[]};
+}
+function resolveSection(p,block){
+  if(!block.recordSource)return block;
+  const source=collectionSource(p,block.recordSource)?.block;
+  if(!source||source.kind!==block.kind||block.rows.length)throw Error('Bağlı koleksiyonun kaynağı geçersiz.');
+  return {...block,rows:source.rows,groups:source.groups,recordFields:source.recordFields};
+}
+function detachSection(p,block){
+  if(!block.recordSource)return;
+  const copy=copyLayer(resolveSection(p,block));
+  delete block.recordSource;
+  block.rows=copy.rows;
+  if(copy.groups)block.groups=copy.groups;
+  if(copy.recordFields)block.recordFields=copy.recordFields;
+}
+function linkedViews(p,sources){
+  const ids=new Set(sources.map(b=>b.layerId));
+  return p.pages.flatMap(q=>q.blocks.filter(b=>b.recordSource&&ids.has(b.recordSource)&&!sources.includes(b)));
 }
 function recordSchema(block){
   const fields=block.recordFields;
@@ -339,12 +369,23 @@ function verifyProject(value){
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       const schema=recordSchema(b);
-      return {layerId:b.layerId,...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
+      if(b.recordSource!==undefined)requireValue(typeof b.recordSource==='string'&&/^l[1-9]\d{0,11}$/.test(b.recordSource)&&!b.rows.length&&!schema.length&&!b.reusable);
+      return {layerId:b.layerId,...(b.recordSource?{recordSource:b.recordSource}:{}),...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
   if(variants.length)result.cardPresets=variants;
   result.layerSerial=p.layerSerial;
+  const links=result.pages.flatMap(page=>page.blocks.filter(b=>b.recordSource));
+  if(links.length){
+    const ids=new Map();
+    for(const page of result.pages)for(const node of [page,...page.blocks,...page.blocks.flatMap(b=>b.rows)])
+      ids.set(node.layerId,(ids.get(node.layerId)||0)+1);
+    for(const link of links){
+      if(ids.get(link.recordSource)!==1)throw Error('Bağlı koleksiyonun kaynağı eksik veya yinelenmiş.');
+      resolveSection(result,link);
+    }
+  }
   return assignLayers(result);
 }
 function baseURL(p){
@@ -435,7 +476,8 @@ function audit(p){
     seen.add(q.name.trim().toLocaleLowerCase('tr'));
     if(q.mobileImage&&!q.image)warn('Mobil kapak için önce ana görseli ekle.');
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
-    for(const b of q.blocks){
+    for(const block of q.blocks){
+      const b=resolveSection(p,block);
       if(['intro','contact'].includes(b.kind))continue;
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
       if(p.orders&&b.kind==='shop')for(const [k,r] of b.rows.entries()){

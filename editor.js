@@ -436,10 +436,59 @@ function pagePanel(p,q){
     }),'wide'));
   updateSearchPreview(p);
   if(p.pages.length>1)panel.append(button('Sayfayı kaldır',()=>{
-    if(confirm(q.name+' sayfası kaldırılsın mı?'))change(n=>{n.pages.splice(page,1);page=Math.max(0,page-1);});
+    const count=linkedViews(p,q.blocks).length;
+    if(confirm(q.name+' sayfası kaldırılsın mı?'+(count?' '+count+' bağlı bölüm bağımsız kopyaya dönüşecek.':'')))change(n=>{
+      for(const link of linkedViews(n,n.pages[page].blocks))detachSection(n,link);
+      n.pages.splice(page,1);page=Math.max(0,page-1);
+    });
   },'wide danger'));
 }
 
+function sharedRecords(p,b){
+  const targets=p.pages.filter(q=>q!==sheet());
+  const links=linkedViews(p,[b]);
+  const box=el('details','','options');
+  box.append(el('summary','Başka sayfada göster · '+links.length),
+    el('p','Bağlı bölümlerde kayıtlar ve özel alanlar buradan güncellenir. Başlık ve yerleşim sayfaya özeldir.'));
+  if(!targets.length)box.append(el('p','Önce Sayfalar sekmesinden ikinci bir sayfa ekle.'));
+  else{
+    let target=targets[0].layerId;
+    const options=Object.fromEntries(targets.map(q=>[q.layerId,q.name||'Adsız sayfa']));
+    box.append(select('Hedef sayfa',target,options,v=>target=v),
+      button('Bağlı bölüm ekle',()=>change((next,sourcePage)=>{
+        const source=sourcePage.blocks[selected];
+        page=next.pages.findIndex(q=>q.layerId===target);
+        const dest=next.pages[page];
+        selected=dest.blocks.findIndex(item=>item.kind==='contact');
+        dest.blocks.splice(selected,0,linkedSection(source));
+      },'',true),'wide primary'));
+  }
+  for(const link of links){
+    const index=p.pages.findIndex(q=>q.blocks.includes(link));
+    box.append(button(p.pages[index].name+' · '+link.title,()=>{
+      openPage(index);
+      switchTab('blocks',p.pages[index].blocks.indexOf(link));
+    },'wide'));
+  }
+  panel.append(box);
+}
+function linkedControls(p,b,edit){
+  const {block:source,page:origin}=collectionSource(p,b.recordSource);
+  const pageIndex=p.pages.indexOf(origin);
+  const set=(key,value)=>edit(item=>item[key]=value);
+  panel.append(el('h3','Bağlı koleksiyon'),el('p',origin.name+' · '+source.title+' · '+source.rows.filter(r=>!r.hidden).length+' yayında'),
+    button('Kaynak kayıtları düzenle',()=>{
+      openPage(pageIndex);
+      switchTab('blocks',origin.blocks.indexOf(source));
+    },'wide primary'),
+    field('Bölüm başlığı',b.title,value=>edit(item=>item.title=value,'section'+selected)),
+    select('Yerleşim',b.placement,placements,v=>set('placement',v)),
+    select('Kart stili',b.tone,treatments,v=>set('tone',v)),
+    select('Kartlarda arama',hasRecordSearch(b)?'on':'off',{off:'Kapalı',on:'Arama ve filtreleri göster'},v=>set('recordSearch',v==='on')),
+    button('Bağımsız kopyaya dönüştür',()=>change((next,q)=>detachSection(next,q.blocks[selected])),'wide'),
+    el('p','Bağımsız kopya mevcut kayıtları korur. Sonraki kaynak değişiklikleri buraya yansımaz.'),
+    button('Bağlı bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
+}
 function collectionPanel(block,edit){
   const definitions=recordSchema(block);
   const box=el('details','','options collection-settings');
@@ -550,6 +599,8 @@ function blockPanel(p,q){
   if(b.kind==='intro'){panel.append(...heroFields());return;}
   if(b.kind==='contact'){panel.append(...contactFields());return;}
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
+  if(b.recordSource){linkedControls(p,b,edit);return;}
+  if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
     schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
@@ -630,7 +681,14 @@ function blockPanel(p,q){
   });
   panel.append(button('+ Öğe ekle',()=>edit(item=>item.rows.push(row())),'wide primary'),
     button('Bölümü çoğalt',()=>change((n,s)=>s.blocks.splice(selected+1,0,copyLayer(b))),'wide'),
-    button('Bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
+    button('Bölümü kaldır',()=>{
+      const count=linkedViews(p,[b]).length;
+      if(count&&!confirm(count+' bağlı bölüm bağımsız kopyaya dönüşecek. Kaynak kaldırılsın mı?'))return;
+      change((n,s)=>{
+        for(const link of linkedViews(n,[s.blocks[selected]]))detachSection(n,link);
+        s.blocks.splice(selected,1);selected=-1;
+      });
+    },'danger wide'));
 }
 function thumbnail(i){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1137,6 +1195,7 @@ function attachPreviewEditor(doc){
   doc.querySelectorAll('main section').forEach((section,i)=>{
     if(!section.classList.contains('module'))return;
     bind(section.querySelector('h2'),(q,v)=>q.blocks[i].title=v);
+    if(sheet().blocks[i]?.recordSource)return;
     section.querySelectorAll('[data-row]').forEach(card=>{
       const j=Number(card.dataset.row);
       for(const [selector,key] of [['h3','title'],['p,blockquote','body'],['small,b,strong','tag']]){

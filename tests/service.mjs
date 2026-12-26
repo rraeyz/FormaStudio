@@ -337,3 +337,47 @@ test('Kayıt sayfası adresleri açık sayfalardan sonra ayrılır ve gizli alan
   b.rows[0].recordBody='x'.repeat(60001);
   assert.throws(()=>verifyProject(p),/Kayıt/);
 });
+
+test('Bağlı kartlar kaynağı izler, tek ayrıntı sayfası üretir ve ayrılınca bağımsız kalır',()=>{
+  const {newPage,linkedSection,verifyProject,detachSection,assignLayers,linkedViews,render,audit}=runInNewContext(
+    source+'\n;({newPage,linkedSection,verifyProject,detachSection,assignLayers,linkedViews,render,audit})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const p=assignLayers(fresh(3));
+  const sourceBlock=p.pages[0].blocks[1];
+  sourceBlock.rows[0].recordBody='Proje anlatımı';
+  sourceBlock.rows[1].hidden=true;
+  sourceBlock.rows[1].title='Saklı iş';
+  sourceBlock.recordFields=[{id:'f1',label:'Yıl',type:'number',visible:true}];
+  sourceBlock.rows[0].recordValues={f1:'2027'};
+  const target=newPage('Galeri','contact');
+  target.blocks.splice(1,0,{...linkedSection(sourceBlock),title:'Portföy',recordSearch:true});
+  p.pages.push(target);
+  const q=verifyProject(JSON.parse(JSON.stringify(p)));
+  const origin=q.pages[0].blocks[1],view=q.pages[1].blocks[1];
+  assert.equal(view.rows.length,0);
+  assert.ok(!audit(q).some(w=>w.startsWith('Galeri · Proje galerisi içeriğini tamamla')));
+  const duplicate=structuredClone(q);
+  duplicate.pages[1].layerId=origin.layerId;
+  assert.throws(()=>verifyProject(duplicate),/yinelenmiş/);
+  assert.equal(linkedViews(q,[origin])[0],view);
+  origin.rows[0].title='Güncel';
+  const entries=siteEntries(q);
+  assert.deepEqual([...entries.keys()].filter(s=>s.startsWith('kayit-')),['kayit-guncel.html']);
+  for(const path of ['index.html','galeri.html']){
+    assert.match(entries.get(path),/href="kayit-guncel.html"/);
+    assert.match(entries.get(path),/<dd>2027<\/dd>/);
+    assert.doesNotMatch(entries.get(path),/Saklı iş/);
+  }
+  assert.match(entries.get('galeri.html'),/data-record-search/);
+  assert.doesNotMatch(entries.get('index.html'),/data-record-search/);
+  assert.throws(()=>linkedSection(view),/geçersiz/);
+  const broken=structuredClone(q);
+  broken.pages[0].blocks.splice(1,1);
+  assert.throws(()=>verifyProject(broken),/kaynağı/);
+  detachSection(q,view);
+  assignLayers(q);
+  assert.notEqual(view.rows[0].layerId,origin.rows[0].layerId);
+  origin.rows[0].recordValues.f1='2028';
+  assert.equal(view.rows[0].recordValues.f1,'2027');
+  assert.match(render(verifyProject(q),1,true),/<dd>2027<\/dd>/);
+});

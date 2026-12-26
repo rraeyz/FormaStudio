@@ -384,3 +384,13 @@ Bölümler sekmesinde bir kart bölümünü seçip **Koleksiyon alanları** baş
 Tek HTML dosyasında metin kartın içinde açılır. Statik, kaynak ve sunuculu paketlerde görünür kayıt için ayrı HTML sayfası oluşur. Bu sayfada kartın fotoğrafı, özeti ve açık özel alanları bulunur. Site adresi girildiyse bağlantı site haritasına eklenir. Sunuculu pakette bu kayıtlar Studio’dan güncellenir. Yazı ve ürün bölümlerinde kendi ayrıntıları kullanılır.
 
 [Telefonda kayıt sayfası](docs/kayit-detay.png)
+
+### Aynı koleksiyonu iki sayfada gösterme
+
+Önce Sayfalar sekmesinde ikinci sayfayı oluştur. Kaynak kartların olduğu bölümü açıp **Başka sayfada göster** seçeneğinden hedef sayfayı seç. **Bağlı bölüm ekle** düğmesi yeni görünümü açar. Burada başlığı, yerleşimi, kart stilini ve arama ayarını değiştirebilirsin.
+
+**Kaynak kayıtları düzenle** düğmesiyle öğeleri, görselleri ve özel alanları değiştir. Taslak durumları ve kayıt sıralaması bütün bağlı bölümlere yansır. ZIP içindeki kartlar aynı ayrıntı adresini kullanır. Ayrıntıdaki geri dönüş bağlantısı kaynak listeyi açar.
+
+**Bağımsız kopyaya dönüştür** ile o anki içerikten ayrı bir bölüm oluşturabilirsin. Kaynak sayfayı veya bölümü kaldırdığında onay verirsen kalan bağlı görünümler de bağımsız kopyaya dönüşür. Bağlı bölümü kaldırmak kaynak kayıtları etkilemez. Bağlantı aynı proje içindeki kart bölümlerinde kullanılabilir. Ürün vitrini ve yazılar kendi veri akışlarını kullanır.
+
+[Bağlı bölüm ayarları](docs/bagli-koleksiyon.png)

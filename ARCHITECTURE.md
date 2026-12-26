@@ -133,3 +133,5 @@ Koleksiyon şeması sürüm 2 içinde isteğe bağlı recordFields dizisidir. B�
 Koleksiyon araması recordSearch ile bölüm bazında etkinleşir. mountRecordSearch yalnızca ziyaretçiye sunulan HTML içinden değer toplar. Ek ağ isteği yoktur. Tek sayfa ve dosya paketleri için experienceScript işlevi bu kodu gerektiğinde ekler. Mağaza filtreleri ayrı kalır.
 
 articleFiles, includeRecords açıkken recordBody içeren görünür kartları da toplar. Normal sayfa adresleri korunur, sonra özel adresler ve otomatik adresler ayrılır. kayit- ve yazi- ön ekleri ayrıdır. publicFacts yalnızca açık alanları aktarır. Kayıt sayfaları WebPage, blog yazıları BlogPosting olarak işaretlenir. Yalnızca yazılar blogService için toplanır.
+
+Bağlı bölüm recordSource alanında kaynak bölümün layerId değerini taşır. Kalıcı rows listesi boştur. resolveSection sunum sırasında kaynak satırları, alanları ve grupları bağlar. Böylece aynı satır nesnesi aynı ayrıntı dosyasına gider. Kaynak başka bağlı bölüm olamaz. İçe aktarma eksik, yinelenen veya türü uyuşmayan bağlantıları reddeder. Kaynağı silmeden önce kalan görünümler copyLayer ile ayrılır.

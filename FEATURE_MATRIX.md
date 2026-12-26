@@ -116,7 +116,7 @@ Blogda inceleme ve düzeltme döngüsü doğrulandı. Görevliye özel atama ve 
 
 Bölüm sırası değiştiğinde bağlantı doğrulandı. Eski veritabanını ilk kez yükseltirken bölüm sırası korunmalı.
 
-Koleksiyon alanları kısmen çalışıyor. Özel alanlar ve yayın görünürlüğü kartlarda doğrulandı. Bölümler arası ortak kayıt kaynağı yok.
+Koleksiyon alanları kısmen çalışıyor. Özel alanlar ve yayın görünürlüğü kartlarda doğrulandı. Aynı proje içinde kart koleksiyonları ortak kaynak kullanabiliyor. Blog ve mağaza bağlantıları kapsam dışında.
 
 İsteğe bağlı kart araması ve özel alan filtreleri üç tarayıcıda doğrulandı. Arama bölümle sınırlıdır.
 
