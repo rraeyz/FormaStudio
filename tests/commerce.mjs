@@ -223,3 +223,20 @@ test('Favorites follow permanent product codes only, including after reordering'
   assert.deepEqual(saved(p).find(r=>r.id==='item0'),before.find(r=>r.id==='item0'));
   assert.equal(saved({...p,customers:false}),undefined);
 });
+
+test('Ürün uyarı sınırı stoktan bağımsız kaydedilir ve eski panel değişikliği reddedilir',async t=>{
+  const {admin,send,stock}=await launch(t,shop());
+  const update={command:'threshold',id:'item0',previous:0,threshold:2};
+  for(const threshold of [null,-1,0.5,'2',10000000])
+    assert.equal((await admin({...update,threshold})).status,422);
+  assert.equal((await admin({...update,id:'yok'})).status,409);
+  assert.equal((await admin(update)).status,200);
+  assert.equal((await admin({...update,threshold:4})).status,409);
+  assert.equal(stock()[0],1);
+  assert.ok((await send()).ok);
+  const rows=(await (await admin()).json()).stock;
+  assert.equal(rows[0].units,0);
+  assert.equal(rows[0].threshold,2);
+  assert.equal(rows[1].threshold,0);
+  assert.equal((await admin({...update,previous:2,threshold:0})).status,200);
+});

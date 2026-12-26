@@ -191,3 +191,6 @@ editor.js, model.js, engine.js, export.js ve ekip metin ekranında tam yazı des
 
 ### Tam sipariş iadesi
 service.js ve tests/customers.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (402) geçti. python tests/customers.py üç motorda, tests/business.py ve tests/browser.py Chromium'da geçti. Gerçek para hareketi, otomatik stok artışı ve kısmi iade yok. Sırada panelde SKU bazında düşük stok sınırı ve filtreleri var.
+
+### Stok uyarısı
+service.js içindeki stock_alerts tablosu SKU başına sınırı saklıyor. node build.mjs ve node --test test.mjs tests/*.mjs (403) geçti. tests/commerce.mjs ve tests/customers.py güncellendi. python tests/customers.py üç motorda geçti. Panel yenilenince uyarı hesaplanır. E-posta gönderilmez. Sıradaki adım ürün kartında isteğe bağlı ayrıntıların dışa aktarımı.

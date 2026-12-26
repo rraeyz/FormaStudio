@@ -44,6 +44,9 @@ async function runService(){
       reason TEXT NOT NULL,requested TEXT NOT NULL,decision TEXT CHECK(decision IN ('accept','decline')),
       response TEXT,decided TEXT,received TEXT,receipt TEXT,recorded TEXT);
     CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
+    CREATE TABLE IF NOT EXISTS stock_alerts (
+      sku TEXT PRIMARY KEY REFERENCES inventory(sku) ON DELETE CASCADE,
+      threshold INTEGER NOT NULL CHECK(threshold BETWEEN 0 AND 9999999));
     CREATE TABLE IF NOT EXISTS payments (ref TEXT PRIMARY KEY, oid TEXT UNIQUE, amount INTEGER, mode TEXT, state TEXT, expires INTEGER, address TEXT, phone TEXT);`);
   for(const product of products.values()){
     if(product.stock!=null)db.prepare('INSERT OR IGNORE INTO inventory VALUES(?,?)').run(product.id,product.stock);
@@ -250,11 +253,20 @@ async function runService(){
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
-      if(!['stock','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
+      if(!['stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         if(payload.command==='return'){
           if(!updateReturn(payload))return json(409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'});
+        }else if(payload.command==='threshold'){
+          const {previous,threshold}=payload;
+          if(![previous,threshold].every(n=>Number.isInteger(n)&&n>=0&&n<=9999999))
+            return json(422,{error:'Uyarı sınırı 0 ile 9999999 arasında bir tam sayı olmalı.'});
+          const result=db.prepare(`INSERT INTO stock_alerts(sku,threshold)
+            SELECT sku,? FROM inventory LEFT JOIN stock_alerts USING(sku)
+            WHERE sku=? AND coalesce(threshold,0)=?
+            ON CONFLICT(sku) DO UPDATE SET threshold=excluded.threshold`).run(threshold,payload.id,previous);
+          if(!result.changes)return json(409,{error:'Uyarı sınırı değişti. Listeyi yenile.'});
         }else if(payload.command==='stock'){
           const {units,change}=payload;
           if(!Number.isInteger(units)||!Number.isInteger(change)||Math.abs(change)>9999999||units+change<0||units+change>9999999)
@@ -273,7 +285,7 @@ async function runService(){
     let result;
     try{result=pageOfRequests(req);db.exec('COMMIT');}
     catch(err){db.exec('ROLLBACK');throw err;}
-    return json(200,{brand,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},...result,stock:manage('stock').map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
+    return json(200,{brand,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},...result,stock:db.prepare('SELECT sku,units,coalesce(threshold,0) AS threshold FROM inventory LEFT JOIN stock_alerts USING(sku) ORDER BY sku').all().map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}))});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -924,9 +936,22 @@ function operatorUI(){
       if(focused===kind)tile.focus({preventScroll:true});
     }
     $('inventory').hidden=!data.stock.length;
-    $('stockTitle').textContent='Stok hareketleri · '+data.stock.length+' ürün · '+data.stock.filter(r=>!r.units).length+' tükendi';
+    $('stockTitle').textContent='Stok hareketleri · '+data.stock.length+' ürün · '+data.stock.filter(r=>stockState(r)==='low').length+' azaldı · '+data.stock.filter(r=>!r.units).length+' tükendi';
     $('brand').textContent=data.brand||'';
   }
+  function stockState(row){
+    return !row.units?'empty':row.units<=row.threshold?'low':'ready';
+  }
+  function filterStock(){
+    const filter=$('stockFilter').value,query=$('stockSearch').value.trim().toLocaleLowerCase('tr');
+    let count=0;
+    for(const card of $('stock').children){
+      card.hidden=(filter!=='all'&&filter!==card.dataset.state)||!card.dataset.search.includes(query);
+      if(!card.hidden)count++;
+    }
+    $('stockCount').textContent=count?count+' ürün listelendi':'Eşleşen ürün yok.';
+  }
+  $('stockSearch').oninput=$('stockFilter').onchange=filterStock;
   function moveBooking(r){
     const details=el('details',''),day=el('input',''),times=el('select',''),notice=el('p','');
     details.className='move-booking';
@@ -1094,13 +1119,26 @@ function operatorUI(){
       $('stock').replaceChildren();
       for(const row of data.stock){
         const card=el('article',''),input=el('input','');input.type='number';input.placeholder='± adet';input.ariaLabel=row.name+' stok farkı';
-        card.append(el('h3',row.name+' · '+row.units),el('small',row.sku),el('br',''),input,
+        card.dataset.state=stockState(row);
+        card.dataset.search=(row.name+' '+row.sku).toLocaleLowerCase('tr');
+        const state={ready:'Stokta',low:'Azaldı',empty:'Tükendi'}[card.dataset.state];
+        card.append(el('strong',state+' · '+row.units+' adet'),el('h3',row.name),el('small',row.sku),el('br',''),input,
           control('Güncelle',()=>{
             if(input.value&&Number.isInteger(Number(input.value))&&confirm(row.sku+' → '+(row.units+Number(input.value))+' adet?'))
               refresh({command:'stock',id:row.sku,units:row.units,change:Number(input.value)});
           }));
+        const limit=el('input',''),label=el('label','Uyarı sınırı');
+        limit.type='number';limit.min='0';limit.max='9999999';limit.required=true;
+        limit.value=row.threshold;
+        limit.ariaLabel=row.name+' uyarı sınırı';
+        label.append(el('br',''),limit);
+        card.append(label,control('Sınırı kaydet',()=>{
+          if(limit.reportValidity())refresh({command:'threshold',id:row.sku,threshold:limit.valueAsNumber,previous:row.threshold});
+        }));
         $('stock').append(card);
       }
+      filterStock();
+      if(body?.command==='threshold')$('status').textContent='Uyarı sınırı kaydedildi.';
     }catch(err){if(id===revision)$('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;}
     finally{if(id===revision)$('panel').inert=$('login').inert=false;}
   }
@@ -1141,6 +1179,12 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 .move-booking label{display:grid;gap:4px;margin-top:10px;font-weight:600}
 .move-booking :is(input,select){width:100%}
 .move-booking button:disabled{opacity:.55;cursor:default}
+#stock strong{color:#106458;font-size:14px}
+#stock [data-state=low] strong{color:#904900}
+#stock [data-state=empty] strong{color:#aa2828}
+#stock label:before{display:block;content:"";border-top:1px solid #d6e0df;margin:16px 0 10px}
+#stock article{overflow-wrap:anywhere}
+#inventory>p{margin-top:14px;color:#506264}
 #inventory{margin-bottom:30px;padding:16px}#inventory>summary{color:#0c574e}
 .return-panel{padding:16px;border-left:3px solid #106458;background:#f2f6f5;margin-block:14px;overflow-wrap:anywhere}
 .return-panel input{width:100%}
@@ -1157,7 +1201,10 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <form id="login"><label>Yönetim anahtarı<input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
 <nav id="numbers" aria-label="Talep özeti"></nav>
-<details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><div id="stock"></div></details>
+<details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><p>Stok, belirlediğin sınıra veya altına düştüğünde burada uyarı görünür. 0 yalnızca tükenenleri işaretler.</p>
+<div class="tools"><input id="stockSearch" type="search" placeholder="Ürün veya stok kodu" aria-label="Stokta ara">
+<select id="stockFilter" aria-label="Stok durumu"><option value="all">Tüm ürünler</option><option value="low">Azalanlar</option><option value="empty">Tükenenler</option><option value="ready">Stokta yeterli</option></select>
+<span id="stockCount" role="status"></span></div><div id="stock"></div></details>
 <div class="tools"><h2 id="count" aria-live="polite">Talepler</h2><input type="search" id="query" maxlength="254" placeholder="Ad, e-posta veya takip kodu" aria-label="Ara">
 <select id="filter" aria-label="Filtre"></select>
 <select id="sort" aria-label="Sıralama"><option value="newest">Önce en yeni</option><option value="oldest">Önce en eski</option></select></div>

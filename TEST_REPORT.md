@@ -209,3 +209,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### İade talepleri
 402 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit ile oturum ayrımı, yanlış sıra, yinelenen karar, boş yanıt, kabul ve ret, özel referans, stok, yedek dönüşü ve 320/390/768/1440 genişliklerini doğruladı. Chromium tests/business.py ve tests/browser.py geçti. [Örnek ekran](docs/return-panel.png) yerel deneme verisi içerir.
+
+### Stok uyarısı
+403 Node testi geçti. tests/commerce.mjs geçersiz değer, eski sınırla yazma ve siparişten sonra sınırın korunmasını doğruladı. tests/customers.py Chromium, Firefox ve WebKit ile arama, eşik, filtre ve yedek dönüşünü doğruladı. [Dar ekran](docs/stock-panel.png).

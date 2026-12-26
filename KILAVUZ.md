@@ -297,3 +297,6 @@ Yeni site oluştur ekranında Şablon grubu ve Şablon ara birlikte kullanılabi
 Hesabım sayfasında tamamlanan siparişi aç, **İade talebi oluştur** ile nedenini yaz. Talep siparişin tamamını kapsar ve yalnızca bir kez açılabilir. Misafir siparişleri için mağazayla iletişime geç.
 
 Mağaza panelinde **İade talepleri** filtresini seç. Kararının yanında müşterinin göreceği bir yanıt yaz. Kabul edilen ürün eline ulaştığında teslimi kaydet. Harici ödeme sisteminde geri ödeme yapıldıysa işlem referansını kaydet. Referansı yalnızca yönetici görür. Panel para göndermez. Satılabilir ürünleri kontrol ettikten sonra stok miktarını ayrıca güncelle.
+
+### Azalan ürünleri bulma
+İşletme panelinde **Stok hareketleri** bölümünden ürün adını veya kodunu ara. Adet cinsinden uyarı sınırını girip kaydet. Örneğin 7 seçtiğinde 1–7 adet kalan ürünler **Azalanlar** listesinde, stok sıfırlandığında **Tükenenler** listesinde görünür. Sınırı 0 yaparak düşük stok uyarısını kapatabilirsin. Güncel durumu görmek için paneli yenile.

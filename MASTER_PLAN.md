@@ -63,6 +63,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Bağımsız kapak ve alt bilgi kilitleri ile ek medya biçimleri.
 
 ## P4 · İşletme
+- [x] Stok sınırı, ürün araması ve azalan ürün filtresi.
 - [x] Hesaplı müşterinin tam sipariş iadesi, mağaza kararı, ürün teslimi ve harici geri ödeme kaydı.
 - [x] Randevu taşıma ve saat değişikliklerinin geçmişi.
 - [x] Studio müşteri paylaşımında sürüm başına onay ve düzeltme isteği.

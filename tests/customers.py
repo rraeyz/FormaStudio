@@ -178,13 +178,29 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert "YEREL-DENEME" not in a.request.get(url+"/api/customer?page=1").text()
         a.reload()
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
+        admin.locator("#stockTitle").click()
+        admin.locator("#stockSearch").fill("URUN0")
+        product=admin.locator("#stock article:visible")
+        expect(product).to_have_count(1)
+        limit=product.get_by_label("Kum kupa uyarı sınırı")
+        current_units=next(r["units"] for r in earlier if r["sku"]=="urun0")
+        limit.fill(str(current_units))
+        product.get_by_role("button",name="Sınırı kaydet").click()
+        expect(product).to_contain_text("Azaldı")
+        admin.locator("#stockSearch").fill("")
+        admin.locator("#stockFilter").select_option("low")
+        expect(product).to_have_count(1)
+        admin.locator("#stockFilter").select_option("empty")
+        expect(admin.locator("#stockCount")).to_have_text("Eşleşen ürün yok.")
+        admin.locator("#stockFilter").select_option("low")
+        if os.getenv("FORMA_CAPTURE"):
+            admin.locator("#inventory").screenshot(path="/tmp/stock-panel.png")
         for tab in [a,admin]:
             for width in (320,390,768,1440):
                 tab.set_viewport_size({"width":width,"height":900})
                 assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
         if os.getenv("FORMA_CAPTURE"):
             card.screenshot(path="/tmp/return-panel.png")
-        admin.close()
         a.get_by_text("Profil ve parola",exact=True).click()
         a.get_by_text("Adres defteri",exact=True).click()
         a.once("dialog",lambda dialog:dialog.accept())
@@ -206,6 +222,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     subprocess.run(["node","server.mjs","restore","saved.sqlite"],cwd=root,env=env,check=True)
     with serve():
         assert b.request.get(url+"/api/customer?page=1").json()=={"customer":None}
+        restored=admin.request.get(url+"/api/admin",headers=headers).json()["stock"]
+        admin.close()
+        assert next(r["threshold"] for r in restored if r["sku"]=="urun0")==current_units
         account(a,first,False)
         expect(a.locator("#orders")).to_contain_text(ref_a)
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")

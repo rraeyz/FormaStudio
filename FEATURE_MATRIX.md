@@ -71,3 +71,6 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 
 ### Mağaza iadeleri
 Hesaplı mağazada tüm sipariş için iade talebi, karar, ürün teslimi ve harici işlem kaydı doğrulandı. Kısmi iade ve ödeme sağlayıcısı üzerinden geri ödeme yok.
+
+### Stok takibi
+İşletme panelinde ürün bazında uyarı sınırı, kod ve ad araması, azalan ve tükenen ürün filtreleri eklendi. Bildirimler panelle sınırlı.
