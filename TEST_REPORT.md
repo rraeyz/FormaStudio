@@ -269,3 +269,5 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 tests/publishing.py üç motorda eski anahtarın taşınmasını, yeni görevlinin taslağını, yetki sınırlarını, günlük kaydını, site sahibinin yayınını ve erişim iptalini doğruladı. tests/business.py Chromium ve 409 Node testi geçti.
 
 İnceleme döngüsü ve yedekler için 409 Node testi ve tests/publishing.py Chromium, Firefox ve WebKit akışları geçti. Geçici veritabanında backup, verify, restore sonrası yayın, taslak ve not okundu. Geri yüklenen dosyada görevli sayısı sıfırdı. Mobil Chromium görüntüsü docs/yazi-duzeltme.png incelendi. Notta görülen HTML etiketi düz metin denemesidir.
+
+Panelden yazı oluşturma için 409 Node testi geçti. tests/publishing.py Chromium, Firefox ve WebKit ile görevlinin eklediği taslağı, aynı başlığa iki ayrı adres atanmasını, görünür kartı, site haritasını, yayımlanmamış adreste 404 yanıtını ve yeniden başlatma sonrası iki sürümü doğruladı.

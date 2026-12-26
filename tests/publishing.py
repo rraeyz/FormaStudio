@@ -11,6 +11,7 @@ from runtime import engine
 from store_fixture import export
 
 fixture = export.replace("fresh(7)", "fresh(4)").replace("for(const [name,value]", """
+p.url="https://example.org/";
 const rows=p.pages[0].blocks[1].rows;
 Object.assign(rows[0],{title:'İlk yazı',articleBody:'Açılış metni',articleSlug:'ilk'});
 Object.assign(rows[1],{title:'İkinci',articleBody:'Diğer yazı',articleSlug:'ikinci'});
@@ -52,7 +53,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
             tab.goto(url+"/panel.html")
             tab.locator("#pass").fill(key)
             tab.locator("#login button").click()
-            tab.locator("#blogPanel summary").click()
+            tab.locator("#blogPanel > summary").click()
             expect(tab.locator("#blogEdit")).to_be_visible()
             expect(tab.locator("#blogPost")).to_have_value(path)
         title = page.locator('#blogForm [name=title]')
@@ -139,7 +140,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         writer.goto(url+"/panel.html")
         writer.locator("#pass").fill(token)
         writer.locator("#login button").click()
-        writer.locator("#blogPanel summary").click()
+        writer.locator("#blogPanel > summary").click()
         expect(writer.locator("#blogEdit")).to_be_visible()
         for selector in ["#blogPublish","#blogTime","#access","#activity","#inventory","#requests","#numbers"]:
             expect(writer.locator(selector)).to_be_hidden()
@@ -193,9 +194,48 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         expect(visitor.locator("h1")).to_have_text("Görevlinin yazısı · Kıyı")
         expect(page.locator("#blogCounts")).to_be_empty()
         assert "Başlığa yer" not in visitor.content()
+        writer.locator("#blogNew summary").click()
+        writer.locator("#blogCreate [name=title]").fill("İlk")
+        writer.locator("#blogCreate [name=articleBody]").fill("Ada vapurunda yaz akşamları")
+        writer.locator("#blogCreate button").click()
+        expect(writer.locator("#blogNotice")).to_have_text("Yeni taslak oluşturuldu.")
+        new_path = "yazi-ilk-2.html"
+        expect(writer.locator("#blogPost")).to_have_value(new_path)
+        expect(writer.locator("#blogView")).to_be_hidden()
+        assert visitor.request.get(url+"/"+new_path).status == 404
+        for suffix in ["/","/sitemap.xml"]:
+            result = visitor.request.get(url+suffix)
+            assert result.ok and new_path not in result.text()
+        page.locator("#reload").click()
+        expect(page.locator("#blogPost")).to_contain_text(new_path)
+        page.locator("#blogPost").select_option(new_path)
+        expect(title).to_have_value("İlk")
+        expect(page.locator("#blogFeedback")).to_have_text("İnceleme bekliyor")
+        page.locator("#blogPublish").click()
+        expect(notice).to_have_text("Yazı yayımlandı.")
+        visitor.goto(url+"/")
+        visitor.locator('#part-1 a[href="'+new_path+'"]').click()
+        expect(visitor.locator("h1")).to_have_text("İlk")
+        expect(visitor.locator("body")).to_contain_text("Ada vapurunda yaz akşamları")
+        assert "https://example.org/"+new_path in visitor.request.get(url+"/sitemap.xml").text()
+        page.locator("#blogNew summary").click()
+        page.locator("#blogCreate [name=title]").fill("İlk")
+        page.locator("#blogCreate [name=articleBody]").fill("Bekleyen yeni yazı")
+        page.locator("#blogCreate button").click()
+        expect(notice).to_have_text("Yeni taslak oluşturuldu.")
+        expect(page.locator("#blogPost")).to_have_value("yazi-ilk-3.html")
         page.locator("#grants article").filter(has_text="Selin").locator("button").click()
         expect(page.locator("#grants")).not_to_contain_text("Selin")
         assert visitor.request.get(post,headers=limited).status == 401
+        server.terminate()
+        server.wait()
+        server = subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
+        url = server.stdout.readline().strip()
+        visitor.goto(url+"/"+new_path)
+        expect(visitor.locator("body")).to_contain_text("Ada vapurunda yaz akşamları")
+        assert visitor.request.get(url+"/yazi-ilk-3.html").status == 404
+        assert "yazi-ilk-3.html" not in visitor.request.get(url+"/sitemap.xml").text()
+        assert visitor.request.get(url+"/api/admin?post=yazi-ilk-3.html",headers=headers).json()["row"]["articleBody"] == "Bekleyen yeni yazı"
         browser.close()
     finally:
         server.terminate()

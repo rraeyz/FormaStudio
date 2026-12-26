@@ -350,3 +350,9 @@ Son 50 sürümden birini seçip taslak olarak kaydetmek önceki içeriği geri g
 Düzeltme notları tüm içerik görevlilerine ve site sahibine görünür. İlgili sürümü seçerek eski notu okuyabilirsin. Ziyaretçiler bu notları göremez. Bir taslağı geri göndermek daha önce planlanmış ayrı bir sürümün yayınını durdurmaz.
 
 [Telefonda düzeltme notu](docs/yazi-duzeltme.png)
+
+### Panelden yeni yazı ekleme
+
+En az bir görünür, tam metinli yazı içeren sunuculu paket kur. Yazı yönetiminden hedef bölümdeki bir yazıyı seç. **Yeni yazı oluştur** bölümünde başlık ve metni gir. **Yeni taslak oluştur** ile kaydet. Görevlinin eklediği yazı incelemeye girer. Site sahibi özet, yazar ve etiketleri düzenleyip kaydettikten sonra hemen yayımlayabilir veya zamanlayabilir.
+
+İlk başlık adresi belirler. Aynı adres kullanılıyorsa sistem sonuna sayı ekler. Taslak yayımlanana kadar bağlantı açılmaz. Yayımlandığında bölümde kart görünür. Site adresi tanımlandıysa site haritasına eklenir. Paneldeki yazılar SQLite yedeğindedir. Studio paketini değiştirirken bölüm sırasını ve yazı adreslerini koru.

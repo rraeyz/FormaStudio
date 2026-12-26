@@ -244,3 +244,6 @@ service.js, tests/publishing.py, kılavuz ve panel görüntüsü güncellendi. n
 
 ### Yazı incelemesi
 service.js, tests/publishing.py, panel görüntüleri ve belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409) ve python tests/publishing.py üç motorda geçti. Görevli taslağı, düzeltme isteği, güncelleme, yayın ve bağımsız yedekten dönüş sınandı. Ayrı kişi ataması yok. Sonraki adım Studio adresleriyle çakışmayan yeni yazıları panelden oluşturmak. Önce tests/publishing.py içinde gizli ilk taslak, liste kartı, site haritası ve sunucu yeniden başlatma senaryolarını ekle. Adres ve bölüm ilişkisini SQLite içinde sakla.
+
+### Panelden yazı oluşturma
+engine.js, service.js, tests/publishing.py ve belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409) ve python tests/publishing.py üç motorda geçti. Tek sunucuda mevcut blog bölümüne yeni kayıt eklenir. Panelden kapak ekleme açık. Sıradaki iş yayın kaldırma ve yeniden yayımlama akışını liste, detay, zamanlama ve site haritasıyla birlikte sınamak.

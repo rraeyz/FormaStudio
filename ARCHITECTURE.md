@@ -121,3 +121,5 @@ siteEntries görünür, tam metinli yazılardan adres ve kart bilgilerini server
 Yazı içeren paketlerde content rolü yalnızca yazı okur ve taslak kaydeder. Sunucu anahtarı kayıt öncesinde yeniden denetler. Eski staff_keys tablosu işlem içinde genişletilir. Kimlikler, özetler ve süreler korunur. Yedekten dönüşte görevli anahtarları yine silinir.
 
 blog_reviews adres ve sürümle bağlıdır. Boş not inceleme bekleyen görevli kaydını, dolu not sahibin düzeltme isteğini belirtir. Gösterge yalnızca en güncel sürümle eşleşenleri sayar. Geçmiş notlar yönetim yanıtında kalır. Ziyaretçi görünümü yalnızca yayın sürümünün metninden üretilir.
+
+Panel yazılarının adresi ve dönüş bağlantısı blog_extra tablosunda tutulur. live=0 henüz yayımlanmamış sürümü belirtir. Sunucu bu durumda 404 döndürür. FormaStudio dışa aktarımında bölüm başına eklenen işaretler üzerinden kartlar oluşturulur. Yeni yazılar için dosya oluşturulmaz.

@@ -144,3 +144,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] İçerik görevlisini yayın ve müşteri işlemlerinden ayır.
 
 - [x] Taslağı geri gönderme, yeniden inceleme ve yedekten dönüşü sına.
+
+- [x] Yeni yazının gizliliğini, yayınını ve sunucu yeniden başlatmasını doğrula.

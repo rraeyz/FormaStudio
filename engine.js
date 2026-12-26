@@ -137,8 +137,9 @@ function renderBlock(b,id,p,articles){
       return `<div class="rows row-group group-${mode}" style="--cols:${columns};--gap:${gap}px">${inner}</div>`;
     }).join('');
   }
+  const feed=kind==='articles'&&b.rows.some(row=>articles?.get(row)?.hosted)?`<!--feed:${id}-->`:'';
   const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
-  return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${body}</div></section>`;
+  return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${feed}${body}</div></section>`;
 }
 function render(project,index=0,standalone=false,runtime="inline",articles){
   const p=project.version?project:migrate(project);

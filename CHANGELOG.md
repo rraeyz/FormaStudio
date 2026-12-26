@@ -134,3 +134,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - İçerik görevlisi rolü ve taslak sahibini gösteren işlem geçmişi eklendi.
 
 - Yazı yönetimine inceleme sayıları ve sürümlere bağlı düzeltme notları eklendi.
+
+- Yönetim panelinden yeni yazı oluşturma, benzersiz adres ve dinamik site haritası eklendi.
