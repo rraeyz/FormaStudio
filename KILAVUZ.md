@@ -340,3 +340,5 @@ Yazılar bölümünde tam metin girip satırı görünür bırak. Sunuculu paket
 Son 50 sürümden birini seçip taslak olarak kaydetmek önceki içeriği geri getirir. Başka bir sekme yazıyı kaydettiyse elindeki metni kopyalayıp yazıyı yenile. Sunucu değişiklikleri Studio proje dosyana dönmez. Kapak ve adres Studio’dan gelir. Aynı adreste sunucunun kayıtlı metni önceliklidir. Yeniden kurulumda aynı adresi başka yazıya verme ve site veritabanını yedekle.
 
 [Yazı yönetimi ekranı](docs/yazi-yonetimi.png)
+
+**İçerik görevlisi** erişimi için site sahibi olarak Görevli erişimleri bölümünde ad ve rol seç. Bir kez gösterilen anahtarı güvenle ilet. 30 günlük bu erişimle görevli tüm yazıların eski sürümlerini okuyabilir ve taslak kaydedebilir. Site sahibi işlem geçmişinden kaydı bulup yazıyı yeniler, metni inceler ve yayımlar veya planlar. Görevlinin müşteri, stok, yayın ve erişim yönetimi yetkisi yoktur.

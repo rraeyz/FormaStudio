@@ -3461,7 +3461,7 @@ function blogService(db,config,transaction){
     if(!row)return null;
     return {...rec,selected,row,history:history.all(path)};
   }
-  function save(path,data){
+  function save(path,data,user){
     return transaction(()=>{
       const now=Date.now(),rec=state(path,now);
       if(data?.version!==rec.version)return [409,{error:'Yazı başka bir sekmede değişti. Metnini kopyala ve yazıyı yenile.'}];
@@ -3489,8 +3489,8 @@ function blogService(db,config,transaction){
       insert.run(path,version,now,JSON.stringify(row));
       db.prepare('UPDATE blog_entries SET version=?,live=?,scheduled=?,publish_at=? WHERE path=?')
         .run(version,live,scheduled,publish_at,path);
-      db.prepare("INSERT INTO panel_history(changed,actor,role,action,target) VALUES(?,'Site sahibi','owner',?,?)")
-        .run(now,'blog-'+action,path);
+      db.prepare('INSERT INTO panel_history(changed,actor,role,staff_id,action,target) VALUES(?,?,?,?,?,?)')
+        .run(now,user.name||'Site sahibi',user.role,user.id||null,'blog-'+action,path);
       db.exec('DELETE FROM panel_history WHERE seq<=(SELECT max(seq)-500 FROM panel_history)');
       return [200,read(path)];
     });
@@ -3559,9 +3559,6 @@ async function runService(){
     CREATE TABLE IF NOT EXISTS panel_history (
       seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, actor TEXT NOT NULL, role TEXT NOT NULL,
       staff_id TEXT, action TEXT NOT NULL, target TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS staff_keys (
-      id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('operations','inventory')),
-      digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS stock_alerts (
       sku TEXT PRIMARY KEY REFERENCES inventory(sku) ON DELETE CASCADE,
       threshold INTEGER NOT NULL CHECK(threshold BETWEEN 0 AND 9999999));
@@ -3576,6 +3573,18 @@ async function runService(){
     try{const result=fn();db.exec('COMMIT');return result;}
     catch(error){db.exec('ROLLBACK');throw error;}
   }
+  transaction(()=>{
+    const previous=db.prepare("SELECT sql FROM sqlite_schema WHERE name='staff_keys' AND type='table'").get();
+    const migrate=previous&&!previous.sql.includes("'content'");
+    if(migrate)db.exec('ALTER TABLE staff_keys RENAME TO staff_keys_previous');
+    db.exec(`
+    CREATE TABLE IF NOT EXISTS staff_keys (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('operations','inventory','content')),
+      digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL);`);
+    if(migrate)db.exec(`INSERT INTO staff_keys(id,name,role,digest,expires)
+      SELECT id,name,role,digest,expires FROM staff_keys_previous;
+      DROP TABLE staff_keys_previous;`);
+  });
   function release(ref){
     const request=db.prepare('SELECT items,status FROM requests WHERE id=?').get(ref);
     if(!request||request.status==='cancel')return;
@@ -3760,7 +3769,9 @@ async function runService(){
     const expected=Buffer.from('Bearer '+admin),auth=Buffer.from(header);
     if(!owner&&auth.length===expected.length&&timingSafeEqual(auth,expected))return {role:'owner'};
     if(!header.startsWith('Bearer staff-'))return;
-    return staffLookup.get(staffDigest(header.slice(7)),Date.now());
+    const member=staffLookup.get(staffDigest(header.slice(7)),Date.now());
+    if(member?.role==='content'&&!blog)return;
+    return member;
   }
   function staffChange(payload){
     if(payload.command==='revoke'){
@@ -3768,7 +3779,8 @@ async function runService(){
       return {};
     }
     const name=typeof payload.name==='string'?payload.name.trim():'';
-    if(!name||name.length>80||!['operations','inventory'].includes(payload.role))return null;
+    if(!name||name.length>80||!['operations','inventory','content'].includes(payload.role))return null;
+    if(payload.role==='content'&&!blog)return null;
     if(payload.role==='inventory'&&(!config.orders||!db.prepare('SELECT 1 FROM inventory LIMIT 1').get()))return null;
     return transaction(()=>{
       db.prepare('DELETE FROM staff_keys WHERE expires<=?').run(Date.now());
@@ -3786,8 +3798,13 @@ async function runService(){
     if(!user)return json(401,{error:'Yönetim anahtarı geçersiz veya süresi dolmuş.'});
     const query=new URL(req.url,'http://localhost').searchParams;
     const post=query.get('post');
+    const writer=user.role==='content';
+    if(writer&&post===null){
+      if(req.method!=='GET'||query.has('appointment'))return json(403,{error:'Yalnızca yazı taslaklarını düzenleyebilirsin.'});
+      return json(200,{brand:config.brand,user,posts:Array.from(blog.posts.keys())});
+    }
     if(post!==null){
-      if(user.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
+      if(!writer&&user.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
       if(!blog?.posts.has(post))return json(404,{error:'Yazı bulunamadı.'});
       if(req.method==='GET'){
         const value=blog.read(post,Number(query.get('version')));
@@ -3820,7 +3837,10 @@ async function runService(){
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
       if(bySession&&!await owner.active(req))return denied();
-      if(post)return json(...blog.save(post,payload));
+      if(post){
+        if(writer&&(payload?.action!=='draft'||dashboardUser(header)?.id!==user.id))return denied();
+        return json(...blog.save(post,payload,user));
+      }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(staffAction&&user.role!=='owner')return denied();
       if(!staffAction&&(!['stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
@@ -4506,7 +4526,7 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <script src="customer.js"><\/script></html>`;
 
 const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi</summary>
-<p>Adresler ve kapaklar Studio’dan gelir. Buradaki değişiklikler bu sunucuda saklanır.</p>
+<p id="blogHint">Adresler ve kapaklar Studio’dan gelir. Buradaki değişiklikler bu sunucuda saklanır.</p>
 <div class="blog-tools"><label>Yazı<select id="blogPost"></select></label><button id="blogReload">Yazıyı yenile</button></div>
 <p id="blogNotice" role="status"></p>
 <div id="blogEdit" hidden>
@@ -4519,16 +4539,20 @@ const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi</summar
 <div class="blog-tools"><label>Yazar<input name="articleAuthor" maxlength="120"></label><label>Etiketler · virgülle ayır<input name="articleTags" maxlength="500"></label></div>
 <label>Tam metin<textarea name="articleBody" rows="10" required maxlength="60000"></textarea></label>
 <button>Taslağı kaydet</button></form>
-<div class="blog-tools"><button id="blogPublish">Şimdi yayımla</button>
+<div class="blog-tools" id="blogActions"><button id="blogPublish">Şimdi yayımla</button>
 <label>Yayın zamanı · cihaz saati<input type="datetime-local" id="blogTime"></label>
 <button id="blogSchedule">Yayın planla</button><button id="blogCancel">Planı kaldır</button></div>
 </div></details>`;
-function blogUI(paths,authorization){
+function blogUI(paths,authorization,writer){
   const get=id=>document.getElementById(id);
   const panel=get('blogPanel'),form=get('blogForm'),notice=get('blogNotice');
   const post=get('blogPost'),history=get('blogVersion');
   const date=n=>new Date(n).toLocaleString('tr-TR');
   let record,dirty=false,busy=false;
+  if(writer){
+    get('blogActions').hidden=true;
+    get('blogHint').textContent='Taslakları kaydedebilirsin. Site sahibi inceleyip yayımlayabilir.';
+  }
   for(const path of paths)post.add(new Option(path,path));
   function update(){
     get('blogPublish').disabled=get('blogSchedule').disabled=dirty||record.version===record.live;
@@ -4592,7 +4616,7 @@ function operatorUI(mountBlog){
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
   function accessPanel(data){
-    const roles={owner:'Site sahibi',operations:'İşletme görevlisi',inventory:'Stok görevlisi'};
+    const roles={owner:'Site sahibi',operations:'İşletme görevlisi',inventory:'Stok görevlisi',content:'İçerik görevlisi'};
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
@@ -4613,7 +4637,11 @@ function operatorUI(mountBlog){
     if(!data.staff)return;
     $('inventoryRole').disabled=!data.stock.length||!data.modules.orders;
     $('inventoryRole').hidden=$('stockScope').hidden=$('inventoryRole').disabled;
-    if($('inventoryRole').disabled)$('staffRole').value='operations';
+    const contentOnly=data.posts&&!data.modules.orders&&!data.modules.book&&!data.modules.inbox&&!data.total;
+    $('operationsRole').disabled=$('operationsRole').hidden=$('operationsScope').hidden=!!contentOnly;
+    if($('staffRole').selectedOptions[0]?.disabled||!$('staffRole').value){
+      $('staffRole').value=contentOnly?'content':'operations';
+    }
     if(data.issued){
       $('staffName').value='';
       $('issuedKey').value=data.issued;
@@ -4845,9 +4873,15 @@ function operatorUI(mountBlog){
       $('ownerLogin').hidden=$('login').hidden=true;$('panel').hidden=false;
       $('sessions').hidden=$('security').hidden=!!key;
       accessPanel(data);
+      const writer=data.user.role==='content';
       if(data.posts&&mountBlog){
-        mountBlog(data.posts,authorization);
+        mountBlog(data.posts,authorization,writer);
         mountBlog=null;
+      }
+      if(writer){
+        $('numbers').hidden=$('requests').hidden=$('inventory').hidden=true;
+        $('brand').textContent=data.brand||'';
+        return;
       }
       const stockOnly=data.user.role==='inventory';
       const blogOnly=data.posts&&!data.modules.book&&!data.modules.orders&&!data.modules.inbox&&!data.total;
@@ -5075,9 +5109,9 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>
 <button>Parolayı değiştir ve diğer oturumları kapat</button></form></details>
 <details id="access" hidden><summary>Görevli erişimleri</summary>
-<p>İşletme görevlisi müşteri bilgilerini görebilir ve etkin hizmetlerdeki tüm kayıtları yönetebilir. <span id="stockScope">Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarıyla çalışır.</span> Anahtarlar 30 gün geçerlidir.</p>
+<p><span id="operationsScope">İşletme görevlisi müşteri bilgilerini görebilir ve etkin hizmetlerdeki tüm kayıtları yönetebilir.</span> <span id="stockScope">Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarıyla çalışır.</span> Anahtarlar 30 gün geçerlidir.</p>
 <form id="grantForm"><label>Görevli adı<input id="staffName" required maxlength="80" autocomplete="off"></label>
-<label>Görevli rolü<select id="staffRole"><option id="inventoryRole" value="inventory">Stok görevlisi</option><option value="operations">İşletme görevlisi</option></select></label>
+<label>Görevli rolü<select id="staffRole"><option id="inventoryRole" value="inventory">Stok görevlisi</option><option id="operationsRole" value="operations">İşletme görevlisi</option></select></label>
 <button>Anahtar oluştur</button></form>
 <div id="issued" hidden><p role="status">Bu anahtar yalnızca şimdi gösterilir. Güvenli şekilde iletip kapat.</p>
 <label>Yeni görevli anahtarı<input id="issuedKey" readonly autocomplete="off"></label><button id="dismissKey">Anahtarı gizle</button></div>
@@ -5575,7 +5609,9 @@ function serverEntries(project){
 #blogPanel a{color:#07594e}
 #blogPanel #blogNotice{font-weight:600;color:#07594e}`;
   entries.set('public/panel.html',posts.length?operatorHTML.replace('</style>',blogStyles+'</style>')
-    .replace('<details id="access"',blogPanel+'<details id="access"'):operatorHTML);
+    .replace('<details id="access"',blogPanel+'<details id="access"')
+    .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
+    .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi yönetir. Anahtarlar 30 gün'):operatorHTML);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');

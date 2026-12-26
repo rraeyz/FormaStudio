@@ -117,3 +117,5 @@ Yerel sihirbaz, Better Auth kuruluysa ilk sahibin parolasını alt sürecin stan
 
 ### Sunuculu yazılar
 siteEntries görünür, tam metinli yazılardan adres ve kart bilgilerini serverEntries için toplar. blogService ilk açılışta her adresi bir kez SQLite'a yazar. blog_entries tablosu son, canlı ve planlı sürümlere işaret eder. blog_revisions satırları korunur. Eşzamanlı kayıt sürüm denetimi, değişiklik ve işlem günlüğü aynı işlem içinde yürür. Zaman geldiğinde liste ve detay istekleri planlı sürümü seçer. Sonraki kayıt bu geçişi kalıcılaştırır. Harici zamanlayıcı gerekmez. Dinamik sayfaları önbelleğe almadan Node üzerinden sun. public klasörü tek başına ilk dışa aktarımın görüntüsünü içerir.
+
+Yazı içeren paketlerde content rolü yalnızca yazı okur ve taslak kaydeder. Sunucu anahtarı kayıt öncesinde yeniden denetler. Eski staff_keys tablosu işlem içinde genişletilir. Kimlikler, özetler ve süreler korunur. Yedekten dönüşte görevli anahtarları yine silinir.

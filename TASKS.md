@@ -140,3 +140,5 @@ Site sahibi diğer oturumları tarayıcı ve saat bilgisiyle ayırt edip tek tek
 Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme sonrası tüm sahip oturumlarını kapatma doğrulandı. Harici e-posta servisi gerekmez.
 
 - [x] Bağımsız yayın akışını iki sekme ve ziyaretçiyle üç tarayıcıda doğrula.
+
+- [x] İçerik görevlisini yayın ve müşteri işlemlerinden ayır.

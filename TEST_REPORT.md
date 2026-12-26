@@ -265,3 +265,5 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 
 ### Kurulu site yazıları
 409 Node testi geçti. tests/publishing.py Chromium, Firefox ve WebKit'te bağımsız paketle taslak gizliliği, yetki reddi, eşzamanlı kayıt, metin kaçışları, yayın, geri alma, plan iptali ve sonradan eklenen taslağın ayrımını doğruladı. Vade geçişi geçici SQLite kaydının zamanı geriye alınarak sınandı. 320, 360, 390, 430, 768, 1024, 1280, 1440 ve 1920 pikselde sayfa genişliğini aşmadı. Chromium görüntüsü docs/yazi-yonetimi.png incelendi. tests/blog.py ve tests/business.py Chromium'da geçti.
+
+tests/publishing.py üç motorda eski anahtarın taşınmasını, yeni görevlinin taslağını, yetki sınırlarını, günlük kaydını, site sahibinin yayınını ve erişim iptalini doğruladı. tests/business.py Chromium ve 409 Node testi geçti.

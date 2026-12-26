@@ -238,3 +238,6 @@ service.js içindeki yerel başlatıcı ve yönetim paneli Better Auth yenileme 
 
 ### Sunuculu yazılar
 editor.js, engine.js, export.js ve service.js içine mevcut yazıları yönetme eklendi. node build.mjs ve node --test test.mjs tests/*.mjs (409) geçti. tests/service.mjs, tests/publishing.py ve CI genişletildi. python tests/publishing.py üç motorda, tests/blog.py ve tests/business.py Chromium'da geçti. Kılavuz ve ekran görüntüsü eklendi. Adresler Studio'dan geliyor. Sırada yalnızca taslak yazabilen içerik görevlisi ve sahibin yayımlaması var.
+
+### İçerik görevlisi
+service.js, tests/publishing.py, kılavuz ve panel görüntüsü güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409), python tests/publishing.py üç motorda, python tests/business.py Chromium’da geçti. Görevli tüm yazıları görür. Sıradaki adım sahibin düzeltme notu göndermesi ve inceleme bekleyen taslakları bulması.

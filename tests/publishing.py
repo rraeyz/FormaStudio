@@ -1,6 +1,7 @@
 """Bağımsız blog paketinde yayın akışını iki düzenleyici ve ziyaretçiyle sına."""
 from pathlib import Path
 import os
+import hmac
 import secrets
 import sqlite3
 import subprocess
@@ -19,6 +20,13 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     subprocess.run(["node","-e",fixture,root],check=True)
     key = secrets.token_urlsafe(32)
     db = Path(root)/"test.sqlite"
+    legacy = "staff-"+secrets.token_hex(30)
+    with sqlite3.connect(db) as old:
+        old.execute("""CREATE TABLE staff_keys (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('operations','inventory')),
+            digest TEXT NOT NULL UNIQUE, expires INTEGER NOT NULL)""")
+        digest = hmac.digest(key.encode(), ("staff:"+legacy).encode(), "sha256").hex()
+        old.execute("INSERT INTO staff_keys VALUES ('old','Ege','operations',?,4102444800000)",(digest,))
     env = dict(os.environ, PORT="0", FORMA_ADMIN_KEY=key, BIND_HOST="127.0.0.1",
                PUBLIC_ORIGIN="", FORMA_DB=str(db))
     server = subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
@@ -32,6 +40,8 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         post = api+"?post="+path
         assert visitor.request.get(post).status == 401
         headers = {"Origin":url,"Authorization":"Bearer "+key}
+        previous = visitor.request.get(api,headers={"Authorization":"Bearer "+legacy})
+        assert previous.ok and previous.json()["user"]["name"] == "Ege"
         grant = page.request.post(api,headers=headers,data=dict(command="grant",role="operations",name="Deniz"))
         worker = {**headers,"Authorization":"Bearer "+grant.json()["issued"]}
         assert visitor.request.get(post,headers=worker).status == 403
@@ -111,6 +121,44 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         expect(page.locator("#blogCancel")).to_be_hidden()
         page.locator("#blogPost").select_option("yazi-ikinci.html")
         expect(title).to_have_value("İkinci")
+        page.locator("#access summary").click()
+        page.locator("#staffName").fill("Selin")
+        page.locator("#staffRole").select_option("content")
+        page.locator("#grantForm button").click()
+        expect(page.locator("#issuedKey")).to_be_visible()
+        token = page.locator("#issuedKey").input_value()
+        page.locator("#dismissKey").click()
+        limited = {**headers,"Authorization":"Bearer "+token}
+        dashboard = visitor.request.get(api,headers=limited).json()
+        assert set(dashboard) == {"brand","posts","user"}
+        assert visitor.request.get(api+"?appointment=1",headers=limited).status == 403
+        assert visitor.request.post(api,headers=limited,data=dict(command="grant",name="Ata",role="operations")).status == 403
+        for action in ["publish","cancel","schedule"]:
+            assert visitor.request.post(post,headers=limited,data=dict(action=action,version=8)).status == 403
+        writer = browser.new_page(viewport={"width":360,"height":800})
+        writer.goto(url+"/panel.html")
+        writer.locator("#pass").fill(token)
+        writer.locator("#login button").click()
+        writer.locator("#blogPanel summary").click()
+        expect(writer.locator("#blogEdit")).to_be_visible()
+        for selector in ["#blogPublish","#blogTime","#access","#activity","#inventory","#requests","#numbers"]:
+            expect(writer.locator(selector)).to_be_hidden()
+        writer.locator('#blogForm [name=title]').fill("Görevlinin yazısı")
+        writer.locator("#blogForm button").click()
+        expect(writer.locator("#blogNotice")).to_have_text("Taslak kaydedildi.")
+        visitor.reload()
+        expect(visitor.locator("h1")).to_have_text("İlk yazı")
+        page.locator("#blogPost").select_option(path)
+        expect(title).to_have_value("Görevlinin yazısı")
+        activity = page.request.get(api,headers=headers).json()["activity"][0]
+        assert activity["actor"] == "Selin" and activity["role"] == "content" and activity["action"] == "blog-draft"
+        page.locator("#blogPublish").click()
+        expect(notice).to_have_text("Yazı yayımlandı.")
+        visitor.reload()
+        expect(visitor.locator("h1")).to_have_text("Görevlinin yazısı")
+        page.locator("#grants article").filter(has_text="Selin").locator("button").click()
+        expect(page.locator("#grants")).not_to_contain_text("Selin")
+        assert visitor.request.get(post,headers=limited).status == 401
         browser.close()
     finally:
         server.terminate()
