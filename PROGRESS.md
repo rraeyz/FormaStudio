@@ -253,3 +253,6 @@ engine.js, service.js, tests/publishing.py ve belgeler güncellendi. node build.
 
 ### Bölüm bağlantısını koruma
 service.js, tests/service.mjs, tests/publishing.py ve kurulum belgeleri güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (410) geçti. python tests/publishing.py üç motorda geçti. İlk yükseltmede özgün sırayı koru. Sonraki adım dinamik koleksiyonlar için model.js ve mevcut veri yapısını incelemek, özel alanlı kayıtları çevrimdışı kaydetme ve yedekten geri yükleme testleriyle başlamak. Kalıcı hedef tüm P0–P5 kapsamını içeriyor.
+
+### Koleksiyon alanları
+model.js, editor.js, engine.js, layers.js, studio.css, tests/service.mjs, tests/records.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (411) ve python tests/records.py Chromium, Firefox, WebKit geçti. İlk aşamada kayıtlar bölüm içinde. Sırada yayınlanan kartları başlık ve özel alan değerlerine göre arama ve süzme var.

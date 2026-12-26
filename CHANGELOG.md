@@ -140,3 +140,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Blog yazılarını sürüm geçmişini kaybetmeden yayından kaldırma ve yeniden yayımlama eklendi.
 
 - Studio bölümleri yeniden sıralandığında sunucu yazılarının kart ve dönüş bağlantıları kaynak yazıyı izler.
+
+- Bölüm kartlarına metin, sayı ve tarih alanları ile ayrı yayın görünürlüğü eklendi.

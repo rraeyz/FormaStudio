@@ -150,3 +150,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Kurulu blogda yayından kaldırma ve yeniden yayımlamayı üç motorda sına.
 
 - [x] Eski blog_extra şemasını ve sırası değişen bölümleri sınayarak güncelle.
+
+- [x] Koleksiyon özel alanlarında kayıt, geri yükleme, görünürlük ve geri almayı doğrula.

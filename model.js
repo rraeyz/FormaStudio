@@ -243,7 +243,7 @@ function copyLayerRow(row,kind){
 }
 function pasteLayers(project,page,clip,targetId){
   const target=page.blocks.find(b=>b.layerId===targetId&&b.kind===clip.kind);
-  if(!target||!clip.rows.length)return [];
+  if(!target||!clip.rows.length||recordSignature(target)!==(clip.signature||'[]'))return [];
   let rows;
   if(clip.cut){
     const ids=new Set(clip.rows.map(r=>r.layerId));
@@ -271,6 +271,36 @@ function moveLayers(rows,ids,direction){
   }
   return direction>0?result.reverse():result;
 }
+const recordTypes={text:'Metin',number:'Sayı',date:'Tarih'};
+function recordSchema(block){
+  const fields=block.recordFields;
+  if(fields===undefined)return [];
+  if(!Array.isArray(fields)||fields.length>24)throw Error('Koleksiyon alanları geçersiz.');
+  const used=new Set();
+  return fields.map(field=>{
+    if(typeof field?.id!=='string'||!/^f[1-9]\d{0,7}$/.test(field.id)||used.has(field.id)||
+      typeof field.label!=='string'||!field.label.trim()||field.label.length>80||typeof field.type!=='string'||
+      !Object.hasOwn(recordTypes,field.type))throw Error('Koleksiyon alanını kontrol et.');
+    used.add(field.id);
+    return {id:field.id,label:field.label.trim(),type:field.type,visible:field.visible===true};
+  });
+}
+function recordSignature(block){
+  return JSON.stringify(recordSchema(block));
+}
+function recordData(schema,row){
+  const values={};
+  for(const {id,type} of schema){
+    const value=row.recordValues?.[id];
+    if(value===undefined||value==='')continue;
+    if(typeof value!=='string'||value.length>2000||
+      (type==='number'&&(!/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)||!Number.isFinite(Number(value))))||
+      (type==='date'&&(!/^\d{4}-\d\d-\d\d$/.test(value)||!Number.isFinite(Date.parse(value))||
+        new Date(value).toISOString().slice(0,10)!==value)))throw Error('Koleksiyon değeri geçersiz.');
+    values[id]=value;
+  }
+  return Object.keys(values).length?{recordValues:values}:{};
+}
 function verifyProject(value){
   const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
   const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
@@ -289,7 +319,8 @@ function verifyProject(value){
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
+      const schema=recordSchema(b);
+      return {layerId:b.layerId,...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);

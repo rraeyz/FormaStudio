@@ -108,7 +108,7 @@ function layerPanel(p,q){
     const {kind,rows,cut}=layerClipboard;
     tip.textContent=rows.length+' öğe · '+(cut?'Yapıştırdığında taşınacak.':'Hedef bölümün sonuna kopyalanacak.')+
       (!cut&&kind==='shop'?' Ürün kopyaları kod ve stok olmadan taslağa alınır.':'');
-    const targets=q.blocks.filter(b=>b.kind===kind);
+    const targets=q.blocks.filter(b=>b.kind===kind&&recordSignature(b)===layerClipboard.signature);
     destination.replaceChildren(...targets.map((block,i)=>new Option((i+1)+' · '+(block.title||kinds[kind]),block.layerId)));
     destination.value=layerClipboard.target;
     destination.onchange=()=>{layerClipboard.target=destination.value;};
@@ -118,7 +118,7 @@ function layerPanel(p,q){
     if(!sources.length||sources.some(b=>b.kind!==sources[0].kind))return;
     const groups=sources.flatMap(block=>layoutRanges(block).map(r=>r.layout))
       .filter(layout=>layout.items.every(id=>layerSelection.has(id)));
-    layerClipboard={groups,kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
+    layerClipboard={groups,signature:recordSignature(sources[0]),kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
       target:sources[0].layerId,source:cut?p:null};
     showClipboard();
     destination.focus();
@@ -202,9 +202,9 @@ function layerPanel(p,q){
     if(previewOnly){paintLayers();return;}
     selectAll.disabled=!rows.length;
     selectAll.textContent=layerSelection.size===rows.length&&rows.length?'Seçimi temizle':'Tümünü seç';
-    const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind));
+    const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind+recordSignature(b)));
     copy.disabled=cut.disabled=kindsSelected.size!==1;
-    copy.title=cut.title=kindsSelected.size>1?'Aynı türdeki bölümlerden öğeler seç.':'';
+    copy.title=cut.title=kindsSelected.size>1?'Aynı türde ve aynı koleksiyon alanlarına sahip bölümlerden öğeler seç.':'';
     if(kindsSelected.size>1)summary.textContent+=' · Kopyalamak için tek tür seç.';
     show.disabled=!rows.some(row=>isSelected(row)&&row.hidden);
     hide.disabled=!rows.some(row=>isSelected(row)&&!row.hidden);

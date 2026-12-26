@@ -439,6 +439,83 @@ function pagePanel(p,q){
   },'wide danger'));
 }
 
+function collectionPanel(block,edit){
+  const definitions=recordSchema(block);
+  const box=el('details','','options collection-settings');
+  box.append(el('summary','Koleksiyon alanları · '+definitions.length),
+    el('p','Her öğeye aynı alanlar eklenir. Yeni alanlar yalnızca projede saklanır. Kartlarda göstermek için yayın görünürlüğünü değiştir.'));
+  function commit(fn){
+    edit(fn);
+    const next=panel.querySelector('.collection-settings');
+    next.open=true;
+    next.querySelector('summary').focus({preventScroll:true});
+  }
+  for(const [i,definition] of definitions.entries()){
+    const item=el('div','','tile');
+    const name=field('Alan adı',definition.label,()=>{});
+    const input=name.children[0];
+    input.maxLength=80;
+    input.oninput=()=>input.setCustomValidity('');
+    const rename=button('Adı güncelle',()=>{
+      const value=input.value.trim();
+      if(!value||definitions.some((d,j)=>j!==i&&d.label.toLocaleLowerCase('tr')===value.toLocaleLowerCase('tr'))){
+        input.setCustomValidity('Benzersiz bir alan adı gir.');input.reportValidity();return;
+      }
+      commit(b=>b.recordFields[i].label=value);
+    });
+    const remove=button('Sil',()=>{
+      if(!confirm(definition.label+' alanı tüm öğelerdeki değerleriyle silinsin mi?'))return;
+      commit(b=>{
+        b.recordFields.splice(i,1);
+        for(const row of b.rows)if(row.recordValues)delete row.recordValues[definition.id];
+        if(!b.recordFields.length)delete b.recordFields;
+      });
+    },'danger',definition.label+' alanını sil');
+    item.append(el('h3',recordTypes[definition.type]),name,group(rename,remove),
+      select(definition.label+' görünürlüğü',definition.visible?'public':'local',
+        {local:'Yalnızca projede',public:'Kartta göster'},value=>commit(b=>b.recordFields[i].visible=value==='public')));
+    box.append(item);
+  }
+  if(definitions.length<24){
+    const form=el('form');
+    const name=field('Yeni alan adı','',()=>{}),input=name.children[0];
+    input.required=true;input.maxLength=80;input.placeholder='Ör. Teslim tarihi';
+    input.oninput=()=>input.setCustomValidity('');
+    const type=select('Alan türü','text',recordTypes,()=>{});
+    const add=el('button','Alan ekle','wide primary');
+    add.type='submit';
+    form.append(name,type,add);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const label=input.value.trim();
+      if(!label||definitions.some(d=>d.label.toLocaleLowerCase('tr')===label.toLocaleLowerCase('tr'))){
+        input.setCustomValidity('Benzersiz bir alan adı gir.');input.reportValidity();return;
+      }
+      let n=1;
+      while(definitions.some(field=>field.id==='f'+n))n++;
+      commit(b=>(b.recordFields??=[]).push({id:'f'+n,label,type:type.children[0].value,visible:false}));
+    };
+    box.append(form);
+  }else box.append(el('p','Bu bölümde 24 alan kullanılıyor.'));
+  return box;
+}
+function collectionInputs(card,b,row,i,edit){
+  for(const {id,label,type,visible} of recordSchema(b)){
+    const control=field(label+(visible?'':' · yalnızca projede'),row.recordValues?.[id]??'',value=>{
+      if(!input.validity.valid){input.reportValidity();return;}
+      edit(item=>{
+        const target=item.rows[i];
+        if(value)(target.recordValues??={})[id]=value;
+        else if(target.recordValues)delete target.recordValues[id];
+      },'record-'+b.layerId+'-'+row.layerId+'-'+id);
+    },type);
+    const input=control.children[0];
+    if(type==='number')input.step='any';
+    if(type==='text')input.maxLength=2000;
+    if(type==='date')input.max='9999-12-31';
+    card.append(control);
+  }
+}
 function blockPanel(p,q){
   const b=q.blocks[selected];
   if(!b){
@@ -478,6 +555,7 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
+  panel.append(collectionPanel(b,edit));
   const bounds=[];
   function markSiblings(nodes){
     nodes.forEach((node,i)=>{
@@ -510,6 +588,7 @@ function blockPanel(p,q){
         el('p','Örnek adres: yazi-kent-rehberi.html. Boş bırakırsan başlık kullanılır.'));
       card.append(post);
     }
+    collectionInputs(card,b,r,i,edit);
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop'){

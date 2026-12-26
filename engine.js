@@ -80,6 +80,7 @@ function publishedCard(row,path){
 }
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
+  const visibleFields=recordSchema(b).filter(field=>field.visible);
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
@@ -100,14 +101,22 @@ function renderBlock(b,id,p,articles){
       const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
       return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
     }
+    const entries=visibleFields.map(({id,label,type})=>{
+      const value=r.recordValues?.[id];
+      if(!value?.trim())return '';
+      const text=type==='date'?`<time datetime="${esc(value)}">${esc(value.split('-').reverse().join('.'))}</time>`:
+        esc(type==='number'?value.replace('.',','):value);
+      return `<div><dt>${esc(label)}</dt><dd>${text}</dd></div>`;
+    }).join('');
+    const details=entries?`<dl class="record-fields">${entries}</dl>`:'';
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ${directionIcon}</a>`:'';
     const card=()=>{switch(kind){
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
-      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p></div><b>${tag}</b></article>`;
+      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p>${details}</div><b>${tag}</b></article>`;
       case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
-      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p></div></article>`;
+      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p>${details}</div></article>`;
       case 'articles':{
         const {meta,content,tags}=postDetails(r);
         const file=articles?.get(r);
@@ -126,7 +135,7 @@ function renderBlock(b,id,p,articles){
     };
     const cls=style.tone==='line'?'lined':style.tone;
     const rendered=card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
-      .replace(/<\/(article|figure|details)>$/,end=>direct+spin+end);
+      .replace(/<\/(article|figure|details)>$/,end=>(['menu','schedule'].includes(kind)?'':details)+direct+spin+end);
     const post=kind==='articles'&&articles?.get(r);
     return post?.hosted?`<!--entry:${post.path}-->${rendered}<!--end-entry-->`:rendered;
   });
@@ -455,6 +464,11 @@ ${q.blocks.some(b=>b.kind==='articles'&&b.rows.some(r=>!r.hidden&&(r.articleBody
 .articles .post-tags{display:flex;flex-wrap:wrap;gap:8px}.post-tags span{padding:3px 10px;border:1px solid currentColor}
 .articles .post-link,.articles .post-full summary{font:600 16px/1.5 system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .articles .post-link{display:inline-block;padding:8px 0}.articles .post-full p{margin-top:1em}.articles article>div{min-width:0}`:''}
+${q.blocks.some(b=>b.recordFields?.some(field=>field.visible))?`
+.module .record-fields{display:block;font:normal 15px/1.5 system-ui;margin:16px 0;min-width:0;text-align:start;overflow-wrap:anywhere}
+.module .record-fields>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;border-top:1px solid currentColor;padding:8px 0}
+@media(min-width:761px){.module.articles article>.record-fields{margin-inline-start:auto;flex:0 1 320px}}
+.module .record-fields dt{font-weight:600}.module .record-fields dd{margin:0}`:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);

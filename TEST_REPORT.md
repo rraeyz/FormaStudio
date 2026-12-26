@@ -275,3 +275,5 @@ Panelden yazı oluşturma için 409 Node testi geçti. tests/publishing.py Chrom
 Yayından kaldırma için 409 Node testi ve tests/publishing.py üç motorda geçti. Studio yazısında planın iptali, 404, diğer kartın korunması, site haritasından çıkma ve son taslağın tekrar yayını sınandı. Panelden oluşturulan yazıda da kaldırma ve yeniden yayın doğrulandı.
 
 410 Node testi geçti. tests/service.mjs eski tablo geçişi, eksik kaynak ve kaynağın dönüşünü sınadı. tests/publishing.py Chromium, Firefox ve WebKit ile yeni bölüm eklenmiş ikinci sunucu paketini eski SQLite veritabanında açtı ve panel yazısı kartının ve geri dönüş bağlantısının ikinci bölüme geçtiğini doğruladı.
+
+411 Node testi geçti. tests/records.py üç motorda kayıt, JSON yedeğinden açma, silme ve geri alma, dokuz genişlikte HTML kartı ve gizli değerleri doğruladı. Node testi statik, kaynak ve sunucu paketlerinde gizli değerleri taradı. Chromium paneli, 390 ve 1440 piksel kartları incelendi.

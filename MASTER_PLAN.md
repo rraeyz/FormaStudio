@@ -84,7 +84,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Panelden yeni yazı, çakışmasız adres, liste kartı ve site haritası.
 - [x] Site sahibinin yazıyı yayından kaldırması ve yeniden yayımlaması.
 - [x] Sunucu paketi yenilenince panel yazılarını kaynak bölüme bağla.
-- [ ] Dinamik koleksiyonlar, özel alanlar ve sektör modülleri.
+- [x] Bölüm tabanlı koleksiyonlar için özel metin, sayı ve tarih alanları.
+- [ ] Koleksiyon araması, dinamik sayfalar, ortak veri kaynakları ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim

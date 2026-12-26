@@ -386,6 +386,11 @@ dialog:has(.crop-controls) canvas:active{cursor:grabbing}
 @media (any-pointer:fine){
   section:not(.full) .stage>iframe[data-parent-input][data-layers=true]{pointer-events:none}
 }
+
+.options.collection-settings label{display:block;overflow-wrap:anywhere}
+.collection-settings select{width:100%;margin-top:5px;padding:9px}
+.collection-settings .tile{background:transparent}
+.collection-settings form{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}
 </style>
 </head>
 <body>
@@ -897,7 +902,7 @@ function copyLayerRow(row,kind){
 }
 function pasteLayers(project,page,clip,targetId){
   const target=page.blocks.find(b=>b.layerId===targetId&&b.kind===clip.kind);
-  if(!target||!clip.rows.length)return [];
+  if(!target||!clip.rows.length||recordSignature(target)!==(clip.signature||'[]'))return [];
   let rows;
   if(clip.cut){
     const ids=new Set(clip.rows.map(r=>r.layerId));
@@ -925,6 +930,36 @@ function moveLayers(rows,ids,direction){
   }
   return direction>0?result.reverse():result;
 }
+const recordTypes={text:'Metin',number:'Sayı',date:'Tarih'};
+function recordSchema(block){
+  const fields=block.recordFields;
+  if(fields===undefined)return [];
+  if(!Array.isArray(fields)||fields.length>24)throw Error('Koleksiyon alanları geçersiz.');
+  const used=new Set();
+  return fields.map(field=>{
+    if(typeof field?.id!=='string'||!/^f[1-9]\d{0,7}$/.test(field.id)||used.has(field.id)||
+      typeof field.label!=='string'||!field.label.trim()||field.label.length>80||typeof field.type!=='string'||
+      !Object.hasOwn(recordTypes,field.type))throw Error('Koleksiyon alanını kontrol et.');
+    used.add(field.id);
+    return {id:field.id,label:field.label.trim(),type:field.type,visible:field.visible===true};
+  });
+}
+function recordSignature(block){
+  return JSON.stringify(recordSchema(block));
+}
+function recordData(schema,row){
+  const values={};
+  for(const {id,type} of schema){
+    const value=row.recordValues?.[id];
+    if(value===undefined||value==='')continue;
+    if(typeof value!=='string'||value.length>2000||
+      (type==='number'&&(!/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)||!Number.isFinite(Number(value))))||
+      (type==='date'&&(!/^\d{4}-\d\d-\d\d$/.test(value)||!Number.isFinite(Date.parse(value))||
+        new Date(value).toISOString().slice(0,10)!==value)))throw Error('Koleksiyon değeri geçersiz.');
+    values[id]=value;
+  }
+  return Object.keys(values).length?{recordValues:values}:{};
+}
 function verifyProject(value){
   const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
   const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
@@ -943,7 +978,8 @@ function verifyProject(value){
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
-      return {layerId:b.layerId,...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
+      const schema=recordSchema(b);
+      return {layerId:b.layerId,...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
@@ -2685,6 +2721,7 @@ function publishedCard(row,path){
 }
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
+  const visibleFields=recordSchema(b).filter(field=>field.visible);
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration}=itemOptions(r);
@@ -2705,14 +2742,22 @@ function renderBlock(b,id,p,articles){
       const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
       return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
     }
+    const entries=visibleFields.map(({id,label,type})=>{
+      const value=r.recordValues?.[id];
+      if(!value?.trim())return '';
+      const text=type==='date'?`<time datetime="${esc(value)}">${esc(value.split('-').reverse().join('.'))}</time>`:
+        esc(type==='number'?value.replace('.',','):value);
+      return `<div><dt>${esc(label)}</dt><dd>${text}</dd></div>`;
+    }).join('');
+    const details=entries?`<dl class="record-fields">${entries}</dl>`:'';
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ${directionIcon}</a>`:'';
     const card=()=>{switch(kind){
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
-      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p></div><b>${tag}</b></article>`;
+      case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p>${details}</div><b>${tag}</b></article>`;
       case 'quotes':return `<figure>${image}<blockquote>“${copy}”</blockquote><figcaption>${title} · ${tag}</figcaption></figure>`;
-      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p></div></article>`;
+      case 'schedule':return `<article><strong>${tag}</strong><div>${image}<h3>${title}</h3><p>${copy}</p>${details}</div></article>`;
       case 'articles':{
         const {meta,content,tags}=postDetails(r);
         const file=articles?.get(r);
@@ -2731,7 +2776,7 @@ function renderBlock(b,id,p,articles){
     };
     const cls=style.tone==='line'?'lined':style.tone;
     const rendered=card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
-      .replace(/<\/(article|figure|details)>$/,end=>direct+spin+end);
+      .replace(/<\/(article|figure|details)>$/,end=>(['menu','schedule'].includes(kind)?'':details)+direct+spin+end);
     const post=kind==='articles'&&articles?.get(r);
     return post?.hosted?`<!--entry:${post.path}-->${rendered}<!--end-entry-->`:rendered;
   });
@@ -3060,6 +3105,11 @@ ${q.blocks.some(b=>b.kind==='articles'&&b.rows.some(r=>!r.hidden&&(r.articleBody
 .articles .post-tags{display:flex;flex-wrap:wrap;gap:8px}.post-tags span{padding:3px 10px;border:1px solid currentColor}
 .articles .post-link,.articles .post-full summary{font:600 16px/1.5 system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .articles .post-link{display:inline-block;padding:8px 0}.articles .post-full p{margin-top:1em}.articles article>div{min-width:0}`:''}
+${q.blocks.some(b=>b.recordFields?.some(field=>field.visible))?`
+.module .record-fields{display:block;font:normal 15px/1.5 system-ui;margin:16px 0;min-width:0;text-align:start;overflow-wrap:anywhere}
+.module .record-fields>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;border-top:1px solid currentColor;padding:8px 0}
+@media(min-width:761px){.module.articles article>.record-fields{margin-inline-start:auto;flex:0 1 320px}}
+.module .record-fields dt{font-weight:600}.module .record-fields dd{margin:0}`:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
@@ -6862,7 +6912,7 @@ function layerPanel(p,q){
     const {kind,rows,cut}=layerClipboard;
     tip.textContent=rows.length+' öğe · '+(cut?'Yapıştırdığında taşınacak.':'Hedef bölümün sonuna kopyalanacak.')+
       (!cut&&kind==='shop'?' Ürün kopyaları kod ve stok olmadan taslağa alınır.':'');
-    const targets=q.blocks.filter(b=>b.kind===kind);
+    const targets=q.blocks.filter(b=>b.kind===kind&&recordSignature(b)===layerClipboard.signature);
     destination.replaceChildren(...targets.map((block,i)=>new Option((i+1)+' · '+(block.title||kinds[kind]),block.layerId)));
     destination.value=layerClipboard.target;
     destination.onchange=()=>{layerClipboard.target=destination.value;};
@@ -6872,7 +6922,7 @@ function layerPanel(p,q){
     if(!sources.length||sources.some(b=>b.kind!==sources[0].kind))return;
     const groups=sources.flatMap(block=>layoutRanges(block).map(r=>r.layout))
       .filter(layout=>layout.items.every(id=>layerSelection.has(id)));
-    layerClipboard={groups,kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
+    layerClipboard={groups,signature:recordSignature(sources[0]),kind:sources[0].kind,rows:structuredClone(rows.filter(isSelected)),cut,
       target:sources[0].layerId,source:cut?p:null};
     showClipboard();
     destination.focus();
@@ -6956,9 +7006,9 @@ function layerPanel(p,q){
     if(previewOnly){paintLayers();return;}
     selectAll.disabled=!rows.length;
     selectAll.textContent=layerSelection.size===rows.length&&rows.length?'Seçimi temizle':'Tümünü seç';
-    const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind));
+    const kindsSelected=new Set(q.blocks.filter(b=>b.rows.some(isSelected)).map(b=>b.kind+recordSignature(b)));
     copy.disabled=cut.disabled=kindsSelected.size!==1;
-    copy.title=cut.title=kindsSelected.size>1?'Aynı türdeki bölümlerden öğeler seç.':'';
+    copy.title=cut.title=kindsSelected.size>1?'Aynı türde ve aynı koleksiyon alanlarına sahip bölümlerden öğeler seç.':'';
     if(kindsSelected.size>1)summary.textContent+=' · Kopyalamak için tek tür seç.';
     show.disabled=!rows.some(row=>isSelected(row)&&row.hidden);
     hide.disabled=!rows.some(row=>isSelected(row)&&!row.hidden);
@@ -7921,6 +7971,83 @@ function pagePanel(p,q){
   },'wide danger'));
 }
 
+function collectionPanel(block,edit){
+  const definitions=recordSchema(block);
+  const box=el('details','','options collection-settings');
+  box.append(el('summary','Koleksiyon alanları · '+definitions.length),
+    el('p','Her öğeye aynı alanlar eklenir. Yeni alanlar yalnızca projede saklanır. Kartlarda göstermek için yayın görünürlüğünü değiştir.'));
+  function commit(fn){
+    edit(fn);
+    const next=panel.querySelector('.collection-settings');
+    next.open=true;
+    next.querySelector('summary').focus({preventScroll:true});
+  }
+  for(const [i,definition] of definitions.entries()){
+    const item=el('div','','tile');
+    const name=field('Alan adı',definition.label,()=>{});
+    const input=name.children[0];
+    input.maxLength=80;
+    input.oninput=()=>input.setCustomValidity('');
+    const rename=button('Adı güncelle',()=>{
+      const value=input.value.trim();
+      if(!value||definitions.some((d,j)=>j!==i&&d.label.toLocaleLowerCase('tr')===value.toLocaleLowerCase('tr'))){
+        input.setCustomValidity('Benzersiz bir alan adı gir.');input.reportValidity();return;
+      }
+      commit(b=>b.recordFields[i].label=value);
+    });
+    const remove=button('Sil',()=>{
+      if(!confirm(definition.label+' alanı tüm öğelerdeki değerleriyle silinsin mi?'))return;
+      commit(b=>{
+        b.recordFields.splice(i,1);
+        for(const row of b.rows)if(row.recordValues)delete row.recordValues[definition.id];
+        if(!b.recordFields.length)delete b.recordFields;
+      });
+    },'danger',definition.label+' alanını sil');
+    item.append(el('h3',recordTypes[definition.type]),name,group(rename,remove),
+      select(definition.label+' görünürlüğü',definition.visible?'public':'local',
+        {local:'Yalnızca projede',public:'Kartta göster'},value=>commit(b=>b.recordFields[i].visible=value==='public')));
+    box.append(item);
+  }
+  if(definitions.length<24){
+    const form=el('form');
+    const name=field('Yeni alan adı','',()=>{}),input=name.children[0];
+    input.required=true;input.maxLength=80;input.placeholder='Ör. Teslim tarihi';
+    input.oninput=()=>input.setCustomValidity('');
+    const type=select('Alan türü','text',recordTypes,()=>{});
+    const add=el('button','Alan ekle','wide primary');
+    add.type='submit';
+    form.append(name,type,add);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const label=input.value.trim();
+      if(!label||definitions.some(d=>d.label.toLocaleLowerCase('tr')===label.toLocaleLowerCase('tr'))){
+        input.setCustomValidity('Benzersiz bir alan adı gir.');input.reportValidity();return;
+      }
+      let n=1;
+      while(definitions.some(field=>field.id==='f'+n))n++;
+      commit(b=>(b.recordFields??=[]).push({id:'f'+n,label,type:type.children[0].value,visible:false}));
+    };
+    box.append(form);
+  }else box.append(el('p','Bu bölümde 24 alan kullanılıyor.'));
+  return box;
+}
+function collectionInputs(card,b,row,i,edit){
+  for(const {id,label,type,visible} of recordSchema(b)){
+    const control=field(label+(visible?'':' · yalnızca projede'),row.recordValues?.[id]??'',value=>{
+      if(!input.validity.valid){input.reportValidity();return;}
+      edit(item=>{
+        const target=item.rows[i];
+        if(value)(target.recordValues??={})[id]=value;
+        else if(target.recordValues)delete target.recordValues[id];
+      },'record-'+b.layerId+'-'+row.layerId+'-'+id);
+    },type);
+    const input=control.children[0];
+    if(type==='number')input.step='any';
+    if(type==='text')input.maxLength=2000;
+    if(type==='date')input.max='9999-12-31';
+    card.append(control);
+  }
+}
 function blockPanel(p,q){
   const b=q.blocks[selected];
   if(!b){
@@ -7960,6 +8087,7 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
+  panel.append(collectionPanel(b,edit));
   const bounds=[];
   function markSiblings(nodes){
     nodes.forEach((node,i)=>{
@@ -7992,6 +8120,7 @@ function blockPanel(p,q){
         el('p','Örnek adres: yazi-kent-rehberi.html. Boş bırakırsan başlık kullanılır.'));
       card.append(post);
     }
+    collectionInputs(card,b,r,i,edit);
     if(!r.image&&['shop','portfolio','team'].includes(b.kind))
       card.append(select('Kart çizimi',itemOptions(r).illustration,cardArt,v=>edit(item=>item.rows[i].illustration=v)));
     if(b.kind==='shop'){

@@ -127,3 +127,5 @@ Panel yazılarının adresi ve dönüş bağlantısı blog_extra tablosunda tutu
 Yayından kaldırma işlemi live değerini sıfırlayıp planı temizler. Sunucu, Studio kartının dış işaretleri sayesinde görsel ve doğrudan bağlantı dahil tüm kartı çıkarır. Site haritası ve detay aynı yayın durumunu kullanır.
 
 blog_extra.source ilk Studio yazısının adresini saklar. Sunucu her başlangıçta o adresin güncel bölüm bağlantısını alır. Eski tabloya source alanı işlem içinde eklenir. Kaynağı kaldırılmış yazılar otomatik başka bölüme aktarılmaz.
+
+Koleksiyon şeması sürüm 2 içinde isteğe bağlı recordFields dizisidir. Bölümdeki f1 benzeri kimlikler satırın recordValues nesnesine bağlanır. verifyProject alan türü ve sınırlarını doğrular. Adlar değişse de anahtarlar korunur. Yalnızca visible değeri boolean true olan alanlar yayımlanır. Katman panosu aynı tür ve şemaya sahip bölümler arasında taşıma yapar.

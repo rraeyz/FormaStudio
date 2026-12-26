@@ -250,3 +250,39 @@ test('Panel yazısının eski bölüm bağlantısı taşınır ve kaynak kaybolu
     assert.equal(db.prepare('SELECT back FROM blog_extra WHERE path=?').get(path).back,moved.back);
   }finally{db.close();}
 });
+
+test('Koleksiyon alanları yedekte korunur ve yalnızca açık değerler yayımlanır',()=>{
+  const {verifyProject,render,sourceEntries}=runInNewContext(source+'\n;({verifyProject,render,sourceEntries})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const p={...fresh(4),inbox:true};
+  const b=p.pages[0].blocks[1];
+  b.recordFields=[
+    {id:'f1',label:'Ölçü <mm>',type:'number',visible:true},
+    {id:'f2',label:'Müşteri kodu',type:'text',visible:'true'},
+    {id:'f3',label:'Teslim',type:'date',visible:true},
+    {id:'f4',label:'Bölge',type:'text',visible:true}
+  ];
+  b.rows[0].articleBody='Deneme yazısı';
+  b.rows[0].recordValues={f1:'0',f2:'Gizli kayıt',f3:'2024-02-29',f4:'<em>Ayvalık</em>',other:'Fazla değer'};
+  b.rows[1].hidden=true;
+  b.rows[1].recordValues={f4:'Saklı taslak'};
+  const q=verifyProject(JSON.parse(JSON.stringify(p)));
+  const item=q.pages[0].blocks[1];
+  assert.equal(item.recordFields[1].visible,false);
+  assert.equal(item.rows[0].recordValues.f2,'Gizli kayıt');
+  assert.equal(item.rows[0].recordValues.other,undefined);
+  const single=render(q,0,true);
+  assert.match(single,/Ölçü &lt;mm&gt;<\/dt><dd>0<\/dd>/);
+  assert.match(single,/&lt;em&gt;Ayvalık&lt;\/em&gt;/);
+  assert.match(single,/29\.02\.2024/);
+  for(const file of [single,...siteEntries(p).values(),...sourceEntries(p).values(),...serverEntries(p).values()]){
+    if(typeof file==='string')assert.doesNotMatch(file,/Gizli kayıt|Müşteri kodu|Saklı taslak|Fazla değer/);
+  }
+  for(const [id,bad] of [['f1','NaN'],['f1','1e999'],['f3','2023-02-29'],['f4','x'.repeat(2001)]]){
+    const copy=structuredClone(p);
+    copy.pages[0].blocks[1].rows[0].recordValues[id]=bad;
+    assert.throws(()=>verifyProject(copy),/Koleksiyon/);
+  }
+  b.recordFields.push(b.recordFields[0]);
+  assert.throws(()=>verifyProject(p),/Koleksiyon/);
+});

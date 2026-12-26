@@ -360,3 +360,11 @@ En az bir görünür, tam metinli yazı içeren sunuculu paket kur. Yazı yönet
 ### Yazıyı yayından kaldırma
 
 Site sahibi **Yayından kaldır** düğmesini onayladığında ziyaretçi bağlantısı 404 döndürür. Kart ve site haritası kaydı kaldırılır, varsa ileri tarihli plan iptal edilir. Yazı sürümleri saklanır. **Şimdi yayımla** en son kaydı açar. Eski bir sürümü yayımlamak için önce geçmişten seçip taslak olarak kaydet. Daha önce indirilmiş dosyalar, paylaşılan görseller ve bağımsız statik kopyalar bu işlemle silinmez.
+
+### Kartlara özel alan ekleme
+
+Bölümler sekmesinde bir kart bölümünü seçip **Koleksiyon alanları** başlığını aç. Alan adı ve türünü seçip **Alan ekle** düğmesine bas. Örneğin gezi yazılarına sayı türünde Mesafe (km) ve tarih türünde Yolculuk ekleyebilirsin. Her öğedeki değerleri ayrı doldur. Bir bölümde en fazla 24 alan tanımlanabilir.
+
+**Yalnızca projede** seçili alanlar proje yedeğine dahildir. Site ziyaretçileri bunları göremez. Yedeği paylaşmadan önce iç bilgileri kontrol et. **Kartta göster** seçersen dolu değerler görünür kartlarda yayımlanır. Alan adını güncellemek değerleri korur. Alanı silmek bütün öğelerdeki karşılıklarını kaldırır. Geri alma ile geri getirebilirsin.
+
+[Telefonda özel alanlı yazı kartı](docs/koleksiyon-karti.png)
