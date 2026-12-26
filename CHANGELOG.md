@@ -142,3 +142,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Studio bölümleri yeniden sıralandığında sunucu yazılarının kart ve dönüş bağlantıları kaynak yazıyı izler.
 
 - Bölüm kartlarına metin, sayı ve tarih alanları ile ayrı yayın görünürlüğü eklendi.
+
+- Kart koleksiyonlarına isteğe bağlı Türkçe arama, alan filtreleri ve eşleşme sayısı eklendi.

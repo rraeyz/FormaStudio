@@ -272,6 +272,9 @@ function moveLayers(rows,ids,direction){
   return direction>0?result.reverse():result;
 }
 const recordTypes={text:'Metin',number:'Sayı',date:'Tarih'};
+function hasRecordSearch(block){
+  return block.recordSearch===true&&!['intro','contact','shop'].includes(block.kind);
+}
 function recordSchema(block){
   const fields=block.recordFields;
   if(fields===undefined)return [];
@@ -320,7 +323,7 @@ function verifyProject(value){
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       const schema=recordSchema(b);
-      return {layerId:b.layerId,...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
+      return {layerId:b.layerId,...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);

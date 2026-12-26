@@ -575,8 +575,84 @@ function mountViewer(doc){
     }
   }
 }
-function experienceScript(flags){
+function mountRecordSearch(doc){
+  const node=(name,text='')=>{
+    const el=doc.createElement(name);
+    el.textContent=text;
+    return el;
+  };
+  const normalize=value=>value.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+  for(const section of doc.querySelectorAll('section[data-record-search]')){
+    const list=section.querySelector('.rows');
+    const cards=[...list.querySelectorAll('article,figure,details')].filter(el=>el.parentElement.classList.contains('rows'));
+    if(!cards.length)continue;
+    const fields=new Map();
+    const records=cards.map(card=>{
+      const values=new Map();
+      for(const dt of card.querySelectorAll('.record-fields dt')){
+        const key=dt.textContent,value=dt.nextElementSibling.textContent;
+        values.set(key,value);
+        if(!fields.has(key))fields.set(key,new Set());
+        fields.get(key).add(value);
+      }
+      const text=[...card.querySelectorAll('h3,summary,small,p,blockquote,figcaption,dd,strong,b')].map(el=>el.textContent).join(' ');
+      return {card,values,text:normalize(text)};
+    });
+    const tools=node('div'),query=node('input'),clear=node('button','Temizle'),status=node('span');
+    tools.className='record-search';
+    tools.setAttribute('role','search');
+    tools.setAttribute('aria-label',section.querySelector('h2').textContent||'Koleksiyon');
+    query.type='search';
+    query.placeholder='Başlık veya içerik ara';
+    query.setAttribute('aria-label','Kartlarda ara');
+    clear.type='button';
+    status.setAttribute('role','status');
+    tools.append(query);
+    const filters=new Map();
+    for(const [label,values] of fields){
+      if(values.size<2||values.size>30||[...values].some(v=>v.length>64))continue;
+      const select=node('select');
+      select.setAttribute('aria-label',label+' filtresi');
+      const all=node('option',label+' · Tümü');
+      all.value='';
+      select.append(all);
+      for(const value of [...values].sort((a,b)=>a.localeCompare(b,'tr',{numeric:true}))){
+        const option=node('option',value);
+        option.value=value;
+        select.append(option);
+      }
+      filters.set(label,select);
+      tools.append(select);
+    }
+    tools.append(clear,status);
+    list.before(tools);
+    function update(){
+      const terms=normalize(query.value).trim().split(/\s+/);
+      const active=[...filters].filter(([,select])=>select.value);
+      let count=0;
+      for(const {card,values,text} of records){
+        card.hidden=!terms.every(term=>text.includes(term))||active.some(([key,select])=>values.get(key)!==select.value);
+        if(!card.hidden)count++;
+      }
+      for(const group of list.querySelectorAll('.row-group')){
+        group.hidden=!records.some(r=>!r.card.hidden&&group.contains(r.card));
+      }
+      status.textContent=count?count+' / '+cards.length+' kayıt':'Eşleşen kayıt yok.';
+      clear.disabled=!query.value&&!active.length;
+    }
+    query.oninput=update;
+    for(const select of filters.values())select.onchange=update;
+    clear.onclick=()=>{
+      query.value='';
+      for(const select of filters.values())select.value='';
+      update();query.focus();
+    };
+    update();
+  }
+}
+function experienceScript(flags,records=false){
   const scripts=[mountExperience];
+  if(records)scripts.push(mountRecordSearch);
   if(flags.lightbox)scripts.push(mountViewer);
   if(flags.stay)scripts.push(mountStay);
   return scripts.map(fn=>'('+fn.toString()+')(document);').join('\n');

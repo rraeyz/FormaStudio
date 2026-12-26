@@ -152,3 +152,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Eski blog_extra şemasını ve sırası değişen bölümleri sınayarak güncelle.
 
 - [x] Koleksiyon özel alanlarında kayıt, geri yükleme, görünürlük ve geri almayı doğrula.
+
+- [x] Kart aramasını tek HTML, statik ZIP ve kaynak paketinde sına.

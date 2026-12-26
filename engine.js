@@ -150,7 +150,7 @@ function renderBlock(b,id,p,articles){
   }
   const feed=kind==='articles'&&b.rows.some(row=>articles?.get(row)?.hosted)?`<!--feed:${id}-->`:'';
   const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
-  return `<section id="${id}" class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${feed}${body}</div></section>`;
+  return `<section id="${id}"${hasRecordSearch(b)?' data-record-search':''} class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${feed}${body}</div></section>`;
 }
 function render(project,index=0,standalone=false,runtime="inline",articles){
   const p=project.version?project:migrate(project);
@@ -161,11 +161,12 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
-  const dynamic=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length))||enabled.length||opts.film||(opts.notice&&opts.deadline);
+  const records=q.blocks.some(hasRecordSearch);
+  const dynamic=records||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length))||enabled.length||opts.film||(opts.notice&&opts.deadline);
   const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
   const enhanced=edition||styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
   const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer></script>':
-    '<script>'+experienceScript(flags)+'</script>';
+    '<script>'+experienceScript(flags,records)+'</script>';
   const end=opts.deadline+'+03:00';
   const clock=opts.deadline&&Number.isFinite(Date.parse(end))?`<time datetime="${esc(end)}"></time>`:'';
   const notice=opts.notice.trim()?`<div class="announcement">${esc(opts.notice)}${clock}</div>`:'';
@@ -464,6 +465,15 @@ ${q.blocks.some(b=>b.kind==='articles'&&b.rows.some(r=>!r.hidden&&(r.articleBody
 .articles .post-tags{display:flex;flex-wrap:wrap;gap:8px}.post-tags span{padding:3px 10px;border:1px solid currentColor}
 .articles .post-link,.articles .post-full summary{font:600 16px/1.5 system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .articles .post-link{display:inline-block;padding:8px 0}.articles .post-full p{margin-top:1em}.articles article>div{min-width:0}`:''}
+${records?`
+[data-record-search] [hidden]{display:none!important}
+.record-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 26px;font:normal 16px/1.5 system-ui;min-width:0}
+.record-search :is(input,select,button){font:inherit;min-width:0;max-width:100%;background:transparent;border:1px solid currentColor;color:inherit;border-radius:5px;padding:10px 12px}
+.record-search input{flex:2 1 220px}.record-search input::placeholder{color:inherit;opacity:.85}
+.record-search select{flex:1 1 155px}.record-search option{background:white;color:#161616}
+.record-search button{cursor:pointer}.record-search button:disabled{opacity:.55;cursor:default}
+@media(max-width:560px){.record-search select,.record-search input{flex-basis:100%}}
+.record-search span{font-size:14px}.record-search :focus-visible{outline:3px solid currentColor;outline-offset:3px}`:''}
 ${q.blocks.some(b=>b.recordFields?.some(field=>field.visible))?`
 .module .record-fields{display:block;font:normal 15px/1.5 system-ui;margin:16px 0;min-width:0;text-align:start;overflow-wrap:anywhere}
 .module .record-fields>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;border-top:1px solid currentColor;padding:8px 0}

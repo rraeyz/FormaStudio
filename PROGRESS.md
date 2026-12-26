@@ -256,3 +256,6 @@ service.js, tests/service.mjs, tests/publishing.py ve kurulum belgeleri güncell
 
 ### Koleksiyon alanları
 model.js, editor.js, engine.js, layers.js, studio.css, tests/service.mjs, tests/records.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (411) ve python tests/records.py Chromium, Firefox, WebKit geçti. İlk aşamada kayıtlar bölüm içinde. Sırada yayınlanan kartları başlık ve özel alan değerlerine göre arama ve süzme var.
+
+### Kart arama ve filtreleri
+model.js, editor.js, engine.js, experience.js, export.js, tests/records.py ve tests/service.mjs güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (412), python tests/records.py üç motorda, FORMA_BROWSER=firefox FORMA_TEST_FILES=1 python tests/records.py, Chromium blog ve Firefox publishing geçti. Arama yalnızca bölüm içi. Sonraki iş özel alanlı kayıtlar için detay sayfaları. model.js articleFiles ve export.js siteEntries adres çakışma kurallarını koruyarak önce yayınlanabilir kayıtların benzersiz adreslerini ve taslak gizliliğini sına. Ortak veri kaynakları henüz uygulanmadı.

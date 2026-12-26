@@ -277,3 +277,5 @@ Yayından kaldırma için 409 Node testi ve tests/publishing.py üç motorda ge�
 410 Node testi geçti. tests/service.mjs eski tablo geçişi, eksik kaynak ve kaynağın dönüşünü sınadı. tests/publishing.py Chromium, Firefox ve WebKit ile yeni bölüm eklenmiş ikinci sunucu paketini eski SQLite veritabanında açtı ve panel yazısı kartının ve geri dönüş bağlantısının ikinci bölüme geçtiğini doğruladı.
 
 411 Node testi geçti. tests/records.py üç motorda kayıt, JSON yedeğinden açma, silme ve geri alma, dokuz genişlikte HTML kartı ve gizli değerleri doğruladı. Node testi statik, kaynak ve sunucu paketlerinde gizli değerleri taradı. Chromium paneli, 390 ve 1440 piksel kartları incelendi.
+
+412 Node testi geçti. tests/records.py Chromium, Firefox, WebKit ile tek HTML üzerinde arama, alan filtresi, boş sonuç, temizleme ve odak kontrolünü doğruladı. Aynı üç motorda statik ve kaynak ZIP açılarak arama sınandı. Firefox doğrudan yerel dosya modunda da geçti. Chromium mobil ve geniş ekran arama görselleri incelendi. tests/blog.py Chromium, tests/publishing.py Firefox geçti.

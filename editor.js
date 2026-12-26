@@ -168,6 +168,7 @@ function refresh(sync=true,reset=false){
       attachPreviewEditor(doc);
       attachLayerMarquee(doc);
       paintLayers(doc);
+      if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.stay'))mountStay(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
@@ -450,6 +451,8 @@ function collectionPanel(block,edit){
     next.open=true;
     next.querySelector('summary').focus({preventScroll:true});
   }
+  if(block.kind!=='shop')box.append(select('Kartlarda arama',hasRecordSearch(block)?'on':'off',
+    {off:'Kapalı',on:'Arama ve filtreleri göster'},value=>commit(b=>b.recordSearch=value==='on')));
   for(const [i,definition] of definitions.entries()){
     const item=el('div','','tile');
     const name=field('Alan adı',definition.label,()=>{});

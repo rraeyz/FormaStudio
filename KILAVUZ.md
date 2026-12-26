@@ -368,3 +368,11 @@ Bölümler sekmesinde bir kart bölümünü seçip **Koleksiyon alanları** baş
 **Yalnızca projede** seçili alanlar proje yedeğine dahildir. Site ziyaretçileri bunları göremez. Yedeği paylaşmadan önce iç bilgileri kontrol et. **Kartta göster** seçersen dolu değerler görünür kartlarda yayımlanır. Alan adını güncellemek değerleri korur. Alanı silmek bütün öğelerdeki karşılıklarını kaldırır. Geri alma ile geri getirebilirsin.
 
 [Telefonda özel alanlı yazı kartı](docs/koleksiyon-karti.png)
+
+### Koleksiyonda arama ve filtreleme
+
+**Koleksiyon alanları** içinde **Kartlarda arama** ayarını aç. Ziyaretçiler bölümdeki başlıkları, açıklamaları ve yayımlanmış özel alan değerlerini arayabilir. Türkçe karakterler için örneğin “doğuya” veya “doguya” yazılabilir. Birden fazla kelime yazıldığında kartın her kelimeyle eşleşmesi gerekir.
+
+İki ile otuz arasında farklı değeri bulunan ve her değeri en çok 64 karakter olan açık alanlar seçim kutusu olarak sunulur. Aynı anda birkaç filtre seçilebilir. **Temizle** tüm sonuçları geri getirir. Ürün vitrini kendi mağaza filtrelerini kullanır.
+
+[Mobil arama görünümü](docs/koleksiyon-arama.png)

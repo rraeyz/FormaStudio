@@ -99,7 +99,7 @@ function siteEntries(project,posts){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
-    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags));
+    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags,p.pages.some(page=>page.blocks.some(hasRecordSearch))));
     entries.set(file,html);
   });
   for(const post of articles.values()){

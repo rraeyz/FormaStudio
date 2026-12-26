@@ -286,3 +286,18 @@ test('Koleksiyon alanları yedekte korunur ve yalnızca açık değerler yayıml
   b.recordFields.push(b.recordFields[0]);
   assert.throws(()=>verifyProject(p),/Koleksiyon/);
 });
+
+test('Kart arama kodu yalnızca etkinleştirildiğinde yüklenir ve alt sayfada çalışacak pakete girer',()=>{
+  const {newPage,sourceEntries}=runInNewContext(source+'\n;({newPage,sourceEntries})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const p={...fresh(4),inbox:true};
+  assert.doesNotMatch(siteEntries(p).get('experience.js')||'',/mountRecordSearch/);
+  p.pages.push({...newPage('Rotalar','features'),slug:'rotalar'});
+  p.pages[1].blocks[1].recordSearch=true;
+  const files=siteEntries(p);
+  assert.doesNotMatch(files.get('index.html'),/data-record-search/);
+  assert.match(files.get('rotalar.html'),/data-record-search/);
+  assert.match(files.get('experience.js'),/mountRecordSearch/);
+  assert.match(sourceEntries(p).get('js/experience.js'),/mountRecordSearch/);
+  assert.match(serverEntries(p).get('public/experience.js'),/mountRecordSearch/);
+});
