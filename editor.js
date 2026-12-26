@@ -542,6 +542,8 @@ function designLockPanel(p){
   return group;
 }
 function designPanel(p){
+  const limits=el('details','','card-limits site-limits');
+  cardLimitFields(limits,null);
   const grid=el('div','','grid');
   layouts.forEach((v,i)=>{
     const b=button(v,()=>change(n=>{n.layout=v;n.composition='standard';}),v===p.layout&&(!p.composition||p.composition==='standard')?'active':'');b.prepend(thumbnail(i));grid.append(b);
@@ -578,7 +580,7 @@ function designPanel(p){
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
-    el('hr'),designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
+    el('hr'),limits,designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Kilitlenmemiş tasarım tercihleri değişebilir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),

@@ -218,3 +218,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Kapak ve alt bilgi
 405 Node testi geçti. tests/design_locks.py Chromium, Firefox ve WebKit üzerinde altı kilidi, beş alt bilgi biçimini 320/390/768/1024/1440 pikselde ve klavye ile [dizin bağlantısını](docs/directory-footer.png) doğruladı. Chromium tests/browser.py ve tests/layouts.py (792 kontrol) geçti.
+
+### Site sınırları
+406 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit üzerinde sınırları uygulama, sıfırlama, geri alma, yeniden açma ve HTML çıktısında ortak değerlerle özel değerleri yan yana 540/541, 890/891 ve 1121 pikselde doğruladı.

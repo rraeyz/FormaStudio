@@ -46,7 +46,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Kart başına telefon ve tablet sınırları.
 - [x] Projede yeniden kullanılabilir kart biçimleri.
 - [x] Serbest ızgara çubuğunda kenar yakalama.
-- [ ] Tuvalde yakalama, özellik denetçisi, bileşen varyantları ve site genelinde kırılımlar.
+- [x] Kart ve bölüm boşlukları için site genelinde ekran sınırları.
+- [ ] Tuvalde yakalama, özellik denetçisi, bileşen varyantları ve genel menü kırılımları.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
 ## P3 · Tasarım

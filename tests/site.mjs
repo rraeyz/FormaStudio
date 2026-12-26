@@ -522,3 +522,17 @@ test('Kapak düzeni ve alt bilgi üretim, hazır stil ve yedek dönüşünde ba�
   assert.ok(variants(p).every(v=>v.layout!==p.layout&&v.footer==='directory'));
   assert.equal(verifyProject({...p,footer:'bad'}).footer,'auto');
 });
+
+test('Site sınırları kart ve bölüm aralıklarına uygulanır, kart sınırları önceliklidir',()=>{
+  const p=fresh(0),section=p.pages[0].blocks[1];
+  p.siteBreaks={phone:580,tablet:940};
+  section.phonePad=3;section.tabletPad=9;
+  for(const r of section.rows)r.cardStyle={phone:{title:17},tablet:{title:23}};
+  section.rows[0].cardBreaks={phone:712,tablet:1111};
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  const html=render(clean);
+  assert.ok(html.includes('@media(min-width:581px) and (max-width:940px){#part-1{padding-block:clamp(20px,9vw'));
+  assert.ok(html.includes('@media(max-width:580px){#part-1 .rows>[data-row="1"]'));
+  assert.ok(html.includes('@media(max-width:712px){#part-1 .rows>[data-row="0"]'));
+  assert.deepEqual(structuredClone(verifyProject({...p,siteBreaks:{phone:800,tablet:400}}).siteBreaks),{phone:680,tablet:1024});
+});

@@ -80,3 +80,6 @@ Teknik özellikler, bakım ve teslimat bilgileri kartta açılabilir, hızlı g�
 
 ### Kapak ve alt bilgi
 Tasarım üretirken kapak düzeni ve alt bilgi biçimi ayrı korunabilir. Beş alt bilgi biçimine otomatik menü uyumu eşlik eder.
+
+### Site ekran sınırları
+Kart biçimleri ve bölüm boşlukları için tüm sayfalarda ortak telefon ve tablet üst sınırı eklendi. Kart bazında geçersiz kılınabilir.

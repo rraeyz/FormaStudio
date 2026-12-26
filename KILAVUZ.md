@@ -306,3 +306,6 @@ Bölümlerden mağaza bölümünü seç. Ürün ayrıntılarını açıp teknik 
 
 ### Kapak ve alt bilgi kilitleri
 Tasarım sekmesinde **Kapak düzeni tercihi** sayfa kompozisyonunu ve yerleşimi korur. Yazı tipi, çizim ve renk ayrı seçimlerdir. **Alt bilgi biçimi** ile bağlantı dizini, sade, teknik, ortalanmış veya koyu şerit seçebilirsin. Menüyle uyumlu seçeneğinde kilidi açtığında yeni tasarım mevcut alt bilgi biçimini sabitler. Alt bilgi dizini tek sayfada bölümlere, çok sayfalı pakette sayfalara gider. Kilitler elle düzenlemeyi engellemez.
+
+### Site genelinde ekran sınırları
+Tasarım sekmesinde **Site genelinde ekran sınırları** bölümünü aç. Telefon için 320–960 piksel, tablet için daha büyük ve en çok 1920 piksel seç. Sınır değerleri aralığa dahildir. Tüm sayfaların kart biçimleri ve bölüm boşlukları bu ayarı kullanır. Ayrı sınır tanımlı bir kartın ortak ayarlara dönmesi için Katmanlar içinde kartı seç, Öğe biçimi altında **Site sınırlarını kullan** düğmesine bas. Menü ve temel yerleşim eşikleri değişmez.

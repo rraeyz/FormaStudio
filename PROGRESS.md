@@ -200,3 +200,6 @@ model.js, editor.js, engine.js ve experience.js güncellendi. node build.mjs ve 
 
 ### Kapak ve alt bilgi
 model.js, editor.js, engine.js, tests/site.mjs ve tests/design_locks.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (405) geçti. python tests/design_locks.py üç motorda, tests/browser.py ve tests/layouts.py Chromium üzerinde geçti. Kilitler şablon üretimindeki tercihleri korur. Sonraki adım site genelinde kart biçimleri ve bölüm boşluklarının telefon ve tablet sınırları.
+
+### Site sınırları
+model.js, layers.js, editor.js ve engine.js içinde siteBreaks alanı varsayılan kart ve bölüm aralıklarını yönetir. tests/editor.mjs DOM modeli, tests/site.mjs ve tests/inspector.py güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (406) ve python tests/inspector.py üç tarayıcıda geçti. Menü kapsam dışı. Sıradaki adım WebKit'te önizlemenin betik kısıtını koruyarak editör üzerinden seçim yapma.

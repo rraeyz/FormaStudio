@@ -534,7 +534,7 @@ function scheduleError(s){
   return '';
 }
 function studioOptions(p){
-  return {shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables:p.book===true&&p.tables===true&&p.sector==='Restoran & kafe',inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
+  return {...(p.siteBreaks?{siteBreaks:cardBreaks(p.siteBreaks)}:{}),shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables:p.book===true&&p.tables===true&&p.sector==='Restoran & kafe',inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',

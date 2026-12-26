@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 class Element {
+  get firstElementChild(){return this.children[0]??null;}
   constructor(tag){this.tag=tag;this.value='';this.dataset={};this.children=[];this.style={};this.classList={toggle(){}};}
   prepend(...nodes){this.children.unshift(...nodes);}
   append(...nodes){this.children.push(...nodes);}

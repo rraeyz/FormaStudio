@@ -216,8 +216,8 @@ function layerInspector(rows){
     const width={base:'100%',tablet:'768px',phone:'390px'}[value];
     document.querySelector('[data-width="'+width+'"]')?.click();
     const selected=rows.filter(row=>layerSelection.has(row.layerId));
-    if(value!=='base'&&selected.some(r=>r.cardBreaks)){
-      const limits=selected.map(row=>cardBreaks(row.cardBreaks));
+    if(value!=='base'&&(current().siteBreaks||selected.some(r=>r.cardBreaks))){
+      const limits=selected.map(row=>cardBreaks(row.cardBreaks||current().siteBreaks));
       const max=Math.min(...limits.map(item=>item[value]));
       const min=value==='phone'?320:Math.max(...limits.map(item=>item.phone))+1;
       if(min<=max){
@@ -499,10 +499,12 @@ function gridInspector(page){
 }
 
 function cardLimitFields(panelBox,selection){
-  const pairs=selection.map(r=>cardBreaks(r.cardBreaks));
+  const site=selection===null;
+  const defaults=cardBreaks(current().siteBreaks);
+  const pairs=site?[defaults]:selection.map(r=>cardBreaks(r.cardBreaks||defaults));
   const form=el('form'),inputs={};
-  const caption=el('summary','Ekran sınırları');
-  const message=el('p','Yalnızca seçili kartların biçimini etkiler. Sınırlar aralığa dahildir.');
+  const caption=el('summary',site?'Site genelinde ekran sınırları':'Ekran sınırları');
+  const message=el('p',site?'Tüm sayfalarda kart biçimlerini ve bölüm boşluklarını etkiler. Özel sınırı olan kartlar ve menü düzeni değişmez.':'Yalnızca seçili kartların biçimini etkiler. Sınırlar aralığa dahildir.');
   panelBox.replaceChildren(caption,message,form);
   for(const [key,title,min,max] of [['phone','Telefon üst sınırı',320,960],['tablet','Tablet üst sınırı',321,1920]]){
     const same=pairs.every(pair=>pair[key]===pairs[0][key]);
@@ -518,6 +520,11 @@ function cardLimitFields(panelBox,selection){
       inputs.tablet.reportValidity();return;
     }
     change((p,q)=>{
+      if(site){
+        if(reset)delete p.siteBreaks;
+        else p.siteBreaks=limits;
+        return;
+      }
       for(const b of q.blocks)for(const row of b.rows)if(layerSelection.has(row.layerId)){
         if(reset)delete row.cardBreaks;
         else row.cardBreaks={...limits};
@@ -528,7 +535,7 @@ function cardLimitFields(panelBox,selection){
   }
   form.onsubmit=event=>{event.preventDefault();apply(false);};
   const save=el('button','Sınırları uygula','primary wide');
-  const reset=button('680 ve 1024 px değerlerine dön',()=>apply(true),'wide');
+  const reset=button(!site&&current().siteBreaks?'Site sınırlarını kullan':'680 ve 1024 px değerlerine dön',()=>apply(true),'wide');
   reset.type='button';
   form.append(save,reset);
 }
@@ -551,7 +558,7 @@ function cardPresetFields(container,selection){
     label.append(name);form.append(label,el('button','Biçimi kaydet','wide'));
     form.onsubmit=e=>{
       e.preventDefault();
-      const variants=cardPresets([...presets,{...selection[0],name:name.value}]);
+      const variants=cardPresets([...presets,{...selection[0],cardBreaks:selection[0].cardBreaks||current().siteBreaks,name:name.value}]);
       if(variants.length===presets.length){
         status.textContent='Boş veya kullanılmış bir ad girdin.';name.focus();return;
       }
