@@ -124,10 +124,40 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
         login(p,password)
         expect(p.locator("#panel")).to_be_visible()
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert p.request.post(site+"/api/owner/request-password-reset",headers=headers,data={"email":email}).status==404
+        def request_link():
+            link=subprocess.check_output(["node","baslat.mjs","--parola-yenile"],cwd=root,text=True,timeout=15).strip()
+            assert link.startswith(panel+"#yenile=")
+            return link
+        first=request_link()
+        latest=request_link()
+        reset=new_tab()
+        password=secrets.token_urlsafe(24)
+        def submit_reset(link):
+            reset.goto(link)
+            expect(reset.locator("#resetOwner")).to_be_visible()
+            assert "#" not in reset.url
+            reset.locator("#resetPassword").fill(password)
+            reset.locator("#resetConfirm").fill(password)
+            reset.locator("#resetOwner button").click()
+        submit_reset(first)
+        expect(reset.locator("#status")).to_contain_text("yenilenemedi")
+        assert p.request.get(api).ok
+        reset.goto("about:blank")
+        submit_reset(latest)
+        expect(reset.locator("#status")).to_contain_text("Parola yenilendi")
+        assert p.request.get(api).status==401
+        reset.goto("about:blank")
+        submit_reset(latest)
+        expect(reset.locator("#status")).to_contain_text("yenilenemedi")
+        login(p,password)
+        expect(p.locator("#panel")).to_be_visible()
+        if customers:
+            assert client.request.get(site+"/api/customer").json()["customer"]["email"]==email
     finally:
         server.terminate()
         server.wait(timeout=8)
-        env=dict(os.environ,FORMA_DB=str(root/"yerel-veri/site.sqlite"),FORMA_ADMIN_KEY=master,FORMA_OWNER_SECRET="")
+    env=dict(os.environ,FORMA_DB=str(root/"yerel-veri/site.sqlite"),FORMA_ADMIN_KEY=master,FORMA_OWNER_SECRET="")
     result=subprocess.run(["node","server.mjs"],cwd=root,env=env,capture_output=True,timeout=8)
     assert result.returncode!=0 and "oturum sırrı eksik" in result.stderr.decode()
     browser.close()

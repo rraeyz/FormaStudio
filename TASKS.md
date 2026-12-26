@@ -135,3 +135,6 @@ Yerel sihirbazda isteğe bağlı parolalı site sahibi, müşteri oturumundan ay
 
 ### Etkin yönetici oturumları
 Site sahibi diğer oturumları tarayıcı ve saat bilgisiyle ayırt edip tek tek kapatabilir. Görevliler ve müşteriler listeye erişemez.
+
+### Yerel parola yenileme
+Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme sonrası tüm sahip oturumlarını kapatma doğrulandı. Harici e-posta servisi gerekmez.

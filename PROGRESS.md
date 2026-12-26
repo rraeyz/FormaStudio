@@ -232,3 +232,6 @@ service.js ve kurulum çıktısı, tests/owner.py ve CI güncellendi. node build
 
 ### Etkin oturumlar
 service.js içinde Better Auth oturum listeleme ve kapatma panelle bağlandı. Oturum belirteçleri liste yanıtına eklenmiyor. node build.mjs, node --test test.mjs tests/*.mjs (408) ve python tests/owner.py üç motorda geçti. Sırada yerel yönetici için tek kullanımlık parola kurtarma var.
+
+### Yerel parola yenileme
+service.js içindeki yerel başlatıcı ve yönetim paneli Better Auth yenileme bağlantılarını kullanıyor. node build.mjs, node --test test.mjs tests/*.mjs (408), python tests/owner.py üç motorda geçti. Kurtarma komutu yerel kurulumla sınırlı. Sırada sunuculu site yazılarının panelden düzenlenmesi, taslak ve revizyonların yayımlanmış içerikten ayrılması var.

@@ -1,7 +1,8 @@
 // Functions in this file are also serialized into the optional server ZIP.
 // They must be self-contained and must never embed the editor's project state.
 // Only the local installer can provision an owner. No public registration route.
-async function ownerService(live,origin,secret,initialize){
+async function ownerService(live,origin,secret,command){
+  const initialize=command==='init',recover=command==='owner-reset';
   const {DatabaseSync}=await import('node:sqlite');
   const {readFileSync,existsSync}=await import('node:fs');
   const {createHash}=await import('node:crypto');
@@ -19,7 +20,9 @@ async function ownerService(live,origin,secret,initialize){
   const prefix='forma-owner-'+createHash('sha256').update(secret).digest('hex').slice(0,16);
   const options={database:db,baseURL:origin,basePath:'/api/owner',secret,appName:'Site sahibi',
     telemetry:{enabled:false},emailAndPassword:{enabled:true,minPasswordLength:12,maxPasswordLength:128,
-      disableSignUp:!initialize,autoSignIn:false},
+      disableSignUp:!initialize,autoSignIn:false,revokeSessionsOnPasswordReset:true,
+      resetPasswordTokenExpiresIn:900,
+      ...(recover?{sendResetPassword:async({token})=>{link=origin+'/panel.html#yenile='+encodeURIComponent(token);}}:{})},
     session:{expiresIn:8*3600,disableSessionRefresh:true},
     advanced:{cookiePrefix:prefix,useSecureCookies:origin.startsWith('https:'),
       defaultCookieAttributes:{httpOnly:true,sameSite:'strict',path:'/api'},
@@ -34,8 +37,18 @@ async function ownerService(live,origin,secret,initialize){
     db.close();
     return;
   }
-  const accounts=db.prepare('SELECT id FROM user').all();
+  const accounts=db.prepare('SELECT id,email FROM user').all();
   if(accounts.length!==1)throw Error('Tek bir site sahibi gerekli.');
+  let link;
+  if(recover){
+    if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('Bu işlem yalnızca yerel kurulumda kullanılabilir.');
+    db.exec("DELETE FROM verification WHERE identifier LIKE 'reset-password:%'");
+    await auth.api.requestPasswordReset({body:{email:accounts[0].email}});
+    db.close();
+    if(!link)throw Error('Yenileme bağlantısı oluşturulamadı.');
+    console.log(link);
+    return;
+  }
   async function active(req){
     const result=await auth.api.getSession({headers:fromNodeHeaders(req.headers)});
     return result?.user.id===accounts[0].id;
@@ -72,7 +85,7 @@ async function ownerService(live,origin,secret,initialize){
   }
   async function route(req,res,json){
     if(req.url==='/api/owner/sessions')return manageSessions(req,json);
-    if(req.method!=='POST'||!['/api/owner/sign-in/email','/api/owner/sign-out','/api/owner/change-password'].includes(req.url))
+    if(req.method!=='POST'||!['/api/owner/sign-in/email','/api/owner/sign-out','/api/owner/change-password','/api/owner/reset-password'].includes(req.url))
       return json(404,{error:'Bulunamadı.'});
     if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
       return json(403,{error:'Site adresi doğrulanamadı.'});
@@ -316,14 +329,15 @@ async function runService(){
     throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
   }
   const [, ,command,id]=process.argv;
-  if(command&&command!=='init'){
+  if(command==='owner-reset'&&!process.env.FORMA_OWNER_SECRET)throw Error('Parolalı site sahibi tanımlanmamış.');
+  if(command&&command!=='init'&&command!=='owner-reset'){
     if(command==='key')console.log(randomUUID()+randomUUID());
     else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
   }
   const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
-  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command==='init'):null;
-  if(command==='init'){db.close();return;}
+  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command):null;
+  if(command==='init'||command==='owner-reset'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
   const staffDigest=key=>createHmac('sha256',admin).update('staff:'+key).digest('hex');
   const staffLookup=db.prepare('SELECT id,name,role FROM staff_keys WHERE digest=? AND expires>?');
@@ -1435,7 +1449,25 @@ function operatorUI(){
       if(state.active)await refresh();
     }catch{$('status').textContent='Oturum kontrol edilemedi. Sayfayı yenile.';}
   }
-  sessionCheck();
+  let resetToken=new URLSearchParams(location.hash.slice(1)).get('yenile');
+  if(resetToken){
+    history.replaceState(null,'',location.pathname);
+    $('login').hidden=true;
+    $('resetOwner').hidden=false;
+    $('resetPassword').focus();
+  }else sessionCheck();
+  submit('resetOwner',async()=>{
+    const newPassword=$('resetPassword').value;
+    if(newPassword!==$('resetConfirm').value)throw Error('Parolalar uyuşmuyor.');
+    try{await ownerAction('reset-password',{token:resetToken,newPassword});}
+    catch{throw Error('Parola yenilenemedi. Bağlantının süresini ve sunucuya erişimi kontrol et.');}
+    resetToken=null;
+    $('resetOwner').hidden=true;
+    $('login').hidden=false;
+    $('status').textContent='Parola yenilendi. Tüm oturumlar kapatıldı.';
+    await sessionCheck();
+    $('ownerEmail').focus();
+  });
 
   $('query').oninput=()=>{
     revision++;clearTimeout(timer);
@@ -1454,13 +1486,13 @@ button,summary{cursor:pointer;font-weight:600}
 button:hover{background:#e2f4ee}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #007d73;outline-offset:3px}
 form button,article button:first-of-type{background:#106458;color:white;border-color:transparent}
 form button:hover,article button:first-of-type:hover{background:#08463f}
-article,#login,#ownerLogin,#inventory{background:white;padding:22px;border:1px solid #d6e0df;border-radius:10px}
+article,#resetOwner,#login,#ownerLogin,#inventory{background:white;padding:22px;border:1px solid #d6e0df;border-radius:10px}
 article{min-width:0}article details{border-top:1px solid #d6e0df;padding-top:12px;margin-top:16px}
 article summary{color:#106458;font-size:14px}article ol{padding-left:22px}article li+li{margin-top:8px}article :is(input,button){margin:8px 6px 0 0}
 h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}
 h3{font-size:21px;letter-spacing:-.02em;margin:10px 0 4px}
 header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
-#ownerLogin,#login,#ownerChange{max-width:440px;margin:24px 0}#security,#sessions{margin-bottom:18px}
+#resetOwner,#ownerLogin,#login,#ownerChange{max-width:440px;margin:24px 0}#security,#sessions{margin-bottom:18px}
 #sessionList{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
 #sessionList li{padding:16px;background:white;border:1px solid #c8d6d3;border-radius:8px}
 #sessionNotice,#sessionList button{margin-top:10px}
@@ -1507,10 +1539,17 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 #numbers b{font-size:18px}#inventory{margin-bottom:20px}}
 </style>
 <header><strong id="brand"></strong><h1>İşletme paneli</h1><p id="status" role="status"></p></header>
+<form id="resetOwner" hidden method="post"><h2>Site sahibi parolasını yenile</h2>
+<p>Yeni parola kaydedildiğinde tüm site sahibi oturumları kapatılır.</p>
+<label>Yeni parola · en az 12 karakter<input id="resetPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
+<label>Yeni parolayı yinele<input id="resetConfirm" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
+<button>Yeni parolayı kaydet</button><p><a href="/panel.html">Girişe dön</a></p></form>
 <form id="ownerLogin" hidden method="post"><h2>Site sahibi</h2>
 <label>E-posta<input id="ownerEmail" type="email" required autocomplete="username"></label>
 <label>Parola<input id="ownerPassword" type="password" required autocomplete="current-password"></label>
-<button>Oturum aç</button></form>
+<button>Oturum aç</button>
+<details><summary>Parolamı unuttum</summary>
+<p>Site çalışırken sunucuda paket klasöründe yeni bir terminal aç. <code>node baslat.mjs --parola-yenile</code> komutunu çalıştır. Bağlantıyı aynı bilgisayarda 15 dakika içinde aç ve kimseyle paylaşma.</p></details></form>
 <form id="login" method="post"><label><span id="keyLabel">Yönetim anahtarı</span><input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
 <p id="identity"></p>
@@ -1950,7 +1989,10 @@ async function localStart(){
     FORMA_ADMIN_KEY:local.FORMA_ADMIN_KEY,FORMA_DB:'./yerel-veri/site.sqlite',PAYTR_MODE:'test',FORMA_MAIL_MODE:'off'};
   if(local.FORMA_OWNER_SECRET)env.FORMA_OWNER_SECRET=local.FORMA_OWNER_SECRET;
   if(local.FORMA_CUSTOMER_SECRET)env.FORMA_CUSTOMER_SECRET=local.FORMA_CUSTOMER_SECRET;
-  const child=spawn(process.execPath,['server.mjs'],{env,stdio:'inherit'});
+  const recovery=process.argv[2]==='--parola-yenile';
+  if(process.argv.length>2&&!recovery)throw Error('node baslat.mjs [--parola-yenile]');
+  const args=recovery?['server.mjs','owner-reset']:['server.mjs'];
+  const child=spawn(process.execPath,args,{env,stdio:'inherit'});
   for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>child.kill(signal));
   child.on('exit',code=>{process.exitCode=code||0;});
 }
