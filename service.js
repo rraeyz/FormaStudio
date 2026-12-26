@@ -231,12 +231,13 @@ async function runService(){
     throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
   }
   const [, ,command,id]=process.argv;
-  if(command){
+  if(command&&command!=='init'){
     if(command==='key')console.log(randomUUID()+randomUUID());
     else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
   }
   const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
+  if(command==='init'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
   const staffDigest=key=>createHmac('sha256',admin).update('staff:'+key).digest('hex');
   const staffLookup=db.prepare('SELECT id,name,role FROM staff_keys WHERE digest=? AND expires>?');
@@ -1571,6 +1572,172 @@ button[data-buy]{scroll-margin-top:120px}button[data-favorite][hidden]{display:n
 .requests button:disabled{opacity:.5;cursor:default}
 #basket{padding-left:18px}#basket button{min-width:40px;min-height:40px;padding:4px 9px}button[data-buy]:disabled{opacity:.6;cursor:default}
 `;
+// Packaged only with the standalone Node server. No installer route on the site.
+async function localInstaller(){
+  const {createServer}=await import('node:http');
+  const {randomBytes}=await import('node:crypto');
+  const {execFileSync}=await import('node:child_process');
+  const {readFileSync,writeFileSync,mkdirSync,existsSync,rmSync}=await import('node:fs');
+  const {dirname,resolve}=await import('node:path');
+  const root=dirname(resolve(process.argv[1]));
+  process.chdir(root);
+  if(Number(process.versions.node.split('.')[0])<24)throw Error('Kurulum için Node.js 24 veya üstü gerekli.');
+  await import('node:sqlite');
+  const config=JSON.parse(readFileSync('config.json','utf8'));
+  for(const name of ['server.mjs','public/index.html','public/panel.html'])
+    if(!existsSync(name))throw Error('Eksik paket dosyası · '+name);
+  if(config.customers){
+    try{await import('better-auth');await import('nodemailer');}
+    catch{throw Error('Müşteri hesapları için önce npm install --omit=dev --ignore-scripts çalıştır.');}
+  }
+  const folder='yerel-veri';
+  const target=resolve(folder,'site.sqlite');
+  if(existsSync(folder)||existsSync('requests.sqlite'))
+    throw Error('Bu klasörde kurulum veya veri var. Mevcut verileri korumak için paketi boş bir klasöre çıkar.');
+  const restore=existsSync('yedek.sqlite');
+  const secret=()=>randomBytes(32).toString('hex');
+  const ticket=secret(),expires=Date.now()+600000;
+  async function portAvailable(port){
+    const {createServer}=await import('node:net');
+    return new Promise(resolve=>{
+      const probe=createServer(socket=>socket.destroy());
+      probe.once('error',()=>resolve(false));
+      probe.listen(port,'127.0.0.1',()=>probe.close(()=>resolve(true)));
+    });
+  }
+  let base,busy=false;
+  function initialize(port,useBackup){
+    const admin=secret();
+    const vars={PORT:String(port),BIND_HOST:'127.0.0.1',PUBLIC_ORIGIN:'http://127.0.0.1:'+port,
+      FORMA_ADMIN_KEY:admin,FORMA_DB:'./yerel-veri/site.sqlite',PAYTR_MODE:'test',FORMA_MAIL_MODE:'off'};
+    if(config.customers)vars.FORMA_CUSTOMER_SECRET=secret();
+    const run=(...args)=>execFileSync(process.execPath,['server.mjs',...args],
+      {env:{...vars,FORMA_DB:target},stdio:'pipe',timeout:30000});
+    mkdirSync(folder,{mode:0o700});
+    try{
+      if(useBackup)run('restore','yedek.sqlite');
+      run('init');
+      writeFileSync(resolve(folder,'ayarlar.env'),Object.entries(vars).map(([k,v])=>k+'='+v).join('\n')+'\n',
+        {flag:'wx',mode:0o600});
+      return {admin,site:vars.PUBLIC_ORIGIN};
+    }catch(error){
+      rmSync(folder,{recursive:true,force:true});
+      throw error;
+    }
+  }
+  function ui(){
+    const get=id=>document.getElementById(id);
+    const token=location.hash.slice(1);
+    history.replaceState(null,'','/');
+    if(!token){
+      get('notice').textContent='Terminaldeki tam bağlantıyı aç.';
+      get('form').hidden=true;
+    }
+    get('form').onsubmit=async e=>{
+      e.preventDefault();
+      get('save').disabled=true;
+      get('notice').textContent='Veritabanı hazırlanıyor…';
+      try{
+        const response=await fetch('/kur',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+          body:JSON.stringify({port:get('port').valueAsNumber,restore:get('restore').checked})});
+        if(response.status===409){
+          get('notice').textContent='Bağlantı noktası kullanımda. Başka bir numara seç.';
+          get('save').disabled=false;
+          return;
+        }
+        if(!response.ok)throw Error();
+        const data=await response.json();
+        get('form').hidden=true;
+        get('result').hidden=false;
+        get('notice').textContent='Kurulum tamamlandı. Site henüz çalışmıyor.';
+        get('key').value=data.admin;
+        get('address').textContent=data.site+'/panel.html';
+        get('key').focus();
+      }catch{
+        get('notice').textContent='Kurulum tamamlanamadı. Bağlantının süresini, yedeği ve klasör izinlerini kontrol et.';
+        get('save').disabled=false;
+      }
+    };
+    get('hide').onclick=()=>{get('key').value='';get('credentials').hidden=true;};
+    window.onpagehide=()=>{get('key').value='';};
+  }
+  const page=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yerel site kurulumu</title><style>
+*{box-sizing:border-box}body{background:#f1f5f4;color:#173331;font:16px/1.55 system-ui;margin:0;padding:5vw}
+main{max-width:620px;margin:auto;padding:clamp(18px,4vw,44px);background:white;border:1px solid #cfddda;border-radius:12px;overflow-wrap:anywhere}
+h1{font-size:clamp(24px,5vw,36px);line-height:1.15;letter-spacing:-.04em;margin:12px 0}
+strong,#notice{color:#075d50}input,button{font:inherit;border:1px solid #859b97;padding:10px 14px;border-radius:6px}
+input:not([type=checkbox]){width:100%;display:block;margin:5px 0 16px}
+button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:disabled{opacity:.65}
+:focus-visible{outline:3px solid #ab5100;outline-offset:3px}code{display:block;background:#eef4f3;padding:10px}
+</style><main><strong>FormaStudio · Yerel kurulum</strong><h1>Siteyi bu bilgisayarda hazırla</h1>
+<p>Node.js ve SQLite hazır. Veriler yerel-veri klasörüne kaydedilir. Site yalnızca bu bilgisayardan açılır.</p>
+<p>Bu kurulumda ödeme ve e-posta gönderimi kapalıdır. Siteyi internete açmak için KURULUM.txt dosyasına bak.</p>
+<form id="form"><label>Bağlantı noktası<input id="port" type="number" min="1024" max="65535" value="3000" required></label>
+<label ${restore?'':'hidden'}><input id="restore" type="checkbox"> yedek.sqlite dosyasını geri yükle. Eski görevli erişimleri ve oturumlar silinir.</label>
+<p>${restore?'Yedek seçilmezse boş veritabanı oluşturulur.':'Yedekten dönmek için yedek.sqlite dosyasını paket klasörüne koyup kurulumu yeniden başlat.'}</p>
+<button id="save">Veritabanı ve yönetim anahtarı oluştur</button></form><p role="status" id="notice"></p>
+<section id="result" hidden><div id="credentials"><label>Site sahibinin yönetim anahtarı<input id="key" readonly autocomplete="off"></label>
+<p>Anahtarı özel olarak sakla. yerel-veri klasörünü paylaşma.</p><button id="hide">Anahtarı gizle</button></div>
+<p>Paket klasöründe şu komutu çalıştır</p><code>node baslat.mjs</code><p>Ardından işletme panelini aç</p><code id="address"></code></section></main>
+<script src="/kur.js"></script></html>`;
+  const server=createServer(async(req,res)=>{
+    const send=(status,type='',body='')=>{
+      res.writeHead(status,{'Content-Type':type||'text/plain','Cache-Control':'no-store',
+        'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
+        'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
+      res.end(body);
+    };
+    if('http://'+req.headers.host!==base)return send(403);
+    if(req.method==='GET'&&req.url==='/')return send(200,'text/html; charset=utf-8',page);
+    if(req.method==='GET'&&req.url==='/kur.js')return send(200,'text/javascript; charset=utf-8','('+ui.toString()+')()');
+    if(req.method!=='POST'||req.url!=='/kur')return send(404);
+    if(req.headers.origin!==base||req.headers.authorization!=='Bearer '+ticket||
+      req.headers['content-type']!=='application/json')return send(403);
+    try{
+      let raw='';
+      for await(const part of req){
+        raw+=part;
+        if(raw.length>512)return send(413);
+      }
+      let data;
+      try{data=JSON.parse(raw);}catch{return send(400);}
+      if(!Number.isInteger(data?.port)||data.port<1024||data.port>65535||typeof data.restore!=='boolean'||
+        data.restore&&!restore)return send(422);
+      if(Date.now()>=expires)return send(410);
+      if(busy)return send(423);
+      busy=true;
+      if(!await portAvailable(data.port)){busy=false;return send(409);}
+      const result=initialize(data.port,data.restore);
+      send(201,'application/json',JSON.stringify(result));
+      server.close();
+    }catch{busy=false;send(400);}
+  });
+  server.listen(0,'127.0.0.1',()=>{
+    base='http://127.0.0.1:'+server.address().port;
+    console.log(base+'/#'+ticket);
+    setTimeout(()=>server.close(),600000).unref();
+  });
+}
+
+async function localStart(){
+  const {readFileSync,existsSync}=await import('node:fs');
+  const {parseEnv}=await import('node:util');
+  const {dirname,resolve}=await import('node:path');
+  const {spawn}=await import('node:child_process');
+  process.chdir(dirname(resolve(process.argv[1])));
+  if(!existsSync('yerel-veri/site.sqlite'))throw Error('Yerel veritabanı bulunamadı. İlk kurulum için node kur.mjs çalıştır.');
+  let local;
+  try{local=parseEnv(readFileSync('yerel-veri/ayarlar.env','utf8'));}
+  catch{throw Error('Yerel ayarlar bulunamadı. Önce node kur.mjs çalıştır.');}
+  if(!/^\d{4,5}$/.test(local.PORT)||!local.FORMA_ADMIN_KEY)throw Error('Yerel ayarlar eksik.');
+  const env={PORT:local.PORT,BIND_HOST:'127.0.0.1',PUBLIC_ORIGIN:'http://127.0.0.1:'+local.PORT,
+    FORMA_ADMIN_KEY:local.FORMA_ADMIN_KEY,FORMA_DB:'./yerel-veri/site.sqlite',PAYTR_MODE:'test',FORMA_MAIL_MODE:'off'};
+  if(local.FORMA_CUSTOMER_SECRET)env.FORMA_CUSTOMER_SECRET=local.FORMA_CUSTOMER_SECRET;
+  const child=spawn(process.execPath,['server.mjs'],{env,stdio:'inherit'});
+  for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>child.kill(signal));
+  child.on('exit',code=>{process.exitCode=code||0;});
+}
 function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
   if(p.sector==='Sağlık & klinik'&&settings.book)settings.clinic=true;
@@ -1627,6 +1794,8 @@ function serverEntries(project){
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');
   entries.set('config.json',JSON.stringify(config,null,2));
+  entries.set('kur.mjs','await ('+localInstaller.toString()+')();');
+  entries.set('baslat.mjs','await ('+localStart.toString()+')();');
   entries.set('server.mjs',databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
@@ -1639,7 +1808,7 @@ EXPOSE 3000
 CMD ["node","server.mjs"]
 `);
   entries.set('.dockerignore','*\n!Dockerfile\n!server.mjs\n!config.json\n!public/\n!public/**\n');
-  entries.set('.gitignore','.env*\n*.sqlite*\n');
+  entries.set('.gitignore','.env*\n*.sqlite*\nyerel-veri/\n');
   entries.set('compose.yaml',`services:
   site:
     build: .
@@ -1667,7 +1836,14 @@ volumes:
 }
 `);
 
-  entries.set('KURULUM.txt',`Node.js 24 ile bu klasörde node server.mjs çalıştır.
+  entries.set('KURULUM.txt',`Yerel kurulum için Node.js 24 ile node kur.mjs çalıştır. Yazılan özel bağlantıyı bu bilgisayarda 10 dakika içinde aç.
+Yedekten başlamak için önce kendi site yedeğini yedek.sqlite adıyla paket klasörüne koy. Mevcut kurulumu değiştirme.
+Anahtarı kaydet, node baslat.mjs ile yerel siteyi aç. Durdurmak için Ctrl+C kullan.
+Yerel yedek almak için node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite çalıştır.
+yerel-veri klasörünü gizli tut. İçinde anahtarlar ve müşteri verileri var. Ödeme ve e-posta yerel başlatıcıda kapalıdır.
+
+Elle yapılandırma
+Node.js 24 ile bu klasörde node server.mjs çalıştır.
 http://127.0.0.1:3000 adresini aç. PORT ortam değişkeni ile portu değiştirebilirsin.
 Sadece yerel adrese bağlanır. İnternete açmadan önce alan adı kökünde HTTPS ters vekil yapılandır.
 PUBLIC_ORIGIN ortam değişkenine https://alan.adin yaz (sonunda eğik çizgi yok).

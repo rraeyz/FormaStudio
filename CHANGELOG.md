@@ -116,3 +116,6 @@ Site sahibi, işletme ve stok görevlerine ayrı yetkiler tanımlandı. Kişiye 
 
 ### Panel işlem geçmişi
 Site sahibi görevli adı, hedef ve zamanla birlikte son 50 başarılı panel değişikliğini görebilir. Veritabanında 500 kayıt saklanır.
+
+### Yerel kurulum sihirbazı
+Sunuculu pakette kur.mjs ve baslat.mjs eklendi. İlk site sahibi anahtarı, bağımlılık denetimi, temiz kurulum ve yedekten geri yükleme çalışıyor. İnternete açık kurulum ve parolalı ilk yönetici hesabı kapsam dışında.

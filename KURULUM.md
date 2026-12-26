@@ -275,3 +275,15 @@ Site sahibi yönetim anahtarını yalnızca kendi girişinde kullanır. HTTPS ü
 - **Site sahibi** görevli erişimlerini de yönetir. **Erişimi kaldır** sonraki sunucu isteğinden itibaren geçerlidir. Daha önce görüntülenmiş veriler uzaktan silinmez.
 
 Görevli anahtarları Studio üyeliklerinden ve mağaza müşterilerinin hesaplarından bağımsızdır. Ana yönetim anahtarını değiştirirsen bağlı anahtarlar çalışmaz. Eski ana yönetim anahtarlarını tekrar kullanma. `restore` komutuyla geri yükleme tüm görevli anahtarlarını temizler. Yetkileri yeniden oluştur.
+
+### Sunuculu siteyi yerel sihirbazla açma
+
+1. Sunuculu site ZIP dosyasını bilgisayarında boş bir klasöre çıkar. Node.js 24 kullan. Müşteri hesaplarını seçtiysen bu klasörde önce `npm install --omit=dev --ignore-scripts` çalıştır.
+2. Aynı sitenin yedeğinden devam edeceksen kendi güvenilir SQLite yedeğinin bir kopyasını `yedek.sqlite` adıyla bu klasöre koy. Önceki paketi ve veritabanını sakla.
+3. Klasörde `node kur.mjs` çalıştır. Terminalin gösterdiği tek kullanımlık bağlantıyı aynı bilgisayarda 10 dakika içinde aç. Bağlantıyı paylaşma.
+4. Boş bir bağlantı noktası seç. Yedek yüklemek istiyorsan ilgili kutuyu işaretle. Oluşturulan site sahibi anahtarını güvenli bir yere kaydet. Eski görevli erişimleri ve oturumlar yedekten açılmaz.
+5. `node baslat.mjs` çalıştır. Terminaldeki adresten siteye, sonuna `/panel.html` ekleyerek yönetim paneline ulaş. Durdurmak için Ctrl+C kullan. Sonraki açılışlarda yalnızca `node baslat.mjs` gerekir.
+
+`yerel-veri/ayarlar.env` yönetim anahtarı ve varsa müşteri hesabı sırrını, `yerel-veri/site.sqlite` işletme kayıtlarını tutar. Bu dosyaları ve yedekleri yayımlama. Yedekleme komutu paket dizininde `node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite` şeklindedir. Hedef dosya mevcut olmamalıdır.
+
+Yerel başlatıcı ödeme ve posta gönderimini etkinleştirmez. Genel erişim, HTTPS ve Docker için elle yapılandırma bölümünü izle. Kurulum sihirbazı yayın sunucusunun bir rotası değildir.

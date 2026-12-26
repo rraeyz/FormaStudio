@@ -108,3 +108,6 @@ Sunuculu site kendi SQLite veritabanında staff_keys tablosu kullanır. Kişisel
 
 ### Panel geçmişi
 Yönetim API'sinde başarılı değişiklikle panel_history satırı aynı SQLite işlemine bağlıdır. İşletme ve stok görevlilerine bu tablo gönderilmez. En fazla 500 kayıtta zaman, rol, görevli adı ve kimliği, işlem türü ve hedef tutulur. Hedef, talep kimliği, stok kodu veya görevli adıdır. Anahtar değeri, teslimat bilgileri, ödeme referansı, serbest metin yanıtları ve müşteri mesajları kaydedilmez. Yönetim API'si dışındaki CLI ve otomatik ödeme durumları bu günlüğün dışındadır.
+
+### Yerel kurulum süreci
+kur.mjs tek kullanımlık bağlantıyla yalnızca 127.0.0.1 üzerinde çalışır. İlk açılışta Node, SQLite ve seçilen müşteri bağımlılıklarını denetler. Yönetim anahtarı paket oluşturulduktan sonra yerel makinede üretilir. Kurulum POST isteğinin kaynağı ve oturum belirteci denetlenir. Kurulum, mevcut requests.sqlite veya yerel-veri klasörü varsa durur. İsteğe bağlı geri yükleme normal restore komutunu kullanır. init tabloları ve seçilen müşteri şemasını oluşturur. baslat.mjs yalnızca gereken yerel ayarları yeni Node sürecine aktarır. Ödeme ve posta kimlik bilgileri aktarılmaz.

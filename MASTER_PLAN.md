@@ -82,4 +82,5 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] İsteğe bağlı hareket, yerel 3B varlıklar, medya ve bağımlılık optimizasyonu.
 - [x] Altı örnek statik sitede Lighthouse mobil ölçümü ve kategori başına 90 hedefi.
 - [ ] WCAG 2.2 AA elle incelemesi ve gerçek cihaz kontrolü.
-- [ ] Kurulum sihirbazı, yönetici oluşturma, yedekten dönüş ve temiz kurulum testi.
+- [x] Yerel sihirbaz, ilk site sahibi anahtarı, temiz kurulum ve yedekten başlatma.
+- [ ] Parolalı ilk yönetici hesabı ve üretim kurulumu rehberi.

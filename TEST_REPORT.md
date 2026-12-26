@@ -250,3 +250,6 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 
 ### Panel geçmişi
 408 Node testi geçti. tests/commerce.mjs geçmiş tablosunda yazma hatası oluşturup stok işleminin geri alındığını, eski stokla tekrar denemenin geçmişe eklenmediğini ve görevlinin kayıtlara erişemediğini doğruladı. tests/business.py üç motorda işlem sırası, görevli bilgisi, iptal ve görünürlüğü doğruladı. Chromium tests/customers.py ve tests/clinics.py geçti.
+
+### Yerel kurulum
+408 Node testi geçti. FORMA_SETUP_CUSTOMERS=1 python tests/setup.py Chromium, Firefox ve WebKit üzerinden [sihirbazı](docs/kurulum.png), dolu bağlantı noktasını, temiz kurulumu, yedekten dönüşü ve ikinci kuruluma karşı mevcut dosyaların korunmasını doğruladı. Yeni site sahibinin girişi, eski anahtarın reddi, özel dosyaların web üzerinden sunulmaması ve müşteri hesapları açık paketin yerel başlatılması denetlendi. Linux ve Node.js 24 kullanıldı. Windows, macOS ve canlı dağıtım denenmedi.

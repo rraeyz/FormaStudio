@@ -221,3 +221,8 @@ service.js ve backup.js görevli erişimleri için süreli anahtar ve geri yükl
 
 ### Panel geçmişi
 service.js, tests/commerce.mjs ve tests/business.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (408) geçti. python tests/business.py üç motorda, python tests/customers.py ve python tests/clinics.py Chromium'da geçti. Kayıtlar yönetim API'siyle sınırlı. Yalnızca site sahibi görebilir. Görevli kimliği anahtara dayanıyor. Sonraki adım sunuculu site kurulumunda yerel önkoşul kontrolü ve yönlendirmeli ilk yönetici oluşturmayı mevcut anahtar kurulumlarıyla uyumlu tasarlamak. Ardından içerik koleksiyonları, yayın takvimi ve ticaret modülleri açık.
+
+### Yerel kurulum sihirbazı
+service.js ve üretilen FormaStudio.html yeni yerel kurulum ile başlatıcıyı paketliyor. tests/setup.py ve .github/workflows/test.yml güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (408), FORMA_SETUP_CUSTOMERS=1 python tests/setup.py üç tarayıcıda geçti. Yerel kurulum, ücretli servis veya gerçek ödeme gerektirmiyor. İlk erişim anahtarla. Parolalı yönetici hesabı henüz yok.
+
+Devam için main dalında git status -sb ve MASTER_PLAN.md kontrolüyle başla. İlk iş sunuculu site yöneticisi için isteğe bağlı, mağaza müşterisinden ayrı Better Auth oturumları tasarlamak. accounts/server.mjs, service.js ve backup.js içinde ayrı veritabanı ve çerez kapsamı, ilk sahibin yerel oluşturulması, eski anahtarlı kurulumlar, geri yüklemede oturum iptali ve yetki ayrımını birlikte test et. Sonraki kapsam içerik koleksiyonları, yayın takvimi, ticaret ve fiziksel cihaz incelemesi.

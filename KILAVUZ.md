@@ -321,3 +321,6 @@ Sunuculu sitenin sahibi **Görevli erişimleri** altında kişi başına bir ana
 
 ### Panel işlem geçmişi
 Site sahibinin görebildiği **Panel işlem geçmişi**, son 50 başarılı değişikliği yeniden eskiye listeler. Adın yanındaki kısa kod aynı adı taşıyan görevli kayıtlarını ayırt eder. Geçmiş anahtarın kullanımını gösterir. Anahtarların paylaşılmaması önemlidir. Tüm kayıtların arşivi olarak kullanılmamalıdır.
+
+### Yerel site kurulumu
+Sunuculu pakette Node.js 24 ile **kur.mjs** ilk kurulum için, **baslat.mjs** sonraki açılışlar için kullanılır. Adımlar ve yedek dönüşü KURULUM.md içinde. Taşınabilir editörün açılması için bu işlemler gerekmez.
