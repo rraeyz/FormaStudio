@@ -394,3 +394,11 @@ Tek HTML dosyasında metin kartın içinde açılır. Statik, kaynak ve sunuculu
 **Bağımsız kopyaya dönüştür** ile o anki içerikten ayrı bir bölüm oluşturabilirsin. Kaynak sayfayı veya bölümü kaldırdığında onay verirsen kalan bağlı görünümler de bağımsız kopyaya dönüşür. Bağlı bölümü kaldırmak kaynak kayıtları etkilemez. Bağlantı aynı proje içindeki kart bölümlerinde kullanılabilir. Ürün vitrini ve yazılar kendi veri akışlarını kullanır.
 
 [Bağlı bölüm ayarları](docs/bagli-koleksiyon.png)
+
+### Mobil menü
+
+**Tasarım → Menü davranışı** altında bağlantıları sürekli gösterebilir, her zaman açılır menü kullanabilir veya **Dar ekranda açılır** seçeneğini seçebilirsin. Bu seçenek ilk kez açıldığında üst sınır 768 pikseldir. 320 ile 1440 arasında tam sayı girip **Menü sınırını uygula** düğmesine bas. Sınır dahil daha dar ekranlarda Menü düğmesi, geniş ekranlarda bağlantılar görünür. Bu ayar kart ve bölüm sınırlarından bağımsızdır.
+
+Menü düğmesinde Enter veya boşluk tuşuyla bağlantıları aç. Tab ile bağlantılara geç. Escape menüyü kapatır ve odağı düğmeye döndürür. Tek sayfa içinde bağlantıyı izlediğinde odak ilgili bölüme geçer. Dar ekran modunda JavaScript kapalıyken bağlantılar açık kalır.
+
+[Telefonda açık menü ve klavye odağı](docs/mobil-menu.png)

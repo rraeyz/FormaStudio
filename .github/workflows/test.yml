@@ -38,6 +38,7 @@ jobs:
       - run: python tests/products.py
       - run: python tests/library.py
       - run: python tests/design_locks.py
+      - run: python tests/navigation.py
       - run: python tests/sections.py
       - run: python tests/marquee.py
       - run: python tests/recovery.py

@@ -148,3 +148,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Kartlara isteğe bağlı ayrıntı metni, ayrı bağlantı ve site haritası kaydı eklendi. Blog ayrıntılarında açık özel alanlar gösteriliyor.
 
 - Aynı proje içinde kayıtları tek bölümden yönetme, farklı sayfalarda gösterme ve bağımsız kopyaya dönüştürme eklendi.
+
+- Mobil menüye ayarlanabilir piksel sınırı, klavye ile açma, Escape ile kapatma ve odak dönüşü eklendi.

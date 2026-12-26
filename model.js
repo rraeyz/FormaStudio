@@ -800,7 +800,8 @@ function visualOptions(p){
   const effects={};
   for(const k of Object.keys(extras))if(typeof p.effects?.[k]==='boolean')effects[k]=p.effects[k];
   const text=k=>typeof p[k]==='string'?p[k]:'';
-  return {entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
+  const menuLimit=Number.isInteger(p.menuLimit)&&p.menuLimit>=320&&p.menuLimit<=1440?p.menuLimit:null;
+  return {...(menuLimit?{menuLimit}:{}),entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
     motionDelay:bound(p.motionDelay,0,1000,0),motionAmount:bound(p.motionAmount,1,50,18),
     composition:pick(p.composition,compositions,'standard'),density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
 }
@@ -809,6 +810,7 @@ function experience(p){
   const style=opts.aesthetic==='auto'?({minimal:'minimal',modern:'business',rich:'bento',premium:'luxury',experimental:'neon'}[d]||'auto'):opts.aesthetic;
   const flags={};
   for(const key of Object.keys(extras))flags[key]=opts.effects[key]??levelDefaults[d].includes(key);
+  if(opts.menuLimit)flags.menu=true;
   return {...opts,style,flags};
 }
 

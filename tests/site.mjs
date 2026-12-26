@@ -536,3 +536,25 @@ test('Site sınırları kart ve bölüm aralıklarına uygulanır, kart sınırl
   assert.ok(html.includes('@media(max-width:712px){#part-1 .rows>[data-row="0"]'));
   assert.deepEqual(structuredClone(verifyProject({...p,siteBreaks:{phone:800,tablet:400}}).siteBreaks),{phone:680,tablet:1024});
 });
+
+test('Menü sınırı yalnızca tanımlı aralıkta tutulur ve tüm sayfalara uygulanır',()=>{
+  const p=fresh(0);
+  p.pages.push(newPage('İkinci','features'));
+  for(const menuLimit of [0,319,1441,600.5,'768',true,null]){
+    const q=verifyProject({...p,menuLimit});
+    assert.equal(q.menuLimit,undefined);
+    assert.doesNotMatch(render(q),/data-menu-limit/);
+  }
+  for(const menuLimit of [320,719,1440]){
+    const q=verifyProject({...p,menuLimit});
+    const files=siteEntries(q);
+    assert.equal(q.menuLimit,menuLimit);
+    for(const name of ['index.html','ikinci.html']){
+      assert.ok(files.get(name).includes('data-menu-limit="'+menuLimit+'"'));
+      assert.match(files.get(name),/aria-controls="site-navigation"/);
+    }
+    assert.match(files.get('experience.js'),/function mountNavigation/);
+    assert.match(render(q,0,true),/function mountNavigation/);
+  }
+  assert.doesNotMatch(render({...p,density:'rich'}),/function mountNavigation/);
+});

@@ -200,8 +200,8 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
-  const links=`<nav>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
-  const navigation=flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
+  const links=`<nav${opts.menuLimit?' id="site-navigation" aria-label="Ana menü"':''}>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
+  const navigation=opts.menuLimit?`<button hidden type="button" class="nav-trigger" aria-controls="site-navigation" aria-expanded="false" data-menu-limit="${opts.menuLimit}"><span aria-hidden="true"></span>Menü</button>${links}`:flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
   const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
   const inquiry=flags.stay&&validEmail(p.contact)&&runtime!=='off'?`<form class="stay" data-email="${esc(p.contact)}">
     <h3>Konaklama talebi</h3>
@@ -502,6 +502,21 @@ ${q.blocks.map((b,i)=>{
   return pad(`min-width:${phone+1}px) and (max-width:${tablet}px`,tabletPad)+pad(`max-width:${phone}px`,phonePad)
     +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+cardRules(b,ids[i],p.siteBreaks);
 }).join('')}
+${opts.menuLimit?`
+header .nav-trigger[hidden],header #site-navigation[hidden]{display:none!important}
+header .nav-trigger{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:9px 14px;border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px;font:600 15px/1.3 system-ui;cursor:pointer}
+.nav-trigger span{position:relative;width:18px;height:14px}
+.nav-trigger span:before,.nav-trigger span:after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid currentColor}
+.nav-trigger span:after{top:10px}
+.nav-trigger[aria-expanded=true] span:before{top:6px;transform:rotate(45deg)}
+.nav-trigger[aria-expanded=true] span:after{top:6px;transform:rotate(-45deg)}
+body[class] header[data-compact]{position:relative;top:auto;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:14px}
+header[data-compact]>a{flex:1 1 120px;overflow-wrap:anywhere;text-align:start}
+header[data-compact] #site-navigation{display:flex;flex-flow:column nowrap;align-items:stretch;justify-content:flex-start;flex:1 0 100%;gap:0;max-height:60vh;overflow-y:auto;border:0;padding:4px 0;text-align:start}
+header[data-compact] #site-navigation a{display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 5px;border:0;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:0;font:500 16px/1.45 system-ui;overflow-wrap:anywhere}
+header[data-compact] #site-navigation a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+`:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
 <footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;

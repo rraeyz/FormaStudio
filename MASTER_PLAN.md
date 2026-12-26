@@ -53,7 +53,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Serbest ızgara çubuğunda kenar yakalama.
 - [x] Kart ve bölüm boşlukları için site genelinde ekran sınırları.
 - [x] Tuvalde serbest kart taşıma, genişlik ve kenar yakalama.
-- [ ] Özellik denetçisi, bileşen varyantları ve genel menü kırılımları.
+- [x] Site genelinde mobil menü sınırı, klavye kullanımı ve odak dönüşü.
+- [ ] Özellik denetçisi ve bileşen varyantları.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
 ## P3 · Tasarım

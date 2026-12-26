@@ -142,6 +142,45 @@ function switchTab(name,index=-1){
   tab=name;selected=index;lastKey='';
   controls();document.querySelector('aside').scrollTop=0;
 }
+// WebKit does not always dispatch media query changes inside a sandboxed preview.
+// Native popovers keep keyboard and pointer access when the sandbox blocks listeners.
+function previewNavigation(doc){
+  const button=doc.querySelector('.nav-trigger');
+  const nav=doc.getElementById('site-navigation');
+  if(!button||!frame.hasAttribute('data-parent-input'))return mountNavigation(doc);
+  if(!('showPopover' in nav))return;
+  const header=button.parentElement;
+  const css=doc.createElement('style');
+  css.textContent=`
+    header[data-compact] #site-navigation[popover]:not(:popover-open){display:none}
+    header[data-compact] #site-navigation:popover-open{position:fixed;inset:var(--nav-top) 5% auto;margin:0;
+      width:90%;padding:8px 14px;border:1px solid currentColor;background:var(--nav-bg);color:var(--nav-fg);border-radius:8px}
+    header:has(:popover-open) .nav-trigger span:before{top:6px;transform:rotate(45deg)}
+    header:has(:popover-open) .nav-trigger span:after{top:6px;transform:rotate(-45deg)}`;
+  doc.head.append(css);
+  button.removeAttribute('aria-expanded');
+  function sync(){
+    const compact=doc.defaultView.innerWidth<=Number(button.dataset.menuLimit);
+    header.toggleAttribute('data-compact',compact);
+    button.hidden=!compact;
+    if(compact){
+      button.setAttribute('popovertarget',nav.id);
+      nav.setAttribute('popover','auto');
+      const style=doc.defaultView.getComputedStyle(header);
+      const background=style.backgroundColor==='rgba(0, 0, 0, 0)'?doc.defaultView.getComputedStyle(doc.body).backgroundColor:style.backgroundColor;
+      nav.style.setProperty('--nav-bg',background);
+      nav.style.setProperty('--nav-fg',style.color);
+      nav.style.setProperty('--nav-top',Math.min(doc.defaultView.innerHeight*.35,button.offsetTop+button.offsetHeight+12)+'px');
+    }else{
+      button.removeAttribute('popovertarget');
+      nav.removeAttribute('popover');
+    }
+  }
+  sync();
+  return sync;
+}
+let resizeNavigation;
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>resizeNavigation?.()).observe(frame);
 function refresh(sync=true,reset=false){
   const p=current();
   if(sync){assignLayers(p);controls();}
@@ -168,6 +207,7 @@ function refresh(sync=true,reset=false){
       attachPreviewEditor(doc);
       attachLayerMarquee(doc);
       paintLayers(doc);
+      resizeNavigation=previewNavigation(doc);
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.stay'))mountStay(doc);
@@ -724,6 +764,39 @@ function designLockPanel(p){
   group.append(el('p','Kapak kilidi düzeni ve sayfa kompozisyonunu korur. Hazır stiller de bu seçimlere uyar. Otomatik yazı tipi ve standart menü düzene göre görünüm değiştirebilir.'));
   return group;
 }
+function menuSettings(p,opts){
+  const mode=opts.menuLimit?'mobile':opts.flags.menu?'always':'inline';
+  const box=el('div','','menu-settings');
+  const behavior=select('Menü davranışı',mode,{inline:'Bağlantıları göster',mobile:'Dar ekranda açılır',always:'Her zaman açılır'},value=>{
+    change(n=>{
+      n.effects={...n.effects};
+      delete n.menuLimit;
+      if(value==='mobile'){
+        n.menuLimit=768;
+        delete n.effects.menu;
+      }else n.effects.menu=value==='always';
+    });
+    panel.querySelector('.menu-settings select')?.focus({preventScroll:true});
+  });
+  box.append(behavior);
+  if(mode==='mobile'){
+    const form=el('form');
+    const limit=field('Menü üst sınırı (px)',opts.menuLimit,()=>{},'number');
+    const input=limit.firstElementChild;
+    Object.assign(input,{min:320,max:1440,step:1,required:true});
+    const apply=el('button','Menü sınırını uygula','wide');
+    apply.type='submit';
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const width=input.valueAsNumber;
+      if(width!==opts.menuLimit)change(n=>n.menuLimit=width);
+      panel.querySelector('.menu-settings input')?.focus({preventScroll:true});
+    };
+    form.append(limit,apply,el('p','Tüm sayfalarda '+opts.menuLimit+' px ve altında Menü düğmesi görünür. 320–1440 px arasında bir değer seçebilirsin.'));
+    box.append(form);
+  }
+  return box;
+}
 function designPanel(p){
   const limits=el('details','','card-limits site-limits');
   cardLimitFields(limits,null);
@@ -742,6 +815,7 @@ function designPanel(p){
   details.ontoggle=()=>{if(details.isConnected)optionsOpen=details.open;};
   details.append(el('summary','Efektler ve mağaza araçları'),el('p','Otomatik seçenekler yoğunluğu izler. Açık ve kapalı tercihlerin korunur.'));
   for(const [key,name] of Object.entries(extras)){
+    if(key==='menu')continue;
     details.append(select(name,String(opts.effects[key]??'auto'),{auto:'Otomatik · '+(levelDefaults[opts.density].includes(key)?'Açık':'Kapalı'),true:'Açık',false:'Kapalı'},v=>change(n=>{
       n.effects={...n.effects};
       if(v==='auto')delete n.effects[key];else n.effects[key]=v==='true';
@@ -755,7 +829,7 @@ function designPanel(p){
       ['motionAmount','Yoğunluk',[5,10,18,30,40,50]]
     ])details.append(select(label,opts[key],listOptions([...values,opts[key]]),v=>change(n=>n[key]=Number(v))));
   }
-  details.append(button('Otomatik ayarlara dön',()=>change(n=>n.effects={}),'wide'),
+  details.append(button('Otomatik ayarlara dön',()=>change(n=>{const menu=n.effects?.menu;n.effects=menu===undefined?{}:{menu};}),'wide'),
     property('Kapak videosu · HTTPS MP4','film','site','url'),
     el('p','Video yayınlanan sitede ziyaretçi oynatınca dış kaynaktan yüklenir.'));
   panel.append(el('h2','Tasarım'),
@@ -766,7 +840,7 @@ function designPanel(p){
     el('hr'),limits,designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Kilitlenmemiş tasarım tercihleri değişebilir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
-    select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),
+    select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),menuSettings(p,opts),
     select('Alt bilgi biçimi',p.footer||'auto',footers,v=>change(n=>n.footer=v)),
     grid,matchingDesign(p),paletteControl(p),el('h3','Önerilen renkler'),strip,
     field('Vurgu rengi',p.color,v=>change(n=>n.color=v),'color'),

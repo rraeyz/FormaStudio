@@ -158,3 +158,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Kayıt ayrıntılarını bağımsız paketlerde ve tek HTML dosyasında doğrula.
 
 - [x] Bağlı koleksiyonları, kaynağı kaldırmayı ve geri almayı üç tarayıcıda doğrula.
+
+- [x] Mobil menüyü yedi biçimde ve bağımsız paketlerde üç motorda doğrula.

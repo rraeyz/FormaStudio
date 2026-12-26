@@ -265,3 +265,6 @@ model.js, engine.js, editor.js, export.js, service.js, tests/service.mjs, tests/
 
 ### Bağlı koleksiyonlar
 model.js, editor.js, engine.js, layers.js, tests/service.mjs, tests/shared_records.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (414), python tests/shared_records.py üç motorda, FORMA_BROWSER=firefox FORMA_TEST_FILES=1 ile iki yeni akış ve Chromium tests/browser.py geçti. Aynı projenin mağaza ve blog dışındaki kartları bağlanabilir. Sonraki adım P2 menü kırılımını site genelinde doğrulamak. engine.js, model.js ve editor.js içindeki menü yapısını incele, dar ekranda klavye ile açılıp kapanan gezinme, odak dönüşü, özel sınır ve paket testlerini ekle. Daha sonra P1 çoklu yönetici ve P4 sunucu koleksiyonları açık.
+
+### Mobil menü
+model.js, editor.js, engine.js, experience.js, tests/site.mjs, tests/navigation.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (415) ve python tests/navigation.py üç motorda geçti. WebKit önizlemesi yerleşik açılır panel kullanıyor. Sırada P1 çoklu yönetici hesapları için service.js ownerService ve tests/owner.py incelemesi var. Site sahibinin kurtarma akışı, oturum ayrımı ve eski kurulumlar korunmalı.

@@ -121,3 +121,5 @@ Koleksiyon alanları kısmen çalışıyor. Özel alanlar ve yayın görünürl�
 İsteğe bağlı kart araması ve özel alan filtreleri üç tarayıcıda doğrulandı. Arama bölümle sınırlıdır.
 
 Kayıt ayrıntıları doğrulandı. Kartlar için HTML sayfaları pakete eklenir. Blog dışındaki kayıtlar için sunucudan düzenleme açık.
+
+Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran değişimi, betiksiz erişim ve sepete geçiş çalışıyor. Fiziksel telefon kontrolü bekliyor.
