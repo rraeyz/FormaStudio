@@ -221,3 +221,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Site sınırları
 406 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit üzerinde sınırları uygulama, sıfırlama, geri alma, yeniden açma ve HTML çıktısında ortak değerlerle özel değerleri yan yana 540/541, 890/891 ve 1121 pikselde doğruladı.
+
+### WebKit seçim düzeltmesi
+406 Node testi geçti. tests/layers.py ve tests/marquee.py Chromium, Firefox ve WebKit üzerinde fare ile Shift seçimini, ileri ve ters sürüklemeyi ve Esc ile iptali doğruladı. WebKit ek olarak tekerlekle kaydırma, tam ekran ve sekme değişiminde olay hedeflerini denetledi. Bu sonuç fiziksel dokunmatik girdi veya bölüm sıralama testini kapsamaz.

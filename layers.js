@@ -374,8 +374,56 @@ function groupInspector(page){
   return {box,refresh};
 }
 
-// This overlay lives only in the editor iframe. Keep touch scrolling native.
+// Some engines suppress even parent-installed listeners on a sandboxed document.
+// Keep the frame sandbox unchanged and route mouse input from the editor stage.
+let stageInput;
+function layerInput(doc){
+  stageInput?.abort();
+  delete frame.dataset.parentInput;
+  let enabled=false;
+  doc.addEventListener('forma-probe',()=>{enabled=true;},{once:true});
+  doc.dispatchEvent(new Event('forma-probe'));
+  if(enabled)return null;
+  frame.dataset.parentInput='';
+  stageInput=new AbortController();
+  const stage=frame.parentElement,win=doc.defaultView;
+  function listen(node,type,fn){
+    node.addEventListener(type,fn,{signal:stageInput.signal,passive:false});
+  }
+  function point(event){
+    const rect=frame.getBoundingClientRect();
+    const x=(event.clientX-rect.left)*frame.offsetWidth/rect.width-frame.clientLeft;
+    const y=(event.clientY-rect.top)*frame.offsetHeight/rect.height-frame.clientTop;
+    return {target:doc.elementFromPoint(x,y),pageX:x+win.scrollX,pageY:y+win.scrollY};
+  }
+  function active(){return tab==='layers'&&getComputedStyle(frame).pointerEvents==='none';}
+  listen(stage,'wheel',event=>{
+    if(!active()||event.ctrlKey||!point(event).target)return;
+    const unit=event.deltaMode===1?16:event.deltaMode===2?win.innerHeight:1;
+    win.scrollBy({left:event.deltaX*unit,top:event.deltaY*unit,behavior:'instant'});
+    event.preventDefault();
+  });
+  return (type,fn)=>{
+    const node=type==='keydown'?document:type==='blur'?window:stage;
+    listen(node,type,event=>{
+      if(!active())return;
+      if(node!==stage)return fn(event);
+      const hit=point(event);
+      if(!hit.target&&['pointerdown','click'].includes(type))return;
+      const {pointerId,button,pointerType,isPrimary,ctrlKey,shiftKey,metaKey,detail}=event;
+      const input={...hit,pointerId,button,pointerType,isPrimary,ctrlKey,shiftKey,metaKey,detail,capture:stage,
+        preventDefault:()=>event.preventDefault(),stopImmediatePropagation:()=>event.stopImmediatePropagation()};
+      fn(input);
+      if(type==='click'&&!event.cancelBubble)pickLayer(input);
+    });
+  };
+}
+
+// The selection rectangle lives only in the editor iframe.
 function attachLayerMarquee(doc){
+  const listen=layerInput(doc)||((type,fn,capture)=>(
+    type==='blur'?doc.defaultView:doc
+  ).addEventListener(type,fn,capture));
   let drag=null,skipClick=false;
   const win=doc.defaultView;
   function finish(commit){
@@ -392,7 +440,7 @@ function attachLayerMarquee(doc){
     }
     updateLayerView?.();
   }
-  doc.addEventListener('pointerdown',event=>{
+  listen('pointerdown',event=>{
     skipClick=false;
     const target=event.target;
     if(drag||tab!=='layers'||event.button!==0||!event.isPrimary||event.pointerType==='touch'||
@@ -407,12 +455,13 @@ function attachLayerMarquee(doc){
     });
     if(!items.length)return;
     event.preventDefault();
-    win.focus();
-    target.setPointerCapture(event.pointerId);
-    drag={x:event.pageX,y:event.pageY,pointerId:event.pointerId,target,items,
+    if(!event.capture)win.focus();
+    const capture=event.capture||target;
+    capture.setPointerCapture(event.pointerId);
+    drag={x:event.pageX,y:event.pageY,pointerId:event.pointerId,target:capture,items,
       initial:new Set(layerSelection),add:event.shiftKey||event.ctrlKey||event.metaKey};
   });
-  doc.addEventListener('pointermove',event=>{
+  listen('pointermove',event=>{
     if(!drag||event.pointerId!==drag.pointerId)return;
     const {x,y,initial,add,items}=drag;
     const width=Math.abs(event.pageX-x),height=Math.abs(event.pageY-y);
@@ -434,12 +483,12 @@ function attachLayerMarquee(doc){
     }
     updateLayerView?.(true);
   });
-  doc.addEventListener('pointerup',e=>{if(e.pointerId===drag?.pointerId)finish(true);});
-  doc.addEventListener('lostpointercapture',e=>{if(e.pointerId===drag?.pointerId)finish(false);});
-  doc.addEventListener('pointercancel',()=>finish(false));
-  win.addEventListener('blur',()=>finish(false));
-  doc.addEventListener('keydown',e=>{if(e.key==='Escape')finish(false);});
-  doc.addEventListener('click',e=>{
+  listen('pointerup',e=>{if(e.pointerId===drag?.pointerId)finish(true);});
+  listen('lostpointercapture',e=>{if(e.pointerId===drag?.pointerId)finish(false);});
+  listen('pointercancel',()=>finish(false));
+  listen('blur',()=>finish(false));
+  listen('keydown',e=>{if(e.key==='Escape')finish(false);});
+  listen('click',e=>{
     if(skipClick&&e.detail){skipClick=false;e.preventDefault();e.stopImmediatePropagation();}
   },true);
 }

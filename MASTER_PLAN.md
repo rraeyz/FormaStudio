@@ -39,7 +39,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Katman panelinde aynı sayfa içinde kesme, kopyalama ve yapıştırma.
 - [x] İç içe Grid ve Flexbox düzeni.
 - [x] Chromium ve Firefox üzerinde seçim dikdörtgeni.
-- [ ] WebKit korumalı tuvalde fareyle seçim ve sürükleme.
+- [x] WebKit korumalı tuvalde fareyle seçim ve sürükleyerek dikdörtgen çizme.
 - [x] Kart biçimi, cihaz bazlı değerler ve seçilen renklerin kontrast uyarısı.
 - [x] Serbest ızgarada yatay hizalama, dağıtma ve sütun kılavuzları.
 - [x] Kart tipografisi, saydamlık, görsel filtreleri ve hareket tercihini izleyen etkileşim.

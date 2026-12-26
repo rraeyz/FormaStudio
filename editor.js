@@ -657,6 +657,7 @@ async function runWidths(e){
   finally{test.remove();btn.remove();}
 }
 function controls(){
+  frame.dataset.layers=String(tab==='layers');
   const scroll=document.querySelector('aside').scrollTop;
   for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===(tab==='layers'?'blocks':tab));
   if(tab!=='layers')clearLayerState();

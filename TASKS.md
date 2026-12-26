@@ -108,3 +108,6 @@ Tasarım üretirken kapak düzeni ve alt bilgi biçimi ayrı korunabilir. Beş a
 
 ### Site ekran sınırları
 Kart biçimleri ve bölüm boşlukları için tüm sayfalarda ortak telefon ve tablet üst sınırı eklendi. Kart bazında geçersiz kılınabilir.
+
+### Korumalı önizlemede seçim
+WebKit üzerinde katman seçimi ve sürükleyerek seçim kutusu çizme doğrulandı. Önizleme betik izinleri değişmedi.

@@ -26,9 +26,11 @@ with sync_playwright() as pw, site_root() as origin:
     ids=checks.evaluate_all("nodes=>nodes.map(n=>n.dataset.layer)")
     checks.first.check()
     if driver.name=="webkit":
-        # This WebKit build does not dispatch clicks to our sandboxed frame listener.
-        checks.nth(1).focus()
-        page.keyboard.press("Space")
+        cards.nth(1).evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        rect=cards.nth(1).bounding_box()
+        page.keyboard.down("Shift")
+        page.mouse.click(rect["x"]+32,rect["y"]+20)
+        page.keyboard.up("Shift")
     else:
         cards.nth(1).click(modifiers=["Shift"])
     expect(page.locator(".layer-status")).to_have_text("2 öğe seçili")

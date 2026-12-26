@@ -374,3 +374,7 @@ dialog:has(.crop-controls) canvas:active{cursor:grabbing}
 .starter-preview.narrow{max-width:390px}
 @media(max-width:540px){#dialog:has(.starter-library),#dialog:has(.starter-preview){padding:14px}.starter-filter{grid-template-columns:1fr;gap:8px}.starter-library{max-height:42vh}}
 @media(prefers-reduced-motion:reduce){.starter-preview{transition:none}}
+
+@media (any-pointer:fine){
+  section:not(.full) .stage>iframe[data-parent-input][data-layers=true]{pointer-events:none}
+}

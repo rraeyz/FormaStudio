@@ -203,3 +203,6 @@ model.js, editor.js, engine.js, tests/site.mjs ve tests/design_locks.py güncell
 
 ### Site sınırları
 model.js, layers.js, editor.js ve engine.js içinde siteBreaks alanı varsayılan kart ve bölüm aralıklarını yönetir. tests/editor.mjs DOM modeli, tests/site.mjs ve tests/inspector.py güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (406) ve python tests/inspector.py üç tarayıcıda geçti. Menü kapsam dışı. Sıradaki adım WebKit'te önizlemenin betik kısıtını koruyarak editör üzerinden seçim yapma.
+
+### WebKit katman seçimi
+layers.js önizlemede dinleyici çalışmıyorsa Katmanlar sekmesinde fare olaylarını editörden alır. editor.js ve studio.css sekme ve tam ekran sınırını uygular. node build.mjs ve node --test test.mjs tests/*.mjs (406) geçti. python tests/layers.py ve python tests/marquee.py üç motorda geçti. Sırada serbest ızgarada seçili kartı tuvalden hizalama ve genişletme var.
