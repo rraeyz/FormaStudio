@@ -209,3 +209,6 @@ layers.js önizlemede dinleyici çalışmıyorsa Katmanlar sekmesinde fare olayl
 
 ### Tuvalde serbest kart
 layers.js, editor.js, tests/canvas.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (406) ve python tests/canvas.py üç motorda geçti. python tests/grid.py Chromium üzerinde geçti. İç içe ve çoklu kartlar için doğrudan taşıma yok. Sonraki adım bağımsız örnek çıktılarda Lighthouse ölçümü ve bulunan sorunların giderilmesi.
+
+### Lighthouse
+tests/metrics.py, KURULUM.md ve THIRD_PARTY_LICENSES.md güncellendi. LIGHTHOUSE ortam değişkeni ile python tests/metrics.py ve python tests/metrics.py dental courtyard saas çalıştırıldı. Altı örnekte performans 93–100, diğer üç kategoride 100. Sonuçlar yerel benzetimle sınırlı. Sırada tarayıcının desteklediği AVIF dosyalarını içe alarak çevrimdışı projelere uyumlu görsele dönüştürmek var.

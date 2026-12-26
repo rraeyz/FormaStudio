@@ -77,5 +77,6 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 ## P5 · Teslim
 - [ ] İsteğe bağlı hareket, yerel 3B varlıklar, medya ve bağımlılık optimizasyonu.
-- [ ] WCAG 2.2 AA incelemesi, Lighthouse ölçümleri ve kategori başına 90 hedefi.
+- [x] Altı örnek statik sitede Lighthouse mobil ölçümü ve kategori başına 90 hedefi.
+- [ ] WCAG 2.2 AA elle incelemesi ve gerçek cihaz kontrolü.
 - [ ] Kurulum sihirbazı, yönetici oluşturma, yedekten dönüş ve temiz kurulum testi.

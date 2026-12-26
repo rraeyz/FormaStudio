@@ -17,7 +17,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Gerçek ödeme | Test edilmedi | Yalnızca yerel simülasyon |
 | Müşteri oturumu ve hesap kurtarma | Çalışıyor ve doğrulandı | Sunuculu mağazada yerel posta ile doğrulama ve kurtarma üç motorda geçti |
 | Bağımsız medya arşivi ve yayın takvimi | Kısmen çalışıyor | Yerel arşiv doğrulandı. Zamanlı yayın eksik |
-| WCAG ve performans hedefleri | Test edilmedi | Bu sürüm için ölçüm yok |
+| WCAG ve performans hedefleri | Kısmen çalışıyor | Altı yerel statik sitede Lighthouse mobil 93–100. WCAG elle incelemesi açık |
 | Docker | Çalışıyor ve doğrulandı | Studio ve üretilen mağaza yeni birimlerle başlatıldı. İki hizmet de HTTP yanıtı verdi |
 | Yerel kurtarma | Çalışıyor ve doğrulandı | Üç motorda geçici oturum, ham veri ve sağlam kopya |
 | Çakışma önleme | Kısmen çalışıyor | IndexedDB sekmeleri korunuyor. localStorage için atomik garanti yok |

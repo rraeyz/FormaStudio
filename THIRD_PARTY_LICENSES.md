@@ -4,6 +4,7 @@ Taşınabilir editör ve statik siteler hesap sunucusunun bağımlılıklarını
 
 | Araç | Kullanım | Lisans kaynağı |
 |---|---|---|
+| Lighthouse 13.9.1 | İsteğe bağlı yerel ölçüm, çıktıya eklenmez | [Apache-2.0](https://github.com/GoogleChrome/lighthouse/blob/v13.9.1/LICENSE) |
 | Playwright Python | Tarayıcı testleri | [Apache-2.0](https://github.com/microsoft/playwright-python/blob/v1.52.0/LICENSE) |
 | Node.js 24 | Derleme, test, isteğe bağlı sunucu | [Node.js lisansı ve bileşen bildirimleri](https://github.com/nodejs/node/blob/v24.x/LICENSE) |
 

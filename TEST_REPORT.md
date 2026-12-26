@@ -227,3 +227,17 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Tuvalde serbest kart
 406 Node testi geçti. tests/canvas.py Chromium, Firefox ve WebKit üzerinde fareyle taşıma, kenara yakalama, Alt ile serbest hareket, Esc ile iptal, klavye odağı, geri alma, genişlik, yeniden açma ve mobil HTML çıktısını doğruladı. Chromium tests/grid.py geçti. [Hizalama anı](docs/tuval-hizalama.png).
+
+### Lighthouse mobil ölçümü
+Lighthouse 13.9.1, Chromium 156.0.8078.79 ve varsayılan mobil benzetim kullanıldı. Her örneğin statik ana sayfası ayrı yerel HTTP sunucusunda bir kez ölçüldü. Altı ölçümde de erişilebilirlik, iyi uygulamalar ve SEO 100, CLS 0 çıktı. Çalıştırma uyarısı yoktu.
+
+| Site | Performans | LCP | Ana iş parçacığını engelleme süresi |
+|---|---:|---:|---:|
+| Torna | 100 | 1,3 sn | 70 ms |
+| Suma | 93 | 1,8 sn | 310 ms |
+| Uzun Poz | 99 | 1,9 sn | 70 ms |
+| Ardıç | 100 | 0,8 sn | 10 ms |
+| Avlu | 100 | 0,8 sn | 60 ms |
+| Hat | 100 | 0,8 sn | 20 ms |
+
+Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında garanti vermez. WCAG uygunluğu için ayrıca elle inceleme gerekir. Suma için görsel boyutları ve ana iş parçacığı yükü izlenmeli.

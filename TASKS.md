@@ -114,3 +114,6 @@ WebKit üzerinde katman seçimi ve sürükleyerek seçim kutusu çizme doğrulan
 
 ### Tuvalde kart yerleşimi
 Serbest ızgaradaki tek kartı kenara hizalama, taşıma ve genişliğini değiştirme eklendi. İç içe grup taşıma ve dokunmatik sürükleme kapsam dışında.
+
+### Mobil ölçümler
+Altı örnek sitenin statik çıktısı Lighthouse ile ölçüldü. Komutlar KURULUM.md, sonuçlar TEST_REPORT.md içinde.

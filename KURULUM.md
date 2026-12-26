@@ -255,3 +255,14 @@ Eski bir yedekten dönüşte hesap durumu yedek tarihine döner. Yeniden davet g
 
 ### İçerik yöneticisi
 Ekip üyeleri panelinde davet rolü olarak İçerik yöneticisi seçilebilir. Sunucuda aynı rol için `node team.mjs invite atolye yazar content` kullanılabilir. Hesapsız ekip anahtarı için `node team.mjs add atolye yazar content` çalıştırın. Elle kurulumda team.mjs yanında content.mjs dosyasını da güncelleyin.
+
+### Statik sitelerde Lighthouse
+Node.js 24, sistemde Chromium veya Google Chrome ve tarayıcı testlerindeki Python ortamı gerekir. Aşağıdaki komutlar Linux üzerinde ölçüm aracını proje dışında kurar.
+
+```sh
+olcum=$(mktemp -d)
+npm install --prefix "$olcum" --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
+LIGHTHOUSE="$olcum/node_modules/.bin/lighthouse" python tests/metrics.py
+```
+
+Yalnızca belirli örnekleri ölçmek için komutun sonuna örneğin `suma dental` ekle. Araç geçici dizindeki statik siteyi yalnızca 127.0.0.1 üzerinden açar. Mobil benzetim raporları test-output altında lighthouse- ile başlayan JSON dosyalarına yazılır. Her çalıştırmada ilgili raporlar yenilenir. Bu raporları sürüm kontrolüne ekleme.
