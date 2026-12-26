@@ -262,3 +262,6 @@ Tek ölçüm sunucu gecikmesi veya gerçek kullanıcı performansı hakkında ga
 
 ### Sahip parolasını yenileme
 408 Node testi geçti. tests/owner.py üç tarayıcıda HTTP üzerinden bağlantı oluşturulamadığını, yeni bağlantının öncekini geçersiz kıldığını, başarılı yenileme sonrasında bağlantı tekrarının reddedildiğini, yeni parolayla girişi ve mağaza müşterisinin oturumunun korunduğunu doğruladı.
+
+### Kurulu site yazıları
+409 Node testi geçti. tests/publishing.py Chromium, Firefox ve WebKit'te bağımsız paketle taslak gizliliği, yetki reddi, eşzamanlı kayıt, metin kaçışları, yayın, geri alma, plan iptali ve sonradan eklenen taslağın ayrımını doğruladı. Vade geçişi geçici SQLite kaydının zamanı geriye alınarak sınandı. 320, 360, 390, 430, 768, 1024, 1280, 1440 ve 1920 pikselde sayfa genişliğini aşmadı. Chromium görüntüsü docs/yazi-yonetimi.png incelendi. tests/blog.py ve tests/business.py Chromium'da geçti.

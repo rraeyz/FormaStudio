@@ -107,3 +107,5 @@ Site sahibi diğer oturumları tarayıcı ve saat bilgisiyle ayırt edip tek tek
 
 ### Yerel parola yenileme
 Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme sonrası tüm sahip oturumlarını kapatma doğrulandı. Harici e-posta servisi gerekmez.
+
+Kurulu blog yönetimi kısmen çalışıyor. Mevcut yazıların metni, yayımlanması, zamanlaması ve sürümleri doğrulandı. Panelden yeni adres ekleme ve yayından kaldırma açık.

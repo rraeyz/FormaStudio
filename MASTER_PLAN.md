@@ -78,7 +78,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Randevu taşıma ve saat değişikliklerinin geçmişi.
 - [x] Studio müşteri paylaşımında sürüm başına onay ve düzeltme isteği.
 - [x] Yazı detay sayfaları, yazar, tarih, etiket ve site haritası.
-- [ ] Koleksiyonlar, taslak, revizyon, onay, zamanlama ve sektör modülleri.
+- [x] Kurulu blogda taslak, sürümler, geri alma, zamanlama ve anında yayın.
+- [ ] Koleksiyonlar, içerik onayı ve sektör modülleri.
 - [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim

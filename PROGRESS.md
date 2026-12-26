@@ -235,3 +235,6 @@ service.js içinde Better Auth oturum listeleme ve kapatma panelle bağlandı. O
 
 ### Yerel parola yenileme
 service.js içindeki yerel başlatıcı ve yönetim paneli Better Auth yenileme bağlantılarını kullanıyor. node build.mjs, node --test test.mjs tests/*.mjs (408), python tests/owner.py üç motorda geçti. Kurtarma komutu yerel kurulumla sınırlı. Sırada sunuculu site yazılarının panelden düzenlenmesi, taslak ve revizyonların yayımlanmış içerikten ayrılması var.
+
+### Sunuculu yazılar
+editor.js, engine.js, export.js ve service.js içine mevcut yazıları yönetme eklendi. node build.mjs ve node --test test.mjs tests/*.mjs (409) geçti. tests/service.mjs, tests/publishing.py ve CI genişletildi. python tests/publishing.py üç motorda, tests/blog.py ve tests/business.py Chromium'da geçti. Kılavuz ve ekran görüntüsü eklendi. Adresler Studio'dan geliyor. Sırada yalnızca taslak yazabilen içerik görevlisi ve sahibin yayımlaması var.

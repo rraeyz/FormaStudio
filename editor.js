@@ -1089,13 +1089,13 @@ function serviceControls(p){
 }
 function serverDownload(p){
   const box=el('div');
-  const enabled=p.inbox||p.book||p.orders;
+  const enabled=p.inbox||p.book||p.orders||articleFiles(p).size>0;
   const btn=button('Sunuculu site · ZIP indir',()=>{
     try{download('forma-server.zip',zip(serverEntries(p)));}
     catch(err){alert(err.message);}
   },'wide');
   btn.disabled=!enabled;
-  box.append(btn,el('p',enabled?'Node.js 24, SQLite ve kurulum rehberiyle. Kişisel kayıtlar sunucuda tutulur.':'Site sekmesinde randevu, sepet veya iletişim formunu etkinleştir.'));
+  box.append(btn,el('p',enabled?'Node.js 24, SQLite ve kurulum rehberiyle. Kişisel kayıtlar sunucuda tutulur.':'Tam metinli bir yazı yayımla ya da Site sekmesinde bir sunucu hizmeti aç.'));
   return box;
 }
 

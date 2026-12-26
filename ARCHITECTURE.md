@@ -114,3 +114,6 @@ kur.mjs tek kullanımlık bağlantıyla yalnızca 127.0.0.1 üzerinde çalışı
 
 ### Site sahibi kimliği
 Yerel sihirbaz, Better Auth kuruluysa ilk sahibin parolasını alt sürecin standart girdisinden iletir. Sahip için ayrı SQLite dosyası, oturum sırrı, çerez öneki ve /api/owner yolu kullanılır. Kayıt işlemi yalnızca ilk kurulumda sunucu içinde yapılır. Oturum sekiz saat geçerlidir. Yetki denetiminde açıkça sunulan görevli anahtarı oturum çerezinden önceliklidir. Sahip oturumu etkinleştirilmişse ana yönetim anahtarı panel girişinde kabul edilmez. Sahip dosyası varken sırrın eksik olması sunucunun başlamasını engeller. Normal site yedeği yalnızca işletme veritabanını taşır.
+
+### Sunuculu yazılar
+siteEntries görünür, tam metinli yazılardan adres ve kart bilgilerini serverEntries için toplar. blogService ilk açılışta her adresi bir kez SQLite'a yazar. blog_entries tablosu son, canlı ve planlı sürümlere işaret eder. blog_revisions satırları korunur. Eşzamanlı kayıt sürüm denetimi, değişiklik ve işlem günlüğü aynı işlem içinde yürür. Zaman geldiğinde liste ve detay istekleri planlı sürümü seçer. Sonraki kayıt bu geçişi kalıcılaştırır. Harici zamanlayıcı gerekmez. Dinamik sayfaları önbelleğe almadan Node üzerinden sun. public klasörü tek başına ilk dışa aktarımın görüntüsünü içerir.

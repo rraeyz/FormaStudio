@@ -77,9 +77,10 @@ footer{border-top:1px solid #bbb;border-bottom:none}
 ${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" alt="${esc(r.alt)}">`:''}
 ${content}${tags}</article></main><footer><a href="${back}">Yazılara dön</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
-function siteEntries(project){
+function siteEntries(project,posts){
   const p=verifyProject(project),entries=new Map(),assets=new Map(),files=fileNames(p);
   const articles=articleFiles(p,files);
+  if(posts)for(const post of articles.values())post.hosted=true;
   files.forEach((file,i)=>{
     let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
@@ -102,6 +103,11 @@ function siteEntries(project){
     entries.set(file,html);
   });
   for(const post of articles.values()){
+    if(posts){
+      const {path,back,section,row}=post;
+      const {title,body,tag,alt}=row;
+      posts.push({path,back,section,asset:assets.get(row.image),row:{title,body,tag,alt,...articleFields(row)}});
+    }
     entries.set(post.path,articleDocument(p,post,assets.get(post.row.image)));
     files.push(post.path);
   }

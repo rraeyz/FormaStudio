@@ -215,3 +215,19 @@ test('Blog pages keep distinct addresses and exclude draft content across export
     if(typeof html==='string')assert.doesNotMatch(html,/Bekleyen yazı|Özel yazışma|yazi-gizli/);
   }
 });
+
+test('Sunuculu blog tek başına kurulabilir ve statik dosyalara yönetim aracı eklenmez',()=>{
+  const p={...fresh(4),orders:false,book:false,inbox:false};
+  const row=p.pages[0].blocks[1].rows[0];
+  row.articleBody='Kıyıdaki ilk gün';
+  const site=serverEntries(p);
+  assert.match(site.get('public/panel.html'),/id="blogPanel"/);
+  assert.match(site.get('public/index.html'),/<!--blog:/);
+  assert.doesNotMatch(site.get('public/index.html'),/id="requests"/);
+  assert.doesNotMatch(siteEntries(p).get('index.html'),/<!--blog:|blogPanel/);
+  row.hidden=true;
+  const contact=serverEntries({...p,inbox:true});
+  assert.doesNotMatch(contact.get('public/panel.html'),/id="blogPanel"/);
+  assert.doesNotMatch(contact.get('server.mjs'),/CREATE TABLE IF NOT EXISTS blog_entries/);
+  assert.equal(JSON.parse(contact.get('config.json')).posts,undefined);
+});

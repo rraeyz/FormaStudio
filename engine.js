@@ -74,6 +74,10 @@ function postDetails(row){
     tags:labels.length?'<div class="post-tags">'+labels.map(tag=>'<span>'+esc(tag)+'</span>').join('')+'</div>':''
   };
 }
+function publishedCard(row,path){
+  const title=esc(row.title);
+  return `<small>${esc(row.tag)}</small><h3>${title}</h3><p>${esc(row.body)}</p>${postDetails(row).meta}<a class="post-link" href="${path}" aria-label="${title} yazısını oku">Yazıyı oku →</a>`;
+}
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const cards=b.rows.map((r,i)=>{
@@ -107,8 +111,12 @@ function renderBlock(b,id,p,articles){
       case 'articles':{
         const {meta,content,tags}=postDetails(r);
         const file=articles?.get(r);
-        const more=file?`<a class="post-link" href="${file.path}" aria-label="${title} yazısını oku">Yazıyı oku →</a>`:
-          content?`<details class="post-full"><summary>Yazıyı oku</summary>${content}${tags}</details>`:tags;
+        if(file){
+          const card=publishedCard(r,file.path);
+          const html=file.hosted?`<!--blog:${file.path}-->${card}<!--end-blog-->`:card;
+          return `<article>${image}<div>${html}</div></article>`;
+        }
+        const more=content?`<details class="post-full"><summary>Yazıyı oku</summary>${content}${tags}</details>`:tags;
         return `<article>${image}<div>${about}${meta}${more}</div></article>`;
       }
       case 'story':return `<article>${image}<div>${about}</div></article>`;

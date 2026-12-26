@@ -332,3 +332,11 @@ Parolalı kurulum seçtiysen işletme panelindeki **Site sahibi** bölümünden 
 
 ### Yerel site sahibi parolasını unutursan
 Site çalışırken aynı bilgisayarda ikinci bir terminal aç. Paket klasöründe `node baslat.mjs --parola-yenile` çalıştır. Bağlantıyı aynı bilgisayarda açıp yeni parolanı iki kez gir. Bağlantı tek kullanımlıktır ve 15 dakika sonra sona erer. Yeni bağlantı oluşturman eskisini geçersiz kılar. Bağlantıyı paylaşma. Yenileme tüm site sahibi oturumlarını kapatır, müşteri hesabını değiştirmez.
+
+## Sunucuda yazı düzenleme
+
+Yazılar bölümünde tam metin girip satırı görünür bırak. Sunuculu paket için başka bir hizmet açman gerekmez. Kurulan sitede panel.html üzerinden **Yazı yönetimi** bölümüne gir. Adresi seç, alanları düzenle ve **Taslağı kaydet** düğmesine bas. Ziyaretçilere açmak için **Şimdi yayımla** seçeneğini kullan veya cihazının yerel saatine göre bir tarih belirleyip **Yayın planla** düğmesine bas. Planı kaldırabilir veya yeni bir planla değiştirebilirsin. Arada başka bir taslak kaydetmek planlanan metni değiştirmez.
+
+Son 50 sürümden birini seçip taslak olarak kaydetmek önceki içeriği geri getirir. Başka bir sekme yazıyı kaydettiyse elindeki metni kopyalayıp yazıyı yenile. Sunucu değişiklikleri Studio proje dosyana dönmez. Kapak ve adres Studio’dan gelir. Aynı adreste sunucunun kayıtlı metni önceliklidir. Yeniden kurulumda aynı adresi başka yazıya verme ve site veritabanını yedekle.
+
+[Yazı yönetimi ekranı](docs/yazi-yonetimi.png)
