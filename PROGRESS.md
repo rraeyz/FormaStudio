@@ -250,3 +250,6 @@ engine.js, service.js, tests/publishing.py ve belgeler güncellendi. node build.
 
 ### Yazıyı yayından kaldırma
 engine.js, service.js, tests/publishing.py ve belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (409) ve python tests/publishing.py üç motorda geçti. Statik kopyalar etkilenmez. Sıradaki iş panelde oluşturulan yazıların bölüm bağlantısını Studio sırası değiştiğinde korumak ve paket yenileme testi eklemek. Sonrasında koleksiyonlar ve özel alanlara devam et.
+
+### Bölüm bağlantısını koruma
+service.js, tests/service.mjs, tests/publishing.py ve kurulum belgeleri güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (410) geçti. python tests/publishing.py üç motorda geçti. İlk yükseltmede özgün sırayı koru. Sonraki adım dinamik koleksiyonlar için model.js ve mevcut veri yapısını incelemek, özel alanlı kayıtları çevrimdışı kaydetme ve yedekten geri yükleme testleriyle başlamak. Kalıcı hedef tüm P0–P5 kapsamını içeriyor.

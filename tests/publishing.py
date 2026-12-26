@@ -254,10 +254,21 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         assert visitor.request.get(post,headers=limited).status == 401
         server.terminate()
         server.wait()
+        # Aynı veri tabanını, yazı bölümünün önüne yeni bir bölüm ekleyen paketle aç.
+        moved = fixture.replace("for(const [name,value]", """
+const added=structuredClone(p.pages[0].blocks[1]);
+added.title="Etkinlikler";
+added.rows=[{...added.rows[0],title:"Yürüyüş",articleSlug:"yuruyus"}];
+p.pages[0].blocks.splice(1,0,added);
+for(const [name,value]""")
+        subprocess.run(["node","-e",moved,root],check=True)
         server = subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
         url = server.stdout.readline().strip()
-        visitor.goto(url+"/"+new_path)
+        visitor.goto(url+"/")
+        assert visitor.locator('#part-1 a[href="'+new_path+'"]').count() == 0
+        visitor.locator('#part-2 a[href="'+new_path+'"]').click()
         expect(visitor.locator("body")).to_contain_text("Ada vapurunda yaz akşamları")
+        assert visitor.locator('a[href="index.html#part-2"]').count() > 0
         assert visitor.request.get(url+"/yazi-ilk-3.html").status == 404
         assert "yazi-ilk-3.html" not in visitor.request.get(url+"/sitemap.xml").text()
         assert visitor.request.get(url+"/api/admin?post=yazi-ilk-3.html",headers=headers).json()["row"]["articleBody"] == "Bekleyen yeni yazı"

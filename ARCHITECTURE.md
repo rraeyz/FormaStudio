@@ -125,3 +125,5 @@ blog_reviews adres ve sürümle bağlıdır. Boş not inceleme bekleyen görevli
 Panel yazılarının adresi ve dönüş bağlantısı blog_extra tablosunda tutulur. live=0 henüz yayımlanmamış sürümü belirtir. Sunucu bu durumda 404 döndürür. FormaStudio dışa aktarımında bölüm başına eklenen işaretler üzerinden kartlar oluşturulur. Yeni yazılar için dosya oluşturulmaz.
 
 Yayından kaldırma işlemi live değerini sıfırlayıp planı temizler. Sunucu, Studio kartının dış işaretleri sayesinde görsel ve doğrudan bağlantı dahil tüm kartı çıkarır. Site haritası ve detay aynı yayın durumunu kullanır.
+
+blog_extra.source ilk Studio yazısının adresini saklar. Sunucu her başlangıçta o adresin güncel bölüm bağlantısını alır. Eski tabloya source alanı işlem içinde eklenir. Kaynağı kaldırılmış yazılar otomatik başka bölüme aktarılmaz.

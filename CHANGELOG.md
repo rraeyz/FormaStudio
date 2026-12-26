@@ -138,3 +138,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Yönetim panelinden yeni yazı oluşturma, benzersiz adres ve dinamik site haritası eklendi.
 
 - Blog yazılarını sürüm geçmişini kaybetmeden yayından kaldırma ve yeniden yayımlama eklendi.
+
+- Studio bölümleri yeniden sıralandığında sunucu yazılarının kart ve dönüş bağlantıları kaynak yazıyı izler.

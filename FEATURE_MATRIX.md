@@ -113,3 +113,5 @@ Kurulu blog yönetimi kısmen çalışıyor. Mevcut yazıların metni, yayımlan
 İçerik görevlisi doğrulandı. Yazı geçmişi ve taslak erişimi var. Yayın, müşteri ve görevli yönetimi sunucuda engellenir.
 
 Blogda inceleme ve düzeltme döngüsü doğrulandı. Görevliye özel atama ve bildirim yok.
+
+Bölüm sırası değiştiğinde bağlantı doğrulandı. Eski veritabanını ilk kez yükseltirken bölüm sırası korunmalı.

@@ -148,3 +148,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Yeni yazının gizliliğini, yayınını ve sunucu yeniden başlatmasını doğrula.
 
 - [x] Kurulu blogda yayından kaldırma ve yeniden yayımlamayı üç motorda sına.
+
+- [x] Eski blog_extra şemasını ve sırası değişen bölümleri sınayarak güncelle.

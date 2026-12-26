@@ -273,3 +273,5 @@ tests/publishing.py üç motorda eski anahtarın taşınmasını, yeni görevlin
 Panelden yazı oluşturma için 409 Node testi geçti. tests/publishing.py Chromium, Firefox ve WebKit ile görevlinin eklediği taslağı, aynı başlığa iki ayrı adres atanmasını, görünür kartı, site haritasını, yayımlanmamış adreste 404 yanıtını ve yeniden başlatma sonrası iki sürümü doğruladı.
 
 Yayından kaldırma için 409 Node testi ve tests/publishing.py üç motorda geçti. Studio yazısında planın iptali, 404, diğer kartın korunması, site haritasından çıkma ve son taslağın tekrar yayını sınandı. Panelden oluşturulan yazıda da kaldırma ve yeniden yayın doğrulandı.
+
+410 Node testi geçti. tests/service.mjs eski tablo geçişi, eksik kaynak ve kaynağın dönüşünü sınadı. tests/publishing.py Chromium, Firefox ve WebKit ile yeni bölüm eklenmiş ikinci sunucu paketini eski SQLite veritabanında açtı ve panel yazısı kartının ve geri dönüş bağlantısının ikinci bölüme geçtiğini doğruladı.

@@ -3433,7 +3433,7 @@ function blogService(db,config,transaction){
     path TEXT PRIMARY KEY, version INTEGER NOT NULL, live INTEGER NOT NULL,
     scheduled INTEGER, publish_at INTEGER);
     CREATE TABLE IF NOT EXISTS blog_extra (
-    path TEXT PRIMARY KEY, back TEXT NOT NULL);
+    path TEXT PRIMARY KEY, back TEXT NOT NULL, source TEXT);
     CREATE TABLE IF NOT EXISTS blog_reviews (
     path TEXT NOT NULL, version INTEGER NOT NULL, note TEXT NOT NULL, PRIMARY KEY(path,version));
     CREATE TABLE IF NOT EXISTS blog_revisions (
@@ -3446,13 +3446,24 @@ function blogService(db,config,transaction){
       if(create.run(path).changes)insert.run(path,1,Date.now(),JSON.stringify(row));
     }
   });
-  const sections=new Map(config.posts.map(post=>[post.back,post.section]));
-  const extra=db.prepare('SELECT path,back FROM blog_extra ORDER BY rowid DESC');
   const reserved=new Set(config.files);
-  for(const {path,back} of extra.all()){
-    if(reserved.has(path))throw Error('Panel yazısıyla çakışan adresi Studio içinde değiştir: '+path);
-    if(sections.has(back))posts.set(path,{path,back,section:sections.get(back),extra:true});
-  }
+  transaction(()=>{
+    if(!db.prepare('PRAGMA table_info(blog_extra)').all().some(column=>column.name==='source'))
+      db.exec('ALTER TABLE blog_extra ADD COLUMN source TEXT');
+    const attach=db.prepare('UPDATE blog_extra SET back=?,source=? WHERE path=?');
+    for(const {path,back,source} of db.prepare('SELECT * FROM blog_extra').all()){
+      if(reserved.has(path))throw Error('Panel yazısıyla çakışan adresi Studio içinde değiştir: '+path);
+      // Eski paketlerde yalnızca bölümün dönüş bağlantısı kayıtlıdır.
+      const anchor=config.posts.find(item=>source?item.path===source:item.back===back);
+      if(!anchor){
+        console.warn('Kaynak yazısı bulunamadığı için gösterilmeyen panel yazısı: '+path);
+        continue;
+      }
+      if(!source||back!==anchor.back)attach.run(anchor.back,anchor.path,path);
+      posts.set(path,{path,back:anchor.back,section:anchor.section,source:anchor.path,extra:true});
+    }
+  });
+  const extra=db.prepare('SELECT path,back FROM blog_extra ORDER BY rowid DESC');
   const entry=db.prepare('SELECT * FROM blog_entries WHERE path=?');
   const revision=db.prepare('SELECT content FROM blog_revisions WHERE path=? AND version=?');
   const history=db.prepare('SELECT version,changed FROM blog_revisions WHERE path=? ORDER BY version DESC LIMIT 50');
@@ -3481,7 +3492,7 @@ function blogService(db,config,transaction){
     return {...rec,selected,row,extra:!!posts.get(path)?.extra,section:posts.get(path)?.section,history:history.all(path),review:feedback.get(path,selected),reviews:reviews()};
   }
   function create(source,data,user){
-    const {back,section}=posts.get(source);
+    const {back,section,source:anchor=source}=posts.get(source);
     const title=typeof data.title==='string'?data.title.trim():'';
     const articleBody=typeof data.articleBody==='string'?data.articleBody.trim():'';
     if(!title||title.length>240||!articleBody||articleBody.length>60000)
@@ -3491,7 +3502,7 @@ function blogService(db,config,transaction){
         .map(file=>file.replace(/\.html$/,'')));
       const path=allocateFile('yazi-'+title,used);
       const now=Date.now();
-      db.prepare('INSERT INTO blog_extra VALUES(?,?)').run(path,back);
+      db.prepare('INSERT INTO blog_extra(path,back,source) VALUES(?,?,?)').run(path,back,anchor);
       db.prepare('INSERT INTO blog_entries(path,version,live) VALUES(?,1,0)').run(path);
       insert.run(path,1,now,JSON.stringify({title,articleBody,body:'',tag:'',alt:''}));
       if(user.role==='content')db.prepare("INSERT INTO blog_reviews VALUES(?,1,'')").run(path);
@@ -3500,7 +3511,7 @@ function blogService(db,config,transaction){
       db.exec('DELETE FROM panel_history WHERE seq<=(SELECT max(seq)-500 FROM panel_history)');
       return path;
     });
-    posts.set(path,{path,back,section,extra:true});
+    posts.set(path,{path,back,section,source:anchor,extra:true});
     return [201,read(path)];
   }
   function save(path,data,user){

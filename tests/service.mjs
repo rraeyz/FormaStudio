@@ -231,3 +231,22 @@ test('Sunuculu blog tek başına kurulabilir ve statik dosyalara yönetim aracı
   assert.doesNotMatch(contact.get('server.mjs'),/CREATE TABLE IF NOT EXISTS blog_entries/);
   assert.equal(JSON.parse(contact.get('config.json')).posts,undefined);
 });
+
+test('Panel yazısının eski bölüm bağlantısı taşınır ve kaynak kaybolunca yanlış bölümde görünmez',async()=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const open=runInNewContext(source+'\n;blogService',{URL,TextEncoder,Blob,atob,structuredClone});
+  const db=new DatabaseSync(':memory:');
+  try{
+    db.exec(`CREATE TABLE blog_extra(path TEXT PRIMARY KEY,back TEXT NOT NULL);
+      INSERT INTO blog_extra VALUES('yazi-panel.html','index.html#part-1');`);
+    const anchor={path:'yazi-kaynak.html',section:'Gezi',back:'index.html#part-1',row:{}};
+    const load=posts=>open(db,{files:['index.html'],posts},fn=>fn());
+    const path='yazi-panel.html';
+    assert.equal(load([anchor]).posts.get(path).source,anchor.path);
+    const other={...anchor,path:'yazi-baska.html'};
+    assert.equal(load([other]).posts.has(path),false);
+    const moved={...anchor,back:'gezi.html#part-3'};
+    assert.equal(load([other,moved]).posts.get(path).back,moved.back);
+    assert.equal(db.prepare('SELECT back FROM blog_extra WHERE path=?').get(path).back,moved.back);
+  }finally{db.close();}
+});
