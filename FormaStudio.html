@@ -3308,6 +3308,10 @@ async function runService(){
       previous TEXT NOT NULL, slot TEXT NOT NULL, changed TEXT NOT NULL, PRIMARY KEY(ref,revision));
     CREATE TABLE IF NOT EXISTS delivery (ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,address TEXT NOT NULL,phone TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS shipments (ref TEXT PRIMARY KEY, carrier TEXT, tracking TEXT, shipped TEXT);
+    CREATE TABLE IF NOT EXISTS order_returns (
+      ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+      reason TEXT NOT NULL,requested TEXT NOT NULL,decision TEXT CHECK(decision IN ('accept','decline')),
+      response TEXT,decided TEXT,received TEXT,receipt TEXT,recorded TEXT);
     CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
     CREATE TABLE IF NOT EXISTS payments (ref TEXT PRIMARY KEY, oid TEXT UNIQUE, amount INTEGER, mode TEXT, state TEXT, expires INTEGER, address TEXT, phone TEXT);`);
   for(const product of products.values()){
@@ -3387,6 +3391,23 @@ async function runService(){
   const moves=db.prepare('SELECT revision,previous,slot,changed FROM booking_moves WHERE ref=? ORDER BY revision');
   const appointment=db.prepare(`SELECT r.slot,r.status,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
     FROM requests r LEFT JOIN durations d ON d.ref=r.id WHERE r.kind='book' AND r.id=?`);
+  const returnById=db.prepare('SELECT * FROM order_returns WHERE ref=?');
+  // Each transition requires the preceding state. No payment or inventory operation is performed.
+  function updateReturn({id,step,note}){
+    if(!config.customers)return false;
+    const now=new Date().toISOString();
+    if(step==='accept'||step==='decline'){
+      if(typeof note!=='string'||!note.trim()||note.length>300)return false;
+      return db.prepare('UPDATE order_returns SET decision=?,response=?,decided=? WHERE ref=? AND decision IS NULL')
+        .run(step,note.trim(),now,id).changes===1;
+    }
+    if(step==='receive')return db.prepare("UPDATE order_returns SET received=? WHERE ref=? AND decision='accept' AND received IS NULL")
+      .run(now,id).changes===1;
+    if(step==='record'&&typeof note==='string'&&note.trim()&&note.length<=100)
+      return db.prepare('UPDATE order_returns SET receipt=?,recorded=? WHERE ref=? AND received IS NOT NULL AND recorded IS NULL')
+        .run(note.trim(),now,id).changes===1;
+    return false;
+  }
   function pageOfRequests(req){
     const pageSize=24,params=new URL(req.url,'http://localhost').searchParams;
     const requested=Number(params.get('page'))||1;
@@ -3394,7 +3415,8 @@ async function runService(){
     const dir=params.get('sort')==='oldest'?'ASC':'DESC';
     const query=decodeURIComponent(req.headers['x-forma-search']||'').trim().slice(0,254).toLocaleLowerCase('tr');
     const terms=[],args=[];
-    if(filter!=='all'){
+    if(config.customers&&filter==='returns')terms.push('r.id IN (SELECT ref FROM order_returns)');
+    else if(filter!=='all'){
       const column=['orders','book','inbox'].includes(filter)?'r.kind':filter==='review'?'p.state':'r.status';
       terms.push(column+'=?');args.push(filter);
     }
@@ -3407,6 +3429,7 @@ async function runService(){
       count(*) FILTER(WHERE kind='orders') AS orders,count(*) FILTER(WHERE kind='book') AS book,
       count(*) FILTER(WHERE kind='inbox') AS inbox,
       (SELECT count(*) FROM payments WHERE state='review') AS review FROM requests`).get();
+    if(config.customers)counts.returns=db.prepare('SELECT count(*) AS n FROM order_returns').get().n;
     const total=where?db.prepare('SELECT count(*) AS n'+joins+where).get(...args).n:counts.all;
     const pages=Math.max(1,Math.ceil(total/pageSize));
     const page=Math.max(1,Math.min(pages,Math.floor(requested)));
@@ -3414,6 +3437,7 @@ async function runService(){
       .all(...args,pageSize,(page-1)*pageSize);
     for(const row of requests){
       row.history=events.all(row.id);
+      if(config.customers&&row.kind==='orders')row.returnRequest=returnById.get(row.id);
       if(row.kind==='book')row.moves=moves.all(row.id);
     }
     return {requests,counts,page,pages,total};
@@ -3495,10 +3519,12 @@ async function runService(){
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
-      if(!['stock','confirm','cancel','complete','ship','reschedule'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
+      if(!['stock','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id)
         return json(422,{error:'İşlemi kontrol et.'});
       try{
-        if(payload.command==='stock'){
+        if(payload.command==='return'){
+          if(!updateReturn(payload))return json(409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'});
+        }else if(payload.command==='stock'){
           const {units,change}=payload;
           if(!Number.isInteger(units)||!Number.isInteger(change)||Math.abs(change)>9999999||units+change<0||units+change>9999999)
             return json(422,{error:'Miktarı kontrol et.'});
@@ -3558,7 +3584,7 @@ async function runService(){
     };
     try{
       const url=new URL(req.url,'http://localhost');
-      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
+      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/return'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
         return await customers.route(req,res,url,json);
       if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
@@ -3727,8 +3753,8 @@ async function customerService(db,origin,catalog=[]){
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
-  const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
-    FROM customer_orders c JOIN requests r ON r.id=c.ref
+  const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
+    FROM customer_orders c JOIN requests r ON r.id=c.ref LEFT JOIN order_returns t ON t.ref=r.id
     LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
     LEFT JOIN delivery a ON a.ref=r.id
     WHERE c.customer=? AND r.kind='orders' ORDER BY r.created DESC,r.id DESC LIMIT 21 OFFSET ?`);
@@ -3754,7 +3780,7 @@ async function customerService(db,origin,catalog=[]){
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE, sku TEXT NOT NULL,
     PRIMARY KEY(customer,sku))`);
   const saved=db.prepare('SELECT sku FROM customer_favorites WHERE customer=? ORDER BY rowid DESC');
-  async function changeCustomerData(req,json,favorite){
+  async function changeCustomerData(req,json,path){
     if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
       return json(403,{error:'Site adresi doğrulanamadı.'});
     const chunks=[];
@@ -3769,7 +3795,16 @@ async function customerService(db,origin,catalog=[]){
     if(!current||current.id!==data?.customer)return json(401,{error:'Hesap değişti. Yeniden giriş yap.'});
     const {id,version,action}=data;
     const owner=current.id;
-    if(favorite){
+    if(path==='/api/customer/return'){
+      if(typeof id!=='string'||typeof data.reason!=='string'||!data.reason.trim()||data.reason.length>500)
+        return json(422,{error:'İade nedenini en fazla 500 karakterle yaz.'});
+      const result=db.prepare(`INSERT INTO order_returns(ref,reason,requested)
+        SELECT r.id,?,? FROM customer_orders c JOIN requests r ON r.id=c.ref
+        WHERE c.customer=? AND c.ref=? AND r.kind='orders' AND r.status='complete'
+        ON CONFLICT(ref) DO NOTHING`).run(data.reason.trim(),new Date().toISOString(),owner,id);
+      return result.changes?json(201,{ok:true}):json(409,{error:'Talep oluşturulamadı. Sipariş durumunu yenile.'});
+    }
+    if(path==='/api/customer/favorite'){
       if(typeof id!=='string'||!['add','remove'].includes(action))return json(422,{error:'Ürünü kontrol et.'});
       if(action==='add'){
         if(!products.has(id))return json(404,{error:'Bu ürün artık listede yok.'});
@@ -3802,8 +3837,8 @@ async function customerService(db,origin,catalog=[]){
     return json(200,{ok:true});
   }
   async function route(req,res,url,json){
-    if(req.method==='POST'&&['/api/customer/address','/api/customer/favorite'].includes(url.pathname))
-      return changeCustomerData(req,json,url.pathname==='/api/customer/favorite');
+    if(req.method==='POST'&&['/api/customer/address','/api/customer/favorite','/api/customer/return'].includes(url.pathname))
+      return changeCustomerData(req,json,url.pathname);
     if(mail?.verify&&req.method==='GET'&&url.pathname==='/api/auth/verify-email'){
       req.headers['x-shop-address']=req.socket.remoteAddress;
       res.setHeader('Cache-Control','no-store');
@@ -3970,6 +4005,27 @@ function customerUI(){
       for(const item of order.items)card.append(node('p',item.qty+' × '+item.name+' · '+item.price));
       if(order.address)card.append(node('p','Teslimat · '+order.address));
       if(order.tracking)card.append(node('p','Kargo · '+order.carrier+' · '+order.tracking));
+      if(order.requested){
+        const state=order.recorded?'Mağaza geri ödeme kaydı ekledi':order.received?'Ürün mağazaya ulaştı':
+          order.decision==='accept'?'İade kabul edildi':order.decision==='decline'?'İade reddedildi':'İade inceleniyor';
+        card.append(node('strong',state),node('p','İade nedeni · '+order.reason));
+        if(order.response)card.append(node('p','Mağaza yanıtı · '+order.response));
+      }else if(order.status==='complete'){
+        const box=node('details',''),label=node('label','İade nedeni'),reason=node('textarea','');
+        const submit=node('button','İade talebini gönder');
+        reason.maxLength=500;reason.required=true;label.append(reason);
+        submit.type='button';
+        submit.onclick=()=>run(async()=>{
+          if(!reason.value.trim())throw Error('İade nedeni gerekli.');
+          const res=await fetch('/api/customer/return',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({customer:customer.id,id:order.id,reason:reason.value})});
+          if(!res.ok)throw Error((await res.json()).error||'İade talebi gönderilemedi.');
+          await load(page);
+          return 'İade talebi kaydedildi.';
+        });
+        box.append(node('summary','İade talebi oluştur'),node('p','Talep tüm siparişi kapsar. Geri ödeme mağaza tarafından ayrıca yapılır.'),label,submit);
+        card.append(box);
+      }
       $('orders').append(card);
     }
   }
@@ -4119,13 +4175,14 @@ function operatorUI(){
       if(data.modules[kind]||data.counts[kind])options[kind]=labels[kind];
     }
     if(options.orders)options.shipped=labels.shipped;
+    if(data.counts.returns!==undefined)options.returns='İade talepleri';
     if(data.modules.paytr||data.counts.review)options.review='Ödeme incelemesi';
     const filter=$('filter'),previous=filter.value;
     filter.replaceChildren(...Object.entries(options).map(([id,label])=>new Option(label,id)));
     if(options[previous])filter.value=previous;
     const focused=document.activeElement?.dataset.kind;
     $('numbers').replaceChildren();
-    for(const kind of ['all','new','orders','book','inbox','review']){
+    for(const kind of ['all','new','orders','returns','book','inbox','review']){
       if(!options[kind])continue;
       const tile=control(options[kind],()=>{
         filter.value=kind;$('query').value='';refresh(null,1);
@@ -4176,6 +4233,45 @@ function operatorUI(){
     details.append(el('summary',r.guests?'Rezervasyonu taşı':'Randevuyu taşı'),dateLabel,timeLabel,notice,save);
     return details;
   }
+  function returnPanel(r){
+    const t=r.returnRequest,box=el('section','');
+    box.className='return-panel';
+    const event=(title,time)=>box.append(el('p',title+' · '+new Date(time).toLocaleString('tr-TR')));
+    box.append(el('strong','İade talebi'),el('p',t.reason));
+    event('Başvuru',t.requested);
+    const note=el('input','');
+    function field(){
+      const label=el('label',note.ariaLabel);
+      note.oninput=()=>note.setCustomValidity('');
+      label.append(note);return label;
+    }
+    function action(title,step){
+      box.append(control(title,()=>{
+        if(step!=='receive'&&!note.value.trim()){
+          note.setCustomValidity(note.ariaLabel+' alanını doldur.');
+          note.reportValidity();return;
+        }
+        if(confirm(title+' · '+r.name+'? Bu işlem para veya stok hareketi yapmaz.'))
+          refresh({command:'return',step,id:r.id,note:note.value});
+      }));
+    }
+    if(!t.decision){
+      note.maxLength=300;note.placeholder=note.ariaLabel='Müşteriye yanıt';
+      box.append(field());
+      action('İadeyi kabul et','accept');action('İadeyi reddet','decline');
+    }else{
+      event(t.decision==='accept'?'Kabul edildi':'Reddedildi',t.decided);
+      box.append(el('p',t.response));
+      if(t.received)event('Ürün teslim alındı',t.received);
+      if(t.recorded)event('Harici geri ödeme kaydı · '+t.receipt,t.recorded);
+      else if(t.received){
+        note.placeholder=note.ariaLabel='Harici işlem referansı';note.maxLength=100;
+        box.append(el('p','Yalnızca daha önce yapılan geri ödemenin referansını gir. Para gönderilmez. Stok ayrıca güncellenir.'),field());
+        action('Geri ödeme kaydı ekle','record');
+      }else if(t.decision==='accept')action('İade ürününü teslim al','receive');
+    }
+    return box;
+  }
   function draw({requests:visible,total,pages,counts,modules}){
     $('records').replaceChildren();
     $('count').textContent='Talepler · '+total;
@@ -4206,6 +4302,7 @@ function operatorUI(){
       if(r.payment)item.append(el('b',labels[r.payment]+' · '+(r.amount/100).toFixed(2)+' TL'));
       for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
       item.append(el('p',r.message),el('small',r.id),el('br',''));
+      if(r.returnRequest)item.append(returnPanel(r));
       if(r.shipped)item.append(el('p',r.carrier+' · '+r.tracking+' · '+new Date(r.shipped).toLocaleDateString('tr-TR')));
       if(r.status==='shipped')item.append(control('Teslim edildi',()=>{
         if(confirm('Teslimatı tamamla · '+r.name+'?'))refresh({command:'complete',id:r.id,previous:r.status});
@@ -4314,6 +4411,8 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 .move-booking :is(input,select){width:100%}
 .move-booking button:disabled{opacity:.55;cursor:default}
 #inventory{margin-bottom:30px;padding:16px}#inventory>summary{color:#0c574e}
+.return-panel{padding:16px;border-left:3px solid #106458;background:#f2f6f5;margin-block:14px;overflow-wrap:anywhere}
+.return-panel input{width:100%}
 #records,#stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin-block:16px}
 .tools h2{margin:0 auto 0 0}.tools input{flex:0 1 300px}
 small,#status,#actions span{color:#506264}article>small:first-child{font-weight:600;color:#106458}
@@ -4686,7 +4785,7 @@ ve vekil X-Real-IP başlığını gerçek kullanıcı IP adresiyle değiştiriyo
 Önce PAYTR_MODE=test ile sağlayıcının test ortamında dene. PAYTR_MODE=live gerçek işlem açar.
 Tek çekim ve TL desteklenir. Test siparişleri satışa çevrilmez ve stokları geri verilir.
 Ödeme bekleme süresi 45 dakika. review durumunda kayıtları PayTR paneliyle karşılaştır.
-Ödeme iptali veya iadesi otomatik yapılmaz. Ödenen ürünlerde iade sonrası stok kontrolü gerekir.
+Hesaplı mağazada tamamlanan sipariş için müşteri tek iade talebi açabilir. Panelde İadeler üzerinden karar ve teslim kaydından sonra harici işlem referansı girilebilir. Ödeme iptali veya iadesi otomatik yapılmaz. Ödenen ürünlerde iade sonrası stok kontrolü gerekir.
 https://dev.paytr.com/iframe-api/iframe-api-1-adim
 https://dev.paytr.com/iframe-api/iframe-api-2-adim
 Sürüm yenilerken mevcut veritabanını koru.`);

@@ -188,3 +188,6 @@ editor.js, model.js, engine.js, export.js ve ekip metin ekranında tam yazı des
 
 ### Sektör kataloğu
 14 yeni grupta 42 tasarım model.js içinde. art.js ve presets.js yerel çizimleri, editor.js ve studio.css grup seçimi ile betiksiz önizlemeyi ekliyor. node build.mjs ve node --test test.mjs tests/*.mjs geçti (402). tests/catalog.py, tests/library.py, tests/starters.py ve CI güncellendi. Katalog örnekleri otomatik sektör işletim yazılımı içermez. Sonraki adım sipariş sahibine bağlı iade talebi ve işletme kararı.
+
+### Tam sipariş iadesi
+service.js ve tests/customers.py güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (402) geçti. python tests/customers.py üç motorda, tests/business.py ve tests/browser.py Chromium'da geçti. Gerçek para hareketi, otomatik stok artışı ve kısmi iade yok. Sırada panelde SKU bazında düşük stok sınırı ve filtreleri var.

@@ -68,3 +68,6 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 - Blog ayrıntıları ve bağımsız çıktı doğrulandı. Tarih yalnız gösterim içindir. Sunuculu pakette yazılar statik HTML olarak üretilir.
 
 - 24 sektörde üçer başlangıç, üç ek örnek ve 120 katalog bölümü var. Şablonlar örnek içerik sunar. Sektöre özel canlı veri hizmetleri ayrıca yapılandırılır.
+
+### Mağaza iadeleri
+Hesaplı mağazada tüm sipariş için iade talebi, karar, ürün teslimi ve harici işlem kaydı doğrulandı. Kısmi iade ve ödeme sağlayıcısı üzerinden geri ödeme yok.

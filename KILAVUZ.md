@@ -292,3 +292,8 @@ Tek dosyalı HTML’de **Yazıyı oku** ile metin açılır. Site, kaynak ve sun
 
 ### Sektör kataloğu
 Yeni site oluştur ekranında Şablon grubu ve Şablon ara birlikte kullanılabilir. Önce tam sayfa önizle kutusunu işaretleyip bir tasarım seçin. Telefon görünümü dar ekrandaki yerleşimi gösterir. Şablonlara dön ile seçiminiz ve aramanız korunur. Bu şablonla oluştur yeni bir bağımsız proje açar. Örnek fiyatları, tarihleri ve iletişim bilgilerini yayın öncesinde güncelleyin.
+
+### Sipariş iadesi
+Hesabım sayfasında tamamlanan siparişi aç, **İade talebi oluştur** ile nedenini yaz. Talep siparişin tamamını kapsar ve yalnızca bir kez açılabilir. Misafir siparişleri için mağazayla iletişime geç.
+
+Mağaza panelinde **İade talepleri** filtresini seç. Kararının yanında müşterinin göreceği bir yanıt yaz. Kabul edilen ürün eline ulaştığında teslimi kaydet. Harici ödeme sisteminde geri ödeme yapıldıysa işlem referansını kaydet. Referansı yalnızca yönetici görür. Panel para göndermez. Satılabilir ürünleri kontrol ettikten sonra stok miktarını ayrıca güncelle.

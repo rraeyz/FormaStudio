@@ -99,3 +99,6 @@ text_drafts tablosunda her üyelik ve proje için tek kayıt tutulur. Taslağın
 
 ### Blog çıktısı
 Modelde isteğe bağlı articleBody, articleAuthor, articleDate, articleTags ve articleSlug yalnız articles satırlarında korunur. articleFiles önce normal sayfaları, ardından açık yazı adreslerini ve otomatik başlıkları dikkate alır. export.js görselleri tekrar kullanır. Tek sayfalık çıktıda details, ZIP içinde BlogPosting verisine sahip bağlantılı HTML kullanılır.
+
+### Mağaza iadeleri
+Sunucu paketinde order_returns tablosunun anahtarı sipariş kimliğidir. INSERT SELECT oturum sahibini ve tamamlanmış siparişi birlikte denetler. Koşullu UPDATE karar, teslim ve harici referans sırasını korur. Müşteri yanıtına harici işlem referansı eklenmez. Ödeme ve stok tabloları bu akıştan bağımsızdır.

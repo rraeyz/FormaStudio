@@ -206,3 +206,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### 24 sektör
 402 Node testi ve Chromium üzerinde 792 yerleşim kontrolü geçti. tests/catalog.py Chromium, Firefox ve WebKit kayıtlarında 60 seçimin tamamı yer aldı. Ortam yenilendiği için son grubun Firefox ve WebKit testi ayrıca tekrarlandı. tests/library.py ve tests/starters.py üç motorda geçti. [Katalog](docs/catalogue-ui.png), [Yol Ağzı](docs/catalog-7-0-390.png), [Pist](docs/catalog-11-0-390.png), [Patika](docs/catalog-17-0-390.png).
+
+### İade talepleri
+402 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit ile oturum ayrımı, yanlış sıra, yinelenen karar, boş yanıt, kabul ve ret, özel referans, stok, yedek dönüşü ve 320/390/768/1440 genişliklerini doğruladı. Chromium tests/business.py ve tests/browser.py geçti. [Örnek ekran](docs/return-panel.png) yerel deneme verisi içerir.

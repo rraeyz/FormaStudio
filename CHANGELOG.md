@@ -83,3 +83,6 @@
 - Blog yazıları tek HTML içinde açılır, ZIP içinde bağımsız bağlantılı sayfalara dönüşür.
 
 - 14 sektöre 42 başlangıç, beş yerel çizim, grup filtresi ve tam sayfa önizlemesi eklendi.
+
+### Mağaza iadeleri
+Hesaplı mağazada tüm sipariş için iade talebi, karar, ürün teslimi ve harici işlem kaydı doğrulandı. Kısmi iade ve ödeme sağlayıcısı üzerinden geri ödeme yok.

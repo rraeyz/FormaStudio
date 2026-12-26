@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     env = dict(os.environ,FORMA_MAIL_MODE="off",FORMA_VERIFY_EMAIL="0",PORT=str(port),PUBLIC_ORIGIN=url,BIND_HOST="127.0.0.1",
-               FORMA_DB=str(root/"store.sqlite"),FORMA_CUSTOMER_SECRET=secrets.token_hex(32))
+               FORMA_ADMIN_KEY=secrets.token_urlsafe(32),FORMA_DB=str(root/"store.sqlite"),FORMA_CUSTOMER_SECRET=secrets.token_hex(32))
     password = secrets.token_urlsafe(20)
     driver,options = engine(pw)
     browser = driver.launch(**options)
@@ -120,6 +120,71 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 if os.getenv("FORMA_CAPTURE") and width==390 and page==a:
                     page.screenshot(path="/tmp/customer-mobile.png",full_page=True)
+        admin=browser.new_page(viewport={"width":390,"height":900})
+        admin.set_default_timeout(6500)
+        headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]}
+        def manage(ref,command,**fields):
+            return admin.request.post(url+"/api/admin",headers=headers,data={"id":ref,"command":command,**fields})
+        def request_return(tab,ref,reason="Kırık geldi"):
+            key=tab.request.get(url+"/api/customer").json()["customer"]["id"]
+            return tab.request.post(url+"/api/customer/return",headers={"Origin":url},
+                                    data={"id":ref,"reason":reason,"customer":key})
+        assert request_return(a,ref_a).status==409
+        for ref in (ref_a,ref_b,guest_ref):
+            assert manage(ref,"complete",previous="new").ok
+        assert request_return(a,ref_b).status==409
+        assert request_return(a,guest_ref).status==409
+        assert request_return(a,ref_a,"  ").status==422
+        assert request_return(a,ref_a,"a"*501).status==422
+        earlier=admin.request.get(url+"/api/admin",headers=headers).json()["stock"]
+        a.set_viewport_size({"width":390,"height":900})
+        a.reload()
+        a.get_by_text("İade talebi oluştur",exact=True).click()
+        a.get_by_label("İade nedeni").fill("Kupa çatlak geldi")
+        a.get_by_role("button",name="İade talebini gönder").click()
+        expect(a.locator("#orders")).to_contain_text("İade inceleniyor")
+        assert request_return(a,ref_a).status==409
+        assert manage(ref_a,"return",step="receive").status==409
+        assert request_return(b,ref_b).status==201
+        assert manage(ref_b,"return",step="decline",note="Sipariş için ek bilgi gerekiyor").ok
+        assert manage(ref_b,"return",step="accept",note="Geç gelen karar").status==409
+        b.reload()
+        expect(b.locator("#orders")).to_contain_text("İade reddedildi")
+        expect(b.locator("#orders")).not_to_contain_text("Kupa çatlak geldi")
+        admin.goto(url+"/panel.html")
+        admin.get_by_label("Yönetim anahtarı").fill(env["FORMA_ADMIN_KEY"])
+        admin.get_by_role("button",name="Giriş yap").click()
+        admin.locator('[data-kind="returns"]').click()
+        expect(admin.locator("#count")).to_have_text("Talepler · 2")
+        card=admin.locator("#records article").filter(has_text=ref_a)
+        card.get_by_role("button",name="İadeyi kabul et").click()
+        assert card.get_by_label("Müşteriye yanıt").evaluate("el=>!el.validity.valid")
+        card.get_by_label("Müşteriye yanıt").fill("Mağazaya teslim edebilirsiniz.")
+        def decide(label):
+            admin.once("dialog",lambda dialog:dialog.accept())
+            card.get_by_role("button",name=label,exact=True).click()
+        decide("İadeyi kabul et")
+        expect(card).to_contain_text("Kabul edildi")
+        assert manage(ref_a,"return",step="record",note="TEST").status==409
+        decide("İade ürününü teslim al")
+        expect(card).to_contain_text("Ürün teslim alındı")
+        card.get_by_label("Harici işlem referansı").fill("YEREL-DENEME-001")
+        decide("Geri ödeme kaydı ekle")
+        expect(card).to_contain_text("Harici geri ödeme kaydı")
+        assert manage(ref_a,"return",step="record",note="İkinci kayıt").status==409
+        after=admin.request.get(url+"/api/admin",headers=headers).json()
+        assert after["stock"]==earlier
+        assert all(r["status"]=="complete" for r in after["requests"])
+        assert "YEREL-DENEME" not in a.request.get(url+"/api/customer?page=1").text()
+        a.reload()
+        expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
+        for tab in [a,admin]:
+            for width in (320,390,768,1440):
+                tab.set_viewport_size({"width":width,"height":900})
+                assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+        if os.getenv("FORMA_CAPTURE"):
+            card.screenshot(path="/tmp/return-panel.png")
+        admin.close()
         a.get_by_text("Profil ve parola",exact=True).click()
         a.get_by_text("Adres defteri",exact=True).click()
         a.once("dialog",lambda dialog:dialog.accept())
@@ -143,6 +208,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert b.request.get(url+"/api/customer?page=1").json()=={"customer":None}
         account(a,first,False)
         expect(a.locator("#orders")).to_contain_text(ref_a)
+        expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
         expect(a.locator("#orders")).not_to_contain_text(ref_b)
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]

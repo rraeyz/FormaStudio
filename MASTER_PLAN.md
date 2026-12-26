@@ -63,11 +63,12 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Bağımsız kapak ve alt bilgi kilitleri ile ek medya biçimleri.
 
 ## P4 · İşletme
+- [x] Hesaplı müşterinin tam sipariş iadesi, mağaza kararı, ürün teslimi ve harici geri ödeme kaydı.
 - [x] Randevu taşıma ve saat değişikliklerinin geçmişi.
 - [x] Studio müşteri paylaşımında sürüm başına onay ve düzeltme isteği.
 - [x] Yazı detay sayfaları, yazar, tarih, etiket ve site haritası.
 - [ ] Koleksiyonlar, taslak, revizyon, onay, zamanlama ve sektör modülleri.
-- [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, iade ve simüle ödeme.
+- [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim
 - [ ] İsteğe bağlı hareket, yerel 3B varlıklar, medya ve bağımlılık optimizasyonu.

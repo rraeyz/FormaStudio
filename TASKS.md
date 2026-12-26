@@ -93,3 +93,6 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Yazı ayrıntıları, metin ve metadata doğrulaması, blog çıktıları.
 
 - [x] 24 sektör için üçer başlangıç, toplam 72 tasarım ve 120 katalog bölümü.
+
+### Mağaza iadeleri
+Hesaplı mağazada tüm sipariş için iade talebi, karar, ürün teslimi ve harici işlem kaydı doğrulandı. Kısmi iade ve ödeme sağlayıcısı üzerinden geri ödeme yok.
