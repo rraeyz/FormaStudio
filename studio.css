@@ -362,3 +362,15 @@ dialog:has(.crop-controls) canvas:active{cursor:grabbing}
 .text-review p{font-size:12px;margin:8px 0 2px}
 .team-texts [hidden]{display:none!important}
 @media(max-width:520px){.text-filters:not([hidden]){grid-template-columns:1fr;gap:0}.text-fields{max-height:36vh}}
+#dialog:has(.starter-library),#dialog:has(.starter-preview){width:min(1000px,96%)}
+.starter-filter{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+.starter-filter label{margin:0;min-width:0}
+.starter-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0}
+.starter-toggle input{width:18px;height:18px;margin:0}
+.starter-library{max-height:52vh;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:4px 12px 4px 4px}
+.starter-library button:focus-visible{outline-offset:1px}
+.starter-library img{height:clamp(110px,15vw,178px)}
+.starter-preview{height:68vh;transition:max-width .2s ease;max-width:100%}
+.starter-preview.narrow{max-width:390px}
+@media(max-width:540px){#dialog:has(.starter-library),#dialog:has(.starter-preview){padding:14px}.starter-filter{grid-template-columns:1fr;gap:8px}.starter-library{max-height:42vh}}
+@media(prefers-reduced-motion:reduce){.starter-preview{transition:none}}

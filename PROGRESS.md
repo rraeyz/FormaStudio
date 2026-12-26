@@ -185,3 +185,6 @@ team.mjs üyelik ve proje bazında taslakları SQLite içinde tutuyor. team.js d
 
 ### Blog sayfaları
 editor.js, model.js, engine.js, export.js ve ekip metin ekranında tam yazı desteği eklendi. node build.mjs, node --test test.mjs tests/*.mjs (402), python tests/blog.py üç motorda geçti. tests/service.mjs sunucu paketindeki dosyayı karşılaştırdı. Blog testi CI kapsamına alındı. Canlı CMS veya zamanlanmış yayın henüz yok. Sırada 14 sektör için başlangıç tasarımları var.
+
+### Sektör kataloğu
+14 yeni grupta 42 tasarım model.js içinde. art.js ve presets.js yerel çizimleri, editor.js ve studio.css grup seçimi ile betiksiz önizlemeyi ekliyor. node build.mjs ve node --test test.mjs tests/*.mjs geçti (402). tests/catalog.py, tests/library.py, tests/starters.py ve CI güncellendi. Katalog örnekleri otomatik sektör işletim yazılımı içermez. Sonraki adım sipariş sahibine bağlı iade talebi ve işletme kararı.

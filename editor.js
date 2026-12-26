@@ -740,30 +740,52 @@ function wizard(){
     plan.textContent=(info.multi?'Sayfalar · ':'Bölümler · ')+['Ana sayfa',first,second].join(' / ');
   };
   update();
-  const samples=el('div','','photo-start');
+  const previewMode=el('input'),toggle=el('label','', 'starter-toggle');
+  previewMode.type='checkbox';
+  toggle.append(previewMode,el('span','Önce tam sayfa önizle'));
+  function starter(label,create){
+    const card=button(label,()=>{
+      const sample=create();
+      if(!previewMode.checked)return add(sample);
+      const nodes=[...modal.children],position=gallery.scrollTop;
+      const frame=el('iframe','','starter-preview');
+      frame.title=label+' sayfa önizlemesi';
+      frame.setAttribute('sandbox','');
+      frame.srcdoc=render(sample,0,true,'off').replace('<body ','<body inert ');
+      const phone=button('Telefon görünümü',()=>{
+        const small=frame.classList.toggle('narrow');
+        phone.textContent=small?'Geniş görünüm':'Telefon görünümü';
+      });
+      const back=button('Şablonlara dön',()=>{
+        modal.replaceChildren(...nodes);
+        gallery.scrollTop=position;
+        card.focus();
+      });
+      showDialog(label,group(back,phone,button('Bu şablonla oluştur',()=>add(sample),'primary')),frame);
+      back.focus();
+    });
+    return card;
+  }
+  const samples=el('div','','photo-start photo-samples');
   for(const [key,label] of [['torna','Torna · Mağaza'],['suma','Suma · Restoran'],['atlas','Gök Atlası · Astronomi']]){
-    const card=button(label,()=>add(photoProject(key)));
+    const card=starter(label,()=>photoProject(key));
     const image=el('img');image.alt='';image.src=photoSets[key][0];
     card.prepend(image);samples.append(card);
   }
   const photography=el('div','','photo-start photo-samples');
   for(const [key,label,set] of [['negative','Gece günlüğü','atlas'],['still','Ürün kataloğu','torna'],['kitchen','Yemek hikâyesi','suma']]){
-    const card=button(label,()=>add(photoProject(key)));
+    const card=starter(label,()=>photoProject(key));
     const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
     card.prepend(image);photography.append(card);
   }
-  let visualId=0;
-  function starterCards(options,create){
+  function starterCards(options,create,previews){
     const cards=el('div','','photo-start photo-samples');
     for(const [key,label] of Object.entries(options)){
-      const sample=create(key),card=button(label,()=>add(create(key)));
-      const visual=el('span');
-      if(sample.pages[0].image){
-        const img=el('img');img.src=sample.pages[0].image;img.alt='';visual.append(img);
-      }else{
-        const prefix='sample-'+ ++visualId+'-';
-        visual.innerHTML=artwork(sample.art,sample.color).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
-      }
+      const sample=previews?.[key]||create(key),card=starter(label,()=>create(key));
+      const visual=el('img');
+      visual.alt='';visual.loading='lazy';visual.decoding='async';
+      visual.src=sample.pages?.[0].image||'data:image/svg+xml;charset=utf-8,'+
+        encodeURIComponent(artwork(sample.art,sample.color).replace('<svg ','<svg width="900" height="700" xmlns="http://www.w3.org/2000/svg" '));
       card.prepend(visual);cards.append(card);
     }
     return cards;
@@ -774,32 +796,37 @@ function wizard(){
     ['Öne çıkanlar',samples],['Fotoğrafçılık',photography],['Konaklama',starterCards(stayStarters,stayProject)],
     ['Sağlık ve klinik',starterCards(clinicStarters,clinicProject)],['Restoran ve kafe',starterCards(diningStarters,diningProject)],
     ...Object.entries(industryCatalog).map(([sector,entries])=>[
-      sector,starterCards(entries.map(item=>item.brand+' · '+item.tag),key=>industryProject(sector,Number(key)))
+      sector,starterCards(entries.map(item=>item.brand+' · '+item.tag),key=>industryProject(sector,Number(key)),sector==='E-ticaret vitrini'?null:entries)
     ])
   ].map(([label,cards])=>{
     const heading=el('h3',label);
     gallery.append(heading,cards);
     return {heading,cards};
   });
-  function filter(value){
-    const term=value.trim().toLocaleLowerCase('tr-TR');
+  let category='',term='';
+  const toolbar=el('div','','starter-filter');
+  const categories=groups.map(({heading})=>heading.textContent);
+  toolbar.append(field('Şablon ara','',v=>{term=v.trim().toLocaleLowerCase('tr-TR');filter();},'search'),
+    select('Şablon grubu','',{'':'Tüm gruplar',...listOptions(categories)},v=>{category=v;filter();}));
+  function filter(){
     let total=0;
     for(const {heading,cards} of groups){
       let matches=0;
       for(const card of cards.children){
-        card.hidden=!(heading.textContent+' '+card.textContent).toLocaleLowerCase('tr-TR').includes(term);
+        card.hidden=!!category&&category!==heading.textContent||!(heading.textContent+' '+card.textContent).toLocaleLowerCase('tr-TR').includes(term);
         if(!card.hidden)matches++;
       }
       heading.hidden=cards.hidden=!matches;
       total+=matches;
     }
+    gallery.scrollTop=0;
     count.textContent=total?total+' başlangıç':'Eşleşme yok. Başka bir sektör veya marka ara.';
   }
-  filter('');
+  filter();
   const custom=el('h3','Kendi siteni oluştur');
   custom.tabIndex=-1;
-  showDialog('Site oluştur',field('Şablon ara','',filter,'search'),
-    button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});},'wide'),
+  showDialog('Site oluştur',toolbar,
+    group(toggle,button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});})),
     count,gallery,custom,
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),

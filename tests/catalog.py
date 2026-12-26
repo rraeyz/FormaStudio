@@ -23,15 +23,35 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
         ("Emlak","catalog wide grid"),
         ("Kreatif ajans","poster cinema journal"),
         ("SaaS & girişim","wide grid studio"),
-        ("Portföy & kişisel","canvas poster journal")
+        ("Portföy & kişisel","canvas poster journal"),
+        ("Etkinlik & organizasyon","cinema poster journal"),
+        ("Dergi & blog","journal wide table"),
+        ("Kurumsal","grid catalog canvas"),
+        ("Eğitim","studio grid catalog"),
+        ("Kuaför & bakım","journal poster canvas"),
+        ("Spor & fitness","poster journal wide"),
+        ("Bilim & kulüp","cinema catalog grid"),
+        ("Sanat & sergi","studio shelf cinema"),
+        ("Hukuk bürosu","catalog journal grid"),
+        ("Otomotiv","grid cinema journal"),
+        ("İnşaat","wide journal catalog"),
+        ("Turizm & seyahat","cinema canvas table"),
+        ("Dernek & topluluk","grid journal wide"),
+        ("Oyun stüdyosu","poster cinema catalog")
     ]
     for group,(sector,layouts) in enumerate(groups):
+        if os.getenv("FORMA_CATALOG_SECTOR") and sector!=os.environ["FORMA_CATALOG_SECTOR"]:
+            continue
         for i,layout in enumerate(layouts.split()):
             page.goto(origin+"FormaStudio.html")
             click("+ Yeni site oluştur")
             page.get_by_label("Şablon ara").fill(sector)
             cards=page.locator(".starter-library button:visible")
             expect(cards).to_have_count(3)
+            image=cards.nth(i).locator("img")
+            image.scroll_into_view_if_needed()
+            image.evaluate("img=>img.decode()")
+            assert image.evaluate("img=>img.naturalWidth>0"),sector
             label=cards.nth(i).inner_text()
             print(label,flush=True)
             cards.nth(i).click()
@@ -48,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
             for width in [320,360,390,430,680,681,768,1024,1280,1440,1920]:
                 output.set_viewport_size({"width":width,"height":920})
                 assert output.evaluate("document.documentElement.scrollWidth<=innerWidth"),(label,width)
-                if os.getenv("FORMA_CAPTURE") and width in (390,1440):
+                if os.getenv("FORMA_CAPTURE") and width in (390,1440) and (group<6 or i==0):
                     output.screenshot(path=f"/tmp/{name}-{width}.png",animations="disabled")
             page.wait_for_function("!dirty && !saving")
     assert not errors,errors

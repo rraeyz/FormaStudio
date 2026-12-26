@@ -6,6 +6,54 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='coupe')return wrap(`
+    <rect width="900" height="700" fill="#f6d7aa"/>
+    <circle cx="664" cy="233" r="142" fill="#fff2d5"/>
+    <path fill="#b5704f" d="M0 415Q300 222 496 398Q694 235 900 320V700H0Z"/>
+    <path fill="#3d494b" d="M0 500H900V700H0Z"/>
+    <ellipse cx="460" cy="529" rx="396" ry="21" fill="#24242a"/>
+    <path fill="${color}" stroke="#432e2a" stroke-width="6" d="M54 471V387L236 352 329 258Q423 238 520 258L648 350 803 377Q843 385 848 471L758 489H143Z"/>
+    <path fill="#21363c" stroke="#ffe6bf" stroke-width="6" d="M271 352L337 275 419 269V352ZM442 269L517 275 619 352H442Z"/>
+    <path stroke="#ffd7a6" stroke-width="7" fill="none" d="M57 409H836M373 383H411"/>
+    <path stroke="#432e2a" stroke-width="4" fill="none" d="M430 351V474M625 352V421"/>
+    <path stroke="#ffe3be" stroke-width="16" d="M40 466H153M758 466H861M778 400H830"/>
+    ${[220,692].map(x=>`<circle cx="${x}" cy="475" r="66" fill="#191f26"/><circle cx="${x}" cy="475" r="39" fill="#ebd6b8"/><circle cx="${x}" cy="475" r="22" fill="#55616a"/>`).join('')}${grain}`);
+  if(kind==='headlight')return wrap(`
+    <defs><linearGradient id="paint" x2="0" y2="1"><stop stop-color="#15202b"/><stop offset=".55" stop-color="#365369"/><stop offset=".58" stop-color="#172535"/><stop offset="1" stop-color="#050910"/></linearGradient></defs>
+    <rect width="900" height="700" fill="url(#paint)"/>
+    <path d="M-20 398Q148 365 318 275T945 53" fill="none" stroke="#8bafc4" stroke-width="5"/>
+    <path fill="#050912" stroke="#5d7b90" stroke-width="8" d="M124 393Q404 263 792 204L681 362Q626 428 210 481Z"/>
+    ${[0,1,2].map(i=>`<path d="M${310+i*136} ${358-i*37}l78 -25 -59 68 -78 17Z" fill="${color}"/>`).join('')}
+    <path d="M193 434Q465 398 634 333L734 246" stroke="#edffff" stroke-width="10" fill="none"/>
+    <path d="M0 595L900 431 900 560Q419 537 0 721Z" fill="#060c14"/>${grain}`);
+  if(kind==='wave')return wrap(`
+    <rect width="900" height="700" fill="#231f32"/>
+    <circle cx="580" cy="315" r="262" fill="${color}"/>
+    <g fill="none" stroke="#fff0d4" stroke-width="4">
+      ${repeat(40,i=>`<path d="M-40 ${180+i*15}Q180 ${-120+i*18} 420 ${250+i*8}T940 ${240+i*10}" opacity="${.45+i/80}"/>`)}
+    </g>${grain}`);
+  if(kind==='ridge')return wrap(`
+    <rect width="900" height="700" fill="#8fbbc1"/>
+    <circle cx="585" cy="229" r="130" fill="#ffe3a4"/>
+    <path fill="#577389" d="M0 360 200 230 298 295 430 112 770 437 900 285V700H0Z"/>
+    <path fill="#f2eee0" d="M334 245 430 112 560 236 467 196 448 227 415 182Z"/>
+    <path fill="#274a50" d="M0 289 360 480 700 315 900 390V700H0Z"/>
+    <path fill="#173234" d="M0 605 313 523 558 562 900 447V700H0Z"/>
+    <path fill="none" stroke="${color}" stroke-width="8" d="M260 708Q286 631 511 605T439 539"/>
+    ${repeat(24,i=>`<path fill="#173234" transform="translate(${i*42} ${510+Math.sin(i/4)*49}) scale(${.4+random()})" d="M-24 35L0 -47 25 35H4V70H-4V35Z"/>`)}${grain}`);
+  if(kind==='wheel')return wrap(`
+    <rect width="900" height="700" fill="#1c2734"/>
+    <g transform="translate(454 355)">
+      <circle r="322" fill="#0e1319" stroke="#48505a" stroke-width="3"/>
+      <circle r="242" fill="#26343f" stroke="#c3ced1" stroke-width="18"/>
+      <circle r="170" fill="none" stroke="#657985" stroke-width="62"/>
+      ${repeat(36,i=>`<g transform="rotate(${10*i})"><path d="M-11 -311L0 -271 12 -311" stroke="#2a313b" stroke-width="6" fill="none"/><circle cy="-178" r="5" fill="#111a22"/></g>`)}
+      <rect x="-215" y="-85" width="65" height="170" rx="25" fill="${color}"/>
+      ${repeat(6,i=>`<path transform="rotate(${60*i})" d="M-42 -38L-16 -235H22L42 -38Z" fill="#b7c7ce" stroke="#34404a" stroke-width="5"/>`)}
+      <circle r="70" fill="#22303c" stroke="#c3ced1" stroke-width="8"/>
+      <circle r="36" fill="${color}"/>
+      ${repeat(6,i=>`<circle transform="rotate(${60*i})" cy="-51" r="7" fill="#dae3e4"/>`)}
+    </g>${grain}`);
   if(kind==='terrace')return wrap(`
     <rect width="900" height="700" fill="#b3cfce"/><circle cx="650" cy="145" r="88" fill="#fff1ce"/>
     <path fill="#b87b59" d="M0 390L590 125 900 260V700H0Z"/>

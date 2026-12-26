@@ -81,3 +81,5 @@
 - İçerik ekranında kişisel taslaklar ve çakışma uyarıları eklendi.
 
 - Blog yazıları tek HTML içinde açılır, ZIP içinde bağımsız bağlantılı sayfalara dönüşür.
+
+- 14 sektöre 42 başlangıç, beş yerel çizim, grup filtresi ve tam sayfa önizlemesi eklendi.

@@ -203,3 +203,6 @@ Node 401/401. tests/crop.py Chromium, Firefox ve WebKit üzerinde özgün kaydı
 
 ### Blog çıktıları
 402 Node testi geçti. tests/service.mjs çakışan adresler, taslak gizliliği, şema, tarih, görsel ve sunucu paketini doğruladı. tests/blog.py üç motorda klavye ile tek HTML, iki ZIP türü, yazı bağlantısı, listeye dönüş ve 9 genişlikte taşma kontrolünü geçti. [Mobil yazı](docs/post-390.png).
+
+### 24 sektör
+402 Node testi ve Chromium üzerinde 792 yerleşim kontrolü geçti. tests/catalog.py Chromium, Firefox ve WebKit kayıtlarında 60 seçimin tamamı yer aldı. Ortam yenilendiği için son grubun Firefox ve WebKit testi ayrıca tekrarlandı. tests/library.py ve tests/starters.py üç motorda geçti. [Katalog](docs/catalogue-ui.png), [Yol Ağzı](docs/catalog-7-0-390.png), [Pist](docs/catalog-11-0-390.png), [Patika](docs/catalog-17-0-390.png).

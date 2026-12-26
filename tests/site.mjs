@@ -437,7 +437,7 @@ test('Lodging starters use distinct editable structures and include only the sel
 test('Industry catalog exports independent, editable designs with distinct section orders',()=>{
   const {industryCatalog,industryProject}=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
     '\n;({industryCatalog,industryProject})',{URL,TextEncoder,Blob,atob,structuredClone});
-  assert.equal(Object.keys(industryCatalog).length,6);
+  assert.equal(Object.keys(industryCatalog).length,20);
   for(const [sector,entries] of Object.entries(industryCatalog)){
     assert.equal(entries.length,3);
     const projects=entries.map((entry,i)=>{

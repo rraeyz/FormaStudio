@@ -18,7 +18,7 @@ with sync_playwright() as pw, site_root() as origin:
     category.select_option("saved")
     expect(page.locator(".section-choice:visible")).to_have_count(0)
     category.select_option("templates")
-    expect(page.locator(".section-choice:visible")).to_have_count(36)
+    expect(page.locator(".section-choice:visible")).to_have_count(120)
     search.fill("mimarlık")
     expect(page.locator(".section-choice:visible")).to_have_count(6)
     click("Saçak · Avlulu evler önizle")

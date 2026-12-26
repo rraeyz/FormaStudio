@@ -10,7 +10,7 @@ const briefs = [
   ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Raf','#954326','clay']
 ];
 const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo','Sofra','Raf'];
-const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer',enamel:'Mine',iris:'İris',stride:'Hareket',terrace:'Teras',tower:'Cephe',pipeline:'İş akışı'};
+const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer',enamel:'Mine',iris:'İris',stride:'Hareket',terrace:'Teras',tower:'Cephe',pipeline:'İş akışı',wave:'Dalga',ridge:'Sıradağ',wheel:'Jant',coupe:'Klasik otomobil',headlight:'Far'};
 function preset(i) {
   const [sector,brand,tag,title,description,cta,section,items,layout,color,art] = briefs[i];
   return {sector,brand,tag,title,description,cta,section,items,layout,color,art,

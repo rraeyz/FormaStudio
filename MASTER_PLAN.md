@@ -59,7 +59,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Üretilen tasarımlarda renk, yazı tipi, menü ve çizim tercihlerinin ayrı kilitlenmesi.
 - [x] Tek bölümde önizlemeli yerleşim karşılaştırması ve geri alma.
 - [x] Medya ve proje görsellerinde çevrimdışı kırpma ve bağımsız kopya.
-- [ ] Diğer sektörler, bağımsız bölüm kilitleri ve medya işleme.
+- [x] 24 sektörde üçer başlangıç, grup filtresi ve telefon önizlemesi.
+- [ ] Bağımsız kapak ve alt bilgi kilitleri ile ek medya biçimleri.
 
 ## P4 · İşletme
 - [x] Randevu taşıma ve saat değişikliklerinin geçmişi.

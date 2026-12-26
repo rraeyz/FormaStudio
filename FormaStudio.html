@@ -370,6 +370,18 @@ dialog:has(.crop-controls) canvas:active{cursor:grabbing}
 .text-review p{font-size:12px;margin:8px 0 2px}
 .team-texts [hidden]{display:none!important}
 @media(max-width:520px){.text-filters:not([hidden]){grid-template-columns:1fr;gap:0}.text-fields{max-height:36vh}}
+#dialog:has(.starter-library),#dialog:has(.starter-preview){width:min(1000px,96%)}
+.starter-filter{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+.starter-filter label{margin:0;min-width:0}
+.starter-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0}
+.starter-toggle input{width:18px;height:18px;margin:0}
+.starter-library{max-height:52vh;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:4px 12px 4px 4px}
+.starter-library button:focus-visible{outline-offset:1px}
+.starter-library img{height:clamp(110px,15vw,178px)}
+.starter-preview{height:68vh;transition:max-width .2s ease;max-width:100%}
+.starter-preview.narrow{max-width:390px}
+@media(max-width:540px){#dialog:has(.starter-library),#dialog:has(.starter-preview){padding:14px}.starter-filter{grid-template-columns:1fr;gap:8px}.starter-library{max-height:42vh}}
+@media(prefers-reduced-motion:reduce){.starter-preview{transition:none}}
 </style>
 </head>
 <body>
@@ -420,7 +432,7 @@ const briefs = [
   ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Raf','#954326','clay']
 ];
 const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo','Sofra','Raf'];
-const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer',enamel:'Mine',iris:'İris',stride:'Hareket',terrace:'Teras',tower:'Cephe',pipeline:'İş akışı'};
+const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer',enamel:'Mine',iris:'İris',stride:'Hareket',terrace:'Teras',tower:'Cephe',pipeline:'İş akışı',wave:'Dalga',ridge:'Sıradağ',wheel:'Jant',coupe:'Klasik otomobil',headlight:'Far'};
 function preset(i) {
   const [sector,brand,tag,title,description,cta,section,items,layout,color,art] = briefs[i];
   return {sector,brand,tag,title,description,cta,section,items,layout,color,art,
@@ -479,6 +491,54 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='coupe')return wrap(`
+    <rect width="900" height="700" fill="#f6d7aa"/>
+    <circle cx="664" cy="233" r="142" fill="#fff2d5"/>
+    <path fill="#b5704f" d="M0 415Q300 222 496 398Q694 235 900 320V700H0Z"/>
+    <path fill="#3d494b" d="M0 500H900V700H0Z"/>
+    <ellipse cx="460" cy="529" rx="396" ry="21" fill="#24242a"/>
+    <path fill="${color}" stroke="#432e2a" stroke-width="6" d="M54 471V387L236 352 329 258Q423 238 520 258L648 350 803 377Q843 385 848 471L758 489H143Z"/>
+    <path fill="#21363c" stroke="#ffe6bf" stroke-width="6" d="M271 352L337 275 419 269V352ZM442 269L517 275 619 352H442Z"/>
+    <path stroke="#ffd7a6" stroke-width="7" fill="none" d="M57 409H836M373 383H411"/>
+    <path stroke="#432e2a" stroke-width="4" fill="none" d="M430 351V474M625 352V421"/>
+    <path stroke="#ffe3be" stroke-width="16" d="M40 466H153M758 466H861M778 400H830"/>
+    ${[220,692].map(x=>`<circle cx="${x}" cy="475" r="66" fill="#191f26"/><circle cx="${x}" cy="475" r="39" fill="#ebd6b8"/><circle cx="${x}" cy="475" r="22" fill="#55616a"/>`).join('')}${grain}`);
+  if(kind==='headlight')return wrap(`
+    <defs><linearGradient id="paint" x2="0" y2="1"><stop stop-color="#15202b"/><stop offset=".55" stop-color="#365369"/><stop offset=".58" stop-color="#172535"/><stop offset="1" stop-color="#050910"/></linearGradient></defs>
+    <rect width="900" height="700" fill="url(#paint)"/>
+    <path d="M-20 398Q148 365 318 275T945 53" fill="none" stroke="#8bafc4" stroke-width="5"/>
+    <path fill="#050912" stroke="#5d7b90" stroke-width="8" d="M124 393Q404 263 792 204L681 362Q626 428 210 481Z"/>
+    ${[0,1,2].map(i=>`<path d="M${310+i*136} ${358-i*37}l78 -25 -59 68 -78 17Z" fill="${color}"/>`).join('')}
+    <path d="M193 434Q465 398 634 333L734 246" stroke="#edffff" stroke-width="10" fill="none"/>
+    <path d="M0 595L900 431 900 560Q419 537 0 721Z" fill="#060c14"/>${grain}`);
+  if(kind==='wave')return wrap(`
+    <rect width="900" height="700" fill="#231f32"/>
+    <circle cx="580" cy="315" r="262" fill="${color}"/>
+    <g fill="none" stroke="#fff0d4" stroke-width="4">
+      ${repeat(40,i=>`<path d="M-40 ${180+i*15}Q180 ${-120+i*18} 420 ${250+i*8}T940 ${240+i*10}" opacity="${.45+i/80}"/>`)}
+    </g>${grain}`);
+  if(kind==='ridge')return wrap(`
+    <rect width="900" height="700" fill="#8fbbc1"/>
+    <circle cx="585" cy="229" r="130" fill="#ffe3a4"/>
+    <path fill="#577389" d="M0 360 200 230 298 295 430 112 770 437 900 285V700H0Z"/>
+    <path fill="#f2eee0" d="M334 245 430 112 560 236 467 196 448 227 415 182Z"/>
+    <path fill="#274a50" d="M0 289 360 480 700 315 900 390V700H0Z"/>
+    <path fill="#173234" d="M0 605 313 523 558 562 900 447V700H0Z"/>
+    <path fill="none" stroke="${color}" stroke-width="8" d="M260 708Q286 631 511 605T439 539"/>
+    ${repeat(24,i=>`<path fill="#173234" transform="translate(${i*42} ${510+Math.sin(i/4)*49}) scale(${.4+random()})" d="M-24 35L0 -47 25 35H4V70H-4V35Z"/>`)}${grain}`);
+  if(kind==='wheel')return wrap(`
+    <rect width="900" height="700" fill="#1c2734"/>
+    <g transform="translate(454 355)">
+      <circle r="322" fill="#0e1319" stroke="#48505a" stroke-width="3"/>
+      <circle r="242" fill="#26343f" stroke="#c3ced1" stroke-width="18"/>
+      <circle r="170" fill="none" stroke="#657985" stroke-width="62"/>
+      ${repeat(36,i=>`<g transform="rotate(${10*i})"><path d="M-11 -311L0 -271 12 -311" stroke="#2a313b" stroke-width="6" fill="none"/><circle cy="-178" r="5" fill="#111a22"/></g>`)}
+      <rect x="-215" y="-85" width="65" height="170" rx="25" fill="${color}"/>
+      ${repeat(6,i=>`<path transform="rotate(${60*i})" d="M-42 -38L-16 -235H22L42 -38Z" fill="#b7c7ce" stroke="#34404a" stroke-width="5"/>`)}
+      <circle r="70" fill="#22303c" stroke="#c3ced1" stroke-width="8"/>
+      <circle r="36" fill="${color}"/>
+      ${repeat(6,i=>`<circle transform="rotate(${60*i})" cy="-51" r="7" fill="#dae3e4"/>`)}
+    </g>${grain}`);
   if(kind==='terrace')return wrap(`
     <rect width="900" height="700" fill="#b3cfce"/><circle cx="650" cy="145" r="88" fill="#fff1ce"/>
     <path fill="#b87b59" d="M0 390L590 125 900 260V700H0Z"/>
@@ -1681,7 +1741,167 @@ const industryCatalog=(()=>{
   const design=(brand,tag,layout,shell,font,color,art,title,description,cta,...sections)=>
     ({brand,tag,layout,shell,font,color,art,title,description,cta,sections});
   const shop=(title,placement,...products)=>section('shop',title,products,placement);
+  const agenda=(title,...rows)=>section('schedule',title,rows,'stack');
+  const courses=(title,...rows)=>section('courses',title,rows,'stack');
+  const prices=(title,...rows)=>section('prices',title,rows,'pair');
+  const post=(title,category,headline,summary,author,body,tags)=>section('articles',title,[
+    [category,headline,summary,'auto',{articleAuthor:author,articleBody:body,articleTags:tags}]
+  ],'stack');
   return {
+    'Etkinlik & organizasyon':[
+      design('Perde','Açık hava sineması','Sinema','dark','sans','#ffba79','sun','Yazlık sinemaya dönüş','Eski tren garının bahçesinde cuma akşamları kısa film gösterimleri.','Akşamı planla',
+        agenda('Cuma akışı',['19.30','Kapı açılışı','Bahçede yerini seç.'],['20.30','Kısa filmler','Dört kısa film, ardından yönetmenlerle söyleşi.']),
+        faq('Giriş','Bilet gerekiyor mu?','Gösterim ücretsiz. Sandalye sayısı sınırlı, minder getirebilirsin.')),
+      design('Kesişim','Tasarım buluşması','Afiş','tech','mono','#eaff68','form','Bir masa, altı fikir','Ankara’da tasarım öğrencileri ve üreticiler için bir günlük açık stüdyo.','Masaları keşfet',
+        cards('Çalışma masaları',[['A','Baskı','İki renkli bir etkinlik afişi tasarla.'],['B','Nesne','Kartonla ölçülü bir maket üret.']]),
+        agenda('Günün akışı',['10.00','Eskiz','Ekipler tanışır, masalar kurulur.'],['16.00','Açık jüri','Denemelerini panoya as ve geri bildirim al.'])),
+      design('Mersin Dalı','Davet organizasyonu','Dergi','center','serif','#325946','terrace','Avluda bir akşam','Urla’da küçük düğünler için çiçek, sofra ve davet planlaması.','Avluyu tanı',
+        story('Mekân','Kuşçular','Taş avlu','Uzun masalar için kırk, kokteyl düzeninde altmış konuk ağırlıyoruz.'),
+        prices('Davet planları',['32.000 ₺','Gündüz','Dört saatlik bahçe daveti.'],['54.000 ₺','Akşam','Işık kurulumu ve altı saatlik kullanım.']))
+    ],
+    'Dergi & blog':[
+      design('Yol Ağzı','Kent defteri','Dergi','print','serif','#823a26','terrace','Arka sokak atlası','Kentin küçük dükkânlarını, geçitlerini ve sessiz meydanlarını yürüyerek kaydediyoruz.','Dosyayı aç',
+        post('Bu ay','İzmir','Kemeraltı uyanırken','Çarşıda ilk kepenkler kalkmadan başlayan çay mesaisi.','Nehir Er','Anafartalar Caddesi sabahın altısında geniş bir avlu gibi. Dükkânların önündeki kovalar henüz boş, tezgâhlar kapalı. Bir tek çay ocağının camı buğulu.\n\nBakır tepside dört bardakla sokağa çıkan ustanın peşinden giriyorum hana. Üst katta bir terzi gece aldığı paçaları ütülüyor. İlk müşterinin gelmesine daha iki saat var.','Çarşı, İzmir, Esnaf'),
+        story('Yayın notu','Katkı','Senin sokağın','Yaşadığın mahalleden bir yürüyüş rotası ve üç fotoğraf bekliyoruz.')),
+      design('Mercek','Bilim bülteni','Panorama','tech','mono','#9ad8ff','space','Gece vardiyası','Her yeni ayda gökyüzüne bakmak için kısa bir rehber yayımlıyoruz.','Gözlem takvimi',
+        agenda('Akşam defteri',['Gün batımı','Batı ufku','Gökyüzünün renk değiştirmesini izle.'],['Gece','Yıldız haritası','Kuzey yönünü bul ve yıldızları eşleştir.']),
+        post('Saha rehberi','Gözlem','Gözünü karanlığa alıştır','Telefon ekranını kapatıp ilk dakikalarda nelerin değiştiğine bak.','Ekin Ak','Işıklı bir odadan çıkınca gökyüzünün en parlak noktaları hemen seçilir. Bir süre beklediğinde aralarına sönük yıldızlar katılır.\n\nGözlem defterine aynı bölgeyi on dakika arayla iki kez çiz. İkinci çizimde beliren noktaları farklı renkte işaretle.','Gökyüzü, Gözlem')),
+      design('Kırıntı','Mutfak yazıları','Sofra','float','serif','#983910','citrus','Pazar dönüşü','Mevsim tezgâhından eve taşıdığımız tatlar, küçük mutfaklarda denediğimiz tarifler.','Tarifi oku',
+        post('Haftanın tarifi','Kış','Portakallı rezene','Dört kişilik bir kış salatası.','İpek Ada','Bir rezene kökünü ince ince doğra. İki portakalın kabuğunu beyaz kısımlarıyla birlikte alıp dilimlere ayır.\n\nKesme tahtasında kalan suyu iki kaşık zeytinyağıyla karıştır. Rezeneyi sosla ov, portakalları en son ekle. Servis ederken yeşil yaprakları üzerine serp.','Rezene, Narenciye'),
+        cards('Alışveriş listesi',[['Manav','Rezene','Yeşil yaprakları diri bir kök seç.'],['Pazar','Portakal','Bir tatlı, bir mayhoş çeşit kullan.']]))
+    ],
+    'Kurumsal':[
+      design('Döngü','Ambalaj üretimi','Vitrin','tech','sans','#235947','pipeline','Kutunun ikinci yolculuğu','Üretim tesisleri için geri dönüşlü sevkiyat kasaları tasarlıyoruz.','Çözümleri gör',
+        cards('Ürün aileleri',[['01','Katlanır kasa','Dönüş seferlerinde hacmi azaltan gövde.'],['02','Ayırıcı','Hassas parçalar için değişebilir gözler.']]),
+        faq('Numune','Nasıl deneme yapabiliriz?','Parçanın ölçülerini ve sevkiyat biçimini iletin. Numune planını birlikte çıkaralım.')),
+      design('Mihver','Yönetim danışmanlığı','Katalog','index','serif','#183854','tower','Devir teslim planı','Aile işletmelerinde ikinci kuşağa geçişin görev ve karar süreçlerini birlikte yazıyoruz.','Süreci incele',
+        agenda('Çalışma aşamaları',['1. ay','Görüşmeler','Ortakların beklentilerini ayrı oturumlarda topluyoruz.'],['2. ay','Yetki matrisi','Satın alma ve yatırım kararlarını sorumlularla eşleştiriyoruz.']),
+        story('Ekip','Bursa','Sahada çalışma','Toplantıların birini üretim hattında, diğerini yönetim ofisinde yapıyoruz.')),
+      design('Yamaç','Peyzaj uygulama','Tuval','center','serif','#a9d5a1','arch','Bahçenin su hesabı','Ege kıyısında oteller ve konutlar için kuraklığa dayanıklı bahçeler kuruyoruz.','Projeleri gör',
+        gallery('Bahçeler',[['Çeşme','Kum bahçesi','Rüzgâra açık sahil bandı.','sun'],['Ayvalık','Taşlık','Avluda adaçayı ve kekik.','terrace']]),
+        cards('Hizmetler',[['Plan','Bitki seçimi','Toprak analizi ve gölge ölçümü.'],['Bakım','Su takibi','Mevsime göre sulama takvimi.']]))
+    ],
+    'Eğitim':[
+      design('Çentik','Ahşap atölyesi','Stüdyo','dark','sans','#e5b58b','clay','İlk tabureni yap','Hafta sonu atölyesinde ölçü almayı, birleştirmeyi ve yüzey bitirmeyi öğren.','Derslere bak',
+        courses('İki günlük program',['Cumartesi','Ölçü ve kesim','Parçaları eğitmen eşliğinde hazırlıyoruz.'],['Pazar','Birleştirme','Tabureyi kurup yüzeyi yağlıyoruz.']),
+        faq('Malzeme','Alet getirmeli miyim?','Tüm el aletlerini, koruyucu ekipmanı ve ahşabı sağlıyoruz.')),
+      design('Sesli','Dil okulu','Vitrin','center','sans','#234785','form','İspanyolca konuşma saati','Altı kişilik gruplarda gerçek hayattan sahneleri canlandırıyoruz.','Seviye seç',
+        prices('Dört haftalık gruplar',['2.400 ₺','Başlangıç','Kafede, pazarda ve yolculukta temel ifadeler.'],['2.800 ₺','Orta','Kısa haberler üzerinden tartışma.']),
+        agenda('Ders saatleri',['Salı','19.00','Başlangıç grubu.'],['Perşembe','20.00','Orta seviye.'])),
+      design('Kareli','Çevrimiçi ders','Katalog','tech','mono','#205e54','pipeline','Veriyi görselleştir','Hesap tablosundan ilk etkileşimli raporuna uzanan uygulamalı dersler.','İçeriğe bak',
+        cards('Uygulamalar',[['01','Temizlik','Eksik değerleri ve tutarsız tarihleri bul.'],['02','Grafik','Karşılaştırma için uygun ekseni seç.']]),
+        courses('Bitirme projesi',['Veri','Mahalle nüfusu','Yıllara göre değişimi hesapla.'],['Sunum','Tek sayfalık rapor','Bulguları üç grafikle anlat.']))
+    ],
+    'Kuaför & bakım':[
+      design('Makasa','Saç salonu','Dergi','center','serif','#773745','wave','Kesimden önce','Beyoğlu’nda saçın doğal formuna ve günlük bakım alışkanlıklarına göre kesim.','Hizmetlere bak',
+        prices('Kesim menüsü',['950 ₺','Kısa kesim','Danışma, yıkama ve şekillendirme.'],['1.250 ₺','Katlı kesim','Kuru kontrol ve evde bakım önerisi.']),
+        faq('İlk ziyaret','Saçımı nasıl hazırlamalıyım?','Her gün kullandığın haliyle gelmen yeterli.')),
+      design('Tarama','Berber','Afiş','dark','mono','#f6ca84','form','Mahalle berberi','Moda’da iki koltuklu dükkân. Hafta içi randevu, cumartesi sıra usulü.','Saatlere bak',
+        agenda('Çalışma saatleri',['Salı–Cuma','10.00–20.00','Son kesim 19.15.'],['Cumartesi','09.00–17.00','Sıra kaydı dükkânda.']),
+        cards('Koltukta',[['30 dk','Saç kesimi','Makine ve makasla.'],['20 dk','Sakal','Havlu ve çizgi düzeltme.']])),
+      design('Ton','Renk stüdyosu','Tuval','float','sans','#ffceb3','wave','Işığa göre renk','İlk görüşmede eski işlemleri ve istediğin tonu birlikte değerlendiriyoruz.','Süreci gör',
+        story('Renk görüşmesi','Gün ışığı','Ton kartelası','Pencere önünde tutamları karşılaştırıp bakım sıklığına uygun bir ton seçiyoruz.'),
+        prices('Uygulama',['1.400 ₺','Cila','Mevcut tonun tazelenmesi.'],['2.100 ₺','Dip boyası','Tek renk uygulama.']))
+    ],
+    'Spor & fitness':[
+      design('Pist','Koşu grubu','Afiş','tech','sans','#d6ff54','stride','Sahilde ilk beş','Bostanlı’da koşuya yeni başlayanlar için yürüyüş araları olan grup antrenmanları.','Programa bak',
+        agenda('Bu hafta',['Çarşamba','19.00','İskele çıkışında buluşma ve kolay tempo.'],['Pazar','08.30','Sahil boyunca beş kilometre.']),
+        faq('Katılım','Grup ücretli mi?','Açık koşular ücretsiz. İlk gelişinde ekip sorumlusuyla tanış.')),
+      design('Denge Evi','Pilates','Dergi','center','serif','#285c4b','wave','Dört kişilik stüdyo','Küçük grupta mat ve aletli pilates dersleri.','Dersleri incele',
+        cards('Ders seçimi',[['45 dk','Mat','Nefes ve kontrollü hareket.'],['50 dk','Reformer','Eğitmenle aletli çalışma.']]),
+        prices('Aylık paketler',['1.600 ₺','Mat','Haftada iki ders.'],['3.200 ₺','Reformer','Ayda sekiz ders.'])),
+      design('Tutuş','Tırmanış salonu','Panorama','dark','mono','#ffaa64','ridge','Bir rota daha','Eskişehir’de kısa duvar tırmanışı ve başlangıç eğitimleri.','Giriş seç',
+        prices('Salon girişi',['300 ₺','Günlük','Ayakkabı kiralama ayrıca.'],['1.900 ₺','Aylık','Tüm açık salon saatleri.']),
+        courses('İlk gün',['Giriş','Salon tanıtımı','Eğitmenle güvenlik kurallarını öğren.'],['Rota','Renkleri oku','Başlangıç parkurlarını tanı.']))
+    ],
+    'Bilim & kulüp':[
+      design('Apogee','Gözlem kulübü','Sinema','dark','sans','#a9daff','space','Ay ışığında buluşma','Erzurum’da halka açık teleskop geceleri.','Akışı gör',
+        agenda('Gözlem gecesi',['20.00','Tanışma','Kubbe girişinde kayıt.'],['20.45','Ay yüzeyi','Krater çizimi ve teleskop başında gözlem.']),
+        cards('Hazırlık',[['Giysi','Kat kat giyin','Gece sıcaklığı hızla düşebilir.'],['Defter','Kâğıt kalem','Gördüklerini eskizle kaydet.']])),
+      design('İz Sür','Doğa araştırmaları','Katalog','index','serif','#22503e','ridge','Sulak alan defteri','Gediz Deltası çevresinde kuş sayımı ve kıyı gözlemi yapan gönüllüler.','Saha notları',
+        post('Saha notları','Kuş sayımı','Kıyıda bir sabah','İlk sayımda dürbünden önce defteri hazırladık.','Saha ekibi','Güneş doğmadan sabit gözlem noktasına ulaştık. Rüzgârın yönünü ve saati kaydettik.\n\nSürü kıyı boyunca ilerlerken iki gözlemci aynı grubu ayrı ayrı saydı. Dönüş yolunda defterleri karşılaştırdık.','Gediz, Kuşlar'),
+        faq('Gönüllülük','Dürbünüm yok, katılabilir miyim?','Ortak ekipman için katılım mesajında bunu belirt.')),
+      design('Bitki Lab','Okul bilim kulübü','Vitrin','tech','sans','#17574d','pipeline','Tohumdan veriye','Sınıf penceresinde fasulye gelişimini birlikte izliyoruz.','Deney planı',
+        courses('Gözlem adımları',['1. hafta','Ekim','Aynı tür tohumları etiketli saksılara yerleştir.'],['2. hafta','Ölçüm','Boy ve yaprak sayısını her gün kaydet.']),
+        story('Paylaşım','Kulüp günü','Sınıf panosu','Gruplar aynı ölçekle çizdikleri gelişim grafiklerini yan yana asıyor.'))
+    ],
+    'Sanat & sergi':[
+      design('Kat İz','Grup sergisi','Stüdyo','print','serif','#efb68f','form','Yüzeyin altı','Üç sanatçının baskı ve dokuma işleri aynı salonda.','Eserlere bak',
+        gallery('Seçki',[['Baskı','Akış','İki renkli serigrafi.','wave'],['Dokuma','Eksen','Keten üzerine yün.','form'],['Kâğıt','Kıvrım','Katlanmış el yapımı kâğıt.','arch']],'mosaic'),
+        agenda('Buluşmalar',['6 Mayıs','Açılış','Saat 18.00’de galeri avlusu.'],['13 Mayıs','Sanatçı turu','Saat 14.00’te giriş katı.'])),
+      design('Çamurhane','Seramik sanatçısı','Raf','center','serif','#874128','clay','Toprağın belleği','Anadolu’dan toplanan killerle küçük heykeller.','Malzemeyi tanı',
+        story('Atölye','Avanos','Kızıl toprak','Kili elemeden önce içindeki taşların rengini ve boyunu kaydediyorum.'),
+        gallery('Seriler',[['2025','Oyuk','İçi boş biçimler.','clay'],['2024','Kemer','Ayakta duran parçalar.','arch']])),
+      design('Ara Ses','Ses yerleştirmesi','Sinema','float','mono','#91f1da','wave','Boşlukta yankı','Eski bir depoda ziyaretçilerin hareketiyle değişen ses yerleştirmesi.','Seans seç',
+        agenda('Dinleme seansları',['14.00','Sessiz tur','Konuşmasız yirmi dakika.'],['18.30','Anlatımlı tur','Sanatçıyla mekân gezisi.']),
+        faq('Erişim','Altyazı var mı?','Ses kayıtlarının dökümleri girişte basılı olarak sunuluyor.'))
+    ],
+    'Hukuk bürosu':[
+      design('Ekinci','Ticaret hukuku','Katalog','index','serif','#223d56','tower','Şirketler için danışmanlık','İstanbul’da sözleşme hazırlığı ve ticari uyuşmazlıklar üzerine çalışan hukuk bürosu.','Çalışma alanları',
+        cards('Çalışma alanları',[['01','Sözleşmeler','Tedarik ve dağıtım sözleşmelerinin incelenmesi.'],['02','Şirketler','Genel kurul hazırlığı ve ortaklık işlemleri.']]),
+        faq('Görüşme','İlk başvuru nasıl yapılır?','Gizli belge göndermeden görüşme talebinizi iletin.')),
+      design('Kara & Er','Arabuluculuk','Dergi','print','serif','#633e29','arch','İlk toplantı','Ankara’da ticari ve iş uyuşmazlıkları için görüşme organizasyonu.','Süreci oku',
+        story('Başvuru','Ön görüşme','Toplantı planı','Katılımcıların uygun olduğu saatler belirlenir, toplantı biçimi taraflara bildirilir.'),
+        agenda('Büro saatleri',['Hafta içi','09.30–17.30','Randevulu görüşme.'],['Çarşamba','14.00–17.00','Çevrimiçi toplantı aralığı.'])),
+      design('Sarp','Fikri mülkiyet','Vitrin','center','sans','#193e51','form','Tasarım ve marka','Yayıncılar ve tasarım ofisleri için fikri mülkiyet danışmanlığı.','Konuları gör',
+        section('faq','Başvuru konuları',[['Marka','Başvuru dosyası','İşaret ve faaliyet alanının değerlendirilmesi.'],['Yayın','Lisans metinleri','Kullanım alanlarının ve sürenin incelenmesi.']]),
+        cards('Görüşme seçenekleri',[['Ofis','İzmir','Alsancak’ta randevulu görüşme.'],['Uzaktan','Video görüşmesi','Bağlantı toplantı öncesinde paylaşılır.']]))
+    ],
+    'Otomotiv':[
+      design('Devir','Özel servis','Vitrin','tech','sans','#164b65','wheel','Bakım öncesi net plan','Eskişehir’de binek araçlar için periyodik bakım ve mekanik kontrol.','Hizmetleri incele',
+        cards('Servis işlemleri',[['Bakım','Yağ ve filtre','Araç üreticisinin bakım planına göre değişim.'],['Kontrol','Yürüyen aksam','Ön takım ve fren kontrolü.']]),
+        agenda('Araç kabul',['08.30','Teslim','Kilometre ve talepler kayda alınır.'],['10.00','İş emri','Maliyet onayından sonra işleme başlanır.'])),
+      design('Boya Altı','Araç detaylandırma','Sinema','dark','mono','#a0d6ff','headlight','Garajda bir gün','Bursa’da iç yüzey temizliği ve boya koruma uygulamaları.','Paket seç',
+        prices('Uygulamalar',['2.800 ₺','İç temizlik','Koltuk, halı ve bagaj.'],['4.600 ₺','Dış bakım','Yıkama, kil temizliği ve koruyucu cila.']),
+        faq('Teslim','Araç ne zaman hazır olur?','İç temizlikte kuruma süresine göre teslim saatini bildiriyoruz.')),
+      design('Klasik Hat','Restorasyon garajı','Dergi','print','serif','#773524','coupe','Eski ustaların izinde','Klasik otomobillerin eksik parçalarını ölçü ve dönem fotoğraflarıyla belgeliyoruz.','Garajı tanı',
+        story('Garaj defteri','Kaporta','İlk katman','Kapı içindeki boya izlerinden aracın ilk rengini araştırıyoruz.'),
+        gallery('Ayrıntılar',[['1972','Jant','Özgün ölçüde çelik jant.','wheel'],['1981','Döşeme','Dönemin çizgili kumaşı.','wave']]))
+    ],
+    'İnşaat':[
+      design('Radye','Taahhüt','Panorama','tech','mono','#f2ba73','tower','Şantiyeden teslime','Kocaeli’de üretim ve depolama tesislerinin yapımını üstleniyoruz.','İş planı',
+        agenda('İş planı',['01','Keşif','Yerinde inceleme ve metraj.'],['02','Uygulama','Haftalık saha raporları ve teslim kontrolleri.']),
+        gallery('Yapılar',[['Gebze','Montaj tesisi','Çelik taşıyıcı sistem.','tower'],['İzmit','Depo','Yükleme avlusu.','arch']])),
+      design('Yontu','Taş yapı','Dergi','center','serif','#77422c','terrace','Taş duvar ustalığı','Ayvalık’ta taş evler için bakım, onarım ve uygulama işleri.','Uygulamalar',
+        gallery('Uygulamalar',[['Cunda','Bahçe duvarı','Yerel sarımsak taşı.','terrace'],['Küçükköy','Giriş kemeri','Mevcut taşların yeniden kullanımı.','arch']]),
+        faq('Keşif','Ön görüşme için ne gerekli?','Yapının bulunduğu mahalleyi ve iş kapsamını iletmeniz yeterli.')),
+      design('Keson','Şantiye yönetimi','Katalog','index','sans','#124f48','pipeline','Saha koordinasyonu','Konut projelerinde iş programı, satın alma ve yüklenici takibi.','Hizmet seç',
+        cards('Çalışma modeli',[['Plan','İş programı','Ekipler için haftalık hedefler.'],['Bütçe','Hakediş','Saha ölçümleriyle belge kontrolü.']]),
+        story('Raporlama','Haftalık','Saha toplantısı','Geciken işler ve alınacak kararlar tek tutanakta toplanır.'))
+    ],
+    'Turizm & seyahat':[
+      design('Patika','Yürüyüş rotaları','Sinema','float','sans','#ffd593','ridge','Kaçkar sabahları','Çamlıhemşin çıkışlı küçük grup yayla yürüyüşü.','Rotayı gör',
+        agenda('Üç günlük rota',['1. gün','Vadi','Konaklama ve tanışma.'],['2. gün','Yayla','Hava koşullarına bağlı rehberli yürüyüş.'],['3. gün','Dönüş','Köy kahvaltısından sonra transfer.']),
+        faq('Hazırlık','Zorluk seviyesi nedir?','Orta seviye. Yağmurluk ve yürüyüş ayakkabısı gerekiyor.')),
+      design('İskele','Tekne gezisi','Tuval','center','serif','#abd8ee','sun','Koy koy Gökova','Akyaka’dan sabah ayrılan teknede küçük gruplar için günübirlik geziler.','Gezi seç',
+        prices('Denize açıl',['1.800 ₺','Günlük tur','Öğle yemeği ve üç yüzme molası.'],['900 ₺','Gün batımı','İki saatlik kısa tur.']),
+        agenda('Buluşma',['09.30','Günlük tur','Liman girişinde kayıt.'],['17.30','Akşam turu','İskele önünde buluşma.'])),
+      design('Yerel Tat','Gastronomi turları','Sofra','print','serif','#913b22','citrus','Antakya’nın mutfağı','Çarşıdan taş fırına, küçük üreticilerle bir tadım yürüyüşü.','Duraklara bak',
+        cards('Duraklar',[['Sabah','Baharatçı','Zahter ve sumak çeşitleri.'],['Öğle','Fırın','Tepsi kebabının hazırlığı.']]),
+        story('Rehber','Çarşı','Birlikte planlayalım','Beslenme tercihlerinizi turdan önce iletin, tadım duraklarını birlikte seçelim.'))
+    ],
+    'Dernek & topluluk':[
+      design('Ortak Bahçe','Kent bostanı','Vitrin','center','sans','#245940','terrace','Mahallede bir bostan','Atıl alanları ortak üretim ve öğrenme bahçelerine dönüştürüyoruz.','Görev seç',
+        cards('Gönüllü ekipler',[['Toprak','Kompost','Mutfak artıklarını ayrıştırıyoruz.'],['Su','Sulama','Haftalık nöbetleri paylaşıyoruz.']]),
+        agenda('Bahçe günleri',['Salı','18.00','Akşam bakımı.'],['Pazar','10.00','Yeni gönüllü buluşması.'])),
+      design('Yan Yana','Okuma topluluğu','Dergi','print','serif','#663c46','arch','Ayda bir kitap','Mersin’de kısa öykü okurları aynı masa etrafında buluşuyor.','Buluşmaları gör',
+        agenda('Okuma takvimi',['Nisan','Liman öyküleri','Kıyı kütüphanesinde pazar buluşması.'],['Mayıs','Kent belleği','Eski istasyonda yürüyüş ve okuma.']),
+        faq('Katılım','Üyelik gerekiyor mu?','Hayır. Oturma düzeni için katılımını önceden bildir.')),
+      design('Kıyı Ağı','Çevre gönüllüleri','Panorama','dark','sans','#a8ebd3','wave','Sahili birlikte izliyoruz','Kıyı atıklarını düzenli aralıklarla sayan yerel ekiplerle tanış.','Katılımı incele',
+        story('Çalışma biçimi','Saha','Aynı kıyı, farklı aylar','Her ay aynı kesitte toplanan atık türlerini karşılaştırıyoruz.'),
+        courses('Gönüllü eğitimi',['Başlangıç','Saha güvenliği','Ekip liderinden görev dağılımını öğren.'],['Kayıt','Sayım çizelgesi','Tür ve adet bilgilerini forma işle.']))
+    ],
+    'Oyun stüdyosu':[
+      design('Yörük Piksel','Bağımsız oyun','Afiş','tech','mono','#f7ff74','ridge','Bulutların kervanı','Rüzgârla yer değiştiren adalarda ticaret yolları kurduğun bir strateji oyunu geliştiriyoruz.','Dünyayı keşfet',
+        cards('Oyun sistemleri',[['01','Yelken','Rüzgârın yönüne göre rotanı çiz.'],['02','Takas','İskeleler arasında malzeme taşı.']]),
+        faq('Geliştirme','Hangi platformlar hedefleniyor?','İlk sürümü bilgisayar için hazırlıyoruz. Çıkış tarihi henüz kesinleşmedi.')),
+      design('Loş','Anlatı oyunları','Sinema','float','serif','#f2ba9c','space','Son istasyon','Terk edilmiş bir gözlemevindeki kayıtları dinleyerek kayıp bir geceyi çöz.','Geliştirme günlüğü',
+        post('Günlük','Ses tasarımı','Kubbenin sesi','İlk prototipte oyuncuyu yönlendiren tek şey sesti.','Loş ekibi','Bir kapının arkasında çalışan motoru üç ayrı mesafeden kaydettik. Yaklaştıkça aynı notanın içinde metal bir tıkırtı beliriyor.\n\nSon denemede oyuncular haritayı açmadan motoru buldu. Şimdi aynı fikri merdiven boşluğunda deniyoruz.','Prototip, Ses'),
+        gallery('Mekânlar',[['01','Kubbe','Gökyüzü tarama odası.','space'],['02','Geçit','Servis tüneli.','arch']])),
+      design('İki Tuş','Bulmaca ekibi','Katalog','index','sans','#214c58','pipeline','Küçük ekran oyunları','İki kişilik ekibimizin kısa oturumlar için tasarladığı mantık bulmacaları.','Projeleri gör',
+        gallery('Prototipler',[['Mobil','Yol ver','Çizgileri kesiştirmeden birleştir.','pipeline'],['Web','Dalga','Renkli halkaları hizala.','wave']]),
+        story('Ekip','Eskişehir','Açık oyun testi','Yeni bölümleri denemek isteyenler cihaz modelini belirterek bize yazabilir.'))
+    ],
     'E-ticaret vitrini':[
       design('Sır','Seramik dükkânı','Raf','center','serif','#81361e','clay','Gündelik taş çamuru','Kahveden akşam yemeğine, elde sırlanmış üç parça.','Ürünlere bak',
         shop('Sofra serisi','trio',1,2,3),
@@ -1770,7 +1990,7 @@ function industryProject(sector,index){
         return {...item,sku:'SRM-'+id,stock:'12',image:photoSets.torna[id],alt:item.title};
       })};
     }
-    return {kind,title,placement,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto'}))};
+    return {kind,title,placement,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto',...values[4]}))};
   }),contact];
   return verifyProject(p);
 }
@@ -2585,6 +2805,7 @@ section+section.module{border-top:1px solid #8884}
 .menu img{width:18%;margin:0}.menu b{margin-left:auto;font-size:1.25rem;flex-shrink:0;max-width:34%}
 .schedule strong{flex:0 0 22%;font-size:clamp(22px,3vw,50px);letter-spacing:-.04em}
 .schedule article{align-items:baseline}.schedule article div{flex:1}
+.poster :is(.menu,.schedule,.articles,.story) article.plain{padding:clamp(16px,2.5vw,32px);border:2px solid currentColor}
 :is(.articles,.story) img{width:42%;margin:0}.story article:nth-child(even){flex-direction:row-reverse}
 :is(.articles,.story) h3{font-size:clamp(22px,3vw,52px)}
 details{border-bottom:1px solid #8885;padding-bottom:20px}
@@ -6685,30 +6906,52 @@ function wizard(){
     plan.textContent=(info.multi?'Sayfalar · ':'Bölümler · ')+['Ana sayfa',first,second].join(' / ');
   };
   update();
-  const samples=el('div','','photo-start');
+  const previewMode=el('input'),toggle=el('label','', 'starter-toggle');
+  previewMode.type='checkbox';
+  toggle.append(previewMode,el('span','Önce tam sayfa önizle'));
+  function starter(label,create){
+    const card=button(label,()=>{
+      const sample=create();
+      if(!previewMode.checked)return add(sample);
+      const nodes=[...modal.children],position=gallery.scrollTop;
+      const frame=el('iframe','','starter-preview');
+      frame.title=label+' sayfa önizlemesi';
+      frame.setAttribute('sandbox','');
+      frame.srcdoc=render(sample,0,true,'off').replace('<body ','<body inert ');
+      const phone=button('Telefon görünümü',()=>{
+        const small=frame.classList.toggle('narrow');
+        phone.textContent=small?'Geniş görünüm':'Telefon görünümü';
+      });
+      const back=button('Şablonlara dön',()=>{
+        modal.replaceChildren(...nodes);
+        gallery.scrollTop=position;
+        card.focus();
+      });
+      showDialog(label,group(back,phone,button('Bu şablonla oluştur',()=>add(sample),'primary')),frame);
+      back.focus();
+    });
+    return card;
+  }
+  const samples=el('div','','photo-start photo-samples');
   for(const [key,label] of [['torna','Torna · Mağaza'],['suma','Suma · Restoran'],['atlas','Gök Atlası · Astronomi']]){
-    const card=button(label,()=>add(photoProject(key)));
+    const card=starter(label,()=>photoProject(key));
     const image=el('img');image.alt='';image.src=photoSets[key][0];
     card.prepend(image);samples.append(card);
   }
   const photography=el('div','','photo-start photo-samples');
   for(const [key,label,set] of [['negative','Gece günlüğü','atlas'],['still','Ürün kataloğu','torna'],['kitchen','Yemek hikâyesi','suma']]){
-    const card=button(label,()=>add(photoProject(key)));
+    const card=starter(label,()=>photoProject(key));
     const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
     card.prepend(image);photography.append(card);
   }
-  let visualId=0;
-  function starterCards(options,create){
+  function starterCards(options,create,previews){
     const cards=el('div','','photo-start photo-samples');
     for(const [key,label] of Object.entries(options)){
-      const sample=create(key),card=button(label,()=>add(create(key)));
-      const visual=el('span');
-      if(sample.pages[0].image){
-        const img=el('img');img.src=sample.pages[0].image;img.alt='';visual.append(img);
-      }else{
-        const prefix='sample-'+ ++visualId+'-';
-        visual.innerHTML=artwork(sample.art,sample.color).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
-      }
+      const sample=previews?.[key]||create(key),card=starter(label,()=>create(key));
+      const visual=el('img');
+      visual.alt='';visual.loading='lazy';visual.decoding='async';
+      visual.src=sample.pages?.[0].image||'data:image/svg+xml;charset=utf-8,'+
+        encodeURIComponent(artwork(sample.art,sample.color).replace('<svg ','<svg width="900" height="700" xmlns="http://www.w3.org/2000/svg" '));
       card.prepend(visual);cards.append(card);
     }
     return cards;
@@ -6719,32 +6962,37 @@ function wizard(){
     ['Öne çıkanlar',samples],['Fotoğrafçılık',photography],['Konaklama',starterCards(stayStarters,stayProject)],
     ['Sağlık ve klinik',starterCards(clinicStarters,clinicProject)],['Restoran ve kafe',starterCards(diningStarters,diningProject)],
     ...Object.entries(industryCatalog).map(([sector,entries])=>[
-      sector,starterCards(entries.map(item=>item.brand+' · '+item.tag),key=>industryProject(sector,Number(key)))
+      sector,starterCards(entries.map(item=>item.brand+' · '+item.tag),key=>industryProject(sector,Number(key)),sector==='E-ticaret vitrini'?null:entries)
     ])
   ].map(([label,cards])=>{
     const heading=el('h3',label);
     gallery.append(heading,cards);
     return {heading,cards};
   });
-  function filter(value){
-    const term=value.trim().toLocaleLowerCase('tr-TR');
+  let category='',term='';
+  const toolbar=el('div','','starter-filter');
+  const categories=groups.map(({heading})=>heading.textContent);
+  toolbar.append(field('Şablon ara','',v=>{term=v.trim().toLocaleLowerCase('tr-TR');filter();},'search'),
+    select('Şablon grubu','',{'':'Tüm gruplar',...listOptions(categories)},v=>{category=v;filter();}));
+  function filter(){
     let total=0;
     for(const {heading,cards} of groups){
       let matches=0;
       for(const card of cards.children){
-        card.hidden=!(heading.textContent+' '+card.textContent).toLocaleLowerCase('tr-TR').includes(term);
+        card.hidden=!!category&&category!==heading.textContent||!(heading.textContent+' '+card.textContent).toLocaleLowerCase('tr-TR').includes(term);
         if(!card.hidden)matches++;
       }
       heading.hidden=cards.hidden=!matches;
       total+=matches;
     }
+    gallery.scrollTop=0;
     count.textContent=total?total+' başlangıç':'Eşleşme yok. Başka bir sektör veya marka ara.';
   }
-  filter('');
+  filter();
   const custom=el('h3','Kendi siteni oluştur');
   custom.tabIndex=-1;
-  showDialog('Site oluştur',field('Şablon ara','',filter,'search'),
-    button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});},'wide'),
+  showDialog('Site oluştur',toolbar,
+    group(toggle,button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});})),
     count,gallery,custom,
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),

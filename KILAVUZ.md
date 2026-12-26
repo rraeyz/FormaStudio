@@ -289,3 +289,6 @@ Ekip projesi değiştiyse eski taslaktaki metinleri kopyalayın. Taslağı kald�
 Bölümler içinde Yazılar bölümünü açın. Kategori, başlık ve kısa özeti doldurun. **Yazı ayrıntıları** altında tam metin girin. Paragrafları boş satırla ayırabilirsiniz. Yazar, tarih, virgülle ayrılmış etiketler ve yazı adresi isteğe bağlıdır. Tarih alanı zamanlama yapmaz. Hazır olmayan yazılar için Görünürlük alanında Taslak seçin.
 
 Tek dosyalı HTML’de **Yazıyı oku** ile metin açılır. Site, kaynak ve sunuculu ZIP paketlerinde tam metin girilen her görünür yazı ayrı bir sayfa alır. Kalıcı bağlantı için yazı adresi alanına örneğin kis-treni girin. Dosya adı yazi-kis-treni.html olur. Çakışan adreslere numara eklenir. Site adresi girildiyse yazılar site haritasına dahil edilir.
+
+### Sektör kataloğu
+Yeni site oluştur ekranında Şablon grubu ve Şablon ara birlikte kullanılabilir. Önce tam sayfa önizle kutusunu işaretleyip bir tasarım seçin. Telefon görünümü dar ekrandaki yerleşimi gösterir. Şablonlara dön ile seçiminiz ve aramanız korunur. Bu şablonla oluştur yeni bir bağımsız proje açar. Örnek fiyatları, tarihleri ve iletişim bilgilerini yayın öncesinde güncelleyin.

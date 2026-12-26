@@ -226,6 +226,7 @@ section+section.module{border-top:1px solid #8884}
 .menu img{width:18%;margin:0}.menu b{margin-left:auto;font-size:1.25rem;flex-shrink:0;max-width:34%}
 .schedule strong{flex:0 0 22%;font-size:clamp(22px,3vw,50px);letter-spacing:-.04em}
 .schedule article{align-items:baseline}.schedule article div{flex:1}
+.poster :is(.menu,.schedule,.articles,.story) article.plain{padding:clamp(16px,2.5vw,32px);border:2px solid currentColor}
 :is(.articles,.story) img{width:42%;margin:0}.story article:nth-child(even){flex-direction:row-reverse}
 :is(.articles,.story) h3{font-size:clamp(22px,3vw,52px)}
 details{border-bottom:1px solid #8885;padding-bottom:20px}
