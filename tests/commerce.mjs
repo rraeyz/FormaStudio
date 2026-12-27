@@ -402,3 +402,28 @@ test('Kargo tutarı indirim sonrası hesaplanır ve ödeme sepetine eklenir',asy
   assert.deepEqual(panel.requests[0].pricing,quote);
   assert.equal(panel.requests[0].payment,'test');
 });
+
+test('Dahil KDV fiyatı değiştirmez, yetki ve tarife sürümü korunur',async t=>{
+  const {admin,url,stock,notify}=await launch(t,shop(true));
+  const policy={command:'vat',id:'KDV',goodsRate:20,shippingRate:0,revision:0};
+  for(const role of ['operations','inventory']){
+    const {issued}=await (await admin({command:'grant',name:'Ekip',role})).json();
+    assert.equal((await admin(policy,issued)).status,403);
+  }
+  for(const goodsRate of [-1,101,1.5,null,'10']){
+    assert.equal((await admin({...policy,goodsRate})).status,422);
+  }
+  assert.equal((await admin(policy)).status,200);
+  assert.equal((await admin(policy)).status,409);
+  const send=vatRevision=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'orders',items:[{id:'item0',qty:1}],name:'Alıcı',email:'test@example.test',phone:'5555555555',address:'Adres',vatRevision,goodsVat:1})});
+  assert.equal((await send(0)).status,409);
+  assert.equal(stock()[0],1);
+  const res=await send(1);
+  assert.equal(res.status,201);
+  const {ref}=await res.json();
+  assert.equal((await notify(ref)).status,200);
+  const {requests}=await (await admin({...policy,revision:1,goodsRate:null,shippingRate:null})).json();
+  assert.equal(requests[0].pricing.total,65000);
+  assert.deepEqual(requests[0].pricing.vat,{goodsRate:20,shippingRate:0,goodsVat:10833,shippingVat:0});
+});

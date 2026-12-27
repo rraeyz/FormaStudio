@@ -103,7 +103,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Ürün ayrıntıları, tek kartta varyant seçimi ve SKU bazında stok.
 - [x] Yüzdelik indirim kodları, yönetim yetkileri ve sipariş fiyat geçmişi.
 - [x] Sabit kargo ve indirim sonrası ücretsiz kargo eşiği.
-- [ ] Kampanya, bölgesel kargo, vergi, kısmi iade ve simüle ödeme.
+- [x] KDV dahil fiyatlarda ürün ve kargo oranlarını ayrı gösterme.
+- [ ] Kampanya, bölgesel kargo, ürün bazlı vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim
 - [ ] İsteğe bağlı hareket, yerel 3B varlıklar, medya ve bağımlılık optimizasyonu.

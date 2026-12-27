@@ -511,3 +511,11 @@ Eşik, indirimden sonraki ürün toplamına uygulanır. Örneğin 1.300 TL eşik
 Ücret değişirse müşteri güncel toplamı kontrol edip varsa kodunu tekrar uygulamalıdır. Eski siparişin bedeli değişmez. Bu ayar taşıyıcıdan fiyat almaz ve gönderi oluşturmaz.
 
 [Mobil kargo hesabı](docs/kargo.png)
+
+### Fiyata dahil KDV dökümü
+
+Bu seçenek, tüm ürünlerinde aynı KDV oranını uygulayan ve fiyatları KDV dahil belirleyen sunuculu mağazalar içindir. Site sahibi veya yönetici **KDV dökümü** bölümünde ürün ve kargo için ayrı oranlar girebilir. İkisi de 0 ile 100 arasında tam sayı olmalı. 0 geçerli bir orandır. Dökümü kapatmak için iki alanı da temizle ve kaydet.
+
+Sepette ürünlerin indirimli toplamı ile kargo ücretinin içindeki vergi ayrı ayrı gösterilir. Ödenecek toplam değişmez. Geçmiş siparişlerde sipariş anındaki oranlar korunur. İşletmene uygun oranları kendin belirle. Bu döküm fatura düzenlemez ve beyanname oluşturmaz.
+
+[Mobil KDV dökümü](docs/kdv.png)

@@ -210,3 +210,7 @@ Sunuculu mağazanın yönetim paneline kod oluşturma ve kapatma eklendi. Sepet 
 ### Kargo ücreti
 
 Sunuculu mağazaya sabit ücret ve ücretsiz kargo eşiği eklendi. İndirim sonrası ücret, kalan tutar ve genel toplam sepette görülebilir. Tarife değişirse müşteri güncel tutarı tekrar onaylar.
+
+### KDV dahil fiyatlar
+
+Mağaza yöneticileri ürünlerin ve kargonun fiyatına dahil KDV oranlarını ayrı belirleyebilir. Sepet ve geçmiş siparişler dökümü gösterir. Varsayılan olarak kapalıdır.

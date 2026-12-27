@@ -190,3 +190,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] İndirim kodu yönetimi, sunucu fiyat kontrolü ve siparişte tutar kaydı.
 
 - [x] Sabit kargo, ücretsiz kargo eşiği, sepet, ödeme ve geçmiş tutarları.
+
+- [x] Fiyata dahil ürün ve kargo KDV dökümü ile siparişte oranların korunması.

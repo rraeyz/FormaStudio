@@ -328,3 +328,7 @@ service.js, FormaStudio.html, tests/cart.mjs, tests/commerce.mjs, tests/customer
 ## P4 · Sabit kargo ve ücretsiz kargo eşiği
 
 service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, tests/customers.py, docs/kargo.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (422), python tests/cart_payment.py, python tests/coupons.py ve python tests/customers.py (son ikisi üç motorda) geçti. Eşik indirim sonrası ürün tutarına uygulanır. Bölgesel fiyatlandırma yok. Sonraki adım P4 için yönetilebilir KDV dahil fiyat dökümü, kuruş yuvarlama ve sipariş geçmişi testi.
+
+## P4 · Fiyata dahil KDV
+
+service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, tests/customers.py, docs/kdv.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (423), python tests/cart_payment.py ve üç motorda python tests/coupons.py ile python tests/customers.py geçti. Ürünler ortak oran kullanıyor. Kargo ayrı hesaplanıyor. Sonraki adım harici kısmi geri ödeme kayıtlarında kalan tutarı doğrulamak ve referansı müşteri hesabından uzak tutmak.

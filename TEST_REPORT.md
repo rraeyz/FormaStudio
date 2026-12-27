@@ -351,3 +351,11 @@ tests/coupons.py ve tests/customers.py Chromium, Firefox ve WebKit ile geçti. M
 422 Node testi geçti. tests/commerce.mjs yetkisiz işlem, geçersiz tutar, sürüm çakışması, işlem öncesi stok koruması ve yerel ödeme benzetiminde 634,90 TL sepet toplamını kontrol etti. tests/cart_payment.py geçti. Gerçek işlem yapılmadı.
 
 tests/coupons.py Chromium, Firefox ve WebKit ile 320, 390, 768 ve 1440 pikselde geçti. Eşiğe eşit sepet, indirimle eşik altına düşme ve açık sepet sırasında tarife değişikliği sınandı. [Mobil görünüm](docs/kargo.png). tests/customers.py üç motorda yedek geri yüklemesi sonrası 29,90 TL kargo ve 1.199,90 TL toplamı doğruladı.
+
+### KDV dahil fiyat dökümü
+
+423 Node testi geçti. Yönetici yetkisi, geçersiz oranlar, eski ayar sürümü ve yerel ödeme benzetimi denendi. %20 dahil 650 TL'lik üründe 108,33 TL KDV hesaplandı ve ödeme sepeti 650 TL kaldı. tests/cart_payment.py geçti.
+
+tests/coupons.py Chromium, Firefox ve WebKit ile geçti. İndirim sonrası 1.105 TL ürün tutarında %10 dahil vergi 100,45 TL, 49,90 TL kargoda %20 dahil vergi 8,32 TL oldu. Toplam 1.154,90 TL kaldı. [Mobil döküm](docs/kdv.png)
+
+tests/customers.py üç motorda oranların kapatılması ve yedek dönüşünden sonra kayıtlı KDV tutarlarını (195 TL ürün, 4,98 TL kargo) doğruladı.

@@ -427,6 +427,15 @@ function blogService(db,config,transaction){
   return {posts,read,save,render,reviews};
 }
 
+function includedVat(goods,shipping,policy){
+  if(!policy||policy.goodsRate==null)return null;
+  function split(gross,rate){
+    const divisor=100+rate;
+    return Math.floor((gross*rate+Math.floor(divisor/2))/divisor);
+  }
+  const {goodsRate,shippingRate}=policy;
+  return {goodsRate,shippingRate,goodsVat:split(goods,goodsRate),shippingVat:split(shipping||0,shippingRate)};
+}
 async function runService(){
   const {createServer}=await import('node:http');
   const {readFileSync,existsSync}=await import('node:fs');
@@ -475,6 +484,13 @@ async function runService(){
     CREATE TABLE IF NOT EXISTS coupons (
       code TEXT PRIMARY KEY, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 99),
       active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+    CREATE TABLE IF NOT EXISTS vat_policy (
+      id INTEGER PRIMARY KEY CHECK(id=1), goodsRate INTEGER CHECK(goodsRate BETWEEN 0 AND 100),
+      shippingRate INTEGER CHECK(shippingRate BETWEEN 0 AND 100), revision INTEGER NOT NULL);
+    INSERT OR IGNORE INTO vat_policy VALUES(1,NULL,NULL,0);
+    CREATE TABLE IF NOT EXISTS order_vat (
+      ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE, goodsRate INTEGER NOT NULL,
+      shippingRate INTEGER NOT NULL, goodsVat INTEGER NOT NULL, shippingVat INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS shipping_policy (
       id INTEGER PRIMARY KEY CHECK(id=1), fee INTEGER NOT NULL CHECK(fee>=0),
       threshold INTEGER NOT NULL CHECK(threshold>=0), revision INTEGER NOT NULL);
@@ -562,11 +578,18 @@ async function runService(){
     });
     return reply(code,code===200?'OK':'Unknown');
   }
+  const savedVat=db.prepare('SELECT goodsRate,shippingRate,goodsVat,shippingVat FROM order_vat WHERE ref=?');
   const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,fee AS shipping
     FROM order_prices LEFT JOIN order_shipping USING(ref) WHERE ref=?`);
+  function orderPricing(id){
+    const pricing=savedPrice.get(id);
+    if(pricing)pricing.vat=savedVat.get(id);
+    return pricing;
+  }
   const activeCoupon=db.prepare('SELECT percent FROM coupons WHERE active=1 AND code=?');
+  const vatPolicy=db.prepare('SELECT goodsRate,shippingRate,revision FROM vat_policy WHERE id=1');
   const shippingPolicy=db.prepare('SELECT fee,threshold,revision FROM shipping_policy WHERE id=1');
-  function priceOrder(lines,code,policy){
+  function priceOrder(lines,code,policy,tax){
     if(!lines.length||lines.some(i=>!Number.isSafeInteger(i.minor)||i.minor<1))return null;
     const percent=code?activeCoupon.get(code)?.percent:0;
     if(code&&!percent)return null;
@@ -581,7 +604,8 @@ async function runService(){
     if(!Number.isSafeInteger(subtotal)||(code&&!discount))return null;
     const net=subtotal-discount;
     const shipping=policy.fee?(policy.threshold&&net>=policy.threshold?0:policy.fee):null;
-    return {subtotal,discount,shipping,total:net+(shipping??0),code:code||null,percent:percent||null};
+    const vat=includedVat(net,shipping,tax);
+    return {subtotal,discount,shipping,...(vat?{vat}:{}),total:net+(shipping??0),code:code||null,percent:percent||null};
   }
   async function checkout(ref,ip,lines,data,amount,shipping){
     const oid=ref.replaceAll('-','');
@@ -653,7 +677,7 @@ async function runService(){
       .all(...args,pageSize,(page-1)*pageSize);
     for(const row of requests){
       row.history=events.all(row.id);
-      if(row.kind==='orders')row.pricing=savedPrice.get(row.id);
+      if(row.kind==='orders')row.pricing=orderPricing(row.id);
       if(config.customers&&row.kind==='orders')row.returnRequest=returnById.get(row.id);
       if(row.kind==='book')row.moves=moves.all(row.id);
     }
@@ -713,7 +737,7 @@ async function runService(){
     else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
   }
-  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites,config.products):null;
+  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites,config.products,orderPricing):null;
   const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,panelRoles(config),blog?.posts):null;
   if(command==='init'||command==='owner-reset'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
@@ -801,8 +825,8 @@ async function runService(){
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(staffAction&&user.role!=='owner')return denied();
-      if(['shipping','coupon','retire'].includes(payload?.command)&&(!publisher||!config.orders))return denied();
-      if(!staffAction&&(!['shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!publisher||!config.orders))return denied();
+      if(!staffAction&&(!['vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -814,6 +838,14 @@ async function runService(){
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
           }else if(payload.command==='return'){
             if(!updateReturn(payload))return [409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'}];
+          }else if(payload.command==='vat'){
+            const {goodsRate,shippingRate,revision}=payload;
+            if(payload.id!=='KDV'||!Number.isSafeInteger(revision)||revision<0||
+              !(goodsRate===null&&shippingRate===null||[goodsRate,shippingRate].every(n=>Number.isInteger(n)&&n>=0&&n<=100)))
+              return [422,{error:'İki oranı da 0–100 arasında tam sayı olarak gir veya ikisini de temizle.'}];
+            if(goodsRate!=null&&config.products.some(item=>!item.minor))return [422,{error:'KDV dökümü için tüm ürünlere TL fiyatı gir.'}];
+            if(!db.prepare('UPDATE vat_policy SET goodsRate=?,shippingRate=?,revision=revision+1 WHERE id=1 AND revision=?')
+              .run(goodsRate,shippingRate,revision).changes)return [409,{error:'KDV ayarı değişti. Sayfayı yenile.'}];
           }else if(payload.command==='shipping'){
             const {fee,threshold,revision}=payload;
             if(payload.id!=='Kargo'||![fee,threshold,revision].every(n=>Number.isSafeInteger(n)&&n>=0)||
@@ -873,7 +905,8 @@ async function runService(){
     const posts=blog&&publisher?Array.from(blog.posts.keys()):undefined;
     const coupons=orders&&publisher?db.prepare('SELECT code,percent FROM coupons WHERE active=1 ORDER BY code').all():undefined;
     const shipping=coupons?shippingPolicy.get():undefined;
-    return json(200,{brand,user,shipping,coupons,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    const vat=coupons?vatPolicy.get():undefined;
+    return json(200,{brand,user,vat,shipping,coupons,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -924,6 +957,7 @@ async function runService(){
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
         if(config.orders&&url.pathname==='/api/catalog'){
+          res.setHeader('X-Forma-Vat',JSON.stringify(vatPolicy.get()));
           res.setHeader('X-Forma-Shipping',JSON.stringify(shippingPolicy.get()));
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
           return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
@@ -1015,7 +1049,7 @@ async function runService(){
       const code=kind==='orders'&&data.coupon!==undefined?data.coupon:'';
       if(typeof code!=='string'||(code&&!/^[A-Z0-9_-]{3,24}$/.test(code)))return fail();
       if(quote){
-        const pricing=code&&priceOrder(lines,code,shippingPolicy.get());
+        const pricing=code&&priceOrder(lines,code,shippingPolicy.get(),vatPolicy.get());
         return pricing?json(200,pricing):json(422,{error:'Kod geçersiz veya bu sepete uygulanamıyor.'});
       }
       let customerOwner;
@@ -1027,7 +1061,10 @@ async function runService(){
       const accountCart=customerOwner&&data.cartVersion!==undefined;
       const pay=config.paytr&&kind==='orders';
       const policy=shippingPolicy.get();
-      const pricing=priceOrder(lines,code,policy);
+      const tax=vatPolicy.get();
+      const pricing=priceOrder(lines,code,policy,tax);
+      const changedVat=()=>json(409,{vatChanged:true,error:'KDV ayarı değişti. Güncel dökümü kontrol et.'});
+      if(kind==='orders'&&(tax.goodsRate!=null||data.vatRevision!==undefined)&&data.vatRevision!==tax.revision)return changedVat();
       const changedShipping=()=>json(409,{shippingChanged:true,error:'Kargo veya fiyat değişti. Güncel toplamı kontrol et.'});
       if(kind==='orders'&&(policy.fee||data.shippingRevision!==undefined)&&
         (policy.revision!==data.shippingRevision||(!code&&(!pricing||data.expectedTotal!==pricing.total))))return changedShipping();
@@ -1043,6 +1080,9 @@ async function runService(){
       const ref=randomUUID();
       db.exec('BEGIN IMMEDIATE');
       try{
+        if(kind==='orders'&&vatPolicy.get().revision!==tax.revision){
+          db.exec('ROLLBACK');return changedVat();
+        }
         if(kind==='orders'&&shippingPolicy.get().revision!==policy.revision){
           db.exec('ROLLBACK');return changedShipping();
         }
@@ -1066,6 +1106,10 @@ async function runService(){
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
         if(pricing)db.prepare('INSERT INTO order_prices VALUES(?,?,?,?,?,?)')
           .run(ref,pricing.subtotal,pricing.discount,pricing.subtotal-pricing.discount,pricing.code,pricing.percent);
+        if(pricing?.vat){
+          const {goodsRate,shippingRate,goodsVat,shippingVat}=pricing.vat;
+          db.prepare('INSERT INTO order_vat VALUES(?,?,?,?,?)').run(ref,goodsRate,shippingRate,goodsVat,shippingVat);
+        }
         if(pricing?.shipping!=null)db.prepare('INSERT INTO order_shipping VALUES(?,?)').run(ref,pricing.shipping);
         if(kind==='book'&&config.tables)db.prepare('INSERT INTO parties VALUES(?,?)').run(ref,guests);
         if(!pay&&kind==='orders'&&customers&&data.delivery){
@@ -1106,7 +1150,7 @@ async function runService(){
 
 
 // Serialized only for shops that opt into customer accounts.
-async function customerService(db,origin,catalog=[],allProducts=[]){
+async function customerService(db,origin,catalog=[],allProducts=[],orderPricing){
   const secret=process.env.FORMA_CUSTOMER_SECRET;
   if(!origin||new URL(origin).origin!==origin||
     !(/^https:\/\//.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))
@@ -1130,8 +1174,6 @@ async function customerService(db,origin,catalog=[],allProducts=[]){
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
-  const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,fee AS shipping
-    FROM order_prices LEFT JOIN order_shipping USING(ref) WHERE ref=?`);
   const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
     FROM customer_orders c JOIN requests r ON r.id=c.ref LEFT JOIN order_returns t ON t.ref=r.id
     LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
@@ -1279,7 +1321,7 @@ async function customerService(db,origin,catalog=[],allProducts=[]){
       if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
       const rows=history.all(id,(page-1)*20);
       result.more=rows.length>20;
-      result.orders=rows.slice(0,20).map(row=>({...row,pricing:savedPrice.get(row.id),items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
+      result.orders=rows.slice(0,20).map(row=>({...row,pricing:orderPricing(row.id),items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
     }
     return json(200,result);
   }
@@ -1479,6 +1521,11 @@ function customerUI(){
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)card.append(node('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
         if(shipping!=null)card.append(node('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
+        if(order.pricing.vat){
+          const {goodsRate,shippingRate,goodsVat,shippingVat}=order.pricing.vat;
+          card.append(node('p','Dahil ürün KDV’si (%'+goodsRate+') · '+money(goodsVat)));
+          if(shipping)card.append(node('p','Dahil kargo KDV’si (%'+shippingRate+') · '+money(shippingVat)));
+        }
         card.append(node('strong','Toplam '+money(total)));
       }
       for(const item of order.items)card.append(node('p',item.qty+' × '+item.name+' · '+item.price));
@@ -1790,7 +1837,7 @@ function operatorUI(mountBlog){
     const verbs={scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
-      'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
+      'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
       'return-decline':'İadeyi reddetti','return-receive':'İade ürününü aldı','return-record':'Harici geri ödeme kaydı ekledi'};
@@ -1992,6 +2039,11 @@ function operatorUI(mountBlog){
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)item.append(el('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
         if(shipping!=null)item.append(el('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
+        if(r.pricing.vat){
+          const {goodsRate,shippingRate,goodsVat,shippingVat}=r.pricing.vat;
+          item.append(el('p','Dahil ürün KDV’si (%'+goodsRate+') · '+money(goodsVat)));
+          if(shipping)item.append(el('p','Dahil kargo KDV’si (%'+shippingRate+') · '+money(shippingVat)));
+        }
         item.append(el('strong','Toplam '+money(total)));
       }
       for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
@@ -2057,6 +2109,23 @@ function operatorUI(mountBlog){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
+      $('vatSettings').hidden=!data.vat;
+      if(data.vat){
+        const form=$('vatForm'),status=$('vatStatus');
+        const {revision,goodsRate,shippingRate}=data.vat;
+        if(!form.dataset.revision||body?.command==='vat'){
+          form.dataset.revision=String(revision);
+          $('goodsRate').value=goodsRate??'';
+          $('shippingRate').value=shippingRate??'';
+        }
+        status.textContent=goodsRate==null?'KDV dökümü kapalı.':'Ürün %'+goodsRate+' · Kargo %'+shippingRate;
+        if(Number(form.dataset.revision)!==revision)status.textContent+=' Ayar değişti. Sayfayı yenile.';
+        form.onsubmit=e=>{
+          e.preventDefault();
+          const rate=id=>$(id).value===''?null:$(id).valueAsNumber;
+          refresh({command:'vat',id:'KDV',revision:Number(form.dataset.revision),goodsRate:rate('goodsRate'),shippingRate:rate('shippingRate')});
+        };
+      }
       $('shippingSettings').hidden=!data.shipping;
       if(data.shipping){
         const form=$('shippingForm'),status=$('shippingStatus');
@@ -2465,6 +2534,11 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <details id="activity" hidden><summary>Panel işlem geçmişi</summary>
 <p>Son 50 başarılı değişiklik gösterilir. Görevli adının yanındaki kısa kod erişim kaydını belirtir.</p><ol id="events"></ol></details>
 <nav id="numbers" aria-label="Talep özeti"></nav>
+<details id="vatSettings" hidden><summary>KDV dökümü</summary>
+<p>Fiyatlar KDV dahil olmalı. Ürünler için tek oran kullanılır. Kargo oranını ayrıca gir. Dökümü kapatmak için iki alanı da boş bırak.</p>
+<form class="tools" id="vatForm"><label>Ürün KDV oranı (%)<input id="goodsRate" type="number" min="0" max="100"></label>
+<label>Kargo KDV oranı (%)<input id="shippingRate" type="number" min="0" max="100"></label>
+<button>KDV ayarını kaydet</button></form><p id="vatStatus" role="status"></p></details>
 <details id="shippingSettings" hidden><summary>Kargo ücreti</summary>
 <p>Ücret sipariş başına alınır. Ücretsiz kargo eşiği indirimden sonra hesaplanır. Ücreti kapatmak için iki alana da 0 yaz.</p>
 <form class="tools" id="shippingForm"><label>Sabit ücret (TL)<input id="shippingFee" inputmode="decimal" required maxlength="10"></label>
@@ -2516,14 +2590,16 @@ function visitor(products,connect){
 
   const el=(tag,label)=>{const n=document.createElement(tag);n.textContent=label;return n;};
   const stock=new Map();
-  let policy={fee:0,threshold:0,revision:0},displayedTotal;
+  let policy={fee:0,threshold:0,revision:0},tax={revision:0},displayedTotal;
   async function refreshStock(){
     try{
       const res=await fetch('/api/catalog');
       if(!res.ok)return;
       const items=await res.json();
       const next=JSON.parse(res.headers?.get('X-Forma-Shipping')||'null');
-      if(next&&next.revision<policy.revision)return;
+      const rates=JSON.parse(res.headers?.get('X-Forma-Vat')||'null');
+      if(next&&next.revision<policy.revision||rates&&rates.revision<tax.revision)return;
+      if(rates)tax=rates;
       if(next)policy=next;
       for(const item of items)stock.set(item.id,item);
       for(const b of catalog){
@@ -2538,7 +2614,7 @@ function visitor(products,connect){
   const coupon=byId('coupon'),apply=byId('applyCoupon'),notice=byId('couponStatus');
   let quote=null,requestNumber=0,checking=false;
   const code=()=>coupon.value.trim().toUpperCase();
-  const signature=()=>JSON.stringify([code(),cartItems(),policy.revision]);
+  const signature=()=>JSON.stringify([code(),cartItems(),policy.revision,tax.revision]);
   const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
   if(coupon){
     coupon.oninput=()=>{quote=null;notice.textContent='';showCart();};
@@ -2603,7 +2679,7 @@ function visitor(products,connect){
       quote=null;
       notice.textContent=code()?'Sepet değişti. İndirimi yeniden uygula.':'';
     }
-    if(quote||policy.fee&&subtotal){
+    if(quote||(policy.fee||tax.goodsRate!=null)&&subtotal){
       const summary=byId('total');
       const parts=[['Ara toplam',money(quote?.subtotal??subtotal)]];
       if(quote){
@@ -2615,6 +2691,11 @@ function visitor(products,connect){
       if(quote?fee!=null:policy.fee)parts.push(['Kargo',fee?money(fee):'Ücretsiz']);
       const remaining=fee&&policy.threshold>net?policy.threshold-net:0;
       displayedTotal=net+(fee??0);
+      const vat=quote?quote.vat:includedVat(net,fee,tax);
+      if(vat){
+        parts.push(['Dahil ürün KDV’si (%'+vat.goodsRate+')',money(vat.goodsVat)]);
+        if(fee)parts.push(['Dahil kargo KDV’si (%'+vat.shippingRate+')',money(vat.shippingVat)]);
+      }
       parts.push(['Toplam',money(displayedTotal)]);
       summary.replaceChildren();
       for(const [label,value] of parts){
@@ -2695,6 +2776,7 @@ function visitor(products,connect){
           if(quote.key!==signature()){showCart();return;}
           Object.assign(payload,{coupon:quote.code,expectedTotal:quote.total,expectedDiscount:quote.discount});
         }
+        if(tax.goodsRate!=null)payload.vatRevision=tax.revision;
         if(policy.fee){
           payload.shippingRevision=policy.revision;
           payload.expectedTotal=displayedTotal;
@@ -2713,6 +2795,10 @@ function visitor(products,connect){
           }else status.textContent=kind==='orders'&&info.couponInvalid?'':info.error;
           if(res.status===409&&kind==='book')await slots();
           if(kind==='orders'){
+            if(info.vatChanged&&code()){
+              quote=null;status.textContent='';
+              notice.textContent='KDV ayarı değişti. İndirimi yeniden uygula.';
+            }
             if(info.shippingChanged&&code()){
               quote=null;status.textContent='';
               notice.textContent='Kargo veya fiyat değişti. İndirimi yeniden uygula.';
@@ -3142,7 +3228,7 @@ function serverEntries(project){
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
-  entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+
+  entries.set('public/visitor.js',(settings.orders?includedVat.toString()+'\n':'')+'('+visitor.toString()+')('+JSON.stringify(titles)+
     (settings.customers?','+customerCheckout.toString():'')+');');
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('kur.mjs','await ('+localInstaller.toString()+')();');
@@ -3156,7 +3242,7 @@ function serverEntries(project){
     entries.set('config.json',JSON.stringify(config,null,2));
     blogSource='const esc='+esc.toString()+';\n'+[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
   }
-  entries.set('server.mjs',blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  entries.set('server.mjs',includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data

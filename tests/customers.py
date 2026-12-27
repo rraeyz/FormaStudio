@@ -114,9 +114,14 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         def shipping(revision,fee):
             assert a.request.post(url+"/api/admin",headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]},
                                 data={"command":"shipping","id":"Kargo","revision":revision,"fee":fee,"threshold":0}).ok
+        def vat(revision,rate):
+            assert a.request.post(url+"/api/admin",headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]},
+                                data={"command":"vat","id":"KDV","revision":revision,"goodsRate":rate,"shippingRate":rate}).ok
+        vat(0,20)
         shipping(0,2990)
         ref_a = order(a,first,deliver=True)
         shipping(1,0)
+        vat(1,None)
         assert not basket(a)["items"]
         account(b,second,True)
         ref_b = order(b,second)
@@ -306,6 +311,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         price=a.request.get(url+"/api/customer?page=1").json()["orders"][0]["pricing"]
         assert price["total"]==119990 and price["shipping"]==2990
         expect(a.locator("#orders")).to_contain_text("29,90")
+        assert price["vat"]==dict(goodsRate=20,shippingRate=20,goodsVat=19500,shippingVat=498)
+        expect(a.locator("#orders")).to_contain_text("195,00")
         expect(a.locator("#orders")).not_to_contain_text(ref_b)
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]

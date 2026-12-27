@@ -205,3 +205,9 @@ Sepetteki fiyat sorgusu stok ayırmaz. Sunucu SKU üzerinden birim fiyatı bulur
 Sunuculu mağazada shipping_policy tek bir satır tutar. Varsayılan ücret ve eşik sıfırdır. Yönetim paneli güncellemede aynı sürümü bekler. Katalog yanıtı X-Forma-Shipping başlığında ücret, eşik ve sürümü taşır. Sipariş sırasında sunucu fiyatları yeniden hesaplar, değişmiş sürümü stok düşmeden reddeder. Eşik indirimli ürün toplamına uygulanır.
 
 order_prices eski tutarlılık kuralını korur ve yalnızca ürün toplamını saklar. Kargo tarifesi açıkken order_shipping aynı işlemde siparişe bağlanır. Sıfır ücretsiz kargoyu gösterir. Satır yoksa geçmiş kayda ücret eklenmez. Ücret pozitifse ödeme sepetine ayrı satır eklenir.
+
+### Fiyata dahil KDV
+
+vat_policy ürün ve kargo oranlarını ve ayar sürümünü tutar. İki oran da boşsa özellik kapalıdır. Katalog yanıtında X-Forma-Vat kullanılır. includedVat hem sepet hem de sunucu paketine aynı kaynaktan eklenir. Her kalem grubu için brüt kuruş tutarı oranla çarpılıp 100 ile oranın toplamına bölünür, en yakın kuruşa yuvarlanır. Ürünler indirimli toplam üzerinden, kargo ayrıca hesaplanır.
+
+Siparişin yazıldığı işlemde tarife sürümü doğrulanır ve etkinse oranlar ile vergi tutarları order_vat tablosuna yazılır. orderPricing yönetim paneli ve müşteri hesabının ortak geçmiş sorgusudur. Döküm, ödeme tutarını artırmaz.

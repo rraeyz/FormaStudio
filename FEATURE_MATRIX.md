@@ -151,3 +151,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Yüzdelik indirim kodları — çalışıyor ve doğrulandı.** Yönetim paneli, misafir ve müşteri siparişi, geçmiş, yedekten dönüş ve yerel ödeme benzetimi. Takvim, kullanım kotası ve ürüne özel kampanyalar eksik.
 
 **Kargo ücreti — çalışıyor ve doğrulandı.** Sipariş başına sabit tutar, indirim sonrası ücretsiz kargo eşiği, ödeme ve sipariş geçmişi. Bölge veya ağırlık bazlı fiyat ve taşıyıcı bağlantısı yok.
+
+**KDV dökümü — kısmen çalışıyor.** Ürünlerin tümünde tek oran ve ayrı kargo oranı desteklenir. Karma ürün oranları, KDV hariç fiyatlar ve fatura üretimi kapsam dışı.

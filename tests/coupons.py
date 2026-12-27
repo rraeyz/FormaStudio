@@ -41,6 +41,11 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
             admin.locator("#shippingForm button").click()
             expect(admin.locator("#shippingStatus")).to_contain_text(fee+" TL")
         shipping("49,90")
+        admin.locator("#vatSettings summary").click()
+        admin.locator("#goodsRate").fill("10")
+        admin.locator("#shippingRate").fill("20")
+        admin.locator("#vatForm button").click()
+        expect(admin.locator("#vatStatus")).to_contain_text("Ürün %10 · Kargo %20")
         shop.goto(url)
         buy=shop.locator('[data-buy="urun0"]')
         buy.click()
@@ -79,12 +84,14 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         expect(shop.locator("#total")).to_contain_text("%15")
         expect(form.locator("output")).to_be_empty()
         expect(note).to_contain_text("KIS15 uygulandı")
+        expect(shop.locator("#total")).to_contain_text("100,45")
+        expect(shop.locator("#total")).to_contain_text("8,32")
         for width in (320,390,768,1440):
             shop.set_viewport_size({"width":width,"height":900})
             assert shop.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         shop.set_viewport_size({"width":390,"height":900})
         if os.getenv("FORMA_CAPTURE"):
-            form.screenshot(path="/tmp/kargo.png")
+            form.screenshot(path="/tmp/kdv.png")
         expect(shop.locator("#total")).to_contain_text("1.154,90")
         expect(shop.locator("#total small")).to_contain_text("195,00")
         shipping("39,90")
@@ -100,6 +107,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         admin.get_by_text("Giriş yap",exact=True).click()
         expect(admin.locator("#records")).to_contain_text("KIS15")
         expect(admin.locator("#records")).to_contain_text("1.144,90")
+        expect(admin.locator("#records")).to_contain_text("6,65")
         assert not errors,errors
     finally:
         proc.terminate()
