@@ -664,3 +664,15 @@ test('Sekme betiği ancak en az iki görünür panel varsa eklenir',()=>{
   assert.ok(!siteEntries(p).has('tabs.js'));
   assert.doesNotMatch(render(p),/Çalışma masası|mountTabs/);
 });
+
+test('Kart dönüşü cihaz sınırlarını ve geçersiz açıları doğrular',()=>{
+  const p=fresh(0);
+  p.pages[0].blocks[1].rows[0].cardStyle={base:{rotation:-12},tablet:{rotation:181},phone:{rotation:0}};
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(structuredClone(clean.pages[0].blocks[1].rows[0].cardStyle),{base:{rotation:-12},phone:{rotation:0}});
+  for(const html of [render(clean),siteEntries(clean).get('index.html')]){
+    assert.match(html,/rotate:-12deg/);
+    assert.match(html,/rotate:0deg/);
+    assert.doesNotMatch(html,/rotate:181deg/);
+  }
+});

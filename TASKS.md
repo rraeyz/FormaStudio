@@ -214,3 +214,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Liste, doğrudan erişim, geçmiş, taslak ve yeni sürüm işlemlerinde proje kapsamını doğrula.
 
 - [x] Katman görünümüne cetvelleri, X ve Y kılavuzlarını ve el aracını ekle.
+
+- [x] Kart açısını denetçi, serbest tuval, geri alma ve bağımsız çıktı ile bütünleştir.

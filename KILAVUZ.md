@@ -574,3 +574,9 @@ Tek proje seçilen editör önce bu projeyi açıp yeni sürüm kaydedebilir. Ba
 Bölümler → Katmanları aç → Cetveller ile sayfadaki konumları CSS pikseli cinsinden gör. X alanına soldan uzaklığı, Y alanına üstten uzaklığı yaz. Turkuaz çizgiler sayfaya göre sabit kalır. Kılavuzu kaldırmak için alanı boşalt. Cetvelleri kapatmak iki çizgiyi de gizler.
 
 El aracı açıkken önizlemeyi sürükle veya araç düğmesi odaktayken ok tuşlarını kullan. Esc ile kart seçimine dön. Cetvel ve kılavuzlar katman görünümünden ayrılınca sıfırlanır. Yayın çıktısına girmez.
+
+### Kart döndürme
+
+Katmanlarda bir veya daha fazla kart seç. Öğe biçimi → Biçim aralığı altında Ortak, Tablet veya Telefon seçip Döndürme açısı alanına −180 ile 180 arasında bir tam sayı yaz. Uygula ile kaydet. Küçük ekranda düz görünmesi için Telefon aralığına 0 yaz. Alanı silmek ortak ayarı devralır.
+
+Serbest ızgarada tek kart seçiliyken 680 pikselden geniş önizlemelerde üst ortadaki tutamacı sürükleyebilirsin. Shift açıyı 15 derecelik adımlara yuvarlar. Esc sürüklemeyi iptal eder. Açı, tuvalin o anki genişliğine karşılık gelen aralığa uygulanır. Kartın ızgaradaki yeri değişmediğinden çevresindeki boşluğu kontrol et. Elle biçim değişikliği kartın kayıtlı biçimle bağlantısını kaldırır.

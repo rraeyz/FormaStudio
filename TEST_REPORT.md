@@ -407,3 +407,7 @@ Node 24 ile 427 test geçti. tests/team.mjs iki projede kapsam dışı liste, a�
 ### Tuval ölçümü ve kaydırma
 
 427 Node testi geçti. İlk çizimde cetveller DOM içinde göründüğü halde ekran görüntüsünde eksikti. CSS çizimine geçildi. tests/measures.py gerçek görüntüden iki cetvelin piksellerini okuyor. Sürükleme, klavye, Esc, kaydırılan kılavuzlar ve proje verisinin değişmediği kontrol edildi. tests/measures.py ve tests/marquee.py Chromium, Firefox ve WebKit üzerinde geçti. [390 pikselde cetveller](docs/cetveller.png)
+
+### Kart dönüşü
+
+Node 24 ile 428 test geçti. tests/rotation.py Chromium, Firefox ve WebKit üzerinde Esc, Shift ile açı yakalama, tek adımda geçmiş, geri alma, yineleme, yeniden açma ve bağımsız HTML'de 320, 390, 1280 piksel için açıyı doğruladı. İlk denemede kart ayarları tuvalin etkin tablet aralığını göstermedi. Aralık eşleştirildi ve geniş masaüstü görünümünde ortak değer sınandı. tests/canvas.py ve tests/inspector.py ayrıca Chromium üzerinde geçti. [Tuvalde döndürme](docs/kart-dondurme.png)

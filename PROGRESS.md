@@ -376,3 +376,7 @@ team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, tests/team.m
 ## P2 · Cetveller ve el aracı
 
 layers.js, editor.js, studio.css, tests/measures.py, CI, dağıtımlar ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (427), python tests/measures.py ve python tests/marquee.py (üç motor) geçti. Kılavuzlar geçicidir. Sonraki adım serbest ızgarada kart döndürme ve ekran bazında açı ayarları.
+
+## P2 · Döndürme
+
+model.js, editor.js, engine.js, layers.js, tests/site.mjs, tests/rotation.py, CI ve dağıtımlar güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP kontrolü, node --test test.mjs tests/*.mjs (428), python tests/rotation.py (üç motor), python tests/canvas.py ve python tests/inspector.py (Chromium) geçti. Dönüşte çevre boşlukları kullanıcı denetimindedir. Sonraki adım tasarım yönlerini favorilere ekleyip proje içeriğini değiştirmeden geri çağırma.

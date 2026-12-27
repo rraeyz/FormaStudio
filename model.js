@@ -605,7 +605,7 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 // Only these properties and bounded primitive values can reach the stylesheet.
-const cardBounds={marginTop:[0,160],marginBottom:[0,160],zIndex:[0,50],gradientAngle:[0,360],transitionMs:[0,2000],minHeight:[0,1200],maxWidth:[40,100],titleLeading:[100,200],padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
+const cardBounds={rotation:[-180,180],marginTop:[0,160],marginBottom:[0,160],zIndex:[0,50],gradientAngle:[0,360],transitionMs:[0,2000],minHeight:[0,1200],maxWidth:[40,100],titleLeading:[100,200],padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
 const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
 function cardBreaks(value){
   const {phone,tablet}=value||{};

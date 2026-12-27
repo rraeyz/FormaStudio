@@ -23,12 +23,12 @@ function paintLayers(doc=frame.contentDocument){
       if(layerSelection.size===1&&(node.hidden||node.closest('.module.tabs')))variantActions.get(node)?.();
       node.setAttribute('data-selected','');
       if(layerSelection.size!==1||block.placement!=='free'||block.locked||!node.matches('.free>.rows>[data-row]'))return;
-      for(const [mode,title] of [['move','Kartı taşı'],['resize','Genişliği değiştir']]){
+      for(const [mode,title] of [['move','Kartı taşı'],['resize','Genişliği değiştir'],['rotate','Döndür · Shift ile 15° adım']]){
         const grip=doc.createElement('span');
         grip.dataset.gridGrip=mode;
         grip.title=title;
         grip.setAttribute('aria-hidden','true');
-        grip.textContent=mode==='move'?'⠿':'↔';
+        grip.textContent=mode==='move'?'⠿':mode==='rotate'?'↻':'↔';
         node.append(grip);
       }
     });
@@ -334,7 +334,7 @@ function layerInspector(rows){
   box.append(heading,variants,limits,device,form);
   box.open=cardInspectorOpen;
   box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
-  const names={marginTop:'Üst dış boşluk',marginBottom:'Alt dış boşluk',zIndex:'Katman sırası',gradientAngle:'Degrade açısı',transitionMs:'Etkileşim süresi',minHeight:'En az yükseklik',maxWidth:'En fazla genişlik',titleLeading:'Başlık satır aralığı',padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
+  const names={rotation:'Döndürme açısı',marginTop:'Üst dış boşluk',marginBottom:'Alt dış boşluk',zIndex:'Katman sırası',gradientAngle:'Degrade açısı',transitionMs:'Etkileşim süresi',minHeight:'En az yükseklik',maxWidth:'En fazla genişlik',titleLeading:'Başlık satır aralığı',padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
     weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı',tracking:'Başlık harf aralığı',opacity:'Opaklık',grayscale:'Gri tonlama',brightness:'Görsel parlaklığı'};
   function refreshFields(){
     clearCardDraft();
@@ -393,21 +393,24 @@ function layerInspector(rows){
     const reset=button('Aralığı sıfırla',()=>commit(true));
     reset.disabled=!values.some(value=>Object.keys(value).length);
     const common=key=>values.every(v=>v[key]===values[0][key])?values[0][key]:'mixed';
+    const rotationHint=el('p','Döndürme kartın yerleşim alanını değiştirmez. Komşu kartlarla çakışmayı telefon ve tablet görünümünde de kontrol et.');
     const hint=el('output','','card-contrast');
     hint.setAttribute('role','status');
     function contrast(){
-      let gradient=false,incomplete=false;
+      let gradient=false,incomplete=false,rotated=false;
       const ratios=styles.flatMap((style,i)=>{
         const scope={...values[i]};
         for(const [key,value] of edits){
           if(value===null)delete scope[key];else scope[key]=value;
         }
         const merged=cardDevice==='base'?scope:{...style.base,...scope};
+        if(merged.rotation)rotated=true;
         if(merged.fill!=='linear')return [cardContrast(merged)];
         if(!merged.background||!merged.gradientEnd){incomplete=true;return [];}
         gradient=true;
         return [cardContrast(merged),cardContrast({...merged,background:merged.gradientEnd})];
       }).filter(n=>n!==null);
+      rotationHint.hidden=!rotated;
       const lowest=Math.min(...ratios);
       hint.hidden=!ratios.length&&!gradient&&!incomplete;
       if(incomplete){hint.textContent='Degrade için zemin ve bitiş renklerini belirle.';return;}
@@ -437,7 +440,7 @@ function layerInspector(rows){
     }
     for(const [key,[min,max]] of Object.entries(cardBounds)){
       const value=common(key);
-      const unit=key==='transitionMs'?' (ms)':key==='gradientAngle'?' (°)':['weight','zIndex'].includes(key)?'':['leading','opacity','grayscale','brightness','maxWidth','titleLeading'].includes(key)?' (%)':' (px)';
+      const unit=key==='transitionMs'?' (ms)':['gradientAngle','rotation'].includes(key)?' (°)':['weight','zIndex'].includes(key)?'':['leading','opacity','grayscale','brightness','maxWidth','titleLeading'].includes(key)?' (%)':' (px)';
       const label=field(names[key]+unit,value==='mixed'?'':value??'',v=>set(key,v===''?null:Number(v)),'number');
       const input=label.firstElementChild;
       input.min=min;input.max=max;input.placeholder=value==='mixed'?'Farklı':inherited(key)??min+'–'+max;
@@ -472,7 +475,7 @@ function layerInspector(rows){
       const pair=el('div','','color-pair');pair.append(label,picker);fields.append(pair);
     }
     contrast();
-    form.replaceChildren(message,fields,hint,group(apply,cancel,reset));
+    form.replaceChildren(message,rotationHint,fields,hint,group(apply,cancel,reset));
     form.onsubmit=e=>{e.preventDefault();if(edits.size)commit(false);};
   }
   return {box,refreshFields};
@@ -579,6 +582,45 @@ function canvasGridDrag(doc,event){
   const index=[...doc.querySelectorAll('main section')].indexOf(card.closest('section'));
   const block=sheet().blocks[index],row=block?.rows[Number(card.dataset.row)];
   if(!row||block.locked||!layerSelection.has(row.layerId))return;
+  if(grip.dataset.gridGrip==='rotate'){
+    if(renderCardDraft){
+      const message=panel.querySelector('.card-inspector form p[role=status]');
+      if(message){
+        message.textContent='Tuvalde döndürmeden önce biçim değişikliklerini uygula veya Vazgeç düğmesine bas.';
+        message.scrollIntoView({block:'nearest'});
+      }
+      return;
+    }
+    const win=doc.defaultView,rect=card.getBoundingClientRect();
+    const cx=rect.left+rect.width/2+win.scrollX,cy=rect.top+rect.height/2+win.scrollY;
+    const angle=e=>Math.atan2(e.pageY-cy,e.pageX-cx)*180/Math.PI;
+    const {phone,tablet}=cardBreaks(row.cardBreaks||current().siteBreaks);
+    const device=win.innerWidth<=phone?'phone':win.innerWidth<=tablet?'tablet':'base';
+    const style=cleanCardStyle(row.cardStyle);
+    const initial=style[device]?.rotation??style.base?.rotation??0;
+    const origin=angle(event),old=card.style.rotate;
+    let value=initial;
+    return {
+      move(e){
+        if(Math.hypot(e.pageY-cy,e.pageX-cx)<6)return;
+        const step=e.shiftKey?15:1;
+        const raw=Math.round((initial+angle(e)-origin)/step)*step;
+        value=((raw+540)%360)-180;
+        card.style.rotate=value+'deg';
+      },
+      end(commit){
+        card.style.rotate=old;
+        if(!commit||value===initial||sheet().blocks[index]!==block)return;
+        cardDevice=device;
+        change((p,q)=>{
+          const item=q.blocks[index].rows.find(r=>r.layerId===row.layerId);
+          item.cardStyle=style;
+          (style[device]??={}).rotation=value;
+          delete item.cardPresetId;
+        });
+      }
+    };
+  }
   const start=box(row),edges=new Set();
   for(const sibling of grid.children){
     if(sibling===card||!sibling.hasAttribute('data-row'))continue;

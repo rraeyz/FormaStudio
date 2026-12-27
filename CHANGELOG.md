@@ -258,3 +258,7 @@ Yönetici davet oluştururken veya mevcut üyeliği düzenlerken tek proje seçe
 ### Tuval araçları
 
 Katman görünümüne piksel cetvelleri, yatay ve dikey kılavuzlar, fareyle sürükleme ve klavye ile kaydırma eklendi.
+
+### Kart döndürme
+
+Serbest ızgaraya döndürme tutamacı eklendi. Kart açısı ortak, tablet ve telefon aralıklarında ayrı ayarlanabilir. Shift ile 15 derecelik adımlar, Esc ile iptal desteklenir.

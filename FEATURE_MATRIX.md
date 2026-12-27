@@ -192,3 +192,7 @@ Editör, okuyucu, içerik yöneticisi ve taslak yazarı için tüm alan veya tek
 ### Ölçüm ve kaydırma
 
 Katmanlarda cetveller, iki eksende birer kılavuz ve fare veya klavyeyle kaydırma doğrulandı. Birden çok kılavuza yapışma yok. Fiziksel dokunmatik ekran kontrolü açık.
+
+### Kart açısı
+
+Denetçi ve serbest ızgara tutamacı çalışıyor. Küçük ekranda denetçiden ayarlanır. Dönüş çevredeki öğelerin yerleşimini otomatik değiştirmez. Aşırı açılar içerik çakışmasına neden olabilir.

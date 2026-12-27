@@ -17,6 +17,7 @@ function cardRules(block,id,limits){
         box.push(family);title.push(family);text.push(family);
       }
       if(style.tracking!=null)title.push('letter-spacing:'+style.tracking+'px');
+      if(style.rotation!=null)box.push('rotate:'+style.rotation+'deg');
       if(style.opacity!=null)box.push('opacity:'+style.opacity/100);
       if(style.brightness!=null)box.push('--photo-light:'+style.brightness+'%');
       if(style.grayscale!=null)box.push('--photo-gray:'+style.grayscale+'%');

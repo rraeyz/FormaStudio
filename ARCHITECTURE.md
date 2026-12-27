@@ -253,3 +253,7 @@ member_projects bir üyelik için tek proje kimliği tutar. Satır yoksa mevcut 
 ### Tuval ölçümü
 
 layers.js içindeki cetvel ve kılavuzlar yalnızca önizleme belgesine eklenir. Konumlar sayfanın CSS pikseli cinsindendir. Kaydırma ve boyut değişikliği olayları engellenen çerçevelerde yalnızca cetveller açıkken kare başına konum kontrol edilir. El aracı işaretçiyi üst sahnede yakalar ve sürüklemeyi önizleme ölçeğine dönüştürür. Katman görünümünden ayrılırken dinleyiciler ve ölçüm öğeleri temizlenir.
+
+### Kart açısı
+
+model.js içindeki rotation alanı −180 ile 180 arasında tam sayıdır. engine.js bağımsız CSS rotate özelliğini kullanır. Bu sayede hover için translate ve giriş hareketleriyle birlikte çalışabilir. Tutamaç sürüklenirken geçici satır içi açı uygulanır. Bırakıldığında etkin ekran aralığına tek geçmiş kaydı yazılır. İptalde geçici açı kaldırılır.

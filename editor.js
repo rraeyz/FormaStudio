@@ -1301,6 +1301,7 @@ function attachPreviewEditor(doc){
         border-radius:5px;font:600 17px/1 system-ui;cursor:ew-resize;user-select:none}
       [data-grid-grip=move]{left:2px;cursor:grab}
       [data-grid-grip=resize]{right:2px}
+      [data-grid-grip=rotate]{left:50%;transform:translateX(-50%);cursor:crosshair;border-radius:50%}
     }`;
   doc.head.append(css);
   const bind=(node,fn)=>{
