@@ -411,3 +411,9 @@ Node 24 ile 427 test geçti. tests/team.mjs iki projede kapsam dışı liste, a�
 ### Kart dönüşü
 
 Node 24 ile 428 test geçti. tests/rotation.py Chromium, Firefox ve WebKit üzerinde Esc, Shift ile açı yakalama, tek adımda geçmiş, geri alma, yineleme, yeniden açma ve bağımsız HTML'de 320, 390, 1280 piksel için açıyı doğruladı. İlk denemede kart ayarları tuvalin etkin tablet aralığını göstermedi. Aralık eşleştirildi ve geniş masaüstü görünümünde ortak değer sınandı. tests/canvas.py ve tests/inspector.py ayrıca Chromium üzerinde geçti. [Tuvalde döndürme](docs/kart-dondurme.png)
+
+### Tasarım favorileri
+
+429 Node testi geçti. tests/directions.py Chromium, Firefox ve WebKit üzerinde kodla tasarım üretimi, beşli karşılaştırma, yeniden yükleme, sayfalama, kilitli renk ve bölüm, uygulama, geri alma, 320 pikselde genişlik ve silmeyi doğruladı. Ekran görüntüsünden sonra önizleme yükleme kontrolü eklendi. [Favoriler](docs/tasarim-favorileri.png)
+
+Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denetim ve dışa aktarma akışlarını da geçti.

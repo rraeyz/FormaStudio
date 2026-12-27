@@ -705,12 +705,45 @@ function variants(p){
     used.add(shell);
     Object.assign(alt,generatedStyle(p,{shell,font,footer:['dark','directory','center','tech','plain'][i]}));
     alt.shell=shellName(alt);
+    variantSettings.set(alt,favoriteStyle({...alt,placement,tone,footer:footerName(alt),composition:alt.composition||'standard'}));
     for(const q of alt.pages)for(const b of q.blocks){
       const style=sectionDirection(b,placement,tone,alt.shell==='center');
       if(style)Object.assign(b,style);
     }
     return alt;
   });
+}
+
+// Tasarım favorileri yalnızca görünümü saklar, müşteri projesini taşımaz.
+const variantSettings=new WeakMap();
+function favoriteStyle(source){
+  if(!source||typeof source!=='object')return null;
+  const {layout,color,font,art,shell,footer,composition,tone,placement}=source;
+  if(![layout,color,font,art,shell,footer,composition,tone,placement].every(v=>typeof v==='string')||
+    !layouts.includes(layout)||!validColor(color)||!Object.hasOwn(typefaces,font)||!Object.hasOwn(arts,art)||
+    !Object.hasOwn(shells,shell)||!Object.hasOwn(footers,footer)||!Object.hasOwn(compositions,composition)||
+    !Object.hasOwn(treatments,tone)||!['pair','trio','stack','mosaic'].includes(placement))return null;
+  return {layout,color,font,art,shell,footer,composition,tone,placement};
+}
+function favoriteStyles(raw){
+  if(!Array.isArray(raw))return [];
+  const styles=new Map();
+  for(const value of raw.slice(0,60)){
+    const item=favoriteStyle(value);
+    if(item)styles.set(JSON.stringify(item),item);
+    if(styles.size===12)break;
+  }
+  return [...styles.values()];
+}
+function applyFavoriteStyle(project,source){
+  const {tone,placement,...appearance}=favoriteStyle(source);
+  const result=structuredClone(project);
+  Object.assign(result,generatedStyle(project,appearance));
+  for(const q of result.pages)for(const b of q.blocks){
+    const patch=sectionDirection(b,placement,tone,shellName(result)==='center');
+    if(patch)Object.assign(b,patch);
+  }
+  return result;
 }
 
 // Compare editable structure rather than client names or text content.

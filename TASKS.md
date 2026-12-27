@@ -216,3 +216,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Katman görünümüne cetvelleri, X ve Y kılavuzlarını ve el aracını ekle.
 
 - [x] Kart açısını denetçi, serbest tuval, geri alma ve bağımsız çıktı ile bütünleştir.
+
+- [x] Tasarım yönlerini ve karşılaştırma seçeneklerini içerikten bağımsız favorilere ekle.

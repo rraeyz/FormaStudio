@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=['presets','art','model','experience','engine','export'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
-const {preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design}=
-  runInNewContext(source+'\n;({preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design})',
+const {preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design,variants,variantSettings,favoriteStyles,applyFavoriteStyle}=
+  runInNewContext(source+'\n;({preset,fresh,generate,verifyProject,newPage,siteEntries,zip,render,fileNames,block,kinds,audit,design,variants,variantSettings,favoriteStyles,applyFavoriteStyle})',
     {URL,TextEncoder,Blob,atob,structuredClone});
 test('Legacy content and section order survive migration',()=>{
   const p=preset(1);
@@ -675,4 +675,18 @@ test('Kart dönüşü cihaz sınırlarını ve geçersiz açıları doğrular',(
     assert.match(html,/rotate:0deg/);
     assert.doesNotMatch(html,/rotate:181deg/);
   }
+});
+
+test('Tasarım favorileri yalnızca doğrulanmış görünüm alanlarını taşır',()=>{
+  const first=fresh(0);
+  const [v]=variants(first);
+  const style=variantSettings.get(v);
+  const favorites=favoriteStyles([{...style,notes:'özel'},style,{...style,color:'geçersiz'},null]);
+  assert.equal(favorites.length,1);
+  assert.equal('notes' in favorites[0],false);
+  const target=fresh(1);
+  target.designLocks=['cover','color','shell','font','footer','art'];
+  const applied=applyFavoriteStyle(target,favorites[0]);
+  for(const field of ['brand','layout','color','font','art'])assert.equal(applied[field],target[field]);
+  assert.deepEqual(applied.pages[0].blocks[1].rows,structuredClone(target.pages[0].blocks[1].rows));
 });

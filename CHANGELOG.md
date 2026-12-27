@@ -262,3 +262,7 @@ Katman görünümüne piksel cetvelleri, yatay ve dikey kılavuzlar, fareyle sü
 ### Kart döndürme
 
 Serbest ızgaraya döndürme tutamacı eklendi. Kart açısı ortak, tablet ve telefon aralıklarında ayrı ayarlanabilir. Shift ile 15 derecelik adımlar, Esc ile iptal desteklenir.
+
+### Tasarım favorileri
+
+Üç tasarım yönünden ve beşli karşılaştırmadan görünüm kaydedilebilir. Favoriler güncel proje içeriğiyle üçlü gruplar halinde önizlenebilir ve uygulanabilir.

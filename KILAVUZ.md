@@ -580,3 +580,9 @@ El aracı açıkken önizlemeyi sürükle veya araç düğmesi odaktayken ok tu�
 Katmanlarda bir veya daha fazla kart seç. Öğe biçimi → Biçim aralığı altında Ortak, Tablet veya Telefon seçip Döndürme açısı alanına −180 ile 180 arasında bir tam sayı yaz. Uygula ile kaydet. Küçük ekranda düz görünmesi için Telefon aralığına 0 yaz. Alanı silmek ortak ayarı devralır.
 
 Serbest ızgarada tek kart seçiliyken 680 pikselden geniş önizlemelerde üst ortadaki tutamacı sürükleyebilirsin. Shift açıyı 15 derecelik adımlara yuvarlar. Esc sürüklemeyi iptal eder. Açı, tuvalin o anki genişliğine karşılık gelen aralığa uygulanır. Kartın ızgaradaki yeri değişmediğinden çevresindeki boşluğu kontrol et. Elle biçim değişikliği kartın kayıtlı biçimle bağlantısını kaldırır.
+
+### Tasarım favorileri
+
+Tasarım menüsünden Kodla 3 tasarım üret veya 5 alternatifi karşılaştır seçeneğini aç. Beğendiğin kartın altındaki Favorilere ekle düğmesini kullan. Görünümün başka bir projedeki halini görmek için o projeyi açıp Tasarım → Tasarım favorileri yolunu izle. Kartı seçtiğinde görünüm tüm sayfalara uygulanır. Geri al ile önceki tasarıma dönebilirsin.
+
+En fazla 12 görünüm saklanır. Mevcut metinler, yüklenen görseller, kilitli tercihler ve serbest yerleşimler korunur. Varsayılan çizim değişebilir. Favoriler yerel editörde cihaz tercihidir. Geçici oturumda ve ekip sunucusunda sekme kapanınca kaybolur. Proje yedeği ve site çıktısı favorileri içermez.

@@ -380,3 +380,7 @@ layers.js, editor.js, studio.css, tests/measures.py, CI, dağıtımlar ve belgel
 ## P2 · Döndürme
 
 model.js, editor.js, engine.js, layers.js, tests/site.mjs, tests/rotation.py, CI ve dağıtımlar güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP kontrolü, node --test test.mjs tests/*.mjs (428), python tests/rotation.py (üç motor), python tests/canvas.py ve python tests/inspector.py (Chromium) geçti. Dönüşte çevre boşlukları kullanıcı denetimindedir. Sonraki adım tasarım yönlerini favorilere ekleyip proje içeriğini değiştirmeden geri çağırma.
+
+## P3 · Tasarım favorileri
+
+model.js, editor.js, studio.css, tests/site.mjs, tests/directions.py, CI, belgeler ve iki dağıtım güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (429), python tests/directions.py (üç motor) ve python tests/browser.py (Chromium) geçti. Favoriler ekip sunucusuna yazılmaz. Sonraki adım P4 ürün bazlı kampanyalar için service.js içindeki kupon ve sepet hesaplarına uygun ürün kodları eklemek. Önce tests/commerce.mjs içinde karma sepet, uygun olmayan ürün, değişen kampanya ve eski kuponla geriye uyumluluk senaryolarını yaz. İlk ürün kapsamının diğer açık kontrolleri MASTER_PLAN.md sonundadır.

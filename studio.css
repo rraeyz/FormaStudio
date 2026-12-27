@@ -400,3 +400,7 @@ dialog.layer-actions::backdrop{background:#11182712}
 .canvas-guides:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .canvas-guides label{min-width:0;font-size:12px}
 .canvas-guides input{width:100%}
+.direction-save button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:var(--accent)}
+.direction-save small{display:block;text-align:center;color:var(--sub);margin:0}
+.direction-save small:not(:empty){padding:0 4px 6px}
+.direction-code[hidden],.member-controls label[hidden]{display:none}

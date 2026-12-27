@@ -892,7 +892,7 @@ function designPanel(p){
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
-    el('hr'),limits,designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
+    el('hr'),limits,designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('Tasarım favorileri',()=>directionGallery(current(),false,true),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Kilitlenmemiş tasarım tercihleri değişebilir.'),
     select('Hazır stil uygula','',{'':Object.keys(collections).length+' stil arasından seç',...Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v[0]]))},v=>{if(v)change(n=>applyCollection(n,v));}),
     select('Menü biçimi',shellName(p),shells,v=>change(n=>n.shell=v)),menuSettings(p,opts),
@@ -1044,7 +1044,7 @@ async function start(){
     $('expand').textContent=full?'Editöre dön ↙':'Tam ekran ⤢';
   };
   const prefs=state.preferences;
-  state.preferences={list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
+  state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
   if(document.body)workspaceControls();
   $('status').textContent=dirty?'Geçici oturum':'Yerel çalışma';
   if(teamEnabled){
@@ -1283,6 +1283,7 @@ function compareDesigns(){
     option.append(clip,el('small',shells[v.shell]+' · '+typefaces[v.font]),button(label+' seç',()=>{
       $('dialog').close();change(n=>Object.assign(n,v));
     },'wide'));
+    option.append(favoriteControl(v,label));
     group.append(option);
   });
   showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfalara uygulanır. Kilitli tercihler korunur. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
@@ -1443,25 +1444,75 @@ function workspaceControls(){
   apply();
 }
 
-function directionGallery(p,create){
+function favoriteControl(v,label){
+  const style=variantSettings.get(v),key=JSON.stringify(style);
+  const list=state.preferences.directions;
+  const find=()=>list.findIndex(s=>JSON.stringify(s)===key);
+  const control=button('',()=>{
+    const i=find();
+    if(i<0){
+      if(list.length>=12){status.textContent='12 favori kayıtlı. Önce birini kaldır.';return;}
+      list.unshift(style);
+    }else list.splice(i,1);
+    save(false);sync();
+    status.textContent=i<0?'Favorilere eklendi.':'Favorilerden kaldırıldı.';
+  },'wide');
+  const status=el('small');
+  status.setAttribute('role','status');
+  function sync(){
+    const active=find()>=0;
+    control.textContent=active?'Favorilerden kaldır':'Favorilere ekle';
+    control.setAttribute('aria-label',label+' · '+control.textContent);
+    control.setAttribute('aria-pressed',String(active));
+  }
+  sync();
+  const holder=el('div','','direction-save');
+  holder.append(control,status);
+  return holder;
+}
+function directionGallery(p,create,saved=false){
   const grid=el('div','','library'),seed=field('Tasarım kodu','1',refreshDirections);
-  function refreshDirections(value){
-    grid.replaceChildren();
-    for(const v of seededDirections(p,value)){
-      const option=button((grid.childElementCount+1)+' · '+v.layout+' · '+shells[v.shell],()=>{
+  const toggle=button('Tasarım favorileri',()=>{saved=!saved;offset=0;refreshDirections();toggle.focus();});
+  const pager=el('div','','group');
+  const favorites=state.preferences.directions;
+  let offset=0;
+  function refreshDirections(){
+    seed.hidden=saved;seed.className='direction-code';
+    grid.replaceChildren();pager.replaceChildren();
+    toggle.textContent=saved?'Yeni tasarımlara dön':'Tasarım favorileri';
+    const items=saved?favorites.slice(offset,offset+3):seededDirections(p,seed.firstElementChild.value);
+    if(saved&&!items.length)grid.append(el('p','Henüz favori yok. Yeni tasarımlarda Favorilere ekle düğmesini kullan.'));
+    items.forEach((source,i)=>{
+      const v=saved?applyFavoriteStyle(p,source):source;
+      const label=(offset+i+1)+' · '+v.layout+' · '+shells[v.shell];
+      const option=button(label,()=>{
         if(create)add(v);
         else{$('dialog').close();change(n=>Object.assign(n,v));}
       },'project');
       const clip=el('span','','miniature'),preview=el('iframe');
-      preview.title=v.layout;preview.setAttribute('sandbox','');preview.tabIndex=-1;
+      preview.title=label;preview.setAttribute('sandbox','');preview.tabIndex=-1;
       preview.srcdoc=render(v,create?0:page,false,'off');
-      clip.append(preview);option.prepend(clip);grid.append(option);
+      const card=el('div','','project-card');
+      clip.append(preview);option.prepend(clip);
+      card.append(option,saved?button('Favorilerden kaldır',()=>{
+        favorites.splice(offset+i,1);save(false);
+        if(offset>=favorites.length)offset=Math.max(0,offset-3);
+        refreshDirections();toggle.focus();
+      },'wide','Favorilerden kaldır · '+label):favoriteControl(v,label));
+      grid.append(card);
+    });
+    if(saved&&favorites.length>3){
+      const previous=button('Önceki üç',()=>{offset-=3;refreshDirections();toggle.focus();});
+      const next=button('Sonraki üç',()=>{offset+=3;refreshDirections();toggle.focus();});
+      previous.disabled=offset===0;next.disabled=offset+3>=favorites.length;
+      pager.append(previous,el('span',(offset+1)+'–'+Math.min(offset+3,favorites.length)+' / '+favorites.length),next);
     }
   }
-  refreshDirections('1');
-  showDialog('Üç tasarım yönü',el('p','Aynı başlangıç ve kod aynı seçenekleri üretir. Kartı seçerek uygula. Bölüm kilidi yerleşimi korur. Kilitli tasarım tercihleri korunur.'),seed,grid);
+  refreshDirections();
+  showDialog('Tasarım yönleri',el('p','Kartı seçerek görünümü uygula. İçerik ve kilitli tercihler korunur. Aynı başlangıç ve kod aynı seçenekleri üretir.'),
+    el('p',teamEnabled||temporary?'Favoriler bu oturumda kullanılabilir.':'Favoriler bu cihazda tutulur. Proje yedeğine ve siteye eklenmez.'),
+    toggle,seed,grid,pager);
 }
-
 // A saved section stays linked to its source. Inserting it makes a deep copy.
 let inserting=null;
 function insertSection(item,index){

@@ -74,6 +74,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
 ## P3 · Tasarım
+- [x] İçerikten bağımsız tasarım favorileri ve kilitleri koruyan önizleme.
 
 - [x] Sekmeler ve zaman çizelgesi, klavye ve dışa aktarım.
 - [x] Fotoğrafçılık için üç kompozisyon ve klavye destekli galeri.
@@ -137,7 +138,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, şablon, müşteri, medya ve etkinlik | Ekip ve yerel çalışma alanının aynı merkezde yönetimi, müşteri teslimi ve yetki akışlarının bütünleşik testi |
 | 7 · Kimlik | Davet, oturum, roller ve içerik kısıtlamaları | Tasarımcı ve yayıncı yetkilerinin ayrı doğrulanması, birden fazla proje seçimi ve proje başına farklı roller |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart biçimleri ve ayrık ekran değerleri | Aynı eksende birden fazla kılavuz, bölüm ve alt öğe düzeyinde özellik eşitliği |
-| 9 · Tasarım | 24 sektör ve üçer başlangıç | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri, tasarım favorileri |
+| 9 · Tasarım | 24 sektör, üçer başlangıç ve tasarım favorileri | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
 | 11 · Site paneli | Talepler, stok, blog, hesap ve kampanya | Editörsüz sayfa, menü, medya ve katalog yönetimi, yedek dönüşü arayüzü |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim ve kargo | Bildirim tercihleri, ürün yorumları, ilişkili ürünler, bölgesel kargo ve ürün bazında vergi |

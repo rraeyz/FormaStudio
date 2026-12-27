@@ -196,3 +196,7 @@ Katmanlarda cetveller, iki eksende birer kılavuz ve fare veya klavyeyle kaydır
 ### Kart açısı
 
 Denetçi ve serbest ızgara tutamacı çalışıyor. Küçük ekranda denetçiden ayarlanır. Dönüş çevredeki öğelerin yerleşimini otomatik değiştirmez. Aşırı açılar içerik çakışmasına neden olabilir.
+
+### Tasarım favorileri
+
+Yerel tercihlerde 12 görünüme kadar saklama, uygulama, kaldırma ve sayfalama çalışıyor. Kilitli tasarım tercihleri ve müşteri içeriği korunur. Ekip modunda favoriler yalnızca açık oturumda kalır.

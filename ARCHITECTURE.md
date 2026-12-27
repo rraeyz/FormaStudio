@@ -257,3 +257,7 @@ layers.js içindeki cetvel ve kılavuzlar yalnızca önizleme belgesine eklenir.
 ### Kart açısı
 
 model.js içindeki rotation alanı −180 ile 180 arasında tam sayıdır. engine.js bağımsız CSS rotate özelliğini kullanır. Bu sayede hover için translate ve giriş hareketleriyle birlikte çalışabilir. Tutamaç sürüklenirken geçici satır içi açı uygulanır. Bırakıldığında etkin ekran aralığına tek geçmiş kaydı yazılır. İptalde geçici açı kaldırılır.
+
+### Tasarım favorileri
+
+variants ürettiği nesnelerin görünüm tercihlerini WeakMap ile eşler. Yerel tercihlere yalnızca model.js tarafından doğrulanan düzen, renk, yazı tipi, çizim, menü, alt bilgi, kompozisyon, bölüm tonu ve yerleşimi yazılır. applyFavoriteStyle hedef projenin kopyası üzerinde generatedStyle ve sectionDirection ile kilitleri denetler. Galeri aynı anda en fazla üç önizleme üretir.
