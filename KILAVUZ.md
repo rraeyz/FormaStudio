@@ -501,3 +501,13 @@ Kod, kapatılana kadar birden fazla siparişte kullanılabilir. **Kodu kapat** k
 Müşteri sepette tek kod uygulayabilir. Tüm ürünlerin geçerli TL fiyatı olmalı. İndirim her birim için en yakın kuruşa yuvarlanır. Birim fiyat 1 kuruşun altına düşmez. İndirim toplamı sıfırsa kod uygulanmaz. Ürün veya miktar değişirse kodu yeniden uygula. Kodsuz devam etmek için alanı temizle.
 
 [Mobil sepet ve indirim](docs/indirim-kodu.png)
+
+### Kargo ücreti ve ücretsiz kargo eşiği
+
+Sunuculu mağazada site sahibi veya yönetici **Kargo ücreti** bölümünden sipariş başına sabit tutar belirleyebilir. Tüm ürünlerin geçerli TL fiyatı olmalı. Tutarları 49,90 veya 49.90 biçiminde gir. Eşiği 0 bırakırsan ücret her siparişte uygulanır. İki değeri de 0 yaparak özelliği kapatabilirsin.
+
+Eşik, indirimden sonraki ürün toplamına uygulanır. Örneğin 1.300 TL eşikte tam 1.300 TL tutan sepette kargo ücretsizdir. %15 indirimle ürünler 1.105 TL olur. 49,90 TL sabit kargo eklenince toplam 1.154,90 TL olur. Sepet ücretsiz kargoya kalan 195 TL'yi gösterir.
+
+Ücret değişirse müşteri güncel toplamı kontrol edip varsa kodunu tekrar uygulamalıdır. Eski siparişin bedeli değişmez. Bu ayar taşıyıcıdan fiyat almaz ve gönderi oluşturmaz.
+
+[Mobil kargo hesabı](docs/kargo.png)

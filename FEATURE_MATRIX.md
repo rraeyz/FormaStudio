@@ -149,3 +149,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Ürün varyantları — çalışıyor ve doğrulandı.** Bölüm bazında gruplama, arama ve renk filtresiyle uyumlu seçim, bağımsız fiyat ve stok. Otomatik renk ve beden kombinasyonu üretimi yok.
 
 **Yüzdelik indirim kodları — çalışıyor ve doğrulandı.** Yönetim paneli, misafir ve müşteri siparişi, geçmiş, yedekten dönüş ve yerel ödeme benzetimi. Takvim, kullanım kotası ve ürüne özel kampanyalar eksik.
+
+**Kargo ücreti — çalışıyor ve doğrulandı.** Sipariş başına sabit tutar, indirim sonrası ücretsiz kargo eşiği, ödeme ve sipariş geçmişi. Bölge veya ağırlık bazlı fiyat ve taşıyıcı bağlantısı yok.

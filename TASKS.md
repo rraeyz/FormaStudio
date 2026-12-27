@@ -188,3 +188,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Tek kartta varyant seçimi, taslak ayrımı ve SKU bazında bağımsız stok.
 
 - [x] İndirim kodu yönetimi, sunucu fiyat kontrolü ve siparişte tutar kaydı.
+
+- [x] Sabit kargo, ücretsiz kargo eşiği, sepet, ödeme ve geçmiş tutarları.

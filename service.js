@@ -475,6 +475,12 @@ async function runService(){
     CREATE TABLE IF NOT EXISTS coupons (
       code TEXT PRIMARY KEY, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 99),
       active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+    CREATE TABLE IF NOT EXISTS shipping_policy (
+      id INTEGER PRIMARY KEY CHECK(id=1), fee INTEGER NOT NULL CHECK(fee>=0),
+      threshold INTEGER NOT NULL CHECK(threshold>=0), revision INTEGER NOT NULL);
+    INSERT OR IGNORE INTO shipping_policy VALUES(1,0,0,0);
+    CREATE TABLE IF NOT EXISTS order_shipping (
+      ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE, fee INTEGER NOT NULL CHECK(fee>=0));
     CREATE TABLE IF NOT EXISTS order_prices (
       ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
       subtotal INTEGER NOT NULL, discount INTEGER NOT NULL, total INTEGER NOT NULL,
@@ -556,9 +562,11 @@ async function runService(){
     });
     return reply(code,code===200?'OK':'Unknown');
   }
-  const savedPrice=db.prepare('SELECT subtotal,discount,total,code,percent FROM order_prices WHERE ref=?');
+  const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,fee AS shipping
+    FROM order_prices LEFT JOIN order_shipping USING(ref) WHERE ref=?`);
   const activeCoupon=db.prepare('SELECT percent FROM coupons WHERE active=1 AND code=?');
-  function priceOrder(lines,code){
+  const shippingPolicy=db.prepare('SELECT fee,threshold,revision FROM shipping_policy WHERE id=1');
+  function priceOrder(lines,code,policy){
     if(!lines.length||lines.some(i=>!Number.isSafeInteger(i.minor)||i.minor<1))return null;
     const percent=code?activeCoupon.get(code)?.percent:0;
     if(code&&!percent)return null;
@@ -571,11 +579,15 @@ async function runService(){
       if(code)i.netMinor=i.minor-off;
     }
     if(!Number.isSafeInteger(subtotal)||(code&&!discount))return null;
-    return {subtotal,discount,total:subtotal-discount,code:code||null,percent:percent||null};
+    const net=subtotal-discount;
+    const shipping=policy.fee?(policy.threshold&&net>=policy.threshold?0:policy.fee):null;
+    return {subtotal,discount,shipping,total:net+(shipping??0),code:code||null,percent:percent||null};
   }
-  async function checkout(ref,ip,lines,data,amount){
+  async function checkout(ref,ip,lines,data,amount,shipping){
     const oid=ref.replaceAll('-','');
-    const basket=Buffer.from(JSON.stringify(lines.map(i=>[i.name,((i.netMinor??i.minor)/100).toFixed(2),i.qty]))).toString('base64');
+    const entries=lines.map(i=>[i.name,((i.netMinor??i.minor)/100).toFixed(2),i.qty]);
+    if(shipping)entries.push(['Kargo',(shipping/100).toFixed(2),1]);
+    const basket=Buffer.from(JSON.stringify(entries)).toString('base64');
     const token=sign([merchant,ip,oid,data.email,amount,basket,'1','0','TL',mode,salt].join(''));
     const body=new URLSearchParams({merchant_id:merchant,user_ip:ip,merchant_oid:oid,email:data.email,
       payment_amount:String(amount),user_basket:basket,no_installment:'1',max_installment:'0',currency:'TL',
@@ -789,8 +801,8 @@ async function runService(){
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(staffAction&&user.role!=='owner')return denied();
-      if(['coupon','retire'].includes(payload?.command)&&(!publisher||!config.orders))return denied();
-      if(!staffAction&&(!['coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(['shipping','coupon','retire'].includes(payload?.command)&&(!publisher||!config.orders))return denied();
+      if(!staffAction&&(!['shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -802,6 +814,14 @@ async function runService(){
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
           }else if(payload.command==='return'){
             if(!updateReturn(payload))return [409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'}];
+          }else if(payload.command==='shipping'){
+            const {fee,threshold,revision}=payload;
+            if(payload.id!=='Kargo'||![fee,threshold,revision].every(n=>Number.isSafeInteger(n)&&n>=0)||
+                fee>999999999||threshold>999999999||(!fee&&threshold))
+              return [422,{error:'Kargo tutarlarını kontrol et. Eşik için önce ücret belirle.'}];
+            if(fee&&config.products.some(item=>!item.minor))return [422,{error:'Kargo için tüm ürünlere TL fiyatı gir.'}];
+            if(!db.prepare('UPDATE shipping_policy SET fee=?,threshold=?,revision=revision+1 WHERE id=1 AND revision=?')
+              .run(fee,threshold,revision).changes)return [409,{error:'Kargo ayarı değişti. Sayfayı yenile.'}];
           }else if(['coupon','retire'].includes(payload.command)){
             if(!/^[A-Z0-9_-]{3,24}$/.test(payload.id))return [422,{error:'Kod için 3–24 büyük Latin harfi, rakam, - veya _ kullan.'}];
             if(payload.command==='coupon'){
@@ -852,7 +872,8 @@ async function runService(){
       .concat(owner?.history()||[]).sort((a,b)=>b.changed-a.changed).slice(0,50):undefined;
     const posts=blog&&publisher?Array.from(blog.posts.keys()):undefined;
     const coupons=orders&&publisher?db.prepare('SELECT code,percent FROM coupons WHERE active=1 ORDER BY code').all():undefined;
-    return json(200,{brand,user,coupons,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    const shipping=coupons?shippingPolicy.get():undefined;
+    return json(200,{brand,user,shipping,coupons,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -903,6 +924,7 @@ async function runService(){
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
         if(config.orders&&url.pathname==='/api/catalog'){
+          res.setHeader('X-Forma-Shipping',JSON.stringify(shippingPolicy.get()));
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
           return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
         }
@@ -993,7 +1015,7 @@ async function runService(){
       const code=kind==='orders'&&data.coupon!==undefined?data.coupon:'';
       if(typeof code!=='string'||(code&&!/^[A-Z0-9_-]{3,24}$/.test(code)))return fail();
       if(quote){
-        const pricing=code&&priceOrder(lines,code);
+        const pricing=code&&priceOrder(lines,code,shippingPolicy.get());
         return pricing?json(200,pricing):json(422,{error:'Kod geçersiz veya bu sepete uygulanamıyor.'});
       }
       let customerOwner;
@@ -1004,7 +1026,11 @@ async function runService(){
       }
       const accountCart=customerOwner&&data.cartVersion!==undefined;
       const pay=config.paytr&&kind==='orders';
-      const pricing=priceOrder(lines,code);
+      const policy=shippingPolicy.get();
+      const pricing=priceOrder(lines,code,policy);
+      const changedShipping=()=>json(409,{shippingChanged:true,error:'Kargo veya fiyat değişti. Güncel toplamı kontrol et.'});
+      if(kind==='orders'&&(policy.fee||data.shippingRevision!==undefined)&&
+        (policy.revision!==data.shippingRevision||(!code&&(!pricing||data.expectedTotal!==pricing.total))))return changedShipping();
       if(code&&(!pricing||data.expectedTotal!==pricing.total||data.expectedDiscount!==pricing.discount))
         return json(409,{couponInvalid:true,error:'Kod veya fiyat değişti. İndirimi yeniden uygula.'});
       const amount=pricing?.total;
@@ -1017,6 +1043,9 @@ async function runService(){
       const ref=randomUUID();
       db.exec('BEGIN IMMEDIATE');
       try{
+        if(kind==='orders'&&shippingPolicy.get().revision!==policy.revision){
+          db.exec('ROLLBACK');return changedShipping();
+        }
         if(code&&activeCoupon.get(code)?.percent!==pricing.percent){
           db.exec('ROLLBACK');return json(409,{couponInvalid:true,error:'Kod artık etkin değil.'});
         }
@@ -1036,7 +1065,8 @@ async function runService(){
         if(kind==='book')db.prepare('INSERT INTO durations VALUES(?,?)').run(ref,config.duration);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
         if(pricing)db.prepare('INSERT INTO order_prices VALUES(?,?,?,?,?,?)')
-          .run(ref,pricing.subtotal,pricing.discount,pricing.total,pricing.code,pricing.percent);
+          .run(ref,pricing.subtotal,pricing.discount,pricing.subtotal-pricing.discount,pricing.code,pricing.percent);
+        if(pricing?.shipping!=null)db.prepare('INSERT INTO order_shipping VALUES(?,?)').run(ref,pricing.shipping);
         if(kind==='book'&&config.tables)db.prepare('INSERT INTO parties VALUES(?,?)').run(ref,guests);
         if(!pay&&kind==='orders'&&customers&&data.delivery){
           const [id,version]=typeof data.delivery==='string'?data.delivery.split(':'):[];
@@ -1054,7 +1084,7 @@ async function runService(){
       }catch(e){db.exec('ROLLBACK');throw e;}
       if(pay){
         try{
-          const token=await checkout(ref,ip,lines,data,amount);
+          const token=await checkout(ref,ip,lines,data,amount,pricing.shipping);
           return json(201,{ref,token,test:mode==='1'});
         }
         catch{
@@ -1100,7 +1130,8 @@ async function customerService(db,origin,catalog=[],allProducts=[]){
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
-  const savedPrice=db.prepare('SELECT subtotal,discount,total,code,percent FROM order_prices WHERE ref=?');
+  const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,fee AS shipping
+    FROM order_prices LEFT JOIN order_shipping USING(ref) WHERE ref=?`);
   const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
     FROM customer_orders c JOIN requests r ON r.id=c.ref LEFT JOIN order_returns t ON t.ref=r.id
     LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
@@ -1444,9 +1475,10 @@ function customerUI(){
       card.append(node('strong',[labels[order.status],labels[order.payment]].filter(Boolean).join(' · ')),
         node('p',new Date(order.created).toLocaleString('tr-TR')),node('small','Takip kodu · '+order.id));
       if(order.pricing){
-        const {subtotal,code,discount,total}=order.pricing;
+        const {subtotal,code,discount,total,shipping}=order.pricing;
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)card.append(node('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        if(shipping!=null)card.append(node('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         card.append(node('strong','Toplam '+money(total)));
       }
       for(const item of order.items)card.append(node('p',item.qty+' × '+item.name+' · '+item.price));
@@ -1758,7 +1790,7 @@ function operatorUI(mountBlog){
     const verbs={scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
-      'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
+      'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
       'return-decline':'İadeyi reddetti','return-receive':'İade ürününü aldı','return-record':'Harici geri ödeme kaydı ekledi'};
@@ -1956,9 +1988,10 @@ function operatorUI(mountBlog){
       }
       if(r.payment)item.append(el('b',labels[r.payment]+' · '+(r.amount/100).toFixed(2)+' TL'));
       if(r.pricing){
-        const {subtotal,code,discount,total}=r.pricing;
+        const {subtotal,code,discount,total,shipping}=r.pricing;
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)item.append(el('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        if(shipping!=null)item.append(el('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         item.append(el('strong','Toplam '+money(total)));
       }
       for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
@@ -2024,6 +2057,29 @@ function operatorUI(mountBlog){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
+      $('shippingSettings').hidden=!data.shipping;
+      if(data.shipping){
+        const form=$('shippingForm'),status=$('shippingStatus');
+        const {revision,fee,threshold}=data.shipping;
+        const format=n=>(n/100).toFixed(2).replace('.',',');
+        if(!form.dataset.revision||body?.command==='shipping'){
+          form.dataset.revision=String(revision);
+          $('shippingFee').value=format(fee);
+          $('shippingThreshold').value=format(threshold);
+        }
+        status.textContent=fee?'Sipariş başına '+format(fee)+' TL'+(threshold?' · '+format(threshold)+' TL ve üzeri ücretsiz':''):'Kargo ücreti kapalı.';
+        if(Number(form.dataset.revision)!==revision)status.textContent+=' Ayar değişti. Sayfayı yenile.';
+        form.onsubmit=e=>{
+          e.preventDefault();
+          const parse=id=>{
+            const match=/^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec($(id).value.trim());
+            return match?Number(match[1])*100+Number((match[2]||'').padEnd(2,'0')):NaN;
+          };
+          const fee=parse('shippingFee'),threshold=parse('shippingThreshold');
+          if(!Number.isFinite(fee+threshold)){status.textContent='Tutarları 49,90 biçiminde gir.';return;}
+          refresh({command:'shipping',id:'Kargo',revision:Number(form.dataset.revision),fee,threshold});
+        };
+      }
       $('coupons').hidden=!data.coupons;
       if(data.coupons){
         const form=$('newCoupon');
@@ -2409,6 +2465,11 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <details id="activity" hidden><summary>Panel işlem geçmişi</summary>
 <p>Son 50 başarılı değişiklik gösterilir. Görevli adının yanındaki kısa kod erişim kaydını belirtir.</p><ol id="events"></ol></details>
 <nav id="numbers" aria-label="Talep özeti"></nav>
+<details id="shippingSettings" hidden><summary>Kargo ücreti</summary>
+<p>Ücret sipariş başına alınır. Ücretsiz kargo eşiği indirimden sonra hesaplanır. Ücreti kapatmak için iki alana da 0 yaz.</p>
+<form class="tools" id="shippingForm"><label>Sabit ücret (TL)<input id="shippingFee" inputmode="decimal" required maxlength="10"></label>
+<label>Ücretsiz kargo eşiği (TL, 0 ile kapalı)<input id="shippingThreshold" inputmode="decimal" required maxlength="10"></label>
+<button>Kargoyu kaydet</button></form><p id="shippingStatus" role="status"></p></details>
 <details id="coupons" hidden><summary>İndirim kodları</summary>
 <p>Her kod kapatılana kadar tekrar kullanılabilir. Kapanan kod yeniden açılamaz. İndirim her ürünün birim fiyatına uygulanır.</p>
 <form class="tools" id="newCoupon"><label>Kod<input required id="couponCode" minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]{3,24}" placeholder="BAHAR15"></label>
@@ -2455,11 +2516,16 @@ function visitor(products,connect){
 
   const el=(tag,label)=>{const n=document.createElement(tag);n.textContent=label;return n;};
   const stock=new Map();
+  let policy={fee:0,threshold:0,revision:0},displayedTotal;
   async function refreshStock(){
     try{
       const res=await fetch('/api/catalog');
       if(!res.ok)return;
-      for(const item of await res.json())stock.set(item.id,item);
+      const items=await res.json();
+      const next=JSON.parse(res.headers?.get('X-Forma-Shipping')||'null');
+      if(next&&next.revision<policy.revision)return;
+      if(next)policy=next;
+      for(const item of items)stock.set(item.id,item);
       for(const b of catalog){
         const count=stock.get(b.dataset.buy)?.units;
         b.disabled=count===0;
@@ -2472,7 +2538,7 @@ function visitor(products,connect){
   const coupon=byId('coupon'),apply=byId('applyCoupon'),notice=byId('couponStatus');
   let quote=null,requestNumber=0,checking=false;
   const code=()=>coupon.value.trim().toUpperCase();
-  const signature=()=>JSON.stringify([code(),cartItems()]);
+  const signature=()=>JSON.stringify([code(),cartItems(),policy.revision]);
   const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
   if(coupon){
     coupon.oninput=()=>{quote=null;notice.textContent='';showCart();};
@@ -2529,20 +2595,32 @@ function visitor(products,connect){
     }
     byId('cart-count').textContent=count?'Sepet ('+count+')':'Sepet';
     const total=Array.from(cart,([id,line])=>stock.get(id)?.minor*line.qty);
-    byId('total').textContent=total.length&&total.every(n=>Number.isFinite(n)&&n>0)?
-      'Toplam '+(total.reduce((a,b)=>a+b,0)/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}):'';
+    const subtotal=total.length&&total.every(n=>Number.isSafeInteger(n)&&n>0)?total.reduce((a,b)=>a+b,0):0;
+    displayedTotal=subtotal;
+    byId('total').textContent=subtotal?'Toplam '+money(subtotal):'';
     if(!cart.size)list.append(el('li','Sepet boş.'));
     if(quote&&quote.key!==signature()){
       quote=null;
       notice.textContent=code()?'Sepet değişti. İndirimi yeniden uygula.':'';
     }
-    if(quote){
-      notice.textContent=quote.code+' uygulandı.';
+    if(quote||policy.fee&&subtotal){
       const summary=byId('total');
+      const parts=[['Ara toplam',money(quote?.subtotal??subtotal)]];
+      if(quote){
+        notice.textContent=quote.code+' uygulandı.';
+        parts.push(['İndirim · %'+quote.percent,'−'+money(quote.discount)]);
+      }
+      const net=quote?quote.subtotal-quote.discount:subtotal;
+      const fee=quote?quote.shipping:policy.threshold&&net>=policy.threshold?0:policy.fee;
+      if(quote?fee!=null:policy.fee)parts.push(['Kargo',fee?money(fee):'Ücretsiz']);
+      const remaining=fee&&policy.threshold>net?policy.threshold-net:0;
+      displayedTotal=net+(fee??0);
+      parts.push(['Toplam',money(displayedTotal)]);
       summary.replaceChildren();
-      for(const [label,value] of [['Ara toplam',money(quote.subtotal)],['İndirim · %'+quote.percent,'−'+money(quote.discount)],['Toplam',money(quote.total)]]){
+      for(const [label,value] of parts){
         const row=el('span',label);
         row.append(el('span',value));summary.append(row);
+        if(label==='Kargo'&&remaining)summary.append(el('small','Ücretsiz kargoya '+money(remaining)+' kaldı.'));
       }
     }
     apply.textContent=quote?'İndirimi kaldır':'İndirimi uygula';
@@ -2617,6 +2695,10 @@ function visitor(products,connect){
           if(quote.key!==signature()){showCart();return;}
           Object.assign(payload,{coupon:quote.code,expectedTotal:quote.total,expectedDiscount:quote.discount});
         }
+        if(policy.fee){
+          payload.shippingRevision=policy.revision;
+          payload.expectedTotal=displayedTotal;
+        }
         if(account?.version!=null)payload.cartVersion=account.version;
         sending=true;showCart();
       }
@@ -2631,6 +2713,10 @@ function visitor(products,connect){
           }else status.textContent=kind==='orders'&&info.couponInvalid?'':info.error;
           if(res.status===409&&kind==='book')await slots();
           if(kind==='orders'){
+            if(info.shippingChanged&&code()){
+              quote=null;status.textContent='';
+              notice.textContent='Kargo veya fiyat değişti. İndirimi yeniden uygula.';
+            }
             if(quote&&info.couponInvalid){quote=null;notice.textContent=info.error;showCart();}
             await refreshStock();
           }
@@ -2715,6 +2801,7 @@ button[data-buy]{scroll-margin-top:120px}button[data-favorite][hidden]{display:n
 .requests button:disabled{opacity:.5;cursor:default}
 #total{display:block;font-variant-numeric:tabular-nums}
 #total>span{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:4px 0;font-weight:400}
+#total>small{display:block;font-weight:400;margin:4px 0 10px}
 #total>span:last-child{border-top:1px solid #8886;margin-top:6px;padding-top:10px;font-weight:700}
 #couponStatus{display:block;overflow-wrap:anywhere;margin:10px 0}
 #applyCoupon{min-height:44px;width:100%}

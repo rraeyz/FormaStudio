@@ -355,7 +355,7 @@ test('Kupon yetkileri, kuruş yuvarlama, eski tutar ve kapanan kod',async t=>{
   assert.equal((await admin(create)).status,200);
   const send=extra=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
     body:JSON.stringify({kind:'orders',coupon:code,items:[{id:'item0',qty:2,minor:1}],...extra})});
-  const pricing={code,percent:10,subtotal:2010,discount:202,total:1808};
+  const pricing={code,shipping:null,percent:10,subtotal:2010,discount:202,total:1808};
   assert.deepEqual(await (await send({quote:true})).json(),pricing);
   const details={name:'Alıcı',email:'test@example.test',phone:'5555555555',address:'Adres',expectedTotal:1808,expectedDiscount:202};
   assert.equal((await send({...details,expectedTotal:1})).status,409);
@@ -371,4 +371,34 @@ test('Kupon yetkileri, kuruş yuvarlama, eski tutar ve kapanan kod',async t=>{
   assert.equal(requests.length,1);
   assert.deepEqual(requests[0].pricing,pricing);
   assert.equal(requests[0].payment,'test');
+});
+
+test('Kargo tutarı indirim sonrası hesaplanır ve ödeme sepetine eklenir',async t=>{
+  const {admin,url,stock,notify}=await launch(t,shop(true),false,63490);
+  const settings={command:'shipping',id:'Kargo',fee:4990,threshold:65000,revision:0};
+  for(const role of ['operations','inventory']){
+    const {issued}=await (await admin({command:'grant',name:'Deneme',role})).json();
+    assert.equal((await admin(settings,issued)).status,403);
+  }
+  for(const fee of [-1,0,1.5,'15',1000000000]){
+    assert.equal((await admin({...settings,fee})).status,422);
+  }
+  assert.equal((await admin(settings)).status,200);
+  assert.equal((await admin(settings)).status,409);
+  assert.equal((await admin({command:'coupon',id:'YAZ10',percent:10})).status,200);
+  const send=extra=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'orders',items:[{id:'item0',qty:1}],name:'Alıcı',email:'test@example.test',phone:'5555555555',address:'Adres',...extra})});
+  const quote=await (await send({quote:true,coupon:'YAZ10'})).json();
+  assert.equal(quote.shipping,4990);
+  assert.equal(quote.total,63490);
+  assert.equal((await send({expectedTotal:65000})).status,409);
+  assert.equal((await send({expectedTotal:69990,shippingRevision:1})).status,409);
+  assert.equal(stock()[0],1);
+  const res=await send({shippingRevision:1,coupon:'YAZ10',expectedDiscount:6500,expectedTotal:63490});
+  assert.equal(res.status,201);
+  const {ref}=await res.json();
+  assert.equal((await notify(ref,'63490')).status,200);
+  const panel=await (await admin({...settings,revision:1,fee:0,threshold:0})).json();
+  assert.deepEqual(panel.requests[0].pricing,quote);
+  assert.equal(panel.requests[0].payment,'test');
 });

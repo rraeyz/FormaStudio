@@ -206,3 +206,7 @@ Aynı bölümdeki ürünler ortak varyant grubuyla tek kartta sunulabilir. Seçe
 ### Yüzdelik indirim kodları
 
 Sunuculu mağazanın yönetim paneline kod oluşturma ve kapatma eklendi. Sepet indirim dökümünü gösteriyor. Yönetim paneli ve müşteri geçmişi sipariş sırasında kaydedilen tutarları kullanıyor.
+
+### Kargo ücreti
+
+Sunuculu mağazaya sabit ücret ve ücretsiz kargo eşiği eklendi. İndirim sonrası ücret, kalan tutar ve genel toplam sepette görülebilir. Tarife değişirse müşteri güncel tutarı tekrar onaylar.

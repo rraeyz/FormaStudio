@@ -345,3 +345,9 @@ tests/cart_payment.py yerel HTTP üzerinden üretilen sunucuyu çalıştırdı. 
 421 Node testi geçti. Geçersiz oran, yetkisiz rol, değiştirilmiş toplam, kapanmış kod, kuruş yuvarlama ve yerel sahte ödeme sepeti sınandı. tests/cart_payment.py ödeme başlangıç kesintisi ve eşzamanlı sepet değişikliğini doğruladı. Gerçek ödeme yapılmadı.
 
 tests/coupons.py ve tests/customers.py Chromium, Firefox ve WebKit ile geçti. Misafir sepetinde kod girme, miktar değişimi, kod kaldırma, yönetimden kapatma, yeni kodla sipariş ve panel toplamı doğrulandı. 320, 390, 768 ve 1440 pikselde taşma görülmedi. Hesapta iki kupanın %10 indirimli 1.170 TL tutarı SQLite yedeğinden dönünce korundu. [Mobil sepet](docs/indirim-kodu.png)
+
+### Kargo bedeli
+
+422 Node testi geçti. tests/commerce.mjs yetkisiz işlem, geçersiz tutar, sürüm çakışması, işlem öncesi stok koruması ve yerel ödeme benzetiminde 634,90 TL sepet toplamını kontrol etti. tests/cart_payment.py geçti. Gerçek işlem yapılmadı.
+
+tests/coupons.py Chromium, Firefox ve WebKit ile 320, 390, 768 ve 1440 pikselde geçti. Eşiğe eşit sepet, indirimle eşik altına düşme ve açık sepet sırasında tarife değişikliği sınandı. [Mobil görünüm](docs/kargo.png). tests/customers.py üç motorda yedek geri yüklemesi sonrası 29,90 TL kargo ve 1.199,90 TL toplamı doğruladı.

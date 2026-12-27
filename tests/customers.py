@@ -111,7 +111,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert basket(a)["items"][0]["qty"]==1
         assert a.request.post(url+"/api/admin",headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]},
                               data={"command":"coupon","id":"KUPA10","percent":10}).ok
+        def shipping(revision,fee):
+            assert a.request.post(url+"/api/admin",headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]},
+                                data={"command":"shipping","id":"Kargo","revision":revision,"fee":fee,"threshold":0}).ok
+        shipping(0,2990)
         ref_a = order(a,first,deliver=True)
+        shipping(1,0)
         assert not basket(a)["items"]
         account(b,second,True)
         ref_b = order(b,second)
@@ -298,7 +303,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
         assert basket(a)["items"][0]["qty"]==2
         expect(a.locator("#orders")).to_contain_text("KUPA10")
-        assert a.request.get(url+"/api/customer?page=1").json()["orders"][0]["pricing"]["total"]==117000
+        price=a.request.get(url+"/api/customer?page=1").json()["orders"][0]["pricing"]
+        assert price["total"]==119990 and price["shipping"]==2990
+        expect(a.locator("#orders")).to_contain_text("29,90")
         expect(a.locator("#orders")).not_to_contain_text(ref_b)
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]

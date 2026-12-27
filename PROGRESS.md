@@ -324,3 +324,7 @@ model.js, editor.js, layers.js, engine.js, experience.js, FormaStudio.html, test
 ## P4 · İndirim kodları
 
 service.js, FormaStudio.html, tests/cart.mjs, tests/commerce.mjs, tests/customers.py, tests/coupons.py, .github/workflows/test.yml, docs/indirim-kodu.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (421), python tests/cart_payment.py, python tests/coupons.py ve python tests/customers.py (son ikisi üç motorda) geçti. Fiyat ve indirim siparişle aynı işlemde kaydediliyor. Kodlar kapanana kadar sınırsız, tek sepette bir kod kullanılabilir. Sonraki adım yönetimden sabit kargo bedeli ve ücretsiz kargo eşiği tanımlama, indirim sonrası toplamı sepet, ödeme ve yedek dönüşünde doğrulama.
+
+## P4 · Sabit kargo ve ücretsiz kargo eşiği
+
+service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, tests/customers.py, docs/kargo.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (422), python tests/cart_payment.py, python tests/coupons.py ve python tests/customers.py (son ikisi üç motorda) geçti. Eşik indirim sonrası ürün tutarına uygulanır. Bölgesel fiyatlandırma yok. Sonraki adım P4 için yönetilebilir KDV dahil fiyat dökümü, kuruş yuvarlama ve sipariş geçmişi testi.

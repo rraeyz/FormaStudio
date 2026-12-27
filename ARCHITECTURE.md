@@ -199,3 +199,9 @@ variantGroup proje içinde en fazla 60 karakterdir. engine.js her mağaza bölü
 Sunuculu paketin başlangıcında coupons ve order_prices tabloları yoksa oluşturulur. Kodlar tek bir orana bağlı kalır. Kapatma işlemi active değerini sıfırlar. Yetki denetimi ile panel geçmişi mevcut yönetim yolunu kullanır.
 
 Sepetteki fiyat sorgusu stok ayırmaz. Sunucu SKU üzerinden birim fiyatı bulur ve her birim için indirimi tam sayı kuruşla hesaplar. Siparişte hesap tekrarlanır. Kodun etkinliği stok düşmeden önce yazma işlemi içinde tekrar kontrol edilir. İndirimli birim fiyatlar ödeme sepetine girer. Yeni ve fiyatı hesaplanabilen siparişlerin ara toplamı, indirimi, kodu, oranı ve toplamı siparişle birlikte saklanır. Eski siparişler güncel katalog fiyatıyla yeniden hesaplanmaz.
+
+### Kargo ücretinin saklanması
+
+Sunuculu mağazada shipping_policy tek bir satır tutar. Varsayılan ücret ve eşik sıfırdır. Yönetim paneli güncellemede aynı sürümü bekler. Katalog yanıtı X-Forma-Shipping başlığında ücret, eşik ve sürümü taşır. Sipariş sırasında sunucu fiyatları yeniden hesaplar, değişmiş sürümü stok düşmeden reddeder. Eşik indirimli ürün toplamına uygulanır.
+
+order_prices eski tutarlılık kuralını korur ve yalnızca ürün toplamını saklar. Kargo tarifesi açıkken order_shipping aynı işlemde siparişe bağlanır. Sıfır ücretsiz kargoyu gösterir. Satır yoksa geçmiş kayda ücret eklenmez. Ücret pozitifse ödeme sepetine ayrı satır eklenir.
