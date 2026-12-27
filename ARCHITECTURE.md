@@ -137,3 +137,9 @@ articleFiles, includeRecords açıkken recordBody içeren görünür kartları d
 Bağlı bölüm recordSource alanında kaynak bölümün layerId değerini taşır. Kalıcı rows listesi boştur. resolveSection sunum sırasında kaynak satırları, alanları ve grupları bağlar. Böylece aynı satır nesnesi aynı ayrıntı dosyasına gider. Kaynak başka bağlı bölüm olamaz. İçe aktarma eksik, yinelenen veya türü uyuşmayan bağlantıları reddeder. Kaynağı silmeden önce kalan görünümler copyLayer ile ayrılır.
 
 Menü davranışı eski effects.menu tercihini korur. Geçerli menuLimit, 320–1440 arasında tam sayıdır. Dar ekranda matchMedia ile bağlantılar açılır ve Escape odağı düğmeye taşır. Betiksiz çıktıda bağlantılar görünür kalır. WebKit korumalı önizlemesi olayları engellediğinde editör ResizeObserver ve yerleşik Popover API kullanır. Çerçevenin güvenlik izinleri değişmez.
+
+### Sunuculu sitenin yönetici hesapları
+
+Better Auth kullanıcıları ve panel_accounts aynı .owner.sqlite dosyasında tutulur. Kısmi benzersiz indeks tek sahip sağlar. Yönetici pending, active veya disabled durumundadır. Parola belirleme kancası yalnızca bekleyen yöneticiye erişim açar. Yenileme ve kapatma, oturum ve yenileme kayıtlarını aynı SQLite işleminde siler. Her panel isteğinde etkin rol denetlenir. Kayıt ve davet oluşturma sadece sunucu içinden çağrılır.
+
+SQLite tetikleyicisi hesap durumunu, adı ve kısa kodu account_history tablosuna kaydeder. Sahip son 50 olayı iki geçmişten birleştirilmiş olarak görür. Her tablo en fazla 500 olay tutar. İşletme işlemlerinde yönetici kimliği panel_history içinde kalır.

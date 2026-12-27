@@ -160,3 +160,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Bağlı koleksiyonları, kaynağı kaldırmayı ve geri almayı üç tarayıcıda doğrula.
 
 - [x] Mobil menüyü yedi biçimde ve bağımsız paketlerde üç motorda doğrula.
+
+- [x] Site yöneticilerini davet etme, oturum iptali, hesap geçmişi ve eski sahip geçişi.

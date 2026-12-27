@@ -1,0 +1,147 @@
+"""Eski sahip verisini yükselt ve yalıtılmış yönetici oturumlarını sına."""
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import sqlite3
+import subprocess
+import tempfile
+from playwright.sync_api import sync_playwright, expect
+from runtime import engine
+from store_fixture import export
+
+fixture = export.replace("fresh(7)", "fresh(4)").replace("for(const [name,value]", """
+Object.assign(p.pages[0].blocks[1].rows[0],{articleBody:'İlk metin',articleSlug:'ilk'});
+for(const [name,value]""")
+with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    root=Path(tmp)
+    subprocess.run(["node","-e",fixture,tmp],check=True)
+    (root/"node_modules").symlink_to(Path(os.getenv("FORMA_TEST_MODULES","accounts/node_modules")).resolve(),target_is_directory=True)
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1",0))
+        port=listener.getsockname()[1]
+    site="http://127.0.0.1:"+str(port)
+    panel=site+"/panel.html"
+    endpoint=site+"/api/owner/administrators"
+    api=site+"/api/admin"
+    origin={"Origin":site}
+    env=dict(os.environ,PORT=str(port),BIND_HOST="127.0.0.1",PUBLIC_ORIGIN=site,FORMA_DB=str(root/"site.sqlite"),
+             FORMA_OWNER_SECRET=secrets.token_urlsafe(48),FORMA_ADMIN_KEY=secrets.token_urlsafe(48))
+    password=secrets.token_urlsafe(20)
+    owner_email="owner@example.test"
+    admin_email="admin@example.test"
+    subprocess.run(["node","server.mjs","init"],cwd=tmp,env=env,check=True,text=True,
+                   input=json.dumps(dict(email=owner_email,password=password)))
+    with sqlite3.connect(root/"site.sqlite.owner.sqlite") as old:
+        old.execute("DROP TABLE panel_accounts")
+    driver, options=engine(pw)
+    browser=driver.launch(**options)
+    owner, admin, other=[browser.new_page(viewport={"width":390,"height":900}) for _ in range(3)]
+    errors=[]
+    for page in (owner,admin,other):
+        page.set_default_timeout(8000)
+        page.on("pageerror", lambda e:errors.append(str(e)))
+        page.on("dialog",lambda d:d.accept())
+    def start():
+        proc=subprocess.Popen(["node","server.mjs"],cwd=tmp,env=env,stdout=subprocess.PIPE,text=True)
+        assert proc.stdout.readline().strip()==site
+        return proc
+    def login(page,email,pw):
+        page.goto(panel)
+        page.locator("#ownerEmail").fill(email)
+        page.locator("#ownerPassword").fill(pw)
+        page.locator("#ownerLogin button").click()
+        expect(page.locator("#panel")).to_be_visible()
+    def accept(page,link,pw,ok=True):
+        page.goto("about:blank")
+        page.goto(link)
+        expect(page.locator("#resetOwner")).to_be_visible()
+        assert "#" not in page.url
+        page.locator("#resetPassword").fill(pw)
+        page.locator("#resetConfirm").fill(pw)
+        page.locator("#resetOwner button").click()
+        expect(page.locator("#status")).to_contain_text("kaydedildi" if ok else "yenilenemedi")
+    server=start()
+    try:
+        assert admin.request.get(endpoint).status==403
+        login(owner,owner_email,password)
+        owner.locator("#administrators summary").click()
+        owner.locator("#adminName").fill("Ece Demir")
+        owner.locator("#adminEmail").fill(admin_email)
+        owner.locator("#inviteAdmin button").click()
+        expect(owner.locator("#inviteLink")).to_be_visible()
+        first=owner.locator("#inviteLink").input_value()
+        assert first.startswith(panel+"#davet=")
+        owner.locator("#inviteHide").click()
+        expect(owner.locator("#inviteLink")).to_have_value("")
+        listed=owner.request.get(endpoint).json()
+        assert len(listed["members"])==1 and "invitation" not in listed
+        member=listed["members"][0]
+        assert member["state"]=="pending"
+        assert owner.request.post(endpoint,headers=origin,data=dict(action="invite",email=admin_email,name="Ece")).status==409
+        assert owner.request.post(endpoint,headers={"Origin":"https://example.test"},data=dict(action="disable",id=member["id"])).status==403
+        owner.get_by_role("button",name="Yeni bağlantı oluştur").click()
+        expect(owner.locator("#inviteLink")).to_be_visible()
+        invite=owner.locator("#inviteLink").input_value()
+        owner.locator("#inviteHide").click()
+        pw1=secrets.token_urlsafe(20)
+        accept(other,first,pw1,False)
+        # Yerel sahip kurtarma bağlantısı diğer hesapların davetlerini iptal etmemeli.
+        subprocess.run(["node","server.mjs","owner-reset"],cwd=tmp,env=env,check=True,stdout=subprocess.PIPE)
+        accept(admin,invite,pw1)
+        accept(other,invite,pw1,False)
+        login(admin,admin_email,pw1)
+        expect(admin.locator("#identity")).to_contain_text("Ece Demir · Yönetici")
+        for selector in ["#administrators","#activity","#access"]:
+            expect(admin.locator(selector)).to_be_hidden()
+        assert admin.request.get(endpoint).status==403
+        assert admin.request.post(endpoint,headers=origin,data=dict(action="invite",name="Can",email="c@example.test")).status==403
+        assert admin.request.post(api,headers=origin,data=dict(command="grant",role="operations",name="Can")).status==403
+        assert admin.request.post(site+"/api/owner/sign-up/email",headers=origin,data={}).status==404
+        my_sessions=admin.request.get(site+"/api/owner/sessions").json()
+        assert len(my_sessions)==1 and my_sessions[0]["current"]
+        assert owner.request.post(site+"/api/owner/sessions",headers=origin,data={"id":my_sessions[0]["id"]}).status==409
+        admin.locator("#blogPanel > summary").click()
+        expect(admin.locator("#blogEdit")).to_be_visible()
+        admin.locator("#blogForm [name=title]").fill("Yeni başlık")
+        admin.locator("#blogForm button").click()
+        expect(admin.locator("#blogNotice")).to_have_text("Taslak kaydedildi.")
+        admin.locator("#blogPublish").click()
+        expect(admin.locator("#blogNotice")).to_have_text("Yazı yayımlandı.")
+        action=owner.request.get(api).json()["activity"][0]
+        assert action["actor"]=="Ece Demir" and action["role"]=="admin"
+        owner.locator("#adminRefresh").click()
+        expect(owner.locator("#adminList")).to_contain_text("Etkin")
+        assert owner.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        if os.getenv("FORMA_CAPTURE"):
+            owner.locator("#administrators").screenshot(path="/tmp/admin-members.png")
+        server.terminate()
+        server.wait(timeout=8)
+        server=start()
+        assert admin.request.get(api).json()["user"]["role"]=="admin"
+        assert owner.request.get(api).json()["user"]["role"]=="owner"
+        owner.get_by_role("button",name="Erişimi kapat",exact=True).click()
+        expect(owner.locator("#adminList")).to_contain_text("Erişim kapalı")
+        assert admin.request.get(api).status==401
+        assert not admin.request.post(site+"/api/owner/sign-in/email",headers=origin,data=dict(email=admin_email,password=pw1)).ok
+        assert admin.request.get(api).status==401
+        owner.get_by_role("button",name="Yeniden davet et").click()
+        expect(owner.locator("#inviteLink")).to_be_visible()
+        pw2=secrets.token_urlsafe(20)
+        accept(other,owner.locator("#inviteLink").input_value(),pw2)
+        login(other,admin_email,pw2)
+        assert admin.request.get(api).status==401
+        events=owner.request.get(api).json()["activity"]
+        changes=[e for e in events if e["action"].startswith("admin-")]
+        assert [e["action"] for e in changes]==["admin-activate","admin-pending","admin-disable","admin-activate","admin-pending","admin-pending"]
+        assert all(e["target"]=="Ece Demir · "+member["id"][:8] for e in changes)
+        assert admin_email not in str(events) and invite not in str(events)
+        assert "activity" not in other.request.get(api).json()
+        owner.reload()
+        expect(owner.locator("#events")).to_contain_text("Yönetici erişimini kapattı")
+        assert not errors,errors
+    finally:
+        server.terminate()
+        server.wait(timeout=8)
+        browser.close()

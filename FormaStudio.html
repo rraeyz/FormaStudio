@@ -3631,7 +3631,7 @@ async function ownerService(live,origin,secret,command){
   const initialize=command==='init',recover=command==='owner-reset';
   const {DatabaseSync}=await import('node:sqlite');
   const {readFileSync,existsSync}=await import('node:fs');
-  const {createHash}=await import('node:crypto');
+  const {createHash,randomBytes}=await import('node:crypto');
   const {betterAuth}=await import('better-auth');
   const {getMigrations}=await import('better-auth/db/migration');
   const {fromNodeHeaders,toNodeHandler}=await import('better-auth/node');
@@ -3648,36 +3648,134 @@ async function ownerService(live,origin,secret,command){
     telemetry:{enabled:false},emailAndPassword:{enabled:true,minPasswordLength:12,maxPasswordLength:128,
       disableSignUp:!initialize,autoSignIn:false,revokeSessionsOnPasswordReset:true,
       resetPasswordTokenExpiresIn:900,
+      onPasswordReset:async({user})=>{
+        db.prepare("UPDATE panel_accounts SET state='active' WHERE id=? AND role='admin' AND state='pending'").run(user.id);
+      },
       ...(recover?{sendResetPassword:async({token})=>{link=origin+'/panel.html#yenile='+encodeURIComponent(token);}}:{})},
+    databaseHooks:{session:{create:{before:async session=>{
+      if(!db.prepare("SELECT 1 FROM panel_accounts WHERE id=? AND state='active'").get(session.userId))return false;
+    }}}},
     session:{expiresIn:8*3600,disableSessionRefresh:true},
     advanced:{cookiePrefix:prefix,useSecureCookies:origin.startsWith('https:'),
       defaultCookieAttributes:{httpOnly:true,sameSite:'strict',path:'/api'},
       ipAddress:{ipAddressHeaders:['x-panel-address']}},
     rateLimit:{enabled:true,window:60,max:30,customRules:{'/sign-in/email':{window:60,max:5}}}};
   await (await getMigrations(options)).runMigrations();
+  db.exec(`CREATE TABLE IF NOT EXISTS panel_accounts (
+    id TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK(role IN ('owner','admin')),
+    state TEXT NOT NULL CHECK(state IN ('pending','active','disabled')));
+    CREATE UNIQUE INDEX IF NOT EXISTS panel_single_owner ON panel_accounts(role) WHERE role='owner';
+    CREATE TABLE IF NOT EXISTS account_history (
+      seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS account_change AFTER UPDATE OF state ON panel_accounts
+    WHEN NEW.role='admin'
+    BEGIN
+      INSERT INTO account_history(changed,action,target)
+        SELECT CAST(unixepoch('subsec')*1000 AS INTEGER),
+          CASE NEW.state WHEN 'active' THEN 'admin-activate' WHEN 'disabled' THEN 'admin-disable' ELSE 'admin-pending' END,
+          name || ' · ' || substr(id,1,8) FROM user WHERE id=NEW.id;
+      DELETE FROM account_history WHERE seq<=(SELECT max(seq)-500 FROM account_history);
+    END;`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
   if(initialize){
     if(db.prepare('SELECT 1 FROM user').get())throw Error('Site sahibi zaten var.');
     const {email,password}=JSON.parse(readFileSync(0,'utf8'));
-    await auth.api.signUpEmail({body:{name:'Site sahibi',email,password}});
+    const {user}=await auth.api.signUpEmail({body:{name:'Site sahibi',email,password}});
+    db.prepare("INSERT INTO panel_accounts VALUES(?,'owner','active')").run(user.id);
     db.close();
     return;
   }
-  const accounts=db.prepare('SELECT id,email FROM user').all();
+  if(!db.prepare('SELECT 1 FROM panel_accounts').get()){
+    const previous=db.prepare('SELECT id FROM user').all();
+    if(previous.length!==1)throw Error('Eski site sahibi kaydı doğrulanamadı.');
+    db.prepare("INSERT INTO panel_accounts VALUES(?,'owner','active')").run(previous[0].id);
+  }
+  const accounts=db.prepare("SELECT u.id,u.email FROM user u JOIN panel_accounts a ON a.id=u.id WHERE a.role='owner' AND a.state='active'").all();
+  const clearReset=db.prepare("DELETE FROM verification WHERE identifier LIKE 'reset-password:%' AND value=?");
   if(accounts.length!==1)throw Error('Tek bir site sahibi gerekli.');
   let link;
   if(recover){
     if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('Bu işlem yalnızca yerel kurulumda kullanılabilir.');
-    db.exec("DELETE FROM verification WHERE identifier LIKE 'reset-password:%'");
+    clearReset.run(accounts[0].id);
     await auth.api.requestPasswordReset({body:{email:accounts[0].email}});
     db.close();
     if(!link)throw Error('Yenileme bağlantısı oluşturulamadı.');
     console.log(link);
     return;
   }
+  const member=db.prepare("SELECT role FROM panel_accounts WHERE id=? AND state='active'");
+  function identity(user){
+    if(!user)return null;
+    const role=member.get(user.id)?.role;
+    if(role==='owner')return {role};
+    if(role==='admin')return {role,id:user.id,name:user.name};
+    return null;
+  }
   async function active(req){
     const result=await auth.api.getSession({headers:fromNodeHeaders(req.headers)});
-    return result?.user.id===accounts[0].id;
+    return identity(result?.user);
+  }
+  let updating=false;
+  async function administrators(req,json){
+    if(req.headers.authorization)return json(403,{error:'Site sahibi oturumu gerekli.'});
+    let payload;
+    if(req.method==='POST'){
+      if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
+        return json(403,{error:'Site adresi doğrulanamadı.'});
+      const chunks=[];
+      let size=0;
+      for await(const part of req){
+        if((size+=part.length)>2048)return json(413,{error:'İstek çok büyük.'});
+        chunks.push(part);
+      }
+      try{payload=JSON.parse(Buffer.concat(chunks).toString());}
+      catch{return json(400,{error:'Geçersiz istek.'});}
+    }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
+    if((await active(req))?.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
+    const list=()=>db.prepare(`SELECT u.id,u.name,u.email,a.state FROM panel_accounts a
+      JOIN user u ON u.id=a.id WHERE a.role='admin' ORDER BY u.name,u.email`).all();
+    if(req.method==='GET')return json(200,{members:list()});
+    if(updating)return json(409,{error:'Bir güncelleme sürüyor. Tekrar dene.'});
+    updating=true;
+    try{
+      const action=payload?.action;
+      let target;
+      if(action==='invite'){
+        const name=typeof payload.name==='string'?payload.name.trim():'';
+        const email=typeof payload.email==='string'?payload.email.trim().toLowerCase():'';
+        if(!name||name.length>80||email.length>254||!/^\S+@\S+\.\S+$/.test(email))
+          return json(422,{error:'Adı ve e-posta adresini kontrol et.'});
+        if(db.prepare('SELECT 1 FROM user WHERE email=? COLLATE NOCASE').get(email))
+          return json(409,{error:'Bu hesap zaten var. Hesap listesini kontrol et.'});
+        // This instance is only used by the authenticated provisioning path.
+        const provision=betterAuth({...options,emailAndPassword:{...options.emailAndPassword,disableSignUp:false}});
+        const {user}=await provision.api.signUpEmail({body:{name,email,password:randomBytes(32).toString('base64url')}});
+        db.prepare("INSERT INTO panel_accounts VALUES(?,'admin','pending')").run(user.id);
+        target=user;
+      }else if(['disable','renew'].includes(action)&&typeof payload.id==='string'){
+        target=list().find(row=>row.id===payload.id);
+      }
+      if(!target)return json(422,{error:'Yönetici hesabı seç.'});
+      db.exec('BEGIN IMMEDIATE');
+      try{
+        db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role='admin'")
+          .run(action==='disable'?'disabled':'pending',target.id);
+        db.prepare('DELETE FROM session WHERE userId=?').run(target.id);
+        clearReset.run(target.id);
+        db.exec('COMMIT');
+      }catch(error){db.exec('ROLLBACK');throw error;}
+      if(action==='disable')return json(200,{members:list()});
+      let invitation;
+      const inviteAuth=betterAuth({...options,emailAndPassword:{...options.emailAndPassword,
+        sendResetPassword:async({user,token})=>{
+          if(user.id===target.id)invitation=origin+'/panel.html#davet='+encodeURIComponent(token);
+        }}});
+      await inviteAuth.api.requestPasswordReset({body:{email:target.email}});
+      if(!invitation)throw Error();
+      return json(200,{members:list(),invitation});
+    }catch{return json(422,{error:'İşlem tamamlanamadı. Listeyi yenile ve hesap bilgilerini kontrol et.'});}
+    finally{updating=false;}
   }
   async function manageSessions(req,json){
     if(req.headers.authorization)return json(403,{error:'Site sahibi oturumu gerekli.'});
@@ -3695,7 +3793,7 @@ async function ownerService(live,origin,secret,command){
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     const headers=fromNodeHeaders(req.headers);
     const current=await auth.api.getSession({headers});
-    if(current?.user.id!==accounts[0].id)return json(401,{error:'Yeniden giriş yap.'});
+    if(!identity(current?.user))return json(401,{error:'Yeniden giriş yap.'});
     const sessions=await auth.api.listSessions({headers});
     if(id){
       const record=sessions.find(row=>row.id===id);
@@ -3710,6 +3808,7 @@ async function ownerService(live,origin,secret,command){
     })));
   }
   async function route(req,res,json){
+    if(req.url==='/api/owner/administrators')return administrators(req,json);
     if(req.url==='/api/owner/sessions')return manageSessions(req,json);
     if(req.method!=='POST'||!['/api/owner/sign-in/email','/api/owner/sign-out','/api/owner/change-password','/api/owner/reset-password'].includes(req.url))
       return json(404,{error:'Bulunamadı.'});
@@ -3719,7 +3818,11 @@ async function ownerService(live,origin,secret,command){
     res.setHeader('Cache-Control','no-store');
     return handle(req,res);
   }
-  return {active,route};
+  const history=()=>db.prepare(`SELECT changed,action,target,
+    CASE WHEN action='admin-activate' THEN 'Davet edilen yönetici' ELSE 'Site sahibi' END actor,
+    CASE WHEN action='admin-activate' THEN 'admin' ELSE 'owner' END role,NULL staff_id
+    FROM account_history ORDER BY seq DESC LIMIT 50`).all();
+  return {active,route,history};
 }
 
 // Revisions belong to the installed site. Only the public version is rendered.
@@ -4181,17 +4284,17 @@ async function runService(){
     if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
     const header=req.headers.authorization||'';
     const bySession=!header&&owner;
-    const user=bySession?(await owner.active(req)?{role:'owner'}:null):dashboardUser(header);
+    const user=bySession?await owner.active(req):dashboardUser(header);
     if(!user)return json(401,{error:'Yönetim anahtarı geçersiz veya süresi dolmuş.'});
     const query=new URL(req.url,'http://localhost').searchParams;
     const post=query.get('post');
-    const writer=user.role==='content';
+    const writer=user.role==='content',publisher=['owner','admin'].includes(user.role);
     if(writer&&post===null){
       if(req.method!=='GET'||query.has('appointment'))return json(403,{error:'Yalnızca yazı taslaklarını düzenleyebilirsin.'});
       return json(200,{brand:config.brand,user,posts:Array.from(blog.posts.keys()),reviews:blog.reviews()});
     }
     if(post!==null){
-      if(!writer&&user.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
+      if(!writer&&!publisher)return json(403,{error:'Yayın yetkisi gerekli.'});
       if(!blog?.posts.has(post))return json(404,{error:'Yazı bulunamadı.'});
       if(req.method==='GET'){
         const value=blog.read(post,Number(query.get('version')));
@@ -4223,7 +4326,10 @@ async function runService(){
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
-      if(bySession&&!await owner.active(req))return denied();
+      if(bySession){
+        const current=await owner.active(req);
+        if(current?.role!==user.role||current.id!==user.id)return denied();
+      }
       if(post){
         if(writer&&(!['draft','create'].includes(payload?.action)||dashboardUser(header)?.id!==user.id))return denied();
         return json(...blog.save(post,payload,user));
@@ -4279,8 +4385,9 @@ async function runService(){
     try{result=pageOfRequests(req);db.exec('COMMIT');}
     catch(err){db.exec('ROLLBACK');throw err;}
     const staff=user.role==='owner'?db.prepare('SELECT id,name,role,expires FROM staff_keys WHERE expires>? ORDER BY expires').all(Date.now()):undefined;
-    const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all():undefined;
-    const posts=blog&&user.role==='owner'?Array.from(blog.posts.keys()):undefined;
+    const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all()
+      .concat(owner?.history()||[]).sort((a,b)=>b.changed-a.changed).slice(0,50):undefined;
+    const posts=blog&&publisher?Array.from(blog.posts.keys()):undefined;
     return json(200,{brand,user,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
@@ -4326,7 +4433,7 @@ async function runService(){
       if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/return'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
         return await customers.route(req,res,url,json);
       if(url.pathname==='/api/owner'&&req.method==='GET')
-        return json(200,{enabled:!!owner,active:!!owner&&await owner.active(req)});
+        return json(200,{enabled:!!owner,active:!!owner&&!!(await owner.active(req))});
       if(owner&&url.pathname.startsWith('/api/owner/'))return await owner.route(req,res,json);
       if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
@@ -4894,13 +5001,7 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <form id="linkForm" hidden method="post"><label id="newLabel">Yeni parola · en az 12 karakter<input id="newPass" type="password" minlength="12" required autocomplete="new-password"></label>
 <button id="applyLink">Parolayı yenile</button> <a href="/hesabim.html">Girişe dön</a></form>
 <section id="profile" hidden><p id="identity"></p>
-<details id="sessions" hidden><summary>Etkin oturumlar</summary>
-<p id="sessionNotice" role="status"></p><button id="sessionRefresh">Oturumları yenile</button>
-<ul id="sessionList"></ul></details>
-<details id="security" hidden><summary>Parola değiştir</summary>
-<form id="ownerChange" method="post"><label>Mevcut parola<input id="oldPassword" type="password" required autocomplete="current-password"></label>
-<label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>
-<button>Parolayı değiştir ve diğer oturumları kapat</button></form></details><button id="logout">Çıkış yap</button>
+<button id="logout">Çıkış yap</button>
 <details><summary>Profil ve parola</summary><label>Ad soyad<input id="display" maxlength="100" autocomplete="name"></label><button id="save">Adı kaydet</button>
 <form id="change" method="post"><label>Mevcut parola<input name="currentPassword" type="password" autocomplete="current-password" required></label>
 <label>Yeni parola · en az 12 karakter<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
@@ -4952,7 +5053,7 @@ function blogUI(paths,authorization,writer){
   let record,dirty=false,busy=false;
   if(writer){
     get('blogActions').hidden=true;
-    get('blogHint').textContent='Taslakları kaydedebilirsin. Site sahibi inceleyip yayımlayabilir.';
+    get('blogHint').textContent='Taslakları kaydedebilirsin. Site sahibi veya yönetici inceleyip yayımlayabilir.';
   }
   for(const path of paths)post.add(new Option(path,path));
   const note=get('blogNote'),review=get('blogReview'),create=get('blogCreate');
@@ -5056,11 +5157,12 @@ function operatorUI(mountBlog){
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
   function accessPanel(data){
-    const roles={owner:'Site sahibi',operations:'İşletme görevlisi',inventory:'Stok görevlisi',content:'İçerik görevlisi'};
+    const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',content:'İçerik görevlisi'};
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
+    const verbs={'admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
+      'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
@@ -5312,6 +5414,7 @@ function operatorUI(mountBlog){
       $('sync').textContent='Güncellendi · '+new Date().toLocaleTimeString('tr-TR');
       $('ownerLogin').hidden=$('login').hidden=true;$('panel').hidden=false;
       $('sessions').hidden=$('security').hidden=!!key;
+      $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
       const writer=data.user.role==='content';
       if(data.posts&&mountBlog){
@@ -5381,6 +5484,55 @@ function operatorUI(mountBlog){
       finally{target.inert=false;}
     };
   }
+  function forgetInvite(){
+    $('inviteLink').value='';
+    $('adminIssued').hidden=true;
+  }
+  async function administrators(body){
+    const box=$('administrators'),notice=$('adminNotice'),list=$('adminList');
+    if(box.hidden||box.inert||key)return;
+    box.inert=true;
+    forgetInvite();
+    notice.textContent='Hesaplar güncelleniyor…';
+    try{
+      const response=await fetch('/api/owner/administrators',{method:body?'POST':'GET',cache:'no-store',
+        headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error);
+      const states={active:'Etkin',pending:'Parola bekleniyor',disabled:'Erişim kapalı'};
+      list.replaceChildren();
+      for(const member of data.members){
+        const item=el('li','');
+        item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',states[member.state]));
+        item.append(control(member.state==='disabled'?'Yeniden davet et':'Yeni bağlantı oluştur',()=>{
+          if(confirm(member.name+' için yeni bağlantı oluşturulsun mu? Eski bağlantı ve mevcut oturumları kapanacak.'))
+            administrators({action:'renew',id:member.id});
+        }));
+        if(member.state!=='disabled')item.append(control('Erişimi kapat',()=>{
+          if(confirm(member.name+' için tüm oturumlar ve davet bağlantısı iptal edilsin mi?'))
+            administrators({action:'disable',id:member.id});
+        }));
+        list.append(item);
+      }
+      notice.textContent=data.members.length?data.members.length+' yönetici hesabı':'Ek yönetici hesabı yok.';
+      if(data.invitation&&box.open){
+        $('inviteAdmin').reset();
+        $('inviteLink').value=data.invitation;
+        $('adminIssued').hidden=false;
+        notice.textContent='Bağlantı hazır. E-posta gönderilmedi.';
+      }
+    }catch(error){
+      notice.textContent=error instanceof TypeError?'Sunucuya ulaşılamadı.':error.message;
+    }finally{box.inert=false;}
+  }
+  $('inviteAdmin').onsubmit=e=>{
+    e.preventDefault();
+    administrators({action:'invite',name:$('adminName').value,email:$('adminEmail').value});
+  };
+  $('administrators').ontoggle=()=>{if($('administrators').open)administrators();else forgetInvite();};
+  $('adminRefresh').onclick=()=>administrators();
+  $('inviteHide').onclick=forgetInvite;
+  window.addEventListener('pagehide',forgetInvite);
   async function loadSessions(id){
     if($('sessionList').inert||key)return;
     const list=$('sessionList'),notice=$('sessionNotice');
@@ -5438,10 +5590,16 @@ function operatorUI(mountBlog){
       if(state.active)await refresh();
     }catch{$('status').textContent='Oturum kontrol edilemedi. Sayfayı yenile.';}
   }
-  let resetToken=new URLSearchParams(location.hash.slice(1)).get('yenile');
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  const invited=fragment.has('davet');
+  let resetToken=fragment.get(invited?'davet':'yenile');
   if(resetToken){
     history.replaceState(null,'',location.pathname);
     $('login').hidden=true;
+    if(invited){
+      $('resetOwner').querySelector('h2').textContent='Yönetici parolası belirle';
+      $('resetOwner').querySelector('p').textContent='Kendi parolanı oluştur. Ardından davet edildiğin e-posta adresiyle giriş yap.';
+    }
     $('resetOwner').hidden=false;
     $('resetPassword').focus();
   }else sessionCheck();
@@ -5453,7 +5611,7 @@ function operatorUI(mountBlog){
     resetToken=null;
     $('resetOwner').hidden=true;
     $('login').hidden=false;
-    $('status').textContent='Parola yenilendi. Tüm oturumlar kapatıldı.';
+    $('status').textContent=invited?'Yönetici parolası kaydedildi. Giriş yapabilirsin.':'Parola yenilendi. Hesabın tüm oturumları kapatıldı.';
     await sessionCheck();
     $('ownerEmail').focus();
   });
@@ -5482,9 +5640,15 @@ h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04
 h3{font-size:21px;letter-spacing:-.02em;margin:10px 0 4px}
 header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #resetOwner,#ownerLogin,#login,#ownerChange{max-width:440px;margin:24px 0}#security,#sessions{margin-bottom:18px}
-#sessionList{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
-#sessionList li{padding:16px;background:white;border:1px solid #c8d6d3;border-radius:8px}
-#sessionNotice,#sessionList button{margin-top:10px}
+#adminList,#sessionList{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+#adminList li,#sessionList li{padding:16px;background:white;border:1px solid #c8d6d3;border-radius:8px}
+#sessionNotice,#sessionList button,#adminList button,#adminNotice{margin-top:10px}
+#administrators{margin-bottom:24px}
+#administrators summary{color:#106458;margin-bottom:14px}
+#adminIssued{padding:14px;background:#fff6dd;margin-bottom:14px}
+#adminIssued input{width:100%;margin:8px 0}
+#adminList button{margin-right:6px}
+#inviteAdmin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:10px}
 form input,form button{width:100%;margin-top:10px}
 #pagination{margin-top:12px}#position{margin:0 12px}button:disabled{cursor:default;opacity:.6}
 #actions,.tools,#numbers{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -5533,15 +5697,28 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <label>Yeni parola · en az 12 karakter<input id="resetPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
 <label>Yeni parolayı yinele<input id="resetConfirm" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
 <button>Yeni parolayı kaydet</button><p><a href="/panel.html">Girişe dön</a></p></form>
-<form id="ownerLogin" hidden method="post"><h2>Site sahibi</h2>
+<form id="ownerLogin" hidden method="post"><h2>Site sahibi veya yönetici</h2>
 <label>E-posta<input id="ownerEmail" type="email" required autocomplete="username"></label>
 <label>Parola<input id="ownerPassword" type="password" required autocomplete="current-password"></label>
 <button>Oturum aç</button>
 <details><summary>Parolamı unuttum</summary>
-<p>Site çalışırken sunucuda paket klasöründe yeni bir terminal aç. <code>node baslat.mjs --parola-yenile</code> komutunu çalıştır. Bağlantıyı aynı bilgisayarda 15 dakika içinde aç ve kimseyle paylaşma.</p></details></form>
+<p>Yöneticiysen site sahibinden yeni bağlantı iste. Site sahibiysen site çalışırken sunucuda paket klasöründe yeni bir terminal aç. <code>node baslat.mjs --parola-yenile</code> komutunu çalıştır. Bağlantıyı aynı bilgisayarda 15 dakika içinde aç ve kimseyle paylaşma.</p></details></form>
 <form id="login" method="post"><label><span id="keyLabel">Yönetim anahtarı</span><input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
 <p id="identity"></p>
+<details id="administrators" hidden><summary>Yönetici hesapları</summary>
+<p>Yöneticiler müşteri bilgilerine erişebilir, işletme kayıtlarını düzenleyebilir ve yazı yayımlayabilir. Hesaplar ve görevli anahtarları yalnızca site sahibince yönetilir.</p>
+<form id="inviteAdmin" method="post">
+<label>Yönetici adı<input id="adminName" required maxlength="80" autocomplete="off"></label>
+<label>Yönetici e-postası<input id="adminEmail" type="email" maxlength="254" required autocomplete="off"></label>
+<button>Davet bağlantısı oluştur</button></form>
+<p id="adminNotice" role="status"></p>
+<div id="adminIssued" hidden>
+<label>Tek kullanımlık bağlantı<input readonly id="inviteLink" autocomplete="off"></label>
+<p>15 dakika geçerlidir. Yalnızca ilgili kişiye güvenli bir kanalla ilet. Yerel adresler aynı bilgisayarda açılır.</p>
+<button id="inviteHide">Bağlantıyı gizle</button></div>
+<button id="adminRefresh">Hesapları yenile</button>
+<ul id="adminList"></ul></details>
 <details id="sessions" hidden><summary>Etkin oturumlar</summary>
 <p id="sessionNotice" role="status"></p><button id="sessionRefresh">Oturumları yenile</button>
 <ul id="sessionList"></ul></details>
@@ -6053,7 +6230,7 @@ function serverEntries(project){
   entries.set('public/panel.html',posts.length?operatorHTML.replace('</style>',blogStyles+'</style>')
     .replace('<details id="access"',blogPanel+'<details id="access"')
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
-    .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi yönetir. Anahtarlar 30 gün'):operatorHTML);
+    .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):operatorHTML);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');

@@ -299,3 +299,9 @@ Site sahibi verileri `yerel-veri/site.sqlite.owner.sqlite` dosyasında, ayrı ot
 ### Panel yazılarını yeni sunucu paketine taşıma
 
 Önce hizmeti durdur ve site veritabanını yedekle. Eski blog_extra tablosunda yalnızca bölüm sırası saklanır. İlk güncellemede özgün sayfa ve bölüm sırasıyla yeni paketi başlat. Sunucu mevcut bölümlerin ilk eşleşen Studio yazısını kaynak olarak kaydeder. Bu geçişten sonra bölümleri yeniden sıralayabilirsin. Studio yazılarının adreslerini sabit tut ve başka bir yazıya verme. Eksik kaynaklar açılışta sunucu günlüğünde bildirilir. Eşleşme için kaynak yazıyı eski adresiyle geri getir. Panel yazısıyla aynı adrese sahip bir Studio sayfası varsa Studio adresini değiştirip paketi yeniden oluştur.
+
+### Yönetici hesaplarını güncelleme
+
+Hizmeti durdurup işletme veritabanı, yanındaki `.owner.sqlite` dosyası ve gizli ayarları ayrı ve güvenli bir konumda sakla. Yeni paketi aynı veri yolu ve sırlarla başlat. Eski tek sahip otomatik tanınır. Beklenmeyen kullanıcı sayısında geçiş durur. Eski sürüme dönerken geçiş öncesi dosya takımını kullan.
+
+`node baslat.mjs --parola-yenile` yalnızca ilk sahibin parolasını yeniler. Ek yöneticilere panelden yeni davet verilir. İşletme yedeği sahip ve yönetici hesaplarını, oturumlarını veya davet geçmişini içermez. Yeni kurulumda yöneticileri yeniden davet et.

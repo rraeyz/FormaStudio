@@ -268,3 +268,7 @@ model.js, editor.js, engine.js, layers.js, tests/service.mjs, tests/shared_recor
 
 ### Mobil menü
 model.js, editor.js, engine.js, experience.js, tests/site.mjs, tests/navigation.py ve CI güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (415) ve python tests/navigation.py üç motorda geçti. WebKit önizlemesi yerleşik açılır panel kullanıyor. Sırada P1 çoklu yönetici hesapları için service.js ownerService ve tests/owner.py incelemesi var. Site sahibinin kurtarma akışı, oturum ayrımı ve eski kurulumlar korunmalı.
+
+## P1 · Davetli site yöneticileri
+
+service.js, FormaStudio.html, tests/administrators.py, .github/workflows/test.yml, docs/yonetici-hesaplari.png ve Türkçe rehberler güncellendi. Better Auth ile ayrı panel rolleri ve hesap günlüğü eklendi. node build.mjs ve node --test test.mjs tests/*.mjs başarılı (415). python tests/administrators.py, python tests/owner.py ve python tests/customers.py üç tarayıcıda geçti. Davet elle iletilir. İşletme yedeği yönetici hesaplarını taşımaz. Sonraki adım parolalı site için Node.js üretim yapılandırmasını pakette belgelemek ve yerel HTTPS yapılandırma denetimini sınamak.

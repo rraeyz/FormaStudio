@@ -285,3 +285,7 @@ Yayından kaldırma için 409 Node testi ve tests/publishing.py üç motorda ge�
 414 Node testi geçti. tests/shared_records.py Chromium, Firefox ve WebKit ile sayfalar arasında kaynak güncelleme, yeniden açma, ayırma, geri alma ve kaynağı kaldırma akışlarını doğruladı. Chromium ayar paneli incelendi. Firefox FORMA_TEST_FILES=1 ile record_pages.py ve shared_records.py geçti. Chromium tests/browser.py düzenleme, geri yükleme, denetim ve dışa aktarma akışları geçti.
 
 415 Node testi geçti. tests/navigation.py Chromium, Firefox ve WebKit ile editör önizlemesi, geri alma ve yineleme, kaydetme, 11 genişlik, yedi menü biçimi, klavye, Escape ve odak dönüşü, tek HTML, iki ZIP, JavaScript kapalı erişim ve bağımsız sunucuda Sepet bağlantısını sınadı. Chromium 390 piksel ekran görüntüsü incelendi. WebKit önizlemesinde boyut ve tıklama sorunu giderilerek test tekrarlandı.
+
+### Ek site yöneticileri
+
+Node.js 24 ile 415/415 test geçti. Chromium, Firefox ve WebKit üzerinde tests/administrators.py eski tek sahipten geçişi, yanlış kaynağın ve yinelenen davetin reddini, bağlantı yenilemesini, tek kullanımı, yönetici yayını ve yetki sınırlarını, yeniden başlatmayı, erişim iptalini, yeniden daveti ve geçmişi doğruladı. Kapalı hesapla giriş denemesinde Better Auth beklenen oturum oluşturma hatasını kaydetti. 390 pikselde taşma denetlendi. tests/owner.py ve tests/customers.py üç motorda, FORMA_OWNER_ONLY=1 ile sahip testi ayrıca Chromium'da geçti. Gerçek posta ve genel ağ kullanılmadı.

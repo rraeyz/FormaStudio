@@ -402,3 +402,13 @@ Tek HTML dosyasında metin kartın içinde açılır. Statik, kaynak ve sunuculu
 Menü düğmesinde Enter veya boşluk tuşuyla bağlantıları aç. Tab ile bağlantılara geç. Escape menüyü kapatır ve odağı düğmeye döndürür. Tek sayfa içinde bağlantıyı izlediğinde odak ilgili bölüme geçer. Dar ekran modunda JavaScript kapalıyken bağlantılar açık kalır.
 
 [Telefonda açık menü ve klavye odağı](docs/mobil-menu.png)
+
+### Siteye yönetici davet etme
+
+Parolalı site sahibi olarak `/panel.html` sayfasında **Yönetici hesapları** bölümünü aç. Adı ve e-posta adresini girip **Davet bağlantısı oluştur** düğmesine bas. Bağlantıyı güvenli bir kanaldan yalnızca ilgili kişiye ilet ve gizle. Sistem e-posta göndermez. Yerel kurulum bağlantısı aynı bilgisayarda açılır. Davet edilen kişi 15 dakika içinde bağlantıyı bir kez kullanarak kendi parolasını belirler ve giriş yapar.
+
+Yönetici müşteri verilerini görebilir, işletme kayıtlarını değiştirebilir ve yazı yayımlayabilir. Daha dar bir yetki gerekiyorsa görevli anahtarı kullan. Yönetici hesaplarını, görevli anahtarlarını ve panel işlem geçmişini yalnızca site sahibi görebilir. Her kullanıcı kendi oturumlarını yönetir.
+
+**Yeni bağlantı oluştur** önceki bağlantıyı ve açık oturumları iptal eder. **Erişimi kapat** hesabı devre dışı bırakır. Tekrar erişim için **Yeniden davet et** seçeneğini kullan. İşlem geçmişindeki kısa kod aynı adlı hesapları ayırt eder.
+
+[Telefonda yönetici hesapları](docs/yonetici-hesaplari.png)

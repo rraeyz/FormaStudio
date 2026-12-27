@@ -150,3 +150,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - Aynı proje içinde kayıtları tek bölümden yönetme, farklı sayfalarda gösterme ve bağımsız kopyaya dönüştürme eklendi.
 
 - Mobil menüye ayarlanabilir piksel sınırı, klavye ile açma, Escape ile kapatma ve odak dönüşü eklendi.
+
+### Sunuculu site yönetimi
+
+Site sahibi artık ek yöneticilere tek kullanımlık davet verebilir, erişimlerini kapatabilir ve hesap değişikliklerini işlem geçmişinde izleyebilir. Müşteri profilindeki yinelenen gizli parola alanı kaldırıldı.

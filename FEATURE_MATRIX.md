@@ -123,3 +123,5 @@ Koleksiyon alanları kısmen çalışıyor. Özel alanlar ve yayın görünürl�
 Kayıt ayrıntıları doğrulandı. Kartlar için HTML sayfaları pakete eklenir. Blog dışındaki kayıtlar için sunucudan düzenleme açık.
 
 Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran değişimi, betiksiz erişim ve sepete geçiş çalışıyor. Fiziksel telefon kontrolü bekliyor.
+
+**Sunuculu site yöneticileri — çalışıyor ve doğrulandı.** Tek sahip, birden fazla davetli yönetici, bağımsız oturumlar, iptal ve hesap geçmişi. E-posta teslimi ve özelleştirilebilir yönetici rolleri yok.

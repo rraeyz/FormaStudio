@@ -37,7 +37,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] İşletme paneli için kişiye özel ve süreli stok ve işletme anahtarları.
 - [x] Yerel site sahibi hesabı, oturum ve parola değişimi.
 - [x] Yerel site sahibi için süreli parola yenileme bağlantısı.
-- [ ] Çoklu yönetici hesapları.
+- [x] Parolalı site panelinde yönetici daveti, erişim iptali ve hesap geçmişi.
 
 ## P2 · Editör
 - [x] Sayfa, bölüm ve öğe kimlikleri, bölüm ağacı, öğelerde çoklu seçim, toplu görünürlük ve taşıma.
