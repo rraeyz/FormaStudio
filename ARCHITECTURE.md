@@ -277,3 +277,7 @@ product_vat tablosu kalıcı ürün kodlarına bağlı oranları saklar. Ürün 
 Panelde tarife, KDV ve kupon komutları için yetkili yöneticinin istek boyutu sınırı 16 KiB olur. Diğer yönetim komutları 2 KiB ile sınırlı kalır. Blogun ayrı sınırı korunur.
 
 Mağaza satırında isteğe bağlı related dizisi en çok dört SKU tutar. Model tekil görünür kodları bölüm içinde çözer. HTML yalnızca geçerli hedefin sayfa içi kimliğini kullanır. Varyant seçimi ve odak experience.js içinde uygulanır.
+
+### Hesap içi bildirimler
+
+Sunuculu çıktıda müşteri modülü etkinse customer_alerts tablosu ilk açılışta oluşturulur. Hesap başına etkinlik tercihi, son okunan olay sırası ve sürüm bulunur. Durumlar request_events üzerinden customer_orders sahiplik bağıyla sorgulanır. Aynı sekmede gösterilen en güncel olay veya tercih sürümü değişirse sunucu 409 döndürür. Geçmişin ayrı kopyası tutulmaz.

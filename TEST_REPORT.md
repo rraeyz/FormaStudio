@@ -433,3 +433,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ## P4 · İlgili ürünler
 
 436 Node testi geçti. tests/related.py Chromium, Firefox ve WebKit üzerinde tek HTML, site ve kaynak ZIP dosyalarında kayıt, yeniden açma, sıralama, filtre temizliği, aynı hedefe tekrar geçiş, klavye odağı ve varyant seçimini geçti. Sunuculu vitrindeki sepet hedefi Node ile doğrulandı. Görsel docs/ilgili-urunler.png.
+
+## P4 · Hesap içi bildirimler
+
+436 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit üzerinde geçti. İki bağımsız hesap, misafir siparişi, başka kullanıcıya ait işlem reddi, eski sürüm ve yeni durum çakışması, açma, kapatma, okundu kaydı, 320–1920 piksel aralığında dokuz genişlik ve yedekten tercih dönüşü sınandı. Görsel docs/siparis-bildirimleri.png.

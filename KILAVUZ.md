@@ -606,3 +606,9 @@ En az bir il tarifesi varsa müşterinin Türkiye’deki teslimat ilini seçmesi
 Bölümler üzerinden mağazayı aç. Önerilecek her ürüne benzersiz kalıcı ürün kodu ver. Kaynak kartta **İlgili ürünler** altında aynı bölümden en çok dört ürün işaretle. Varyantlar ayrı seçilir. Kartların sırasını değiştirebilirsin. Kodu değişen veya gizlenen hedef yayımlanmaz. Eski seçimi kaldırıp yeni kodu seç. Ziyaretçi **Birlikte keşfet** bağlantısına gittiğinde hedefi engelleyen filtreler varsa filtreler temizlenir.
 
 ![Mağaza kartında ilgili ürün](docs/ilgili-urunler.png)
+
+### Hesabımda sipariş bildirimleri
+
+Müşteri hesabıyla verilen siparişlerin son 20 durum değişikliği **Hesabım → Sipariş bildirimleri** bölümünde görünür. Sayfayı yenileyerek yeni kayıtları al. **Tümünü okundu işaretle** yeni sayacını sıfırlar. Bildirimleri kapattığında sipariş geçmişin korunur. Tekrar açtığında önceki hareketler okunmuş görünür. Bu tercih yalnızca hesap içindeki listeyi etkiler. E-posta, SMS veya tarayıcı bildirimi gönderilmez.
+
+![İki durum değişikliği bulunan deneme hesabı](docs/siparis-bildirimleri.png)

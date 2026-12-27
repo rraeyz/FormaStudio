@@ -280,3 +280,5 @@ Mağaza panelinden Türkiye’nin 81 ili için genel kargo tarifesine istisna ek
 Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir. Sepette ve sipariş dökümünde oranlar ayrı gösterilir. Panel artık 81 il tarifesini tek işlemde kaydedebilir.
 
 - Mağaza kartlarına dört ilgili ürün seçimi ve klavyeyle hedef varyanta geçiş eklendi.
+
+- Müşteri hesabına sipariş durum bildirimleri, okunmamış sayısı ve kalıcı bildirim tercihi eklendi.

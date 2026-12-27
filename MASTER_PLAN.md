@@ -143,7 +143,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 9 · Tasarım | 24 sektör, üçer başlangıç ve tasarım favorileri | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
 | 11 · Site paneli | Talepler, stok, blog, hesap ve kampanya | Editörsüz sayfa, menü, medya ve katalog yönetimi, yedek dönüşü arayüzü |
-| 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo ve ilgili ürünler | Bildirim tercihleri ve ürün yorumları |
+| 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler ve hesap içi bildirim tercihleri | Ürün yorumları |
 | 14 · CMS | Özel alan, bölüm kaynağı, ayrıntı sayfası ve zamanlanmış blog | Panelden dinamik koleksiyon ve şema değişikliği, oda müsaitliği ve sektöre özgü kapasite sınırları |
 | 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler | Yerel GLB ve GLTF gösterimi, yalnızca kullanılan bağımlılıkların eklenmesi, hareket azaltma denetimi |
 | 16 · SEO ve erişim | Site haritası, sayfa üst verileri, örnek Lighthouse ölçümleri | Temsili sunuculu siteler, ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi |

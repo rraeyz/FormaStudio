@@ -210,3 +210,5 @@ Yerel tercihlerde 12 görünüme kadar saklama, uygulama, kaldırma ve sayfalama
 Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş doğrulandı. Teslimat ili beyana dayanır. Adres ile otomatik eşleme, ilçe ve yurt dışı tarifeleri yoktur.
 
 - İlgili ürünler · Doğrulandı. Aynı bölümde kullanıcı seçimi, otomatik öneri yok.
+
+- Hesap içi sipariş bildirimleri · Son 20 durum değişikliği ve hesap tercihi. E-posta veya cihaz bildirimi yok.

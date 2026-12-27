@@ -134,6 +134,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             expect(page.locator("#orders")).to_contain_text(own)
             data = page.request.get(url+"/api/customer?page=1").json()
             assert [r["id"] for r in data["orders"]] == [own]
+            assert [r["ref"] for r in data["alerts"]["items"]] == [own]
+            expect(page.locator("#alertTitle")).to_contain_text("1 yeni")
+            page.locator("#alertTitle").click()
             assert guest_ref not in str(data) and other not in str(data)
             assert len(data["customer"]["addresses"]) == int(page==a)
             assert len(data["customer"]["favorites"]) == int(page==a)
@@ -143,6 +146,20 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 if os.getenv("FORMA_CAPTURE") and width==390 and page==a:
                     page.screenshot(path="/tmp/customer-mobile.png",full_page=True)
+        def alerts(tab):
+            return tab.request.get(url+"/api/customer?page=1").json()
+        initial=alerts(a)
+        def mark(tab,data):
+            return tab.request.post(url+"/api/customer/alerts",headers={"Origin":url},data={
+                "customer":data["customer"]["id"],"version":data["alerts"]["version"],
+                "latest":data["alerts"]["latest"],"action":"read"})
+        assert mark(b,initial).status==401
+        a.locator("#alertRead").click()
+        expect(a.locator("#alertTitle")).to_contain_text("0 yeni")
+        assert mark(a,initial).status==409
+        old=alerts(a)
+        b.locator("#alertToggle").click()
+        expect(b.locator("#alertTitle")).to_contain_text("Kapalı")
         admin=browser.new_page(viewport={"width":390,"height":900})
         admin.set_default_timeout(6500)
         headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]}
@@ -155,6 +172,22 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert request_return(a,ref_a).status==409
         for ref in (ref_a,ref_b,guest_ref):
             assert manage(ref,"complete",previous="new").ok
+        assert mark(a,old).status==409
+        assert [e["unread"] for e in alerts(a)["alerts"]["items"]]==[True,False]
+        assert alerts(b)["alerts"]["items"]==[]
+        b.reload()
+        expect(b.locator("#alertTitle")).to_contain_text("Kapalı")
+        b.locator("#alertTitle").click()
+        b.locator("#alertToggle").click()
+        expect(b.locator("#alertTitle")).to_contain_text("0 yeni")
+        a.set_viewport_size({"width":390,"height":900})
+        a.reload()
+        a.locator("#alertTitle").click()
+        expect(a.locator("#alertList")).to_contain_text("Yeni · Tamamlandı")
+        if os.getenv("FORMA_CAPTURE"):
+            a.locator("#alerts").screenshot(path="/tmp/siparis-bildirimleri.png")
+        a.locator("#alertToggle").click()
+        expect(a.locator("#alertTitle")).to_contain_text("Kapalı")
         assert request_return(a,ref_b).status==409
         assert request_return(a,guest_ref).status==409
         assert request_return(a,ref_a,"  ").status==422
@@ -354,6 +387,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
         assert basket(a)["items"][0]["qty"]==2
         expect(a.locator("#orders")).to_contain_text("KUPA10")
+        expect(a.locator("#alertTitle")).to_contain_text("Kapalı")
         restored_order=a.request.get(url+"/api/customer?page=1").json()["orders"][0]
         assert restored_order["refunded"]==119990 and "YEREL-DENEME" not in str(restored_order)
         price=restored_order["pricing"]

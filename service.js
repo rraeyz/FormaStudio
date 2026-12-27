@@ -1085,7 +1085,7 @@ async function runService(){
     };
     try{
       const url=new URL(req.url,'http://localhost');
-      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/cart'||url.pathname==='/api/customer/return'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
+      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/alerts'||url.pathname==='/api/customer/cart'||url.pathname==='/api/customer/return'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
         return await customers.route(req,res,url,json);
       if(url.pathname==='/api/owner'&&req.method==='GET')
         return json(200,{enabled:!!owner,active:!!owner&&!!(await owner.active(req))});
@@ -1314,6 +1314,21 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
     ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
+  db.exec(`CREATE TABLE IF NOT EXISTS customer_alerts(
+    customer TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
+    enabled INTEGER NOT NULL, seen INTEGER NOT NULL, version INTEGER NOT NULL)`);
+  const alertSettings=db.prepare('SELECT enabled,seen,version FROM customer_alerts WHERE customer=?');
+  const alertEvents=db.prepare(`SELECT e.seq,e.ref,e.status,e.changed FROM customer_orders c
+    JOIN request_events e ON c.ref=e.ref JOIN requests r ON r.id=c.ref
+    WHERE c.customer=? AND r.kind='orders' ORDER BY e.seq DESC LIMIT 20`);
+  const writeAlerts=db.prepare(`INSERT INTO customer_alerts VALUES(?,?,?,?)
+    ON CONFLICT(customer) DO UPDATE SET enabled=excluded.enabled,seen=excluded.seen,version=excluded.version`);
+  function alerts(owner){
+    const {enabled,seen,version}=alertSettings.get(owner)||{enabled:1,seen:0,version:0};
+    const rows=enabled?alertEvents.all(owner):[];
+    return {enabled:!!enabled,version,latest:rows[0]?.seq||0,
+      items:rows.map(({seq,...event})=>({...event,unread:seq>seen}))};
+  }
   const auth=betterAuth(options),handle=toNodeHandler(auth);
   const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,
     (SELECT sum(amount) FROM refund_entries WHERE ref=r.id) AS refunded,t.selection,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
@@ -1389,6 +1404,20 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
     if(!current||current.id!==data?.customer)return json(401,{error:'Hesap değişti. Yeniden giriş yap.'});
     const {id,version,action}=data;
     const owner=current.id;
+    if(path==='/api/customer/alerts'){
+      const currentAlerts=alerts(owner);
+      if(version!==currentAlerts.version)return json(409,{error:'Tercih değişti. Sayfayı yenile.'});
+      let enabled=currentAlerts.enabled,seen;
+      if(action==='read'&&enabled&&currentAlerts.latest){
+        if(data.latest!==currentAlerts.latest)return json(409,{error:'Yeni bildirim var. Sayfayı yenile.'});
+        seen=currentAlerts.latest;
+      }else if(action==='toggle'){
+        enabled=!enabled;
+        seen=alertEvents.get(owner)?.seq||0;
+      }else return json(422,{error:'Bildirim işlemi geçersiz.'});
+      writeAlerts.run(owner,Number(enabled),seen,version+1);
+      return json(200,alerts(owner));
+    }
     if(path==='/api/customer/cart'){
       const changed=saveCart(owner,version,data.items);
       if(changed===undefined)return json(422,{error:'Ürünleri ve miktarları kontrol et.'});
@@ -1451,7 +1480,7 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
     return json(200,{ok:true});
   }
   async function route(req,res,url,json){
-    if(req.method==='POST'&&['/api/customer/address','/api/customer/favorite','/api/customer/return','/api/customer/cart'].includes(url.pathname))
+    if(req.method==='POST'&&['/api/customer/alerts','/api/customer/address','/api/customer/favorite','/api/customer/return','/api/customer/cart'].includes(url.pathname))
       return changeCustomerData(req,json,url.pathname);
     if(mail?.verify&&req.method==='GET'&&url.pathname==='/api/auth/verify-email'){
       req.headers['x-shop-address']=req.socket.remoteAddress;
@@ -1475,6 +1504,7 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
     if(url.searchParams.has('page')){
       const page=Number(url.searchParams.get('page'));
       if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
+      result.alerts=alerts(id);
       const rows=history.all(id,(page-1)*20);
       result.more=rows.length>20;
       result.orders=rows.slice(0,20).map(row=>({...row,selection:row.selection?JSON.parse(row.selection):null,pricing:orderPricing(row.id),items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
@@ -1634,6 +1664,31 @@ function customerUI(){
     $('resend').hidden=create||!verify;
     $('password').autocomplete=create?'new-password':'current-password';
   }
+  function showAlerts(customer,{enabled,items,version,latest}){
+    const unread=items.filter(item=>item.unread).length;
+    $('alertTitle').textContent='Sipariş bildirimleri · '+(enabled?unread+' yeni':'Kapalı');
+    $('alertList').replaceChildren();
+    for(const event of items){
+      const row=node('li','');
+      row.append(node('strong',(event.unread?'Yeni · ':'')+(labels[event.status]||'Güncellendi')),
+        node('p',new Date(event.changed).toLocaleString('tr-TR')),node('small','Takip kodu · '+event.ref));
+      $('alertList').append(row);
+    }
+    $('alertHint').textContent=enabled?(items.length?'Son 20 durum değişikliği burada görünür.':'Henüz bildirim yok.'):
+      'Bildirimler kapalı. Yeniden açtığında eski kayıtlar okunmuş görünür.';
+    $('alertRead').hidden=!unread;
+    $('alertToggle').textContent=enabled?'Bildirimleri kapat':'Bildirimleri aç';
+    const update=action=>run(async()=>{
+      const response=await fetch('/api/customer/alerts',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({customer,version,latest,action})});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.error||'Bildirimler güncellenemedi.');
+      showAlerts(customer,result);
+      return action==='read'?'Bildirimler okundu.':result.enabled?'Bildirimler açıldı.':'Bildirimler kapatıldı.';
+    });
+    $('alertRead').onclick=()=>update('read');
+    $('alertToggle').onclick=()=>update('toggle');
+  }
   async function load(target=1){
     const res=await fetch('/api/customer?page='+target,{cache:'no-store'});
     if(!res.ok)throw Error('Siparişler alınamadı.');
@@ -1646,6 +1701,7 @@ function customerUI(){
     $('title').textContent='Hesabım';
     $('identity').textContent=customer.email;
     $('display').value=customer.name;
+    showAlerts(customer.id,data.alerts);
     showAddresses(customer);
     $('favorites').replaceChildren();
     $('saved').hidden=!customer.favorites.length;
@@ -1848,7 +1904,9 @@ a,summary{color:#135e55;font-weight:600}h1{letter-spacing:-.04em;margin-bottom:1
 article,#login,details{background:white;border:1px solid #cddad8;border-radius:10px;padding:20px;margin-bottom:14px}
 #login{max-width:460px}input,textarea,button{font:inherit;border-radius:6px;padding:11px 14px;border:1px solid #869b99;max-width:100%}
 input,textarea{display:block;width:100%;margin:5px 0 14px}#addresses article{background:#f2f6f5;padding:12px}button,summary{cursor:pointer}button{background:#125c52;color:white;border-color:transparent;margin:6px 4px 6px 0}
-#toggle,#logout{background:white;border-color:#869b99;color:#125c52}button:disabled{opacity:.55}summary{padding:6px 0}
+#alertList{padding:0;list-style:none;max-height:42vh;overflow:auto;overflow-wrap:anywhere}
+#alertList li{border-top:1px solid #cddad8;padding:12px 0}
+#alertToggle,#toggle,#logout{background:white;border-color:#869b99;color:#125c52}button:disabled{opacity:.55}summary{padding:6px 0}
 strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;outline-offset:3px}
 </style><a href="/#requests">Mağazaya dön</a><h1 id="title">Hesabım</h1><p id="notice" role="status"></p>
 <main id="area"><form id="login" hidden method="post">
@@ -1862,6 +1920,9 @@ strong{color:#106458}p{margin:8px 0}:focus-visible{outline:3px solid #00776a;out
 <button id="applyLink">Parolayı yenile</button> <a href="/hesabim.html">Girişe dön</a></form>
 <section id="profile" hidden><p id="identity"></p>
 <button id="logout">Çıkış yap</button>
+<details id="alerts"><summary id="alertTitle">Sipariş bildirimleri</summary>
+<p id="alertHint"></p><button id="alertRead">Tümünü okundu işaretle</button>
+<button id="alertToggle">Bildirimleri kapat</button><ol id="alertList"></ol></details>
 <details><summary>Profil ve parola</summary><label>Ad soyad<input id="display" maxlength="100" autocomplete="name"></label><button id="save">Adı kaydet</button>
 <form id="change" method="post"><label>Mevcut parola<input name="currentPassword" type="password" autocomplete="current-password" required></label>
 <label>Yeni parola · en az 12 karakter<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
