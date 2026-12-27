@@ -224,3 +224,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - Tasarımcı · Doğrulandı. Genel görünümü düzenler. Tam proje, özel not, geçmiş ve metin düzenleme yetkisi yoktur.
 
 - Çoklu kılavuz · Üç tarayıcıda doğrulandı. Ölçüler katman görünümüne özeldir.
+
+- Bölüm biçimi · İçerik bölümleri ve bağlı koleksiyonlar. Kapak ve iletişim ayrı ayar kullanır. Mağaza örneği üç tarayıcıda doğrulandı.

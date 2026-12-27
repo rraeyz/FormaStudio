@@ -295,3 +295,5 @@ Panelde publisher rolü blog modülüne bağlıdır. Kişisel davetle etkinleşi
 Tasarımcı için /team/projects/:id/design uç noktası güncel sürümün müşteri önizlemesinde kullanılan arındırılmış kopyasını döndürür. Kaydetme sırasında sunucu sürümü kontrol eder ve model.js içindeki designerPatch ile izinli değişiklikleri asıl kayda uygular. Tasarım kilitleri sunucuda denetlenir.
 
 Kılavuz konumları katman görünümünde eksen başına 16 alanla sınırlı iki dizide tutulur. Kaydırma çizgilerin konumunu günceller. Kılavuzlar proje şemasına ve dışa aktarılan siteye girmez.
+
+İçerik bölümündeki isteğe bağlı sectionStyle, base, tablet ve phone gruplarını tutar. cleanSectionStyle yalnızca izinli ve sınırları denetlenmiş değerleri kabul eder. elementRules kart ve bölüm kurallarını aynı üreticiyle yazar. Bölüm boşluğu doğrudan kart dizisine, başlık özellikleri bölümün h2 öğesine uygulanır.

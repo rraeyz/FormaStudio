@@ -465,3 +465,7 @@ tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının 
 ## P2 · Çoklu kılavuzlar
 
 441 Node testi geçti. tests/measures.py Chromium, Firefox ve WebKit üzerinde dört çizgi ekleme, sürükleme, klavye, ölçülerin telefon görünümünde korunması, silme, temizleme ve proje verisinin değişmediği kontrollerini geçti. Görsel docs/coklu-kilavuz.png.
+
+## P2 · Cihaza göre bölüm biçimi
+
+443 Node testi geçti. tests/section_styles.py Chromium, Firefox ve WebKit üzerinde önizleme, aralık sıfırlama, geri alma, yineleme, yeniden açma, tek HTML, site ve kaynak ZIP için 12 genişlikte geçti. Node testinde sunuculu mağaza, JSON dönüşü ve özel ekran sınırları denetlendi. tests/inspector.py Chromium üzerinde geçti. Görsel docs/bolum-bicimi.png.

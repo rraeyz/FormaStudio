@@ -706,3 +706,23 @@ test('İlgili ürünler yalnızca aynı bölümdeki tekil ve görünür kodlara 
   Object.assign(rows[0],{hidden:false,sku:'tabak'});
   assert.doesNotMatch(render(p),/class="related-products"/);
 });
+
+test('Bölüm biçiminde cihazlar, kayıt dönüşü ve izinli değerler',()=>{
+  const p=fresh(7),section=p.pages[0].blocks[1];
+  p.siteBreaks={phone:530,tablet:970};
+  section.sectionStyle={
+    base:{title:42,background:'#192722',fill:'linear',gradientEnd:'#508266',gap:20,shadow:'soft',radius:8,rotation:40},
+    phone:{title:24,gap:80,color:'red;display:none'},tablet:{border:2,borderStyle:'solid'},watch:{title:18}
+  };
+  const clean=verifyProject(p);
+  assert.deepEqual(JSON.parse(JSON.stringify(clean.pages[0].blocks[1].sectionStyle)),{
+    base:{title:42,background:'#192722',fill:'linear',gradientEnd:'#508266',gap:20,shadow:'soft',radius:8},
+    tablet:{border:2,borderStyle:'solid'},phone:{title:24}
+  });
+  const html=render(clean);
+  assert.match(html,/#part-1>h2\{font-size:42px/);
+  assert.match(html,/@media\(max-width:530px\)\{#part-1>h2\{font-size:24px/);
+  assert.match(html,/linear-gradient\(135deg,#192722,#508266\)/);
+  assert.doesNotMatch(html,/red;display:none/);
+  assert.equal(render(verifyProject(JSON.parse(JSON.stringify(clean)))),html);
+});

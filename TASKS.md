@@ -243,3 +243,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Studio tasarımcı ekranı, korunan içerik ve kilitlere uyan sunucu kaydı.
 
 - [x] Her eksende 16 kılavuz, tekli silme ve toplu temizleme.
+
+- [x] İçerik bölümleri için ortak, tablet ve telefon görünümü ile aralık sıfırlama.

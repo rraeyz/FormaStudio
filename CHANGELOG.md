@@ -296,3 +296,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Studio tasarımcısı yedi görünüm ayarını önizleyip ekip sürümü olarak kaydedebilir.
 
 - Cetvellerde birden fazla kılavuz ekleme, silme ve klavye odağı yönetimi eklendi.
+
+- İçerik bölümlerine cihaz bazlı tipografi, renk, degrade, boşluk, konum, boyut, gölge ve kenar ayarları eklendi.

@@ -643,3 +643,14 @@ test('Panel geçmişi için yer kalmadığında stok değişmez, alan açılınc
   assert.equal((await (await admin()).json()).activity.length,1);
   assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
 });
+
+test('Bölüm biçimi düzenleyici olmadan sunuculu mağazada da sunulur',async t=>{
+  const p=shop();
+  p.pages[0].blocks[1].sectionStyle={base:{background:'#142620',gap:24},phone:{title:25}};
+  const {url}=await launch(t,verifyProject(JSON.parse(JSON.stringify(p))));
+  const html=await (await fetch(url+'/')).text();
+  assert.match(html,/#part-1\{background:#142620\}/);
+  assert.match(html,/#part-1>\.rows\{gap:24px\}/);
+  assert.match(html,/@media\(max-width:680px\)\{#part-1>h2\{font-size:25px\}/);
+  assert.doesNotMatch(html,/section-inspector|sectionInspector\(/);
+});

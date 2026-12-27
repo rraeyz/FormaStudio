@@ -643,3 +643,11 @@ SQLite kapasitesi dolduğunda ekip kaydı, sipariş veya panel işlemi HTTP 507 
 **Ekip → Üyeleri yönet** bölümünde Tasarımcı rolü ver. Üye, **Görünümü düzenle** ile ekip projesinin güncel sayfalarını önizleyebilir. Vurgu rengi, başlık yazı tipi, düzen, kompozisyon, menü, alt bilgi ve varsayılan çizimi değiştirebilir. Kapak kilidi düzen ve kompozisyonu birlikte korur. **Görünümü kaydet** seçilen değişiklikleri bütün sayfalara uygular ve yeni bir ekip sürümü oluşturur. Ekranı kaydetmeden kapatırsan değişiklikler kaybolur. Başka biri yeni bir sürüm oluşturduysa önizlemeyi yeniden aç.
 
 ![Tasarımcı ekranında canlı önizleme](docs/tasarimci.png)
+
+### Bölüm biçimi
+
+**Bölümler** içinde bir içerik bölümünü seç. **Bölüm biçimi** ile bölümün başlığını, zeminini, kenarlığını, gölgesini, konumunu, kartlar arasındaki boşluğu ve diğer ölçülerini düzenleyebilirsin. İki zemin rengi seçip zemin türünü doğrusal degrade yap. Değişiklikler doğrudan önizlemeye uygulanır.
+
+Ortak ayarlar bütün genişlikleri kapsar. **Tablet** ve **Telefon** alanlarını boş bırakırsan ortak ayar kullanılır. **Bölüm aralığını sıfırla** yalnızca seçili genişliğin biçimini temizler. Geri al ve yinele kullanılabilir. Bağlı koleksiyonda bölümün görünümünü bağımsız değiştirebilirsin. Kapak ve iletişim bölümleri kendi ayarlarını kullanır.
+
+![Bölüm biçimlendirme ekranı](docs/bolum-bicimi.png)

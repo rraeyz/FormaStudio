@@ -432,3 +432,7 @@ model.js, team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, te
 ## P2 · Çoklu kılavuzlar
 
 layers.js, studio.css, tests/measures.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (441 geçti), tests/measures.py üç motorda, AVIF paketleme ve ZIP denetimi geçti. Konumlar katman görünümünden çıkınca sıfırlanır. Sırada kart ve bölüm denetçisinde eksik özelliklerin tamamlanması var.
+
+## P2 · Cihaza göre bölüm biçimi
+
+model.js, engine.js, editor.js, studio.css, tests/site.mjs, tests/commerce.mjs, tests/section_styles.py, CI ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (443 geçti), tests/section_styles.py üç motorda, tests/inspector.py Chromium, AVIF paket ve ZIP testi geçti. Kapak ve iletişim kapsam dışı kaldı. Sonraki adım aynı bölümün içerik korunarak değiştirilebilen adlandırılmış görünüm varyantları.

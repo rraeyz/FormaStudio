@@ -689,7 +689,7 @@ function blockPanel(p,q){
   if(b.kind==='intro'){panel.append(...heroFields());return;}
   if(b.kind==='contact'){panel.append(...contactFields());return;}
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
-  if(b.recordSource){linkedControls(p,b,edit);return;}
+  if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
@@ -1279,6 +1279,85 @@ function compareSection(b,edit){
   display(alternatives[0],options.children[1]);
   showDialog('Bölüm düzenini karşılaştır',options,preview,apply);
 }
+function sectionInspector(edit){
+  const box=el('details','','options card-inspector section-inspector');
+  const fields=el('div','','card-fields'),status=el('p');
+  status.setAttribute('role','status');
+  let device='base';
+  const styles=()=>cleanSectionStyle(sheet().blocks[selected].sectionStyle);
+  const reset=button('Bölüm aralığını sıfırla',()=>{
+    write({});
+    populate();
+  },'wide');
+  const picker=select('Bölüm biçim aralığı',device,cardDevices,value=>{
+    device=value;
+    const width={base:'100%',tablet:'768px',phone:'390px'}[device];
+    document.querySelector('[data-width="'+width+'"]')?.click();
+    if(device!=='base'&&current().siteBreaks){
+      const {phone,tablet}=cardBreaks(current().siteBreaks);
+      const size=device==='phone'?Math.min(phone,390):Math.min(tablet,Math.max(phone+1,768));
+      frame.dataset.device=(size+frame.offsetWidth-frame.clientWidth)+'px';
+      frame.style.width=frame.dataset.device;
+    }
+    populate();
+  });
+  function write(scope,key){
+    const next=cleanSectionStyle({...styles(),[device]:scope});
+    edit(block=>{
+      if(Object.keys(next).length)block.sectionStyle=next;
+      else delete block.sectionStyle;
+    },'section-style-'+selected+'-'+device+'-'+(key||'reset'));
+    reset.disabled=!next[device];
+    const effective={...next.base,...next[device]};
+    const ratio=cardContrast(effective);
+    status.textContent=effective.fill==='linear'&&(!effective.gradientEnd||!effective.background)
+      ?'Degrade için iki zemin rengi seç.':ratio!=null&&ratio<4.5?'Yazı ve zemin kontrastı düşük · '+ratio.toFixed(2):'';
+  }
+  function populate(){
+    fields.replaceChildren();status.textContent='';
+    const all=styles(),scope=all[device]||{},base=device==='base'?{}:all.base||{};
+    reset.disabled=!all[device];
+    function set(key,value){
+      if(value==='')delete scope[key];
+      else scope[key]=value;
+      write(scope,key);
+    }
+    for(const [key,title] of Object.entries(sectionColors)){
+      const row=field(title+' rengi',scope[key]||'',v=>{
+        if(!v||validColor(v))set(key,v);
+      });
+      const input=row.firstElementChild,swatch=el('input');
+      input.placeholder=base[key]||'#rrggbb';input.maxLength=7;input.pattern='#[0-9a-fA-F]{6}';
+      swatch.type='color';swatch.value=scope[key]||base[key]||(key==='background'?'#ffffff':'#143b40');
+      swatch.setAttribute('aria-label',title+' rengi seç');
+      swatch.oninput=()=>{input.value=swatch.value;set(key,swatch.value);};
+      input.onchange=()=>{
+        if(!input.validity.valid)input.value=scope[key]||'';
+        if(input.value)swatch.value=input.value;
+      };
+      const pair=el('div','','color-pair');pair.append(row,swatch);fields.append(pair);
+    }
+    const names={fill:'Zemin türü',font:'Başlık yazı tipi',align:'Metin hizası',placement:'Bölüm konumu',borderStyle:'Kenar çizgisi',shadow:'Gölge'};
+    for(const [key,choices] of Object.entries(sectionChoices)){
+      const fallback=base[key]?'Ortak · '+choices[base[key]]:'Varsayılan';
+      fields.append(select(names[key],scope[key]||'',{'':fallback,...choices},v=>set(key,v)));
+    }
+    for(const [key,title] of Object.entries(sectionNumbers)){
+      const [min,max]=cardBounds[key]||[0,64];
+      const row=field(title,scope[key]??'',v=>{
+        if(input.validity.valid)set(key,v===''?'':Number(v));
+      },'number');
+      const input=row.firstElementChild;
+      input.min=min;input.max=max;input.placeholder=base[key]??min+'–'+max;
+      input.onchange=()=>{if(!input.validity.valid)input.value=scope[key]??'';};
+      fields.append(row);
+    }
+  }
+  box.append(el('summary','Bölüm biçimi'),picker,el('p','Boş alanlar ortak görünümü izler. Ölçüler aksi belirtilmedikçe piksel cinsindendir.'),fields,status,reset);
+  box.ontoggle=()=>{if(box.open&&box.isConnected)populate();};
+  return box;
+}
+
 function sectionSettings(b,edit){
   const s=styling(b);
   const set=(k,v)=>edit(item=>item[k]=v);
@@ -1297,7 +1376,7 @@ function sectionSettings(b,edit){
     device.append(select(name+' · Dikey boşluk',s[k],{'-1':'Ortak ayar',0:'Minimum',3:'Dar',6:'Normal',9:'Geniş',14:'Çok geniş'},v=>set(k,Number(v))));
   }
   device.append(select('Kart köşeleri',s.radius,{'-1':'Tasarımı izle',0:'Keskin',8:'8 px',16:'16 px',32:'32 px'},v=>set('radius',Number(v))));
-  panel.append(device);
+  panel.append(device,sectionInspector(edit));
   if(s.placement==='free')panel.append(el('p','Kartı taşımak için çubuğu, genişliği değiştirmek için sağ kenarı sürükle. Yakın kenarlar hizalanır. Alt tuşu yakalamayı kapatır. Çakışan kartlar sonraki satıra geçer. Telefonda tek sütun kullanılır.'));
 }
 function compareDesigns(){

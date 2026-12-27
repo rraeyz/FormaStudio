@@ -636,7 +636,8 @@ function box(r){
   return {span:width,offset:bound(r.offset,0,12-width,0)};
 }
 function styling(b){
-  return {reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+  const sectionStyle=cleanSectionStyle(b.sectionStyle);
+  return {...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
@@ -672,6 +673,29 @@ function cleanCardStyle(input){
     if(Object.keys(out).length)style[device]=out;
   }
   return style;
+}
+const sectionNumbers={title:'Başlık boyutu',weight:'Başlık kalınlığı',tracking:'Harf aralığı',titleLeading:'Satır aralığı (%)',
+  gap:'Kartlar arası boşluk',padding:'İç boşluk',radius:'Köşe yarıçapı',border:'Kenar kalınlığı',
+  marginTop:'Üst dış boşluk',marginBottom:'Alt dış boşluk',minHeight:'En az yükseklik',maxWidth:'En fazla genişlik (%)',
+  gradientAngle:'Degrade açısı',zIndex:'Katman sırası'};
+const sectionChoices={fill:{solid:'Düz renk',linear:'Doğrusal degrade'},font:{sans:'Modern',serif:'Klasik',mono:'Teknik'},
+  align:{left:'Sol',center:'Orta',right:'Sağ'},placement:{start:'Başta',center:'Ortada',end:'Sonda'},
+  borderStyle:{solid:'Düz',dashed:'Kesikli',dotted:'Noktalı',double:'Çift'},
+  shadow:{none:'Yok',soft:'Hafif',deep:'Belirgin',hard:'Keskin'}};
+const sectionColors={color:'Yazı',background:'Zemin',gradientEnd:'Degrade bitiş',stroke:'Kenar'};
+function cleanSectionStyle(input){
+  if(!input)return {};
+  const result={},styles=cleanCardStyle(input);
+  for(const device of Object.keys(cardDevices)){
+    const scope={};
+    for(const [key,value] of Object.entries(styles[device]||{})){
+      if(Object.hasOwn(sectionNumbers,key)||Object.hasOwn(sectionChoices,key)||Object.hasOwn(sectionColors,key))scope[key]=value;
+    }
+    const gap=input[device]?.gap;
+    if(Number.isInteger(gap)&&gap>=0&&gap<=64)scope.gap=gap;
+    if(Object.keys(scope).length)result[device]=scope;
+  }
+  return result;
 }
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
