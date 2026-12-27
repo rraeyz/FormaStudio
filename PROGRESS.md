@@ -340,3 +340,7 @@ service.js, FormaStudio.html, tests/customers.py, docs/kismi-iade.png ve Türkç
 ## P4 · Ürün ve adet seçerek iade başvurusu
 
 service.js, FormaStudio.html, tests/customers.py, tests/return_limit.py, .github/workflows/test.yml, docs/urun-iadesi.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (423), python tests/customers.py (üç motor) ve python tests/return_limit.py geçti. Sipariş başına tek talep var. Kısmi seçimlerde üst sınır kargo hariç indirimli ürün tutarı. Sonraki adım P4 indirim kodlarına isteğe bağlı başlangıç ve bitiş zamanı eklemek, süresi geçmiş kodun açık sepette stok hareketi yaratmadan reddedildiğini sınamak.
+
+## P4 · Kampanya takvimi
+
+service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, docs/kampanya.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (424) ve python tests/coupons.py üç motorda geçti. Zaman dilimi Türkiye, kodlar tekrar kullanılabilir. Sonraki adım P0 tarayıcı kota sınırında IndexedDB yazma ve kurtarma denemesi.

@@ -223,3 +223,7 @@ Müşteri sorgusu yalnızca ilgili müşterinin siparişleri için tutarların t
 Sunucu başlangıçta order_returns tablosuna eksikse selection sütununu ekler. Eski kayıtlar ve tam sipariş iadeleri bu sütunda NULL taşır. Eski istemciler adet göndermediğinde tam iade akışı korunur.
 
 Yeni istemci sipariş sırasıyla adet dizisi yollar. Ürün adı, birim fiyat ve üst sınır sunucudaki sipariş satırlarından türetilir. Başka hesap, tamamlanmamış sipariş, yanlış satır sayısı ve satın alınandan fazla adet reddedilir. Kısmi seçimlerde ürün adı, adet ve indirimli toplam saklanır. Harici geri ödeme kayıtlarının üst sınırı da bu toplamdır.
+
+### Kampanya koşulları
+
+coupon_terms isteğe bağlı başlangıç ve bitiş anlarını milisaniye, sepet alt sınırını kuruş olarak saklar. Bağlı satırı olmayan eski kodlar sınırsız kalır. Türkiye saati UTC+3 olarak yorumlanır. Sunucu geçerliliği fiyat sorgusunda ve stok yazma işlemi içinde denetler. Süresi geçen kodlar etkin kod kotasından çıkar. Panel açık ve planlanmış kodlara öncelik vererek en fazla 120 kayıt getirir.

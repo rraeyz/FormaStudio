@@ -369,3 +369,7 @@ tests/customers.py üç motorda oranların kapatılması ve yedek dönüşünden
 423 Node testi ve tests/customers.py Chromium, Firefox ve WebKit senaryoları geçti. İki kupa ve bir tabağın bulunduğu siparişten tek kupa seçildi. Hatalı diziler, negatif veya fazla adetler, tümü sıfır seçim, başka kullanıcı ve ikinci başvuru reddedildi. Müşteri hesabındaki adet ve yönetim panelindeki tutar doğrulandı. [Mobil başvuru](docs/urun-iadesi.png)
 
 tests/return_limit.py önceki selection sütunu bulunmayan tabloyla yerel sunucuyu başlattı. %10 indirimli iki adet 650 TL üründen birinin iadesinde 650 TL ve 585,01 TL kayıtları reddedildi, 585 TL kaydı kabul edildi. Gerçek ödeme veya iade yapılmadı.
+
+### Kampanya sınırları
+
+424 Node testi geçti. Kontrollü sunucu saati ile başlangıç öncesi, tam başlangıç, bitiş öncesi ve bitiş anı sınandı. Eski sepetin siparişi reddedildi, stok değişmedi. Alt sınıra eşit ve bir kuruş eksik sepetler denendi. tests/coupons.py Chromium, Firefox ve WebKit ile 320, 390, 768 ve 1440 pikselde geçti. [Mobil panel](docs/kampanya.png)

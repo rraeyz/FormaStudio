@@ -4241,6 +4241,10 @@ async function runService(){
     CREATE TABLE IF NOT EXISTS coupons (
       code TEXT PRIMARY KEY, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 99),
       active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+    CREATE TABLE IF NOT EXISTS coupon_terms (
+      code TEXT PRIMARY KEY REFERENCES coupons(code) ON DELETE CASCADE,
+      starts INTEGER, ends INTEGER, minimum INTEGER NOT NULL CHECK(minimum>=0),
+      CHECK(ends IS NULL OR starts IS NULL OR starts<ends));
     CREATE TABLE IF NOT EXISTS vat_policy (
       id INTEGER PRIMARY KEY CHECK(id=1), goodsRate INTEGER CHECK(goodsRate BETWEEN 0 AND 100),
       shippingRate INTEGER CHECK(shippingRate BETWEEN 0 AND 100), revision INTEGER NOT NULL);
@@ -4345,12 +4349,26 @@ async function runService(){
     if(pricing)pricing.vat=savedVat.get(id);
     return pricing;
   }
-  const activeCoupon=db.prepare('SELECT percent FROM coupons WHERE active=1 AND code=?');
+  const couponSource=' FROM coupons LEFT JOIN coupon_terms USING(code) WHERE active=1';
+  const eligibleCoupon=db.prepare('SELECT percent,minimum'+couponSource+
+    ' AND code=? AND (starts IS NULL OR starts<=?) AND (ends IS NULL OR ends>?)');
+  function activeCoupon(code){
+    const now=Date.now();
+    return eligibleCoupon.get(code,now,now);
+  }
+  function campaignTime(value){
+    if(value===undefined||value==='')return null;
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return NaN;
+    const stamp=Date.parse(value+':00+03:00');
+    if(!Number.isFinite(stamp)||new Date(stamp+10800000).toISOString().slice(0,16)!==value)return NaN;
+    return stamp;
+  }
   const vatPolicy=db.prepare('SELECT goodsRate,shippingRate,revision FROM vat_policy WHERE id=1');
   const shippingPolicy=db.prepare('SELECT fee,threshold,revision FROM shipping_policy WHERE id=1');
   function priceOrder(lines,code,policy,tax){
     if(!lines.length||lines.some(i=>!Number.isSafeInteger(i.minor)||i.minor<1))return null;
-    const percent=code?activeCoupon.get(code)?.percent:0;
+    const coupon=code?activeCoupon(code):null;
+    const percent=coupon?.percent??0;
     if(code&&!percent)return null;
     let subtotal=0,discount=0;
     for(const i of lines){
@@ -4360,7 +4378,7 @@ async function runService(){
       discount+=off*i.qty;
       if(code)i.netMinor=i.minor-off;
     }
-    if(!Number.isSafeInteger(subtotal)||(code&&!discount))return null;
+    if(!Number.isSafeInteger(subtotal)||(code&&(!discount||subtotal<coupon.minimum)))return null;
     const net=subtotal-discount;
     const shipping=policy.fee?(policy.threshold&&net>=policy.threshold?0:policy.fee):null;
     const vat=includedVat(net,shipping,tax);
@@ -4636,9 +4654,17 @@ async function runService(){
             if(!/^[A-Z0-9_-]{3,24}$/.test(payload.id))return [422,{error:'Kod için 3–24 büyük Latin harfi, rakam, - veya _ kullan.'}];
             if(payload.command==='coupon'){
               if(!Number.isInteger(payload.percent)||payload.percent<1||payload.percent>99)return [422,{error:'İndirim yüzdesi 1–99 arasında tam sayı olmalı.'}];
-              if(db.prepare('SELECT count(*) AS n FROM coupons WHERE active=1').get().n>=100)return [409,{error:'Önce etkin bir kodu kapat.'}];
+              const starts=campaignTime(payload.starts),ends=campaignTime(payload.ends);
+              const {minimum=0}=payload;
+              if(!Number.isSafeInteger(minimum)||minimum<0||minimum>999999999)return [422,{error:'Alt sınır için geçerli bir TL tutarı gir.'}];
+              const now=Date.now();
+              if(Number.isNaN(starts)||Number.isNaN(ends)||ends!=null&&(ends<=now||starts!=null&&starts>=ends))
+                return [422,{error:'Tarihleri kontrol et. Bitiş, başlangıçtan ve şu andan sonra olmalı.'}];
+              if(db.prepare('SELECT count(*) AS n'+couponSource+' AND (ends IS NULL OR ends>?)').get(now).n>=100)
+                return [409,{error:'Önce etkin veya planlanmış bir kodu kapat.'}];
               if(!db.prepare('INSERT OR IGNORE INTO coupons(code,percent) VALUES(?,?)').run(payload.id,payload.percent).changes)
                 return [409,{error:'Daha önce kullanılmamış bir kod seç.'}];
+              if(starts!=null||ends!=null||minimum)db.prepare('INSERT INTO coupon_terms VALUES(?,?,?,?)').run(payload.id,starts,ends,minimum);
             }else if(!db.prepare('UPDATE coupons SET active=0 WHERE code=? AND active=1').run(payload.id).changes)
               return [409,{error:'Kod artık etkin değil.'}];
           }else if(payload.command==='threshold'){
@@ -4681,7 +4707,10 @@ async function runService(){
     const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all()
       .concat(owner?.history()||[]).sort((a,b)=>b.changed-a.changed).slice(0,50):undefined;
     const posts=blog&&publisher?Array.from(blog.posts.keys()):undefined;
-    const coupons=orders&&publisher?db.prepare('SELECT code,percent FROM coupons WHERE active=1 ORDER BY code').all():undefined;
+    const now=Date.now();
+    const coupons=orders&&publisher?db.prepare(`SELECT code,percent,starts,ends,minimum,
+      CASE WHEN ends<=? THEN 'expired' WHEN starts>? THEN 'scheduled' ELSE 'active' END AS state`+
+      couponSource+` ORDER BY state='expired',ends DESC,code LIMIT 120`).all(now,now):undefined;
     const shipping=coupons?shippingPolicy.get():undefined;
     const vat=coupons?vatPolicy.get():undefined;
     return json(200,{brand,user,vat,shipping,coupons,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
@@ -4864,7 +4893,7 @@ async function runService(){
         if(kind==='orders'&&shippingPolicy.get().revision!==policy.revision){
           db.exec('ROLLBACK');return changedShipping();
         }
-        if(code&&activeCoupon.get(code)?.percent!==pricing.percent){
+        if(code&&activeCoupon(code)?.percent!==pricing.percent){
           db.exec('ROLLBACK');return json(409,{couponInvalid:true,error:'Kod artık etkin değil.'});
         }
         if(accountCart&&!customers.matchesCart(customerOwner.id,data.cartVersion,items)){
@@ -6003,16 +6032,28 @@ function operatorUI(mountBlog){
         if(body?.command==='coupon')form.reset();
         form.onsubmit=e=>{
           e.preventDefault();
-          refresh({command:'coupon',id:$('couponCode').value.trim().toUpperCase(),percent:Number($('couponPercent').value)});
+          const price=/^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec($('couponMinimum').value.trim()||'0');
+          if(!price){$('status').textContent='Alt sınırı 250,50 biçiminde gir.';return;}
+          const minimum=Number(price[1])*100+Number((price[2]||'').padEnd(2,'0'));
+          refresh({command:'coupon',id:$('couponCode').value.trim().toUpperCase(),percent:Number($('couponPercent').value),
+            starts:$('couponStart').value,ends:$('couponEnd').value,minimum});
         };
         const list=$('couponList');
         if(list.dataset.state!==JSON.stringify(data.coupons)){
           list.dataset.state=JSON.stringify(data.coupons);
           list.replaceChildren();
           if(!data.coupons.length)list.append(el('p','Etkin indirim kodu yok.'));
-          for(const {code,percent} of data.coupons){
-            const row=el('p',code+' · %'+percent+' ');
-            row.append(control('Kodu kapat',()=>{
+          const date=n=>new Date(n).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+          for(const {code,percent,starts,ends,minimum,state} of data.coupons){
+            const row=el('div','');
+            const label={active:'Etkin',scheduled:'Planlandı',expired:'Süresi doldu'}[state];
+            row.append(el('strong',code+' · %'+percent),el('span',label));
+            const terms=[];
+            if(starts!=null)terms.push('Başlangıç '+date(starts));
+            if(ends!=null)terms.push('Bitiş '+date(ends));
+            if(minimum)terms.push('En az '+(minimum/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}));
+            if(terms.length)row.append(el('p',terms.join(' · ')));
+            if(state!=='expired')row.append(control('Kodu kapat',()=>{
               if(confirm(code+' kalıcı olarak kapatılsın mı?'))refresh({command:'retire',id:code});
             }));
             list.append(row);
@@ -6311,6 +6352,13 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #stock [data-state=empty] strong{color:#aa2828}
 #stock label:before{display:block;content:"";border-top:1px solid #d6e0df;margin:16px 0 10px}
 #stock article{overflow-wrap:anywhere}
+#coupons{padding:16px 0;margin-bottom:18px}
+#coupons summary{color:#0c574e}
+#newCoupon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:14px;margin:18px 0}
+#newCoupon input{display:block;width:100%;min-width:0;margin:6px 0 0}
+#newCoupon label{min-width:0}
+#couponList>div{padding:14px 0;border-top:1px solid #cedbd8;overflow-wrap:anywhere}
+#couponList span{margin-left:12px;color:#106458;font-weight:600}
 #inventory>p{margin-top:14px;color:#506264}
 [hidden]{display:none!important}
 #events{padding-inline-start:22px;max-height:46vh;overflow:auto}
@@ -6395,9 +6443,13 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <label>Ücretsiz kargo eşiği (TL, 0 ile kapalı)<input id="shippingThreshold" inputmode="decimal" required maxlength="10"></label>
 <button>Kargoyu kaydet</button></form><p id="shippingStatus" role="status"></p></details>
 <details id="coupons" hidden><summary>İndirim kodları</summary>
-<p>Her kod kapatılana kadar tekrar kullanılabilir. Kapanan kod yeniden açılamaz. İndirim her ürünün birim fiyatına uygulanır.</p>
+<p>Tarihler Türkiye saatine göredir. Boş bırakırsan kod hemen başlar ve sen kapatana kadar geçerlidir. Alt sınır indirim ve kargo öncesi ürün toplamına uygulanır.</p>
 <form class="tools" id="newCoupon"><label>Kod<input required id="couponCode" minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]{3,24}" placeholder="BAHAR15"></label>
-<label>İndirim yüzdesi<input required id="couponPercent" type="number" min="1" max="99"></label><button>Kod oluştur</button></form>
+<label>İndirim yüzdesi<input required id="couponPercent" type="number" min="1" max="99"></label>
+<label>Başlangıç (isteğe bağlı)<input type="datetime-local" id="couponStart"></label>
+<label>Bitiş (isteğe bağlı)<input type="datetime-local" id="couponEnd"></label>
+<label>Alt sınır (TL, isteğe bağlı)<input inputmode="decimal" id="couponMinimum" maxlength="10" placeholder="0,00"></label>
+<button>Kod oluştur</button></form>
 <div id="couponList"></div></details>
 <details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><p>Stok, belirlediğin sınıra veya altına düştüğünde burada uyarı görünür. 0 yalnızca tükenenleri işaretler.</p>
 <div class="tools"><input id="stockSearch" type="search" placeholder="Ürün veya stok kodu" aria-label="Stokta ara">

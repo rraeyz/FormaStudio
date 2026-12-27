@@ -148,7 +148,7 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 
 **Ürün varyantları — çalışıyor ve doğrulandı.** Bölüm bazında gruplama, arama ve renk filtresiyle uyumlu seçim, bağımsız fiyat ve stok. Otomatik renk ve beden kombinasyonu üretimi yok.
 
-**Yüzdelik indirim kodları — çalışıyor ve doğrulandı.** Yönetim paneli, misafir ve müşteri siparişi, geçmiş, yedekten dönüş ve yerel ödeme benzetimi. Takvim, kullanım kotası ve ürüne özel kampanyalar eksik.
+**Yüzdelik indirim kodları — çalışıyor ve doğrulandı.** Yönetim paneli, misafir ve müşteri siparişi, geçmiş, yedekten dönüş ve yerel ödeme benzetimi. Kullanım kotası ve ürüne özel kampanyalar eksik.
 
 **Kargo ücreti — çalışıyor ve doğrulandı.** Sipariş başına sabit tutar, indirim sonrası ücretsiz kargo eşiği, ödeme ve sipariş geçmişi. Bölge veya ağırlık bazlı fiyat ve taşıyıcı bağlantısı yok.
 
@@ -157,3 +157,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Harici kısmi geri ödeme kaydı — çalışıyor ve doğrulandı.** Bir iade talebine birden çok işlem kaydı girilebilir. Müşteri hesabında toplam görünür. Ürün satırı bazında iade başvurusu ve otomatik para transferi yok.
 
 **Ürün bazında iade başvurusu — çalışıyor ve doğrulandı.** Hesap sahibi tamamlanmış sipariş için tek talepte birden çok ürün ve adet seçebilir. Aynı sipariş için ikinci başvuru ve misafir başvurusu desteklenmiyor.
+
+**Planlanmış indirim kodları — çalışıyor ve doğrulandı.** Tarih aralığı, alt sınır, süresi dolan kodun reddi. Ürün bazında kampanya ve kullanım kotası açık.

@@ -196,3 +196,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Harici geri ödeme kayıtlarında kısmi tutar, tekrar kontrolü ve müşteri gizliliği.
 
 - [x] Sipariş satırlarıyla doğrulanan iade adedi ve yönetim panelinde kısmi başvuru görünümü.
+
+- [x] Türkiye saatiyle planlanmış indirim kodları ve asgari sepet tutarı.

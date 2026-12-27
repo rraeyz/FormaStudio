@@ -108,6 +108,19 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         expect(admin.locator("#records")).to_contain_text("KIS15")
         expect(admin.locator("#records")).to_contain_text("1.144,90")
         expect(admin.locator("#records")).to_contain_text("6,65")
+        admin.locator("#coupons summary").click()
+        admin.locator("#couponStart").fill("2090-05-01T09:00")
+        admin.locator("#couponEnd").fill("2090-05-05T18:00")
+        admin.locator("#couponMinimum").fill("250,50")
+        create("bahar")
+        expect(admin.locator("#couponList")).to_contain_text("Planlandı")
+        expect(admin.locator("#couponList")).to_contain_text("250,50")
+        for width in (320,390,768,1440):
+            admin.set_viewport_size({"width":width,"height":900})
+            assert admin.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        admin.set_viewport_size({"width":390,"height":900})
+        if os.getenv("FORMA_CAPTURE"):
+            admin.locator("#coupons").screenshot(path="/tmp/kampanya.png")
         assert not errors,errors
     finally:
         proc.terminate()

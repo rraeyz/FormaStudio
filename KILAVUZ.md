@@ -504,9 +504,13 @@ Aynı bölümde aynı **Varyant grubu** adına sahip en az iki yayımlanmış ü
 
 ### Sunuculu mağazada indirim kodları
 
-Site sahibi veya yönetici hesabıyla **İndirim kodları** bölümünü aç. Örneğin BAHAR15 ve 15 girip **Kod oluştur** düğmesine bas. 3–24 karakterlik kodda Latin harfleri, rakam, kısa çizgi veya alt çizgi kullan. Oran 1 ile 99 arasında bir tam sayı olmalı. En fazla 100 kod aynı anda etkin olabilir.
+Site sahibi veya yönetici hesabıyla **İndirim kodları** bölümünü aç. Örneğin BAHAR15 ve 15 girip **Kod oluştur** düğmesine bas. 3–24 karakterlik kodda Latin harfleri, rakam, kısa çizgi veya alt çizgi kullan. Oran 1 ile 99 arasında bir tam sayı olmalı. Etkin ve planlanan kodlar birlikte en fazla 100 olabilir.
 
-Kod, kapatılana kadar birden fazla siparişte kullanılabilir. **Kodu kapat** kalıcıdır. Eski siparişin tutarı korunur. Farklı bir oran için yeni kod oluştur.
+Başlangıç ve bitiş için Türkiye saatini kullan. Başlangıç dakikası dahildir. Bitiş dakikasına gelindiğinde kod kapanır. Tarihleri boş bırakırsan kod hemen başlar ve elle kapatana kadar geçerlidir. Alt sınır, kargo ve indirim öncesi ürün toplamına uygulanır. Örneğin 250,50 TL alt sınırında 250,50 TL tutan ürünler indirime uygundur. Sipariş gönderilirken kod tekrar kontrol edilir. Paneli yenileyerek güncel durumu görebilirsin.
+
+[Planlanmış kampanya](docs/kampanya.png)
+
+Kod geçerli olduğu sürece birden fazla siparişte kullanılabilir. **Kodu kapat** kalıcıdır. Eski siparişin tutarı korunur. Farklı bir oran için yeni kod oluştur.
 
 Müşteri sepette tek kod uygulayabilir. Tüm ürünlerin geçerli TL fiyatı olmalı. İndirim her birim için en yakın kuruşa yuvarlanır. Birim fiyat 1 kuruşun altına düşmez. İndirim toplamı sıfırsa kod uygulanmaz. Ürün veya miktar değişirse kodu yeniden uygula. Kodsuz devam etmek için alanı temizle.
 

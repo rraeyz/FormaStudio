@@ -222,3 +222,7 @@ Teslim alınan iadelerde önceden yapılmış harici geri ödemeler ayrı ayrı 
 ### İadede ürün seçimi
 
 Müşteri siparişindeki ürünleri ve iade edeceği adetleri seçebilir. Seçimler hem hesap geçmişinde hem yönetim panelinde görünür. Kısmi başvurular için indirimi hesaba katan bir kayıt sınırı uygulanır.
+
+### Planlı indirimler
+
+İndirim kodlarına başlangıç, bitiş ve sepet alt sınırı eklendi. Süresi dolan kodlar açık sepetlerde de yeniden kontrol edilir.

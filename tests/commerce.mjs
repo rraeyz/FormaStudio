@@ -23,7 +23,10 @@ async function launch(t,p,simulatePaid=false,expected=65000){
   for(const [name,value] of serverEntries(p)){
     const f=join(dir,name);mkdirSync(dirname(f),{recursive:true});writeFileSync(f,value);
   }
-  writeFileSync(join(dir,'fake.mjs'),`global.fetch=async(url,{body})=>{
+  writeFileSync(join(dir,'fake.mjs'),`import {existsSync,readFileSync} from 'node:fs';
+  const realTime=Date.now;
+  Date.now=()=>existsSync('clock.txt')?Number(readFileSync('clock.txt','utf8')):realTime();
+  global.fetch=async(url,{body})=>{
     if(url!=='https://www.paytr.com/odeme/api/get-token'||body.get('test_mode')!=='${simulatePaid?'0':'1'}'||body.get('payment_amount')!=='${expected}')throw Error();
     const basket=JSON.parse(Buffer.from(body.get('user_basket'),'base64'));
     if(basket.reduce((sum,[,price,qty])=>sum+Math.round(Number(price)*100)*qty,0)!==${expected})throw Error();
@@ -426,4 +429,31 @@ test('Dahil KDV fiyatı değiştirmez, yetki ve tarife sürümü korunur',async 
   const {requests}=await (await admin({...policy,revision:1,goodsRate:null,shippingRate:null})).json();
   assert.equal(requests[0].pricing.total,65000);
   assert.deepEqual(requests[0].pricing.vat,{goodsRate:20,shippingRate:0,goodsVat:10833,shippingVat:0});
+});
+
+test('Kampanya başlangıcı dahil, bitişi hariçtir ve açık sepet stoğu korur',async t=>{
+  const {admin,dir,url,stock}=await launch(t,shop());
+  const clock=time=>writeFileSync(join(dir,'clock.txt'),String(Date.parse('2031-04-01T'+time+'Z')));
+  clock('05:59:59');
+  const campaign={command:'coupon',id:'NISAN',percent:10,starts:'2031-04-01T09:00',ends:'2031-04-01T12:00',minimum:65000};
+  for(const invalid of [{starts:'2031-02-29T09:00'},{ends:campaign.starts},{minimum:-1},{minimum:1.5},{ends:'2031-03-30T11:00'}]){
+    assert.equal((await admin({...campaign,...invalid})).status,422);
+  }
+  const offer=await (await admin(campaign)).json();
+  assert.equal(offer.coupons[0].state,'scheduled');
+  const send=(coupon='NISAN',quote=true)=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'orders',items:[{id:'item0',qty:1}],name:'Alıcı',email:'test@example.test',coupon,quote,expectedTotal:58500,expectedDiscount:6500})});
+  assert.equal((await send()).status,422);
+  clock('06:00:00');
+  assert.equal((await (await send()).json()).total,58500);
+  assert.equal((await admin({...campaign,id:'LIMIT',minimum:65001})).status,200);
+  assert.equal((await send('LIMIT')).status,422);
+  clock('08:59:59');
+  assert.equal((await send()).status,200);
+  clock('09:00:00');
+  assert.equal((await send('NISAN',false)).status,409);
+  const panel=await (await admin()).json();
+  assert.ok(panel.coupons.every(c=>c.state==='expired'));
+  assert.equal(panel.requests.length,0);
+  assert.equal(stock()[0],1);
 });
