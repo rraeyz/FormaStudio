@@ -665,3 +665,9 @@ Bir varyantı güncellemek veya silmek önceki uygulamaları değiştirmez. Proj
 Bölümler sekmesinden **Kapak** veya **İletişim** bölümüne geç. **Bölüm biçimi** altında ortak ayarları belirle, ardından telefon ya da tablet için yalnız değiştirmek istediğin alanları doldur. Öğeler arası boşluk, esnek veya ızgaralı yerleşimde komşu öğeler arasındaki mesafeyi ayarlar. İletişim bilgileri site genelinde ortaktır. Bölüm biçimi sayfaya özeldir.
 
 ![Kapak varyantı önizlemesi](docs/kapak-varyanti.png)
+
+### Kapak düğmesi
+
+**Bölümler → Kapak → Kapak düğmesi biçimi** altında yazı, zemin, degrade, kenar ve gölge ayarlarını yapabilirsin. Klavye odağında düz, kesikli veya çift renkli gösterge seçebilirsin. Üzerine gelince yükselme efekti, ziyaretçi hareket azaltmayı seçtiğinde devre dışı kalır. Telefon ve tablet ayarları ayrı saklanır. Kapak varyantını kaydettiğinde düğmenin biçimi de kaydedilir.
+
+![Özelleştirilmiş kapak düğmesi](docs/kapak-dugmesi.png)

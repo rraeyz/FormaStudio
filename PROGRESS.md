@@ -444,3 +444,7 @@ editor.js, model.js, team.mjs, tests/site.mjs, tests/sections.py, tests/section_
 ## P2 · Kapak ve iletişim
 
 editor.js, engine.js, model.js, tests/section_styles.py, tests/site.mjs, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (445 geçti), tests/section_styles.py üç motorda, tests/browser.py ve tests/layouts.py Chromium üzerinde geçti. Özel alanlar mevcut bölüm veri yapısını kullanır. Sonraki adım kapak düğmesi için bağımsız tipografi, renk, etkileşim ve odak ayarlarını eklemek.
+
+## P2 · Kapak düğmesi
+
+editor.js, engine.js, model.js, tests/section_styles.py, tests/site.mjs, belgeler ve dağıtımlar değişti. node avif/build.mjs, node --test test.mjs tests/*.mjs (446 geçti), tests/section_styles.py üç tarayıcıda geçti. Denetçi bileşeni ayrı izin listeleri kullanır. Sonraki adım gerçek dosya sistemi doluluğunu yalıtılmış Docker tmpfs üzerinde test etmek.

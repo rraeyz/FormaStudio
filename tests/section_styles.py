@@ -75,6 +75,25 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as
         field("Başlık boyutu").fill(str(mobile))
         expect(heading).to_have_css("font-size",f"{mobile}px")
         device.select_option("base")
+        if name=="Kapak":
+            panel.locator("summary").click()
+            action=page.locator(".action-inspector")
+            action.locator("summary").click()
+            def setting(label):
+                if label in ("Klavye odağı","Üzerine gelince","Kapak düğmesi biçim aralığı"):
+                    return action.get_by_role("combobox",name=label,exact=True)
+                return action.get_by_label(label,exact=True)
+            setting("Zemin rengi").fill("#143b40")
+            setting("Yazı rengi").fill("#ffffff")
+            setting("Yazı boyutu").fill("19")
+            setting("Köşe yarıçapı").fill("8")
+            setting("Klavye odağı").select_option("dashed")
+            setting("Üzerine gelince").select_option("lift")
+            setting("Geçiş süresi (ms)").fill("150")
+            setting("Kapak düğmesi biçim aralığı").select_option("phone")
+            setting("Yazı boyutu").fill("15")
+            expect(page.frame_locator("#preview").locator("#intro .action")).to_have_css("font-size","15px")
+            setting("Kapak düğmesi biçim aralığı").select_option("base")
         click("Bölüm varyantları")
         page.get_by_label("Varyant adı").fill("Sade")
         click("Mevcut görünümü kaydet")
@@ -113,9 +132,25 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as
 
     def check_output():
         assert "Özel Torna düzeni" not in output.content()
+        action=output.locator("#intro .action")
+        expect(action).to_have_css("background-color","rgb(20, 59, 64)")
+        expect(action).to_have_css("border-radius","8px")
+        output.keyboard.press("Tab")
+        action.focus()
+        expect(action).to_have_css("outline-style","dashed")
+        output.keyboard.press("Tab")
+        output.emulate_media(reduced_motion="reduce")
+        action.hover()
+        expect(action).to_have_css("translate","none")
+        output.emulate_media(reduced_motion="no-preference")
+        action.hover()
+        expect(action).to_have_css("translate","0px -4px")
+        if os.getenv("FORMA_CAPTURE"):
+            output.locator("#intro").screenshot(path="/tmp/kapak-dugmesi.png")
         section=output.locator("#part-1")
         for width in [320,360,390,430,680,681,768,1024,1025,1280,1440,1920]:
             output.set_viewport_size({"width":width,"height":860})
+            expect(action).to_have_css("font-size","15px" if width<=680 else "19px")
             size=25 if width<=680 else 36 if width<=1024 else 48
             expect(section.locator("h2")).to_have_css("font-size",f"{size}px")
             expect(section).to_have_css("border-radius","16px")

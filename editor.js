@@ -689,7 +689,9 @@ function blockPanel(p,q){
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
   if(b.placement!=='free')panel.append(button('Bölüm varyantları',()=>variantDialog(sheet().blocks[selected],edit),'wide'));
   if(b.kind==='intro'||b.kind==='contact'){
-    panel.append(sectionInspector(edit),...(b.kind==='intro'?heroFields():contactFields()));
+    panel.append(sectionInspector(edit));
+    if(b.kind==='intro')panel.append(sectionInspector(edit,true),...heroFields());
+    else panel.append(...contactFields());
     return;
   }
   if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
@@ -1300,7 +1302,7 @@ function variantDialog(block,edit){
     active=options[Number(value)-1];
     const item={...resolveSection(project,block)};
     delete item.recordSource;
-    if(active)Object.assign(item,{sectionStyle:undefined},active.look);
+    if(active)Object.assign(item,{sectionStyle:undefined,actionStyle:undefined},active.look);
     preview.replaceChildren(sectionFrame(active?.name||block.title,item));
     use.disabled=!active||block.locked;
     replace.disabled=remove.disabled=!active;
@@ -1334,17 +1336,20 @@ function compareSection(b,edit){
   display(alternatives[0],options.children[1]);
   showDialog('Bölüm düzenini karşılaştır',options,preview,apply);
 }
-function sectionInspector(edit){
-  const box=el('details','','options card-inspector section-inspector');
+function sectionInspector(edit,action=false){
+  const property=action?'actionStyle':'sectionStyle';
+  const clean=action?cleanActionStyle:cleanSectionStyle;
+  const title=action?'Kapak düğmesi':'Bölüm';
+  const box=el('details','','options card-inspector '+(action?'action-inspector':'section-inspector'));
   const fields=el('div','','card-fields'),status=el('p');
   status.setAttribute('role','status');
   let device='base';
-  const styles=()=>cleanSectionStyle(sheet().blocks[selected].sectionStyle);
-  const reset=button('Bölüm aralığını sıfırla',()=>{
+  const styles=()=>clean(sheet().blocks[selected][property]);
+  const reset=button(title+' aralığını sıfırla',()=>{
     write({});
     populate();
   },'wide');
-  const picker=select('Bölüm biçim aralığı',device,cardDevices,value=>{
+  const picker=select(title+' biçim aralığı',device,cardDevices,value=>{
     device=value;
     const width={base:'100%',tablet:'768px',phone:'390px'}[device];
     document.querySelector('[data-width="'+width+'"]')?.click();
@@ -1357,11 +1362,11 @@ function sectionInspector(edit){
     populate();
   });
   function write(scope,key){
-    const next=cleanSectionStyle({...styles(),[device]:scope});
+    const next=clean({...styles(),[device]:scope});
     edit(block=>{
-      if(Object.keys(next).length)block.sectionStyle=next;
-      else delete block.sectionStyle;
-    },'section-style-'+selected+'-'+device+'-'+(key||'reset'));
+      if(Object.keys(next).length)block[property]=next;
+      else delete block[property];
+    },property+'-'+selected+'-'+device+'-'+(key||'reset'));
     reset.disabled=!next[device];
     const effective={...next.base,...next[device]};
     const ratio=cardContrast(effective);
@@ -1392,12 +1397,12 @@ function sectionInspector(edit){
       };
       const pair=el('div','','color-pair');pair.append(row,swatch);fields.append(pair);
     }
-    const names={fill:'Zemin türü',font:'Başlık yazı tipi',align:'Metin hizası',placement:'Bölüm konumu',borderStyle:'Kenar çizgisi',shadow:'Gölge'};
-    for(const [key,choices] of Object.entries(sectionChoices)){
+    const names={hover:'Üzerine gelince',focusRing:'Klavye odağı',fill:'Zemin türü',font:action?'Düğme yazı tipi':'Başlık yazı tipi',align:'Metin hizası',placement:'Bölüm konumu',borderStyle:'Kenar çizgisi',shadow:'Gölge'};
+    for(const [key,choices] of Object.entries(action?actionChoices:sectionChoices)){
       const fallback=base[key]?'Ortak · '+choices[base[key]]:'Varsayılan';
       fields.append(select(names[key],scope[key]||'',{'':fallback,...choices},v=>set(key,v)));
     }
-    for(const [key,title] of Object.entries(sectionNumbers)){
+    for(const [key,title] of Object.entries(action?actionNumbers:sectionNumbers)){
       const [min,max]=cardBounds[key]||[0,64];
       const label=key==='gap'&&['intro','contact'].includes(sheet().blocks[selected].kind)?'Öğeler arası boşluk':title;
       const row=field(label,scope[key]??'',v=>{
@@ -1409,7 +1414,7 @@ function sectionInspector(edit){
       fields.append(row);
     }
   }
-  box.append(el('summary','Bölüm biçimi'),picker,el('p','Boş alanlar ortak görünümü izler. Ölçüler aksi belirtilmedikçe piksel cinsindendir.'),fields,status,reset);
+  box.append(el('summary',title+' biçimi'),picker,el('p','Boş alanlar ortak görünümü izler. Ölçüler aksi belirtilmedikçe piksel cinsindendir.'),fields,status,reset);
   box.ontoggle=()=>{if(box.open&&box.isConnected)populate();};
   return box;
 }

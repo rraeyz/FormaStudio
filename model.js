@@ -639,7 +639,8 @@ function box(r){
 }
 function styling(b){
   const sectionStyle=cleanSectionStyle(b.sectionStyle);
-  return {...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+  const actionStyle=b.kind==='intro'?cleanActionStyle(b.actionStyle):{};
+  return {...(Object.keys(actionStyle).length?{actionStyle}:{}),...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
@@ -685,16 +686,28 @@ const sectionChoices={fill:{solid:'Düz renk',linear:'Doğrusal degrade'},font:{
   borderStyle:{solid:'Düz',dashed:'Kesikli',dotted:'Noktalı',double:'Çift'},
   shadow:{none:'Yok',soft:'Hafif',deep:'Belirgin',hard:'Keskin'}};
 const sectionColors={color:'Yazı',background:'Zemin',gradientEnd:'Degrade bitiş',stroke:'Kenar'};
+const actionNumbers={title:'Yazı boyutu',weight:'Yazı kalınlığı',tracking:'Harf aralığı',titleLeading:'Satır aralığı (%)',
+  padding:'İç boşluk',radius:'Köşe yarıçapı',border:'Kenar kalınlığı',marginTop:'Üst dış boşluk',
+  gradientAngle:'Degrade açısı',transitionMs:'Geçiş süresi (ms)'};
+const actionChoices={fill:sectionChoices.fill,font:sectionChoices.font,borderStyle:sectionChoices.borderStyle,
+  shadow:sectionChoices.shadow,hover:{none:'Yok',lift:'Yüksel',outline:'Çerçeve'},
+  focusRing:{solid:'Düz',dashed:'Kesikli',contrast:'Çift renk'}};
+function cleanActionStyle(input){
+  return cleanElementStyle(input,actionNumbers,actionChoices);
+}
 function cleanSectionStyle(input){
+  return cleanElementStyle(input,sectionNumbers,sectionChoices);
+}
+function cleanElementStyle(input,numbers,choices){
   if(!input)return {};
   const result={},styles=cleanCardStyle(input);
   for(const device of Object.keys(cardDevices)){
     const scope={};
     for(const [key,value] of Object.entries(styles[device]||{})){
-      if(Object.hasOwn(sectionNumbers,key)||Object.hasOwn(sectionChoices,key)||Object.hasOwn(sectionColors,key))scope[key]=value;
+      if(Object.hasOwn(numbers,key)||Object.hasOwn(choices,key)||Object.hasOwn(sectionColors,key))scope[key]=value;
     }
     const gap=input[device]?.gap;
-    if(Number.isInteger(gap)&&gap>=0&&gap<=64)scope.gap=gap;
+    if(Object.hasOwn(numbers,'gap')&&Number.isInteger(gap)&&gap>=0&&gap<=64)scope.gap=gap;
     if(Object.keys(scope).length)result[device]=scope;
   }
   return result;
@@ -750,7 +763,7 @@ function sectionVariants(input){
     if(typeof kind!=='string'||!Object.hasOwn(kinds,kind)||
        typeof variant.name!=='string'||!variant.look||typeof variant.look!=='object')continue;
     const name=variant.name.trim().slice(0,60),key=kind+'/'+name.toLocaleLowerCase('tr-TR');
-    const look=sectionLook(variant.look);
+    const look=sectionLook({...variant.look,kind});
     if(!name||seen.has(key)||look.placement==='free')continue;
     seen.add(key);
     output.push({kind,name,look});
@@ -762,6 +775,7 @@ function applySectionVariant(block,variant){
   const [saved]=sectionVariants([variant]);
   if(!saved)return false;
   delete block.sectionStyle;
+  delete block.actionStyle;
   Object.assign(block,saved.look);
   return true;
 }

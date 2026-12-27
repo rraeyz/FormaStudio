@@ -249,3 +249,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] İçerikten bağımsız bölüm varyantları ve yerleşim kilidi denetimi.
 
 - [x] Kapak ve iletişimde cihaza göre görünüm ve varyant yönetimi.
+
+- [x] Kapak düğmesi biçimi, cihaza özel değerler ve azaltılmış hareket.

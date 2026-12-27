@@ -140,7 +140,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 1–5 · Temel ve mimari | Yerel proje, SQLite, yedek, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, şablon, müşteri, medya ve etkinlik | Ekip ve yerel çalışma alanının aynı merkezde yönetimi, müşteri teslimi ve yetki akışlarının bütünleşik testi |
 | 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Son sürümde rol geçişlerinin toplu regresyonu |
-| 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Alt öğe düzeyinde ek biçim kontrolleri |
+| 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Kapak düğmesi dışındaki alt öğe biçim kontrolleri |
 | 9 · Tasarım | 24 sektör, üçer başlangıç ve tasarım favorileri | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
 | 11 · Site paneli | Talepler, stok, blog, hesap ve kampanya | Editörsüz sayfa, menü, medya ve katalog yönetimi, yedek dönüşü arayüzü |

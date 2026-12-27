@@ -756,3 +756,18 @@ test('Kapak ve iletişim biçimleri kendi başlıklarını ve kapsayıcıların�
   assert.ok(html.includes('#content>#intro{gap:21px}'));
   assert.ok(html.includes('#content>#contact{gap:21px}'));
 });
+
+test('Kapak düğmesi yalnızca izinli değerleri alır ve bölüm varyantına taşınır',()=>{
+  const p=fresh(7);
+  const actionStyle={base:{title:19,hover:'lift',focusRing:'dashed',gap:20,rotation:20,color:'red;display:none'},phone:{title:15}};
+  for(const b of p.pages[0].blocks)b.actionStyle=actionStyle;
+  p.sectionVariants=[{kind:'intro',name:'Sade',look:{actionStyle}}];
+  const copy=verifyProject(p);
+  const intro=copy.pages[0].blocks.find(b=>b.kind==='intro');
+  assert.deepEqual(JSON.parse(JSON.stringify(intro.actionStyle)),{base:{title:19,hover:'lift',focusRing:'dashed'},phone:{title:15}});
+  assert.deepEqual(copy.sectionVariants[0].look.actionStyle,intro.actionStyle);
+  for(const b of copy.pages[0].blocks)if(b!==intro)assert.ok(!b.actionStyle);
+  const html=render(copy);
+  assert.ok(html.includes('#content>#intro>.copy>.action:focus-visible{outline:3px dashed'));
+  assert.ok(!html.includes('red;display:none'));
+});

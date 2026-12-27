@@ -477,3 +477,7 @@ tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının 
 ### Kapak ve iletişim biçimleri
 
 445 Node testi geçti. tests/section_styles.py üç tarayıcıda kapak ve iletişim varyantlarının aynı adla saklanmasını, tek bölüm önizlemesini, yedek aktarımını, dört çıktıda 12 genişlikte başlık boyutlarını ve öğeler arası boşluğu doğruladı. Chromium üzerinde tests/browser.py geçti, tests/layouts.py 792 kontrolde taşma bulmadı.
+
+### Kapak düğmesi
+
+446 Node testi geçti. tests/section_styles.py Chromium, Firefox ve WebKit üzerinde ortak ve mobil yazı boyutunu, köşeleri, zemin rengini, klavye odağını, azaltılmış hareketi ve normal yükselme efektini JSON aktarımından sonra dört çıktı türünde doğruladı.

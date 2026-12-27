@@ -302,3 +302,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - İçerik bölümlerinde adlandırılmış görünümler kaydedilebilir, önizlenebilir, güncellenebilir ve silinebilir.
 
 - Kapak ve iletişime cihaza göre bölüm biçimi, tek bölüm önizlemesi ve adlandırılmış varyantlar eklendi.
+
+- Kapak düğmesi için ayrı yazı, zemin, kenar, gölge, klavye odağı, hareket ve geçiş süresi ayarları eklendi.
