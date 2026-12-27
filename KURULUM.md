@@ -316,3 +316,7 @@ Hizmeti durdurup işletme veritabanı, yanındaki `.owner.sqlite` dosyası ve gi
 6. /panel.html üzerinden sahip girişi, çıkış ve yeni daveti doğrula. Kullanıcı işlemlerini açmadan önce yedek dönüşünü ayrı bir dizinde dene. Sorunda hizmeti durdur, önceki paket ve eşleşen veritabanlarıyla gizli ayarları birlikte geri al. Sahip parolasını yenilemek için yayını durdurup özgün yerel ayarlarla yalnızca 127.0.0.1 üzerinde yerel kurtarmayı kullan. Aynı verilerle iki sunucu başlatma.
 
 Bu yöntem doğrudan Node.js içindir. Hazır Compose ayarları parolalı paneli otomatik etkinleştirmez.
+
+### Hesap sepeti ve yedekler
+
+Müşteri hesaplarının etkin olduğu sunuculu pakette customer_carts tablosu ilk başlatmada oluşturulur. Yeni bir hizmet veya bağımlılık gerekmez. Mevcut sitenin veritabanını önce yedekle. Site yedeği sepet kayıtlarını da içerir. Misafir sepetleri tarayıcıya özeldir. Ürün kodlarını sabit tut. Başka bir ürün için eski kodu kullanma.

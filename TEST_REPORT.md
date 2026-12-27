@@ -329,3 +329,9 @@ Node 416/416 geçti. tests/inspector.py Chromium, Firefox ve WebKit'te iki kart�
 ### Mobil kart fotoğrafları
 
 419 Node testi geçti. tests/media.py Chromium, Firefox ve WebKit ile AVIF girişi, kart kopyası, geri alma, yineleme, yeniden açma, ana fotoğrafı değiştirme ve kopyayı kaldırmayı doğruladı. İndirilen HTML 320, 390, 680, 681 ve 1440 pikselde beklendiği gibi kaynak değiştirdi. Taze tarayıcı bağlamında statik ZIP ve kaynak ZIP ayrı sunuldu. Her iki pakette 390 pikselde yalnız küçük kart dosyası istendi. 1280 piksele geçişte büyük dosya yüklendi.
+
+### Hesap sepeti
+
+419 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit'te iki ayrı profilde aynı hesabı, farklı müşterilerin ayrımını, misafir sepetine dönüşü, miktar sınırını, eski sürümle yazma ve sipariş reddini, bağlantı kesintisi sonrası yüklemeyi ve SQLite yedeğinden dönüşü doğruladı. Çakışma görüntüsü docs/hesap-sepeti.png içinde.
+
+tests/cart_payment.py yerel HTTP üzerinden üretilen sunucuyu çalıştırdı. Ödeme sağlayıcısına giden çağrı test sürecinde değiştirildi. Başlangıç kesintisinde stok ve sepet geri döndü. İkinci kesintide eşzamanlı sepet değişikliği korundu. Yeni sipariş test belirteciyle beklemeye geçti. Gerçek ödeme veya dış ağ çağrısı yapılmadı.

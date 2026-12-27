@@ -103,7 +103,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert a.request.get(url+"/api/customer?page=1").json()["orders"] == []
         old.get_by_label("Kayıtlı teslimat adresi").select_option(index=0)
         old.close()
+        def basket(tab):
+            return tab.request.get(url+"/api/customer?cart=1").json()["cart"]
+        assert basket(a)["items"][0]["qty"]==1
         ref_a = order(a,first,deliver=True)
+        assert not basket(a)["items"]
         account(b,second,True)
         ref_b = order(b,second)
         for page,own,other in [(a,ref_a,ref_b),(b,ref_b,ref_a)]:
@@ -217,6 +221,65 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert a.request.get(url+"/api/customer?page=1").json()=={"customer":None}
         account(a,first,False)
         expect(a.locator("#orders")).to_contain_text(ref_a)
+        # İki ayrı tarayıcı profili, aynı müşteri. Misafir sepeti birleşmemeli.
+        device=browser.new_page(viewport={"width":360,"height":850})
+        device.goto(url)
+        device.locator("[data-buy]").nth(1).click()
+        expect(device.locator("#cart-count")).to_have_text("Sepet (1)")
+        account(device,first,False)
+        device.goto(url)
+        expect(device.locator("#cart-status")).to_contain_text("Hesap sepeti")
+        expect(device.locator("#basket")).to_contain_text("Sepet boş")
+        device.locator("[data-buy]").first.click()
+        expect(device.locator("#cart-status")).to_contain_text("kaydedildi")
+        assert len(basket(a)["items"])==1 and not basket(b)["items"]
+        a.goto(url)
+        expect(a.locator("#cart-count")).to_have_text("Sepet (1)")
+        stored=basket(a)
+        key=a.request.get(url+"/api/customer").json()["customer"]["id"]
+        payload=dict(customer=key,version=stored["version"],items=stored["items"])
+        api=url+"/api/customer/cart"
+        origin={"Origin":url}
+        assert b.request.post(api,headers=origin,data=payload).status==401
+        assert a.request.post(api,headers={"Origin":"https://other.example"},data=payload).status==403
+        for items in [stored["items"]*2,[dict(id="urun0",qty=100)],[dict(id="yok",qty=1)]]:
+            assert a.request.post(api,headers=origin,data={**payload,"items":items}).status==422
+        assert basket(a)==stored
+        stale_page=a.context.new_page()
+        stale_page.goto(url)
+        expect(stale_page.locator("#cart-count")).to_have_text("Sepet (1)")
+        device.locator("[data-buy]").first.click()
+        expect(device.locator("#cart-status")).to_contain_text("kaydedildi")
+        expect(device.locator("#cart-count")).to_have_text("Sepet (2)")
+        stock=a.request.get(url+"/api/catalog").json()
+        with a.expect_response(url+"/api/requests") as stale:
+            a.locator("#place").click()
+        assert stale.value.status==409
+        assert a.request.get(url+"/api/catalog").json()==stock
+        expect(a.locator("#cart-status")).to_contain_text("Güncel sepeti kontrol")
+        expect(a.locator("#basket")).to_contain_text("× 2")
+        stale_page.locator("[data-buy]").nth(1).click()
+        expect(stale_page.locator("#cart-status")).to_contain_text("başka bir yerde")
+        expect(stale_page.locator("#basket")).to_contain_text("× 2")
+        stale_page.close()
+        assert len(basket(a)["items"])==1
+        if os.getenv("FORMA_CAPTURE"):
+            a.locator('form[data-kind="orders"]').screenshot(path="/tmp/hesap-sepeti.png")
+        a.route("**/api/customer/cart",lambda route:route.abort())
+        a.locator("[data-buy]").first.click()
+        expect(a.locator("#cart-status")).to_contain_text("doğrulanamadı")
+        expect(a.locator("#place")).to_be_disabled()
+        a.unroute("**/api/customer/cart")
+        a.get_by_role("button",name="Sepeti yeniden yükle").click()
+        expect(a.locator("#cart-count")).to_have_text("Sepet (2)")
+        expect(a.locator("#place")).to_be_enabled()
+        device.goto(url+"/hesabim.html")
+        device.locator("#logout").click()
+        expect(device.locator("#login")).to_be_visible()
+        device.goto(url)
+        expect(device.locator("#cart-count")).to_have_text("Sepet (1)")
+        expect(device.locator("#basket")).not_to_contain_text("Kum kupa")
+        device.close()
         subprocess.run(["node","server.mjs","backup","saved.sqlite"],cwd=root,env=env,check=True)
     env["FORMA_DB"]=str(root/"restored.sqlite")
     subprocess.run(["node","server.mjs","restore","saved.sqlite"],cwd=root,env=env,check=True)
@@ -228,6 +291,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         account(a,first,False)
         expect(a.locator("#orders")).to_contain_text(ref_a)
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
+        assert basket(a)["items"][0]["qty"]==2
         expect(a.locator("#orders")).not_to_contain_text(ref_b)
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]

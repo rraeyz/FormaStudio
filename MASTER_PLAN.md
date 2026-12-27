@@ -99,7 +99,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Kartlardan ayrıntı sayfaları, benzersiz adresler ve site haritası üretme.
 - [x] Aynı proje içindeki kart bölümleri için ortak kaynak, bağlantıyı ayırma ve tek ayrıntı adresi.
 - [ ] Sunucu tabanlı dinamik koleksiyonlar ve sektör modülleri.
-- [ ] Ürün detayları, varyant, hesaplı sepet, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
+- [x] Hesaba bağlı sepet, cihazlar arası sürüm kontrolü, misafir ayrımı ve ödeme kesintisinden dönüş.
+- [ ] Ürün detayları, varyant, kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim
 - [ ] İsteğe bağlı hareket, yerel 3B varlıklar, medya ve bağımlılık optimizasyonu.

@@ -143,3 +143,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Bağlı kart biçimleri — çalışıyor ve doğrulandı.** Çoklu uygulama, proje genelinde güncelleme, bağımsız kopya, ayırma, silme, yedekten dönüş. Projeler arası bağlantı yok.
 
 **Mobil kart fotoğrafları — çalışıyor ve doğrulandı.** 960 piksel ve ana görsel arasında kaynak seçimi. AVIF girişi destekleniyor. AVIF çıktı kodlayıcısı eklenmedi.
+
+**Hesaba bağlı sepet — çalışıyor ve doğrulandı.** Sunuculu mağaza, iki profil, oturum ayrımı, eski sipariş reddi, yedek dönüşü ve yerel sahte ödeme sağlayıcısı. Canlı ödeme denenmedi.

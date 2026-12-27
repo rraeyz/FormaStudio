@@ -82,7 +82,7 @@ Kapak ve iletişim her sayfada bulunur. Takvim, menü, hizmet kartları, galeri,
 | `node server.mjs cancel ID` | Talebi iptal eder ve kapasiteyi açar. |
 | `node server.mjs complete ID` | Talebi kapatır. |
 
-Aynı sekmedeki sayfalar ve yenilemeler arasında sepet sessionStorage ile korunur. Tarayıcı depolamayı engellerse yalnızca mevcut sayfada çalışır. Kabul edilen siparişten sonra sepet temizlenir. PayTR ekranının açılması ödemenin tamamlandığı anlamına gelmez. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. PayTR modunda sunucu imzalı sonuçları denetler. Ürün koduyla stok takibi ve yönetim panelinden stok güncellemesi yapılabilir.
+Misafir sepeti aynı sekmedeki sayfalar ve yenilemeler arasında sessionStorage ile korunur. Tarayıcı depolamayı engellerse yalnızca mevcut sayfada çalışır. Kabul edilen siparişten sonra sepet temizlenir. PayTR ekranının açılması ödemenin tamamlandığı anlamına gelmez. Sipariş talepleri sunucudaki ürün bilgileriyle saklanır. Müşterilere e-posta ile işletme yanıt verir. PayTR modunda sunucu imzalı sonuçları denetler. Ürün koduyla stok takibi ve yönetim panelinden stok güncellemesi yapılabilir.
 
 İnternet yayını yapılmadı. Kendi sunucunda kullanmak için paketteki KURULUM.txt dosyasına bak. Kök alan adı, HTTPS ters vekil, PUBLIC_ORIGIN ayarı, veri saklama ve silme süreçleri, yedekleme, spam ve erişim kontrolü işletmenin sorumluluğundadır. Üretim öncesi gerçek alan adında ve cihazlarda tekrar test et.
 
@@ -475,3 +475,11 @@ Bir örnek kartın görünümünü düzenleyip **Uygula** düğmesine bas. O kar
 **Bölümler** menüsünde bir kartın bulunduğu bölümü aç. Fotoğraf ekledikten sonra **Kart için mobil kopya oluştur** düğmesini kullan. Uzun kenarı 960 pikseli geçen görsellerden daha küçük bir dosya üretilebilirse kopya kaydedilir. Karttaki açıklama ve odak iki boyutta da kullanılır. Telefon sınırı kartın ekran ayarından, yoksa sitenin ayarından gelir. Varsayılan sınır 680 pikseldir.
 
 **Mobil kopyayı kaldır** ile yalnızca ek boyutu silersin. Ana fotoğrafı değiştirmek veya kırpmak önceki mobil kopyayı kaldırır. Yeni fotoğraf için kopyayı tekrar oluşturabilirsin. Tek HTML iki boyutu da içerir. Ayrı görsel dosyalarının ekran genişliğine göre yüklenmesi için ZIP çıktısını kullan.
+
+### Müşteri hesabıyla alışverişe devam etme
+
+Hesaplar açık olan mağazada giriş yaptıktan sonra ürün ekle veya miktarını değiştir. **Sepet hesabına kaydedildi** mesajını bekle. Başka bir cihazda aynı hesaba girip mağazayı açtığında sepetin yüklenir. Misafir sepeti ayrı kalır. Çıkış yaptıktan sonra aynı sekmede misafir sepetine dönebilirsin.
+
+İki cihazda aynı anda işlem yaparsan eski değişiklik reddedilir ve güncel sepet gösterilir. Ürünleri kontrol edip işlemi yeniden yap. Bağlantı kesilirse **Sepeti yeniden yükle** ile sunucudaki son kayda dön. Sipariş gönderilene kadar stok ayrılmaz. Fiyatı veya adı değişen ürünlerin yeniden eklenmesi gerekebilir.
+
+[İki cihazdan değişiklik yapıldığında sepet](docs/hesap-sepeti.png)

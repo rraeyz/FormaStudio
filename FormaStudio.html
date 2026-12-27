@@ -4344,7 +4344,7 @@ async function runService(){
     else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
   }
-  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
+  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites,config.products):null;
   const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,panelRoles(config),blog?.posts):null;
   if(command==='init'||command==='owner-reset'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
@@ -4526,7 +4526,7 @@ async function runService(){
     };
     try{
       const url=new URL(req.url,'http://localhost');
-      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/return'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
+      if(customers&&(url.pathname==='/api/customer'||url.pathname==='/api/customer/cart'||url.pathname==='/api/customer/return'||url.pathname==='/api/customer/address'||url.pathname==='/api/customer/favorite'||url.pathname.startsWith('/api/auth/')))
         return await customers.route(req,res,url,json);
       if(url.pathname==='/api/owner'&&req.method==='GET')
         return json(200,{enabled:!!owner,active:!!owner&&!!(await owner.active(req))});
@@ -4627,6 +4627,7 @@ async function runService(){
         if(!customerOwner||customerOwner.id!==data.customer||customerOwner.email!==email.trim())
           return json(409,{error:'Hesap değişti. Sayfayı yenile ve sipariş bilgilerini kontrol et.'});
       }
+      const accountCart=customerOwner&&data.cartVersion!==undefined;
       const pay=config.paytr&&kind==='orders';
       const amount=pay?lines.reduce((sum,i)=>sum+i.minor*i.qty,0):0;
       if(pay){
@@ -4638,6 +4639,10 @@ async function runService(){
       const ref=randomUUID();
       db.exec('BEGIN IMMEDIATE');
       try{
+        if(accountCart&&!customers.matchesCart(customerOwner.id,data.cartVersion,items)){
+          db.exec('ROLLBACK');
+          return json(409,{error:'Sepet değişti. Güncel sepeti kontrol edip siparişi tekrar gönder.',cart:customers.readCart(customerOwner.id)});
+        }
         if(kind==='book'&&(typeof slot!=='string'||!available(slot.slice(0,10),config.duration,null,guests).includes(slot))){
           db.exec('ROLLBACK');return json(409,{error:'Bu saat uygun değil. Başka bir saat seç.'});
         }
@@ -4658,14 +4663,24 @@ async function runService(){
           }
           db.prepare('INSERT INTO delivery VALUES(?,?,?)').run(ref,address.address,address.phone);
         }
+        if(accountCart&&!customers.saveCart(customerOwner.id,data.cartVersion,[])){
+          db.exec('ROLLBACK');return json(409,{error:'Sepeti yenile ve tekrar dene.'});
+        }
         if(customerOwner)db.prepare('INSERT INTO customer_orders(ref,customer) VALUES(?,?)').run(ref,customerOwner.id);
         db.exec('COMMIT');
       }catch(e){db.exec('ROLLBACK');throw e;}
       if(pay){
-        try{return json(201,{ref,token:await checkout(ref,ip,lines,data,amount),test:mode==='1'});}
+        try{
+          const token=await checkout(ref,ip,lines,data,amount);
+          return json(201,{ref,token,test:mode==='1'});
+        }
         catch{
-          transaction(()=>finishPayment(db.prepare('SELECT * FROM payments WHERE ref=?').get(ref),false));
-          return json(502,{error:'Ödeme başlatılamadı. Lütfen tekrar dene.'});
+          transaction(()=>{
+            finishPayment(db.prepare('SELECT * FROM payments WHERE ref=?').get(ref),false);
+            if(accountCart)customers.saveCart(customerOwner.id,data.cartVersion+1,items);
+          });
+          return json(502,{error:'Ödeme başlatılamadı. Sepeti kontrol edip tekrar dene.',
+            ...(accountCart?{cart:customers.readCart(customerOwner.id)}:{})});
         }
       }
       return json(201,{ref});
@@ -4678,7 +4693,7 @@ async function runService(){
 
 
 // Serialized only for shops that opt into customer accounts.
-async function customerService(db,origin,catalog=[]){
+async function customerService(db,origin,catalog=[],allProducts=[]){
   const secret=process.env.FORMA_CUSTOMER_SECRET;
   if(!origin||new URL(origin).origin!==origin||
     !(/^https:\/\//.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))
@@ -4729,13 +4744,44 @@ async function customerService(db,origin,catalog=[]){
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE, sku TEXT NOT NULL,
     PRIMARY KEY(customer,sku))`);
   const saved=db.prepare('SELECT sku FROM customer_favorites WHERE customer=? ORDER BY rowid DESC');
+  db.exec(`CREATE TABLE IF NOT EXISTS customer_carts(
+    customer TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL, items TEXT NOT NULL)`);
+  const titles=new Map(allProducts.map(p=>[p.id,p.name+' · '+p.price]));
+  const stored=db.prepare('SELECT version,items FROM customer_carts WHERE customer=?');
+  const writeCart=db.prepare(`INSERT INTO customer_carts(customer,version,items) VALUES(?,1,?)
+    ON CONFLICT(customer) DO UPDATE SET version=version+1,items=excluded.items WHERE version=?`);
+  function readCart(owner){
+    const row=stored.get(owner);
+    if(!row)return {version:0,items:[]};
+    const original=JSON.parse(row.items);
+    const items=original.filter(item=>titles.get(item.id)===item.title);
+    return {version:row.version,items,...(items.length!==original.length?{changed:true}:{})};
+  }
+  function saveCart(owner,version,items){
+    if(!Number.isSafeInteger(version)||version<0||!Array.isArray(items)||items.length>100)return;
+    const seen=new Set(),lines=[];
+    for(const item of items){
+      if(!titles.has(item?.id)||seen.has(item.id)||!Number.isInteger(item.qty)||item.qty<1||item.qty>99)return;
+      seen.add(item.id);
+      lines.push({id:item.id,qty:item.qty,title:titles.get(item.id)});
+    }
+    const previous=readCart(owner);
+    if(previous.version!==version)return false;
+    return !!writeCart.run(owner,JSON.stringify(lines),version).changes;
+  }
+  function matchesCart(owner,version,items){
+    const saved=readCart(owner);
+    return version===saved.version&&items.length===saved.items.length&&
+      saved.items.every((item,i)=>item.id===items[i].id&&item.qty===items[i].qty);
+  }
   async function changeCustomerData(req,json,path){
     if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')
       return json(403,{error:'Site adresi doğrulanamadı.'});
     const chunks=[];
     let size=0;
     for await(const chunk of req){
-      if((size+=chunk.length)>4096)return json(413,{error:'İstek çok uzun.'});
+      if((size+=chunk.length)>(path==='/api/customer/cart'?16384:4096))return json(413,{error:'İstek çok uzun.'});
       chunks.push(chunk);
     }
     let data;
@@ -4744,6 +4790,12 @@ async function customerService(db,origin,catalog=[]){
     if(!current||current.id!==data?.customer)return json(401,{error:'Hesap değişti. Yeniden giriş yap.'});
     const {id,version,action}=data;
     const owner=current.id;
+    if(path==='/api/customer/cart'){
+      const changed=saveCart(owner,version,data.items);
+      if(changed===undefined)return json(422,{error:'Ürünleri ve miktarları kontrol et.'});
+      if(!changed)return json(409,{error:'Sepet başka bir yerde değişti. Güncel sepeti kontrol et.',cart:readCart(owner)});
+      return json(200,{cart:readCart(owner)});
+    }
     if(path==='/api/customer/return'){
       if(typeof id!=='string'||typeof data.reason!=='string'||!data.reason.trim()||data.reason.length>500)
         return json(422,{error:'İade nedenini en fazla 500 karakterle yaz.'});
@@ -4786,7 +4838,7 @@ async function customerService(db,origin,catalog=[]){
     return json(200,{ok:true});
   }
   async function route(req,res,url,json){
-    if(req.method==='POST'&&['/api/customer/address','/api/customer/favorite','/api/customer/return'].includes(url.pathname))
+    if(req.method==='POST'&&['/api/customer/address','/api/customer/favorite','/api/customer/return','/api/customer/cart'].includes(url.pathname))
       return changeCustomerData(req,json,url.pathname);
     if(mail?.verify&&req.method==='GET'&&url.pathname==='/api/auth/verify-email'){
       req.headers['x-shop-address']=req.socket.remoteAddress;
@@ -4806,6 +4858,7 @@ async function customerService(db,origin,catalog=[]){
     const {id,name,email}=current;
     const favorites=saved.all(id).map(({sku})=>products.get(sku)||{id:sku});
     const result={customer:{id,name,email,addresses:addresses.all(id),favorites}};
+    if(url.searchParams.has('cart'))result.cart=readCart(id);
     if(url.searchParams.has('page')){
       const page=Number(url.searchParams.get('page'));
       if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
@@ -4815,10 +4868,10 @@ async function customerService(db,origin,catalog=[]){
     }
     return json(200,result);
   }
-  return {route,user,selected};
+  return {route,user,selected,saveCart,matchesCart,readCart};
 }
 
-function customerCheckout(){
+function customerCheckout(lock,ready){
   const form=document.querySelector('form[data-kind="orders"]');
   if(!form)return;
   const link=document.createElement('a'),note=document.createElement('p');
@@ -4851,7 +4904,48 @@ function customerCheckout(){
       finally{button.disabled=false;}
     };
   }
+  const feedback=document.createElement('p');
+  feedback.id='cart-status';feedback.setAttribute('role','status');
+  const retry=document.createElement('button');
+  retry.type='button';retry.textContent='Sepeti yeniden yükle';retry.hidden=true;
+  retry.onclick=load;
+  form.querySelector('#basket').after(feedback,retry);
+  let generation=0;
+  const sync={
+    version:null,
+    replace(cart,text){
+      sync.version=cart.version;
+      ready(cart);
+      feedback.textContent=text;
+    },
+    async save(items){
+      const epoch=++generation;
+      feedback.textContent='Sepet kaydediliyor…';
+      lock();
+      try{
+        const res=await fetch('/api/customer/cart',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({customer:owner.value,version:sync.version,items})});
+        const data=await res.json();
+        if(epoch!==generation)return;
+        if(!data.cart)throw Error();
+        sync.replace(data.cart,res.ok?'Sepet hesabına kaydedildi.':data.error);
+      }catch{
+        if(epoch!==generation)return;
+        feedback.textContent='Sepet kaydı doğrulanamadı. Hesabındaki son sepeti yeniden yükle.';
+        retry.hidden=false;
+      }
+    },
+    complete(){
+      sync.version++;
+      feedback.textContent='Sepet boşaltıldı.';
+    }
+  };
   async function load(){
+    const epoch=++generation;
+    lock();
+    sync.version=null;
+    retry.hidden=true;
+    feedback.textContent='Sepet yükleniyor…';
     for(const button of buttons)button.hidden=true;
     label.hidden=true;
     choice.replaceChildren(new Option(paid?'Adresimi elle gireceğim':'Adres ekleme',''));
@@ -4864,8 +4958,16 @@ function customerCheckout(){
     link.textContent='Giriş yap veya hesap oluştur';
     note.textContent='Misafir olarak da sipariş verebilirsin.';
     try{
-      const {customer}=await (await fetch('/api/customer',{cache:'no-store'})).json();
-      if(!customer)return;
+      const response=await fetch('/api/customer?cart=1',{cache:'no-store'});
+      const {customer,cart}=await response.json();
+      if(epoch!==generation)return;
+      if(!response.ok)throw Error();
+      feedback.textContent='';
+      if(!customer){ready(null);return;}
+      sync.version=cart.version;
+      ready(cart);
+      feedback.textContent=cart.changed?'Ürün bilgileri değiştiği için bazı ürünler sepetten çıkarıldı.':
+        'Hesap sepeti · Misafir sepetin bu sekmede ayrı tutulur.';
       for(const button of buttons)bindFavorite(button,customer);
       link.textContent='Hesabım ve siparişlerim';
       label.hidden=!customer.addresses.length;
@@ -4879,9 +4981,15 @@ function customerCheckout(){
       owner.value=owner.defaultValue=customer.id;
       email.value=email.defaultValue=customer.email;email.readOnly=true;
       name.value=name.defaultValue=customer.name;
-    }catch{note.textContent='Hesap bilgisi alınamadı. Sipariş misafir olarak gönderilecek.';}
+    }catch{
+      if(epoch!==generation)return;
+      note.textContent='Hesap bilgisi alınamadı.';
+      feedback.textContent='Sepeti açmak için bağlantını kontrol et.';
+      retry.hidden=false;
+    }
   }
   window.addEventListener('pageshow',load);
+  return sync;
 }
 
 function customerUI(){
@@ -5893,12 +6001,12 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <nav id="pagination" hidden aria-label="Sayfalar"><button id="prev">Önceki</button> <span id="position" aria-live="polite"></span> <button id="next">Sonraki</button></nav>
 <div id="records"></div></section></main><script src="operator.js"><\/script></html>`;
 
-function visitor(products){
+function visitor(products,connect){
   const byId=id=>document.getElementById(id);
   const cart=new Map();
   const titles=new Map(products);
   const key='forma:cart:v1';
-  let sending=false;
+  let sending=false,syncing=!!connect,account;
   function restore(){
     try{
       const saved=JSON.parse(sessionStorage.getItem(key)||'[]');
@@ -5912,7 +6020,9 @@ function visitor(products){
       }
     }catch{/* Storage can be unavailable in private browsing. */}
   }
+  function cartItems(){return Array.from(cart,([id,line])=>({id,qty:line.qty}));}
   function persist(){
+    if(account?.version!=null){account.save(cartItems());return;}
     try{
       if(cart.size)sessionStorage.setItem(key,JSON.stringify(Array.from(cart,([id,line])=>({id,...line}))));
       else sessionStorage.removeItem(key);
@@ -5941,7 +6051,7 @@ function visitor(products){
     let invalid=false,count=0;
     for(const b of catalog){
       const id=b.dataset.buy;
-      b.disabled=sending||(cart.get(id)?.qty||0)>=limit(id)||(!cart.has(id)&&cart.size>=100);
+      b.disabled=syncing||sending||(cart.get(id)?.qty||0)>=limit(id)||(!cart.has(id)&&cart.size>=100);
     }
     for(const [id,line] of cart){
       const row=el('li',line.title+' × '+line.qty+' ');
@@ -5952,7 +6062,7 @@ function visitor(products){
       }
       for(const d of [-1,1]){
         const b=el('button',d===1?'+':'−');b.type='button';
-        b.disabled=sending||(d===1&&line.qty>=limit(id));
+        b.disabled=syncing||sending||(d===1&&line.qty>=limit(id));
         b.ariaLabel=line.title+(d===1?' artır':' azalt');
         b.onclick=()=>{
           line.qty=Math.min(line.qty+d,99);
@@ -5969,12 +6079,21 @@ function visitor(products){
     byId('total').textContent=total.length&&total.every(n=>Number.isFinite(n)&&n>0)?
       'Toplam '+(total.reduce((a,b)=>a+b,0)/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}):'';
     if(!cart.size)list.append(el('li','Sepet boş.'));
-    byId('place').disabled=sending||invalid||!cart.size;
+    byId('place').disabled=syncing||sending||invalid||!cart.size;
   }
   if(byId('basket')){
-    restore();showCart();refreshStock();
+    if(connect){
+      account=connect(()=>{syncing=true;showCart();},saved=>{
+        cart.clear();
+        if(saved){
+          for(const {id,title,qty} of saved.items)cart.set(id,{title,qty});
+        }else restore();
+        syncing=false;showCart();
+      });
+    }else restore();
+    showCart();refreshStock();
     window.addEventListener('pageshow',event=>{
-      if(event.persisted){restore();showCart();refreshStock();}
+      if(event.persisted){if(!connect)restore();showCart();refreshStock();}
     });
     for(const b of catalog)b.onclick=()=>{
       const id=b.dataset.buy;
@@ -6024,7 +6143,8 @@ function visitor(products){
       if(kind==='book'&&partySize)payload.guests=Number(partySize.value);
       if(kind==='orders'){
         if(sending||submit.disabled)return;
-        payload.items=Array.from(cart,([id,line])=>({id,qty:line.qty}));
+        payload.items=cartItems();
+        if(account?.version!=null)payload.cartVersion=account.version;
         sending=true;showCart();
       }
       submit.disabled=true;status.textContent='Gönderiliyor…';
@@ -6032,7 +6152,10 @@ function visitor(products){
         const res=await fetch(kind==='track'?'/api/track':'/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
         const info=await res.json();
         if(!res.ok){
-          status.textContent=info.error;
+          if(kind==='orders'&&account&&info.cart){
+            account.replace(info.cart,info.error);
+            status.textContent='';
+          }else status.textContent=info.error;
           if(res.status===409&&kind==='book')await slots();
           if(kind==='orders')await refreshStock();
           return;
@@ -6059,7 +6182,11 @@ function visitor(products){
           status.textContent=(info.test?'TEST · ':'')+'Ödeme bekleniyor. Sipariş kodu '+info.ref;
           form.closest('section').append(iframe);iframe.scrollIntoView();
         }
-        if(kind==='orders'){cart.clear();persist();showCart();await refreshStock();}
+        if(kind==='orders'){
+          cart.clear();
+          if(account?.version!=null)account.complete();else persist();
+          showCart();await refreshStock();
+        }
         if(kind==='book'){
           search++;
           hour.replaceChildren(new Option('Önce tarih seç',''));
@@ -6447,7 +6574,8 @@ function serverEntries(project){
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
-  entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');
+  entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+
+    (settings.customers?','+customerCheckout.toString():'')+');');
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('kur.mjs','await ('+localInstaller.toString()+')();');
   entries.set('denetle.mjs','await ('+checkPanel.toString()+')();');
@@ -6571,7 +6699,6 @@ Sürüm yenilerken mevcut veritabanını koru.`);
     config.files.push('hesabim.html','customer.js');
     entries.set('public/hesabim.html',customerHTML);
     entries.set('public/customer.js','('+customerUI.toString()+')();');
-    entries.set('public/visitor.js',entries.get('public/visitor.js')+'\n('+customerCheckout.toString()+')();');
     entries.set('customers.mjs',setupMail.toString()+'\nexport default '+customerService.toString());
     entries.set('package.json',JSON.stringify({private:true,type:'module',engines:{node:'>=24'},dependencies:{'better-auth':'1.7.32',nodemailer:'11.1.0'}},null,2));
     entries.set('config.json',JSON.stringify(config,null,2));

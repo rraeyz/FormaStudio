@@ -182,3 +182,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Bağlı kart biçimleri, ayırma ve JSON yedeğinden geri alma.
 
 - [x] Mobil kart kopyası ve bağımsız paketlerde görsel aktarımı.
+
+- [x] SQLite hesap sepeti, sürüm çakışması, bağlantı ve ödeme kesintisi testleri.

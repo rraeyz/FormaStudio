@@ -183,3 +183,9 @@ cleanCardStyle yalnızca tanımlı borderStyle ve focusRing değerlerini kabul e
 ### Kart fotoğrafı kaynakları
 
 İsteğe bağlı mobileImage alanı ana fotoğrafla birlikte doğrulanır. Kart veya site sınırı picture ve source media ile uygulanır. Varsayılan img kaynağı büyük fotoğraftır. siteEntries aynı görseli tek dosyaya yazar. Fotoğraf seçme, kırpma ve silme işlemleri eski kopyayı kaldırır.
+
+### Hesap sepeti
+
+Müşteri hesapları açıkken customer_carts her müşteri için bir sürüm ve ürün listesi saklar. Kimlik Better Auth oturumundan alınır. İstemci ürün kodu ve adet gönderir. Sunucu ürün adını ve fiyatını kendi kataloğundan okur. Eşleşmeyen kalemler yeniden yüklenmez. Her yazma mevcut sürümü karşılaştırır. GET /api/customer?cart=1 son sürümü, POST /api/customer/cart ise güncelleme sonucunu döndürür.
+
+Sipariş sırasında sürüm ve satırlar stok işlemiyle aynı SQLite işlemi içinde doğrulanır. Ödeme başlangıcı başarısız olursa stok serbest bırakılır. Bu sırada sepet değişmemişse kalemler geri konur. Misafirler yalnızca sekmeye ait depoyu kullanır. Eski istemcilerin sürüm belirtmediği siparişleri hesap sepetini silmez.

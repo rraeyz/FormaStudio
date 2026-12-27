@@ -312,3 +312,7 @@ model.js, layers.js, FormaStudio.html, tests/site.mjs, tests/linked_styles.py, .
 ## P3 · Mobil kart fotoğrafları
 
 editor.js, engine.js, model.js, FormaStudio.html, tests/site.mjs, tests/media.py ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (419) ve python tests/media.py (üç motor) geçti. Tek dosyalı HTML iki görseli içerir. AVIF kodlama açık iş. Sonraki adım P4 mağazada oturum açmış müşterinin sepetini SQLite ile cihazlar arasında saklamak, misafir sepetini ayrı tutmak ve sipariş sonrası temizliği sınamak.
+
+## P4 · Müşteri hesabında kalıcı sepet
+
+service.js, FormaStudio.html, tests/customers.py, tests/cart_payment.py, .github/workflows/test.yml, docs/hesap-sepeti.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (419), python tests/customers.py (üç motor), python tests/cart_payment.py geçti. Misafir sepeti ayrı tutuluyor. Hesap sepeti açılışta ve işlemler sırasında eşleşiyor, arka planda canlı eşitleme yok. Sonraki adım ürün varyantlarının ortak bir ürün altında seçilebilmesi, bağımsız SKU ve stok denetimi.

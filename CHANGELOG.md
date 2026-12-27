@@ -194,3 +194,7 @@ Kayıtlı kart biçimlerini farklı sayfalardaki kartlara bağlayabilir, bir ör
 ### Mobil kart fotoğrafları
 
 Kart görselleri için 960 piksellik isteğe bağlı kopya oluşturma, tahmini boyut farkı ve ekran genişliğine göre görsel seçimi eklendi.
+
+### Müşteri sepeti
+
+Giriş yapan müşterilerin sepeti sunucuda saklanır. İki cihaz farklı sürümlerle işlem yaparsa güncel sepet korunur. Misafir sepeti aynı sekmede ayrı kalır. Ödeme başlatılamadığında stok ve değişmemiş sepet geri alınır.
