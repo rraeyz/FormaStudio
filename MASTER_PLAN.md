@@ -68,6 +68,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
 ## P3 · Tasarım
+
+- [x] Sekmeler ve zaman çizelgesi, klavye ve dışa aktarım.
 - [x] Fotoğrafçılık için üç kompozisyon ve klavye destekli galeri.
 - [x] Konaklama için üç başlangıç ve e-posta taslağı.
 - [x] Klinik için üç başlangıç ve sunuculu randevu akışı.
@@ -130,7 +132,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 7 · Kimlik | Davet, oturum, roller ve içerik kısıtlamaları | Tasarımcı ve yayıncı yetkilerinin ayrı doğrulanması, kullanıcı ve proje düzeyinde yetki matrisi |
 | 8 · Editör | Katmanlar, seçim, ızgara, kart biçimleri ve ayrık ekran değerleri | Cetvel, serbest kılavuz, tuvalde döndürme, kaydırma, bağlam menüsü, bölüm ve alt öğe düzeyinde özellik eşitliği |
 | 9 · Tasarım | 24 sektör ve üçer başlangıç | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri, tasarım favorileri |
-| 10 · Kütüphane | Arama, kategori, önizleme ve sürükleme | Sekmeler, zaman çizelgesi, mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
+| 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
 | 11 · Site paneli | Talepler, stok, blog, hesap ve kampanya | Editörsüz sayfa, menü, medya ve katalog yönetimi, yedek dönüşü arayüzü |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim ve kargo | Bildirim tercihleri, ürün yorumları, ilişkili ürünler, bölgesel kargo ve ürün bazında vergi |
 | 14 · CMS | Özel alan, bölüm kaynağı, ayrıntı sayfası ve zamanlanmış blog | Panelden dinamik koleksiyon ve şema değişikliği, oda müsaitliği ve sektöre özgü kapasite sınırları |

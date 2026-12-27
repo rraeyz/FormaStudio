@@ -8,7 +8,7 @@ import {createHmac} from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
 const source=['presets','art','model','experience','engine','export','backup','mail','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
-const {fresh,serverEntries,priceInKurus,verifyProject}=runInNewContext(source+'\n;({fresh,serverEntries,priceInKurus,verifyProject})',
+const {fresh,serverEntries,priceInKurus,verifyProject,block}=runInNewContext(source+'\n;({fresh,serverEntries,priceInKurus,verifyProject,block})',
   {URL,TextEncoder,Blob,atob,structuredClone});
 function shop(paytr=false){
   const p={...fresh(7),orders:true,paytr};
@@ -469,4 +469,15 @@ test('AVIF medya dosyası sunucu paketinde doğru MIME türü ve özgün baytlar
   assert.equal(response.headers.get('content-type'),'image/avif');
   assert.deepEqual(Buffer.from(await response.arrayBuffer()),image);
   assert.doesNotMatch(html,/avifBundle|avifControl/);
+});
+
+test('Sunucu paketinde sekmeler için betik ve içerik birlikte sunulur', async t=>{
+  const p=shop();
+  p.pages[0].blocks.push(block('tabs'));
+  const {url}=await launch(t,p);
+  assert.match(await (await fetch(url)).text(),/src="tabs.js"/);
+  const script=await fetch(url+'/tabs.js');
+  assert.equal(script.status,200);
+  assert.match(script.headers.get('content-type'),/javascript/);
+  assert.match(await script.text(),/tabpanel/);
 });

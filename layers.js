@@ -19,7 +19,7 @@ function paintLayers(doc=frame.contentDocument){
     section.querySelectorAll('[data-row]').forEach(node=>{
       const id=block?.rows[Number(node.dataset.row)]?.layerId;
       if(!layerSelection.has(id))return;
-      if(layerSelection.size===1&&node.hidden)variantActions.get(node)?.();
+      if(layerSelection.size===1&&(node.hidden||node.closest('.module.tabs')))variantActions.get(node)?.();
       node.setAttribute('data-selected','');
       if(layerSelection.size!==1||block.placement!=='free'||block.locked||!node.matches('.free>.rows>[data-row]'))return;
       for(const [mode,title] of [['move','Kartı taşı'],['resize','Genişliği değiştir']]){
@@ -484,7 +484,11 @@ function layerInput(doc){
       const input={...hit,pointerId,button,pointerType,isPrimary,ctrlKey,shiftKey,altKey,metaKey,detail,capture:stage,
         preventDefault:()=>event.preventDefault(),stopImmediatePropagation:()=>event.stopImmediatePropagation()};
       fn(input);
-      if(type==='click'&&!event.cancelBubble)pickLayer(input);
+      if(type==='click'&&!event.cancelBubble){
+        const radio=hit.target.closest('.tab-strip label')?.querySelector('input');
+        if(radio)radio.checked=true;
+        else pickLayer(input);
+      }
     });
   };
 }

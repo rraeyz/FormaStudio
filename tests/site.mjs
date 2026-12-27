@@ -653,3 +653,14 @@ test('Mobil kart fotoğrafı ekran sınırını izler ve paketlerde ayrı dosya 
   assert.equal(verifyProject(p).pages[0].blocks[1].rows[0].mobileImage,undefined);
   assert.ok(!render(p).includes(row.mobileImage));
 });
+
+test('Sekme betiği ancak en az iki görünür panel varsa eklenir',()=>{
+  const p=fresh(0),tabs=block('tabs');
+  p.pages[0].blocks.splice(1,0,tabs,block('timeline'));
+  const entries=siteEntries(p);
+  assert.ok(entries.has('tabs.js'));
+  assert.match(entries.get('index.html'),/src="tabs.js"/);
+  tabs.rows[1].hidden=tabs.rows[2].hidden=true;
+  assert.ok(!siteEntries(p).has('tabs.js'));
+  assert.doesNotMatch(render(p),/Çalışma masası|mountTabs/);
+});

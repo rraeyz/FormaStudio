@@ -356,3 +356,7 @@ avif/, indir/FormaStudio-AVIF.zip, media.js, model.js, service.js, export.js, Fo
 ## P2 · Kart denetçisi ve kapsam
 
 model.js, engine.js, layers.js, tests/site.mjs, tests/inspector.py, iki taşınabilir paket ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, node --test test.mjs tests/*.mjs (425), python tests/inspector.py (üç motor) geçti. MASTER_PLAN.md sonundaki karşılaştırma ilk talebin açık kabul kontrollerini özetler. Sonraki adım bileşen kütüphanesinde klavye uyumlu sekmeler ve zaman çizelgesi.
+
+## P3 · Sekmeler ve zaman çizelgesi
+
+model.js, editor.js, layers.js, engine.js, experience.js, export.js, dağıtımlar, CI, tests/site.mjs, tests/commerce.mjs, tests/tabs.py ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP bütünlük testi, node --test test.mjs tests/*.mjs (427) ve python tests/tabs.py (üç motor) geçti. Ekran okuyucu kontrolü açık. Sonraki adım katman ağacı ve tuval için sağ tık ve klavye menüsü.

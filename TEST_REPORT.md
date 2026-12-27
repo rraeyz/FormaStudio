@@ -387,3 +387,7 @@ Playwright çevrimdışı ayarında Chromium ve Firefox geçti. WebKit bu ayarda
 ### Kart denetçisi
 
 425 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit üzerinde çoklu seçim, iptal, geri alma, yeniden açma, telefon için düz renk, 320–1920 pikselde bağımsız çıktı ve azaltılmış hareketi doğruladı. Node tarafında HTML, statik, kaynak ve sunuculu paketlerin CSS kuralları karşılaştırıldı. [Editör görünümü](docs/kart-denetcisi.png)
+
+### Sekmeler ve zaman çizelgesi
+
+Node 24 ile 427 test geçti. tests/tabs.py üç motorda ekleme, düzenleme, geri alma, yineleme, yeniden açma, önizleme, klavye, betiksiz okuma ve dokuz genişlikte tek HTML, kaynak ve statik ZIP çıktılarını doğruladı. WebKit ilk denemede çerçeve olaylarını engelledi. Yerleşik radyo düğmeleriyle tekrar geçti. tests/library.py üç motorda ve tests/browser.py Chromium üzerinde geliştirme sırasında geçti. Sunucu paketinde betik ve içerik HTTP ile doğrulandı. Mobil örnekler [sekmeler](docs/sekmeler.png) ve [çizelge](docs/zaman-cizelgesi.png).

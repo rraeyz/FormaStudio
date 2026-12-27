@@ -786,3 +786,46 @@ function experienceScript(flags,records=false){
   if(flags.stay)scripts.push(mountStay);
   return scripts.map(fn=>'('+fn.toString()+')(document);').join('\n');
 }
+
+// Sekmeler etkinleştirilemezse bütün içerikler normal makaleler olarak okunur.
+function mountTabs(doc,onPanel){
+  for(const section of doc.querySelectorAll('section.module.tabs')){
+    const cards=[...section.querySelectorAll('[data-row]')];
+    if(cards.length<2||section.querySelector('[role="tablist"]'))continue;
+    const list=doc.createElement('div');
+    list.className='tab-strip';list.setAttribute('role','tablist');
+    list.setAttribute('aria-label',section.querySelector('h2').textContent.trim()||'Sekmeler');
+    const buttons=[];
+    function activate(index,focus=false){
+      cards.forEach((panel,i)=>{
+        const active=i===index;
+        panel.hidden=!active;
+        buttons[i].tabIndex=active?0:-1;
+        buttons[i].setAttribute('aria-selected',String(active));
+      });
+      if(focus)buttons[index].focus();
+    }
+    cards.forEach((panel,i)=>{
+      const button=doc.createElement('button');
+      button.type='button';
+      button.textContent=panel.querySelector('h3').textContent.trim()||'Sekme '+(i+1);
+      button.id=section.id+'-tab-'+i;
+      panel.id=section.id+'-panel-'+i;
+      button.setAttribute('role','tab');
+      button.setAttribute('aria-controls',panel.id);
+      panel.setAttribute('role','tabpanel');
+      panel.setAttribute('aria-labelledby',button.id);
+      panel.tabIndex=0;
+      button.addEventListener("click",()=>activate(i,true));
+      button.addEventListener("keydown",event=>{
+        const destination={ArrowRight:(i+1)%cards.length,ArrowLeft:(i+cards.length-1)%cards.length,Home:0,End:cards.length-1};
+        if(!Object.hasOwn(destination,event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
+        event.preventDefault();activate(destination[event.key],true);
+      });
+      onPanel?.(panel,()=>activate(i));
+      list.append(button);buttons.push(button);
+    });
+    section.querySelector('.rows').before(list);
+    activate(0);
+  }
+}

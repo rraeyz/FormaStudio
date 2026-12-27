@@ -548,3 +548,7 @@ Kapak veya kart görselini seçerken yeni .avif dosyasını kullan. Standart gü
 Bölümler içinde **Katmanları aç** düğmesini kullan. Bir veya daha çok kart seçip **Öğe biçimi** bölümünü aç. **Zemin türü** alanında doğrusal degrade seçersen zemin ve bitiş renklerini belirle. Varsayılan açı 135 derecedir. Telefonda düz renk seçerek degradeyi yalnızca o aralıkta kaldırabilirsin. Kontrast uyarısı iki uç rengi ölçer. Ara tonları ve saydamlığı ayrıca incele.
 
 Üst ve alt dış boşluğu ayrı ayarla. Katman sırası aynı yığılma bağlamında üst üste gelen kartların önde görünmesini sağlar. Etkileşim süresi yükselme geçişini milisaniye olarak belirler. Hareket azaltma tercihinde yükselme devre dışıdır. Önizlemeden sonra **Uygula** ile kaydet.
+
+### Sekmeler ve zaman çizelgesi
+
+Bölümler → Bileşen kütüphanesi → İçerik yolundan önizle ve ekle. Sekmelerde her kartın başlığı bir düğmeye dönüşür. Sağ ve sol oklarla sekme değiştir. Home ilk, End son sekmeyi açar. Tab tuşu açık içeriğe geçer. Betikler kapalıysa bütün metinler sırayla görünür. Tek görünür kartta düğme oluşmaz. Zaman çizelgesinde tarih veya aşamayı etikete yaz ve kartları istediğin sıraya getir.

@@ -165,3 +165,7 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **AVIF kodlama — çalışıyor ve doğrulandı.** Ayrı tek dosyalı editör, medya kopyası, standart editörde yedek açma ve site çıktıları. Tarayıcının AVIF görüntüleyebilmesi gerekir.
 
 **Gelişmiş kart zemini — çalışıyor ve doğrulandı.** Degrade, düz renk geçersiz kılma, katman sırası, dış boşluk ve hareket süresi. Kontrast ölçümü yalnızca uç renkler içindir.
+
+### İçerik bileşenleri
+
+Sekmeler ve zaman çizelgesi çalışıyor. Tek görünür kart düz içerik olarak kalır. Sekmeli bölümde kayıt araması kapalıdır. Ekran okuyucu ile manuel doğrulama bekliyor.

@@ -208,6 +208,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const tabs=q.blocks.some(b=>b.kind==='tabs'&&b.rows.filter(r=>!r.hidden).length>1);
+  const tabScript=!tabs||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="tabs.js" defer></script>':
+    '<script type="module">('+mountTabs.toString()+')(document);</script>';
   const records=q.blocks.some(hasRecordSearch);
   const dynamic=records||q.blocks.some(b=>b.kind==='shop'&&(variantGroups(b).size||b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length)))||enabled.length||opts.film||(opts.notice&&opts.deadline);
   const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
@@ -500,6 +503,20 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${tabs?`
+.module.tabs .tab-strip{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #8886;margin:0 0 24px}
+.module.tabs .tab-strip>*{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;min-height:46px;max-width:100%;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.module.tabs [role=tab][aria-selected=true]{border-color:currentColor;font-weight:700}
+.module.tabs :is([role=tab],[role=tabpanel]):focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.module.tabs [role=tabpanel][hidden]{display:none!important}
+#content .module.tabs .tab-strip~.rows,#content .module.tabs .tab-strip~.rows .row-group{display:block}
+`:''}
+${q.blocks.some(b=>b.kind==='timeline')?`
+#content .module.timeline>.rows{display:grid;grid-template-columns:minmax(0,1fr);padding-inline-start:26px;border-inline-start:2px solid #8887;gap:28px}
+#content .module.timeline>.rows>[data-row]{position:relative;grid-column:1;grid-row:auto;overflow:visible}
+.module.timeline>.rows>[data-row]::before{content:"";position:absolute;inset-inline-start:-34px;top:1em;background:currentColor;width:14px;height:14px;border-radius:50%}
+.module.timeline>.rows>[data-row].ink::before{background:var(--a)}
+`:''}
 ${flags.lightbox?viewerCSS:''}
 ${inquiry?stayCSS:''}
 ${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).some(key=>key!=='variantGroup')))?`
@@ -558,5 +575,5 @@ header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outlin
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}</body></html>`;
+<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}</body></html>`;
 }

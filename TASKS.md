@@ -204,3 +204,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] İsteğe bağlı AVIF sürümü, proje aktarımı ve bağımsız paketlerde görsel doğrulaması.
 
 - [x] Kartlarda doğrusal degrade, üst ve alt dış boşluk, katman sırası ve etkileşim süresi.
+
+- [x] Sekmeler ve zaman çizelgesini kütüphane, önizleme ve bağımsız çıktılara ekle.

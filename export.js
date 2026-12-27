@@ -102,6 +102,7 @@ function siteEntries(project,posts){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
+    if(html.includes('<script src="tabs.js" defer>'))entries.set('tabs.js','('+mountTabs.toString()+')(document);');
     if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags,p.pages.some(page=>page.blocks.some(hasRecordSearch))));
     entries.set(file,html);
   });
@@ -136,10 +137,10 @@ function sourceEntries(project){
       }
       return '<link href="'+styles.get(css)+'" rel="stylesheet">';
     });
-    entries.set(name,html.replace('<script src="experience.js" defer>','<script src="js/experience.js" defer>'));
+    entries.set(name,html.replace(/<script src="(experience|tabs)\.js" defer>/g,'<script src="js/$1.js" defer>'));
   }
-  if(entries.has('experience.js')){
-    entries.set('js/experience.js',entries.get('experience.js'));entries.delete('experience.js');
+  for(const path of ['experience.js','tabs.js'])if(entries.has(path)){
+    entries.set('js/'+path,entries.get(path));entries.delete(path);
   }
   if(!entries.has('404.html')){
     const href=esc(baseURL(p)||'/');

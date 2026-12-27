@@ -40,6 +40,7 @@ jobs:
       - run: python tests/variants.py
       - run: python tests/coupons.py
       - run: python tests/library.py
+      - run: python tests/tabs.py
       - run: python tests/design_locks.py
       - run: python tests/navigation.py
       - run: python tests/sections.py

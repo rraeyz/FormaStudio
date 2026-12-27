@@ -179,6 +179,39 @@ function previewNavigation(doc){
   sync();
   return sync;
 }
+// Korumalı çerçeve olayları engellediğinde tarayıcının yerleşik seçim davranışını kullan.
+function previewTabs(doc){
+  if(!frame.hasAttribute('data-parent-input')){
+    mountTabs(doc,(card,reveal)=>variantActions.set(card,reveal));
+    return;
+  }
+  const css=doc.createElement('style');
+  const rules=['.module.tabs label:has(:checked){font-weight:700;border-color:currentColor}',
+    '.module.tabs label:focus-within{outline:3px solid currentColor}',
+    '.module.tabs label input{position:absolute;opacity:0;width:1px;height:1px}'];
+  doc.querySelectorAll('section.module.tabs').forEach((section,n)=>{
+    const cards=[...section.querySelectorAll('[data-row]')];
+    if(cards.length<2)return;
+    const list=doc.createElement('div');
+    list.setAttribute('role','group');
+    list.setAttribute('aria-label',section.querySelector('h2').textContent);
+    list.className='tab-strip';
+    cards.forEach((card,i)=>{
+      const label=doc.createElement('label'),input=doc.createElement('input');
+      input.type='radio';input.name='tab-strip-'+n;input.checked=i===0;
+      input.id='preview-choice-'+n+'-'+i;
+      label.textContent=card.querySelector('h3').textContent.trim()||'Sekme '+(i+1);
+      label.prepend(input);
+      list.append(label);
+      card.id='preview-card-'+n+'-'+i;
+      rules.push('.module.tabs:not(:has(#'+input.id+':checked)) #'+card.id+'{display:none!important}');
+      variantActions.set(card,()=>{input.checked=true;});
+    });
+    section.querySelector('.rows').before(list);
+  });
+  css.textContent=rules.join('\n');
+  doc.head.append(css);
+}
 let resizeNavigation;
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>resizeNavigation?.()).observe(frame);
 function refresh(sync=true,reset=false){
@@ -208,6 +241,7 @@ function refresh(sync=true,reset=false){
       attachLayerMarquee(doc);
       renderCardDraft?.();
       resizeNavigation=previewNavigation(doc);
+      if(doc.querySelector('.module.tabs'))previewTabs(doc);
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.stay'))mountStay(doc);
@@ -539,7 +573,7 @@ function linkedControls(p,b,edit){
     field('Bölüm başlığı',b.title,value=>edit(item=>item.title=value,'section'+selected)),
     select('Yerleşim',b.placement,placements,v=>set('placement',v)),
     select('Kart stili',b.tone,treatments,v=>set('tone',v)),
-    select('Kartlarda arama',hasRecordSearch(b)?'on':'off',{off:'Kapalı',on:'Arama ve filtreleri göster'},v=>set('recordSearch',v==='on')),
+    ...(b.kind==='tabs'?[]:[select('Kartlarda arama',hasRecordSearch(b)?'on':'off',{off:'Kapalı',on:'Arama ve filtreleri göster'},v=>set('recordSearch',v==='on'))]),
     button('Bağımsız kopyaya dönüştür',()=>change((next,q)=>detachSection(next,q.blocks[selected])),'wide'),
     el('p','Bağımsız kopya mevcut kayıtları korur. Sonraki kaynak değişiklikleri buraya yansımaz.'),
     button('Bağlı bölümü kaldır',()=>change((n,s)=>{s.blocks.splice(selected,1);selected=-1;}),'danger wide'));
@@ -555,7 +589,7 @@ function collectionPanel(block,edit){
     next.open=true;
     next.querySelector('summary').focus({preventScroll:true});
   }
-  if(block.kind!=='shop')box.append(select('Kartlarda arama',hasRecordSearch(block)?'on':'off',
+  if(!['shop','tabs'].includes(block.kind))box.append(select('Kartlarda arama',hasRecordSearch(block)?'on':'off',
     {off:'Kapalı',on:'Arama ve filtreleri göster'},value=>commit(b=>b.recordSearch=value==='on')));
   for(const [i,definition] of definitions.entries()){
     const item=el('div','','tile');
@@ -658,6 +692,7 @@ function blockPanel(p,q){
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
+    tabs:['Üst bilgi','Sekme başlığı','İçerik'],timeline:['Tarih veya aşama','Başlık','Açıklama'],
     schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
     faq:['Kategori','Soru','Yanıt'],courses:['Hafta','Ders'],prices:['Fiyat','Paket'],
     quotes:['Unvan','İsim','Yorum'],team:['Görev','İsim'],stats:['Birim','Değer'],
@@ -1440,9 +1475,16 @@ function sectionFrame(label,item){
   frame.title=label+' önizlemesi';
   frame.setAttribute('sandbox','');
   const q={...sheet(),image:'',mobileImage:'',blocks:[block('intro'),item,block('contact')]};
-  frame.srcdoc=render({...current(),pages:[q]},0,true,'off').replace('</head>',
+  let html=render({...current(),pages:[q]},0,true,'off').replace('</head>',
     '<style>body>:not(main),main>#intro,main>#contact{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
+  if(item.kind==='tabs'){
+    const sample=document.implementation.createHTMLDocument('');
+    sample.documentElement.innerHTML=html;
+    mountTabs(sample);
+    html='<!doctype html>'+sample.documentElement.outerHTML;
+  }
+  frame.srcdoc=html;
   return frame;
 }
 function previewSection(label,item,insert){

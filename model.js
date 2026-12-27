@@ -22,7 +22,8 @@ const kinds = {
   intro:'Kapak', schedule:'Etkinlik takvimi', menu:'Yemek menüsü', features:'Hizmet kartları',
   portfolio:'Proje galerisi', articles:'Yazılar', courses:'Ders planı', shop:'Ürün vitrini',
   story:'Metin ve fotoğraf', faq:'Sık sorulan sorular', prices:'Fiyat paketleri',
-  quotes:'Müşteri yorumları', stats:'Rakamlar', team:'Ekip', contact:'İletişim'
+  quotes:'Müşteri yorumları', stats:'Rakamlar', team:'Ekip', contact:'İletişim',
+  tabs:'Sekmeler',timeline:'Zaman çizelgesi'
 };
 const sectors=['schedule','menu','features','portfolio','articles','features','courses','shop'];
 const typefaces={auto:'Düzene uygun',sans:'Modern',serif:'Klasik',mono:'Teknik'};
@@ -55,6 +56,16 @@ function sampleRow(kind,values,index){
   return item;
 }
 function block(kind){
+  if(kind==='tabs')return {kind,title:'Atölye ziyareti',rows:[
+    ['Salı – Cumartesi','Ziyaret','Karaköy’deki atölyemiz 11.00 ile 18.00 arasında açık. Son giriş 17.30’da.'],
+    ['90 dakika','Çalışma masası','Kendi kupanı şekillendir. Kil, sır ve iki fırınlama katılım ücretine dahil.'],
+    ['Üç hafta içinde','Teslim','Pişirimi biten parçanı atölyeden alabilir veya adresine göndermemizi isteyebilirsin.']
+  ].map(row)};
+  if(kind==='timeline')return {kind,title:'Bir parçanın yolculuğu',rows:[
+    ['01 · İlk gün','Şekillendirme','Çamuru yoğurup tornada biçimlendiriyoruz. Her parçanın tabanına ustasının işareti basılıyor.'],
+    ['02 · İlk hafta','Kurutma','Kulpları birleştirip fincanları raflarda yavaşça kurumaya bırakıyoruz.'],
+    ['03 · İkinci hafta','Sırlama','İlk pişirimden sonra sırları elle uygulayıp parçaları yeniden fırınlıyoruz.']
+  ].map(row)};
   const i=sectors.indexOf(kind);
   if(i>=0) return {kind,title:briefs[i][6],rows:briefs[i][7].split('\n').map((s,j)=>sampleRow(kind,s.split('|'),j))};
   return {kind,title:kinds[kind],rows:['intro','contact'].includes(kind)?[]:[row(exampleRows[kind])]};
@@ -282,7 +293,7 @@ function moveLayers(rows,ids,direction){
 }
 const recordTypes={text:'Metin',number:'Sayı',date:'Tarih'};
 function hasRecordSearch(block){
-  return block.recordSearch===true&&!['intro','contact','shop'].includes(block.kind);
+  return block.recordSearch===true&&!['intro','contact','shop','tabs'].includes(block.kind);
 }
 // A linked section owns its presentation, while the source owns all records.
 function collectionSource(p,id){

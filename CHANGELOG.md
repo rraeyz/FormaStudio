@@ -238,3 +238,7 @@ Medya kütüphanesine özgün görseli koruyan AVIF kopyası eklendi. Kodlayıc�
 ### Kart denetçisi
 
 Kartlara ekran aralığına özel iki renkli degrade, dış boşluklar, katman sırası ve yükselme geçiş süresi eklendi.
+
+### Sekmeler ve zaman çizelgesi
+
+Bileşen kütüphanesine iki düzen eklendi. Sekmeli bölümler klavye ile gezilebilir. Betikler yüklenmezse tüm kartlar okunur. Korumalı WebKit önizlemesinde yerleşik seçenekler kullanılır.
