@@ -244,7 +244,7 @@ function layerInspector(rows){
   box.append(heading,variants,limits,device,form);
   box.open=cardInspectorOpen;
   box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
-  const names={padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
+  const names={minHeight:'En az yükseklik',maxWidth:'En fazla genişlik',titleLeading:'Başlık satır aralığı',padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
     weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı',tracking:'Başlık harf aralığı',opacity:'Opaklık',grayscale:'Gri tonlama',brightness:'Görsel parlaklığı'};
   function refreshFields(){
     const selection=rows.filter(row=>layerSelection.has(row.layerId));
@@ -301,13 +301,14 @@ function layerInspector(rows){
     function set(key,value){edits.set(key,value);apply.disabled=false;contrast();}
     for(const [key,[min,max]] of Object.entries(cardBounds)){
       const value=common(key);
-      const unit=key==='weight'?'':['leading','opacity','grayscale','brightness'].includes(key)?' (%)':' (px)';
+      const unit=key==='weight'?'':['leading','opacity','grayscale','brightness','maxWidth','titleLeading'].includes(key)?' (%)':' (px)';
       const label=field(names[key]+unit,value==='mixed'?'':value??'',v=>set(key,v===''?null:Number(v)),'number');
       const input=label.firstElementChild;
       input.min=min;input.max=max;input.placeholder=value==='mixed'?'Farklı':inherited(key)??min+'–'+max;
       fields.append(label);
     }
     for(const [key,title,options] of [
+      ['placement','Kart konumu',{start:'Başta',center:'Ortada',end:'Sonda'}],
       ['align','Hizalama',{left:'Sol',center:'Orta',right:'Sağ'}],
       ['font','Yazı tipi',{sans:'Modern',serif:'Klasik',mono:'Teknik'}],
       ['shadow','Gölge',{none:'Yok',soft:'Hafif',deep:'Belirgin',hard:'Keskin'}],

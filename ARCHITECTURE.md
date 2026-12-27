@@ -163,3 +163,7 @@ reassign işlemi beklenen eski rolü ve hesap durumunu denetler. SQLite işlemi 
 ### Yazı erişimi
 
 Hesap veritabanındaki post_access, kullanıcı kimliğini tek bir yazı adresiyle eşler. Eski içerik hesaplarında satır olmaması tüm yazılara erişimi korur. Hesabın yazısı artık pakette bulunmuyorsa erişim açılmaz. Yenilemede eşleme korunur. Rol veya kapsam değişikliği oturumları iptal eder. Sunucu listeleme, okuma, sürüm, inceleme ve taslak yanıtlarını aynı kapsamla sınırlar. Görevli anahtarlarının kapsamı değişmez.
+
+### Kart boyutları
+
+cardBounds ve cleanCardStyle ölçüleri ve konumları doğrular. cardRules yalnızca tanımlanan özellikleri üretir. Konum veya genişlik verilirse kutu kendi hücresini sınıra kadar doldurur. Minimum yükseklik içeriği kesmez.

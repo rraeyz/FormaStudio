@@ -133,3 +133,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Kişisel stok ve işletme hesapları — çalışıyor ve doğrulandı.** Sunuculu mağazada stok değişikliği, işletme kayıtları görünümü, yetki ayrımı ve erişim iptali üç tarayıcıda geçti.
 
 **Panelde rol değişimi — çalışıyor ve doğrulandı.** Sahip onayıyla oturum iptali, yeniden davet, önceki ve yeni rolün kaydı.
+
+**Kart boyutları — çalışıyor ve doğrulandı.** Cihaz başına ölçüler, konum, satır aralığı, yineleme ve bağımsız çıktılar.

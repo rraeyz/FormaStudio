@@ -174,3 +174,7 @@ Site sahibi davetli hesabın rolünü değiştirirken eski oturum ve daveti ipta
 ### Tek yazı için davet
 
 İçerik görevlisi davetinde tüm yazılar veya tek bir yazı seçilebilir. Belirli bir yazıyla sınırlanan kullanıcı başka yazıların taslaklarını ve inceleme kayıtlarını göremez.
+
+### Kart ölçüleri
+
+Ortak, tablet ve telefon için kartın en az yüksekliği, en fazla genişliği, yatay konumu ve başlık satır aralığı ayrı ayrı düzenlenebilir.

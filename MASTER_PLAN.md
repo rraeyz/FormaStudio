@@ -58,6 +58,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Kart ve bölüm boşlukları için site genelinde ekran sınırları.
 - [x] Tuvalde serbest kart taşıma, genişlik ve kenar yakalama.
 - [x] Site genelinde mobil menü sınırı, klavye kullanımı ve odak dönüşü.
+- [x] Cihaz başına kart boyutları, konumu ve başlık satır aralığı.
 - [ ] Özellik denetçisi ve bileşen varyantları.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 

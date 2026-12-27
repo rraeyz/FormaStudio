@@ -309,3 +309,7 @@ Node 415/415 geçti. tests/owner.py Chromium, Firefox ve WebKit'te yeniden başl
 ### Tek yazı erişimi
 
 415 Node testi geçti. tests/administrators.py üç motorda iki yazı ve iki ayrı inceleme kaydıyla doğrudan daveti, rol değişikliğini, başka yazının geçmişine erişim reddini, yeni yazı yasağını ve taslak yanıtının filtrelenmesini doğruladı. Sunucu yeniden başlatılınca kapsam korundu. tests/publishing.py Chromium'da eski içerik anahtarlarıyla geçti.
+
+### Kart boyutları
+
+416 Node testi geçti. tests/site.mjs ile JSON dönüşü, geçersiz ölçülerin elenmesi, tek HTML, statik site, kaynak CSS ve sunuculu paketteki HTML doğrulandı. tests/inspector.py Chromium, Firefox ve WebKit ile çoklu seçim, geri alma, yineleme, yeniden açma, kayıtlı biçim ve 320–1920 arası 12 genişlikte dışa aktarılan HTML'i denetledi. İlk görüntüde eşit sınırı olan ortalanmış kartlar içerik genişliğine göre daraldı. Düzeltmeden sonra mobil kartların eşit genişliğini test ettik. Görüntüler docs/bicim.png ve docs/bicim-mobil.png.

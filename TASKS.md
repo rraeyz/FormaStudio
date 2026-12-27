@@ -172,3 +172,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Davetli panel hesabının rolünü yeni davetle değiştir ve geçmişe kaydet.
 
 - [x] Davetli içerik görevlisine tek yazı, sürüm ve inceleme kapsamı.
+
+- [x] Kart ölçüsü, hizalama ve başlık aralığını kaydetme ve dışa aktarma.

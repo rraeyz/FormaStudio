@@ -292,3 +292,7 @@ service.js, FormaStudio.html, tests/administrators.py, docs/yonetici-hesaplari.p
 ## P1 · Tek yazı erişimi
 
 service.js, FormaStudio.html, tests/administrators.py ve Türkçe rehberler güncellendi. Kişisel içerik hesabında tek yazı seçimi, sürüm ve inceleme kısıtları eklendi. node build.mjs, node --test test.mjs tests/*.mjs (415), python tests/administrators.py (üç motor), python tests/publishing.py (Chromium) geçti. Kapsam yazı adresine bağlıdır. Süreli anahtarlar tüm yazıları kapsar. Sonraki adım P2 kart denetçisinde mevcut özellikleri incelemek, eksik responsive özelliklerden birini proje doğrulaması, geri alma, yeniden açma ve bağımsız çıktılarla tamamlamak.
+
+## P2 · Kart boyutları
+
+model.js, layers.js, engine.js, FormaStudio.html, tests/inspector.py, tests/site.mjs, docs/bicim*.png ve Türkçe belgeler güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (416) başarılı. python tests/inspector.py üç motorda geçti. Boyutlar yerleşim hücresine göre hesaplanıyor. Sonraki adım kart denetçisinin alanları değişirken projeye yazmadan canlı önizleme ve değişikliği iptal etme.

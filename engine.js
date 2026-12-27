@@ -21,6 +21,11 @@ function cardRules(block,id,limits){
       if(style.grayscale!=null)box.push('--photo-gray:'+style.grayscale+'%');
       if(style.brightness!=null||style.grayscale!=null)
         image.push('filter:brightness(var(--photo-light,100%)) grayscale(var(--photo-gray,0%))');
+      if(style.maxWidth!=null||style.placement)box.push('box-sizing:border-box','width:100%');
+      if(style.minHeight!=null)box.push('min-height:'+style.minHeight+'px');
+      if(style.maxWidth!=null)box.push('max-width:'+style.maxWidth+'%');
+      if(style.placement)box.push('margin-inline:'+({start:'0 auto',center:'auto',end:'auto 0'})[style.placement]);
+      if(style.titleLeading!=null)title.push('line-height:'+style.titleLeading/100);
       if(style.padding!=null)box.push('padding:'+style.padding+'px');
       if(style.radius!=null)box.push('border-radius:'+style.radius+'px');
       if(style.background)box.push('background:'+style.background);

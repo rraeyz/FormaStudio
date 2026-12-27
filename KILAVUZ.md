@@ -441,3 +441,9 @@ Başka bir oturumda hesabın durumu veya rolü değiştiyse **Hesapları yenile*
 **Yönetici hesapları** bölümünde **İçerik görevlisi** seçince **Yazı erişimi** alanı açılır. Varsayılan seçim tüm yazıları ve yeni yazı oluşturmayı kapsar. Tek bir metin üzerinde çalışılacaksa listeden ilgili yazının adresini seç. Kişi yalnızca o yazının taslaklarını, geçmişini ve düzeltme notlarını görebilir. Yeni yazı oluşturamaz ve yayın yapamaz. Yayındaki diğer yazıları ziyaretçiler gibi okuyabilir.
 
 Kapsamı değiştirmek için **Rolü değiştir** bölümünde yine **İçerik görevlisi** seç ve yazıyı değiştir. Yeni davet gerekir. Yalnızca **Yeni bağlantı oluştur** seçersen kapsam korunur. Yazı listede yoksa önce **Hesapları yenile** düğmesini kullan. Aynı adresi başka yazıya vermeden önce bağlı erişimleri kapat. Bu kısıtlama kişisel panel hesapları içindir. Süreli içerik anahtarı tüm yazıları kapsar.
+
+### Kartın genişliği ve yüksekliği
+
+**Bölümler → Katmanları aç → Öğe biçimi** içinde bir veya daha fazla öğeye ortak, tablet ya da telefon ayarı ver. **En fazla genişlik** kartın bulunduğu alanın yüzde 40–100'ünü kullanır. **Kart konumu** kartı bu alanda başa, ortaya veya sona yerleştirir. **Hizalama** ise kartın içindeki metinleri hizalar.
+
+**En az yükseklik** 0–1200 piksel arasında ayarlanır. Metin uzadığında kart büyüyebilir. Örneğin masaüstünde 280, telefonda 0 seçerek kısa metinlerin altındaki boşluğu azaltabilirsin. **Başlık satır aralığı** yüzde 100–200 arasında başlık boyutuna göre hesaplanır.

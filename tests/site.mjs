@@ -558,3 +558,23 @@ test('Menü sınırı yalnızca tanımlı aralıkta tutulur ve tüm sayfalara uy
   }
   assert.doesNotMatch(render({...p,density:'rich'}),/function mountNavigation/);
 });
+
+test('Kart boyutları, konumu ve başlık aralığı tüm site paketlerinde korunur',()=>{
+  const p=fresh(0);
+  p.inbox=true;
+  const base={minHeight:325,maxWidth:83,placement:'center',titleLeading:133};
+  p.pages[0].blocks[1].rows[0].cardStyle={base,phone:{minHeight:0,maxWidth:100,placement:'end'},
+    tablet:{minHeight:9999,maxWidth:-1,placement:'bad-rule',titleLeading:99}};
+  const copy=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(structuredClone(copy.pages[0].blocks[1].rows[0].cardStyle),
+    {base,phone:{minHeight:0,maxWidth:100,placement:'end'}});
+  const {sourceEntries,serverEntries}=runInNewContext(source+'\n'+readFileSync('backup.js','utf8')+'\n'+
+    readFileSync('service.js','utf8')+'\n;({sourceEntries,serverEntries})',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(const data of [render(copy),siteEntries(copy).get('index.html'),sourceEntries(copy).get('css/site-1.css'),
+      serverEntries(copy).get('public/index.html')]){
+    assert.match(data,/min-height:325px;max-width:83%;margin-inline:auto/);
+    assert.match(data,/min-height:0px;max-width:100%;margin-inline:auto 0/);
+    assert.match(data,/line-height:1\.33/);
+    assert.doesNotMatch(data,/bad-rule/);
+  }
+});
