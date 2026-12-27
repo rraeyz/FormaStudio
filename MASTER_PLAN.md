@@ -70,6 +70,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Cihaz bazlı kart kenar çizgisi ve klavye odağı.
 - [x] Proje genelinde bağlı kart biçimleri, ayırma ve toplu güncelleme.
 - [x] Kart dış boşlukları, katman sırası, iki renkli degrade ve geçiş süresi.
+- [x] İçerik bölümlerinde proje çapında adlandırılmış görünüm varyantları.
 - [ ] Özellik denetçisi ve bileşen varyantları.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 

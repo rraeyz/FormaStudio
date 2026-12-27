@@ -298,3 +298,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Cetvellerde birden fazla kılavuz ekleme, silme ve klavye odağı yönetimi eklendi.
 
 - İçerik bölümlerine cihaz bazlı tipografi, renk, degrade, boşluk, konum, boyut, gölge ve kenar ayarları eklendi.
+
+- İçerik bölümlerinde adlandırılmış görünümler kaydedilebilir, önizlenebilir, güncellenebilir ve silinebilir.

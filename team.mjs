@@ -14,6 +14,7 @@ const {verify,clientCopy,designerPatch}=runInNewContext(read('presets.js')+'\n'+
   function clientCopy(source){
     const p=verifyProject(source);
     delete p.cardPresets;
+    delete p.sectionVariants;
     for(const key of ['client','notes','quote','maintenance','plan','handover','projectName'])p[key]='';
     p.phase=phases[0];
     for(const page of p.pages)for(const block of page.blocks){

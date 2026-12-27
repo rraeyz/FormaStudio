@@ -689,6 +689,7 @@ function blockPanel(p,q){
   if(b.kind==='intro'){panel.append(...heroFields());return;}
   if(b.kind==='contact'){panel.append(...contactFields());return;}
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
+  if(b.placement!=='free')panel.append(button('Bölüm varyantları',()=>variantDialog(sheet().blocks[selected],edit),'wide'));
   if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
@@ -1255,6 +1256,58 @@ function positionBoard(r,index,update,siblings){
     b.disabled=x<0||w<1||w+x>12;return b;
   })));
   return wrap;
+}
+function variantDialog(block,edit){
+  const project=current(),{kind}=block;
+  const saved=sectionVariants(project.sectionVariants);
+  const options=saved.filter(v=>v.kind===kind);
+  const preview=el('div'),status=el('p'),name=el('input'),label=el('label','Varyant adı');
+  status.setAttribute('role','status');
+  name.maxLength=60;name.placeholder='Örn. Dergi düzeni';label.append(name);
+  const create=button('Mevcut görünümü kaydet',()=>{
+    const next=sectionVariants([...saved,{kind,name:name.value,look:sectionLook(block)}]);
+    if(next.length===saved.length){
+      status.textContent=saved.length>=50?'Projede en fazla 50 varyant saklanabilir.':'Bu bölüm türü için farklı bir ad gir.';
+      name.focus();return;
+    }
+    finish(next);
+  });
+  const finish=next=>{
+    $('dialog').close();
+    change(p=>{
+      if(next.length)p.sectionVariants=next;
+      else delete p.sectionVariants;
+    });
+  };
+  let active;
+  const use=button('Varyantı uygula',()=>{
+    if(!active||block.locked)return;
+    $('dialog').close();
+    edit(item=>applySectionVariant(item,active));
+  },'primary');
+  const replace=button('Mevcut görünümle güncelle',()=>{
+    if(active&&confirm(active.name+' varyantının görünümü değiştirilsin mi?'))
+      finish(saved.map(v=>v===active?{...v,look:sectionLook(block)}:v));
+  });
+  const remove=button('Varyantı sil',()=>{
+    if(active&&confirm(active.name+' silinsin mi? Önceden uygulanan bölümler korunur.'))
+      finish(saved.filter(v=>v!==active));
+  },'danger');
+  const picker=select('Varyant önizlemesi',0,['Mevcut görünüm',...options.map(v=>v.name)],display);
+  function display(value){
+    active=options[Number(value)-1];
+    const item={...resolveSection(project,block)};
+    delete item.recordSource;
+    if(active)Object.assign(item,{sectionStyle:undefined},active.look);
+    preview.replaceChildren(sectionFrame(active?.name||block.title,item));
+    use.disabled=!active||block.locked;
+    replace.disabled=remove.disabled=!active;
+    status.textContent=block.locked?'Uygulamak için önce bölümün yerleşim kilidini aç.':options.length?
+      'Önizleme içeriği değiştirmez. Uygulama tüm ekran boyutlarını kapsar.':'Bu bölüm türünde henüz varyant yok. İlk görünümüne bir ad ver.';
+  }
+  display(0);
+  showDialog('Bölüm varyantları · '+kinds[kind],group(label,create),picker,status,
+    group(use,replace,remove),preview);
 }
 function compareSection(b,edit){
   const alternatives=sectionAlternatives(b);

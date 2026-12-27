@@ -410,6 +410,8 @@ function verifyProject(value){
   })};
   const variants=cardPresets(p.cardPresets);
   if(variants.length)result.cardPresets=variants;
+  const looks=sectionVariants(p.sectionVariants);
+  if(looks.length)result.sectionVariants=looks;
   result.layerSerial=p.layerSerial;
   const links=result.pages.flatMap(page=>page.blocks.filter(b=>b.recordSource));
   if(links.length){
@@ -734,6 +736,34 @@ function sectionDirection(b,placement,tone,center){
   if(size<2)placement='stack';
   else if((size===2||list)&&['mosaic','trio'].includes(placement))placement='pair';
   return {placement,tone,center:center&&!list};
+}
+// Görünüm varyantları içerik, özel alan, bağlantı veya katman kimliği içermez.
+function sectionLook(block){
+  const {locked,reusable,...look}=styling(block);
+  return look;
+}
+function sectionVariants(input){
+  const output=[],seen=new Set();
+  if(!Array.isArray(input))return output;
+  for(const variant of input.slice(0,50)){
+    const kind=variant?.kind;
+    if(typeof kind!=='string'||!Object.hasOwn(kinds,kind)||['intro','contact'].includes(kind)||
+       typeof variant.name!=='string'||!variant.look||typeof variant.look!=='object')continue;
+    const name=variant.name.trim().slice(0,60),key=kind+'/'+name.toLocaleLowerCase('tr-TR');
+    const look=sectionLook(variant.look);
+    if(!name||seen.has(key)||look.placement==='free')continue;
+    seen.add(key);
+    output.push({kind,name,look});
+  }
+  return output;
+}
+function applySectionVariant(block,variant){
+  if(block.locked||block.placement==='free'||block.kind!==variant.kind)return false;
+  const [saved]=sectionVariants([variant]);
+  if(!saved)return false;
+  delete block.sectionStyle;
+  Object.assign(block,saved.look);
+  return true;
 }
 function sectionAlternatives(b){
   const current=styling(b);

@@ -226,3 +226,7 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - Çoklu kılavuz · Üç tarayıcıda doğrulandı. Ölçüler katman görünümüne özeldir.
 
 - Bölüm biçimi · İçerik bölümleri ve bağlı koleksiyonlar. Kapak ve iletişim ayrı ayar kullanır. Mağaza örneği üç tarayıcıda doğrulandı.
+
+### Adlandırılmış bölüm görünümleri · Doğrulandı
+
+İçerik bölümünde oluşturma, önizleme, uygulama, güncelleme, silme ve geri alma çalışıyor. Mağaza örneğinde JSON aktarımı ve dört çıktı türü denendi. Serbest yerleşim kapsam dışında.

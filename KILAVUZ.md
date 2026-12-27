@@ -651,3 +651,11 @@ SQLite kapasitesi dolduğunda ekip kaydı, sipariş veya panel işlemi HTTP 507 
 Ortak ayarlar bütün genişlikleri kapsar. **Tablet** ve **Telefon** alanlarını boş bırakırsan ortak ayar kullanılır. **Bölüm aralığını sıfırla** yalnızca seçili genişliğin biçimini temizler. Geri al ve yinele kullanılabilir. Bağlı koleksiyonda bölümün görünümünü bağımsız değiştirebilirsin. Kapak ve iletişim bölümleri kendi ayarlarını kullanır.
 
 ![Bölüm biçimlendirme ekranı](docs/bolum-bicimi.png)
+
+### Bölüm görünümünü yeniden kullanma
+
+Bölümler sekmesinde bir içerik bölümünü aç. **Bölüm varyantları** düğmesiyle mevcut görünüme ad ver ve kaydet. Projede aynı türdeki başka bir bölümde bu adı seçerek yeni içeriğin nasıl görüneceğini inceleyebilirsin. **Varyantı uygula** yerleşimi ve tüm ekran aralıklarının biçimini birlikte değiştirir. İçerik ve kartlar korunur. Yerleşim kilitliyse önce kilidi aç.
+
+Bir varyantı güncellemek veya silmek önceki uygulamaları değiştirmez. Proje başına 50 görünüm saklanabilir. Aynı bölüm türünde benzersiz, en fazla 60 karakterlik adlar kullan. Serbest yerleşim bu işlemi desteklemez. Varyantları başka cihaza taşımak için proje JSON yedeğini kullan.
+
+![Varyant seçimi ve bölüm önizlemesi](docs/bolum-varyantlari.png)

@@ -436,3 +436,7 @@ layers.js, studio.css, tests/measures.py, belgeler ve dağıtımlar güncellendi
 ## P2 · Cihaza göre bölüm biçimi
 
 model.js, engine.js, editor.js, studio.css, tests/site.mjs, tests/commerce.mjs, tests/section_styles.py, CI ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (443 geçti), tests/section_styles.py üç motorda, tests/inspector.py Chromium, AVIF paket ve ZIP testi geçti. Kapak ve iletişim kapsam dışı kaldı. Sonraki adım aynı bölümün içerik korunarak değiştirilebilen adlandırılmış görünüm varyantları.
+
+## P2 · Bölüm varyantları ve yedekten çıktı
+
+editor.js, model.js, team.mjs, tests/site.mjs, tests/sections.py, tests/section_styles.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (444 geçti), tests/sections.py ve tests/section_styles.py üç tarayıcıda geçti. Projeye ait adlandırılmış görünüm kopyaları içeriğe bağlanmaz. Sonraki adım kapak ve iletişim alanlarını bölüm denetçisine bağlamak ve özel başlık seçicilerini dört çıktıda sınamak.

@@ -726,3 +726,17 @@ test('Bölüm biçiminde cihazlar, kayıt dönüşü ve izinli değerler',()=>{
   assert.doesNotMatch(html,/red;display:none/);
   assert.equal(render(verifyProject(JSON.parse(JSON.stringify(clean)))),html);
 });
+
+test('Bölüm varyantı sadece görünüm ayarlarını taşır ve özel adını yayımlamaz',()=>{
+  const p=fresh(7),source=p.pages[0].blocks[1];
+  const name='Yalnız ekip için görünüm';
+  const look={...source,locked:true,reusable:true,sectionStyle:{phone:{title:22},base:{gap:18}}};
+  p.sectionVariants=[{kind:'shop',name,look},{kind:'shop',name,look},{kind:'shop',name:'Serbest',look:{placement:'free'}}];
+  const clean=verifyProject(p);
+  assert.equal(clean.sectionVariants.length,1);
+  const saved=clean.sectionVariants[0];
+  assert.equal(saved.look.sectionStyle.phone.title,22);
+  for(const key of ['title','rows','layerId','locked','reusable','groups'])assert.ok(!(key in saved.look));
+  assert.ok(!render(clean).includes(name));
+  for(const [,data] of siteEntries(clean))if(typeof data==='string')assert.ok(!data.includes(name));
+});

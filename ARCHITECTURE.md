@@ -297,3 +297,7 @@ Tasarımcı için /team/projects/:id/design uç noktası güncel sürümün mü�
 Kılavuz konumları katman görünümünde eksen başına 16 alanla sınırlı iki dizide tutulur. Kaydırma çizgilerin konumunu günceller. Kılavuzlar proje şemasına ve dışa aktarılan siteye girmez.
 
 İçerik bölümündeki isteğe bağlı sectionStyle, base, tablet ve phone gruplarını tutar. cleanSectionStyle yalnızca izinli ve sınırları denetlenmiş değerleri kabul eder. elementRules kart ve bölüm kurallarını aynı üreticiyle yazar. Bölüm boşluğu doğrudan kart dizisine, başlık özellikleri bölümün h2 öğesine uygulanır.
+
+### Bölüm varyantları
+
+Projedeki isteğe bağlı sectionVariants dizisi, tür ve Türkçe büyük/küçük harf duyarsız adla ayrılır. model.js içindeki sectionLook yalnızca izin verilen görünüm alanlarını taşır. applySectionVariant önce türü ve yerleşim kilidini denetler, önceki cihaz biçimlerini değiştirir. Önizleme bağlı koleksiyonun güncel satırlarını kullanır. Şablon görünümü uygulandığında bağımsız bir kopya oluşur. Kısıtlı ekip kopyasından liste çıkarılır.

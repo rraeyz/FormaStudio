@@ -245,3 +245,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Her eksende 16 kılavuz, tekli silme ve toplu temizleme.
 
 - [x] İçerik bölümleri için ortak, tablet ve telefon görünümü ile aralık sıfırlama.
+
+- [x] İçerikten bağımsız bölüm varyantları ve yerleşim kilidi denetimi.
