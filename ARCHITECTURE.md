@@ -147,3 +147,7 @@ SQLite tetikleyicisi hesap durumunu, adı ve kısa kodu account_history tablosun
 ### Kurulum denetimi
 
 Sunuculu ZIP içindeki denetle.mjs, checkPanel işlevinden üretilir. SQLite dosyalarını salt okunur açar. Ortam değişkenlerini, yerel ters vekil adresini ve panel sahibinin varlığını kontrol eder. Dinleme başlatmaz ve geçiş uygulamaz.
+
+### Parolalı içerik görevlisi
+
+Eski panel_accounts tablosu tek SQLite işleminde content rolünü de kabul edecek şekilde yeniden kurulur. Kimlik, durum ve oturum bağlantıları korunur. Parolalı içerik görevlisi ve süreli içerik anahtarı aynı sunucu kurallarından geçer. Blog olmayan pakette içerik rolüyle oturum açılamaz. Yeniden davet rolü değiştirmez.

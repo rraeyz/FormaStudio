@@ -158,3 +158,7 @@ Site sahibi artık ek yöneticilere tek kullanımlık davet verebilir, erişimle
 ### Parolalı panelin kurulumu
 
 Sunuculu çıktıdaki denetle.mjs komutu, Node.js ve yerel ters vekil için ayarları ve veri dosyalarını hizmeti açmadan kontrol eder. Adımlar KURULUM.txt içinde.
+
+### Davetli içerik görevlisi
+
+Blog içeren sunuculu sitelerde kişisel parolayla taslak düzenlenebilir. İçerik görevlisinin yayın ve işletme verilerine erişimi kapalıdır.

@@ -276,3 +276,7 @@ service.js, FormaStudio.html, tests/administrators.py, .github/workflows/test.ym
 ## P5 · Parolalı panel kurulumu
 
 service.js üzerinden sunuculu pakete denetle.mjs ve KURULUM.txt yönergeleri eklendi. FormaStudio.html yeniden üretildi. tests/owner.py genişletildi. KURULUM.md, KILAVUZ.md ve durum belgeleri güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (415) başarılı. python tests/owner.py üç motorda ve FORMA_OWNER_ONLY=1 ile Chromium'da geçti. Üretime dağıtım yapılmadı. Sonraki adım P1 için davetli hesaplara yayın yetkisi olmayan içerik rolü ekleyip oturum ve görevli anahtarlarının aynı yetki sınırlarına uyduğunu sınamak.
+
+## P1 · Parolalı içerik görevlisi
+
+service.js, FormaStudio.html, tests/administrators.py, tests/owner.py, docs/yonetici-hesaplari.png ve Türkçe belgeler güncellendi. Rolü ayrı bir hesap olarak saklayan geçiş ve bloga bağlı davet eklendi. node build.mjs, node --test test.mjs tests/*.mjs (415), python tests/administrators.py (üç motor), python tests/owner.py ve python tests/publishing.py (Chromium) geçti. İçerik hesabı tüm yazıları görebiliyor. Sonraki adım P1 için stok görevlisinin işletme kayıtlarına erişmeden kişisel parolayla stok yönetmesini sağlamak ve stoksuz pakette rolü kapatmak.

@@ -3627,7 +3627,7 @@ if(typeof module!=='undefined')module.exports=setupMail;
 // Functions in this file are also serialized into the optional server ZIP.
 // They must be self-contained and must never embed the editor's project state.
 // Only the local installer can provision an owner. No public registration route.
-async function ownerService(live,origin,secret,command){
+async function ownerService(live,origin,secret,command,hasBlog){
   const initialize=command==='init',recover=command==='owner-reset';
   const {DatabaseSync}=await import('node:sqlite');
   const {readFileSync,existsSync}=await import('node:fs');
@@ -3649,11 +3649,11 @@ async function ownerService(live,origin,secret,command){
       disableSignUp:!initialize,autoSignIn:false,revokeSessionsOnPasswordReset:true,
       resetPasswordTokenExpiresIn:900,
       onPasswordReset:async({user})=>{
-        db.prepare("UPDATE panel_accounts SET state='active' WHERE id=? AND role='admin' AND state='pending'").run(user.id);
+        db.prepare("UPDATE panel_accounts SET state='active' WHERE id=? AND role IN ('admin','content') AND state='pending'").run(user.id);
       },
       ...(recover?{sendResetPassword:async({token})=>{link=origin+'/panel.html#yenile='+encodeURIComponent(token);}}:{})},
     databaseHooks:{session:{create:{before:async session=>{
-      if(!db.prepare("SELECT 1 FROM panel_accounts WHERE id=? AND state='active'").get(session.userId))return false;
+      if(!identity({id:session.userId}))return false;
     }}}},
     session:{expiresIn:8*3600,disableSessionRefresh:true},
     advanced:{cookiePrefix:prefix,useSecureCookies:origin.startsWith('https:'),
@@ -3661,22 +3661,28 @@ async function ownerService(live,origin,secret,command){
       ipAddress:{ipAddressHeaders:['x-panel-address']}},
     rateLimit:{enabled:true,window:60,max:30,customRules:{'/sign-in/email':{window:60,max:5}}}};
   await (await getMigrations(options)).runMigrations();
-  db.exec(`CREATE TABLE IF NOT EXISTS panel_accounts (
+  const previousSchema=db.prepare("SELECT sql FROM sqlite_schema WHERE type='table' AND name='panel_accounts'").get();
+  const migrate=previousSchema&&!previousSchema.sql.includes("'content'");
+  db.exec(`BEGIN IMMEDIATE;
+    ${migrate?'ALTER TABLE panel_accounts RENAME TO panel_accounts_old;':''}
+    CREATE TABLE IF NOT EXISTS panel_accounts (
     id TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
-    role TEXT NOT NULL CHECK(role IN ('owner','admin')),
+    role TEXT NOT NULL CHECK(role IN ('owner','admin','content')),
     state TEXT NOT NULL CHECK(state IN ('pending','active','disabled')));
+    ${migrate?'INSERT INTO panel_accounts SELECT id,role,state FROM panel_accounts_old; DROP TABLE panel_accounts_old;':''}
     CREATE UNIQUE INDEX IF NOT EXISTS panel_single_owner ON panel_accounts(role) WHERE role='owner';
     CREATE TABLE IF NOT EXISTS account_history (
       seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL);
     CREATE TRIGGER IF NOT EXISTS account_change AFTER UPDATE OF state ON panel_accounts
-    WHEN NEW.role='admin'
+    WHEN NEW.role IN ('admin','content')
     BEGIN
       INSERT INTO account_history(changed,action,target)
         SELECT CAST(unixepoch('subsec')*1000 AS INTEGER),
-          CASE NEW.state WHEN 'active' THEN 'admin-activate' WHEN 'disabled' THEN 'admin-disable' ELSE 'admin-pending' END,
+          NEW.role || CASE NEW.state WHEN 'active' THEN '-activate' WHEN 'disabled' THEN '-disable' ELSE '-pending' END,
           name || ' · ' || substr(id,1,8) FROM user WHERE id=NEW.id;
       DELETE FROM account_history WHERE seq<=(SELECT max(seq)-500 FROM account_history);
-    END;`);
+    END;
+    COMMIT;`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
   if(initialize){
     if(db.prepare('SELECT 1 FROM user').get())throw Error('Site sahibi zaten var.');
@@ -3709,7 +3715,7 @@ async function ownerService(live,origin,secret,command){
     if(!user)return null;
     const role=member.get(user.id)?.role;
     if(role==='owner')return {role};
-    if(role==='admin')return {role,id:user.id,name:user.name};
+    if(role==='admin'||role==='content'&&hasBlog)return {role,id:user.id,name:user.name};
     return null;
   }
   async function active(req){
@@ -3733,8 +3739,8 @@ async function ownerService(live,origin,secret,command){
       catch{return json(400,{error:'Geçersiz istek.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     if((await active(req))?.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
-    const list=()=>db.prepare(`SELECT u.id,u.name,u.email,a.state FROM panel_accounts a
-      JOIN user u ON u.id=a.id WHERE a.role='admin' ORDER BY u.name,u.email`).all();
+    const list=()=>db.prepare(`SELECT u.id,u.name,u.email,a.state,a.role FROM panel_accounts a
+      JOIN user u ON u.id=a.id WHERE a.role IN ('admin','content') ORDER BY u.name,u.email`).all();
     if(req.method==='GET')return json(200,{members:list()});
     if(updating)return json(409,{error:'Bir güncelleme sürüyor. Tekrar dene.'});
     updating=true;
@@ -3742,6 +3748,8 @@ async function ownerService(live,origin,secret,command){
       const action=payload?.action;
       let target;
       if(action==='invite'){
+        const role=payload.role===undefined?'admin':payload.role;
+        if(role!=='admin'&&!(role==='content'&&hasBlog))return json(422,{error:'Bu rol kullanılamıyor.'});
         const name=typeof payload.name==='string'?payload.name.trim():'';
         const email=typeof payload.email==='string'?payload.email.trim().toLowerCase():'';
         if(!name||name.length>80||email.length>254||!/^\S+@\S+\.\S+$/.test(email))
@@ -3751,15 +3759,17 @@ async function ownerService(live,origin,secret,command){
         // This instance is only used by the authenticated provisioning path.
         const provision=betterAuth({...options,emailAndPassword:{...options.emailAndPassword,disableSignUp:false}});
         const {user}=await provision.api.signUpEmail({body:{name,email,password:randomBytes(32).toString('base64url')}});
-        db.prepare("INSERT INTO panel_accounts VALUES(?,'admin','pending')").run(user.id);
+        db.prepare("INSERT INTO panel_accounts VALUES(?,?,'pending')").run(user.id,role);
         target=user;
       }else if(['disable','renew'].includes(action)&&typeof payload.id==='string'){
         target=list().find(row=>row.id===payload.id);
       }
-      if(!target)return json(422,{error:'Yönetici hesabı seç.'});
+      if(!target)return json(422,{error:'Davetli hesap seç.'});
+      if(action==='renew'&&target.role==='content'&&!hasBlog)
+        return json(422,{error:'İçerik daveti için önce blogu etkinleştir.'});
       db.exec('BEGIN IMMEDIATE');
       try{
-        db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role='admin'")
+        db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role IN ('admin','content')")
           .run(action==='disable'?'disabled':'pending',target.id);
         db.prepare('DELETE FROM session WHERE userId=?').run(target.id);
         clearReset.run(target.id);
@@ -3819,8 +3829,8 @@ async function ownerService(live,origin,secret,command){
     return handle(req,res);
   }
   const history=()=>db.prepare(`SELECT changed,action,target,
-    CASE WHEN action='admin-activate' THEN 'Davet edilen yönetici' ELSE 'Site sahibi' END actor,
-    CASE WHEN action='admin-activate' THEN 'admin' ELSE 'owner' END role,NULL staff_id
+    CASE action WHEN 'admin-activate' THEN 'Davet edilen yönetici' WHEN 'content-activate' THEN 'İçerik görevlisi' ELSE 'Site sahibi' END actor,
+    CASE action WHEN 'admin-activate' THEN 'admin' WHEN 'content-activate' THEN 'content' ELSE 'owner' END role,NULL staff_id
     FROM account_history ORDER BY seq DESC LIMIT 50`).all();
   return {active,route,history};
 }
@@ -4250,7 +4260,7 @@ async function runService(){
     db.close();return;
   }
   const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
-  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command):null;
+  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,!!blog):null;
   if(command==='init'||command==='owner-reset'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
   const staffDigest=key=>createHmac('sha256',admin).update('staff:'+key).digest('hex');
@@ -4331,7 +4341,7 @@ async function runService(){
         if(current?.role!==user.role||current.id!==user.id)return denied();
       }
       if(post){
-        if(writer&&(!['draft','create'].includes(payload?.action)||dashboardUser(header)?.id!==user.id))return denied();
+        if(writer&&(!['draft','create'].includes(payload?.action)||(!bySession&&dashboardUser(header)?.id!==user.id)))return denied();
         return json(...blog.save(post,payload,user));
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
@@ -5161,7 +5171,8 @@ function operatorUI(mountBlog){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
+    const verbs={'content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+      'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
@@ -5503,7 +5514,7 @@ function operatorUI(mountBlog){
       list.replaceChildren();
       for(const member of data.members){
         const item=el('li','');
-        item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',states[member.state]));
+        item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',(member.role==='content'?'İçerik görevlisi':'Yönetici')+' · '+states[member.state]));
         item.append(control(member.state==='disabled'?'Yeniden davet et':'Yeni bağlantı oluştur',()=>{
           if(confirm(member.name+' için yeni bağlantı oluşturulsun mu? Eski bağlantı ve mevcut oturumları kapanacak.'))
             administrators({action:'renew',id:member.id});
@@ -5514,7 +5525,7 @@ function operatorUI(mountBlog){
         }));
         list.append(item);
       }
-      notice.textContent=data.members.length?data.members.length+' yönetici hesabı':'Ek yönetici hesabı yok.';
+      notice.textContent=data.members.length?data.members.length+' davetli hesap':'Davetli hesap yok.';
       if(data.invitation&&box.open){
         $('inviteAdmin').reset();
         $('inviteLink').value=data.invitation;
@@ -5527,7 +5538,7 @@ function operatorUI(mountBlog){
   }
   $('inviteAdmin').onsubmit=e=>{
     e.preventDefault();
-    administrators({action:'invite',name:$('adminName').value,email:$('adminEmail').value});
+    administrators({action:'invite',role:$('inviteRole')?.value??'admin',name:$('adminName').value,email:$('adminEmail').value});
   };
   $('administrators').ontoggle=()=>{if($('administrators').open)administrators();else forgetInvite();};
   $('adminRefresh').onclick=()=>administrators();
@@ -5597,7 +5608,7 @@ function operatorUI(mountBlog){
     history.replaceState(null,'',location.pathname);
     $('login').hidden=true;
     if(invited){
-      $('resetOwner').querySelector('h2').textContent='Yönetici parolası belirle';
+      $('resetOwner').querySelector('h2').textContent='Panel parolası belirle';
       $('resetOwner').querySelector('p').textContent='Kendi parolanı oluştur. Ardından davet edildiğin e-posta adresiyle giriş yap.';
     }
     $('resetOwner').hidden=false;
@@ -5611,7 +5622,7 @@ function operatorUI(mountBlog){
     resetToken=null;
     $('resetOwner').hidden=true;
     $('login').hidden=false;
-    $('status').textContent=invited?'Yönetici parolası kaydedildi. Giriş yapabilirsin.':'Parola yenilendi. Hesabın tüm oturumları kapatıldı.';
+    $('status').textContent=invited?'Panel parolası kaydedildi. Giriş yapabilirsin.':'Parola yenilendi. Hesabın tüm oturumları kapatıldı.';
     await sessionCheck();
     $('ownerEmail').focus();
   });
@@ -5649,7 +5660,7 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #adminIssued input{width:100%;margin:8px 0}
 #adminList button{margin-right:6px}
 #inviteAdmin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:10px}
-form input,form button{width:100%;margin-top:10px}
+#inviteRole,form input,form button{width:100%;margin-top:10px}
 #pagination{margin-top:12px}#position{margin:0 12px}button:disabled{cursor:default;opacity:.6}
 #actions,.tools,#numbers{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #actions{margin:12px 0 28px}#actions span{margin-right:auto}#numbers{margin-bottom:24px;align-items:stretch}
@@ -5697,20 +5708,20 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <label>Yeni parola · en az 12 karakter<input id="resetPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
 <label>Yeni parolayı yinele<input id="resetConfirm" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label>
 <button>Yeni parolayı kaydet</button><p><a href="/panel.html">Girişe dön</a></p></form>
-<form id="ownerLogin" hidden method="post"><h2>Site sahibi veya yönetici</h2>
+<form id="ownerLogin" hidden method="post"><h2>Panel hesabıyla giriş</h2>
 <label>E-posta<input id="ownerEmail" type="email" required autocomplete="username"></label>
 <label>Parola<input id="ownerPassword" type="password" required autocomplete="current-password"></label>
 <button>Oturum aç</button>
 <details><summary>Parolamı unuttum</summary>
-<p>Yöneticiysen site sahibinden yeni bağlantı iste. Site sahibiysen site çalışırken sunucuda paket klasöründe yeni bir terminal aç. <code>node baslat.mjs --parola-yenile</code> komutunu çalıştır. Bağlantıyı aynı bilgisayarda 15 dakika içinde aç ve kimseyle paylaşma.</p></details></form>
+<p>Davet edildiysen site sahibinden yeni bağlantı iste. Site sahibiysen site çalışırken sunucuda paket klasöründe yeni bir terminal aç. <code>node baslat.mjs --parola-yenile</code> komutunu çalıştır. Bağlantıyı aynı bilgisayarda 15 dakika içinde aç ve kimseyle paylaşma.</p></details></form>
 <form id="login" method="post"><label><span id="keyLabel">Yönetim anahtarı</span><input id="pass" type="password" autocomplete="off" required></label><button>Giriş yap</button></form>
 <main hidden id="panel"><div id="actions"><span id="sync"></span><button id="reload">Yenile</button><button id="logout">Çıkış</button></div>
 <p id="identity"></p>
 <details id="administrators" hidden><summary>Yönetici hesapları</summary>
 <p>Yöneticiler müşteri bilgilerine erişebilir, işletme kayıtlarını düzenleyebilir ve yazı yayımlayabilir. Hesaplar ve görevli anahtarları yalnızca site sahibince yönetilir.</p>
 <form id="inviteAdmin" method="post">
-<label>Yönetici adı<input id="adminName" required maxlength="80" autocomplete="off"></label>
-<label>Yönetici e-postası<input id="adminEmail" type="email" maxlength="254" required autocomplete="off"></label>
+<label>Ad soyad<input id="adminName" required maxlength="80" autocomplete="off"></label>
+<label>E-posta adresi<input id="adminEmail" type="email" maxlength="254" required autocomplete="off"></label>
 <button>Davet bağlantısı oluştur</button></form>
 <p id="adminNotice" role="status"></p>
 <div id="adminIssued" hidden>
@@ -6287,6 +6298,10 @@ function serverEntries(project){
 #blogPanel #blogNotice{font-weight:600;color:#07594e}`;
   entries.set('public/panel.html',posts.length?operatorHTML.replace('</style>',blogStyles+'</style>')
     .replace('<details id="access"',blogPanel+'<details id="access"')
+    .replace('<form id="inviteAdmin" method="post">',`<p>İçerik görevlisi tüm yazıları ve sürümleri görür, taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>
+      <form id="inviteAdmin" method="post">
+      <label>Hesap rolü<select id="inviteRole" required><option value="">Rol seç</option>
+      <option value="content">İçerik görevlisi</option><option value="admin">Yönetici</option></select></label>`)
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):operatorHTML);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');

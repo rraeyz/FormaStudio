@@ -405,9 +405,9 @@ Menü düğmesinde Enter veya boşluk tuşuyla bağlantıları aç. Tab ile bağ
 
 ### Siteye yönetici davet etme
 
-Parolalı site sahibi olarak `/panel.html` sayfasında **Yönetici hesapları** bölümünü aç. Adı ve e-posta adresini girip **Davet bağlantısı oluştur** düğmesine bas. Bağlantıyı güvenli bir kanaldan yalnızca ilgili kişiye ilet ve gizle. Sistem e-posta göndermez. Yerel kurulum bağlantısı aynı bilgisayarda açılır. Davet edilen kişi 15 dakika içinde bağlantıyı bir kez kullanarak kendi parolasını belirler ve giriş yapar.
+Parolalı site sahibi olarak `/panel.html` sayfasında **Yönetici hesapları** bölümünü aç. Blog açıksa önce **Hesap rolü** alanını seç. Adı ve e-posta adresini girip **Davet bağlantısı oluştur** düğmesine bas. Bağlantıyı güvenli bir kanaldan yalnızca ilgili kişiye ilet ve gizle. Sistem e-posta göndermez. Yerel kurulum bağlantısı aynı bilgisayarda açılır. Davet edilen kişi 15 dakika içinde bağlantıyı bir kez kullanarak kendi parolasını belirler ve giriş yapar.
 
-Yönetici müşteri verilerini görebilir, işletme kayıtlarını değiştirebilir ve yazı yayımlayabilir. Daha dar bir yetki gerekiyorsa görevli anahtarı kullan. Yönetici hesaplarını, görevli anahtarlarını ve panel işlem geçmişini yalnızca site sahibi görebilir. Her kullanıcı kendi oturumlarını yönetir.
+Yönetici müşteri verilerini görebilir, işletme kayıtlarını değiştirebilir ve yazı yayımlayabilir. Yazı hazırlayan kişiye **İçerik görevlisi** rolünü ver. Bu kişi tüm yazı sürümlerini görebilir ve taslak kaydedebilir. Yayın, müşteri verileri ve stok yönetimi kapalıdır. Davetli hesabın erişimi kapatılana kadar sürer. Süreli erişim için görevli anahtarı kullan. Yönetici hesaplarını, görevli anahtarlarını ve panel işlem geçmişini yalnızca site sahibi görebilir. Her kullanıcı kendi oturumlarını yönetir.
 
 **Yeni bağlantı oluştur** önceki bağlantıyı ve açık oturumları iptal eder. **Erişimi kapat** hesabı devre dışı bırakır. Tekrar erişim için **Yeniden davet et** seçeneğini kullan. İşlem geçmişindeki kısa kod aynı adlı hesapları ayırt eder.
 

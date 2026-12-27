@@ -67,6 +67,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert admin.request.get(endpoint).status==403
         login(owner,owner_email,password)
         owner.locator("#administrators summary").click()
+        owner.locator("#inviteRole").select_option("admin")
         owner.locator("#adminName").fill("Ece Demir")
         owner.locator("#adminEmail").fill(admin_email)
         owner.locator("#inviteAdmin button").click()
@@ -118,6 +119,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             owner.locator("#administrators").screenshot(path="/tmp/admin-members.png")
         server.terminate()
         server.wait(timeout=8)
+        # Önceki sürümde iki role izin veren kısıt ve mevcut oturumlar.
+        with sqlite3.connect(root/"site.sqlite.owner.sqlite") as old:
+            old.executescript("""
+                ALTER TABLE panel_accounts RENAME TO previous;
+                CREATE TABLE panel_accounts(id TEXT PRIMARY KEY, role TEXT CHECK(role IN ('owner','admin')),state TEXT);
+                INSERT INTO panel_accounts SELECT * FROM previous;
+                DROP TABLE previous;
+            """)
         server=start()
         assert admin.request.get(api).json()["user"]["role"]=="admin"
         assert owner.request.get(api).json()["user"]["role"]=="owner"
@@ -140,6 +149,38 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert "activity" not in other.request.get(api).json()
         owner.reload()
         expect(owner.locator("#events")).to_contain_text("Yönetici erişimini kapattı")
+        writer_email="writer@example.test"
+        assert owner.request.post(endpoint,headers=origin,data=dict(action="invite",name="Ada",email=writer_email,role="owner")).status==422
+        if not owner.locator("#administrators").evaluate("el=>el.open"):
+            owner.locator("#administrators summary").click()
+        owner.locator("#inviteRole").select_option("content")
+        owner.locator("#adminName").fill("Ada")
+        owner.locator("#adminEmail").fill(writer_email)
+        owner.locator("#inviteAdmin button").click()
+        expect(owner.locator("#inviteLink")).to_be_visible()
+        secret=secrets.token_urlsafe(20)
+        accept(admin,owner.locator("#inviteLink").input_value(),secret)
+        owner.locator("#inviteHide").click()
+        login(admin,writer_email,secret)
+        expect(admin.locator("#identity")).to_contain_text("Ada · İçerik görevlisi")
+        limited=admin.request.get(api).json()
+        assert set(limited)=={"brand","user","posts","reviews"}
+        assert admin.request.get(endpoint).status==403
+        assert admin.request.post(api,headers=origin,data=dict(command="grant",role="operations",name="Ada")).status==403
+        post=api+"?post="+limited["posts"][0]
+        for action in ["publish","cancel","schedule","revise","unpublish"]:
+            assert admin.request.post(post,headers=origin,data=dict(action=action,version=2)).status==403
+        admin.locator("#blogPanel > summary").click()
+        for selector in ["#blogPublish","#blogTime","#access","#activity","#inventory","#requests","#numbers","#administrators"]:
+            expect(admin.locator(selector)).to_be_hidden()
+        admin.locator("#blogForm [name=title]").fill("İkinci taslak")
+        admin.locator("#blogForm button").click()
+        expect(admin.locator("#blogNotice")).to_have_text("Taslak kaydedildi.")
+        latest=owner.request.get(api).json()["activity"][0]
+        assert latest["actor"]=="Ada" and latest["role"]=="content" and latest["action"]=="blog-draft"
+        owner.locator("#adminList li").filter(has_text=writer_email).get_by_role("button",name="Erişimi kapat").click()
+        expect(owner.locator("#adminList")).to_contain_text("Erişim kapalı")
+        assert admin.request.get(api).status==401
         assert not errors,errors
     finally:
         server.terminate()

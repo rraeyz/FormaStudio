@@ -27,6 +27,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Sunucu işletmecisi için hesap genelinde durdurma ve yeniden açma.
 - [x] İçerik yöneticisi, sınırlı metin ekranı ve değişiklik karşılaştırması.
 - [x] Üyeye özel metin taslakları ve eşzamanlı değişiklik denetimi.
+- [x] Parolalı içerik görevlisi daveti ve taslak yetkisi.
 - [ ] Ayrıntılı roller ve içerik yetkileri.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.
@@ -80,7 +81,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Studio müşteri paylaşımında sürüm başına onay ve düzeltme isteği.
 - [x] Yazı detay sayfaları, yazar, tarih, etiket ve site haritası.
 - [x] Kurulu blogda taslak, sürümler, geri alma, zamanlama ve anında yayın.
-- [x] İçerik görevlisi taslak kaydı ve site sahibine özel yayın yetkisi.
+- [x] İçerik görevlisi taslak kaydı ve sahip veya yönetici onayıyla yayın.
 - [x] Blog taslaklarında inceleme, düzeltme notu ve sahibin yayını.
 - [x] Panelden yeni yazı, çakışmasız adres, liste kartı ve site haritası.
 - [x] Site sahibinin yazıyı yayından kaldırması ve yeniden yayımlaması.

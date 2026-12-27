@@ -83,6 +83,9 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
             assert client.request.get(api).status==401
         login(p,password)
         expect(p.locator("#panel")).to_be_visible()
+        assert p.locator("#inviteRole").count()==0
+        assert p.request.post(site+"/api/owner/administrators",headers=headers,
+            data=dict(action="invite",name="Ada",email="editor@example.test",role="content")).status==422
         if customers:
             assert p.request.get(site+"/api/customer").json()=={"customer":None}
         cookie=next(c for c in p.context.cookies() if c["name"].startswith("forma-owner-") and "session_token" in c["name"])

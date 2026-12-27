@@ -127,3 +127,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Sunuculu site yöneticileri — çalışıyor ve doğrulandı.** Tek sahip, birden fazla davetli yönetici, bağımsız oturumlar, iptal ve hesap geçmişi. E-posta teslimi ve özelleştirilebilir yönetici rolleri yok.
 
 **HTTPS arkasında parolalı panel — kısmen doğrulandı.** Yerel paket ve ayar kontrolleri çalışıyor. Canlı TLS, dış ağ ve parolalı Compose doğrulanmadı.
+
+**Davetli içerik görevlisi — çalışıyor ve doğrulandı.** Bloga bağlı rol, taslak ve geçmiş erişimi, işlem günlüğü ve oturum iptali. Yazı başına yetkilendirme henüz yok.

@@ -164,3 +164,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Site yöneticilerini davet etme, oturum iptali, hesap geçmişi ve eski sahip geçişi.
 
 - [x] Parolalı panel için Linux ve Node.js kurulum rehberi ve yerel denetim.
+
+- [x] Parolalı içerik görevlisi ve iki rollü hesap tablosundan geçiş.

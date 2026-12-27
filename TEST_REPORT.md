@@ -293,3 +293,7 @@ Node.js 24 ile 415/415 test geçti. Chromium, Firefox ve WebKit üzerinde tests/
 ### Parolalı panelin yayın ayarları
 
 415 Node testi geçti. tests/owner.py ile sihirbazın ürettiği kurulumda HTTPS kök adresi, HTTP adresinin reddi, dışarı açık dinleme adresinin reddi, yinelenen sır, public içindeki eksik dosya ve çıktı gizliliği sınandı. Chromium'da müşteri hesaplı ve hesapsız, Firefox ve WebKit'te müşteri hesaplı akış geçti. Canlı TLS ve dış ağ bu denetime dahil değil.
+
+### İçerik görevlisinin kişisel hesabı
+
+Node testleri 415/415. tests/administrators.py Chromium, Firefox ve WebKit'te rol seçimi, eski iki rollü tablo geçişi, açık oturumların kalıcılığı, yazı taslağı, işletme ve yayın işlemlerinin reddi, geçmiş ve oturum iptaliyle geçti. Son biçim düzeltmesinden sonra Chromium tekrarı ve telefon görüntüsü kontrol edildi. tests/owner.py blog olmayan sitede rolün sunulmadığını ve API reddini, tests/publishing.py süreli anahtarla blog akışını Chromium'da doğruladı.
