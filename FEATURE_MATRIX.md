@@ -222,3 +222,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - Site yayıncısı · Tek yazıda yayınlama ve yayından kaldırma, diğer yazılara erişim reddi ve işletme kayıtlarının ayrımı doğrulandı.
 
 - Tasarımcı · Doğrulandı. Genel görünümü düzenler. Tam proje, özel not, geçmiş ve metin düzenleme yetkisi yoktur.
+
+- Çoklu kılavuz · Üç tarayıcıda doğrulandı. Ölçüler katman görünümüne özeldir.

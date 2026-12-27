@@ -398,8 +398,11 @@ dialog.layer-actions::backdrop{background:#11182712}
 .stage.pan-ready>iframe{pointer-events:none}
 .canvas-tools button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
 .canvas-guides:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.canvas-guides label{min-width:0;font-size:12px}
-.canvas-guides input{width:100%}
+.canvas-guides .guide-column{display:grid;gap:6px;align-content:start;min-width:0;font-size:12px}
+.canvas-guides .guide-field{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.canvas-guides input{min-width:0;width:100%;padding:7px}
+.canvas-guides .guide-field button{flex:none;width:32px;font-size:18px;padding:4px}
+.canvas-guides .clear-guides{grid-column:1/-1}
 .direction-save button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:var(--accent)}
 .direction-save small{display:block;text-align:center;color:var(--sub);margin:0}
 .direction-save small:not(:empty){padding:0 4px 6px}

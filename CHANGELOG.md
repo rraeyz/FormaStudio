@@ -294,3 +294,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Blog içeren paketlerde yayıncı hesabı, tek yazı erişimi ve yayın işlem kaydı eklendi.
 
 - Studio tasarımcısı yedi görünüm ayarını önizleyip ekip sürümü olarak kaydedebilir.
+
+- Cetvellerde birden fazla kılavuz ekleme, silme ve klavye odağı yönetimi eklendi.

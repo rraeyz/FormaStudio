@@ -293,3 +293,5 @@ project_roles tablosu member_projects birleşik anahtarına bağlıdır. Atama s
 Panelde publisher rolü blog modülüne bağlıdır. Kişisel davetle etkinleşir. panel_accounts rol kısıtı güncellenirken eski hesaplar korunur. post_access tek yazı sınırını hem içerik görevlisi hem yayıncı için uygular. Blog erişimi işletme yönetimi yetkilerinden ayrıdır.
 
 Tasarımcı için /team/projects/:id/design uç noktası güncel sürümün müşteri önizlemesinde kullanılan arındırılmış kopyasını döndürür. Kaydetme sırasında sunucu sürümü kontrol eder ve model.js içindeki designerPatch ile izinli değişiklikleri asıl kayda uygular. Tasarım kilitleri sunucuda denetlenir.
+
+Kılavuz konumları katman görünümünde eksen başına 16 alanla sınırlı iki dizide tutulur. Kaydırma çizgilerin konumunu günceller. Kılavuzlar proje şemasına ve dışa aktarılan siteye girmez.

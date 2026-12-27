@@ -968,11 +968,11 @@ function cardPresetFields(container,selection){
 }
 // Cetveller ve el aracı yalnızca editör oturumu boyunca yaşar.
 let measuring=false,panning=false,stopMeasures,refreshMeasures;
-const guidePositions={x:'',y:''};
+const guidePositions={x:[''],y:['']};
 function resetCanvasTools(){
   stopMeasures?.();
   measuring=false;panning=false;
-  guidePositions.x=guidePositions.y='';
+  guidePositions.x=[''];guidePositions.y=[''];
   frame.parentElement.classList.remove('pan-ready','panning');
 }
 function canvasTools(){
@@ -1008,14 +1008,43 @@ function canvasTools(){
   const guides=el('div','','canvas-guides');
   guides.hidden=!measuring;
   for(const [axis,label] of [['x','Dikey kılavuz · X (px)'],['y','Yatay kılavuz · Y (px)']]){
-    const field=el('label',label),input=el('input');
-    Object.assign(input,{type:'number',min:0,max:100000,placeholder:'Kapalı',value:guidePositions[axis]});
-    input.oninput=()=>{
-      guidePositions[axis]=input.validity.valid?input.value:'';
+    const column=el('div','','guide-column'),fields=el('div'),values=guidePositions[axis];
+    const name=axis==='x'?'Dikey':'Yatay';
+    const add=button('+ '+axis.toUpperCase(),()=>{
+      values.push('');
+      renderInputs(values.length-1);
+    },'',name+' kılavuz ekle');
+    function renderInputs(focus){
+      fields.replaceChildren();
+      values.forEach((value,i)=>{
+        const line=el('div','','guide-field'),input=el('input');
+        Object.assign(input,{type:'number',min:0,max:100000,placeholder:'Kapalı',value});
+        input.setAttribute('aria-label',i?name+' kılavuz '+(i+1)+' (px)':label);
+        input.oninput=()=>{
+          values[i]=input.validity.valid?input.value:'';
+          refreshMeasures?.();
+        };
+        line.append(input,button('×',()=>{
+          if(values.length===1)values[0]='';
+          else values.splice(i,1);
+          renderInputs(Math.min(i,values.length-1));
+        },'',name+' kılavuz '+(i+1)+' sil'));
+        fields.append(line);
+      });
+      add.disabled=values.length>=16;
+      if(focus!==undefined)fields.children[focus].firstChild.focus();
       refreshMeasures?.();
-    };
-    field.append(input);guides.append(field);
+    }
+    renderInputs();
+    column.append(el('span',label),fields,add);
+    guides.append(column);
   }
+  guides.append(button('Kılavuzları temizle',()=>{
+    for(const axis of ['x','y'])guidePositions[axis].splice(0,guidePositions[axis].length,'');
+    box.replaceWith(canvasTools());
+    drawMeasures(frame.contentDocument);
+    panel.querySelector('.canvas-guides input')?.focus();
+  },'clear-guides'));
   box.append(group(ruler,pan),tip,guides);
   return box;
 }
@@ -1067,7 +1096,8 @@ function drawMeasures(doc){
     doc.body.append(bar);
     return bar;
   });
-  const guides=['x','y'].map(axis=>{
+  const guides={x:[],y:[]};
+  function makeGuide(axis){
     const line=doc.createElement('div');
     line.dataset.guide=axis;
     line.setAttribute('aria-hidden','true');
@@ -1075,19 +1105,23 @@ function drawMeasures(doc){
       (axis==='x'?'top:0;width:1px;height:100%':'left:0;height:1px;width:100%');
     doc.body.append(line);
     return line;
-  });
+  }
   const fallback=frame.hasAttribute('data-parent-input');
   let task,previous='';
   function paint(){
     const w=doc.documentElement.clientWidth,h=doc.documentElement.clientHeight;
-    const state=[w,h,win.scrollX,win.scrollY,guidePositions.x,guidePositions.y].join(',');
+    const state=[w,h,win.scrollX,win.scrollY,guidePositions.x.join(':'),guidePositions.y.join(':')].join(',');
     if(previous!==state){
       previous=state;
       bars.forEach((bar,index)=>{
         const length=index?h:w,start=index?win.scrollY:win.scrollX;
-        const guide=guides[index],value=guidePositions[guide.dataset.guide];
-        guide.hidden=value==='';
-        guide.style[index?'top':'left']=(Number(value)-start)+'px';
+        const axis=bar.dataset.ruler,lines=guides[axis],positions=guidePositions[axis];
+        while(lines.length>positions.length)lines.pop().remove();
+        positions.forEach((value,i)=>{
+          const guide=lines[i]??=makeGuide(axis);
+          guide.hidden=value==='';
+          guide.style[index?'top':'left']=(Number(value)-start)+'px';
+        });
         const width=index?20:w,height=index?h:20;
         bar.style.width=width+'px';bar.style.height=height+'px';
         const ticks=bar.firstChild,offset=Math.floor(start/100)*100;
@@ -1117,7 +1151,7 @@ function drawMeasures(doc){
     cancelAnimationFrame(task);
     win.removeEventListener('scroll',paint);
     win.removeEventListener('resize',paint);
-    [...bars,...guides].forEach(bar=>bar.remove());
+    [...bars,...guides.x,...guides.y].forEach(bar=>bar.remove());
     stopMeasures=refreshMeasures=null;
   };
   paint();

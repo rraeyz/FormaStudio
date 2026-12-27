@@ -580,7 +580,9 @@ Sınırlı editör önce atanmış bir projeyi açıp yeni sürüm kaydedebilir.
 
 ### Tuvali ölçme ve kaydırma
 
-Bölümler → Katmanları aç → Cetveller ile sayfadaki konumları CSS pikseli cinsinden gör. X alanına soldan uzaklığı, Y alanına üstten uzaklığı yaz. Turkuaz çizgiler sayfaya göre sabit kalır. Kılavuzu kaldırmak için alanı boşalt. Cetvelleri kapatmak iki çizgiyi de gizler.
+Bölümler → Katmanları aç → Cetveller ile sayfadaki konumları CSS pikseli cinsinden gör. X alanına soldan uzaklığı, Y alanına üstten uzaklığı yaz. Turkuaz çizgiler sayfaya göre sabit kalır. **+ X** veya **+ Y** ile her eksende 16 adede kadar çizgi ekleyebilirsin. Yanındaki × düğmesi tek çizgiyi siler. **Kılavuzları temizle** tüm çizgileri kaldırır. Cetvelleri kapatıp açtığında konumlar korunur.
+
+![Telefon görünümünde dört kılavuz](docs/coklu-kilavuz.png)
 
 El aracı açıkken önizlemeyi sürükle veya araç düğmesi odaktayken ok tuşlarını kullan. Esc ile kart seçimine dön. Cetvel ve kılavuzlar katman görünümünden ayrılınca sıfırlanır. Yayın çıktısına girmez.
 

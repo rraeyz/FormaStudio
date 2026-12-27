@@ -428,3 +428,7 @@ service.js, tests/administrators.py, belgeler ve dağıtımlar güncellendi. nod
 ## P1 · Studio tasarımcısı
 
 model.js, team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, tests/team.mjs, tests/accounts.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (441 geçti), üç motorda tests/accounts.py, AVIF paketleme ve ZIP kontrolü geçti. Tasarımcı genel görünümü değiştirir. Sonraki adım P2 aynı eksende birden çok kılavuz ekleme, silme ve kaydırma kontrolleri.
+
+## P2 · Çoklu kılavuzlar
+
+layers.js, studio.css, tests/measures.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (441 geçti), tests/measures.py üç motorda, AVIF paketleme ve ZIP denetimi geçti. Konumlar katman görünümünden çıkınca sıfırlanır. Sırada kart ve bölüm denetçisinde eksik özelliklerin tamamlanması var.

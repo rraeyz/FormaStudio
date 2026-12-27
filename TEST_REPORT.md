@@ -461,3 +461,7 @@ tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının 
 ## P1 · Studio tasarımcısı
 
 441 Node testi geçti. Eski rol tablosunun dönüşümü, görünüm dışı veri reddi, kilitler, eski sürüm çakışması ve asıl içeriğin korunması doğrulandı. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. Tasarım ekranında kaydetme, önizleme ve 320–1920 px aralığında dokuz genişlikte yatay taşma sınandı. Görsel docs/tasarimci.png.
+
+## P2 · Çoklu kılavuzlar
+
+441 Node testi geçti. tests/measures.py Chromium, Firefox ve WebKit üzerinde dört çizgi ekleme, sürükleme, klavye, ölçülerin telefon görünümünde korunması, silme, temizleme ve proje verisinin değişmediği kontrollerini geçti. Görsel docs/coklu-kilavuz.png.

@@ -241,3 +241,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Yayıncıyı işletme ve üyelik yetkilerinden ayır, tek yazı kapsamı tanımla.
 
 - [x] Studio tasarımcı ekranı, korunan içerik ve kilitlere uyan sunucu kaydı.
+
+- [x] Her eksende 16 kılavuz, tekli silme ve toplu temizleme.
