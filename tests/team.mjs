@@ -68,6 +68,26 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   for(const key of ['color','0.3.1.title','0.1.0.tag','notes','0.3.0.stock']){
     assert.equal((await request(content,route,{rev:1,changes:{...edit.changes,[key]:'X'}})).status,422);
   }
+  const author=cli('add','agency','contributor','author');
+  assert.equal((await request(author,'/'+article.id)).status,403);
+  assert.equal((await request(author,'/'+article.id+'/history')).status,403);
+  assert.equal((await request(author,'',{rev:0,project})).status,403);
+  assert.ok(!JSON.stringify(await (await request(author)).json()).includes(story.projectName));
+  const own=await (await request(author,route)).json();
+  assert.equal(own.canCommit,false);
+  assert.ok(!JSON.stringify(own).includes(story.notes));
+  const privateDraft=await (await request(author,route,{...edit,action:'draft'})).json();
+  const staged={...edit,stamp:privateDraft.draft.stamp};
+  assert.equal((await request(author,route,staged)).status,403);
+  assert.equal((await request(author,route,{...staged,action:'commit'})).status,403);
+  assert.equal((await (await request(content,route)).json()).draft,null);
+  cli('role','agency','contributor','content');
+  const promoted=await (await request(author,route)).json();
+  assert.equal(promoted.canCommit,true);
+  assert.deepEqual(promoted.draft.changes,edit.changes);
+  cli('role','agency','contributor','author');
+  assert.equal((await request(author,route,{...staged,action:'commit'})).status,403);
+  assert.equal((await request(author,route,{...staged,action:'discard'})).status,200);
   const first=await request(content,route,{...edit,action:'draft'});
   assert.equal(first.status,200);
   const {draft}=await first.json();

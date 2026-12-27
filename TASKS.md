@@ -208,3 +208,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Sekmeler ve zaman çizelgesini kütüphane, önizleme ve bağımsız çıktılara ekle.
 
 - [x] Katmanlarda çoklu seçimi koruyan işlem menüsü, kopyalama ve çoğaltma.
+
+- [x] Taslak yazarı daveti, kişisel taslak yetkisi ve rol değişiminde taslak koruması.

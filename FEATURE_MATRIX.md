@@ -173,3 +173,14 @@ Sekmeler ve zaman çizelgesi çalışıyor. Tek görünür kart düz içerik ola
 ### Katman işlem menüsü
 
 Çalışıyor. Kartlar ve katman ağacı aynı seçim ve işlem geçmişini kullanır. Klavye, sağ tık ve İşlemler düğmesi doğrulandı. Fiziksel dokunmatik ekran kontrolü bekliyor.
+
+### Ekip metin izinleri
+
+| Yetki | Taslak yazarı | İçerik yöneticisi | Editör ve yönetici |
+|---|---|---|---|
+| Güncel sınırlı metin görünümü | Evet | Evet | Evet |
+| Kendi taslağını kaydetme ve kaldırma | Evet | Evet | Evet |
+| Metinlerden ekip sürümü oluşturma | Hayır | Evet | Evet |
+| Tam proje ve geçmişi açma | Hayır | Hayır | Evet |
+
+Bu izinler çalışma alanı kapsamındadır. Başkasının kişisel taslağını inceleme veya onaylama akışı yoktur.

@@ -161,13 +161,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert reader.request.get(origin+"/team/projects", headers=headers).status == 401
         # A previously revoked reader can accept a new text-only membership.
         admin.get_by_label("Üye adı",exact=True).fill("copydesk")
-        admin.get_by_label("Davet rolü").select_option("content")
+        admin.get_by_label("Davet rolü").select_option("author")
         click(admin,"Davet oluştur")
         expect(code).to_be_visible()
         assert reader.request.post(origin+"/team/accept",headers={"Origin":origin,"X-Forma-Invite":code.input_value()},data={}).ok
         reader.set_viewport_size({"width":390,"height":844})
         open_account(reader)
-        click(reader,"studio · İçerik yöneticisi")
+        click(reader,"studio · Taslak yazarı")
         expect(reader.get_by_role("button",name="Aç",exact=True)).to_have_count(0)
         click(reader,"Metinleri düzenle")
         texts=reader.locator(".team-texts")
@@ -180,6 +180,17 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(title).to_have_value("Açık havada gözlem gecesi")
         click(reader,"Taslağı kaydet")
         expect(texts.get_by_role("status")).to_contain_text("Kişisel taslak kaydedildi")
+        click(reader,"Değişiklikleri incele")
+        expect(texts).to_contain_text("Yalnızca kişisel taslak")
+        expect(texts.get_by_role("button",name="Yeni sürümü kaydet")).to_have_count(0)
+        if os.getenv("FORMA_CAPTURE"):
+            reader.locator("#dialog").screenshot(path="/tmp/taslak-yazari.png")
+        click(admin,"Listeyi yenile")
+        member=admin.locator(".member-row").filter(has_text="copydesk")
+        expect(member).to_contain_text("Taslak yazarı")
+        admin.once("dialog",lambda d:d.accept())
+        member.get_by_role("button",name="İçerik yöneticisi yap").click()
+        expect(member.get_by_role("button",name="Taslak yazarı yap")).to_be_visible()
         click(reader,"Ekip alanına dön")
         expect(reader.locator("#modal")).to_contain_text("v1")
         click(reader,"Metinleri düzenle")

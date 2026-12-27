@@ -70,11 +70,11 @@ if(['disable-account','enable-account'].includes(command)){
 }
 if(command){
   if(![space,name].every(s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(s)))throw Error('Alan ve kullanıcı adını gir.');
-  if((command==='invite'&&role==='admin')||(['add','invite'].includes(command)&&['editor','viewer','content'].includes(role))){
+  if((command==='invite'&&role==='admin')||(['add','invite'].includes(command)&&['editor','viewer','content','author'].includes(role))){
     const key=randomBytes(32).toString('base64url');
     db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,command==='invite'?'invite:'+hash(key):hash(key),Date.now()+(command==='invite'?2:30)*86400000);
     console.log(key);
-  }else if(command==='role'&&['editor','viewer','content'].includes(role)){
+  }else if(command==='role'&&['editor','viewer','content','author'].includes(role)){
     console.log(db.prepare("UPDATE members SET role=? WHERE space=? AND name=? AND role<>'client'").run(role,space,name).changes);
   }else if(command==='pause'){
     console.log(db.prepare(`INSERT OR IGNORE INTO paused_members(member_digest)
@@ -85,7 +85,7 @@ if(command){
       (SELECT digest FROM members WHERE space=? AND name=? AND expires>?)`).run(space,name,Date.now()).changes);
   }else if(command==='revoke'){
     console.log(db.prepare('DELETE FROM members WHERE space=? AND name=?').run(space,name).changes);
-  }else throw Error('add, invite veya role ALAN AD editor|viewer|content veya pause|resume|revoke ALAN AD');
+  }else throw Error('add, invite veya role ALAN AD editor|viewer|content|author veya pause|resume|revoke ALAN AD');
   db.close();process.exit(0);
 }
 const accounts=enabled?await (await import('./accounts/server.mjs')).setupAccounts(db,hash):null;
@@ -111,9 +111,10 @@ const server=createServer(async(req,res)=>{
     if(!user)return json(401,{error:viaAccount?'Oturum veya ekip üyeliği sona erdi.':'Anahtar geçersiz veya süresi doldu.'});
     const [,id,version]=match;
     const texts=version==='texts';
-    const permitted=role=>canWrite(role)||(texts&&role==='content');
+    const restricted=role=>role==='content'||role==='author';
+    const permitted=(role,action)=>canWrite(role)||(texts&&restricted(role)&&!(role==='author'&&action==='commit'));
     if(texts&&!permitted(user.role))return json(403,{error:'Metin düzenleme izni yok.'});
-    if(user.role==='content'&&!texts&&(id||req.method!=='GET'))
+    if(restricted(user.role)&&!texts&&(id||req.method!=='GET'))
       return json(403,{error:'Yalnızca güncel sürümün metinlerini düzenleyebilirsin.'});
     if(user.role==='client'){
       if(req.method!=='GET'||version)return json(403,{error:'Yalnızca paylaşılan sürümü açabilirsin.'});
@@ -130,7 +131,7 @@ const server=createServer(async(req,res)=>{
     }
     if(req.method==='GET'){
       if(!id){
-        const columns=user.role==='content'?"json_extract(data,'$.brand') AS title":'title,author';
+        const columns=restricted(user.role)?"json_extract(data,'$.brand') AS title":'title,author';
         const projects=db.prepare(`SELECT id,rev,${columns},updated FROM revisions AS r WHERE space=? AND rev=(
           SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(user.space);
         return json(200,{space:user.space,name:user.name,role:user.role,projects});
@@ -141,7 +142,7 @@ const server=createServer(async(req,res)=>{
       if(texts&&record){
         const saved=getDraft.get(user.digest,user.space,id);
         const draft=saved?{rev:saved.rev,stamp:saved.stamp,updated:saved.updated,changes:JSON.parse(saved.edits)}:null;
-        return json(200,{id,rev,draft,...textView(JSON.parse(record.data))});
+        return json(200,{id,rev,draft,canCommit:permitted(user.role,'commit'),...textView(JSON.parse(record.data))});
       }
       return record?json(200,{id,rev,project:JSON.parse(record.data)}):json(404,{error:'Proje bulunamadı.'});
     }
@@ -164,15 +165,16 @@ const server=createServer(async(req,res)=>{
         if(!['commit','draft','discard'].includes(action))throw Error();
       }else project=verify(payload.project);
     }catch{return json(422,{error:'Geçersiz proje.'});}
+    if(!permitted(user.role,action))return json(403,{error:'Ekip sürümü oluşturma yetkin yok.'});
     const key=id||randomUUID();
     const active=await member();
-    if(!permitted(active?.role)||active.digest!==user.digest)
+    if(!permitted(active?.role,action)||active.digest!==user.digest)
       return json(403,{error:'İzin sona erdi.'});
     db.exec('BEGIN IMMEDIATE');
     try{
       const source=viaAccount?'enabled_account_members':'enabled_members';
       const grant=db.prepare(`SELECT role FROM ${source} WHERE digest=? AND expires>?`).get(user.digest,Date.now());
-      if(!permitted(grant?.role)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
+      if(!permitted(grant?.role,action)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
       const rev=latest.get(user.space,key).rev;
       if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}
       if(base!==rev){

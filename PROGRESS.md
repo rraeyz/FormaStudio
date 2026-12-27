@@ -364,3 +364,7 @@ model.js, editor.js, layers.js, engine.js, experience.js, export.js, dağıtıml
 ## P2 · Katman işlem menüsü
 
 layers.js, studio.css, tests/context.py, CI, iki dağıtım ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (427), python tests/context.py ve python tests/layers.py (üç motor) geçti. Gerçek dokunmatik cihaz testi açık. Sonraki adım P1 içerik taslağı yazma ve ekip sürümüne aktarma yetkilerini ayırmak.
+
+## P1 · Taslak yazarı
+
+team.mjs, team.js, accounts/server.mjs, accounts/ui.js, tests/team.mjs, tests/accounts.py, iki dağıtım ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (427) ve python tests/accounts.py (üç motor) geçti. Kişisel taslak başka üyeye gösterilmez. Sonraki adım proje bazında erişim sınırlarını ekip listesi, geçmiş, metin, kayıt ve davet yollarına uygulamak ve iki ayrı proje ile sınamak. MASTER_PLAN.md sonunda geniş kapsamın açık kontrolleri var.

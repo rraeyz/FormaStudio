@@ -198,7 +198,7 @@ function membersDialog(){
   const intro=el('p'),controls=el('div','','member-controls');
   const name=el('input'),label=el('label','Üye adı');
   name.maxLength=48;name.placeholder='Örn. tasarimci';label.append(name);
-  const roles={viewer:'Okuyucu',editor:'Editör',content:'İçerik yöneticisi',client:'Müşteri'};
+  const roles={viewer:'Okuyucu',editor:'Editör',author:'Taslak yazarı',content:'İçerik yöneticisi',client:'Müşteri'};
   const share=el('div'),project=el('select'),projectLabel=el('label','Paylaşılacak sürüm');
   projectLabel.append(project);
   share.hidden=true;
@@ -250,7 +250,7 @@ function membersDialog(){
       }));
     }
     if(role!=='admin'){
-      if(!expired&&role!=='client')for(const next of ['viewer','editor','content']){
+      if(!expired&&role!=='client')for(const next of ['viewer','editor','content','author']){
         if(next===role)continue;
         card.append(button(teamRoleNames[next]+' yap',()=>{
           if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'))update({...action,action:'role',role:next});

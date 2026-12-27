@@ -395,3 +395,7 @@ Node 24 ile 427 test geçti. tests/tabs.py üç motorda ekleme, düzenleme, geri
 ### Katman işlem menüsü
 
 Node 24 ile 427 test geçti. tests/context.py ve tests/layers.py Chromium, Firefox ve WebKit üzerinde geçti. Shift+F10, oklarla gezinme, Esc sonrası odak, çoklu seçim, hedef bölüme yapıştırma, geri alma, taslak, yayımlama ve çoğaltma doğrulandı. WebKit ilk denemede sağ tıklamayı aktarmadı. Üst sahnede sağ düğme algılandıktan sonra test geçti. [Menü görüntüsü](docs/katman-islemleri.png)
+
+### Taslak yazarı
+
+427 Node testi geçti. tests/team.mjs içinde tam proje, geçmiş, yeni proje ve sürüm kaydı reddedildi. Sürüm kaydında hem varsayılan eylem hem açık commit denendi. Yetki düşürülünce önceki ekranın sürüm kaydı reddedildi. tests/accounts.py Chromium, Firefox ve WebKit üzerinde davet, 390 pikselde kişisel taslak kaydı ve karşılaştırma, rol yükseltme, aynı taslağı ortak sürüme kaydetme ve hesap kurtarma adımlarını geçti. [Mobil karşılaştırma](docs/taslak-yazari.png)

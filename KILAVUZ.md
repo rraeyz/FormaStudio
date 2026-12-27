@@ -558,3 +558,7 @@ Bölümler → Bileşen kütüphanesi → İçerik yolundan önizle ve ekle. Sek
 Bölümler → Katmanları aç yolunu izle. Tuvalde karta veya listede adına sağ tıkla. Klavyede katmanın seçim kutusuna gelip Shift+F10 kullan. Dokunmatik ekranda kartları seçip İşlemler düğmesine dokun. Ok tuşlarıyla gez, Enter ile uygula, Esc ile kapat.
 
 Çoğalt seçili kartları aynı bölümün sonuna ekler. Ürün kopyaları stok ve ürün kodu olmadan taslağa alınır. Başka bir bölüme kopyalamak için Kopyala komutunu seç ve uyumlu hedefte bir karta sağ tıklayıp Bu bölüme yapıştır komutunu kullan. Boş bir bölüm için yan paneldeki Hedef bölüm listesini kullan.
+
+### Taslak yazarı
+
+Ekip üyelerinde bir kişiyi Taslak yazarı olarak davet et. Yazar, Metinleri düzenle ekranında değişiklikleri karşılaştırabilir, kendi taslağını saklayabilir veya kaldırabilir. Diğer üyeler kişisel taslağı göremez. Ortak sürüme aktarma yetkisi vermek istersen aynı üyeyi İçerik yöneticisi yap. Üye ekip alanına dönüp metinleri yeniden açtığında taslağı korunur. Güncel sürüm değiştiyse eski taslak otomatik uygulanmaz. Ekip sürümü oluşturmak internette yayın yapmaz.

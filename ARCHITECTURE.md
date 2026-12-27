@@ -241,3 +241,7 @@ Sekmeler ve zaman çizelgesi mevcut kart şemasını kullanır. mountTabs görü
 ### Katman işlem menüsü
 
 İşlem menüsü editör belgesinde yerel dialog kullanır. Kart ve liste aynı layerId ile eşlenir. Komutlar paneldeki etkin işlemlere yönlenir. Çoğalt işlemi pasteLayers ile çalışır ve kopyalama panosuna yazmaz. Korumalı WebKit çerçevesinde üst sahne sağ düğmeyi pointerdown sırasında algılar. Menü ve seçili öğeler siteye aktarılmaz.
+
+### Metin yetkileri
+
+author ve content yalnızca çalışma alanındaki proje listesinin sınırlı görünümünü ve izin verilen metinleri alır. Kişisel taslaklar üyelik, alan ve proje ile ayrılır. author bir ekip sürümü oluşturamaz. Sunucu metin ekranına canCommit değerini verir. Her yazmada eylemi ve üyeliği denetler, SQLite işlemi içinde güncel rolü tekrar okur. Yeni rol mevcut metin sütununda saklanır.

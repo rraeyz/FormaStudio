@@ -246,3 +246,7 @@ Bileşen kütüphanesine iki düzen eklendi. Sekmeli bölümler klavye ile gezil
 ### Katman işlemleri
 
 Katman ağacı ve tuvalde sağ tık menüsü, Shift+F10, İşlemler düğmesi, doğrudan hedef bölüme yapıştırma ve seçili kartları çoğaltma eklendi.
+
+### Taslak yazarı rolü
+
+Ekibe yalnızca kendi metin taslağını kaydedebilen bir üye davet edilebilir. Üyeliğin rolü değiştiğinde kişisel taslak korunur. Yeni ekip sürümü için içerik yöneticisi, editör veya yönetici izni gerekir.

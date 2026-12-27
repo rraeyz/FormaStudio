@@ -27,6 +27,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Müşteri rolüyle tek proje sürümüne erişim ve yeni sürümü elle paylaşma.
 - [x] Sunucu işletmecisi için hesap genelinde durdurma ve yeniden açma.
 - [x] İçerik yöneticisi, sınırlı metin ekranı ve değişiklik karşılaştırması.
+- [x] Taslak yazarını ortak sürüm oluşturabilen içerik yöneticisinden ayır.
 - [x] Üyeye özel metin taslakları ve eşzamanlı değişiklik denetimi.
 - [x] Parolalı içerik görevlisi daveti ve taslak yetkisi.
 - [x] Stok ve işletme görevlerine özel kişisel panel hesapları.

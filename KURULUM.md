@@ -332,3 +332,7 @@ python3 avif/package.py
 ```
 
 FormaStudio-AVIF.html tek dosyalı editördür. indir/FormaStudio-AVIF.zip kılavuzu ve lisans bilgilerini de içerir. Standart sürüm için yalnızca node build.mjs yeterlidir.
+
+### Kişisel taslak yetkisi
+
+Hesap daveti için `node team.mjs invite atolye yazar author`, anahtar için `node team.mjs add atolye yazar author` kullanılır. Mevcut üyelikte `node team.mjs role atolye yazar author` ile yetki daraltılabilir. `content` rolüne geçiş ortak metin sürümü oluşturmayı açar. Taslak aynı üyeliğe bağlıdır. Rol değişikliği için üyeliği silip yeniden oluşturma.
