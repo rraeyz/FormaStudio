@@ -436,6 +436,12 @@ function includedVat(goods,shipping,policy){
   const {goodsRate,shippingRate}=policy;
   return {goodsRate,shippingRate,goodsVat:split(goods,goodsRate),shippingVat:split(shipping||0,shippingRate)};
 }
+// Sıra, Türkiye il plaka kodlarına karşılık gelir.
+const provinces='Adana|Adıyaman|Afyonkarahisar|Ağrı|Amasya|Ankara|Antalya|Artvin|Aydın|Balıkesir|Bilecik|Bingöl|Bitlis|Bolu|Burdur|Bursa|Çanakkale|Çankırı|Çorum|Denizli|Diyarbakır|Edirne|Elazığ|Erzincan|Erzurum|Eskişehir|Gaziantep|Giresun|Gümüşhane|Hakkâri|Hatay|Isparta|Mersin|İstanbul|İzmir|Kars|Kastamonu|Kayseri|Kırklareli|Kırşehir|Kocaeli|Konya|Kütahya|Malatya|Manisa|Kahramanmaraş|Mardin|Muğla|Muş|Nevşehir|Niğde|Ordu|Rize|Sakarya|Samsun|Siirt|Sinop|Sivas|Tekirdağ|Tokat|Trabzon|Tunceli|Şanlıurfa|Uşak|Van|Yozgat|Zonguldak|Aksaray|Bayburt|Karaman|Kırıkkale|Batman|Şırnak|Bartın|Ardahan|Iğdır|Yalova|Karabük|Kilis|Osmaniye|Düzce'.split('|');
+function provinceOptions(){
+  return provinces.map((name,i)=>({name,id:i+1})).sort((a,b)=>a.name.localeCompare(b.name,'tr'))
+    .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
+}
 async function runService(){
   const {createServer}=await import('node:http');
   const {readFileSync,existsSync}=await import('node:fs');
@@ -506,6 +512,11 @@ async function runService(){
       id INTEGER PRIMARY KEY CHECK(id=1), fee INTEGER NOT NULL CHECK(fee>=0),
       threshold INTEGER NOT NULL CHECK(threshold>=0), revision INTEGER NOT NULL);
     INSERT OR IGNORE INTO shipping_policy VALUES(1,0,0,0);
+    CREATE TABLE IF NOT EXISTS shipping_regions (
+      province INTEGER PRIMARY KEY CHECK(province BETWEEN 1 AND 81),
+      fee INTEGER NOT NULL CHECK(fee>=0),threshold INTEGER NOT NULL CHECK(threshold>=0));
+    CREATE TABLE IF NOT EXISTS order_regions (
+      ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,province TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS order_shipping (
       ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE, fee INTEGER NOT NULL CHECK(fee>=0));
     CREATE TABLE IF NOT EXISTS order_coupon_bases (
@@ -595,11 +606,12 @@ async function runService(){
     return reply(code,code===200?'OK':'Unknown');
   }
   const savedVat=db.prepare('SELECT goodsRate,shippingRate,goodsVat,shippingVat FROM order_vat WHERE ref=?');
-  const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,eligible,fee AS shipping
-    FROM order_prices LEFT JOIN order_shipping USING(ref) LEFT JOIN order_coupon_bases USING(ref) WHERE ref=?`);
+  const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,eligible,province,fee AS shipping
+    FROM order_prices LEFT JOIN order_shipping USING(ref) LEFT JOIN order_coupon_bases USING(ref) LEFT JOIN order_regions USING(ref) WHERE ref=?`);
   function orderPricing(id){
     const pricing=savedPrice.get(id);
     if(pricing){
+      if(pricing.province==null)delete pricing.province;
       if(pricing.eligible==null)delete pricing.eligible;
       pricing.vat=savedVat.get(id);
     }
@@ -622,7 +634,15 @@ async function runService(){
   }
   const vatPolicy=db.prepare('SELECT goodsRate,shippingRate,revision FROM vat_policy WHERE id=1');
   const shippingPolicy=db.prepare('SELECT fee,threshold,revision FROM shipping_policy WHERE id=1');
-  function priceOrder(lines,code,policy,tax){
+  const regions=db.prepare('SELECT province,fee,threshold FROM shipping_regions ORDER BY province');
+  function shippingSettings(){
+    const policy=shippingPolicy.get(),rows=regions.all();
+    if(rows.length)policy.regions=rows;
+    return policy;
+  }
+  function priceOrder(lines,code,policy,tax,province){
+    if(policy.regions&&(!Number.isInteger(province)||province<1||province>81))return null;
+    const tariff=policy.regions?.find(row=>row.province===province)||policy;
     if(!lines.length||lines.some(i=>!Number.isSafeInteger(i.minor)||i.minor<1))return null;
     const coupon=code?activeCoupon(code):null;
     const percent=coupon?.percent??0;
@@ -640,9 +660,9 @@ async function runService(){
     }
     if(!Number.isSafeInteger(subtotal)||(code&&(!discount||eligible<coupon.minimum)))return null;
     const net=subtotal-discount;
-    const shipping=policy.fee?(policy.threshold&&net>=policy.threshold?0:policy.fee):null;
+    const shipping=tariff.threshold&&net>=tariff.threshold?0:tariff.fee|| (policy.regions?0:null);
     const vat=includedVat(net,shipping,tax);
-    return {subtotal,discount,shipping,...(targets?{eligible}:{}),...(vat?{vat}:{}),total:net+(shipping??0),code:code||null,percent:percent||null};
+    return {subtotal,discount,shipping,...(policy.regions?{province:config.provinces[province-1]}:{}),...(targets?{eligible}:{}),...(vat?{vat}:{}),total:net+(shipping??0),code:code||null,percent:percent||null};
   }
   async function checkout(ref,ip,lines,data,amount,shipping){
     const oid=ref.replaceAll('-','');
@@ -907,9 +927,17 @@ async function runService(){
             if(payload.id!=='Kargo'||![fee,threshold,revision].every(n=>Number.isSafeInteger(n)&&n>=0)||
                 fee>999999999||threshold>999999999||(!fee&&threshold))
               return [422,{error:'Kargo tutarlarını kontrol et. Eşik için önce ücret belirle.'}];
-            if(fee&&config.products.some(item=>!item.minor))return [422,{error:'Kargo için tüm ürünlere TL fiyatı gir.'}];
+            const rows=payload.regions===undefined?regions.all():payload.regions;
+            if(!Array.isArray(rows)||rows.length>81||rows.some(r=>!Number.isInteger(r?.province)||r.province<1||r.province>81||
+              ![r.fee,r.threshold].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999)||(!r.fee&&r.threshold))||
+              new Set(rows.map(r=>r.province)).size!==rows.length)
+              return [422,{error:'İl tarifelerini kontrol et. Her il yalnızca bir kez seçilebilir.'}];
+            if((fee||rows.length)&&config.products.some(item=>!item.minor))return [422,{error:'Kargo için tüm ürünlere TL fiyatı gir.'}];
             if(!db.prepare('UPDATE shipping_policy SET fee=?,threshold=?,revision=revision+1 WHERE id=1 AND revision=?')
               .run(fee,threshold,revision).changes)return [409,{error:'Kargo ayarı değişti. Sayfayı yenile.'}];
+            db.exec('DELETE FROM shipping_regions');
+            const insertRegion=db.prepare('INSERT INTO shipping_regions VALUES(?,?,?)');
+            for(const row of rows)insertRegion.run(row.province,row.fee,row.threshold);
           }else if(['coupon','retire'].includes(payload.command)){
             if(!/^[A-Z0-9_-]{3,24}$/.test(payload.id))return [422,{error:'Kod için 3–24 büyük Latin harfi, rakam, - veya _ kullan.'}];
             if(payload.command==='coupon'){
@@ -976,7 +1004,7 @@ async function runService(){
       CASE WHEN ends<=? THEN 'expired' WHEN starts>? THEN 'scheduled' ELSE 'active' END AS state`+
       couponSource+` ORDER BY state='expired',ends DESC,code LIMIT 120`).all(now,now).map(({targets,...item})=>targets?{...item,skus:JSON.parse(targets)}:item):undefined;
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
-    const shipping=coupons?shippingPolicy.get():undefined;
+    const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?vatPolicy.get():undefined;
     return json(200,{brand,user,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
@@ -1030,7 +1058,7 @@ async function runService(){
       if(req.method==='GET'){
         if(config.orders&&url.pathname==='/api/catalog'){
           res.setHeader('X-Forma-Vat',JSON.stringify(vatPolicy.get()));
-          res.setHeader('X-Forma-Shipping',JSON.stringify(shippingPolicy.get()));
+          res.setHeader('X-Forma-Shipping',JSON.stringify(shippingSettings()));
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
           return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
         }
@@ -1121,7 +1149,7 @@ async function runService(){
       const code=kind==='orders'&&data.coupon!==undefined?data.coupon:'';
       if(typeof code!=='string'||(code&&!/^[A-Z0-9_-]{3,24}$/.test(code)))return fail();
       if(quote){
-        const pricing=code&&priceOrder(lines,code,shippingPolicy.get(),vatPolicy.get());
+        const pricing=code&&priceOrder(lines,code,shippingSettings(),vatPolicy.get(),data.province);
         return pricing?json(200,pricing):json(422,{error:'Kod geçersiz veya bu sepete uygulanamıyor.'});
       }
       let customerOwner;
@@ -1132,13 +1160,13 @@ async function runService(){
       }
       const accountCart=customerOwner&&data.cartVersion!==undefined;
       const pay=config.paytr&&kind==='orders';
-      const policy=shippingPolicy.get();
+      const policy=shippingSettings();
       const tax=vatPolicy.get();
-      const pricing=priceOrder(lines,code,policy,tax);
+      const pricing=priceOrder(lines,code,policy,tax,data.province);
       const changedVat=()=>json(409,{vatChanged:true,error:'KDV ayarı değişti. Güncel dökümü kontrol et.'});
       if(kind==='orders'&&(tax.goodsRate!=null||data.vatRevision!==undefined)&&data.vatRevision!==tax.revision)return changedVat();
       const changedShipping=()=>json(409,{shippingChanged:true,error:'Kargo veya fiyat değişti. Güncel toplamı kontrol et.'});
-      if(kind==='orders'&&(policy.fee||data.shippingRevision!==undefined)&&
+      if(kind==='orders'&&(policy.fee||policy.regions||data.shippingRevision!==undefined)&&
         (policy.revision!==data.shippingRevision||(!code&&(!pricing||data.expectedTotal!==pricing.total))))return changedShipping();
       if(code&&(!pricing||data.expectedTotal!==pricing.total||data.expectedDiscount!==pricing.discount))
         return json(409,{couponInvalid:true,error:'Kod veya fiyat değişti. İndirimi yeniden uygula.'});
@@ -1183,6 +1211,7 @@ async function runService(){
           const {goodsRate,shippingRate,goodsVat,shippingVat}=pricing.vat;
           db.prepare('INSERT INTO order_vat VALUES(?,?,?,?,?)').run(ref,goodsRate,shippingRate,goodsVat,shippingVat);
         }
+        if(pricing?.province)db.prepare('INSERT INTO order_regions VALUES(?,?)').run(ref,pricing.province);
         if(pricing?.shipping!=null)db.prepare('INSERT INTO order_shipping VALUES(?,?)').run(ref,pricing.shipping);
         if(kind==='book'&&config.tables)db.prepare('INSERT INTO parties VALUES(?,?)').run(ref,guests);
         if(!pay&&kind==='orders'&&customers&&data.delivery){
@@ -1608,6 +1637,7 @@ function customerUI(){
         const {subtotal,code,discount,total,shipping}=order.pricing;
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)card.append(node('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        if(order.pricing.province)card.append(node('p','Teslimat ili · '+order.pricing.province));
         if(order.pricing.eligible!=null)card.append(node('p','İndirime giren ürünler · '+money(order.pricing.eligible)));
         if(shipping!=null)card.append(node('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         if(order.pricing.vat){
@@ -2182,6 +2212,7 @@ function operatorUI(mountBlog){
         const {subtotal,code,discount,total,shipping}=r.pricing;
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)item.append(el('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        if(r.pricing.province)item.append(el('p','Teslimat ili · '+r.pricing.province));
         if(r.pricing.eligible!=null)item.append(el('p','İndirime giren ürünler · '+money(r.pricing.eligible)));
         if(shipping!=null)item.append(el('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         if(r.pricing.vat){
@@ -2274,24 +2305,62 @@ function operatorUI(mountBlog){
       $('shippingSettings').hidden=!data.shipping;
       if(data.shipping){
         const form=$('shippingForm'),status=$('shippingStatus');
-        const {revision,fee,threshold}=data.shipping;
+        const {revision,fee,threshold,regions=[]}=data.shipping;
+        const zones=$('shippingZones');
+        function appendRegion(item){
+          const row=el('div','');
+          row.className='shipping-region';
+          const select=$('shippingProvince').cloneNode(true);
+          select.removeAttribute('id');
+          select.value=String(item.province);
+          select.setAttribute('aria-label','Tarife ili');
+          const amount=el('input',''),limit=el('input','');
+          for(const [input,title,value] of [[amount,'İl ücreti (TL)',item.fee],[limit,'İl eşiği (TL)',item.threshold]]){
+            input.inputMode='decimal';input.maxLength=10;input.value=format(value);
+            const label=el('label',title);label.append(input);row.append(label);
+          }
+          const remove=control('Kaldır',()=>{row.remove();$('shippingProvince').focus();});
+          row.prepend(select);row.append(remove);zones.append(row);
+          return amount;
+        }
+        $('addRegion').onclick=()=>{
+          const picker=$('shippingProvince');
+          if(!picker.value){status.textContent='Önce bir il seç.';picker.focus();return;}
+          if([...zones.querySelectorAll('select')].some(s=>s.value===picker.value)){
+            status.textContent='Bu il için zaten bir tarife var.';picker.focus();return;
+          }
+          const amount=appendRegion({province:Number(picker.value),fee,threshold});
+          picker.value='';amount.focus();amount.select();
+          status.textContent='Tutarları düzenledikten sonra kargoyu kaydet.';
+        };
         const format=n=>(n/100).toFixed(2).replace('.',',');
         if(!form.dataset.revision||body?.command==='shipping'){
           form.dataset.revision=String(revision);
           $('shippingFee').value=format(fee);
           $('shippingThreshold').value=format(threshold);
+          zones.replaceChildren();
+          regions.forEach(appendRegion);
         }
         status.textContent=fee?'Sipariş başına '+format(fee)+' TL'+(threshold?' · '+format(threshold)+' TL ve üzeri ücretsiz':''):'Kargo ücreti kapalı.';
+        if(regions.length)status.textContent=(fee?status.textContent:'Genel tarife ücretsiz.')+' · '+regions.length+' il tarifesi';
         if(Number(form.dataset.revision)!==revision)status.textContent+=' Ayar değişti. Sayfayı yenile.';
         form.onsubmit=e=>{
           e.preventDefault();
           const parse=id=>{
-            const match=/^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec($(id).value.trim());
+            const match=/^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec((typeof id==='string'?$(id):id).value.trim());
             return match?Number(match[1])*100+Number((match[2]||'').padEnd(2,'0')):NaN;
           };
           const fee=parse('shippingFee'),threshold=parse('shippingThreshold');
           if(!Number.isFinite(fee+threshold)){status.textContent='Tutarları 49,90 biçiminde gir.';return;}
-          refresh({command:'shipping',id:'Kargo',revision:Number(form.dataset.revision),fee,threshold});
+          const regions=[...zones.children].map(row=>{
+            const [amount,limit]=row.querySelectorAll('input');
+            return {province:Number(row.querySelector('select').value),fee:parse(amount),threshold:parse(limit)};
+          });
+          if(regions.some(r=>!r.province||!Number.isFinite(r.fee+r.threshold)||!r.fee&&r.threshold)||
+            new Set(regions.map(r=>r.province)).size!==regions.length){
+            status.textContent='İlleri ve tutarları kontrol et. Ücretsiz il için iki tutarı da 0 gir.';return;
+          }
+          refresh({command:'shipping',id:'Kargo',revision:Number(form.dataset.revision),fee,threshold,regions});
         };
       }
       $('coupons').hidden=!data.coupons;
@@ -2656,6 +2725,10 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #stock [data-state=empty] strong{color:#aa2828}
 #stock label:before{display:block;content:"";border-top:1px solid #d6e0df;margin:16px 0 10px}
 #stock article{overflow-wrap:anywhere}
+#regionalShipping{min-width:0;border:1px solid #ccd9d4;padding:14px;margin:14px 0}
+#regionalShipping :is(input,select){box-sizing:border-box;display:block;max-width:100%;width:100%;margin:4px 0 0}
+#regionalShipping label{min-width:0}
+.shipping-region{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));align-items:end;gap:10px;border-top:1px solid #ccd9d4;padding:12px 0}
 #coupons{padding:16px 0;margin-bottom:18px}
 #coupons summary{color:#0c574e}
 #newCoupon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:14px;margin:18px 0}
@@ -2751,6 +2824,10 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <button>KDV ayarını kaydet</button></form><p id="vatStatus" role="status"></p></details>
 <details id="shippingSettings" hidden><summary>Kargo ücreti</summary>
 <p>Ücret sipariş başına alınır. Ücretsiz kargo eşiği indirimden sonra hesaplanır. Ücreti kapatmak için iki alana da 0 yaz.</p>
+<fieldset id="regionalShipping"><legend>İl tarifeleri</legend>
+<p>Seçmediğin illerde genel ücret geçerlidir. İl tarifesi eklediğinde müşteri teslimat ilini seçer. Ücretsiz bir il için ücret ve eşiği 0 gir.</p>
+<div class="tools"><label>İl seç<select id="shippingProvince"><option value="">İl seç</option>${provinceOptions()}</select></label><button type="button" id="addRegion">İl ekle</button></div>
+<div id="shippingZones"></div></fieldset>
 <form class="tools" id="shippingForm"><label>Sabit ücret (TL)<input id="shippingFee" inputmode="decimal" required maxlength="10"></label>
 <label>Ücretsiz kargo eşiği (TL, 0 ile kapalı)<input id="shippingThreshold" inputmode="decimal" required maxlength="10"></label>
 <button>Kargoyu kaydet</button></form><p id="shippingStatus" role="status"></p></details>
@@ -2831,7 +2908,10 @@ function visitor(products,connect){
   const coupon=byId('coupon'),apply=byId('applyCoupon'),notice=byId('couponStatus');
   let quote=null,requestNumber=0,checking=false;
   const code=()=>coupon.value.trim().toUpperCase();
-  const signature=()=>JSON.stringify([code(),cartItems(),policy.revision,tax.revision]);
+  const provinceInput=byId('deliveryProvince');
+  const province=()=>policy.regions?Number(provinceInput.value):undefined;
+  if(provinceInput)provinceInput.onchange=()=>showCart();
+  const signature=()=>JSON.stringify([code(),cartItems(),policy.revision,tax.revision,province()]);
   const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
   if(coupon){
     coupon.oninput=()=>{quote=null;notice.textContent='';showCart();};
@@ -2843,7 +2923,7 @@ function visitor(products,connect){
       checking=true;showCart();notice.textContent='Kod kontrol ediliyor…';
       try{
         const res=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({kind:'orders',quote:true,coupon:code(),items:cartItems()})});
+          body:JSON.stringify({kind:'orders',quote:true,coupon:code(),items:cartItems(),province:province()})});
         const result=await res.json();
         if(ticket!==requestNumber||key!==signature())return;
         if(!res.ok)notice.textContent=result.error;
@@ -2896,7 +2976,15 @@ function visitor(products,connect){
       quote=null;
       notice.textContent=code()?'Sepet değişti. İndirimi yeniden uygula.':'';
     }
-    if(quote||(policy.fee||tax.goodsRate!=null)&&subtotal){
+    const missing=policy.regions&&!province();
+    if(provinceInput){
+      byId('deliveryRegion').hidden=!policy.regions;
+      provinceInput.disabled=!policy.regions||sending;
+      provinceInput.required=!!policy.regions;
+    }
+    const tariff=policy.regions?.find(row=>row.province===province())||policy;
+    if(missing&&subtotal)byId('total').textContent='Ara toplam '+money(subtotal)+' · Kargo için teslimat ilini seç.';
+    else if(quote||(policy.fee||policy.regions||tax.goodsRate!=null)&&subtotal){
       const summary=byId('total');
       const parts=[['Ara toplam',money(quote?.subtotal??subtotal)]];
       if(quote){
@@ -2904,9 +2992,9 @@ function visitor(products,connect){
         parts.push([(quote.eligible!=null?'Seçili ürünlerde indirim':'İndirim')+' · %'+quote.percent,'−'+money(quote.discount)]);
       }
       const net=quote?quote.subtotal-quote.discount:subtotal;
-      const fee=quote?quote.shipping:policy.threshold&&net>=policy.threshold?0:policy.fee;
-      if(quote?fee!=null:policy.fee)parts.push(['Kargo',fee?money(fee):'Ücretsiz']);
-      const remaining=fee&&policy.threshold>net?policy.threshold-net:0;
+      const fee=quote?quote.shipping:tariff.threshold&&net>=tariff.threshold?0:tariff.fee;
+      if(quote?fee!=null:policy.fee||policy.regions)parts.push(['Kargo',fee?money(fee):'Ücretsiz']);
+      const remaining=fee&&tariff.threshold>net?tariff.threshold-net:0;
       displayedTotal=net+(fee??0);
       const vat=quote?quote.vat:includedVat(net,fee,tax);
       if(vat){
@@ -2923,8 +3011,8 @@ function visitor(products,connect){
     }
     apply.textContent=quote?'İndirimi kaldır':'İndirimi uygula';
     coupon.disabled=sending;
-    apply.disabled=checking||syncing||sending||!code()||!cart.size;
-    byId('place').disabled=checking||syncing||sending||invalid||!cart.size||!!(code()&&!quote);
+    apply.disabled=!!missing||checking||syncing||sending||!code()||!cart.size;
+    byId('place').disabled=!!missing||checking||syncing||sending||invalid||!cart.size||!!(code()&&!quote);
   }
   if(byId('basket')){
     if(connect){
@@ -2994,7 +3082,8 @@ function visitor(products,connect){
           Object.assign(payload,{coupon:quote.code,expectedTotal:quote.total,expectedDiscount:quote.discount});
         }
         if(tax.goodsRate!=null)payload.vatRevision=tax.revision;
-        if(policy.fee){
+        if(policy.regions)payload.province=province();
+        if(policy.fee||policy.regions){
           payload.shippingRevision=policy.revision;
           payload.expectedTotal=displayedTotal;
         }
@@ -3082,7 +3171,7 @@ function requestMarkup(s,hasProducts){
       </form>
     </details>
     <div class="forms">
-    ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong><label>İndirim kodu (isteğe bağlı)<input id="coupon" maxlength="24" autocomplete="off"></label><button type="button" id="applyCoupon">İndirimi uygula</button><span role="status" id="couponStatus"></span>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
+    ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><label id="deliveryRegion" hidden>Teslimat ili<select id="deliveryProvince" disabled><option value="">İl seç</option>'+provinceOptions()+'</select></label><strong id="total"></strong><label>İndirim kodu (isteğe bağlı)<input id="coupon" maxlength="24" autocomplete="off"></label><button type="button" id="applyCoupon">İndirimi uygula</button><span role="status" id="couponStatus"></span>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
     ${s.book?form('book',(s.tables?'Masa rezervasyonu':'Randevu')+' · '+s.duration+' dk',guests+'<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>',s.tables?'Rezervasyon talep et':'Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
@@ -3097,6 +3186,7 @@ const requestCSS=`
 .requests .lookup{margin-top:20px}.lookup a{display:inline-block;text-decoration:underline;padding:12px 0}.lookup form{max-width:560px;margin-top:12px}
 .requests .forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px;margin-top:28px}
 .requests form{border:1px solid #8887;border-radius:12px;padding:22px;min-width:0}
+.requests #deliveryRegion[hidden]{display:none}
 .requests :is(label,output){display:block;margin-top:16px}
 .requests :is(input,select,textarea){display:block;width:100%;min-width:0;margin-top:6px;padding:10px;border:1px solid #8888;border-radius:6px;font:inherit}
 button[data-buy]{scroll-margin-top:120px}button[data-favorite][hidden]{display:none}
@@ -3445,6 +3535,7 @@ function serverEntries(project){
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
+  if(settings.orders)config.provinces=provinces;
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js',(settings.orders?includedVat.toString()+'\n':'')+'('+visitor.toString()+')('+JSON.stringify(titles)+
     (settings.customers?','+customerCheckout.toString():'')+');');

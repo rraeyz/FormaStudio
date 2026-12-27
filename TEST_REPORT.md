@@ -421,3 +421,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ### Seçili ürün kampanyası
 
 431 Node testi geçti. Yeni iki test kapsam desteğinden önce başarısız oldu. Karma sepette 650 TL uygun, 100 TL uygun olmayan ürünle %10 indirim uygulandı ve 685 TL yerel ödeme benzetimi doğrulandı. Test bildirimi stokları geri yükledi. Kapatılan kodun yeni kullanımı reddedildi, eski siparişin tutarı korundu. Geçici kodlar, tekrarlı seçim ve sınır altı sepet reddedildi. tests/coupons.py Chromium, Firefox ve WebKit üzerinde ürün araması, seçimin korunması, yönetici dökümü, sepet, vergi ve kargo akışlarını geçti. [Mobil panel](docs/urun-kampanya.png)
+
+### İl tarifeleri
+
+432 Node testi geçti. tests/commerce.mjs il seçimi zorunluluğu, hatalı veya tekrarlı il, ücretsiz teslimat, genel tarife, kupon sonrası eşik, eski tarife ve stok korumasını sınadı. tests/regions.py Chromium, Firefox ve WebKit üzerinde panelde tarife ekleme, İstanbul ve İzmir arasında seçim, indirim, sipariş, tarife kaldırma ve eski sipariş ilini doğruladı. Panel ve sepet 320, 390, 768 ve 1440 pikselde taşmadı. [İl tarifesi](docs/il-tarifesi.png)

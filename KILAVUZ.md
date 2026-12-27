@@ -592,3 +592,9 @@ En fazla 12 görünüm saklanır. Mevcut metinler, yüklenen görseller, kilitli
 Sunuculu mağazada yönetim panelinden İndirim kodları bölümünü aç. Yalnızca seçili ürünler kutusunu işaretle. Ürün adı veya koduyla ara ve 1–100 ürün seç. Arama değişince önceden işaretlediğin ürünler seçili kalır. Seçenekler yalnızca kalıcı ürün kodu ve geçerli TL fiyatı olan ürünleri içerir. Varyantların her biri ayrı seçilebilir. Yeni bir ürüne daha önce kullanılmış bir kod atama.
 
 Alt sınır yalnızca kampanyadaki ürünlerin indirim öncesi toplamına uygulanır. Örneğin uygun ürünler 650 TL, diğer ürünler 100 TL ise yüzde 10 indirim 65 TL olur. Kargo öncesi toplam 685 TL'dir. Alt sınır 700 TL ise aynı sepet kampanyaya girmez. Kutu işaretlenmezse önceki tüm sepet davranışı sürer. Eski indirim kodlarının kapsamı değişmez.
+
+### İl bazında kargo
+
+Sunuculu mağazada Kargo ücreti bölümünde genel tarifenin altındaki ücret ve ücretsiz kargo eşiğini belirle. İl seç listesinden bir il seçip İl ekle düğmesine bas. O il için geçerli olacak tutarları gir ve Kargoyu kaydet. Ücretsiz teslimat için iki tutarı da sıfır yap. Eşik sıfır ve ücret pozitifse ücret her siparişte alınır. Kaldır ile sildiğin tarifeler kaydedildiğinde o il yeniden genel tarifeye döner.
+
+En az bir il tarifesi varsa müşterinin Türkiye’deki teslimat ilini seçmesi gerekir. Eşik, indirimli ürün toplamına uygulanır. İl değişirse kupon yeniden uygulanır. Teslimat ili müşterinin beyanıdır. Göndermeden önce siparişteki il ve adresin uyumunu kontrol et.

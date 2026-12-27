@@ -220,3 +220,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Tasarım yönlerini ve karşılaştırma seçeneklerini içerikten bağımsız favorilere ekle.
 
 - [x] Ürün bazlı kuponlarda arama, kapsam, karma sepet alt sınırı, stok ve tutar doğrulaması.
+
+- [x] İl tarifelerini yönetim paneli, sepet, sipariş ve geçmişe bağla.

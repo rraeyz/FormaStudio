@@ -522,3 +522,34 @@ test('Geçici konum kodu kampanya hedefi olamaz',async t=>{
   const {admin}=await launch(t,p);
   assert.equal((await admin({command:'coupon',id:'URUN',percent:15,skus:['0-1-0']})).status,422);
 });
+
+test('İl tarifesi, indirim sonrası eşik, eski sepet ve varsayılan kargo',async t=>{
+  const {admin,url,stock}=await launch(t,shop());
+  const region={province:34,fee:3500,threshold:63000};
+  const settings={command:'shipping',id:'Kargo',fee:7000,threshold:0,revision:0,regions:[region,{province:6,fee:0,threshold:0}]};
+  for(const regions of [null,{},[null],[region,region],[{...region,province:82}],[{...region,fee:-1}],[{...region,fee:0}]]){
+    assert.equal((await admin({...settings,regions})).status,422);
+  }
+  assert.equal((await admin(settings)).status,200);
+  assert.equal((await admin({command:'coupon',id:'IL10',percent:10})).status,200);
+  const send=extra=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'orders',name:'Alıcı',email:'test@example.test',items:[{id:'item0',qty:1}],shippingRevision:1,...extra})});
+  const quote=province=>send({quote:true,coupon:'IL10',province});
+  for(const province of [undefined,0,'34',82,1.5])assert.equal((await quote(province)).status,422);
+  assert.equal((await (await quote(6)).json()).shipping,0);
+  assert.equal((await (await quote(35)).json()).shipping,7000);
+  const pricing=await (await quote(34)).json();
+  assert.equal(pricing.shipping,3500);
+  assert.equal(pricing.total,62000);
+  assert.equal(pricing.province,'İstanbul');
+  const order={coupon:'IL10',province:34,expectedTotal:62000,expectedDiscount:6500};
+  assert.equal((await send({...order,province:35})).status,409);
+  assert.equal((await admin({...settings,revision:1,regions:[{...region,fee:4800}]})).status,200);
+  assert.equal((await send(order)).status,409);
+  assert.equal(stock()[0],1);
+  assert.equal((await send({province:34,shippingRevision:2,expectedTotal:65000})).status,201);
+  const panel=await (await admin({...settings,revision:2,regions:[]})).json();
+  assert.equal(panel.requests[0].pricing.province,'İstanbul');
+  assert.equal(panel.requests[0].pricing.shipping,0);
+  assert.equal((await (await quote()).json()).shipping,7000);
+});

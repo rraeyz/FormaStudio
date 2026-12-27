@@ -270,3 +270,7 @@ Serbest ızgaraya döndürme tutamacı eklendi. Kart açısı ortak, tablet ve t
 ### Ürüne özel kuponlar
 
 Yönetim paneline ürün arama ve çoklu seçim eklendi. Alt sınır ve indirim seçili ürünlere göre hesaplanır. İndirime giren tutar müşteri ve yönetici sipariş dökümünde korunur.
+
+### İl tarifeleri
+
+Mağaza panelinden Türkiye’nin 81 ili için genel kargo tarifesine istisna eklenebilir. Teslimat ili sipariş dökümünde saklanır. İl değişikliği kupon tutarını yeniden hesaplatır.

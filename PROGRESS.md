@@ -388,3 +388,7 @@ model.js, editor.js, studio.css, tests/site.mjs, tests/directions.py, CI, belgel
 ## P4 · Seçili ürün kampanyası
 
 service.js, tests/commerce.mjs, tests/coupons.py, dağıtımlar ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, python3 -m zipfile -t indir/FormaStudio-AVIF.zip, node --test test.mjs tests/*.mjs (431), python tests/coupons.py (üç motor) geçti. Gerçek ödeme yapılmadı. Kapsam için kalıcı ürün kodu ve TL fiyatı gerekir. Sonraki adım P4 bölgesel kargo. Önce tests/commerce.mjs içinde bölgeye göre tutar ve eşik, geçersiz bölge, değişen tarife ve eski genel tarife senaryolarını yaz. Ardından service.js içinde sunucu tutarı, yönetim paneli ve ödeme ekranını birlikte güncelle. Diğer açık başlıklar MASTER_PLAN.md sonundadır.
+
+## P4 · İl tarifeleri
+
+service.js, tests/commerce.mjs, tests/regions.py, CI, taşınabilir dağıtımlar ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP doğrulaması, node --test test.mjs tests/*.mjs (432) ve python tests/regions.py (üç motor) geçti. Türkiye illeri destekleniyor. Adres doğrulama manuel. Sonraki adım ürün koduna göre KDV oranları, karma sepet ve eski siparişlerin korunması.

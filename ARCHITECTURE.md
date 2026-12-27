@@ -265,3 +265,7 @@ variants ürettiği nesnelerin görünüm tercihlerini WeakMap ile eşler. Yerel
 ### Ürün bazlı kampanyalar
 
 Sunuculu dışa aktarım kalıcı kodlu ve TL fiyatlı ürünleri config.couponSkus içine alır. coupon_targets tablosunda kayıt yoksa kupon sepet geneline uygulanır. Kayıt varsa ürün kimliği hem hedef listesinde hem geçerli katalogda olmalıdır. Konuma göre üretilen kimlikler indirim alamaz. Hedefler kod oluşturulduktan sonra değişmez. İndirim birim başına kuruş cinsinden yuvarlanır. Net birim fiyatlar ödeme ve iade hesabında kullanılır. order_coupon_bases indirime giren tutarı siparişle aynı işlemde saklar. Eski siparişler ek tutar olmadan okunur.
+
+### İl bazında teslimat
+
+shipping_regions tablosu il plaka numarasını ücret ve eşikle eşler. Genel tarife ve il listesi aynı SQLite işlemi ve sürüm numarasıyla güncellenir. Liste boşken eski sepet davranışı korunur. Katalog başlığında sayısal kodlar kullanılır. Sunucu indirimli tutara göre tarifeyi seçer ve toplamı doğrular. order_regions teslimat ilinin adını sipariş anında saklar. Tarife değişikliği eski kaydı etkilemez.
