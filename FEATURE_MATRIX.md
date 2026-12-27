@@ -216,3 +216,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - Ürün yorumları · Doğrulandı. Müşteri hesabı ve kalıcı SKU gerekir. Aynı siparişte her ürüne bir yorum yazılabilir.
 
 - Proje bazlı roller · Yönetici atanan projelerde üyelik rolünü özelleştirebilir. Müşterilerin tek sürüm paylaşımı ayrıdır.
+
+- Depolama sınırı · SQLite sayfa limiti, Chromium kotası ve yeniden deneme doğrulandı. Fiziksel disk doluluğu sınanmadı.

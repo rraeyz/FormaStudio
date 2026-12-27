@@ -191,7 +191,7 @@ async function ownerService(live,origin,secret,command,roles,posts){
         db.prepare('DELETE FROM session WHERE userId=?').run(target.id);
         clearReset.run(target.id);
         db.exec('COMMIT');
-      }catch(error){db.exec('ROLLBACK');throw error;}
+      }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
       if(action==='disable')return json(200,{members:list()});
       let invitation;
       const inviteAuth=betterAuth({...options,emailAndPassword:{...options.emailAndPassword,
@@ -558,7 +558,7 @@ async function runService(){
     if(db.isTransaction)return fn();
     db.exec('BEGIN IMMEDIATE');
     try{const result=fn();db.exec('COMMIT');return result;}
-    catch(error){db.exec('ROLLBACK');throw error;}
+    catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
   }
   transaction(()=>{
     const previous=db.prepare("SELECT sql FROM sqlite_schema WHERE name='staff_keys' AND type='table'").get();
@@ -1033,7 +1033,9 @@ async function runService(){
           db.exec('DELETE FROM panel_history WHERE seq<=(SELECT max(seq)-500 FROM panel_history)');
         });
         if(failure)return json(...failure);
-      }catch{return json(409,{error:payload.command==='reschedule'?'Saat doldu veya randevu değişti. Listeyi yenile.':'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
+      }catch(error){
+        if(error?.code==='ERR_SQLITE_ERROR'&&error.errcode===13)throw error;
+        return json(409,{error:payload.command==='reschedule'?'Saat doldu veya randevu değişti. Listeyi yenile.':'Listeyi yenile. Kayıt değişmiş, kapanmış veya ödemeyle kısıtlanmış olabilir.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     const {orders,book,inbox,paytr,brand}=config;
     const stock=db.prepare('SELECT sku,units,coalesce(threshold,0) AS threshold FROM inventory LEFT JOIN stock_alerts USING(sku) ORDER BY sku').all().map(item=>({...item,name:products.get(item.sku)?.name||'Arşiv'}));
@@ -1041,7 +1043,7 @@ async function runService(){
     db.exec('BEGIN');
     let result;
     try{result=pageOfRequests(req,publisher);db.exec('COMMIT');}
-    catch(err){db.exec('ROLLBACK');throw err;}
+    catch(err){if(db.isTransaction)db.exec('ROLLBACK');throw err;}
     const staff=user.role==='owner'?db.prepare('SELECT id,name,role,expires FROM staff_keys WHERE expires>? ORDER BY expires').all(Date.now()):undefined;
     const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all()
       .concat(owner?.history()||[]).sort((a,b)=>b.changed-a.changed).slice(0,50):undefined;
@@ -1278,7 +1280,7 @@ async function runService(){
         }
         if(customerOwner)db.prepare('INSERT INTO customer_orders(ref,customer) VALUES(?,?)').run(ref,customerOwner.id);
         db.exec('COMMIT');
-      }catch(e){db.exec('ROLLBACK');throw e;}
+      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e;}
       if(pay){
         try{
           const token=await checkout(ref,ip,lines,data,amount,pricing.shipping);
@@ -1294,8 +1296,11 @@ async function runService(){
         }
       }
       return json(201,{ref});
-    }catch{
-      if(!res.headersSent)json(500,{error:'İşlem tamamlanamadı.'});
+    }catch(error){
+      if(res.headersSent)return;
+      if(error?.code==='ERR_SQLITE_ERROR'&&error.errcode===13)
+        return json(507,{error:'Sunucunun depolama alanı dolu. Lütfen site yöneticisine bildir.'});
+      json(500,{error:'İşlem tamamlanamadı.'});
     }
   });
   server.listen(Number(process.env.PORT||3000),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));

@@ -89,7 +89,7 @@ export async function setupAccounts(db,hash){
       db.prepare('UPDATE members SET digest=?,expires=? WHERE digest=?').run(link,Date.now()+30*86400000,digest);
       db.prepare('INSERT INTO account_members VALUES(?,?,?)').run(link,id,entry.space);
       db.exec('COMMIT');return true;
-    }catch(err){db.exec('ROLLBACK');throw err;}
+    }catch(err){if(db.isTransaction)db.exec('ROLLBACK');throw err;}
   }
   async function route(req,res,path,json){
     if(path==='/team/accounts.js'&&req.method==='GET'){
@@ -268,5 +268,5 @@ function updateMembership(db,hash,actor,{name,action,role,previous,expires,pause
       db.prepare('UPDATE members SET role=? WHERE space=? AND name=?').run(role,space,name);
     }else db.prepare('DELETE FROM members WHERE space=? AND name=?').run(space,name);
     db.exec('COMMIT');return {status:200,body:{ok:true}};
-  }catch(error){db.exec('ROLLBACK');throw error;}
+  }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
 }

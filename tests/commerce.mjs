@@ -15,7 +15,7 @@ function shop(paytr=false){
   p.pages[0].blocks[1].rows.forEach((r,i)=>Object.assign(r,{sku:'item'+i,stock:'1'}));
   return p;
 }
-async function launch(t,p,simulatePaid=false,expected=65000){
+async function launch(t,p,simulatePaid=false,expected=65000,limit=false){
   const dir=mkdtempSync(join(tmpdir(),'forma-order-'));
   const origin='https://shop.example';
   const env={...process.env,PORT:'0',PUBLIC_ORIGIN:origin,PAYTR_KEY:'fake',PAYTR_ID:'99',PAYTR_SALT:'salt',PAYTR_MODE:simulatePaid?'live':'test',FORMA_ADMIN_KEY:'only-for-fixtures-'.repeat(3)};
@@ -32,7 +32,9 @@ async function launch(t,p,simulatePaid=false,expected=65000){
     if(basket.reduce((sum,[,price,qty])=>sum+Math.round(Number(price)*100)*qty,0)!==${expected})throw Error();
     return {ok:true,json:async()=>({status:'success',token:'fake-token'})};
   }`);
-  const proc=spawn(process.execPath,['--import','./fake.mjs','server.mjs'],{cwd:dir,env});
+  const preload=limit?['--import',new URL('./fixtures/limited-db.mjs',import.meta.url).href]:[];
+  if(limit)env.FORMA_TEST_LIMIT=join(dir,'limited');
+  const proc=spawn(process.execPath,[...preload,'--import','./fake.mjs','server.mjs'],{cwd:dir,env});
   t.after(()=>{proc.kill();rmSync(dir,{recursive:true,force:true});});
   proc.stderr.on('data',d=>process.stderr.write(d));
   const url=await Promise.race([once(proc.stdout,'data').then(([d])=>d.toString().trim()),once(proc,'exit').then(()=>{throw Error('Server stopped');})]);
@@ -600,4 +602,44 @@ test('İlgili ürün hedefi sunucuda kendi sepet düğmesini korur',async t=>{
   const html=await (await fetch(url+'/')).text();
   assert.match(html,/href="#related-part-1-2"/);
   assert.match(html,/id="related-part-1-2"[^>]*data-product-key="item2"[^>]*>(?:(?!<\/article>)[\s\S])*data-buy="item2"/);
+});
+
+
+test('SQLite kapasitesi dolunca sipariş ve stok birlikte geri alınır',async t=>{
+  const {dir,url,admin,stock}=await launch(t,shop(),false,65000,true);
+  const marker=join(dir,'limited');
+  const send=()=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({name:'Deneme',email:'deneme@example.com',kind:'orders',message:'₺'.repeat(1500),items:[{id:'item0',qty:1}]})});
+  writeFileSync(marker,'');
+  const response=await send();
+  assert.equal(response.status,507);
+  assert.match((await response.json()).error,/depolama alanı/i);
+  assert.equal(stock()[0],1);
+  assert.equal((await (await admin()).json()).total,0);
+  rmSync(marker);
+  assert.equal((await send()).status,201);
+  assert.equal(stock()[0],0);
+  assert.equal((await (await admin()).json()).total,1);
+});
+
+test('Panel geçmişi için yer kalmadığında stok değişmez, alan açılınca aynı işlem kaydedilir',async t=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const {dir,admin,stock}=await launch(t,shop(),false,65000,true);
+  const db=new DatabaseSync(join(dir,'requests.sqlite'));
+  t.after(()=>db.close());
+  db.exec(`CREATE TABLE test_space(payload BLOB);
+    CREATE TRIGGER fill_space AFTER INSERT ON panel_history BEGIN
+      INSERT INTO test_space VALUES(zeroblob(131072));
+    END`);
+  const marker=join(dir,'limited');
+  writeFileSync(marker,'');
+  const change={command:'stock',id:'item0',units:1,change:3};
+  assert.equal((await admin(change)).status,507);
+  assert.equal(stock()[0],1);
+  assert.equal((await (await admin()).json()).activity.length,0);
+  rmSync(marker);
+  assert.ok((await admin(change)).ok);
+  assert.equal(stock()[0],4);
+  assert.equal((await (await admin()).json()).activity.length,1);
+  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
 });

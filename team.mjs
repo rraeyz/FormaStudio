@@ -63,7 +63,7 @@ try{
     CREATE TRIGGER IF NOT EXISTS reset_project_roles AFTER UPDATE OF role ON members
     BEGIN DELETE FROM project_roles WHERE member_digest=NEW.digest; END;`);
   db.exec('COMMIT');
-}catch(error){db.exec('ROLLBACK');throw error;}
+}catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
 const projectScope=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=? ORDER BY project_id');
 const roleForProject=db.prepare('SELECT role FROM project_roles WHERE member_digest=? AND project_id=?');
 function effectiveRole(member,id){
@@ -92,7 +92,7 @@ if(['disable-account','enable-account'].includes(command)){
     if(disable)db.prepare('DELETE FROM session WHERE userId=?').run(user.id);
     db.exec('COMMIT');
     console.log(result.changes);
-  }catch(error){db.exec('ROLLBACK');throw error;}
+  }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
   db.close();process.exit(0);
 }
 if(command){
@@ -108,7 +108,7 @@ if(command){
       db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,digest,Date.now()+(command==='invite'?2:30)*86400000);
       for(const projectId of projectIds)db.prepare('INSERT INTO member_projects VALUES(?,?)').run(digest,projectId);
       db.exec('COMMIT');
-    }catch(error){db.exec('ROLLBACK');throw error;}
+    }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
     console.log(key);
   }else if(command==='role'&&['editor','viewer','content','author'].includes(role)){
     console.log(db.prepare("UPDATE members SET role=? WHERE space=? AND name=? AND role<>'client'").run(role,space,name).changes);
@@ -260,7 +260,12 @@ const server=createServer(async(req,res)=>{
       }
       db.prepare('INSERT INTO revisions VALUES(?,?,?,?,?,?,?)').run(user.space,key,rev+1,project.projectName||project.brand,user.name,new Date().toISOString(),JSON.stringify(project));
       db.exec('COMMIT');return json(201,{id:key,rev:rev+1});
-    }catch(e){db.exec('ROLLBACK');throw e;}
-  }catch{if(!res.headersSent)json(500,{error:'İşlem tamamlanamadı.'});}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e;}
+  }catch(error){
+    if(res.headersSent)return;
+    if(error?.code==='ERR_SQLITE_ERROR'&&error.errcode===13)
+      return json(507,{error:'Sunucunun depolama alanı dolu. Çalışmanı yerel olarak sakla ve alan açılınca tekrar dene.'});
+    json(500,{error:'İşlem tamamlanamadı.'});
+  }
 });
 server.listen(Number(process.env.PORT||3100),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));

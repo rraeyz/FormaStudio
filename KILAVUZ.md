@@ -624,3 +624,7 @@ Site sahibi veya yönetici olarak panelde **Yorum bekleyen siparişler** seçene
 ![Üç projeden ikisine erişim verilen örnek üyelik](docs/coklu-proje.png)
 
 ![İki farklı projede farklı yetkiler](docs/proje-rolleri.png)
+
+### Sunucuda yer kalmazsa
+
+SQLite kapasitesi dolduğunda ekip kaydı, sipariş veya panel işlemi HTTP 507 ile uyarı verebilir. Ekip projesini yerel yedek olarak indir. Sunucuda yer açtıktan sonra son kayıtlı sürümü, mağazada sipariş listesini kontrol et. Başarısız işlemi yeniden dene. Veritabanı veya günlük dosyalarını elle silme.

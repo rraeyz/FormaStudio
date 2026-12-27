@@ -449,3 +449,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ## P1 · Proje bazlı rol
 
 437 Node testi geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. Editör bir projede güncel sürümü kaydederken ikinci projede yalnızca taslak yazarı yetkisiyle metinleri görebildi. Geçmiş, tam proje, özel başlık, yazar ve ekip sürümüne kaydetme kısıtlandı. Atanmamış proje, geçersiz rol ve eski işlem reddedildi. Node testinde özel editör rolüyle kayıt ve genel rol değişiminde izin sıfırlama doğrulandı.
+
+## P0 · SQLite kapasitesi
+
+tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının max_page_count sınırını düşürür. Ekip sürümü ve sipariş testleri düzeltmeden önce 500 döndürdü. Düzeltmeden sonra üç testte 507, önceki sürümün korunması, sipariş ve stok tutarlılığı, panel işlem geçmişinin atomikliği ve alan açılınca başarılı tekrar doğrulandı. 440 Node testi ile Chromium tests/quota.py ve tests/recovery.py geçti. Fiziksel dosya sistemi doldurulmadı.

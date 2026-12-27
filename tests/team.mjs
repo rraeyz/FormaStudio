@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync,spawn} from 'node:child_process';
@@ -193,4 +193,29 @@ test('Eski tek proje kapsamı taşınır ve bir üyeye birden çok proje atanır
   assert.equal(db.prepare("SELECT count(*) n FROM member_projects WHERE member_digest='aktif'").get().n,2);
   db.exec("DELETE FROM members WHERE name='coklu'");
   assert.equal(db.prepare('SELECT count(*) n FROM member_projects').get().n,1);
+});
+
+
+test('Ekip kaydı için SQLite alanı kalmayınca eski sürüm ve yeniden deneme korunur',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'forma-limit-'));
+  const env={...process.env,PORT:'0',PUBLIC_ORIGIN:'',FORMA_DB:join(dir,'team.sqlite'),FORMA_TEST_LIMIT:join(dir,'limited')};
+  const token=execFileSync(process.execPath,['team.mjs','add','studio','editor','editor'],{env,encoding:'utf8'}).trim();
+  const proc=spawn(process.execPath,['--import',new URL('./fixtures/limited-db.mjs',import.meta.url).href,'team.mjs'],{env});
+  t.after(()=>{proc.kill();rmSync(dir,{recursive:true,force:true});});
+  const origin=await Promise.race([once(proc.stdout,'data').then(([d])=>d.toString().trim()),once(proc,'exit').then(()=>{throw Error('Sunucu durdu');})]);
+  const headers={authorization:'Bearer '+token,origin,'content-type':'application/json'};
+  const project=runInNewContext(['presets','model'].map(x=>readFileSync(x+'.js','utf8')).join('\n')+'\nfresh(1)');
+  const save=(path,rev)=>fetch(origin+'/team/projects'+path,{method:'POST',headers,body:JSON.stringify({rev,project})});
+  const {id}=await (await save('',0)).json();
+  const read=async()=>await (await fetch(origin+'/team/projects/'+id,{headers})).json();
+  const initial=await read();
+  project.notes='Yerel not '.repeat(1000);
+  writeFileSync(env.FORMA_TEST_LIMIT,'');
+  const response=await save('/'+id,1);
+  assert.equal(response.status,507);
+  assert.match((await response.json()).error,/depolama alanı/i);
+  assert.deepEqual(await read(),initial);
+  rmSync(env.FORMA_TEST_LIMIT);
+  assert.equal((await save('/'+id,1)).status,201);
+  assert.equal((await read()).rev,2);
 });
