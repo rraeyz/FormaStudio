@@ -429,3 +429,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ### Ürün bazlı KDV
 
 434 Node testi geçti. tests/commerce.mjs karma sepette %0, %10 ve %20 oranlarını ürün bazlı kuponla sınadı. 755 TL içinde 73,18 TL ürün KDV’si hesaplandı. Eski oranlarla gönderilen istek stok düşmeden reddedildi. Ayarlar değiştikten sonra sipariş tutarları korundu. 81 ilin birlikte kaydı ve yetki dışı büyük gövdelerin sınırı test edildi. tests/vat.py ve tests/coupons.py üç tarayıcı motorunda geçti. tests/customers.py Chromium üzerinde müşteri ve misafir siparişleri, adresler, hesap kurtarma ve yedek dönüşünü doğruladı. [Ürün oranları](docs/urun-kdv.png)
+
+## P4 · İlgili ürünler
+
+436 Node testi geçti. tests/related.py Chromium, Firefox ve WebKit üzerinde tek HTML, site ve kaynak ZIP dosyalarında kayıt, yeniden açma, sıralama, filtre temizliği, aynı hedefe tekrar geçiş, klavye odağı ve varyant seçimini geçti. Sunuculu vitrindeki sepet hedefi Node ile doğrulandı. Görsel docs/ilgili-urunler.png.

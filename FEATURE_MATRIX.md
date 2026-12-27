@@ -208,3 +208,5 @@ Yerel tercihlerde 12 görünüme kadar saklama, uygulama, kaldırma ve sayfalama
 ### İl tarifeleri
 
 Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş doğrulandı. Teslimat ili beyana dayanır. Adres ile otomatik eşleme, ilçe ve yurt dışı tarifeleri yoktur.
+
+- İlgili ürünler · Doğrulandı. Aynı bölümde kullanıcı seçimi, otomatik öneri yok.

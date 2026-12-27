@@ -1098,9 +1098,30 @@ function baseURL(p){
 function variantGroup(row){
   return typeof row.variantGroup==='string'?row.variantGroup.trim().slice(0,60):'';
 }
+const skuPattern=/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/;
+const relatedLimit=4;
+function relatedCodes(row){
+  const codes=new Set();
+  if(Array.isArray(row.related))for(const code of row.related){
+    if(typeof code==='string'&&skuPattern.test(code))codes.add(code);
+    if(codes.size===relatedLimit)break;
+  }
+  return [...codes];
+}
+function relatedTargets(rows){
+  const targets=new Map();
+  rows.forEach((row,i)=>{
+    const sku=typeof row.sku==='string'?row.sku.trim():'';
+    if(!row.hidden&&skuPattern.test(sku))targets.set(sku,targets.has(sku)?null:i);
+  });
+  for(const [code,index] of targets)if(index===null)targets.delete(code);
+  return targets;
+}
 function productFields(row){
   const group=variantGroup(row);
   const result=group?{variantGroup:group}:{};
+  const related=relatedCodes(row);
+  if(related.length)result.related=related;
   for(const key of ['specs','care','dispatch']){
     if(typeof row[key]==='string'&&row[key].trim())result[key]=row[key];
   }
@@ -1512,7 +1533,7 @@ function productName(r){
 }
 function catalogItem(r,fallback,paytr){
   const sku=(r.sku||'').trim(),initial=(r.stock||'').trim();
-  if(sku&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
+  if(sku&&!skuPattern.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
   if(initial!==''&&(!sku||!/^\d{1,7}$/.test(initial)))throw Error('Stok için kalıcı ürün kodu ve 0–9999999 arasında tam sayı gerekli.');
   if((r.shade||r.size||variantGroup(r))&&!sku)throw Error('Renk ve beden seçeneklerinin her birine kalıcı bir ürün kodu ver.');
   const minor=priceInKurus(r.tag);
@@ -2582,8 +2603,9 @@ function mountExperience(doc,onVariant){
       };
       tools.append(input,select);
     }
+    let only;
     if(use('favorites')){
-      const only=button('♡ Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
+      only=button('♡ Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
       only.setAttribute('aria-pressed','false');tools.append(only);
     }
     const compare=button('Karşılaştır',()=>show([...compared]));
@@ -2670,18 +2692,38 @@ function mountExperience(doc,onVariant){
         select.scrollIntoView({block:'nearest'});
       };
     }
-    if(groups.size){
-      const reveal=()=>{
-        const target=doc.getElementById(win.location.hash.slice(1));
-        const card=target?.closest('[data-variant]');
+    if(groups.size||shop.querySelector('.related-products')){
+      const reveal=id=>{
+        const target=doc.getElementById(id);
+        const related=id.startsWith('related-');
+        const card=target?.closest(related?'[data-row]':'[data-variant]');
         if(!card||!rows.contains(card))return;
-        groups.get(card.dataset.variant).chosen=card;
+        if(card.dataset.variant)groups.get(card.dataset.variant).chosen=card;
         filter();
-        if(!card.hidden)card.scrollIntoView({block:'center'});
+        if(related&&card.hidden){
+          query=category='';favorites=false;
+          const input=tools.querySelector('input[type=search]');
+          if(input)input.value='';
+          only?.setAttribute('aria-pressed','false');
+          tools.querySelectorAll('.categories button').forEach((button,i)=>button.setAttribute('aria-pressed',String(!i)));
+          for(const select of facets.values())select.value='';
+          if(facets.has('subcategory'))refreshSubcategories();
+          if(card.dataset.variant)groups.get(card.dataset.variant).chosen=card;
+          filter();
+        }
+        if(!card.hidden){
+          card.scrollIntoView({block:'center'});
+          if(related)card.focus({preventScroll:true});
+        }
       };
       filter();
-      if(win.location.hash)reveal();
-      win.addEventListener('hashchange',reveal);
+      const follow=()=>reveal(win.location.hash.slice(1));
+      if(win.location.hash)follow();
+      win.addEventListener('hashchange',follow);
+      shop.addEventListener('click',event=>{
+        const link=event.target.closest('.related-products a');
+        if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)reveal(link.hash.slice(1));
+      });
     }
   }
 }
@@ -3174,6 +3216,11 @@ function variantGroups(block){
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const variants=variantGroups(b);
+  const targets=kind==='shop'?relatedTargets(b.rows):new Map();
+  const related=kind==='shop'?b.rows.map((row,i)=>row.hidden?[]:relatedCodes(row)
+    .map(code=>targets.get(code)).filter(index=>index!==undefined&&index!==i)):[];
+  const linked=new Set(related.flat());
+  const anchor=i=>'related-'+id+'-'+i;
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration,mobileImage}=itemOptions(r);
@@ -3188,7 +3235,16 @@ function renderBlock(b,id,p,articles){
     const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
     const group=variants.get(variantGroup(r));
-    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"${group?' data-variant="'+group+'"':''}`:'';
+    const destination=linked.has(i)?` id="${anchor(i)}" tabindex="-1"`:'';
+    const attributes=kind==='shop'?`${destination} data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"${group?' data-variant="'+group+'"':''}`:'';
+    function recommendations(){
+      if(!related[i]?.length)return '';
+      const links=related[i].map(index=>{
+        const row=b.rows[index];
+        return `<a href="#${anchor(index)}">${esc([productName(row),row.tag].filter(Boolean).join(' · '))}</a>`;
+      });
+      return '<details class="related-products"><summary>Birlikte keşfet</summary>'+links.join('')+'</details>';
+    }
     function productDetails(){
       const values=productFields(r);
       if(!values.specs&&!values.care&&!values.dispatch)return '';
@@ -3224,7 +3280,7 @@ function renderBlock(b,id,p,articles){
         return `<article>${image}<div>${about}${meta}${more}</div></article>`;
       }
       case 'story':return `<article>${image}<div>${about}${details}${more}</div></article>`;
-      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails():''}${order}</article>`;
+      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails()+recommendations():''}${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
     };
@@ -3566,9 +3622,16 @@ ${q.blocks.some(b=>b.kind==='timeline')?`
 .module.timeline>.rows>[data-row]::before{content:"";position:absolute;inset-inline-start:-34px;top:1em;background:currentColor;width:14px;height:14px;border-radius:50%}
 .module.timeline>.rows>[data-row].ink::before{background:var(--a)}
 `:''}
+${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&relatedCodes(r).length))?`
+.shop .related-products{margin-block:12px;font:normal 15px/1.5 system-ui;text-align:start;overflow-wrap:anywhere}
+.shop .related-products :is(a,summary){min-height:44px;padding-block:11px;cursor:pointer;border-top:1px solid currentColor}
+.shop .related-products summary{font-weight:600}
+.shop .related-products a{display:block;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.shop [id^="related-"]{scroll-margin-block:110px}
+.shop [id^="related-"]:focus{outline:3px solid currentColor;outline-offset:3px}`:''}
 ${flags.lightbox?viewerCSS:''}
 ${inquiry?stayCSS:''}
-${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).some(key=>key!=='variantGroup')))?`
+${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).some(key=>key!=='variantGroup'&&key!=='related')))?`
 :is(.shop,.product-dialog) .product-info{margin-block:14px;border-block:1px solid currentColor;font:normal 15px/1.55 system-ui;text-align:start;overflow-wrap:anywhere}
 :is(.shop,.product-dialog) .product-info summary{padding-block:12px;cursor:pointer;font-weight:600}
 :is(.shop,.product-dialog) .product-info dl{margin:0 0 16px}:is(.shop,.product-dialog) .product-info dt{font-weight:600;margin-top:12px}
@@ -10392,7 +10455,7 @@ function blockPanel(p,q){
         rowField('dispatch','Hazırlık ve teslimat','area'));
       const variants=rowField('variantGroup','Varyant grubu');
       variants.firstElementChild.maxLength=60;
-      card.append(info,spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
+      card.append(info,relatedPicker(i,edit),spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),variants,rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
         const source=item.rows[i];
@@ -10439,6 +10502,42 @@ function thumbnail(i){
   return svg;
 }
 let optionsOpen=false;
+function relatedPicker(i,edit){
+  const details=el('details','','options'),group=el('fieldset','','design-locks');
+  details.append(el('summary','İlgili ürünler'),group);
+  details.ontoggle=()=>{
+    if(!details.open||!details.isConnected)return;
+    const {rows}=sheet().blocks[selected];
+    const targets=relatedTargets(rows),chosen=new Set(relatedCodes(rows[i]));
+    const count=el('p');
+    count.setAttribute('role','status');
+    group.replaceChildren(el('legend','Birlikte keşfet'),el('p','Aynı bölümden benzersiz ürün kodu olan kartları seç. Kod değişirse bağlantıyı yenile.'),count);
+    const update=()=>{
+      count.textContent=chosen.size+' / '+relatedLimit+' ürün seçildi';
+      for(const input of group.querySelectorAll('input'))input.disabled=!input.checked&&chosen.size>=relatedLimit;
+    };
+    for(const code of new Set([...chosen,...targets.keys()])){
+      const index=targets.get(code);
+      if(index===i&&!chosen.has(code))continue;
+      const label=el('label'),input=el('input');
+      input.type='checkbox';
+      input.checked=chosen.has(code);
+      const available=index!==undefined&&index!==i;
+      label.append(input,el('span',(available?productName(rows[index]):'Yayımlanamaz')+' · '+code));
+      input.onchange=()=>{
+        if(input.checked)chosen.add(code);
+        else chosen.delete(code);
+        edit(item=>item.rows[i].related=[...chosen],'related-'+i+'-'+code);
+        if(!available)label.remove();
+        update();
+      };
+      group.append(label);
+    }
+    update();
+  };
+  return details;
+}
+
 function designLockPanel(p){
   const group=el('fieldset','','design-locks');
   group.append(el('legend','Tasarım üretirken koru'));

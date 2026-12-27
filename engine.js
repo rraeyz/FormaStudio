@@ -126,6 +126,11 @@ function variantGroups(block){
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const variants=variantGroups(b);
+  const targets=kind==='shop'?relatedTargets(b.rows):new Map();
+  const related=kind==='shop'?b.rows.map((row,i)=>row.hidden?[]:relatedCodes(row)
+    .map(code=>targets.get(code)).filter(index=>index!==undefined&&index!==i)):[];
+  const linked=new Set(related.flat());
+  const anchor=i=>'related-'+id+'-'+i;
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration,mobileImage}=itemOptions(r);
@@ -140,7 +145,16 @@ function renderBlock(b,id,p,articles){
     const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
     const group=variants.get(variantGroup(r));
-    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"${group?' data-variant="'+group+'"':''}`:'';
+    const destination=linked.has(i)?` id="${anchor(i)}" tabindex="-1"`:'';
+    const attributes=kind==='shop'?`${destination} data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"${group?' data-variant="'+group+'"':''}`:'';
+    function recommendations(){
+      if(!related[i]?.length)return '';
+      const links=related[i].map(index=>{
+        const row=b.rows[index];
+        return `<a href="#${anchor(index)}">${esc([productName(row),row.tag].filter(Boolean).join(' · '))}</a>`;
+      });
+      return '<details class="related-products"><summary>Birlikte keşfet</summary>'+links.join('')+'</details>';
+    }
     function productDetails(){
       const values=productFields(r);
       if(!values.specs&&!values.care&&!values.dispatch)return '';
@@ -176,7 +190,7 @@ function renderBlock(b,id,p,articles){
         return `<article>${image}<div>${about}${meta}${more}</div></article>`;
       }
       case 'story':return `<article>${image}<div>${about}${details}${more}</div></article>`;
-      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails():''}${order}</article>`;
+      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails()+recommendations():''}${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
     };
@@ -518,9 +532,16 @@ ${q.blocks.some(b=>b.kind==='timeline')?`
 .module.timeline>.rows>[data-row]::before{content:"";position:absolute;inset-inline-start:-34px;top:1em;background:currentColor;width:14px;height:14px;border-radius:50%}
 .module.timeline>.rows>[data-row].ink::before{background:var(--a)}
 `:''}
+${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&relatedCodes(r).length))?`
+.shop .related-products{margin-block:12px;font:normal 15px/1.5 system-ui;text-align:start;overflow-wrap:anywhere}
+.shop .related-products :is(a,summary){min-height:44px;padding-block:11px;cursor:pointer;border-top:1px solid currentColor}
+.shop .related-products summary{font-weight:600}
+.shop .related-products a{display:block;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.shop [id^="related-"]{scroll-margin-block:110px}
+.shop [id^="related-"]:focus{outline:3px solid currentColor;outline-offset:3px}`:''}
 ${flags.lightbox?viewerCSS:''}
 ${inquiry?stayCSS:''}
-${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).some(key=>key!=='variantGroup')))?`
+${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).some(key=>key!=='variantGroup'&&key!=='related')))?`
 :is(.shop,.product-dialog) .product-info{margin-block:14px;border-block:1px solid currentColor;font:normal 15px/1.55 system-ui;text-align:start;overflow-wrap:anywhere}
 :is(.shop,.product-dialog) .product-info summary{padding-block:12px;cursor:pointer;font-weight:600}
 :is(.shop,.product-dialog) .product-info dl{margin:0 0 16px}:is(.shop,.product-dialog) .product-info dt{font-weight:600;margin-top:12px}

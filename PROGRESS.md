@@ -396,3 +396,7 @@ service.js, tests/commerce.mjs, tests/regions.py, CI, taşınabilir dağıtımla
 ## P4 · Karma KDV
 
 service.js, tests/commerce.mjs, tests/vat.py, tests/coupons.py, CI, iki dağıtım ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (434), python tests/vat.py ve python tests/coupons.py (üç motor), python tests/customers.py (Chromium) geçti. Yalnızca KDV dahil fiyatlar desteklenir. 81 il kaydı için paneldeki toplu işlem sınırı düzeltildi. Sonraki adım ürün kartından ilgili ürünlere ulaşma, filtre ve varyant uyumluluğu, statik ve sunuculu çıktılar.
+
+## P4 · İlgili ürünler
+
+model.js, editor.js, engine.js, experience.js, tests/site.mjs, tests/commerce.mjs, tests/related.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (436 geçti), üç motorda tests/related.py ve AVIF paket kontrolü başarılı. SKU aynı bölümde çözülür. Sırada müşteri hesabında sipariş durum bildirimleri, okunma kaydı ve tercihleri var.

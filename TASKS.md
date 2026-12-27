@@ -225,3 +225,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 
 - [x] Karma KDV, ürün bazlı oranlar ve geçmiş dökümünü koruma.
 - [x] 81 il tarifesini tek istekte kaydetme ve istek sınırı denetimi.
+
+- [x] P4 · Aynı vitrinde kalıcı kodlu ilgili ürünler ve varyant bağlantısı.

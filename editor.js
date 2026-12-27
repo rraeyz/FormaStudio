@@ -753,7 +753,7 @@ function blockPanel(p,q){
         rowField('dispatch','Hazırlık ve teslimat','area'));
       const variants=rowField('variantGroup','Varyant grubu');
       variants.firstElementChild.maxLength=60;
-      card.append(info,spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
+      card.append(info,relatedPicker(i,edit),spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),variants,rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
         const source=item.rows[i];
@@ -800,6 +800,42 @@ function thumbnail(i){
   return svg;
 }
 let optionsOpen=false;
+function relatedPicker(i,edit){
+  const details=el('details','','options'),group=el('fieldset','','design-locks');
+  details.append(el('summary','İlgili ürünler'),group);
+  details.ontoggle=()=>{
+    if(!details.open||!details.isConnected)return;
+    const {rows}=sheet().blocks[selected];
+    const targets=relatedTargets(rows),chosen=new Set(relatedCodes(rows[i]));
+    const count=el('p');
+    count.setAttribute('role','status');
+    group.replaceChildren(el('legend','Birlikte keşfet'),el('p','Aynı bölümden benzersiz ürün kodu olan kartları seç. Kod değişirse bağlantıyı yenile.'),count);
+    const update=()=>{
+      count.textContent=chosen.size+' / '+relatedLimit+' ürün seçildi';
+      for(const input of group.querySelectorAll('input'))input.disabled=!input.checked&&chosen.size>=relatedLimit;
+    };
+    for(const code of new Set([...chosen,...targets.keys()])){
+      const index=targets.get(code);
+      if(index===i&&!chosen.has(code))continue;
+      const label=el('label'),input=el('input');
+      input.type='checkbox';
+      input.checked=chosen.has(code);
+      const available=index!==undefined&&index!==i;
+      label.append(input,el('span',(available?productName(rows[index]):'Yayımlanamaz')+' · '+code));
+      input.onchange=()=>{
+        if(input.checked)chosen.add(code);
+        else chosen.delete(code);
+        edit(item=>item.rows[i].related=[...chosen],'related-'+i+'-'+code);
+        if(!available)label.remove();
+        update();
+      };
+      group.append(label);
+    }
+    update();
+  };
+  return details;
+}
+
 function designLockPanel(p){
   const group=el('fieldset','','design-locks');
   group.append(el('legend','Tasarım üretirken koru'));

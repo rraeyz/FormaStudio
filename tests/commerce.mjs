@@ -592,3 +592,12 @@ test('Ürüne özel dahil KDV indirimden sonra oranlara ayrılır ve eski sipari
   const after=await (await admin({...settings,revision:1,rates:[]})).json();
   assert.deepEqual(after.requests[0].pricing,quote);
 });
+
+test('İlgili ürün hedefi sunucuda kendi sepet düğmesini korur',async t=>{
+  const p=shop();
+  p.pages[0].blocks[1].rows[0].related=['item2'];
+  const {url}=await launch(t,p);
+  const html=await (await fetch(url+'/')).text();
+  assert.match(html,/href="#related-part-1-2"/);
+  assert.match(html,/id="related-part-1-2"[^>]*data-product-key="item2"[^>]*>(?:(?!<\/article>)[\s\S])*data-buy="item2"/);
+});

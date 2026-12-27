@@ -690,3 +690,19 @@ test('Tasarım favorileri yalnızca doğrulanmış görünüm alanlarını taş�
   for(const field of ['brand','layout','color','font','art'])assert.equal(applied[field],target[field]);
   assert.deepEqual(applied.pages[0].blocks[1].rows,structuredClone(target.pages[0].blocks[1].rows));
 });
+
+test('İlgili ürünler yalnızca aynı bölümdeki tekil ve görünür kodlara bağlanır',()=>{
+  const p=fresh(7),rows=p.pages[0].blocks[1].rows;
+  rows[0].sku='ana';
+  rows[0].related=['ana',{},'"><','tabak','tabak','taslak','yok','fazla'];
+  Object.assign(rows[1],{sku:'tabak',title:'Kırmızı <tabak>'});
+  Object.assign(rows[2],{sku:'taslak',hidden:true});
+  const saved=verifyProject(p);
+  assert.deepEqual([...saved.pages[0].blocks[1].rows[0].related],['ana','tabak','taslak','yok']);
+  assert.match(render(saved),/href="#related-part-1-1">Kırmızı &lt;tabak&gt;/);
+  assert.equal(render(saved).match(/href="#related-/g).length,1);
+  rows.reverse();
+  assert.match(render(p),/class="related-products"/);
+  Object.assign(rows[0],{hidden:false,sku:'tabak'});
+  assert.doesNotMatch(render(p),/class="related-products"/);
+});

@@ -418,9 +418,30 @@ function baseURL(p){
 function variantGroup(row){
   return typeof row.variantGroup==='string'?row.variantGroup.trim().slice(0,60):'';
 }
+const skuPattern=/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/;
+const relatedLimit=4;
+function relatedCodes(row){
+  const codes=new Set();
+  if(Array.isArray(row.related))for(const code of row.related){
+    if(typeof code==='string'&&skuPattern.test(code))codes.add(code);
+    if(codes.size===relatedLimit)break;
+  }
+  return [...codes];
+}
+function relatedTargets(rows){
+  const targets=new Map();
+  rows.forEach((row,i)=>{
+    const sku=typeof row.sku==='string'?row.sku.trim():'';
+    if(!row.hidden&&skuPattern.test(sku))targets.set(sku,targets.has(sku)?null:i);
+  });
+  for(const [code,index] of targets)if(index===null)targets.delete(code);
+  return targets;
+}
 function productFields(row){
   const group=variantGroup(row);
   const result=group?{variantGroup:group}:{};
+  const related=relatedCodes(row);
+  if(related.length)result.related=related;
   for(const key of ['specs','care','dispatch']){
     if(typeof row[key]==='string'&&row[key].trim())result[key]=row[key];
   }
@@ -832,7 +853,7 @@ function productName(r){
 }
 function catalogItem(r,fallback,paytr){
   const sku=(r.sku||'').trim(),initial=(r.stock||'').trim();
-  if(sku&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
+  if(sku&&!skuPattern.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
   if(initial!==''&&(!sku||!/^\d{1,7}$/.test(initial)))throw Error('Stok için kalıcı ürün kodu ve 0–9999999 arasında tam sayı gerekli.');
   if((r.shade||r.size||variantGroup(r))&&!sku)throw Error('Renk ve beden seçeneklerinin her birine kalıcı bir ürün kodu ver.');
   const minor=priceInKurus(r.tag);

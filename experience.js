@@ -367,8 +367,9 @@ function mountExperience(doc,onVariant){
       };
       tools.append(input,select);
     }
+    let only;
     if(use('favorites')){
-      const only=button('♡ Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
+      only=button('♡ Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
       only.setAttribute('aria-pressed','false');tools.append(only);
     }
     const compare=button('Karşılaştır',()=>show([...compared]));
@@ -455,18 +456,38 @@ function mountExperience(doc,onVariant){
         select.scrollIntoView({block:'nearest'});
       };
     }
-    if(groups.size){
-      const reveal=()=>{
-        const target=doc.getElementById(win.location.hash.slice(1));
-        const card=target?.closest('[data-variant]');
+    if(groups.size||shop.querySelector('.related-products')){
+      const reveal=id=>{
+        const target=doc.getElementById(id);
+        const related=id.startsWith('related-');
+        const card=target?.closest(related?'[data-row]':'[data-variant]');
         if(!card||!rows.contains(card))return;
-        groups.get(card.dataset.variant).chosen=card;
+        if(card.dataset.variant)groups.get(card.dataset.variant).chosen=card;
         filter();
-        if(!card.hidden)card.scrollIntoView({block:'center'});
+        if(related&&card.hidden){
+          query=category='';favorites=false;
+          const input=tools.querySelector('input[type=search]');
+          if(input)input.value='';
+          only?.setAttribute('aria-pressed','false');
+          tools.querySelectorAll('.categories button').forEach((button,i)=>button.setAttribute('aria-pressed',String(!i)));
+          for(const select of facets.values())select.value='';
+          if(facets.has('subcategory'))refreshSubcategories();
+          if(card.dataset.variant)groups.get(card.dataset.variant).chosen=card;
+          filter();
+        }
+        if(!card.hidden){
+          card.scrollIntoView({block:'center'});
+          if(related)card.focus({preventScroll:true});
+        }
       };
       filter();
-      if(win.location.hash)reveal();
-      win.addEventListener('hashchange',reveal);
+      const follow=()=>reveal(win.location.hash.slice(1));
+      if(win.location.hash)follow();
+      win.addEventListener('hashchange',follow);
+      shop.addEventListener('click',event=>{
+        const link=event.target.closest('.related-products a');
+        if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)reveal(link.hash.slice(1));
+      });
     }
   }
 }

@@ -600,3 +600,9 @@ Alt sınır yalnızca kampanyadaki ürünlerin indirim öncesi toplamına uygula
 Sunuculu mağazada Kargo ücreti bölümünde genel tarifenin altındaki ücret ve ücretsiz kargo eşiğini belirle. İl seç listesinden bir il seçip İl ekle düğmesine bas. O il için geçerli olacak tutarları gir ve Kargoyu kaydet. Ücretsiz teslimat için iki tutarı da sıfır yap. Eşik sıfır ve ücret pozitifse ücret her siparişte alınır. Kaldır ile sildiğin tarifeler kaydedildiğinde o il yeniden genel tarifeye döner.
 
 En az bir il tarifesi varsa müşterinin Türkiye’deki teslimat ilini seçmesi gerekir. Eşik, indirimli ürün toplamına uygulanır. İl değişirse kupon yeniden uygulanır. Teslimat ili müşterinin beyanıdır. Göndermeden önce siparişteki il ve adresin uyumunu kontrol et.
+
+### Birlikte keşfet
+
+Bölümler üzerinden mağazayı aç. Önerilecek her ürüne benzersiz kalıcı ürün kodu ver. Kaynak kartta **İlgili ürünler** altında aynı bölümden en çok dört ürün işaretle. Varyantlar ayrı seçilir. Kartların sırasını değiştirebilirsin. Kodu değişen veya gizlenen hedef yayımlanmaz. Eski seçimi kaldırıp yeni kodu seç. Ziyaretçi **Birlikte keşfet** bağlantısına gittiğinde hedefi engelleyen filtreler varsa filtreler temizlenir.
+
+![Mağaza kartında ilgili ürün](docs/ilgili-urunler.png)
