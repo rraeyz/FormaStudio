@@ -67,6 +67,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert admin.request.get(endpoint).status==403
         login(owner,owner_email,password)
         owner.locator("#administrators summary").click()
+        assert owner.locator("#inviteRole option[value=inventory]").count()==0
+        assert owner.request.post(endpoint,headers=origin,data=dict(action="invite",name="Ali",email="inv@example.test",role="inventory")).status==422
         owner.locator("#inviteRole").select_option("admin")
         owner.locator("#adminName").fill("Ece Demir")
         owner.locator("#adminEmail").fill(admin_email)

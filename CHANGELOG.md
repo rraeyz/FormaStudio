@@ -162,3 +162,7 @@ Sunuculu çıktıdaki denetle.mjs komutu, Node.js ve yerel ters vekil için ayar
 ### Davetli içerik görevlisi
 
 Blog içeren sunuculu sitelerde kişisel parolayla taslak düzenlenebilir. İçerik görevlisinin yayın ve işletme verilerine erişimi kapalıdır.
+
+### İşletme ve stok görevlileri
+
+**Yönetici hesapları** ekranındaki rol seçimi pakette açık hizmetlere göre hazırlanır. Stok ve işletme görevlileri artık kişisel parolayla giriş yapabilir.

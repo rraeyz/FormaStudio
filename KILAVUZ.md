@@ -405,7 +405,7 @@ Menü düğmesinde Enter veya boşluk tuşuyla bağlantıları aç. Tab ile bağ
 
 ### Siteye yönetici davet etme
 
-Parolalı site sahibi olarak `/panel.html` sayfasında **Yönetici hesapları** bölümünü aç. Blog açıksa önce **Hesap rolü** alanını seç. Adı ve e-posta adresini girip **Davet bağlantısı oluştur** düğmesine bas. Bağlantıyı güvenli bir kanaldan yalnızca ilgili kişiye ilet ve gizle. Sistem e-posta göndermez. Yerel kurulum bağlantısı aynı bilgisayarda açılır. Davet edilen kişi 15 dakika içinde bağlantıyı bir kez kullanarak kendi parolasını belirler ve giriş yapar.
+Parolalı site sahibi olarak `/panel.html` sayfasında **Yönetici hesapları** bölümünü aç. Önce **Hesap rolü** alanından gereken en dar yetkiyi seç. Adı ve e-posta adresini girip **Davet bağlantısı oluştur** düğmesine bas. Bağlantıyı güvenli bir kanaldan yalnızca ilgili kişiye ilet ve gizle. Sistem e-posta göndermez. Yerel kurulum bağlantısı aynı bilgisayarda açılır. Davet edilen kişi 15 dakika içinde bağlantıyı bir kez kullanarak kendi parolasını belirler ve giriş yapar.
 
 Yönetici müşteri verilerini görebilir, işletme kayıtlarını değiştirebilir ve yazı yayımlayabilir. Yazı hazırlayan kişiye **İçerik görevlisi** rolünü ver. Bu kişi tüm yazı sürümlerini görebilir ve taslak kaydedebilir. Yayın, müşteri verileri ve stok yönetimi kapalıdır. Davetli hesabın erişimi kapatılana kadar sürer. Süreli erişim için görevli anahtarı kullan. Yönetici hesaplarını, görevli anahtarlarını ve panel işlem geçmişini yalnızca site sahibi görebilir. Her kullanıcı kendi oturumlarını yönetir.
 
@@ -416,3 +416,16 @@ Yönetici müşteri verilerini görebilir, işletme kayıtlarını değiştirebi
 ### Yayından önce kontrol
 
 Parolalı paneli kendi Linux sunucunda kullanacaksan paket içindeki KURULUM.txt belgesinin HTTPS bölümünü izle. Ayarları hazırladıktan sonra paket klasöründe `node --env-file=.env.yayin denetle.mjs` çalıştır. Başarılı sonuç yalnızca yerel ayarları kapsar.
+
+### Panelde kişisel görevli hesabı seçme
+
+**Yönetici hesapları** bölümünde roller sitenin etkin hizmetlerine göre listelenir.
+
+| Hesap rolü | Kullanabileceği özellikler |
+| --- | --- |
+| Stok görevlisi | Stok izlenen ürünlerde adet ve düşük stok sınırı. Müşteri kayıtlarını göremez. |
+| İşletme görevlisi | Açık hizmetlerde müşteri kayıtları, siparişler, randevular, iletiler ve stok işlemleri. |
+| İçerik görevlisi | Blog sürümlerini inceleme ve taslak hazırlama. |
+| Yönetici | İşletme ve stok işlemleri, blog düzenleme ve yayınlama. |
+
+Sadece site sahibi davet verebilir, görevli anahtarı oluşturabilir ve panel işlem geçmişini okuyabilir. Rolün bağlı olduğu hizmeti paketten kaldırırsan o rol kullanılamaz. Erişimi kalıcı olarak kaldırmak için **Erişimi kapat** düğmesini kullan.

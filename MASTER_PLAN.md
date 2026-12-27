@@ -28,6 +28,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] İçerik yöneticisi, sınırlı metin ekranı ve değişiklik karşılaştırması.
 - [x] Üyeye özel metin taslakları ve eşzamanlı değişiklik denetimi.
 - [x] Parolalı içerik görevlisi daveti ve taslak yetkisi.
+- [x] Stok ve işletme görevlerine özel kişisel panel hesapları.
 - [ ] Ayrıntılı roller ve içerik yetkileri.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.

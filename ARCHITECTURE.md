@@ -151,3 +151,7 @@ Sunuculu ZIP içindeki denetle.mjs, checkPanel işlevinden üretilir. SQLite dos
 ### Parolalı içerik görevlisi
 
 Eski panel_accounts tablosu tek SQLite işleminde content rolünü de kabul edecek şekilde yeniden kurulur. Kimlik, durum ve oturum bağlantıları korunur. Parolalı içerik görevlisi ve süreli içerik anahtarı aynı sunucu kurallarından geçer. Blog olmayan pakette içerik rolüyle oturum açılamaz. Yeniden davet rolü değiştirmez.
+
+### Hizmete bağlı roller
+
+panelRoles aynı yapılandırmadan dışa aktarılan panel seçeneklerini ve sunucuda izin verilen kişisel hesap rollerini üretir. Stok görevlisi için stok izlenen ürün, işletme görevlisi için sipariş, ileti veya randevu hizmeti gerekir. Eski görevli anahtarları korunur.

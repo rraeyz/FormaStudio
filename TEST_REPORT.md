@@ -297,3 +297,7 @@ Node.js 24 ile 415/415 test geçti. Chromium, Firefox ve WebKit üzerinde tests/
 ### İçerik görevlisinin kişisel hesabı
 
 Node testleri 415/415. tests/administrators.py Chromium, Firefox ve WebKit'te rol seçimi, eski iki rollü tablo geçişi, açık oturumların kalıcılığı, yazı taslağı, işletme ve yayın işlemlerinin reddi, geçmiş ve oturum iptaliyle geçti. Son biçim düzeltmesinden sonra Chromium tekrarı ve telefon görüntüsü kontrol edildi. tests/owner.py blog olmayan sitede rolün sunulmadığını ve API reddini, tests/publishing.py süreli anahtarla blog akışını Chromium'da doğruladı.
+
+### Stok ve işletme hesapları
+
+Node 415/415 geçti. tests/owner.py Chromium, Firefox ve WebKit'te yeniden başlatma sonrası sahip oturumunu, iki kişisel daveti, stok artırmayı, stok görevlisinin müşteri verilerini alamamasını, işletme görevlisinin talep ekranını ve her iki erişimin iptalini doğruladı. İlk birleşik test aynı IP üzerinden dakikada beş giriş sınırına ulaştı. Davetli girişleri için hizmet yeniden başlatıldı. Hız sınırı değiştirilmedi. tests/administrators.py Chromium'da stok takibi olmayan sitede rol seçeneğinin bulunmadığını ve sunucunun daveti reddettiğini doğruladı.

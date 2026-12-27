@@ -1,7 +1,15 @@
 // Functions in this file are also serialized into the optional server ZIP.
 // They must be self-contained and must never embed the editor's project state.
+function panelRoles(config){
+  const roles=[];
+  if(config.posts?.length)roles.push('content');
+  if(config.orders&&config.products.some(product=>product.stock!=null))roles.push('inventory');
+  if(config.orders||config.inbox||config.book)roles.push('operations');
+  return [...roles,'admin'];
+}
+
 // Only the local installer can provision an owner. No public registration route.
-async function ownerService(live,origin,secret,command,hasBlog){
+async function ownerService(live,origin,secret,command,roles){
   const initialize=command==='init',recover=command==='owner-reset';
   const {DatabaseSync}=await import('node:sqlite');
   const {readFileSync,existsSync}=await import('node:fs');
@@ -23,7 +31,7 @@ async function ownerService(live,origin,secret,command,hasBlog){
       disableSignUp:!initialize,autoSignIn:false,revokeSessionsOnPasswordReset:true,
       resetPasswordTokenExpiresIn:900,
       onPasswordReset:async({user})=>{
-        db.prepare("UPDATE panel_accounts SET state='active' WHERE id=? AND role IN ('admin','content') AND state='pending'").run(user.id);
+        db.prepare("UPDATE panel_accounts SET state='active' WHERE id=? AND role IN ('admin','content','inventory','operations') AND state='pending'").run(user.id);
       },
       ...(recover?{sendResetPassword:async({token})=>{link=origin+'/panel.html#yenile='+encodeURIComponent(token);}}:{})},
     databaseHooks:{session:{create:{before:async session=>{
@@ -36,19 +44,19 @@ async function ownerService(live,origin,secret,command,hasBlog){
     rateLimit:{enabled:true,window:60,max:30,customRules:{'/sign-in/email':{window:60,max:5}}}};
   await (await getMigrations(options)).runMigrations();
   const previousSchema=db.prepare("SELECT sql FROM sqlite_schema WHERE type='table' AND name='panel_accounts'").get();
-  const migrate=previousSchema&&!previousSchema.sql.includes("'content'");
+  const migrate=previousSchema&&!previousSchema.sql.includes("'inventory'");
   db.exec(`BEGIN IMMEDIATE;
     ${migrate?'ALTER TABLE panel_accounts RENAME TO panel_accounts_old;':''}
     CREATE TABLE IF NOT EXISTS panel_accounts (
     id TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
-    role TEXT NOT NULL CHECK(role IN ('owner','admin','content')),
+    role TEXT NOT NULL CHECK(role IN ('owner','admin','content','inventory','operations')),
     state TEXT NOT NULL CHECK(state IN ('pending','active','disabled')));
     ${migrate?'INSERT INTO panel_accounts SELECT id,role,state FROM panel_accounts_old; DROP TABLE panel_accounts_old;':''}
     CREATE UNIQUE INDEX IF NOT EXISTS panel_single_owner ON panel_accounts(role) WHERE role='owner';
     CREATE TABLE IF NOT EXISTS account_history (
       seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL);
     CREATE TRIGGER IF NOT EXISTS account_change AFTER UPDATE OF state ON panel_accounts
-    WHEN NEW.role IN ('admin','content')
+    WHEN NEW.role IN ('admin','content','inventory','operations')
     BEGIN
       INSERT INTO account_history(changed,action,target)
         SELECT CAST(unixepoch('subsec')*1000 AS INTEGER),
@@ -89,7 +97,7 @@ async function ownerService(live,origin,secret,command,hasBlog){
     if(!user)return null;
     const role=member.get(user.id)?.role;
     if(role==='owner')return {role};
-    if(role==='admin'||role==='content'&&hasBlog)return {role,id:user.id,name:user.name};
+    if(roles.includes(role))return {role,id:user.id,name:user.name};
     return null;
   }
   async function active(req){
@@ -114,7 +122,7 @@ async function ownerService(live,origin,secret,command,hasBlog){
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     if((await active(req))?.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
     const list=()=>db.prepare(`SELECT u.id,u.name,u.email,a.state,a.role FROM panel_accounts a
-      JOIN user u ON u.id=a.id WHERE a.role IN ('admin','content') ORDER BY u.name,u.email`).all();
+      JOIN user u ON u.id=a.id WHERE a.role IN ('admin','content','inventory','operations') ORDER BY u.name,u.email`).all();
     if(req.method==='GET')return json(200,{members:list()});
     if(updating)return json(409,{error:'Bir güncelleme sürüyor. Tekrar dene.'});
     updating=true;
@@ -123,7 +131,7 @@ async function ownerService(live,origin,secret,command,hasBlog){
       let target;
       if(action==='invite'){
         const role=payload.role===undefined?'admin':payload.role;
-        if(role!=='admin'&&!(role==='content'&&hasBlog))return json(422,{error:'Bu rol kullanılamıyor.'});
+        if(!roles.includes(role))return json(422,{error:'Bu rol kullanılamıyor.'});
         const name=typeof payload.name==='string'?payload.name.trim():'';
         const email=typeof payload.email==='string'?payload.email.trim().toLowerCase():'';
         if(!name||name.length>80||email.length>254||!/^\S+@\S+\.\S+$/.test(email))
@@ -139,11 +147,11 @@ async function ownerService(live,origin,secret,command,hasBlog){
         target=list().find(row=>row.id===payload.id);
       }
       if(!target)return json(422,{error:'Davetli hesap seç.'});
-      if(action==='renew'&&target.role==='content'&&!hasBlog)
-        return json(422,{error:'İçerik daveti için önce blogu etkinleştir.'});
+      if(action==='renew'&&!roles.includes(target.role))
+        return json(422,{error:'Bu rol için ilgili hizmeti etkinleştir.'});
       db.exec('BEGIN IMMEDIATE');
       try{
-        db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role IN ('admin','content')")
+        db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role IN ('admin','content','inventory','operations')")
           .run(action==='disable'?'disabled':'pending',target.id);
         db.prepare('DELETE FROM session WHERE userId=?').run(target.id);
         clearReset.run(target.id);
@@ -203,8 +211,8 @@ async function ownerService(live,origin,secret,command,hasBlog){
     return handle(req,res);
   }
   const history=()=>db.prepare(`SELECT changed,action,target,
-    CASE action WHEN 'admin-activate' THEN 'Davet edilen yönetici' WHEN 'content-activate' THEN 'İçerik görevlisi' ELSE 'Site sahibi' END actor,
-    CASE action WHEN 'admin-activate' THEN 'admin' WHEN 'content-activate' THEN 'content' ELSE 'owner' END role,NULL staff_id
+    CASE action WHEN 'admin-activate' THEN 'Davet edilen yönetici' WHEN 'content-activate' THEN 'İçerik görevlisi' WHEN 'inventory-activate' THEN 'Stok görevlisi' WHEN 'operations-activate' THEN 'İşletme görevlisi' ELSE 'Site sahibi' END actor,
+    CASE action WHEN 'admin-activate' THEN 'admin' WHEN 'content-activate' THEN 'content' WHEN 'inventory-activate' THEN 'inventory' WHEN 'operations-activate' THEN 'operations' ELSE 'owner' END role,NULL staff_id
     FROM account_history ORDER BY seq DESC LIMIT 50`).all();
   return {active,route,history};
 }
@@ -634,7 +642,7 @@ async function runService(){
     db.close();return;
   }
   const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
-  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,!!blog):null;
+  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,panelRoles(config)):null;
   if(command==='init'||command==='owner-reset'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
   const staffDigest=key=>createHmac('sha256',admin).update('staff:'+key).digest('hex');
@@ -1540,8 +1548,8 @@ function operatorUI(mountBlog){
   const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
+  const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',content:'İçerik görevlisi'};
   function accessPanel(data){
-    const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',content:'İçerik görevlisi'};
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
@@ -1552,6 +1560,11 @@ function operatorUI(mountBlog){
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
       'return-decline':'İadeyi reddetti','return-receive':'İade ürününü aldı','return-record':'Harici geri ödeme kaydı ekledi'};
+    for(const role of ['inventory','operations']){
+      verbs[role+'-pending']=roles[role]+' için davet hazırladı';
+      verbs[role+'-activate']='Davetle parola belirledi';
+      verbs[role+'-disable']=roles[role]+' erişimini kapattı';
+    }
     for(const entry of data.activity||[]){
       const item=el('li','');
       const identifier=entry.staff_id?' · '+roles[entry.role]+' · '+entry.staff_id.slice(0,8):'';
@@ -1888,7 +1901,7 @@ function operatorUI(mountBlog){
       list.replaceChildren();
       for(const member of data.members){
         const item=el('li','');
-        item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',(member.role==='content'?'İçerik görevlisi':'Yönetici')+' · '+states[member.state]));
+        item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',roles[member.role]+' · '+states[member.state]));
         item.append(control(member.state==='disabled'?'Yeniden davet et':'Yeni bağlantı oluştur',()=>{
           if(confirm(member.name+' için yeni bağlantı oluşturulsun mu? Eski bağlantı ve mevcut oturumları kapanacak.'))
             administrators({action:'renew',id:member.id});
@@ -2670,14 +2683,20 @@ function serverEntries(project){
 #blogPanel .blog-tools label{flex:1 1 280px}
 #blogPanel a{color:#07594e}
 #blogPanel #blogNotice{font-weight:600;color:#07594e}`;
-  entries.set('public/panel.html',posts.length?operatorHTML.replace('</style>',blogStyles+'</style>')
+  const roles=panelRoles({...config,posts});
+  const roleNames={content:'İçerik görevlisi',inventory:'Stok görevlisi',operations:'İşletme görevlisi',admin:'Yönetici'};
+  const inviteForm=`<form id="inviteAdmin" method="post">`;
+  const panel=operatorHTML.replace(inviteForm,`
+    ${roles.includes('content')?'<p>İçerik görevlisi tüm yazıları ve sürümleri görür, taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>':''}
+    ${roles.includes('inventory')?'<p>Stok görevlisi sadece ürün stoklarını ve uyarı sınırlarını yönetebilir.</p>':''}
+    ${roles.includes('operations')?'<p>İşletme görevlisi müşteri verilerine erişir ve işletme kayıtlarını yönetir. Yazı yayımlayamaz.</p>':''}
+    ${inviteForm}
+    <label>Hesap rolü<select id="inviteRole" required><option value="">Rol seç</option>
+    ${roles.map(role=>'<option value="'+role+'">'+roleNames[role]+'</option>').join('')}</select></label>`);
+  entries.set('public/panel.html',posts.length?panel.replace('</style>',blogStyles+'</style>')
     .replace('<details id="access"',blogPanel+'<details id="access"')
-    .replace('<form id="inviteAdmin" method="post">',`<p>İçerik görevlisi tüm yazıları ve sürümleri görür, taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>
-      <form id="inviteAdmin" method="post">
-      <label>Hesap rolü<select id="inviteRole" required><option value="">Rol seç</option>
-      <option value="content">İçerik görevlisi</option><option value="admin">Yönetici</option></select></label>`)
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
-    .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):operatorHTML);
+    .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');
@@ -2693,7 +2712,7 @@ function serverEntries(project){
     entries.set('config.json',JSON.stringify(config,null,2));
     blogSource='const esc='+esc.toString()+';\n'+[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
   }
-  entries.set('server.mjs',blogSource+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  entries.set('server.mjs',blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data

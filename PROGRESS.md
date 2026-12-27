@@ -280,3 +280,7 @@ service.js üzerinden sunuculu pakete denetle.mjs ve KURULUM.txt yönergeleri ek
 ## P1 · Parolalı içerik görevlisi
 
 service.js, FormaStudio.html, tests/administrators.py, tests/owner.py, docs/yonetici-hesaplari.png ve Türkçe belgeler güncellendi. Rolü ayrı bir hesap olarak saklayan geçiş ve bloga bağlı davet eklendi. node build.mjs, node --test test.mjs tests/*.mjs (415), python tests/administrators.py (üç motor), python tests/owner.py ve python tests/publishing.py (Chromium) geçti. İçerik hesabı tüm yazıları görebiliyor. Sonraki adım P1 için stok görevlisinin işletme kayıtlarına erişmeden kişisel parolayla stok yönetmesini sağlamak ve stoksuz pakette rolü kapatmak.
+
+## P1 · Stok ve işletme hesapları
+
+service.js, FormaStudio.html, tests/owner.py, tests/administrators.py, docs/yonetici-hesaplari.png ve Türkçe belgeler güncellendi. Parolalı roller paket hizmetlerine göre seçiliyor. node build.mjs ve node --test test.mjs tests/*.mjs (415) geçti. python tests/owner.py üç tarayıcıda ve python tests/administrators.py Chromium'da geçti. Hesabın rolü henüz yerinde değiştirilemiyor. Sonraki adım site sahibinin rol değiştirirken açık oturumları ve eski davetleri iptal edebilmesi, yeniden davet ve işlem geçmişi doğrulaması.

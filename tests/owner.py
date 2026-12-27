@@ -83,7 +83,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
             assert client.request.get(api).status==401
         login(p,password)
         expect(p.locator("#panel")).to_be_visible()
-        assert p.locator("#inviteRole").count()==0
+        assert p.locator("#inviteRole option[value=content]").count()==0
         assert p.request.post(site+"/api/owner/administrators",headers=headers,
             data=dict(action="invite",name="Ada",email="editor@example.test",role="content")).status==422
         if customers:
@@ -169,6 +169,60 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
         expect(p.locator("#panel")).to_be_visible()
         if customers:
             assert client.request.get(site+"/api/customer").json()["customer"]["email"]==email
+        # Önceki beş sahip girişi aynı IP sınırını doldurdu. Yeni süreçte
+        # kalıcı sahip oturumunu ve davetli rolleri ayrıca kontrol et.
+        server.terminate()
+        server.wait(timeout=8)
+        server=subprocess.Popen(["node","baslat.mjs"],cwd=root,stdout=subprocess.PIPE,text=True)
+        assert server.stdout.readline().strip()==site
+        p.reload()
+        expect(p.locator("#identity")).to_contain_text("Site sahibi")
+        p.locator("#administrators summary").click()
+        for role,label in [("inventory","Stok görevlisi"),("operations","İşletme görevlisi")]:
+            mailbox=role+"@example.test"
+            p.locator("#inviteRole").select_option(role)
+            p.locator("#adminName").fill("Deniz")
+            p.locator("#adminEmail").fill(mailbox)
+            p.locator("#inviteAdmin button").click()
+            expect(p.locator("#inviteLink")).to_be_visible()
+            account=new_tab()
+            account.goto(p.locator("#inviteLink").input_value())
+            p.locator("#inviteHide").click()
+            account_password=secrets.token_urlsafe(24)
+            account.locator("#resetPassword").fill(account_password)
+            account.locator("#resetConfirm").fill(account_password)
+            account.locator("#resetOwner button").click()
+            expect(account.locator("#status")).to_contain_text("kaydedildi")
+            account.locator("#ownerEmail").fill(mailbox)
+            account.locator("#ownerPassword").fill(account_password)
+            account.locator("#ownerLogin button").click()
+            expect(account.locator("#identity")).to_contain_text("Deniz · "+label)
+            data=account.request.get(api).json()
+            assert data["user"]["role"]==role
+            assert "staff" not in data and "activity" not in data
+            assert account.request.post(api,headers=headers,data=dict(command="grant",role="operations",name="Can")).status==403
+            assert account.request.get(site+"/api/owner/administrators").status==403
+            if role=="inventory":
+                assert set(data)=={"brand","user","stock"}
+                assert account.request.get(api+"?appointment=1").status==403
+                assert account.request.post(api,headers=headers,data=dict(command="confirm",id="1")).status==403
+                expect(account.locator("#requests")).to_be_hidden()
+                product=data["stock"][0]
+                card=account.locator("#stock article").first
+                card.locator("input").first.fill("1")
+                account.once("dialog",lambda dialog:dialog.accept())
+                card.get_by_role("button",name="Güncelle",exact=True).click()
+                expect(card.locator("strong")).to_contain_text(str(product["units"]+1)+" adet")
+                assert account.request.get(api).json()["stock"][0]["units"]==product["units"]+1
+            else:
+                assert data["modules"]["orders"] and data["modules"]["book"]
+                expect(account.locator("#requests")).to_be_visible()
+            p.once("dialog",lambda dialog:dialog.accept())
+            entry=p.locator("#adminList li").filter(has_text=mailbox)
+            entry.get_by_role("button",name="Erişimi kapat").click()
+            expect(entry).to_contain_text("Erişim kapalı")
+            assert account.request.get(api).status==401
+            account.close()
     finally:
         server.terminate()
         server.wait(timeout=8)
