@@ -296,7 +296,13 @@ Yeni site oluştur ekranında Şablon grubu ve Şablon ara birlikte kullanılabi
 ### Sipariş iadesi
 Hesabım sayfasında tamamlanan siparişi aç, **İade talebi oluştur** ile nedenini yaz. Talep siparişin tamamını kapsar ve yalnızca bir kez açılabilir. Misafir siparişleri için mağazayla iletişime geç.
 
-Mağaza panelinde **İade talepleri** filtresini seç. Kararının yanında müşterinin göreceği bir yanıt yaz. Kabul edilen ürün eline ulaştığında teslimi kaydet. Harici ödeme sisteminde geri ödeme yapıldıysa işlem referansını kaydet. Referansı yalnızca yönetici görür. Panel para göndermez. Satılabilir ürünleri kontrol ettikten sonra stok miktarını ayrıca güncelle.
+Mağaza panelinde **İade talepleri** filtresini seç. Kararının yanında müşterinin göreceği bir yanıt yaz. Kabul edilen ürün eline ulaştığında teslimi kaydet. Harici ödeme sisteminde geri ödeme yapıldıysa işlem tutarını ve referansını kaydet. Satılabilir ürünleri kontrol ettikten sonra stok miktarını ayrıca güncelle.
+
+Kısmi geri ödemelerde her işlem için ayrı bir referans gir. Panel, indirim ve kargo dahil sipariş toplamından önceki kayıtları düşer. Kalan tutarın üstünde kayıt oluşturamazsın. Bakiye sıfırlanınca yeni kayıt girişi kapanır. Tutarı saklanmamış eski siparişlerde tek işlem referansı kaydedilebilir.
+
+Müşteri kendi hesabında kaydedilen toplamı görür. Harici işlem referansları yalnızca siparişlere erişimi olan yönetim personeline gösterilir. Panel para göndermez.
+
+[İki parçada geri ödeme kaydı](docs/kismi-iade.png)
 
 ### Azalan ürünleri bulma
 İşletme panelinde **Stok hareketleri** bölümünden ürün adını veya kodunu ara. Adet cinsinden uyarı sınırını girip kaydet. Örneğin 7 seçtiğinde 1–7 adet kalan ürünler **Azalanlar** listesinde, stok sıfırlandığında **Tükenenler** listesinde görünür. Sınırı 0 yaparak düşük stok uyarısını kapatabilirsin. Güncel durumu görmek için paneli yenile.

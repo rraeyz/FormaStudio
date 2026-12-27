@@ -187,9 +187,28 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert manage(ref_a,"return",step="record",note="TEST").status==409
         decide("İade ürününü teslim al")
         expect(card).to_contain_text("Ürün teslim alındı")
+        def refund(amount,remaining=119990,note="YEREL-DENEME-001"):
+            return manage(ref_a,"return",step="record",note=note,amount=amount,remaining=remaining)
+        for value in [0,-1,119991,0.5,"10"]:
+            assert refund(value).status==409
+        card.get_by_label("Geri ödeme tutarı (TL)").fill("200,25")
         card.get_by_label("Harici işlem referansı").fill("YEREL-DENEME-001")
         decide("Geri ödeme kaydı ekle")
         expect(card).to_contain_text("Harici geri ödeme kaydı")
+        expect(card).to_contain_text("999,65")
+        assert card.locator(".return-panel label").first.bounding_box()["y"]>=card.locator(".return-panel strong").last.bounding_box()["y"]+20
+        assert refund(100,99965).status==409
+        assert refund(100,note="YEREL-DENEME-002").status==409
+        a.reload()
+        expect(a.locator("#orders")).to_contain_text("Kısmi geri ödeme kaydı eklendi")
+        expect(a.locator("#orders")).to_contain_text("200,25")
+        if os.getenv("FORMA_CAPTURE"):
+            card.locator(".return-panel").screenshot(path="/tmp/kismi-iade.png")
+        card.get_by_label("Harici işlem referansı").fill("YEREL-DENEME-002")
+        card.get_by_label("Geri ödeme tutarı (TL)").fill("999.65")
+        decide("Geri ödeme kaydı ekle")
+        expect(card).to_contain_text("Sipariş tutarının tamamı kaydedildi")
+        assert refund(1,0,"YEREL-DENEME-003").status==409
         assert manage(ref_a,"return",step="record",note="İkinci kayıt").status==409
         after=admin.request.get(url+"/api/admin",headers=headers).json()
         assert after["stock"]==earlier
@@ -308,7 +327,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
         assert basket(a)["items"][0]["qty"]==2
         expect(a.locator("#orders")).to_contain_text("KUPA10")
-        price=a.request.get(url+"/api/customer?page=1").json()["orders"][0]["pricing"]
+        restored_order=a.request.get(url+"/api/customer?page=1").json()["orders"][0]
+        assert restored_order["refunded"]==119990 and "YEREL-DENEME" not in str(restored_order)
+        price=restored_order["pricing"]
         assert price["total"]==119990 and price["shipping"]==2990
         expect(a.locator("#orders")).to_contain_text("29,90")
         assert price["vat"]==dict(goodsRate=20,shippingRate=20,goodsVat=19500,shippingVat=498)

@@ -359,3 +359,7 @@ tests/coupons.py Chromium, Firefox ve WebKit ile 320, 390, 768 ve 1440 pikselde 
 tests/coupons.py Chromium, Firefox ve WebKit ile geçti. İndirim sonrası 1.105 TL ürün tutarında %10 dahil vergi 100,45 TL, 49,90 TL kargoda %20 dahil vergi 8,32 TL oldu. Toplam 1.154,90 TL kaldı. [Mobil döküm](docs/kdv.png)
 
 tests/customers.py üç motorda oranların kapatılması ve yedek dönüşünden sonra kayıtlı KDV tutarlarını (195 TL ürün, 4,98 TL kargo) doğruladı.
+
+### Kısmi geri ödeme kaydı
+
+423 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit ile 1.199,90 TL'lik sipariş için 200,25 TL ve 999,65 TL tutarında iki yerel deneme kaydını doğruladı. Teslim öncesi, geçersiz tutarlı, tekrarlanan referanslı, eski bakiye kullanan ve kapanış sonrası gönderilen kayıtlar reddedildi. Stok aynı kaldı. Hesap geçmişi ve yedek dönüşünde toplam korundu, harici referanslar müşteri yanıtında görünmedi. Gerçek para gönderilmedi. [Mobil yönetim görünümü](docs/kismi-iade.png)

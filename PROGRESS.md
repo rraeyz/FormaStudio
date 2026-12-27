@@ -332,3 +332,7 @@ service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, tests/custom
 ## P4 · Fiyata dahil KDV
 
 service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, tests/customers.py, docs/kdv.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (423), python tests/cart_payment.py ve üç motorda python tests/coupons.py ile python tests/customers.py geçti. Ürünler ortak oran kullanıyor. Kargo ayrı hesaplanıyor. Sonraki adım harici kısmi geri ödeme kayıtlarında kalan tutarı doğrulamak ve referansı müşteri hesabından uzak tutmak.
+
+## P4 · Kısmi harici geri ödeme kaydı
+
+service.js, FormaStudio.html, tests/customers.py, docs/kismi-iade.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (423) ve python tests/customers.py (üç motor) geçti. İade başvurusu siparişin tamamını kapsıyor. Tutarı bilinmeyen geçmiş kayıtlarda tek referans akışı korunuyor. Sonraki adım müşteri iade başvurusunda ürün satırı ve adet seçimi, siparişe ait olmayan satırların reddi ve panelde seçimin görünmesi.

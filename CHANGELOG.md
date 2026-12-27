@@ -214,3 +214,7 @@ Sunuculu mağazaya sabit ücret ve ücretsiz kargo eşiği eklendi. İndirim son
 ### KDV dahil fiyatlar
 
 Mağaza yöneticileri ürünlerin ve kargonun fiyatına dahil KDV oranlarını ayrı belirleyebilir. Sepet ve geçmiş siparişler dökümü gösterir. Varsayılan olarak kapalıdır.
+
+### Kısmi geri ödeme kaydı
+
+Teslim alınan iadelerde önceden yapılmış harici geri ödemeler ayrı ayrı kaydedilebilir. Yönetim paneli kalan tutarı, müşteri hesabı kaydedilen toplamı gösterir.

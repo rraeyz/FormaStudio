@@ -481,6 +481,10 @@ async function runService(){
       ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
       reason TEXT NOT NULL,requested TEXT NOT NULL,decision TEXT CHECK(decision IN ('accept','decline')),
       response TEXT,decided TEXT,received TEXT,receipt TEXT,recorded TEXT);
+    CREATE TABLE IF NOT EXISTS refund_entries (
+      ref TEXT NOT NULL REFERENCES order_returns(ref) ON DELETE CASCADE,
+      receipt TEXT NOT NULL, amount INTEGER NOT NULL CHECK(amount>0),
+      recorded TEXT NOT NULL, PRIMARY KEY(ref,receipt));
     CREATE TABLE IF NOT EXISTS coupons (
       code TEXT PRIMARY KEY, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 99),
       active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
@@ -632,8 +636,10 @@ async function runService(){
   const appointment=db.prepare(`SELECT r.slot,r.status,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
     FROM requests r LEFT JOIN durations d ON d.ref=r.id WHERE r.kind='book' AND r.id=?`);
   const returnById=db.prepare('SELECT * FROM order_returns WHERE ref=?');
+  const refunds=db.prepare('SELECT receipt,amount,recorded FROM refund_entries WHERE ref=? ORDER BY rowid');
+  const refunded=db.prepare('SELECT coalesce(sum(amount),0) AS amount FROM refund_entries WHERE ref=?');
   // Each transition requires the preceding state. No payment or inventory operation is performed.
-  function updateReturn({id,step,note}){
+  function updateReturn({id,step,note,amount,remaining}){
     if(!config.customers)return false;
     const now=new Date().toISOString();
     if(step==='accept'||step==='decline'){
@@ -643,9 +649,19 @@ async function runService(){
     }
     if(step==='receive')return db.prepare("UPDATE order_returns SET received=? WHERE ref=? AND decision='accept' AND received IS NULL")
       .run(now,id).changes===1;
-    if(step==='record'&&typeof note==='string'&&note.trim()&&note.length<=100)
-      return db.prepare('UPDATE order_returns SET receipt=?,recorded=? WHERE ref=? AND received IS NOT NULL AND recorded IS NULL')
-        .run(note.trim(),now,id).changes===1;
+    if(step==='record'&&typeof note==='string'&&note.trim()&&note.length<=100){
+      const request=returnById.get(id);
+      if(!request?.received||request.recorded)return false;
+      const pricing=orderPricing(id);
+      if(pricing){
+        const balance=pricing.total-refunded.get(id).amount;
+        if(!Number.isSafeInteger(amount)||amount<1||amount>balance||remaining!==balance)return false;
+        if(!db.prepare('INSERT OR IGNORE INTO refund_entries VALUES(?,?,?,?)').run(id,note.trim(),amount,now).changes)return false;
+        if(amount<balance)return true;
+      }else if(amount!==undefined||remaining!==undefined)return false;
+      db.prepare('UPDATE order_returns SET receipt=?,recorded=? WHERE ref=?').run(note.trim(),now,id);
+      return true;
+    }
     return false;
   }
   function pageOfRequests(req){
@@ -678,7 +694,10 @@ async function runService(){
     for(const row of requests){
       row.history=events.all(row.id);
       if(row.kind==='orders')row.pricing=orderPricing(row.id);
-      if(config.customers&&row.kind==='orders')row.returnRequest=returnById.get(row.id);
+      if(config.customers&&row.kind==='orders'){
+        row.returnRequest=returnById.get(row.id);
+        if(row.returnRequest)row.returnRequest.refunds=refunds.all(row.id);
+      }
       if(row.kind==='book')row.moves=moves.all(row.id);
     }
     return {requests,counts,page,pages,total};
@@ -837,7 +856,7 @@ async function runService(){
             changeResult=staffChange(payload);
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
           }else if(payload.command==='return'){
-            if(!updateReturn(payload))return [409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'}];
+            if(!updateReturn(payload))return [409,{error:payload.step==='record'?'Tutarı, kalan bakiyeyi ve işlem referansını kontrol et. Listeyi yenile.':'İade bilgilerini ve güncel talep durumunu kontrol et.'}];
           }else if(payload.command==='vat'){
             const {goodsRate,shippingRate,revision}=payload;
             if(payload.id!=='KDV'||!Number.isSafeInteger(revision)||revision<0||
@@ -1174,7 +1193,8 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
-  const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
+  const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,
+    (SELECT sum(amount) FROM refund_entries WHERE ref=r.id) AS refunded,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
     FROM customer_orders c JOIN requests r ON r.id=c.ref LEFT JOIN order_returns t ON t.ref=r.id
     LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
     LEFT JOIN delivery a ON a.ref=r.id
@@ -1532,9 +1552,10 @@ function customerUI(){
       if(order.address)card.append(node('p','Teslimat · '+order.address));
       if(order.tracking)card.append(node('p','Kargo · '+order.carrier+' · '+order.tracking));
       if(order.requested){
-        const state=order.recorded?'Mağaza geri ödeme kaydı ekledi':order.received?'Ürün mağazaya ulaştı':
+        const state=order.recorded?'Mağaza geri ödeme kaydı ekledi':order.refunded?'Kısmi geri ödeme kaydı eklendi':order.received?'Ürün mağazaya ulaştı':
           order.decision==='accept'?'İade kabul edildi':order.decision==='decline'?'İade reddedildi':'İade inceleniyor';
         card.append(node('strong',state),node('p','İade nedeni · '+order.reason));
+        if(order.refunded)card.append(node('p','Kaydedilen geri ödeme · '+(order.refunded/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'})));
         if(order.response)card.append(node('p','Mağaza yanıtı · '+order.response));
       }else if(order.status==='complete'){
         const box=node('details',''),label=node('label','İade nedeni'),reason=node('textarea','');
@@ -1970,6 +1991,9 @@ function operatorUI(mountBlog){
   function returnPanel(r){
     const t=r.returnRequest,box=el('section','');
     box.className='return-panel';
+    const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+    const remaining=r.pricing?r.pricing.total-t.refunds.reduce((sum,row)=>sum+row.amount,0):null;
+    let amountField;
     const event=(title,time)=>box.append(el('p',title+' · '+new Date(time).toLocaleString('tr-TR')));
     box.append(el('strong','İade talebi'),el('p',t.reason));
     event('Başvuru',t.requested);
@@ -1985,8 +2009,18 @@ function operatorUI(mountBlog){
           note.setCustomValidity(note.ariaLabel+' alanını doldur.');
           note.reportValidity();return;
         }
-        if(confirm(title+' · '+r.name+'? Bu işlem para veya stok hareketi yapmaz.'))
-          refresh({command:'return',step,id:r.id,note:note.value});
+        const payload={command:'return',step,id:r.id,note:note.value};
+        if(amountField){
+          const match=/^(\d{1,12})(?:[.,](\d{1,2}))?$/.exec(amountField.value.trim());
+          const amount=match?Number(match[1])*100+Number((match[2]||'').padEnd(2,'0')):0;
+          if(!amount||amount>remaining){
+            amountField.setCustomValidity('0,01 TL ile '+money(remaining)+' arasında bir tutar gir.');
+            amountField.reportValidity();return;
+          }
+          Object.assign(payload,{amount,remaining});
+        }
+        if(confirm(title+' · '+r.name+(payload.amount?' · '+money(payload.amount):'')+'? Bu işlem para veya stok hareketi yapmaz.'))
+          refresh(payload);
       }));
     }
     if(!t.decision){
@@ -1997,10 +2031,20 @@ function operatorUI(mountBlog){
       event(t.decision==='accept'?'Kabul edildi':'Reddedildi',t.decided);
       box.append(el('p',t.response));
       if(t.received)event('Ürün teslim alındı',t.received);
-      if(t.recorded)event('Harici geri ödeme kaydı · '+t.receipt,t.recorded);
-      else if(t.received){
+      for(const entry of t.refunds)event('Harici geri ödeme kaydı · '+money(entry.amount)+' · '+entry.receipt,entry.recorded);
+      if(t.recorded){
+        if(t.refunds.length)box.append(el('strong','Sipariş tutarının tamamı kaydedildi.'));
+        else event('Harici geri ödeme kaydı · '+t.receipt,t.recorded);
+      }else if(t.received){
+        if(remaining!=null){
+          box.append(el('strong','Kalan kayıt tutarı · '+money(remaining)));
+          const label=el('label','Geri ödeme tutarı (TL)');
+          amountField=el('input','');amountField.inputMode='decimal';amountField.maxLength=15;
+          amountField.oninput=()=>amountField.setCustomValidity('');
+          label.append(amountField);box.append(label);
+        }else box.append(el('p','Sipariş toplamı kayıtlı olmadığı için yalnızca tek referans kaydedilebilir.'));
         note.placeholder=note.ariaLabel='Harici işlem referansı';note.maxLength=100;
-        box.append(el('p','Yalnızca daha önce yapılan geri ödemenin referansını gir. Para gönderilmez. Stok ayrıca güncellenir.'),field());
+        box.append(el('p','Yalnızca daha önce yapılan geri ödemeyi kaydet. Her işlem için ayrı referans kullan. Para gönderilmez. Stok ayrıca güncellenir.'),field());
         action('Geri ödeme kaydı ekle','record');
       }else if(t.decision==='accept')action('İade ürününü teslim al','receive');
     }
@@ -2478,7 +2522,9 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #issued button{margin-top:10px}
 #inventory{margin-bottom:30px;padding:16px}#inventory>summary{color:#0c574e}
 .return-panel{padding:16px;border-left:3px solid #106458;background:#f2f6f5;margin-block:14px;overflow-wrap:anywhere}
-.return-panel input{width:100%}
+.return-panel strong,.return-panel label{display:block;margin:14px 0 6px}
+.return-panel strong:first-child{margin-top:0}
+.return-panel input{display:block;width:100%;margin:6px 0 12px}
 #records,#stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin-block:16px}
 .tools h2{margin:0 auto 0 0}.tools input{flex:0 1 300px}
 small,#status,#actions span{color:#506264}article>small:first-child{font-weight:600;color:#106458}

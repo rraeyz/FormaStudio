@@ -192,3 +192,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Sabit kargo, ücretsiz kargo eşiği, sepet, ödeme ve geçmiş tutarları.
 
 - [x] Fiyata dahil ürün ve kargo KDV dökümü ile siparişte oranların korunması.
+
+- [x] Harici geri ödeme kayıtlarında kısmi tutar, tekrar kontrolü ve müşteri gizliliği.

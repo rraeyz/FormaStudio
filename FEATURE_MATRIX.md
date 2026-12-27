@@ -153,3 +153,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Kargo ücreti — çalışıyor ve doğrulandı.** Sipariş başına sabit tutar, indirim sonrası ücretsiz kargo eşiği, ödeme ve sipariş geçmişi. Bölge veya ağırlık bazlı fiyat ve taşıyıcı bağlantısı yok.
 
 **KDV dökümü — kısmen çalışıyor.** Ürünlerin tümünde tek oran ve ayrı kargo oranı desteklenir. Karma ürün oranları, KDV hariç fiyatlar ve fatura üretimi kapsam dışı.
+
+**Harici kısmi geri ödeme kaydı — çalışıyor ve doğrulandı.** Bir iade talebine birden çok işlem kaydı girilebilir. Müşteri hesabında toplam görünür. Ürün satırı bazında iade başvurusu ve otomatik para transferi yok.

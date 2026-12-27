@@ -211,3 +211,9 @@ order_prices eski tutarlılık kuralını korur ve yalnızca ürün toplamını 
 vat_policy ürün ve kargo oranlarını ve ayar sürümünü tutar. İki oran da boşsa özellik kapalıdır. Katalog yanıtında X-Forma-Vat kullanılır. includedVat hem sepet hem de sunucu paketine aynı kaynaktan eklenir. Her kalem grubu için brüt kuruş tutarı oranla çarpılıp 100 ile oranın toplamına bölünür, en yakın kuruşa yuvarlanır. Ürünler indirimli toplam üzerinden, kargo ayrıca hesaplanır.
 
 Siparişin yazıldığı işlemde tarife sürümü doğrulanır ve etkinse oranlar ile vergi tutarları order_vat tablosuna yazılır. orderPricing yönetim paneli ve müşteri hesabının ortak geçmiş sorgusudur. Döküm, ödeme tutarını artırmaz.
+
+### Harici geri ödeme kayıtları
+
+refund_entries her sipariş ve harici işlem referansı çifti için tek kayıt tutar. Yönetim işleminde ürün teslim durumu, kayıtlı toplam ve önceki geri ödemeler aynı SQLite yazma işlemi içinde denetlenir. Ekrandaki kalan tutar değişmişse kayıt reddedilir. Son girişle bakiye sıfırlanınca order_returns.recorded doldurulur. Tutarı saklanmamış eski siparişlerde tek referans akışı korunur.
+
+Müşteri sorgusu yalnızca ilgili müşterinin siparişleri için tutarların toplamını döndürür. Referanslar müşteri API'sine eklenmez. Bu kayıtlar stok ve ödeme sağlayıcısında işlem başlatmaz.
