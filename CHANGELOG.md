@@ -304,3 +304,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Kapak ve iletişime cihaza göre bölüm biçimi, tek bölüm önizlemesi ve adlandırılmış varyantlar eklendi.
 
 - Kapak düğmesi için ayrı yazı, zemin, kenar, gölge, klavye odağı, hareket ve geçiş süresi ayarları eklendi.
+
+- Ekip projesi, sipariş ve panel stoğu için gerçekten dolu dosya sisteminde veri bütünlüğü testi eklendi.

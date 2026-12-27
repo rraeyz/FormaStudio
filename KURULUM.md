@@ -344,3 +344,7 @@ Güncellemeden önce ekip veritabanını yedekle. Hesap sunucusunu, ekip sunucus
 Yönetici panelinde Proje erişimi alanını kullanabilirsin. Komut satırında `node team.mjs invite atolye ayse editor PROJE_KIMLIGI` veya anahtar için `node team.mjs add atolye ayse editor PROJE_KIMLIGI` çalıştır. Rolün ardından boşlukla ayrılmış en fazla 32 ekip projesinin tam kimliğini verebilirsin. Parametre atlanırsa yetki alanın tamamı için geçerlidir.
 
 Tasarımcı rolü için örnek davet komutu `node team.mjs invite atolye ayse designer PROJE_KIMLIGI`. Güncellemeden önce ekip yedeği al. Başlangıçta project_roles tablosu eski atamalar korunarak dönüştürülür.
+
+### Depolama doluluğu testi
+
+Depo kökünde Docker ve Bash ile `bash tests/capacity.sh` çalıştır. Test yalnız gerekli kaynakları ağ erişimi kapalı, geçici bir Node 24 konteynerine aktarır. Üç işlem için ayrı ayrı 8 MiB tmpfs alanını doldurur. Proje veya veri dizini bağlanmaz. Normal Node testleri ise SQLite sayfa sınırını kullanır.

@@ -9,7 +9,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Benzetilmiş kota hatası, bozuk kayıt kurtarma ve IndexedDB sekme çakışmaları.
 - [x] İki tarayıcı profilinde büyük medya yedeği ve içerik karşılaştırması.
 - [x] Chromium üzerinde gerçek IndexedDB kota reddi ve kurtarma.
-- [ ] Fiziksel mobil cihaz ve dosya sistemi doluluğu testi. SQLite kapasite sınırı ve Chromium kotası ayrı doğrulandı.
+- [x] Yalıtılmış Docker tmpfs doluluğu, SQLite kapasite sınırı ve Chromium kotası ayrı doğrulandı.
+- [ ] Fiziksel mobil cihazda depolama ve kurtarma testi.
 - [x] Firefox ile doğrudan dosya açılışı ve yeni Docker birimlerinde Studio ile sunuculu site doğrulaması.
 
 ## P1 · Platform

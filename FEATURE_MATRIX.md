@@ -234,3 +234,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 Kapak ve iletişim biçimleri ve varyantları üç tarayıcıda doğrulandı. Başlık boyutu ve boşluklar dört teslim türünde korundu.
 
 Kapak düğmesinin bağımsız görünümü, odak ve hareket tercihi üç tarayıcı ve dört çıktı türünde doğrulandı.
+
+Dosya sistemi doluluğu Docker tmpfs üzerinde doğrulandı. Fiziksel telefon depolaması test edilmedi.

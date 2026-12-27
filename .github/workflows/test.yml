@@ -93,6 +93,7 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose config --quiet
+      - run: bash tests/capacity.sh
       - run: docker compose up --build -d
       - run: curl -fsS --retry 8 --retry-delay 1 --retry-all-errors http://127.0.0.1:3100/ | grep 'data-team="yes"' >/dev/null
       - if: always()

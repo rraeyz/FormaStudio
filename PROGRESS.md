@@ -448,3 +448,7 @@ editor.js, engine.js, model.js, tests/section_styles.py, tests/site.mjs, belgele
 ## P2 · Kapak düğmesi
 
 editor.js, engine.js, model.js, tests/section_styles.py, tests/site.mjs, belgeler ve dağıtımlar değişti. node avif/build.mjs, node --test test.mjs tests/*.mjs (446 geçti), tests/section_styles.py üç tarayıcıda geçti. Denetçi bileşeni ayrı izin listeleri kullanır. Sonraki adım gerçek dosya sistemi doluluğunu yalıtılmış Docker tmpfs üzerinde test etmek.
+
+## P0 · Gerçek dosya sistemi doluluğu
+
+tests/capacity.sh, tests/fixtures/capacity.mjs, tests/commerce.mjs, tests/team.mjs, CI ve belgeler güncellendi. bash tests/capacity.sh (3 geçti), node --test test.mjs tests/*.mjs (446 geçti). Docker tmpfs alanı yalnız test için kullanılıyor. Uygulama dağıtımı değişmedi. Fiziksel mobil cihaz kontrolü açık. Sonraki adım sunuculu sitede sayfa başlığı ve menü ayarlarını editör olmadan yetkili panelden yönetmek.

@@ -251,3 +251,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Kapak ve iletişimde cihaza göre görünüm ve varyant yönetimi.
 
 - [x] Kapak düğmesi biçimi, cihaza özel değerler ve azaltılmış hareket.
+
+- [x] Yalıtılmış dosya sisteminde sıfır boş blokla kayıt reddi, bütünlük denetimi ve yeniden deneme.

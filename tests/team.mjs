@@ -1,7 +1,8 @@
+import {capacityArgs,exhaustStorage,verifyStorage} from './fixtures/capacity.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync,spawn} from 'node:child_process';
@@ -220,7 +221,7 @@ test('Ekip kaydı için SQLite alanı kalmayınca eski sürüm ve yeniden deneme
   const dir=mkdtempSync(join(tmpdir(),'forma-limit-'));
   const env={...process.env,PORT:'0',PUBLIC_ORIGIN:'',FORMA_DB:join(dir,'team.sqlite'),FORMA_TEST_LIMIT:join(dir,'limited')};
   const token=execFileSync(process.execPath,['team.mjs','add','studio','editor','editor'],{env,encoding:'utf8'}).trim();
-  const proc=spawn(process.execPath,['--import',new URL('./fixtures/limited-db.mjs',import.meta.url).href,'team.mjs'],{env});
+  const proc=spawn(process.execPath,[...capacityArgs,'team.mjs'],{env});
   t.after(()=>{proc.kill();rmSync(dir,{recursive:true,force:true});});
   const origin=await Promise.race([once(proc.stdout,'data').then(([d])=>d.toString().trim()),once(proc,'exit').then(()=>{throw Error('Sunucu durdu');})]);
   const headers={authorization:'Bearer '+token,origin,'content-type':'application/json'};
@@ -230,14 +231,17 @@ test('Ekip kaydı için SQLite alanı kalmayınca eski sürüm ve yeniden deneme
   const read=async()=>await (await fetch(origin+'/team/projects/'+id,{headers})).json();
   const initial=await read();
   project.notes='Yerel not '.repeat(1000);
-  writeFileSync(env.FORMA_TEST_LIMIT,'');
+  exhaustStorage(env.FORMA_TEST_LIMIT);
   const response=await save('/'+id,1);
   assert.equal(response.status,507);
   assert.match((await response.json()).error,/depolama alanı/i);
   assert.deepEqual(await read(),initial);
   rmSync(env.FORMA_TEST_LIMIT);
+  verifyStorage(env.FORMA_DB);
   assert.equal((await save('/'+id,1)).status,201);
   assert.equal((await read()).rev,2);
+  assert.equal((await read()).project.notes,project.notes);
+  verifyStorage(env.FORMA_DB);
 });
 
 test('Tasarımcı geçişinde önceki özel roller ve kapsam silme tetikleyicisi korunur',t=>{

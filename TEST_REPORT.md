@@ -481,3 +481,7 @@ tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının 
 ### Kapak düğmesi
 
 446 Node testi geçti. tests/section_styles.py Chromium, Firefox ve WebKit üzerinde ortak ve mobil yazı boyutunu, köşeleri, zemin rengini, klavye odağını, azaltılmış hareketi ve normal yükselme efektini JSON aktarımından sonra dört çıktı türünde doğruladı.
+
+### P0 · Dosya sistemi doluluğu
+
+bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden önce 8 MiB tmpfs üzerinde kullanılabilir blok sayısı sıfırdı. HTTP 507 sonrasında proje sürümü, sipariş sayısı, stok ve panel geçmişi korundu. Yer açıldıktan sonra integrity_check ve foreign_key_check geçti, aynı işlem başarıyla tekrarlandı. Bu koşuda SQLite sayfa sınırı kullanılmadı. Normal Node takımı ayrıca 446 testi geçti. Fiziksel telefon denenmedi.
