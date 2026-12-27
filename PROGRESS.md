@@ -296,3 +296,7 @@ service.js, FormaStudio.html, tests/administrators.py ve Türkçe rehberler gün
 ## P2 · Kart boyutları
 
 model.js, layers.js, engine.js, FormaStudio.html, tests/inspector.py, tests/site.mjs, docs/bicim*.png ve Türkçe belgeler güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (416) başarılı. python tests/inspector.py üç motorda geçti. Boyutlar yerleşim hücresine göre hesaplanıyor. Sonraki adım kart denetçisinin alanları değişirken projeye yazmadan canlı önizleme ve değişikliği iptal etme.
+
+## P2 · Canlı kart biçimi
+
+editor.js, layers.js, engine.js, FormaStudio.html, tests/inspector.py ve Türkçe belgeler güncellendi. Geçici değişiklikler önizleme stilinde tutuluyor. node build.mjs, node --test test.mjs tests/*.mjs (416) ve python tests/inspector.py (üç motor) geçti. Uygulanmamış değerler seçim değiştiğinde bırakılıyor. Sonraki adım P2 kart kenarlığı ve odak biçiminin cihaz bazında seçilmesi, klavye odağının görünürlüğü ve hareket azaltma denetimi.

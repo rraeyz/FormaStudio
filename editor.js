@@ -207,6 +207,7 @@ function refresh(sync=true,reset=false){
       attachPreviewEditor(doc);
       attachLayerMarquee(doc);
       paintLayers(doc);
+      renderCardDraft?.();
       resizeNavigation=previewNavigation(doc);
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
@@ -914,6 +915,7 @@ async function runWidths(e){
   finally{test.remove();btn.remove();}
 }
 function controls(){
+  clearCardDraft();
   frame.dataset.layers=String(tab==='layers');
   const scroll=document.querySelector('aside').scrollTop;
   for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===(tab==='layers'?'blocks':tab));

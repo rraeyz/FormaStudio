@@ -174,3 +174,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Davetli içerik görevlisine tek yazı, sürüm ve inceleme kapsamı.
 
 - [x] Kart ölçüsü, hizalama ve başlık aralığını kaydetme ve dışa aktarma.
+
+- [x] Kart stillerini uygulamadan deneme ve vazgeçme.

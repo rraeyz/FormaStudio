@@ -167,3 +167,7 @@ Hesap veritabanındaki post_access, kullanıcı kimliğini tek bir yazı adresiy
 ### Kart boyutları
 
 cardBounds ve cleanCardStyle ölçüleri ve konumları doğrular. cardRules yalnızca tanımlanan özellikleri üretir. Konum veya genişlik verilirse kutu kendi hücresini sınıra kadar doldurur. Minimum yükseklik içeriği kesmez.
+
+### Geçici kart biçimi
+
+Önizleme modunda engine.js her kart bölümünün kurallarını ayrı stil düğümünde üretir. layers.js aynı doğrulayıcı ve cardRules ile sadece seçili kartların bulunduğu bölümleri geçici olarak günceller. Seçim yenilenirken ve denetçiden ayrılırken özgün CSS geri konur. Kalıcı yazma yalnızca change üzerinden yapılır. Dışa aktarılan HTML bu düzenleme işaretlerini içermez.

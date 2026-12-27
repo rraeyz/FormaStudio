@@ -219,6 +219,14 @@ function layerPanel(p,q){
   updateLayerView();
 }
 
+// Keep unsaved inspector changes in the preview document only.
+let renderCardDraft=null;
+const originalCardRules=new Map();
+function clearCardDraft(){
+  renderCardDraft=null;
+  for(const [node,css] of originalCardRules)node.textContent=css;
+  originalCardRules.clear();
+}
 let cardDevice='base',cardInspectorOpen=false;
 function layerInspector(rows){
   const box=el('details','','options card-inspector'),heading=el('summary','Öğe biçimi');
@@ -247,6 +255,7 @@ function layerInspector(rows){
   const names={minHeight:'En az yükseklik',maxWidth:'En fazla genişlik',titleLeading:'Başlık satır aralığı',padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
     weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı',tracking:'Başlık harf aralığı',opacity:'Opaklık',grayscale:'Gri tonlama',brightness:'Görsel parlaklığı'};
   function refreshFields(){
+    clearCardDraft();
     const selection=rows.filter(row=>layerSelection.has(row.layerId));
     box.hidden=!selection.length;
     if(!selection.length)return;
@@ -262,20 +271,37 @@ function layerInspector(rows){
     const edits=new Map();
     const fields=el('div','','card-fields'),apply=el('button','Uygula','primary');
     apply.disabled=true;
+    function editedStyle(row,reset=false){
+      const style=cleanCardStyle(row.cardStyle);
+      if(reset)delete style[cardDevice];
+      else{
+        const scope=style[cardDevice]??={};
+        for(const [key,value] of edits){
+          if(value===null)delete scope[key];else scope[key]=value;
+        }
+      }
+      return cleanCardStyle(style);
+    }
+    const selected=new Set(layerSelection);
+    function preview(){
+      const doc=frame.contentDocument;
+      if(!doc||!box.isConnected)return;
+      const project=current();
+      for(const node of doc.querySelectorAll('style[data-card-rules]')){
+        const index=Number(node.dataset.cardRules);
+        const source=sheet().blocks[index];
+        if(!source)continue;
+        const block=resolveSection(project,source);
+        if(!block.rows.some(row=>selected.has(row.layerId)))continue;
+        const rows=block.rows.map(row=>selected.has(row.layerId)?{...row,cardStyle:editedStyle(row)}:row);
+        if(!originalCardRules.has(node))originalCardRules.set(node,node.textContent);
+        node.textContent=cardRules({rows},'part-'+index,project.siteBreaks);
+      }
+    }
     function commit(reset){
-      const selected=new Set(layerSelection);
       change((project,page)=>{
         for(const block of page.blocks)for(const row of block.rows){
-          if(!selected.has(row.layerId))continue;
-          const style=cleanCardStyle(row.cardStyle);
-          if(reset)delete style[cardDevice];
-          else{
-            const scope=style[cardDevice]??={};
-            for(const [key,value] of edits){
-              if(value===null)delete scope[key];else scope[key]=value;
-            }
-          }
-          row.cardStyle=cleanCardStyle(style);
+          if(selected.has(row.layerId))row.cardStyle=editedStyle(row,reset);
         }
       });
       panel.querySelector('.card-inspector summary')?.focus({preventScroll:true});
@@ -298,7 +324,26 @@ function layerInspector(rows){
       hint.textContent=ratios.length?'Renk kontrastı (opak renkler) · '+lowest.toFixed(2)+':1'+
         (lowest<4.5?' · Normal metin için en az 4,5:1 hedefle.':''):'';
     }
-    function set(key,value){edits.set(key,value);apply.disabled=false;contrast();}
+    const cancel=button('Vazgeç',()=>{
+      refreshFields();
+      heading.focus({preventScroll:true});
+    });
+    cancel.disabled=true;
+    const message=el('p','Yalnız değiştirdiğin alanlar uygulanır. Değeri silerek varsayılana dön.');
+    message.setAttribute('role','status');
+    function set(key,value){
+      edits.set(key,value);
+      cancel.disabled=false;
+      apply.disabled=!!form.querySelector(':invalid');
+      contrast();
+      if(apply.disabled){
+        message.textContent='Geçersiz değeri düzelt. Tuval son geçerli biçimi gösteriyor.';
+        return;
+      }
+      message.textContent='Önizleme · Kaydetmek için Uygula düğmesine bas.';
+      renderCardDraft=preview;
+      preview();
+    }
     for(const [key,[min,max]] of Object.entries(cardBounds)){
       const value=common(key);
       const unit=key==='weight'?'':['leading','opacity','grayscale','brightness','maxWidth','titleLeading'].includes(key)?' (%)':' (px)';
@@ -333,8 +378,7 @@ function layerInspector(rows){
       const pair=el('div','','color-pair');pair.append(label,picker);fields.append(pair);
     }
     contrast();
-    form.replaceChildren(el('p','Yalnız değiştirdiğin alanlar uygulanır. Değeri silerek varsayılana dön.'),
-      fields,hint,group(apply,reset));
+    form.replaceChildren(message,fields,hint,group(apply,cancel,reset));
     form.onsubmit=e=>{e.preventDefault();if(edits.size)commit(false);};
   }
   return {box,refreshFields};

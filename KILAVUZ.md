@@ -447,3 +447,7 @@ Kapsamı değiştirmek için **Rolü değiştir** bölümünde yine **İçerik g
 **Bölümler → Katmanları aç → Öğe biçimi** içinde bir veya daha fazla öğeye ortak, tablet ya da telefon ayarı ver. **En fazla genişlik** kartın bulunduğu alanın yüzde 40–100'ünü kullanır. **Kart konumu** kartı bu alanda başa, ortaya veya sona yerleştirir. **Hizalama** ise kartın içindeki metinleri hizalar.
 
 **En az yükseklik** 0–1200 piksel arasında ayarlanır. Metin uzadığında kart büyüyebilir. Örneğin masaüstünde 280, telefonda 0 seçerek kısa metinlerin altındaki boşluğu azaltabilirsin. **Başlık satır aralığı** yüzde 100–200 arasında başlık boyutuna göre hesaplanır.
+
+### Biçimi kaydetmeden deneme
+
+**Öğe biçimi** içindeki geçerli değişiklikler seçili kartlarda hemen görünür. Geçersiz bir ölçü girersen tuval son geçerli biçimde kalır. **Vazgeç** ile kayıtlı biçime dön veya **Uygula** ile değişiklikleri tek işlemde kaydet. Öğe, sekme ya da biçim aralığını değiştirmeden önce korumak istediğin değişiklikleri uygula. Önizlemedeki geçici değerler dışa aktarılmaz.

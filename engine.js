@@ -504,8 +504,11 @@ ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const {phone,tablet}=cardBreaks(p.siteBreaks);
   const pad=(range,value)=>value<0?'':'@media('+range+'){#'+ids[i]+'{padding-block:clamp(20px,'+value+'vw,180px)}}';
+  const cards=cardRules(b,ids[i],p.siteBreaks);
+  const css=runtime==='preview'&&b.rows.length
+    ?'</style><style data-card-rules="'+i+'">'+cards+'</style><style>':cards;
   return pad(`min-width:${phone+1}px) and (max-width:${tablet}px`,tabletPad)+pad(`max-width:${phone}px`,phonePad)
-    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+cardRules(b,ids[i],p.siteBreaks);
+    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+css;
 }).join('')}
 ${opts.menuLimit?`
 header .nav-trigger[hidden],header #site-navigation[hidden]{display:none!important}

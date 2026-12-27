@@ -135,3 +135,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Panelde rol değişimi — çalışıyor ve doğrulandı.** Sahip onayıyla oturum iptali, yeniden davet, önceki ve yeni rolün kaydı.
 
 **Kart boyutları — çalışıyor ve doğrulandı.** Cihaz başına ölçüler, konum, satır aralığı, yineleme ve bağımsız çıktılar.
+
+**Canlı kart biçimi — çalışıyor ve doğrulandı.** Geçici değişiklikler proje kaydından ayrıdır. Geçersiz alanlarda son geçerli görünüm korunur.

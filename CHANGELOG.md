@@ -178,3 +178,7 @@ Site sahibi davetli hesabın rolünü değiştirirken eski oturum ve daveti ipta
 ### Kart ölçüleri
 
 Ortak, tablet ve telefon için kartın en az yüksekliği, en fazla genişliği, yatay konumu ve başlık satır aralığı ayrı ayrı düzenlenebilir.
+
+### Kart biçiminde canlı önizleme
+
+Kartların ölçüsünü, rengini ve yazı biçimini tuvalde deneyip Vazgeç ile eski haline dönebilirsin. Uygula düğmesi çoklu seçimi tek işlemde kaydeder.

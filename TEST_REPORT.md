@@ -313,3 +313,7 @@ Node 415/415 geçti. tests/owner.py Chromium, Firefox ve WebKit'te yeniden başl
 ### Kart boyutları
 
 416 Node testi geçti. tests/site.mjs ile JSON dönüşü, geçersiz ölçülerin elenmesi, tek HTML, statik site, kaynak CSS ve sunuculu paketteki HTML doğrulandı. tests/inspector.py Chromium, Firefox ve WebKit ile çoklu seçim, geri alma, yineleme, yeniden açma, kayıtlı biçim ve 320–1920 arası 12 genişlikte dışa aktarılan HTML'i denetledi. İlk görüntüde eşit sınırı olan ortalanmış kartlar içerik genişliğine göre daraldı. Düzeltmeden sonra mobil kartların eşit genişliğini test ettik. Görüntüler docs/bicim.png ve docs/bicim-mobil.png.
+
+### Kart önizlemesi
+
+Node 416/416 geçti. tests/inspector.py Chromium, Firefox ve WebKit'te iki kartın uygulanmadan 333 piksele geçtiğini, üçüncünün etkilenmediğini, 1300 pikselin reddini ve iptalde eski ölçünün geri geldiğini doğruladı. Proje JSON'u ve geri alma sayısı değişmedi. İndirilen HTML içinde geçici biçim işaretleri bulunmadı.
