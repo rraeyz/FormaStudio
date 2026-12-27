@@ -159,3 +159,7 @@ panelRoles aynı yapılandırmadan dışa aktarılan panel seçeneklerini ve sun
 ### Davetli rolünün değiştirilmesi
 
 reassign işlemi beklenen eski rolü ve hesap durumunu denetler. SQLite işlemi yeni rolü beklemeye alır, açık oturumları ve önceki bağlantıları siler. account_role_change tetikleyicisi önceki ve yeni rolü işlem geçmişine yazar. Bağlantı üretimi tamamlanamazsa hesap beklemede kalır ve sahibi yeniden bağlantı verebilir.
+
+### Yazı erişimi
+
+Hesap veritabanındaki post_access, kullanıcı kimliğini tek bir yazı adresiyle eşler. Eski içerik hesaplarında satır olmaması tüm yazılara erişimi korur. Hesabın yazısı artık pakette bulunmuyorsa erişim açılmaz. Yenilemede eşleme korunur. Rol veya kapsam değişikliği oturumları iptal eder. Sunucu listeleme, okuma, sürüm, inceleme ve taslak yanıtlarını aynı kapsamla sınırlar. Görevli anahtarlarının kapsamı değişmez.

@@ -170,3 +170,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Stok ve işletme görevlileri için parolalı davet, hizmete bağlı rol seçimi ve iptal.
 
 - [x] Davetli panel hesabının rolünü yeni davetle değiştir ve geçmişe kaydet.
+
+- [x] Davetli içerik görevlisine tek yazı, sürüm ve inceleme kapsamı.

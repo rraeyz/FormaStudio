@@ -288,3 +288,7 @@ service.js, FormaStudio.html, tests/owner.py, tests/administrators.py, docs/yone
 ## P1 · Davetli rol değişimi
 
 service.js, FormaStudio.html, tests/administrators.py, docs/yonetici-hesaplari.png ve Türkçe belgeler güncellendi. Rol değişimi eski oturumları kapatıyor ve yeni davet gerektiriyor. node build.mjs ve node --test test.mjs tests/*.mjs (415), python tests/administrators.py (üç motor) geçti. Tek tek yazılara erişim kapsamı henüz tanımlanmıyor. Sonraki adım içerik görevlisini seçili blog yazısıyla sınırlandırmak, yayın ve diğer yazıların sürümlerine erişimi sunucuda reddetmek.
+
+## P1 · Tek yazı erişimi
+
+service.js, FormaStudio.html, tests/administrators.py ve Türkçe rehberler güncellendi. Kişisel içerik hesabında tek yazı seçimi, sürüm ve inceleme kısıtları eklendi. node build.mjs, node --test test.mjs tests/*.mjs (415), python tests/administrators.py (üç motor), python tests/publishing.py (Chromium) geçti. Kapsam yazı adresine bağlıdır. Süreli anahtarlar tüm yazıları kapsar. Sonraki adım P2 kart denetçisinde mevcut özellikleri incelemek, eksik responsive özelliklerden birini proje doğrulaması, geri alma, yeniden açma ve bağımsız çıktılarla tamamlamak.

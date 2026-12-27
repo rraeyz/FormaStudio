@@ -128,7 +128,7 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 
 **HTTPS arkasında parolalı panel — kısmen doğrulandı.** Yerel paket ve ayar kontrolleri çalışıyor. Canlı TLS, dış ağ ve parolalı Compose doğrulanmadı.
 
-**Davetli içerik görevlisi — çalışıyor ve doğrulandı.** Bloga bağlı rol, taslak ve geçmiş erişimi, işlem günlüğü ve oturum iptali. Yazı başına yetkilendirme henüz yok.
+**Davetli içerik görevlisi — çalışıyor ve doğrulandı.** Bloga bağlı rol, taslak ve geçmiş erişimi, işlem günlüğü ve oturum iptali. Tüm yazılar veya tek yazı seçilebilir. Süreli görevli anahtarı tüm yazıları kapsar.
 
 **Kişisel stok ve işletme hesapları — çalışıyor ve doğrulandı.** Sunuculu mağazada stok değişikliği, işletme kayıtları görünümü, yetki ayrımı ve erişim iptali üç tarayıcıda geçti.
 

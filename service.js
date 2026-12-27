@@ -9,7 +9,7 @@ function panelRoles(config){
 }
 
 // Only the local installer can provision an owner. No public registration route.
-async function ownerService(live,origin,secret,command,roles){
+async function ownerService(live,origin,secret,command,roles,posts){
   const initialize=command==='init',recover=command==='owner-reset';
   const {DatabaseSync}=await import('node:sqlite');
   const {readFileSync,existsSync}=await import('node:fs');
@@ -53,6 +53,8 @@ async function ownerService(live,origin,secret,command,roles){
     state TEXT NOT NULL CHECK(state IN ('pending','active','disabled')));
     ${migrate?'INSERT INTO panel_accounts SELECT id,role,state FROM panel_accounts_old; DROP TABLE panel_accounts_old;':''}
     CREATE UNIQUE INDEX IF NOT EXISTS panel_single_owner ON panel_accounts(role) WHERE role='owner';
+    CREATE TABLE IF NOT EXISTS post_access (
+      id TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE, path TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS account_history (
       seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL);
     CREATE TRIGGER IF NOT EXISTS account_role_change AFTER UPDATE OF role ON panel_accounts
@@ -100,10 +102,11 @@ async function ownerService(live,origin,secret,command,roles){
     console.log(link);
     return;
   }
-  const member=db.prepare("SELECT role FROM panel_accounts WHERE id=? AND state='active'");
+  const member=db.prepare("SELECT role,path FROM panel_accounts LEFT JOIN post_access USING(id) WHERE id=? AND state='active'");
   function identity(user){
     if(!user)return null;
-    const role=member.get(user.id)?.role;
+    const {role,path}=member.get(user.id)||{};
+    if(path)return role==='content'&&posts?.has(path)?{role,id:user.id,name:user.name,path}:null;
     if(role==='owner')return {role};
     if(roles.includes(role))return {role,id:user.id,name:user.name};
     return null;
@@ -129,13 +132,17 @@ async function ownerService(live,origin,secret,command,roles){
       catch{return json(400,{error:'Geçersiz istek.'});}
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     if((await active(req))?.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
-    const list=()=>db.prepare(`SELECT u.id,u.name,u.email,a.state,a.role FROM panel_accounts a
+    const list=()=>db.prepare(`SELECT u.id,u.name,u.email,a.state,a.role,p.path FROM panel_accounts a LEFT JOIN post_access p ON p.id=a.id
       JOIN user u ON u.id=a.id WHERE a.role IN ('admin','content','inventory','operations') ORDER BY u.name,u.email`).all();
-    if(req.method==='GET')return json(200,{members:list()});
+    if(req.method==='GET')return json(200,{members:list(),posts:posts?[...posts.keys()]:[]});
     if(updating)return json(409,{error:'Bir güncelleme sürüyor. Tekrar dene.'});
     updating=true;
     try{
       const action=payload?.action;
+      if(payload?.path!=null&&typeof payload.path!=='string')return json(422,{error:'Geçersiz yazı.'});
+      const scope=payload?.path||null;
+      if(scope&&(!['invite','reassign'].includes(action)||payload.role!=='content'||!posts?.has(scope)))
+        return json(422,{error:'Yazı seçimini kontrol et.'});
       let target;
       if(action==='invite'){
         const role=payload.role===undefined?'admin':payload.role;
@@ -156,12 +163,12 @@ async function ownerService(live,origin,secret,command,roles){
       }
       if(!target)return json(422,{error:'Davetli hesap seç.'});
       if(action==='reassign'){
-        if(!roles.includes(payload.role)||target.role===payload.role)
+        if(!roles.includes(payload.role)||(target.role===payload.role&&target.path===scope))
           return json(422,{error:'Farklı ve etkin bir rol seç.'});
-        if(target.role!==payload.previous||target.state!==payload.state)
+        if(target.role!==payload.previous||target.state!==payload.state||target.path!==(payload.previousPath||null))
           return json(409,{error:'Hesap değişti. Hesapları yenile ve tekrar dene.'});
       }
-      if(action==='renew'&&!roles.includes(target.role))
+      if(action==='renew'&&(!roles.includes(target.role)||target.path&&!posts?.has(target.path)))
         return json(422,{error:'Bu rol için ilgili hizmeti etkinleştir.'});
       db.exec('BEGIN IMMEDIATE');
       try{
@@ -171,6 +178,16 @@ async function ownerService(live,origin,secret,command,roles){
           :db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role!='owner'")
             .run(action==='disable'?'disabled':'pending',target.id);
         if(updated.changes!==1){db.exec('ROLLBACK');return json(409,{error:'Hesap değişti. Listeyi yenile.'});}
+        if(action==='invite'||action==='reassign'){
+          db.prepare('DELETE FROM post_access WHERE id=?').run(target.id);
+          if(scope)db.prepare('INSERT INTO post_access VALUES(?,?)').run(target.id,scope);
+          if(scope||target.path){
+            const detail=(target.path||'Tümü')+' → '+(scope||'Tümü');
+            db.prepare("INSERT INTO account_history(changed,action,target) VALUES(?,'scope',?)")
+              .run(Date.now(),target.name+' · '+target.id.slice(0,8)+' · '+detail);
+            db.exec('DELETE FROM account_history WHERE seq<=(SELECT max(seq)-500 FROM account_history)');
+          }
+        }
         db.prepare('DELETE FROM session WHERE userId=?').run(target.id);
         clearReset.run(target.id);
         db.exec('COMMIT');
@@ -289,16 +306,16 @@ function blogService(db,config,transaction){
     return value&&JSON.parse(value.content);
   }
   const feedback=db.prepare('SELECT note FROM blog_reviews WHERE path=? AND version=?');
-  function reviews(){
+  function reviews(scope){
     return db.prepare(`SELECT path, length(note)>0 AS returned FROM blog_reviews
-      JOIN blog_entries USING(path,version)`).all().filter(item=>posts.has(item.path));
+      JOIN blog_entries USING(path,version)`).all().filter(item=>posts.has(item.path)&&(!scope||scope===item.path));
   }
-  function read(path,version){
+  function read(path,version,scope){
     const rec=state(path,Date.now());
     const selected=version||rec.version;
     const row=rowAt(path,selected);
     if(!row)return null;
-    return {...rec,selected,row,extra:!!posts.get(path)?.extra,section:posts.get(path)?.section,history:history.all(path),review:feedback.get(path,selected),reviews:reviews()};
+    return {...rec,selected,row,extra:!!posts.get(path)?.extra,section:posts.get(path)?.section,history:history.all(path),review:feedback.get(path,selected),reviews:reviews(scope)};
   }
   function create(source,data,user){
     const {back,section,source:anchor=source}=posts.get(source);
@@ -367,7 +384,7 @@ function blogService(db,config,transaction){
       db.prepare('INSERT INTO panel_history(changed,actor,role,staff_id,action,target) VALUES(?,?,?,?,?,?)')
         .run(now,user.name||'Site sahibi',user.role,user.id||null,'blog-'+action,path);
       db.exec('DELETE FROM panel_history WHERE seq<=(SELECT max(seq)-500 FROM panel_history)');
-      return [200,read(path)];
+      return [200,read(path,undefined,user.path)];
     });
   }
   function render(path,file){
@@ -660,7 +677,7 @@ async function runService(){
     db.close();return;
   }
   const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites):null;
-  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,panelRoles(config)):null;
+  const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,panelRoles(config),blog?.posts):null;
   if(command==='init'||command==='owner-reset'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
   const staffDigest=key=>createHmac('sha256',admin).update('staff:'+key).digest('hex');
@@ -701,13 +718,13 @@ async function runService(){
     const writer=user.role==='content',publisher=['owner','admin'].includes(user.role);
     if(writer&&post===null){
       if(req.method!=='GET'||query.has('appointment'))return json(403,{error:'Yalnızca yazı taslaklarını düzenleyebilirsin.'});
-      return json(200,{brand:config.brand,user,posts:Array.from(blog.posts.keys()),reviews:blog.reviews()});
+      return json(200,{brand:config.brand,user,posts:user.path?[user.path]:Array.from(blog.posts.keys()),reviews:blog.reviews(user.path)});
     }
     if(post!==null){
-      if(!writer&&!publisher)return json(403,{error:'Yayın yetkisi gerekli.'});
+      if((user.path&&post!==user.path)||(!writer&&!publisher))return json(403,{error:'Yayın yetkisi gerekli.'});
       if(!blog?.posts.has(post))return json(404,{error:'Yazı bulunamadı.'});
       if(req.method==='GET'){
-        const value=blog.read(post,Number(query.get('version')));
+        const value=blog.read(post,Number(query.get('version')),user.path);
         return value?json(200,value):json(404,{error:'Sürüm bulunamadı.'});
       }
     }
@@ -738,9 +755,10 @@ async function runService(){
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
       if(bySession){
         const current=await owner.active(req);
-        if(current?.role!==user.role||current.id!==user.id)return denied();
+        if(current?.role!==user.role||current.id!==user.id||current.path!==user.path)return denied();
       }
       if(post){
+        if(user.path&&payload?.action!=='draft')return denied();
         if(writer&&(!['draft','create'].includes(payload?.action)||(!bySession&&dashboardUser(header)?.id!==user.id)))return denied();
         return json(...blog.save(post,payload,user));
       }
@@ -1571,7 +1589,7 @@ function operatorUI(mountBlog){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
@@ -1836,6 +1854,7 @@ function operatorUI(mountBlog){
       accessPanel(data);
       const writer=data.user.role==='content';
       if(data.posts&&mountBlog){
+        if(data.user.path)$('blogNew').hidden=true;
         updateReviews=mountBlog(data.posts,authorization,writer);
         mountBlog=null;
       }
@@ -1906,6 +1925,18 @@ function operatorUI(mountBlog){
     $('inviteLink').value='';
     $('adminIssued').hidden=true;
   }
+  let availablePosts=[];
+  function postChoice(role,current){
+    const label=el('label','Yazı erişimi'),select=el('select','');
+    select.append(new Option('Tüm yazılar ve yeni yazı oluşturma',''));
+    for(const path of availablePosts)select.append(new Option(path,path));
+    if(current&&availablePosts.includes(current))select.value=current;
+    const sync=()=>{label.hidden=role.value!=='content';};
+    role.oninput=sync;
+    sync();
+    label.append(select);
+    return {label,select};
+  }
   async function administrators(body){
     const box=$('administrators'),notice=$('adminNotice'),list=$('adminList');
     if(box.hidden||box.inert||key)return;
@@ -1917,25 +1948,35 @@ function operatorUI(mountBlog){
         headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
       const data=await response.json();
       if(!response.ok)throw Error(data.error);
+      if(data.posts)availablePosts=data.posts;
+      if(data.posts&&availablePosts.length){
+        $('inviteScope')?.remove();
+        const {label}=postChoice($('inviteRole'));
+        label.id='inviteScope';
+        $('inviteRole').parentElement.after(label);
+      }
       const states={active:'Etkin',pending:'Parola bekleniyor',disabled:'Erişim kapalı'};
       list.replaceChildren();
       for(const member of data.members){
         const item=el('li','');
         item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',roles[member.role]+' · '+states[member.state]));
-        const choices=Array.from($('inviteRole').options).filter(option=>option.value&&option.value!==member.role);
+        if(member.path)item.append(el('p','Yazı · '+member.path));
+        const choices=Array.from($('inviteRole').options).filter(option=>option.value&&(option.value!==member.role||option.value==='content'));
         if(choices.length){
           const change=el('details',''),label=el('label','Yeni rol'),select=el('select','');
           select.append(new Option('Rol seç',''));
           for(const option of choices)select.append(new Option(option.text,option.value));
+          const article=postChoice(select,member.path);
+          const selectedPath=()=>select.value==='content'?article.select.value:null;
           const apply=control('Rolü değiştir ve davet et',()=>{
             if(!select.value)return;
-            if(confirm(member.name+' · '+roles[member.role]+' → '+roles[select.value]+'. Oturumlar ve önceki bağlantı iptal edilecek. Yeni davet oluşturulsun mu?'))
-              administrators({action:'reassign',id:member.id,role:select.value,previous:member.role,state:member.state});
+            if(confirm(member.name+' · '+roles[member.role]+' → '+roles[select.value]+(select.value==='content'?' · '+(selectedPath()||'Tüm yazılar'):'')+'. Oturumlar ve önceki bağlantı iptal edilecek. Yeni davet oluşturulsun mu?'))
+              administrators({action:'reassign',id:member.id,role:select.value,previous:member.role,state:member.state,path:selectedPath(),previousPath:member.path});
           });
           apply.disabled=true;
-          select.onchange=()=>{apply.disabled=!select.value;};
+          select.onchange=article.select.onchange=()=>{apply.disabled=!select.value||select.value===member.role&&(selectedPath()||null)===member.path;};
           label.append(select);
-          change.append(el('summary','Rolü değiştir'),label,apply);
+          change.append(el('summary','Rolü değiştir'),label,article.label,apply);
           item.append(change);
         }
         item.append(control(member.state==='disabled'?'Yeniden davet et':'Yeni bağlantı oluştur',()=>{
@@ -1951,6 +1992,7 @@ function operatorUI(mountBlog){
       notice.textContent=data.members.length?data.members.length+' davetli hesap':'Davetli hesap yok.';
       if(data.invitation&&box.open){
         $('inviteAdmin').reset();
+        if($('inviteScope'))$('inviteScope').hidden=true;
         $('inviteLink').value=data.invitation;
         $('adminIssued').hidden=false;
         notice.textContent='Bağlantı hazır. E-posta gönderilmedi.';
@@ -1961,7 +2003,7 @@ function operatorUI(mountBlog){
   }
   $('inviteAdmin').onsubmit=e=>{
     e.preventDefault();
-    administrators({action:'invite',role:$('inviteRole')?.value??'admin',name:$('adminName').value,email:$('adminEmail').value});
+    administrators({action:'invite',role:$('inviteRole').value,path:$('inviteRole').value==='content'?$('inviteScope')?.querySelector('select').value:null,name:$('adminName').value,email:$('adminEmail').value});
   };
   $('administrators').ontoggle=()=>{if($('administrators').open)administrators();else forgetInvite();};
   $('adminRefresh').onclick=()=>administrators();
@@ -2085,7 +2127,7 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #adminList select{display:block;width:100%;margin-top:6px}
 #adminList details{margin-top:14px}
 #inviteAdmin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:10px}
-#inviteRole,form input,form button{width:100%;margin-top:10px}
+#inviteAdmin select,form input,form button{width:100%;margin-top:10px}
 #pagination{margin-top:12px}#position{margin:0 12px}button:disabled{cursor:default;opacity:.6}
 #actions,.tools,#numbers{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #actions{margin:12px 0 28px}#actions span{margin-right:auto}#numbers{margin-bottom:24px;align-items:stretch}
@@ -2725,7 +2767,7 @@ function serverEntries(project){
   const roleNames={content:'İçerik görevlisi',inventory:'Stok görevlisi',operations:'İşletme görevlisi',admin:'Yönetici'};
   const inviteForm=`<form id="inviteAdmin" method="post">`;
   const panel=operatorHTML.replace(inviteForm,`
-    ${roles.includes('content')?'<p>İçerik görevlisi tüm yazıları ve sürümleri görür, taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>':''}
+    ${roles.includes('content')?'<p>İçerik görevlisi izin verilen yazıların sürümlerini görebilir ve taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>':''}
     ${roles.includes('inventory')?'<p>Stok görevlisi sadece ürün stoklarını ve uyarı sınırlarını yönetebilir.</p>':''}
     ${roles.includes('operations')?'<p>İşletme görevlisi müşteri verilerine erişir ve işletme kayıtlarını yönetir. Yazı yayımlayamaz.</p>':''}
     ${inviteForm}

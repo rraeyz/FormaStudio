@@ -425,7 +425,7 @@ Parolalı paneli kendi Linux sunucunda kullanacaksan paket içindeki KURULUM.txt
 | --- | --- |
 | Stok görevlisi | Stok izlenen ürünlerde adet ve düşük stok sınırı. Müşteri kayıtlarını göremez. |
 | İşletme görevlisi | Açık hizmetlerde müşteri kayıtları, siparişler, randevular, iletiler ve stok işlemleri. |
-| İçerik görevlisi | Blog sürümlerini inceleme ve taslak hazırlama. |
+| İçerik görevlisi | İzin verilen blog sürümlerini inceleme ve taslak hazırlama. |
 | Yönetici | İşletme ve stok işlemleri, blog düzenleme ve yayınlama. |
 
 Sadece site sahibi davet verebilir, görevli anahtarı oluşturabilir ve panel işlem geçmişini okuyabilir. Rolün bağlı olduğu hizmeti paketten kaldırırsan o rol kullanılamaz. Erişimi kalıcı olarak kaldırmak için **Erişimi kapat** düğmesini kullan.
@@ -435,3 +435,9 @@ Sadece site sahibi davet verebilir, görevli anahtarı oluşturabilir ve panel i
 **Yönetici hesapları** listesindeki kişinin adını ve e-postasını kontrol et. **Rolü değiştir** bölümünde yeni rolü seç. **Rolü değiştir ve davet et** düğmesiyle onayladığında açık oturumlar ve önceki davet iptal edilir. Kişiye yeni bağlantıyı güvenli bir kanaldan ilet. Yeni parolayı belirleyene kadar panele giremez. İşlem geçmişinde eski ve yeni roller birlikte görünür.
 
 Başka bir oturumda hesabın durumu veya rolü değiştiyse **Hesapları yenile** düğmesini kullan. Bu işlemle site sahibi atanamaz.
+
+### Tek yazı için içerik görevlisi
+
+**Yönetici hesapları** bölümünde **İçerik görevlisi** seçince **Yazı erişimi** alanı açılır. Varsayılan seçim tüm yazıları ve yeni yazı oluşturmayı kapsar. Tek bir metin üzerinde çalışılacaksa listeden ilgili yazının adresini seç. Kişi yalnızca o yazının taslaklarını, geçmişini ve düzeltme notlarını görebilir. Yeni yazı oluşturamaz ve yayın yapamaz. Yayındaki diğer yazıları ziyaretçiler gibi okuyabilir.
+
+Kapsamı değiştirmek için **Rolü değiştir** bölümünde yine **İçerik görevlisi** seç ve yazıyı değiştir. Yeni davet gerekir. Yalnızca **Yeni bağlantı oluştur** seçersen kapsam korunur. Yazı listede yoksa önce **Hesapları yenile** düğmesini kullan. Aynı adresi başka yazıya vermeden önce bağlı erişimleri kapat. Bu kısıtlama kişisel panel hesapları içindir. Süreli içerik anahtarı tüm yazıları kapsar.

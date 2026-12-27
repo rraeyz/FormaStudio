@@ -170,3 +170,7 @@ Blog içeren sunuculu sitelerde kişisel parolayla taslak düzenlenebilir. İçe
 ### Panelde rol değişikliği
 
 Site sahibi davetli hesabın rolünü değiştirirken eski oturum ve daveti iptal edebilir. Yeni rol için yeniden davet gerekir.
+
+### Tek yazı için davet
+
+İçerik görevlisi davetinde tüm yazılar veya tek bir yazı seçilebilir. Belirli bir yazıyla sınırlanan kullanıcı başka yazıların taslaklarını ve inceleme kayıtlarını göremez.

@@ -30,6 +30,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Parolalı içerik görevlisi daveti ve taslak yetkisi.
 - [x] Stok ve işletme görevlerine özel kişisel panel hesapları.
 - [x] Davetli panel hesaplarında oturum iptaliyle rol değişimi ve işlem kaydı.
+- [x] Davetli içerik görevlisini tek yazıyla sınırlama ve sürüm erişimini doğrulama.
 - [ ] Ayrıntılı roller ve içerik yetkileri.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.

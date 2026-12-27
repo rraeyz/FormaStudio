@@ -191,11 +191,19 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert other.request.post(endpoint,headers=origin,data=change).status==403
         for role in ["admin","owner","inventory"]:
             assert owner.request.post(endpoint,headers=origin,data={**change,"role":role}).status==422
+        added=owner.request.post(post,headers=origin,data=dict(action="create",title="Yeni kayıt",articleBody="Kapsam denemesi"))
+        assert added.status==201
+        path=added.json()["path"]
+        scoped=api+"?post="+path
+        assert owner.request.post(endpoint,headers=origin,data={**change,"path":"yok.html"}).status==422
+        owner.locator("#adminRefresh").click()
+        expect(owner.locator("#inviteScope option")).to_have_count(3)
         entry=owner.locator("#adminList li").filter(has_text=admin_email)
         entry.locator("summary").click()
         apply=entry.get_by_role("button",name="Rolü değiştir ve davet et")
         expect(apply).to_be_disabled()
-        entry.locator("select").select_option("content")
+        entry.locator("select").first.select_option("content")
+        entry.locator("select").last.select_option(path)
         apply.click()
         expect(owner.locator("#inviteLink")).to_be_visible()
         assert other.request.get(api).status==401
@@ -205,9 +213,37 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         login(other,admin_email,new_secret)
         expect(other.locator("#identity")).to_contain_text("Ece Demir · İçerik görevlisi")
         assert other.request.post(post,headers=origin,data=dict(action="publish",version=3)).status==403
-        assert set(other.request.get(api).json())=={"brand","posts","reviews","user"}
+        dashboard=other.request.get(api).json()
+        assert set(dashboard)=={"brand","posts","reviews","user"}
+        assert dashboard["posts"]==[path] and not dashboard["reviews"]
+        assert other.request.get(post+"&version=1").status==403
+        assert other.request.get(scoped).json()["reviews"]==[]
+        assert other.request.post(scoped,headers=origin,data=dict(action="create",title="Yeni",articleBody="Deneme")).status==403
+        other.locator("#blogPanel > summary").click()
+        expect(other.locator("#blogNew")).to_be_hidden()
+        expect(other.locator("#blogPost option")).to_have_count(1)
+        other.locator("#blogForm [name=title]").fill("Kapsamlı taslak")
+        with other.expect_response(lambda r: r.request.method=="POST" and "?post=" in r.url) as response:
+            other.locator("#blogForm button").click()
+        assert [item["path"] for item in response.value.json()["reviews"]]==[path]
+        assert len(owner.request.get(api).json()["reviews"])==2
+        server.terminate()
+        server.wait(timeout=8)
+        server=start()
+        assert other.request.get(api).json()["posts"]==[path]
         owner.reload()
         expect(owner.locator("#events")).to_contain_text("Yönetici → İçerik görevlisi")
+        owner.locator("#administrators > summary").click()
+        owner.locator("#inviteRole").select_option("content")
+        expect(owner.locator("#inviteScope")).to_be_visible()
+        owner.locator("#inviteScope select").select_option(path)
+        owner.locator("#adminName").fill("Sena")
+        owner.locator("#adminEmail").fill("sena@example.test")
+        owner.locator("#inviteAdmin button").click()
+        expect(owner.locator("#inviteLink")).to_be_visible()
+        guest=next(m for m in owner.request.get(endpoint).json()["members"] if m["name"]=="Sena")
+        assert guest["path"]==path and guest["role"]=="content"
+        owner.locator("#inviteHide").click()
         assert not errors,errors
     finally:
         server.terminate()

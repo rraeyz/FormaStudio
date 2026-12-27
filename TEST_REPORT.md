@@ -305,3 +305,7 @@ Node 415/415 geçti. tests/owner.py Chromium, Firefox ve WebKit'te yeniden başl
 ### Davetli hesabın rolünü değiştirme
 
 415 Node testi geçti. tests/administrators.py Chromium, Firefox ve WebKit ile yönetici hesabını içerik görevlisine dönüştürdü. Yetkisiz çağrı, site sahibi atama, etkin olmayan rol, aynı rol ve eski durumla değişiklik reddedildi. Oturum iptali, yeni parolayla giriş, yayın kısıtı ve iki rolün günlükte görünmesi doğrulandı.
+
+### Tek yazı erişimi
+
+415 Node testi geçti. tests/administrators.py üç motorda iki yazı ve iki ayrı inceleme kaydıyla doğrudan daveti, rol değişikliğini, başka yazının geçmişine erişim reddini, yeni yazı yasağını ve taslak yanıtının filtrelenmesini doğruladı. Sunucu yeniden başlatılınca kapsam korundu. tests/publishing.py Chromium'da eski içerik anahtarlarıyla geçti.
