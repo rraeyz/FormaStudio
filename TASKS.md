@@ -202,3 +202,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Tarayıcı tarafından uygulanan depolama kotasında JSON kurtarma ve kayıt tekrarı.
 
 - [x] İsteğe bağlı AVIF sürümü, proje aktarımı ve bağımsız paketlerde görsel doğrulaması.
+
+- [x] Kartlarda doğrusal degrade, üst ve alt dış boşluk, katman sırası ve etkileşim süresi.

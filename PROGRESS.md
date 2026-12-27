@@ -352,3 +352,7 @@ tests/quota.py, .github/workflows/test.yml ve Türkçe belgeler güncellendi. Ch
 ## P3 · AVIF kopyası
 
 avif/, indir/FormaStudio-AVIF.zip, media.js, model.js, service.js, export.js, FormaStudio.html, tests/avif.py, tests/commerce.mjs, CI ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, node --test test.mjs tests/*.mjs (425), python tests/avif.py ve python tests/media.py üç motorda geçti. WebKit çevrimdışı kip sınırı TEST_REPORT.md içinde. Sonraki adım ilk ürün hedefleriyle açık işlerin kapsam karşılaştırması. Editör değişikliklerinden sonra AVIF paketini yeniden oluştur.
+
+## P2 · Kart denetçisi ve kapsam
+
+model.js, engine.js, layers.js, tests/site.mjs, tests/inspector.py, iki taşınabilir paket ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, node --test test.mjs tests/*.mjs (425), python tests/inspector.py (üç motor) geçti. MASTER_PLAN.md sonundaki karşılaştırma ilk talebin açık kabul kontrollerini özetler. Sonraki adım bileşen kütüphanesinde klavye uyumlu sekmeler ve zaman çizelgesi.

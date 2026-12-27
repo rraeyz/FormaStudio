@@ -562,9 +562,11 @@ test('Menü sınırı yalnızca tanımlı aralıkta tutulur ve tüm sayfalara uy
 test('Kart boyutları, konumu ve başlık aralığı tüm site paketlerinde korunur',()=>{
   const p=fresh(0);
   p.inbox=true;
-  const base={minHeight:325,maxWidth:83,placement:'center',titleLeading:133};
+  const base={minHeight:325,maxWidth:83,placement:'center',titleLeading:133,marginTop:14,marginBottom:6,zIndex:3,
+    fill:'linear',gradientAngle:40,background:'#001122',gradientEnd:'#113344',hover:'lift',transitionMs:700};
   p.pages[0].blocks[1].rows[0].cardStyle={base,phone:{minHeight:0,maxWidth:100,placement:'end'},
-    tablet:{minHeight:9999,maxWidth:-1,placement:'bad-rule',titleLeading:99}};
+    tablet:{minHeight:9999,maxWidth:-1,placement:'bad-rule',titleLeading:99,gradientAngle:361,
+      transitionMs:5000,marginTop:-1,marginBottom:201,zIndex:1000,fill:'bad-rule',gradientEnd:'url(bad-rule)'}};
   const copy=verifyProject(JSON.parse(JSON.stringify(p)));
   assert.deepEqual(structuredClone(copy.pages[0].blocks[1].rows[0].cardStyle),
     {base,phone:{minHeight:0,maxWidth:100,placement:'end'}});
@@ -572,6 +574,9 @@ test('Kart boyutları, konumu ve başlık aralığı tüm site paketlerinde koru
     readFileSync('service.js','utf8')+'\n;({sourceEntries,serverEntries})',{URL,TextEncoder,Blob,atob,structuredClone});
   for(const data of [render(copy),siteEntries(copy).get('index.html'),sourceEntries(copy).get('css/site-1.css'),
       serverEntries(copy).get('public/index.html')]){
+    assert.ok(data.includes('background-image:linear-gradient(40deg,#001122,#113344)'));
+    assert.ok(data.includes('margin-top:14px;margin-bottom:6px;position:relative;z-index:3'));
+    assert.ok(data.includes('transition:translate 700ms ease'));
     assert.match(data,/min-height:325px;max-width:83%;margin-inline:auto/);
     assert.match(data,/min-height:0px;max-width:100%;margin-inline:auto 0/);
     assert.match(data,/line-height:1\.33/);

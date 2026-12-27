@@ -231,3 +231,5 @@ coupon_terms isteğe bağlı başlangıç ve bitiş anlarını milisaniye, sepet
 ### AVIF
 
 avif/build.mjs standart derlemeyi çalıştırır. Ayrı HTML için tek iş parçacıklı kodlayıcı ile lisansları ekler. Medya kütüphanesindeki düğme yalnızca kodlayıcılı sürümde görünür. Kopya üretimi geçici bir modül işçisinde gerçekleştirilir. Çıktı yeniden çözülüp boyutları doğrulandıktan sonra kütüphaneye eklenir. İşçi sonlandırılır ve nesne adresi serbest bırakılır. Paketler oluşturulurken standart editör kodu kullanılır.
+
+Kart denetçisinde her ekran aralığında eksik degrade değerleri temel ayarlardan alınır. cleanCardStyle ile sayısal sınırlar, renk ve tür doğrulanır. cardRules taslak ve site için ortak CSS üretir.

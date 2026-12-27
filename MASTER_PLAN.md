@@ -63,6 +63,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Çoklu seçimde geçici biçim önizlemesi, uygulama ve iptal.
 - [x] Cihaz bazlı kart kenar çizgisi ve klavye odağı.
 - [x] Proje genelinde bağlı kart biçimleri, ayırma ve toplu güncelleme.
+- [x] Kart dış boşlukları, katman sırası, iki renkli degrade ve geçiş süresi.
 - [ ] Özellik denetçisi ve bileşen varyantları.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
@@ -117,3 +118,23 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Yerel sihirbaz, ilk site sahibi anahtarı, temiz kurulum ve yedekten başlatma.
 - [x] Yerel sihirbazda parolalı ilk yönetici hesabı.
 - [x] Parolalı panel için Node.js üretim rehberi ve yerel ayar denetimi.
+
+## İlk ürün talebiyle kapsam karşılaştırması
+
+İlk 22 bölümdeki ürün hedefleri aşağıdaki kabul kontrolleriyle izlenir. Üstteki maddelerin sayısı, ürünün tamamlanma oranını göstermez. Açık maddeler geliştirme veya ek doğrulama gerektirir. Ayrıntılı kanıtlar FEATURE_MATRIX.md ve TEST_REPORT.md içindedir.
+
+| Bölüm | Mevcut dayanak | Açık kabul kontrolleri |
+|---|---|---|
+| 1–5 · Temel ve mimari | Yerel proje, SQLite, yedek, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
+| 6 · Studio merkezi | Proje işlemleri, yerel arşiv, şablon, müşteri, medya ve etkinlik | Ekip ve yerel çalışma alanının aynı merkezde yönetimi, müşteri teslimi ve yetki akışlarının bütünleşik testi |
+| 7 · Kimlik | Davet, oturum, roller ve içerik kısıtlamaları | Tasarımcı ve yayıncı yetkilerinin ayrı doğrulanması, kullanıcı ve proje düzeyinde yetki matrisi |
+| 8 · Editör | Katmanlar, seçim, ızgara, kart biçimleri ve ayrık ekran değerleri | Cetvel, serbest kılavuz, tuvalde döndürme, kaydırma, bağlam menüsü, bölüm ve alt öğe düzeyinde özellik eşitliği |
+| 9 · Tasarım | 24 sektör ve üçer başlangıç | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri, tasarım favorileri |
+| 10 · Kütüphane | Arama, kategori, önizleme ve sürükleme | Sekmeler, zaman çizelgesi, mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
+| 11 · Site paneli | Talepler, stok, blog, hesap ve kampanya | Editörsüz sayfa, menü, medya ve katalog yönetimi, yedek dönüşü arayüzü |
+| 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim ve kargo | Bildirim tercihleri, ürün yorumları, ilişkili ürünler, bölgesel kargo ve ürün bazında vergi |
+| 14 · CMS | Özel alan, bölüm kaynağı, ayrıntı sayfası ve zamanlanmış blog | Panelden dinamik koleksiyon ve şema değişikliği, oda müsaitliği ve sektöre özgü kapasite sınırları |
+| 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler | Yerel GLB ve GLTF gösterimi, yalnızca kullanılan bağımlılıkların eklenmesi, hareket azaltma denetimi |
+| 16 · SEO ve erişim | Site haritası, sayfa üst verileri, örnek Lighthouse ölçümleri | Temsili sunuculu siteler, ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi |
+| 17 · Teslim | HTML, ZIP, Node, Docker ve kurulum yardımcısı | Güncel sürümle temiz kurulumdan kurtarmaya tam deneme, YunoHost ileri aşamada |
+| 18–22 · Kalite ve süreklilik | Otomatik testler, ekran görüntüleri, sürüm kayıtları | Son sürümde tüm tarayıcı ve cihaz matrisinin yeniden çalıştırılması, açık sorunların kapatılması |

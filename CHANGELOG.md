@@ -234,3 +234,7 @@ Chromium testlerine, sınırlı bir test adresinde IndexedDB kaydı reddedildiğ
 ### Çevrimdışı AVIF sürümü
 
 Medya kütüphanesine özgün görseli koruyan AVIF kopyası eklendi. Kodlayıcı yalnızca ayrı taşınabilir sürümdedir. Standart editör, ZIP ve sunuculu çıktı AVIF dosyalarını korur.
+
+### Kart denetçisi
+
+Kartlara ekran aralığına özel iki renkli degrade, dış boşluklar, katman sırası ve yükselme geçiş süresi eklendi.

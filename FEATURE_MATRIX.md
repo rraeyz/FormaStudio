@@ -163,3 +163,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **IndexedDB kota sınırı — Chromium üzerinde doğrulandı.** 128 KiB sınırında tarayıcı işlemi reddetti. Fiziksel disk doldurulmadı.
 
 **AVIF kodlama — çalışıyor ve doğrulandı.** Ayrı tek dosyalı editör, medya kopyası, standart editörde yedek açma ve site çıktıları. Tarayıcının AVIF görüntüleyebilmesi gerekir.
+
+**Gelişmiş kart zemini — çalışıyor ve doğrulandı.** Degrade, düz renk geçersiz kılma, katman sırası, dış boşluk ve hareket süresi. Kontrast ölçümü yalnızca uç renkler içindir.

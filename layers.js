@@ -254,7 +254,7 @@ function layerInspector(rows){
   box.append(heading,variants,limits,device,form);
   box.open=cardInspectorOpen;
   box.ontoggle=()=>{if(box.isConnected)cardInspectorOpen=box.open;};
-  const names={minHeight:'En az yükseklik',maxWidth:'En fazla genişlik',titleLeading:'Başlık satır aralığı',padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
+  const names={marginTop:'Üst dış boşluk',marginBottom:'Alt dış boşluk',zIndex:'Katman sırası',gradientAngle:'Degrade açısı',transitionMs:'Etkileşim süresi',minHeight:'En az yükseklik',maxWidth:'En fazla genişlik',titleLeading:'Başlık satır aralığı',padding:'İç boşluk',radius:'Köşe yarıçapı',title:'Başlık boyutu',text:'Metin boyutu',
     weight:'Başlık kalınlığı',leading:'Satır yüksekliği',border:'Kenar kalınlığı',tracking:'Başlık harf aralığı',opacity:'Opaklık',grayscale:'Gri tonlama',brightness:'Görsel parlaklığı'};
   function refreshFields(){
     clearCardDraft();
@@ -316,17 +316,24 @@ function layerInspector(rows){
     const hint=el('output','','card-contrast');
     hint.setAttribute('role','status');
     function contrast(){
-      const ratios=styles.map((style,i)=>{
+      let gradient=false,incomplete=false;
+      const ratios=styles.flatMap((style,i)=>{
         const scope={...values[i]};
         for(const [key,value] of edits){
           if(value===null)delete scope[key];else scope[key]=value;
         }
-        return cardContrast(cardDevice==='base'?scope:{...style.base,...scope});
+        const merged=cardDevice==='base'?scope:{...style.base,...scope};
+        if(merged.fill!=='linear')return [cardContrast(merged)];
+        if(!merged.background||!merged.gradientEnd){incomplete=true;return [];}
+        gradient=true;
+        return [cardContrast(merged),cardContrast({...merged,background:merged.gradientEnd})];
       }).filter(n=>n!==null);
       const lowest=Math.min(...ratios);
-      hint.hidden=!ratios.length;
-      hint.textContent=ratios.length?'Renk kontrastı (opak renkler) · '+lowest.toFixed(2)+':1'+
+      hint.hidden=!ratios.length&&!gradient&&!incomplete;
+      if(incomplete){hint.textContent='Degrade için zemin ve bitiş renklerini belirle.';return;}
+      hint.textContent=ratios.length?(gradient?'Degrade uçlarında en düşük kontrast · ':'Renk kontrastı (opak renkler) · ')+lowest.toFixed(2)+':1'+
         (lowest<4.5?' · Normal metin için en az 4,5:1 hedefle.':''):'';
+      if(gradient)hint.textContent+=' Degrade boyunca okunabilirliği ayrıca kontrol et.';
     }
     const cancel=button('Vazgeç',()=>{
       refreshFields();
@@ -350,13 +357,14 @@ function layerInspector(rows){
     }
     for(const [key,[min,max]] of Object.entries(cardBounds)){
       const value=common(key);
-      const unit=key==='weight'?'':['leading','opacity','grayscale','brightness','maxWidth','titleLeading'].includes(key)?' (%)':' (px)';
+      const unit=key==='transitionMs'?' (ms)':key==='gradientAngle'?' (°)':['weight','zIndex'].includes(key)?'':['leading','opacity','grayscale','brightness','maxWidth','titleLeading'].includes(key)?' (%)':' (px)';
       const label=field(names[key]+unit,value==='mixed'?'':value??'',v=>set(key,v===''?null:Number(v)),'number');
       const input=label.firstElementChild;
       input.min=min;input.max=max;input.placeholder=value==='mixed'?'Farklı':inherited(key)??min+'–'+max;
       fields.append(label);
     }
     for(const [key,title,options] of [
+      ['fill','Zemin türü',{solid:'Düz renk',linear:'Doğrusal degrade'}],
       ['borderStyle','Kenar çizgisi',{solid:'Düz',dashed:'Kesikli',dotted:'Noktalı',double:'Çift'}],
       ['focusRing','Klavye odağı',{solid:'Düz',dashed:'Kesikli',contrast:'İki renkli'}],
       ['placement','Kart konumu',{start:'Başta',center:'Ortada',end:'Sonda'}],
@@ -371,7 +379,7 @@ function layerInspector(rows){
       if(v==='mixed')label.querySelector('[value=mixed]').disabled=true;
       fields.append(label);
     }
-    for(const [key,title] of [['background','Zemin rengi'],['color','Yazı rengi'],['stroke','Kenar rengi']]){
+    for(const [key,title] of [['background','Zemin rengi'],['gradientEnd','Degrade bitiş rengi'],['color','Yazı rengi'],['stroke','Kenar rengi']]){
       const value=common(key);
       const label=field(title,value==='mixed'?'':value??'',v=>set(key,v||null));
       const input=label.firstElementChild;

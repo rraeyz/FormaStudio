@@ -594,7 +594,7 @@ function styling(b){
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
 // Only these properties and bounded primitive values can reach the stylesheet.
-const cardBounds={minHeight:[0,1200],maxWidth:[40,100],titleLeading:[100,200],padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
+const cardBounds={marginTop:[0,160],marginBottom:[0,160],zIndex:[0,50],gradientAngle:[0,360],transitionMs:[0,2000],minHeight:[0,1200],maxWidth:[40,100],titleLeading:[100,200],padding:[0,64],radius:[0,64],title:[12,64],text:[12,32],weight:[100,900],leading:[100,220],border:[0,8],tracking:[-2,12],opacity:[20,100],grayscale:[0,100],brightness:[40,160]};
 const cardDevices={base:'Ortak',tablet:'Tablet',phone:'Telefon'};
 function cardBreaks(value){
   const {phone,tablet}=value||{};
@@ -611,9 +611,10 @@ function cleanCardStyle(input){
     for(const [key,[min,max]] of Object.entries(cardBounds)){
       if(Number.isInteger(raw[key])&&raw[key]>=min&&raw[key]<=max)out[key]=raw[key];
     }
-    for(const key of ['color','background','stroke']){
+    for(const key of ['color','background','stroke','gradientEnd']){
       if(typeof raw[key]==='string'&&validColor(raw[key]))out[key]=raw[key];
     }
+    if(['solid','linear'].includes(raw.fill))out.fill=raw.fill;
     if(['start','center','end'].includes(raw.placement))out.placement=raw.placement;
     if(['left','center','right'].includes(raw.align))out.align=raw.align;
     if(['sans','serif','mono'].includes(raw.font))out.font=raw.font;

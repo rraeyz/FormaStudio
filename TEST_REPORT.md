@@ -383,3 +383,7 @@ tests/return_limit.py önceki selection sütunu bulunmayan tabloyla yerel sunucu
 425 Node testi geçti. tests/avif.py ve tests/media.py Chromium, Firefox ve WebKit ile geçti. 320 × 240 görüntü dönüştürüldü, yinelenen kopya engellendi. Standart editörde JSON aktarımı, tek HTML, statik ve kaynak ZIP dosyaları doğrulandı. Sunucuda ayrıca AVIF MIME türü ve içerik eşitliği sınandı.
 
 Playwright çevrimdışı ayarında Chromium ve Firefox geçti. WebKit bu ayarda dönüşümü tamamlayamadı. HTTP ve HTTPS isteklerinin engellendiği WebKit testinde dış istek olmadan dönüştürme geçti. Firefox ve WebKit doğrudan dosya açılışında da geçti. Gerçek Safari ve telefon denenmedi. [Medya görünümü](docs/avif.png)
+
+### Kart denetçisi
+
+425 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit üzerinde çoklu seçim, iptal, geri alma, yeniden açma, telefon için düz renk, 320–1920 pikselde bağımsız çıktı ve azaltılmış hareketi doğruladı. Node tarafında HTML, statik, kaynak ve sunuculu paketlerin CSS kuralları karşılaştırıldı. [Editör görünümü](docs/kart-denetcisi.png)

@@ -29,7 +29,14 @@ function cardRules(block,id,limits){
       if(style.titleLeading!=null)title.push('line-height:'+style.titleLeading/100);
       if(style.padding!=null)box.push('padding:'+style.padding+'px');
       if(style.radius!=null)box.push('border-radius:'+style.radius+'px');
+      if(style.marginTop!=null)box.push('margin-top:'+style.marginTop+'px');
+      if(style.marginBottom!=null)box.push('margin-bottom:'+style.marginBottom+'px');
+      if(style.zIndex!=null)box.push('position:relative','z-index:'+style.zIndex);
       if(style.background)box.push('background:'+style.background);
+      const effective={...styles.base,...style};
+      if(effective.fill==='linear'&&effective.background&&effective.gradientEnd){
+        box.push('background-image:linear-gradient('+(effective.gradientAngle??135)+'deg,'+effective.background+','+effective.gradientEnd+')');
+      }else if(style.fill==='solid')box.push('background-image:none');
       if(style.color){box.push('color:'+style.color);text.push('opacity:1');}
       if(style.align)box.push('text-align:'+style.align);
       if(style.shadow)box.push('box-shadow:'+shadows[style.shadow]);
@@ -49,12 +56,12 @@ function cardRules(block,id,limits){
           :['outline:3px '+style.focusRing+' currentColor','outline-offset:4px'];
         rules+=rule(' :focus-visible',ring);
       }
-      if(style.hover){
+      if(style.hover||style.transitionMs!=null&&effective.hover){
         const active=':is(:hover,:focus-within)';
-        const lift=style.hover==='lift';
-        rules+=rule(active,['outline:'+(style.hover==='outline'?'2px solid currentColor':'revert'),'outline-offset:3px']);
+        const lift=effective.hover==='lift';
+        rules+=rule(active,['outline:'+(effective.hover==='outline'?'2px solid currentColor':'revert'),'outline-offset:3px']);
         rules+='@media(prefers-reduced-motion:no-preference){'+
-          rule('',['transition:translate 180ms ease'])+
+          rule('',['transition:translate '+(effective.transitionMs??180)+'ms ease'])+
           rule(active,['translate:'+(lift?'0 -4px':'none')])+'}';
       }
       css+=ranges[device]?'@media'+ranges[device]+'{'+rules+'}':rules;

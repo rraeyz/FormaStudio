@@ -542,3 +542,9 @@ Sepette ürünlerin indirimli toplamı ile kargo ücretinin içindeki vergi ayr�
 **Projeler → Medya** altında bir görsel yükle. **AVIF kopyası oluştur** ile seçilen kütüphane görselinin ayrı bir kopyasını hazırla. Görsel açıklaması ve klasörü korunur. Boyut karşılaştırmasını incele. Her dosya küçülmeyebilir. Dönüştürme sırasında kütüphaneyi açık bırak.
 
 Kapak veya kart görselini seçerken yeni .avif dosyasını kullan. Standart güncel editör de bu kopyayı içeren yedekleri açabilir. AVIF görselleri eski editör sürümleri veya AVIF desteği olmayan ziyaretçi tarayıcıları için uygun değildir.
+
+### Kart zemini, dış boşluk ve katman sırası
+
+Bölümler içinde **Katmanları aç** düğmesini kullan. Bir veya daha çok kart seçip **Öğe biçimi** bölümünü aç. **Zemin türü** alanında doğrusal degrade seçersen zemin ve bitiş renklerini belirle. Varsayılan açı 135 derecedir. Telefonda düz renk seçerek degradeyi yalnızca o aralıkta kaldırabilirsin. Kontrast uyarısı iki uç rengi ölçer. Ara tonları ve saydamlığı ayrıca incele.
+
+Üst ve alt dış boşluğu ayrı ayarla. Katman sırası aynı yığılma bağlamında üst üste gelen kartların önde görünmesini sağlar. Etkileşim süresi yükselme geçişini milisaniye olarak belirler. Hareket azaltma tercihinde yükselme devre dışıdır. Önizlemeden sonra **Uygula** ile kaydet.
