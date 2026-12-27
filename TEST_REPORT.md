@@ -339,3 +339,9 @@ tests/cart_payment.py yerel HTTP üzerinden üretilen sunucuyu çalıştırdı. 
 ### Mağaza varyantları
 
 420 Node testi geçti. tests/products.py ve tests/variants.py Chromium, Firefox ve WebKit ile geçti. Editörde kopya, taslaktan yayın, yeniden açma ve katman seçimi denendi. HTML, statik ZIP ve kaynak ZIP çıktılarında odak, fiyat, hızlı bakış, arama ve renk filtresi ile 320, 390, 768 ve 1440 pikselde yatay taşma kontrol edildi. Yerel sunucu paketinde tek stoklu seçenek siparişten sonra tükendi. Diğer seçenekte 3 adet kaldı. [Mobil görünüm](docs/urun-varyanti.png)
+
+### İndirim kodları
+
+421 Node testi geçti. Geçersiz oran, yetkisiz rol, değiştirilmiş toplam, kapanmış kod, kuruş yuvarlama ve yerel sahte ödeme sepeti sınandı. tests/cart_payment.py ödeme başlangıç kesintisi ve eşzamanlı sepet değişikliğini doğruladı. Gerçek ödeme yapılmadı.
+
+tests/coupons.py ve tests/customers.py Chromium, Firefox ve WebKit ile geçti. Misafir sepetinde kod girme, miktar değişimi, kod kaldırma, yönetimden kapatma, yeni kodla sipariş ve panel toplamı doğrulandı. 320, 390, 768 ve 1440 pikselde taşma görülmedi. Hesapta iki kupanın %10 indirimli 1.170 TL tutarı SQLite yedeğinden dönünce korundu. [Mobil sepet](docs/indirim-kodu.png)

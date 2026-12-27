@@ -193,3 +193,9 @@ Sipariş sırasında sürüm ve satırlar stok işlemiyle aynı SQLite işlemi i
 ### Ürün seçenekleri
 
 variantGroup proje içinde en fazla 60 karakterdir. engine.js her mağaza bölümü için yalnızca birden fazla görünür satırı olan grupları numaralandırır. Grup adı yayımlanmaz. experience.js seçenek değişiminde ilgili kartı gösterir. Arama, filtre ve favoriler her SKU için ayrı değerlendirilir. Stok ve sipariş API'leri eski ürün kodlarını kullanmaya devam eder.
+
+### İndirim hesabı ve sipariş geçmişi
+
+Sunuculu paketin başlangıcında coupons ve order_prices tabloları yoksa oluşturulur. Kodlar tek bir orana bağlı kalır. Kapatma işlemi active değerini sıfırlar. Yetki denetimi ile panel geçmişi mevcut yönetim yolunu kullanır.
+
+Sepetteki fiyat sorgusu stok ayırmaz. Sunucu SKU üzerinden birim fiyatı bulur ve her birim için indirimi tam sayı kuruşla hesaplar. Siparişte hesap tekrarlanır. Kodun etkinliği stok düşmeden önce yazma işlemi içinde tekrar kontrol edilir. İndirimli birim fiyatlar ödeme sepetine girer. Yeni ve fiyatı hesaplanabilen siparişlerin ara toplamı, indirimi, kodu, oranı ve toplamı siparişle birlikte saklanır. Eski siparişler güncel katalog fiyatıyla yeniden hesaplanmaz.

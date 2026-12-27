@@ -4225,6 +4225,13 @@ async function runService(){
       ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
       reason TEXT NOT NULL,requested TEXT NOT NULL,decision TEXT CHECK(decision IN ('accept','decline')),
       response TEXT,decided TEXT,received TEXT,receipt TEXT,recorded TEXT);
+    CREATE TABLE IF NOT EXISTS coupons (
+      code TEXT PRIMARY KEY, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 99),
+      active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+    CREATE TABLE IF NOT EXISTS order_prices (
+      ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+      subtotal INTEGER NOT NULL, discount INTEGER NOT NULL, total INTEGER NOT NULL,
+      code TEXT, percent INTEGER, CHECK(total>0 AND total+discount=subtotal));
     CREATE TABLE IF NOT EXISTS inventory (sku TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
     CREATE TABLE IF NOT EXISTS panel_history (
       seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, actor TEXT NOT NULL, role TEXT NOT NULL,
@@ -4302,9 +4309,26 @@ async function runService(){
     });
     return reply(code,code===200?'OK':'Unknown');
   }
+  const savedPrice=db.prepare('SELECT subtotal,discount,total,code,percent FROM order_prices WHERE ref=?');
+  const activeCoupon=db.prepare('SELECT percent FROM coupons WHERE active=1 AND code=?');
+  function priceOrder(lines,code){
+    if(!lines.length||lines.some(i=>!Number.isSafeInteger(i.minor)||i.minor<1))return null;
+    const percent=code?activeCoupon.get(code)?.percent:0;
+    if(code&&!percent)return null;
+    let subtotal=0,discount=0;
+    for(const i of lines){
+      subtotal+=i.minor*i.qty;
+      // Round the discount per unit so that the payment basket matches the recorded amount.
+      const off=Math.min(i.minor-1,Math.floor((i.minor*percent+50)/100));
+      discount+=off*i.qty;
+      if(code)i.netMinor=i.minor-off;
+    }
+    if(!Number.isSafeInteger(subtotal)||(code&&!discount))return null;
+    return {subtotal,discount,total:subtotal-discount,code:code||null,percent:percent||null};
+  }
   async function checkout(ref,ip,lines,data,amount){
     const oid=ref.replaceAll('-','');
-    const basket=Buffer.from(JSON.stringify(lines.map(i=>[i.name,(i.minor/100).toFixed(2),i.qty]))).toString('base64');
+    const basket=Buffer.from(JSON.stringify(lines.map(i=>[i.name,((i.netMinor??i.minor)/100).toFixed(2),i.qty]))).toString('base64');
     const token=sign([merchant,ip,oid,data.email,amount,basket,'1','0','TL',mode,salt].join(''));
     const body=new URLSearchParams({merchant_id:merchant,user_ip:ip,merchant_oid:oid,email:data.email,
       payment_amount:String(amount),user_basket:basket,no_installment:'1',max_installment:'0',currency:'TL',
@@ -4370,6 +4394,7 @@ async function runService(){
       .all(...args,pageSize,(page-1)*pageSize);
     for(const row of requests){
       row.history=events.all(row.id);
+      if(row.kind==='orders')row.pricing=savedPrice.get(row.id);
       if(config.customers&&row.kind==='orders')row.returnRequest=returnById.get(row.id);
       if(row.kind==='book')row.moves=moves.all(row.id);
     }
@@ -4517,7 +4542,8 @@ async function runService(){
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(staffAction&&user.role!=='owner')return denied();
-      if(!staffAction&&(!['stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(['coupon','retire'].includes(payload?.command)&&(!publisher||!config.orders))return denied();
+      if(!staffAction&&(!['coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -4529,6 +4555,15 @@ async function runService(){
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
           }else if(payload.command==='return'){
             if(!updateReturn(payload))return [409,{error:'İade bilgilerini ve güncel talep durumunu kontrol et.'}];
+          }else if(['coupon','retire'].includes(payload.command)){
+            if(!/^[A-Z0-9_-]{3,24}$/.test(payload.id))return [422,{error:'Kod için 3–24 büyük Latin harfi, rakam, - veya _ kullan.'}];
+            if(payload.command==='coupon'){
+              if(!Number.isInteger(payload.percent)||payload.percent<1||payload.percent>99)return [422,{error:'İndirim yüzdesi 1–99 arasında tam sayı olmalı.'}];
+              if(db.prepare('SELECT count(*) AS n FROM coupons WHERE active=1').get().n>=100)return [409,{error:'Önce etkin bir kodu kapat.'}];
+              if(!db.prepare('INSERT OR IGNORE INTO coupons(code,percent) VALUES(?,?)').run(payload.id,payload.percent).changes)
+                return [409,{error:'Daha önce kullanılmamış bir kod seç.'}];
+            }else if(!db.prepare('UPDATE coupons SET active=0 WHERE code=? AND active=1').run(payload.id).changes)
+              return [409,{error:'Kod artık etkin değil.'}];
           }else if(payload.command==='threshold'){
             const {previous,threshold}=payload;
             if(![previous,threshold].every(n=>Number.isInteger(n)&&n>=0&&n<=9999999))
@@ -4569,7 +4604,8 @@ async function runService(){
     const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all()
       .concat(owner?.history()||[]).sort((a,b)=>b.changed-a.changed).slice(0,50):undefined;
     const posts=blog&&publisher?Array.from(blog.posts.keys()):undefined;
-    return json(200,{brand,user,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    const coupons=orders&&publisher?db.prepare('SELECT code,percent FROM coupons WHERE active=1 ORDER BY code').all():undefined;
+    return json(200,{brand,user,coupons,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -4691,9 +4727,10 @@ async function runService(){
         return json(200,result);
       }
       if(!['inbox','orders','book'].includes(kind)||!config[kind])return fail();
-      if(typeof name!=='string'||!name.trim()||name.length>100||typeof email!=='string'||email.length>254||
+      const quote=kind==='orders'&&data.quote===true;
+      if(!quote&&(typeof name!=='string'||!name.trim()||name.length>100||typeof email!=='string'||email.length>254||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message!=='string'||message.length>1500||
-        (kind==='inbox'&&!message.trim()))return fail();
+        (kind==='inbox'&&!message.trim())))return fail();
       const guests=kind==='book'&&config.tables?data.guests:1;
       if(!Number.isInteger(guests)||guests<1||guests>config.capacity)return fail();
       if(config.clinic&&kind==='book'&&message)return fail();
@@ -4706,6 +4743,12 @@ async function runService(){
           ids.add(item.id);lines.push({...products.get(item.id),qty:item.qty});
         }
       }
+      const code=kind==='orders'&&data.coupon!==undefined?data.coupon:'';
+      if(typeof code!=='string'||(code&&!/^[A-Z0-9_-]{3,24}$/.test(code)))return fail();
+      if(quote){
+        const pricing=code&&priceOrder(lines,code);
+        return pricing?json(200,pricing):json(422,{error:'Kod geçersiz veya bu sepete uygulanamıyor.'});
+      }
       let customerOwner;
       if(kind==='orders'&&customers&&data.customer){
         customerOwner=await customers.user(req);
@@ -4714,7 +4757,10 @@ async function runService(){
       }
       const accountCart=customerOwner&&data.cartVersion!==undefined;
       const pay=config.paytr&&kind==='orders';
-      const amount=pay?lines.reduce((sum,i)=>sum+i.minor*i.qty,0):0;
+      const pricing=priceOrder(lines,code);
+      if(code&&(!pricing||data.expectedTotal!==pricing.total||data.expectedDiscount!==pricing.discount))
+        return json(409,{couponInvalid:true,error:'Kod veya fiyat değişti. İndirimi yeniden uygula.'});
+      const amount=pricing?.total;
       if(pay){
         if(!ready()||!isIP(ip))return json(503,{error:'Ödeme sunucusu yapılandırılmadı.'});
         if(!Number.isSafeInteger(amount)||amount<1||amount>999999999||name.length>60||email.length>100||/[^\x21-\x7e]/.test(email)||
@@ -4724,6 +4770,9 @@ async function runService(){
       const ref=randomUUID();
       db.exec('BEGIN IMMEDIATE');
       try{
+        if(code&&activeCoupon.get(code)?.percent!==pricing.percent){
+          db.exec('ROLLBACK');return json(409,{couponInvalid:true,error:'Kod artık etkin değil.'});
+        }
         if(accountCart&&!customers.matchesCart(customerOwner.id,data.cartVersion,items)){
           db.exec('ROLLBACK');
           return json(409,{error:'Sepet değişti. Güncel sepeti kontrol edip siparişi tekrar gönder.',cart:customers.readCart(customerOwner.id)});
@@ -4739,6 +4788,8 @@ async function runService(){
         if(pay)db.prepare("INSERT INTO payments VALUES(?,?,?,?,'pending',?,?,?)").run(ref,ref.replaceAll('-',''),amount,mode,Date.now()+45*60000,data.address,data.phone);
         if(kind==='book')db.prepare('INSERT INTO durations VALUES(?,?)').run(ref,config.duration);
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
+        if(pricing)db.prepare('INSERT INTO order_prices VALUES(?,?,?,?,?,?)')
+          .run(ref,pricing.subtotal,pricing.discount,pricing.total,pricing.code,pricing.percent);
         if(kind==='book'&&config.tables)db.prepare('INSERT INTO parties VALUES(?,?)').run(ref,guests);
         if(!pay&&kind==='orders'&&customers&&data.delivery){
           const [id,version]=typeof data.delivery==='string'?data.delivery.split(':'):[];
@@ -4802,6 +4853,7 @@ async function customerService(db,origin,catalog=[],allProducts=[]){
     customer TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE);
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
+  const savedPrice=db.prepare('SELECT subtotal,discount,total,code,percent FROM order_prices WHERE ref=?');
   const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
     FROM customer_orders c JOIN requests r ON r.id=c.ref LEFT JOIN order_returns t ON t.ref=r.id
     LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
@@ -4949,7 +5001,7 @@ async function customerService(db,origin,catalog=[],allProducts=[]){
       if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
       const rows=history.all(id,(page-1)*20);
       result.more=rows.length>20;
-      result.orders=rows.slice(0,20).map(row=>({...row,items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
+      result.orders=rows.slice(0,20).map(row=>({...row,pricing:savedPrice.get(row.id),items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
     }
     return json(200,result);
   }
@@ -5144,6 +5196,12 @@ function customerUI(){
       const card=node('article','');
       card.append(node('strong',[labels[order.status],labels[order.payment]].filter(Boolean).join(' · ')),
         node('p',new Date(order.created).toLocaleString('tr-TR')),node('small','Takip kodu · '+order.id));
+      if(order.pricing){
+        const {subtotal,code,discount,total}=order.pricing;
+        const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+        if(code)card.append(node('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        card.append(node('strong','Toplam '+money(total)));
+      }
       for(const item of order.items)card.append(node('p',item.qty+' × '+item.name+' · '+item.price));
       if(order.address)card.append(node('p','Teslimat · '+order.address));
       if(order.tracking)card.append(node('p','Kargo · '+order.carrier+' · '+order.tracking));
@@ -5453,7 +5511,7 @@ function operatorUI(mountBlog){
     const verbs={scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
-      'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',
+      'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
       threshold:'Stok sınırını değiştirdi',confirm:'Onayladı',complete:'Tamamladı',cancel:'İptal etti',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
       'return-decline':'İadeyi reddetti','return-receive':'İade ürününü aldı','return-record':'Harici geri ödeme kaydı ekledi'};
@@ -5650,6 +5708,12 @@ function operatorUI(mountBlog){
         }
       }
       if(r.payment)item.append(el('b',labels[r.payment]+' · '+(r.amount/100).toFixed(2)+' TL'));
+      if(r.pricing){
+        const {subtotal,code,discount,total}=r.pricing;
+        const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+        if(code)item.append(el('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        item.append(el('strong','Toplam '+money(total)));
+      }
       for(const row of JSON.parse(r.items))item.append(el('p',row.qty+' × '+row.name+' · '+row.price));
       item.append(el('p',r.message),el('small',r.id),el('br',''));
       if(r.returnRequest)item.append(returnPanel(r));
@@ -5713,6 +5777,28 @@ function operatorUI(mountBlog){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
+      $('coupons').hidden=!data.coupons;
+      if(data.coupons){
+        const form=$('newCoupon');
+        if(body?.command==='coupon')form.reset();
+        form.onsubmit=e=>{
+          e.preventDefault();
+          refresh({command:'coupon',id:$('couponCode').value.trim().toUpperCase(),percent:Number($('couponPercent').value)});
+        };
+        const list=$('couponList');
+        if(list.dataset.state!==JSON.stringify(data.coupons)){
+          list.dataset.state=JSON.stringify(data.coupons);
+          list.replaceChildren();
+          if(!data.coupons.length)list.append(el('p','Etkin indirim kodu yok.'));
+          for(const {code,percent} of data.coupons){
+            const row=el('p',code+' · %'+percent+' ');
+            row.append(control('Kodu kapat',()=>{
+              if(confirm(code+' kalıcı olarak kapatılsın mı?'))refresh({command:'retire',id:code});
+            }));
+            list.append(row);
+          }
+        }
+      }
       const writer=data.user.role==='content';
       if(data.posts&&mountBlog){
         if(data.user.path)$('blogNew').hidden=true;
@@ -6076,6 +6162,11 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <details id="activity" hidden><summary>Panel işlem geçmişi</summary>
 <p>Son 50 başarılı değişiklik gösterilir. Görevli adının yanındaki kısa kod erişim kaydını belirtir.</p><ol id="events"></ol></details>
 <nav id="numbers" aria-label="Talep özeti"></nav>
+<details id="coupons" hidden><summary>İndirim kodları</summary>
+<p>Her kod kapatılana kadar tekrar kullanılabilir. Kapanan kod yeniden açılamaz. İndirim her ürünün birim fiyatına uygulanır.</p>
+<form class="tools" id="newCoupon"><label>Kod<input required id="couponCode" minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]{3,24}" placeholder="BAHAR15"></label>
+<label>İndirim yüzdesi<input required id="couponPercent" type="number" min="1" max="99"></label><button>Kod oluştur</button></form>
+<div id="couponList"></div></details>
 <details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><p>Stok, belirlediğin sınıra veya altına düştüğünde burada uyarı görünür. 0 yalnızca tükenenleri işaretler.</p>
 <div class="tools"><input id="stockSearch" type="search" placeholder="Ürün veya stok kodu" aria-label="Stokta ara">
 <select id="stockFilter" aria-label="Stok durumu"><option value="all">Tüm ürünler</option><option value="low">Azalanlar</option><option value="empty">Tükenenler</option><option value="ready">Stokta yeterli</option></select>
@@ -6131,6 +6222,36 @@ function visitor(products,connect){
     }catch{/* The server enforces stock even if the preview failed. */}
   }
   const catalog=Array.from(document.querySelectorAll('[data-buy]'));
+  const coupon=byId('coupon'),apply=byId('applyCoupon'),notice=byId('couponStatus');
+  let quote=null,requestNumber=0,checking=false;
+  const code=()=>coupon.value.trim().toUpperCase();
+  const signature=()=>JSON.stringify([code(),cartItems()]);
+  const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+  if(coupon){
+    coupon.oninput=()=>{quote=null;notice.textContent='';showCart();};
+    apply.onclick=async()=>{
+      if(quote){
+        coupon.value='';coupon.oninput();coupon.focus();return;
+      }
+      const ticket=++requestNumber,key=signature();
+      checking=true;showCart();notice.textContent='Kod kontrol ediliyor…';
+      try{
+        const res=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({kind:'orders',quote:true,coupon:code(),items:cartItems()})});
+        const result=await res.json();
+        if(ticket!==requestNumber||key!==signature())return;
+        if(!res.ok)notice.textContent=result.error;
+        else quote={...result,key};
+      }catch{notice.textContent='Kod kontrol edilemedi. Tekrar dene.';}
+      finally{
+        if(ticket===requestNumber){
+          checking=false;
+          if(key!==signature())notice.textContent='Sepet veya kod değişti. İndirimi yeniden uygula.';
+          showCart();
+        }
+      }
+    };
+  }
   function showCart(){
     const list=byId('basket');list.replaceChildren();
     let invalid=false,count=0;
@@ -6164,7 +6285,23 @@ function visitor(products,connect){
     byId('total').textContent=total.length&&total.every(n=>Number.isFinite(n)&&n>0)?
       'Toplam '+(total.reduce((a,b)=>a+b,0)/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}):'';
     if(!cart.size)list.append(el('li','Sepet boş.'));
-    byId('place').disabled=syncing||sending||invalid||!cart.size;
+    if(quote&&quote.key!==signature()){
+      quote=null;
+      notice.textContent=code()?'Sepet değişti. İndirimi yeniden uygula.':'';
+    }
+    if(quote){
+      notice.textContent=quote.code+' uygulandı.';
+      const summary=byId('total');
+      summary.replaceChildren();
+      for(const [label,value] of [['Ara toplam',money(quote.subtotal)],['İndirim · %'+quote.percent,'−'+money(quote.discount)],['Toplam',money(quote.total)]]){
+        const row=el('span',label);
+        row.append(el('span',value));summary.append(row);
+      }
+    }
+    apply.textContent=quote?'İndirimi kaldır':'İndirimi uygula';
+    coupon.disabled=sending;
+    apply.disabled=checking||syncing||sending||!code()||!cart.size;
+    byId('place').disabled=checking||syncing||sending||invalid||!cart.size||!!(code()&&!quote);
   }
   if(byId('basket')){
     if(connect){
@@ -6229,6 +6366,10 @@ function visitor(products,connect){
       if(kind==='orders'){
         if(sending||submit.disabled)return;
         payload.items=cartItems();
+        if(quote){
+          if(quote.key!==signature()){showCart();return;}
+          Object.assign(payload,{coupon:quote.code,expectedTotal:quote.total,expectedDiscount:quote.discount});
+        }
         if(account?.version!=null)payload.cartVersion=account.version;
         sending=true;showCart();
       }
@@ -6240,9 +6381,12 @@ function visitor(products,connect){
           if(kind==='orders'&&account&&info.cart){
             account.replace(info.cart,info.error);
             status.textContent='';
-          }else status.textContent=info.error;
+          }else status.textContent=kind==='orders'&&info.couponInvalid?'':info.error;
           if(res.status===409&&kind==='book')await slots();
-          if(kind==='orders')await refreshStock();
+          if(kind==='orders'){
+            if(quote&&info.couponInvalid){quote=null;notice.textContent=info.error;showCart();}
+            await refreshStock();
+          }
           return;
         }
         if(kind==='track'){
@@ -6268,7 +6412,7 @@ function visitor(products,connect){
           form.closest('section').append(iframe);iframe.scrollIntoView();
         }
         if(kind==='orders'){
-          cart.clear();
+          quote=null;notice.textContent='';cart.clear();
           if(account?.version!=null)account.complete();else persist();
           showCart();await refreshStock();
         }
@@ -6302,7 +6446,7 @@ function requestMarkup(s,hasProducts){
       </form>
     </details>
     <div class="forms">
-    ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
+    ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><strong id="total"></strong><label>İndirim kodu (isteğe bağlı)<input id="coupon" maxlength="24" autocomplete="off"></label><button type="button" id="applyCoupon">İndirimi uygula</button><span role="status" id="couponStatus"></span>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
     ${s.book?form('book',(s.tables?'Masa rezervasyonu':'Randevu')+' · '+s.duration+' dk',guests+'<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>',s.tables?'Rezervasyon talep et':'Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
@@ -6322,6 +6466,11 @@ const requestCSS=`
 button[data-buy]{scroll-margin-top:120px}button[data-favorite][hidden]{display:none}
 .requests button,button[data-buy],button[data-favorite]{font:inherit;font-weight:600;border:0;margin:10px 5px 0 0;padding:12px 18px;border-radius:10px;background:var(--a);color:var(--ink);cursor:pointer}
 .requests button:disabled{opacity:.5;cursor:default}
+#total{display:block;font-variant-numeric:tabular-nums}
+#total>span{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:4px 0;font-weight:400}
+#total>span:last-child{border-top:1px solid #8886;margin-top:6px;padding-top:10px;font-weight:700}
+#couponStatus{display:block;overflow-wrap:anywhere;margin:10px 0}
+#applyCoupon{min-height:44px;width:100%}
 #basket{padding-left:18px}#basket button{min-width:40px;min-height:40px;padding:4px 9px}button[data-buy]:disabled{opacity:.6;cursor:default}
 `;
 // Packaged only with the standalone Node server. No installer route on the site.

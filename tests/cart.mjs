@@ -18,7 +18,7 @@ function node(){
 }
 // Execute the shipped visitor script, keeping only sessionStorage between pages.
 async function visit(sessionStorage,units=4,shop=true){
-  const ids={basket:node(),place:node(),total:node(),'cart-count':node()};
+  const ids={coupon:{value:''},couponStatus:node(),applyCoupon:node(),basket:node(),place:node(),total:node(),'cart-count':node()};
   const buy={dataset:{buy:product.id,product:title}};
   const status=node(),events={},orders=[];
   const form={dataset:{kind:'orders'},querySelector:s=>s==='output'?status:ids.place,reset(){}};

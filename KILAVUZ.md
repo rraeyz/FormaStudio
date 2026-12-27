@@ -491,3 +491,13 @@ Mağaza bölümünde ürüne bir SKU verip **Varyant kopyası ekle** düğmesini
 Aynı bölümde aynı **Varyant grubu** adına sahip en az iki yayımlanmış ürün tek kartta görünür. Mevcut ürünlere aynı grup adını elle yazabilirsin. Bir ürünü ayırmak için grup adını temizle. JavaScript kapalıysa seçenekler ayrı kartlarda görünür. Stok takibi sunuculu mağazada SKU başına yapılır.
 
 [Telefonda ürün seçimi](docs/urun-varyanti.png)
+
+### Sunuculu mağazada indirim kodları
+
+Site sahibi veya yönetici hesabıyla **İndirim kodları** bölümünü aç. Örneğin BAHAR15 ve 15 girip **Kod oluştur** düğmesine bas. 3–24 karakterlik kodda Latin harfleri, rakam, kısa çizgi veya alt çizgi kullan. Oran 1 ile 99 arasında bir tam sayı olmalı. En fazla 100 kod aynı anda etkin olabilir.
+
+Kod, kapatılana kadar birden fazla siparişte kullanılabilir. **Kodu kapat** kalıcıdır. Eski siparişin tutarı korunur. Farklı bir oran için yeni kod oluştur.
+
+Müşteri sepette tek kod uygulayabilir. Tüm ürünlerin geçerli TL fiyatı olmalı. İndirim her birim için en yakın kuruşa yuvarlanır. Birim fiyat 1 kuruşun altına düşmez. İndirim toplamı sıfırsa kod uygulanmaz. Ürün veya miktar değişirse kodu yeniden uygula. Kodsuz devam etmek için alanı temizle.
+
+[Mobil sepet ve indirim](docs/indirim-kodu.png)

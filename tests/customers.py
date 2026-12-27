@@ -45,6 +45,9 @@ def order(page,email,guest=False,deliver=False):
     else:
         expect(form.locator('[name="email"]')).to_have_value(email)
     if deliver:
+        form.locator("#coupon").fill("KUPA10")
+        form.locator("#applyCoupon").click()
+        expect(form.locator("#couponStatus")).to_contain_text("KUPA10 uygulandı")
         form.get_by_label("Kayıtlı teslimat adresi").select_option(index=1)
     with page.expect_response(url+"/api/requests") as response:
         page.locator("#place").click()
@@ -106,6 +109,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         def basket(tab):
             return tab.request.get(url+"/api/customer?cart=1").json()["cart"]
         assert basket(a)["items"][0]["qty"]==1
+        assert a.request.post(url+"/api/admin",headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]},
+                              data={"command":"coupon","id":"KUPA10","percent":10}).ok
         ref_a = order(a,first,deliver=True)
         assert not basket(a)["items"]
         account(b,second,True)
@@ -292,6 +297,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).to_contain_text(ref_a)
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
         assert basket(a)["items"][0]["qty"]==2
+        expect(a.locator("#orders")).to_contain_text("KUPA10")
+        assert a.request.get(url+"/api/customer?page=1").json()["orders"][0]["pricing"]["total"]==117000
         expect(a.locator("#orders")).not_to_contain_text(ref_b)
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]

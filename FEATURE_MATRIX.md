@@ -147,3 +147,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Hesaba bağlı sepet — çalışıyor ve doğrulandı.** Sunuculu mağaza, iki profil, oturum ayrımı, eski sipariş reddi, yedek dönüşü ve yerel sahte ödeme sağlayıcısı. Canlı ödeme denenmedi.
 
 **Ürün varyantları — çalışıyor ve doğrulandı.** Bölüm bazında gruplama, arama ve renk filtresiyle uyumlu seçim, bağımsız fiyat ve stok. Otomatik renk ve beden kombinasyonu üretimi yok.
+
+**Yüzdelik indirim kodları — çalışıyor ve doğrulandı.** Yönetim paneli, misafir ve müşteri siparişi, geçmiş, yedekten dönüş ve yerel ödeme benzetimi. Takvim, kullanım kotası ve ürüne özel kampanyalar eksik.

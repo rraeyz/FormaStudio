@@ -101,6 +101,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Sunucu tabanlı dinamik koleksiyonlar ve sektör modülleri.
 - [x] Hesaba bağlı sepet, cihazlar arası sürüm kontrolü, misafir ayrımı ve ödeme kesintisinden dönüş.
 - [x] Ürün ayrıntıları, tek kartta varyant seçimi ve SKU bazında stok.
+- [x] Yüzdelik indirim kodları, yönetim yetkileri ve sipariş fiyat geçmişi.
 - [ ] Kampanya, kargo, vergi, kısmi iade ve simüle ödeme.
 
 ## P5 · Teslim

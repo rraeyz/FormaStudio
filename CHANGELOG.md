@@ -202,3 +202,7 @@ Giriş yapan müşterilerin sepeti sunucuda saklanır. İki cihaz farklı sürü
 ### Mağaza seçenekleri
 
 Aynı bölümdeki ürünler ortak varyant grubuyla tek kartta sunulabilir. Seçenek değişince fotoğraf, fiyat ve stok ilgili üründen gelir. Katman paneli seçilen varyantı önizlemede gösterir.
+
+### Yüzdelik indirim kodları
+
+Sunuculu mağazanın yönetim paneline kod oluşturma ve kapatma eklendi. Sepet indirim dökümünü gösteriyor. Yönetim paneli ve müşteri geçmişi sipariş sırasında kaydedilen tutarları kullanıyor.

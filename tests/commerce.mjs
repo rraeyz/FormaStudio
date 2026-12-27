@@ -15,7 +15,7 @@ function shop(paytr=false){
   p.pages[0].blocks[1].rows.forEach((r,i)=>Object.assign(r,{sku:'item'+i,stock:'1'}));
   return p;
 }
-async function launch(t,p,simulatePaid=false){
+async function launch(t,p,simulatePaid=false,expected=65000){
   const dir=mkdtempSync(join(tmpdir(),'forma-order-'));
   const origin='https://shop.example';
   const env={...process.env,PORT:'0',PUBLIC_ORIGIN:origin,PAYTR_KEY:'fake',PAYTR_ID:'99',PAYTR_SALT:'salt',PAYTR_MODE:simulatePaid?'live':'test',FORMA_ADMIN_KEY:'only-for-fixtures-'.repeat(3)};
@@ -24,7 +24,9 @@ async function launch(t,p,simulatePaid=false){
     const f=join(dir,name);mkdirSync(dirname(f),{recursive:true});writeFileSync(f,value);
   }
   writeFileSync(join(dir,'fake.mjs'),`global.fetch=async(url,{body})=>{
-    if(url!=='https://www.paytr.com/odeme/api/get-token'||body.get('test_mode')!=='${simulatePaid?'0':'1'}'||body.get('payment_amount')!=='65000')throw Error();
+    if(url!=='https://www.paytr.com/odeme/api/get-token'||body.get('test_mode')!=='${simulatePaid?'0':'1'}'||body.get('payment_amount')!=='${expected}')throw Error();
+    const basket=JSON.parse(Buffer.from(body.get('user_basket'),'base64'));
+    if(basket.reduce((sum,[,price,qty])=>sum+Math.round(Number(price)*100)*qty,0)!==${expected})throw Error();
     return {ok:true,json:async()=>({status:'success',token:'fake-token'})};
   }`);
   const proc=spawn(process.execPath,['--import','./fake.mjs','server.mjs'],{cwd:dir,env});
@@ -337,4 +339,36 @@ test('Varyant grubu projede kalır, yalnızca yayımlanan seçenekler eşleşir'
   const normalized=verifyProject(JSON.parse(JSON.stringify(p))).pages[0].blocks[1].rows;
   assert.equal(normalized[0].variantGroup.length,60);
   assert.equal(normalized[1].variantGroup,undefined);
+});
+
+test('Kupon yetkileri, kuruş yuvarlama, eski tutar ve kapanan kod',async t=>{
+  const p=shop(true);
+  Object.assign(p.pages[0].blocks[1].rows[0],{tag:'10,05 TL',stock:'4'});
+  const {admin,url,stock,notify}=await launch(t,p,false,1808);
+  const code='BAHAR10',create={command:'coupon',id:code,percent:10};
+  for(const role of ['operations','inventory']){
+    const {issued}=await (await admin({command:'grant',name:'Deneme',role})).json();
+    assert.equal((await admin(create,issued)).status,403);
+    assert.equal((await (await admin(null,issued)).json()).coupons,undefined);
+  }
+  assert.equal((await admin({...create,percent:100})).status,422);
+  assert.equal((await admin(create)).status,200);
+  const send=extra=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'orders',coupon:code,items:[{id:'item0',qty:2,minor:1}],...extra})});
+  const pricing={code,percent:10,subtotal:2010,discount:202,total:1808};
+  assert.deepEqual(await (await send({quote:true})).json(),pricing);
+  const details={name:'Alıcı',email:'test@example.test',phone:'5555555555',address:'Adres',expectedTotal:1808,expectedDiscount:202};
+  assert.equal((await send({...details,expectedTotal:1})).status,409);
+  assert.equal(stock()[0],4);
+  const res=await send(details);
+  assert.equal(res.status,201);
+  const {ref}=await res.json();
+  assert.equal((await notify(ref,'1808')).status,200);
+  assert.equal((await admin({command:'retire',id:code})).status,200);
+  assert.equal((await send(details)).status,409);
+  assert.equal((await admin(create)).status,409);
+  const {requests}=await (await admin()).json();
+  assert.equal(requests.length,1);
+  assert.deepEqual(requests[0].pricing,pricing);
+  assert.equal(requests[0].payment,'test');
 });
