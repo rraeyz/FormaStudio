@@ -578,3 +578,20 @@ test('Kart boyutları, konumu ve başlık aralığı tüm site paketlerinde koru
     assert.doesNotMatch(data,/bad-rule/);
   }
 });
+
+test('Kart kenar çizgisi ve odak halkası yalnızca izin verilen değerleri kullanır',()=>{
+  const p=fresh(0);
+  p.pages[0].blocks[1].rows[0].cardStyle={
+    base:{border:3,borderStyle:'double',focusRing:'contrast'},
+    tablet:{border:4,focusRing:'none'},phone:{borderStyle:'evil',focusRing:'dashed'}
+  };
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  const style=clean.pages[0].blocks[1].rows[0].cardStyle;
+  assert.deepEqual(structuredClone(style.phone),{focusRing:'dashed'});
+  assert.deepEqual(structuredClone(style.tablet),{border:4});
+  for(const html of [render(clean),siteEntries(clean).get('index.html')]){
+    assert.match(html,/border-width:4px;border-style:double/);
+    assert.match(html,/:focus-visible\{outline:3px dashed currentColor/);
+    assert.doesNotMatch(html,/border-style:evil/);
+  }
+});

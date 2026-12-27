@@ -9,7 +9,8 @@ function cardRules(block,id,limits){
     const {phone,tablet}=cardBreaks(row.cardBreaks||limits);
     const ranges={base:'',tablet:`(min-width:${phone+1}px) and (max-width:${tablet}px)`,phone:`(max-width:${phone}px)`};
     const selector='#'+id+' .rows>[data-row="'+index+'"]';
-    for(const [device,style] of Object.entries(cleanCardStyle(row.cardStyle))){
+    const styles=cleanCardStyle(row.cardStyle);
+    for(const [device,style] of Object.entries(styles)){
       const box=[],title=[],text=[],image=[];
       if(style.font){
         const family='font-family:'+fonts[style.font];
@@ -32,7 +33,9 @@ function cardRules(block,id,limits){
       if(style.color){box.push('color:'+style.color);text.push('opacity:1');}
       if(style.align)box.push('text-align:'+style.align);
       if(style.shadow)box.push('box-shadow:'+shadows[style.shadow]);
-      if(style.border!=null)box.push('border-width:'+style.border+'px','border-style:solid');
+      if(style.border!=null)box.push('border-width:'+style.border+'px');
+      if(style.borderStyle||style.border!=null)
+        box.push('border-style:'+(style.borderStyle||styles.base?.borderStyle||'solid'));
       if(style.stroke)box.push('border-color:'+style.stroke);
       if(style.title)title.push('font-size:'+style.title+'px');
       if(style.weight)title.push('font-weight:'+style.weight);
@@ -40,6 +43,12 @@ function cardRules(block,id,limits){
       if(style.leading)text.push('line-height:'+style.leading/100);
       const rule=(suffix,list)=>list.length?selector+suffix+'{'+list.join(';')+'}':'';
       let rules=rule('',box)+rule(' :is(h3,summary,figcaption)',title)+rule(' :is(p,blockquote)',text)+rule(' img',image);
+      if(style.focusRing){
+        const ring=style.focusRing==='contrast'
+          ?['outline:3px solid #101820','outline-offset:2px','box-shadow:0 0 0 2px #fff']
+          :['outline:3px '+style.focusRing+' currentColor','outline-offset:4px'];
+        rules+=rule(' :focus-visible',ring);
+      }
       if(style.hover){
         const active=':is(:hover,:focus-within)';
         const lift=style.hover==='lift';

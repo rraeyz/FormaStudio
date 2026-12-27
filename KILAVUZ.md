@@ -451,3 +451,11 @@ Kapsamı değiştirmek için **Rolü değiştir** bölümünde yine **İçerik g
 ### Biçimi kaydetmeden deneme
 
 **Öğe biçimi** içindeki geçerli değişiklikler seçili kartlarda hemen görünür. Geçersiz bir ölçü girersen tuval son geçerli biçimde kalır. **Vazgeç** ile kayıtlı biçime dön veya **Uygula** ile değişiklikleri tek işlemde kaydet. Öğe, sekme ya da biçim aralığını değiştirmeden önce korumak istediğin değişiklikleri uygula. Önizlemedeki geçici değerler dışa aktarılmaz.
+
+### Kart kenarları ve klavye odağı
+
+**Öğe biçimi** bölümünden **Kenar çizgisi** seç. Çift çizginin iki parçasını da görmek için kenar kalınlığını en az 3 piksel yap. Tablet veya telefonda yalnızca kalınlığı değiştirirsen ortak çizgi biçimi korunur. Sıfır piksel kenarı gizler.
+
+**Klavye odağı** karttaki bağlantı, düğme ve diğer etkileşimli öğelere Tab tuşuyla gelindiğinde görünür. Düz ve kesikli halkalar metin rengini izler. Açık ve koyu zeminler bir aradaysa **İki renkli** seçeneğini dene. Bir karttaki tüm kontrolleri indirilen HTML üzerinde Tab ile dolaşarak kontrol et.
+
+[Tablette iki renkli odak halkası](docs/kart-odagi.png)

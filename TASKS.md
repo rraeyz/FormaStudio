@@ -176,3 +176,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Kart ölçüsü, hizalama ve başlık aralığını kaydetme ve dışa aktarma.
 
 - [x] Kart stillerini uygulamadan deneme ve vazgeçme.
+
+- [x] Kart kenarlığı ve odak halkasını seçme, cihazlar arasında koruma.

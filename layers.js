@@ -353,6 +353,8 @@ function layerInspector(rows){
       fields.append(label);
     }
     for(const [key,title,options] of [
+      ['borderStyle','Kenar çizgisi',{solid:'Düz',dashed:'Kesikli',dotted:'Noktalı',double:'Çift'}],
+      ['focusRing','Klavye odağı',{solid:'Düz',dashed:'Kesikli',contrast:'İki renkli'}],
       ['placement','Kart konumu',{start:'Başta',center:'Ortada',end:'Sonda'}],
       ['align','Hizalama',{left:'Sol',center:'Orta',right:'Sağ'}],
       ['font','Yazı tipi',{sans:'Modern',serif:'Klasik',mono:'Teknik'}],

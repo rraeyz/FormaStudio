@@ -137,3 +137,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Kart boyutları — çalışıyor ve doğrulandı.** Cihaz başına ölçüler, konum, satır aralığı, yineleme ve bağımsız çıktılar.
 
 **Canlı kart biçimi — çalışıyor ve doğrulandı.** Geçici değişiklikler proje kaydından ayrıdır. Geçersiz alanlarda son geçerli görünüm korunur.
+
+**Kart kenarı ve klavye odağı — çalışıyor ve doğrulandı.** İndirilen HTML’de bağlantılar arasında Tab geçişi ve hareketi azaltma ayarı üç motorda sınandı.

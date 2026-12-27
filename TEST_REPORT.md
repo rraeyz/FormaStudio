@@ -317,3 +317,7 @@ Node 415/415 geçti. tests/owner.py Chromium, Firefox ve WebKit'te yeniden başl
 ### Kart önizlemesi
 
 Node 416/416 geçti. tests/inspector.py Chromium, Firefox ve WebKit'te iki kartın uygulanmadan 333 piksele geçtiğini, üçüncünün etkilenmediğini, 1300 pikselin reddini ve iptalde eski ölçünün geri geldiğini doğruladı. Proje JSON'u ve geri alma sayısı değişmedi. İndirilen HTML içinde geçici biçim işaretleri bulunmadı.
+
+### Kart kenarlığı ve klavye odağı
+
+417 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit üzerinde kayıt, geri alma, yeniden açma, kenarlık biçimi ve kalınlığını doğruladı. İndirilen HTML'de 390, 768 ve 1440 pikselde Tab ile ikinci bağlantıya geçildi. Telefon için kesikli, diğer ekranlar için iki renkli halka ve hareket azaltıldığında kartın sabit kaldığı doğrulandı. Chromium görüntüsü docs/kart-odagi.png içinde. Bu kontrol tam WCAG denetimi değildir.

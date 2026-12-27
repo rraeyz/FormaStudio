@@ -182,3 +182,7 @@ Ortak, tablet ve telefon için kartın en az yüksekliği, en fazla genişliği,
 ### Kart biçiminde canlı önizleme
 
 Kartların ölçüsünü, rengini ve yazı biçimini tuvalde deneyip Vazgeç ile eski haline dönebilirsin. Uygula düğmesi çoklu seçimi tek işlemde kaydeder.
+
+### Kart kenarları ve klavye odağı
+
+Kart kenarlıkları için düz, kesikli, noktalı ve çift çizgi seçenekleri eklendi. Kart içindeki kontrollerin klavye odağı ortak, tablet ve telefon aralıklarında ayrı seçilebilir.

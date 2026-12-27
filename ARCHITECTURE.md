@@ -171,3 +171,7 @@ cardBounds ve cleanCardStyle ölçüleri ve konumları doğrular. cardRules yaln
 ### Geçici kart biçimi
 
 Önizleme modunda engine.js her kart bölümünün kurallarını ayrı stil düğümünde üretir. layers.js aynı doğrulayıcı ve cardRules ile sadece seçili kartların bulunduğu bölümleri geçici olarak günceller. Seçim yenilenirken ve denetçiden ayrılırken özgün CSS geri konur. Kalıcı yazma yalnızca change üzerinden yapılır. Dışa aktarılan HTML bu düzenleme işaretlerini içermez.
+
+### Kart kenarlığı ve odak halkası
+
+cleanCardStyle yalnızca tanımlı borderStyle ve focusRing değerlerini kabul eder. cardRules odak biçimini kart içindeki :focus-visible öğesine uygular. Kartın üzerine gelindiğinde çalışan hareketten bağımsızdır. Eski projeler kalınlık belirtmişse düz çizgi korunur.

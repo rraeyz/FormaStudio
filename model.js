@@ -604,6 +604,8 @@ function cleanCardStyle(input){
     if(['start','center','end'].includes(raw.placement))out.placement=raw.placement;
     if(['left','center','right'].includes(raw.align))out.align=raw.align;
     if(['sans','serif','mono'].includes(raw.font))out.font=raw.font;
+    if(['solid','dashed','dotted','double'].includes(raw.borderStyle))out.borderStyle=raw.borderStyle;
+    if(['solid','dashed','contrast'].includes(raw.focusRing))out.focusRing=raw.focusRing;
     if(['none','lift','outline'].includes(raw.hover))out.hover=raw.hover;
     if(['none','soft','deep','hard'].includes(raw.shadow))out.shadow=raw.shadow;
     if(Object.keys(out).length)style[device]=out;

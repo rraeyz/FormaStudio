@@ -300,3 +300,7 @@ model.js, layers.js, engine.js, FormaStudio.html, tests/inspector.py, tests/site
 ## P2 · Canlı kart biçimi
 
 editor.js, layers.js, engine.js, FormaStudio.html, tests/inspector.py ve Türkçe belgeler güncellendi. Geçici değişiklikler önizleme stilinde tutuluyor. node build.mjs, node --test test.mjs tests/*.mjs (416) ve python tests/inspector.py (üç motor) geçti. Uygulanmamış değerler seçim değiştiğinde bırakılıyor. Sonraki adım P2 kart kenarlığı ve odak biçiminin cihaz bazında seçilmesi, klavye odağının görünürlüğü ve hareket azaltma denetimi.
+
+## P2 · Kenarlık ve klavye odağı
+
+model.js, engine.js, layers.js, FormaStudio.html, tests/site.mjs, tests/inspector.py, docs/kart-odagi.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (417) ve python tests/inspector.py (üç motor) geçti. Klavye odağı etkileşimli öğelerde görünür. Sonraki adım P2 kayıtlı kart biçimine bağlı örnekler, toplu güncelleme ve bağlantıyı ayırma.
