@@ -308,3 +308,7 @@ model.js, engine.js, layers.js, FormaStudio.html, tests/site.mjs, tests/inspecto
 ## P2 · Bağlı kart biçimleri
 
 model.js, layers.js, FormaStudio.html, tests/site.mjs, tests/linked_styles.py, .github/workflows/test.yml, docs/bagli-bicimler.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (418), python tests/linked_styles.py (üç motor) ve python tests/inspector.py (Chromium) geçti. Kapsam tek projedir. Sonraki adım P3 kart fotoğrafları için küçük ekran kopyası, fotoğraf değişiminde temizleme, dışa aktarma ve bağımsız doğrulama.
+
+## P3 · Mobil kart fotoğrafları
+
+editor.js, engine.js, model.js, FormaStudio.html, tests/site.mjs, tests/media.py ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (419) ve python tests/media.py (üç motor) geçti. Tek dosyalı HTML iki görseli içerir. AVIF kodlama açık iş. Sonraki adım P4 mağazada oturum açmış müşterinin sepetini SQLite ile cihazlar arasında saklamak, misafir sepetini ayrı tutmak ve sipariş sonrası temizliği sınamak.

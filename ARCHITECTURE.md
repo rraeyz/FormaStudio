@@ -179,3 +179,7 @@ cleanCardStyle yalnızca tanımlı borderStyle ve focusRing değerlerini kabul e
 ### Bağlı kart biçimleri
 
 İlk bağlantı oluşturulurken biçime rastgele bir kimlik atanır. Ad aynı olsa bile farklı biçimler karışmaz. Kartta cardPresetId ile birlikte son geçerli cardStyle ve cardBreaks saklanır. assignLayers bağlantıları doğrular ve geçerli değerleri eşler. Bulunamayan kaynaklar son görünümle bağımsız kalır. Eski, kimliksiz kayıtlı biçimler desteklenir. Biçim adı ve kimliği yayınlanan kartın HTML veya CSS çıktısına eklenmez.
+
+### Kart fotoğrafı kaynakları
+
+İsteğe bağlı mobileImage alanı ana fotoğrafla birlikte doğrulanır. Kart veya site sınırı picture ve source media ile uygulanır. Varsayılan img kaynağı büyük fotoğraftır. siteEntries aynı görseli tek dosyaya yazar. Fotoğraf seçme, kırpma ve silme işlemleri eski kopyayı kaldırır.

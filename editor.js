@@ -280,27 +280,41 @@ function scaledPhoto(image,limit){
   if(!validImage(encoded))throw Error();
   return encoded;
 }
-function mobileCoverControl(){
+function mobilePhotoControl(index=null){
+  const card=index!==null;
+  const source=q=>card?q.blocks[selected].rows[index]:q;
   const group=el('div'),status=el('p');
   status.setAttribute('role','status');
-  const create=button('Kapaktan mobil kopya oluştur',async()=>{
+  if(card&&source(sheet()).mobileImage){
+    const row=source(sheet());
+    const limit=cardBreaks(row.cardBreaks||current().siteBreaks).phone;
+    const saved=Math.round((1-row.mobileImage.length/row.image.length)*100);
+    group.append(el('p',limit+' px ve altında mobil kopya'+(saved>0?' · %'+saved+' daha küçük':'')),
+      button('Mobil kopyayı kaldır',()=>change((p,q)=>delete source(q).mobileImage),'wide'));
+    return group;
+  }
+  const create=button(card?'Kart için mobil kopya oluştur':'Kapaktan mobil kopya oluştur',async()=>{
     const original=sheet();
     const image=new Image();
-    image.src=original.image;
+    const target=source(original);
+    image.src=target.image;
     create.disabled=true;
     status.textContent='Mobil kopya hazırlanıyor…';
     try{
       await image.decode();
       if(!group.isConnected||sheet()!==original)return;
       if(Math.max(image.width,image.height)<=960){
-        status.textContent='Kapak zaten 960 piksel veya daha küçük.';return;
+        status.textContent='Görsel zaten 960 piksel veya daha küçük.';return;
       }
       const copy=scaledPhoto(image,960);
-      if(copy.length>=original.image.length){
-        status.textContent='Küçültülen dosya daha az yer kaplamadığı için ana kapak korundu.';return;
+      if(copy.length>=target.image.length){
+        status.textContent='Küçültülen dosya daha az yer kaplamadığı için ana görsel korundu.';return;
       }
-      change((p,q)=>{q.mobileImage=copy;q.mobileFocus=imageFocus(q.focus);});
-    }catch{status.textContent='Mobil kopya oluşturulamadı. Ayrı bir görsel seçebilirsin.';}
+      change((p,q)=>{
+        source(q).mobileImage=copy;
+        if(!card)q.mobileFocus=imageFocus(q.focus);
+      });
+    }catch{status.textContent='Mobil kopya oluşturulamadı.';}
     finally{create.disabled=false;}
   },'wide');
   group.append(create,status);
@@ -398,7 +412,7 @@ function heroFields(){
       property('Görsel açıklaması','alt','page'),
       select('Masaüstü odağı',imageFocus(sheet().focus),focusOptions,v=>change((p,q)=>q.focus=v)),
       picture('Mobil kapak (isteğe bağlı)',sheet().mobileImage,v=>change((p,q)=>q.mobileImage=v)),
-      ...(!sheet().mobileImage?[mobileCoverControl()]:[]),
+      ...(!sheet().mobileImage?[mobilePhotoControl()]:[]),
       select('Mobil odak',pageOptions(sheet()).mobileFocus,focusOptions,v=>change((p,q)=>q.mobileFocus=v)),
       el('p','680 piksel ve altında mobil kapak kullanılır. Ayrı fotoğraf seçmezsen ana görsel kullanılır. İki görsel de aynı açıklamayı paylaşır.')
     ]:[])];
@@ -673,7 +687,7 @@ function blockPanel(p,q){
     up.disabled=bounds[i].first;down.disabled=bounds[i].last;
     card.append(el('h3','Öğe '+(i+1)),rowField('tag',labels[0]||'Etiket'),
       rowField('title',labels[1]||'Başlık'),rowField('body',labels[2]||'Açıklama','area'),
-      picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;item.rows[i].alt=alt;item.rows[i].focus='center center';}),()=>sheet().blocks[selected].rows[i].alt));
+      picture('Fotoğraf',r.image,(v,alt='')=>edit(item=>{item.rows[i].image=v;delete item.rows[i].mobileImage;item.rows[i].alt=alt;item.rows[i].focus='center center';}),()=>sheet().blocks[selected].rows[i].alt));
     if(b.kind==='articles'){
       const post=el('details','','options');
       post.append(el('summary','Yazı ayrıntıları'),el('p','Yukarıdaki yazı liste özetidir. Tam metin girersen ZIP paketinde ayrı bir sayfa oluşur. Paragraflar arasında boş satır bırak.'),
@@ -710,7 +724,7 @@ function blockPanel(p,q){
       rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     }
-    if(r.image)card.append(rowField('alt','Görsel açıklaması'),
+    if(r.image)card.append(mobilePhotoControl(i),rowField('alt','Görsel açıklaması'),
       select('Fotoğraf odağı',imageFocus(r.focus),focusOptions,v=>edit(item=>item.rows[i].focus=v)));
     card.append(field('Dış bağlantı veya ödeme sayfası (HTTPS)',r.link||'',v=>edit(item=>item.rows[i].link=v,'link'+i),'url'),
       field('Bağlantı metni',r.action||'',v=>edit(item=>item.rows[i].action=v,'action'+i)),

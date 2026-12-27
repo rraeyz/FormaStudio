@@ -108,10 +108,12 @@ function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
-    const {span,offset,link,action,illustration}=itemOptions(r);
+    const {span,offset,link,action,illustration,mobileImage}=itemOptions(r);
     const direct=link?`<a class="direct" rel="noopener noreferrer" href="${esc(link)}">${esc(action||'Ayrıntılar')} ${directionIcon}</a>`:'';
     const tag=esc(r.tag),title=esc(kind==='shop'?productName(r):r.title),copy=esc(r.body);
-    const photo=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
+    const fullPhoto=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
+    const photo=fullPhoto&&mobileImage?
+      `<picture style="display:contents"><source media="(max-width:${cardBreaks(r.cardBreaks||p.siteBreaks).phone}px)" srcset="${mobileImage}">${fullPhoto}</picture>`:fullPhoto;
     const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
     const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');

@@ -190,3 +190,7 @@ Kart kenarlıkları için düz, kesikli, noktalı ve çift çizgi seçenekleri e
 ### Bağlı kart biçimleri
 
 Kayıtlı kart biçimlerini farklı sayfalardaki kartlara bağlayabilir, bir örnekten topluca güncelleyebilir ve görünümü koruyarak bağlantıyı ayırabilirsin.
+
+### Mobil kart fotoğrafları
+
+Kart görselleri için 960 piksellik isteğe bağlı kopya oluşturma, tahmini boyut farkı ve ekran genişliğine göre görsel seçimi eklendi.

@@ -469,3 +469,9 @@ Bir örnek kartın görünümünü düzenleyip **Uygula** düğmesine bas. O kar
 **Bağı ayır** görünümü korur. Bağlı kartın biçimini ya da ekran sınırlarını elle değiştirmek de bağlantıyı ayırır. Biçimi silersen kartlar son görünümlerini korur. Bağlantılar yalnızca aynı proje içinde çalışır.
 
 [Kayıtlı biçimler paneli](docs/bagli-bicimler.png)
+
+### Kart fotoğrafını telefon için küçültme
+
+**Bölümler** menüsünde bir kartın bulunduğu bölümü aç. Fotoğraf ekledikten sonra **Kart için mobil kopya oluştur** düğmesini kullan. Uzun kenarı 960 pikseli geçen görsellerden daha küçük bir dosya üretilebilirse kopya kaydedilir. Karttaki açıklama ve odak iki boyutta da kullanılır. Telefon sınırı kartın ekran ayarından, yoksa sitenin ayarından gelir. Varsayılan sınır 680 pikseldir.
+
+**Mobil kopyayı kaldır** ile yalnızca ek boyutu silersin. Ana fotoğrafı değiştirmek veya kırpmak önceki mobil kopyayı kaldırır. Yeni fotoğraf için kopyayı tekrar oluşturabilirsin. Tek HTML iki boyutu da içerir. Ayrı görsel dosyalarının ekran genişliğine göre yüklenmesi için ZIP çıktısını kullan.

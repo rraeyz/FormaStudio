@@ -624,7 +624,8 @@ function cleanCardStyle(input){
 function itemOptions(r){
   const frames=Array.isArray(r.frames)&&r.frames.length>=2&&r.frames.length<=36&&r.frames.every(f=>typeof f==='string'&&validImage(f))?r.frames:[];
   const details=Object.fromEntries(['subcategory','shade','size'].map(k=>[k,typeof r[k]==='string'?r[k].trim().slice(0,80):'']));
-  return {...box(r),...(r.cardBreaks?{cardBreaks:cardBreaks(r.cardBreaks)}:{}),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
+  const mobile=r.image&&typeof r.mobileImage==='string'&&validImage(r.mobileImage)?{mobileImage:r.mobileImage}:{};
+  return {...box(r),...mobile,...(r.cardBreaks?{cardBreaks:cardBreaks(r.cardBreaks)}:{}),cardStyle:cleanCardStyle(r.cardStyle),frames,...details,category:typeof r.category==='string'?r.category:'',badge:typeof r.badge==='string'?r.badge:'',illustration:typeof r.illustration==='string'&&Object.hasOwn(cardArt,r.illustration)?r.illustration:'auto',focus:imageFocus(r.focus),sku:typeof r.sku==='string'?r.sku:'',stock:typeof r.stock==='string'?r.stock:'',link:safeLink(r.link),action:typeof r.action==='string'?r.action:'',hidden:r.hidden===true};
 }
 const weekdays=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const durations=[15,30,45,60,90,120];

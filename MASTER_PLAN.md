@@ -78,7 +78,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] 24 sektörde üçer başlangıç, grup filtresi ve telefon önizlemesi.
 - [x] Bağımsız kapak ve alt bilgi kilitleri.
 - [x] AVIF fotoğraf içe aktarma ve küçük mobil kapak oluşturma.
-- [ ] AVIF kodlama ve kartlarda birden çok çözünürlük.
+- [x] Kart fotoğraflarında isteğe bağlı mobil kopya ve ekran sınırına göre kaynak seçimi.
+- [ ] AVIF kodlama.
 
 ## P4 · İşletme
 - [x] Ürün kartında teknik bilgiler, bakım ve teslimat.

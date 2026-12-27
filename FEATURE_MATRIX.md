@@ -141,3 +141,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Kart kenarı ve klavye odağı — çalışıyor ve doğrulandı.** İndirilen HTML’de bağlantılar arasında Tab geçişi ve hareketi azaltma ayarı üç motorda sınandı.
 
 **Bağlı kart biçimleri — çalışıyor ve doğrulandı.** Çoklu uygulama, proje genelinde güncelleme, bağımsız kopya, ayırma, silme, yedekten dönüş. Projeler arası bağlantı yok.
+
+**Mobil kart fotoğrafları — çalışıyor ve doğrulandı.** 960 piksel ve ana görsel arasında kaynak seçimi. AVIF girişi destekleniyor. AVIF çıktı kodlayıcısı eklenmedi.

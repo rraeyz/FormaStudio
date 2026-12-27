@@ -628,3 +628,23 @@ test('Bağlı biçim tüm sayfalara yayılır, silinince görünüm korunur',()=
   assert.equal(row.cardPresetId,undefined);
   assert.equal(row.cardStyle.base.radius,23);
 });
+
+test('Mobil kart fotoğrafı ekran sınırını izler ve paketlerde ayrı dosya olur',()=>{
+  const p=fresh(0),row=p.pages[0].blocks[1].rows[0];
+  const [main,mobile]=['bWFpbg==','bW9iaWxl'].map(v=>'data:image/webp;base64,'+v);
+  Object.assign(row,{image:main,mobileImage:mobile,alt:'Atölye'});
+  p.siteBreaks={phone:550,tablet:900};
+  assert.ok(render(p).includes('media="(max-width:550px)" srcset="'+mobile+'"'));
+  row.cardBreaks={phone:490,tablet:910};
+  const copy=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.equal(copy.pages[0].blocks[1].rows[0].mobileImage,mobile);
+  const files=siteEntries(copy),html=files.get('index.html');
+  const [,small,large]=html.match(/media="\(max-width:490px\)" srcset="([^"]+)"><img loading="lazy" src="([^"]+)"/);
+  assert.notEqual(small,large);
+  for(const path of [small,large])assert.ok(files.has(path));
+  row.image='';
+  assert.equal(verifyProject(p).pages[0].blocks[1].rows[0].mobileImage,undefined);
+  row.image=main;row.mobileImage='https://invalid.example/bad';
+  assert.equal(verifyProject(p).pages[0].blocks[1].rows[0].mobileImage,undefined);
+  assert.ok(!render(p).includes(row.mobileImage));
+});
