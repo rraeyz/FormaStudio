@@ -344,3 +344,7 @@ service.js, FormaStudio.html, tests/customers.py, tests/return_limit.py, .github
 ## P4 · Kampanya takvimi
 
 service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, docs/kampanya.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (424) ve python tests/coupons.py üç motorda geçti. Zaman dilimi Türkiye, kodlar tekrar kullanılabilir. Sonraki adım P0 tarayıcı kota sınırında IndexedDB yazma ve kurtarma denemesi.
+
+## P0 · Depolama kotası
+
+tests/quota.py, .github/workflows/test.yml ve Türkçe belgeler güncellendi. Chromium üzerinde python tests/quota.py ve python tests/recovery.py geçti. Kota sadece geçici profilin yerel test adresi için tanımlanıyor. Sonraki adım standart taşınabilir paketi büyütmeden AVIF çıktısı üretmek.

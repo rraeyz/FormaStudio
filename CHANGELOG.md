@@ -226,3 +226,7 @@ Müşteri siparişindeki ürünleri ve iade edeceği adetleri seçebilir. Seçim
 ### Planlı indirimler
 
 İndirim kodlarına başlangıç, bitiş ve sepet alt sınırı eklendi. Süresi dolan kodlar açık sepetlerde de yeniden kontrol edilir.
+
+### Depolama kotası
+
+Chromium testlerine, sınırlı bir test adresinde IndexedDB kaydı reddedildiğinde önceki veriyi, JSON yedeğini ve yeniden kaydı doğrulayan senaryo eklendi.

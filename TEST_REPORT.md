@@ -373,3 +373,7 @@ tests/return_limit.py önceki selection sütunu bulunmayan tabloyla yerel sunucu
 ### Kampanya sınırları
 
 424 Node testi geçti. Kontrollü sunucu saati ile başlangıç öncesi, tam başlangıç, bitiş öncesi ve bitiş anı sınandı. Eski sepetin siparişi reddedildi, stok değişmedi. Alt sınıra eşit ve bir kuruş eksik sepetler denendi. tests/coupons.py Chromium, Firefox ve WebKit ile 320, 390, 768 ve 1440 pikselde geçti. [Mobil panel](docs/kampanya.png)
+
+### Tarayıcı kotası
+
+.venv/bin/python tests/quota.py ve .venv/bin/python tests/recovery.py Chromium ile geçti. Ayrı profilde ilk kayıt yapıldıktan sonra tarayıcı yeniden açıldı ve test adresi için 131.072 bayt kota tanımlandı. Bu sınırı aşan JPEG nedeniyle IndexedDB yazmayı reddetti. Önceki marka korundu. Yeni marka ve JPEG kaydedilmeden JSON olarak indirildi. Sınır kaldırılınca kayıt tekrarı ve yenileme sonrası görselin tam eşleşmesi doğrulandı. Fiziksel disk ve telefon denenmedi.

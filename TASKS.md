@@ -198,3 +198,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Sipariş satırlarıyla doğrulanan iade adedi ve yönetim panelinde kısmi başvuru görünümü.
 
 - [x] Türkiye saatiyle planlanmış indirim kodları ve asgari sepet tutarı.
+
+- [x] Tarayıcı tarafından uygulanan depolama kotasında JSON kurtarma ve kayıt tekrarı.

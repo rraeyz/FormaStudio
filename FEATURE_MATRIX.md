@@ -159,3 +159,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Ürün bazında iade başvurusu — çalışıyor ve doğrulandı.** Hesap sahibi tamamlanmış sipariş için tek talepte birden çok ürün ve adet seçebilir. Aynı sipariş için ikinci başvuru ve misafir başvurusu desteklenmiyor.
 
 **Planlanmış indirim kodları — çalışıyor ve doğrulandı.** Tarih aralığı, alt sınır, süresi dolan kodun reddi. Ürün bazında kampanya ve kullanım kotası açık.
+
+**IndexedDB kota sınırı — Chromium üzerinde doğrulandı.** 128 KiB sınırında tarayıcı işlemi reddetti. Fiziksel disk doldurulmadı.
