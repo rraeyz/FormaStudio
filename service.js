@@ -513,6 +513,8 @@ async function runService(){
       sku TEXT PRIMARY KEY REFERENCES inventory(sku) ON DELETE CASCADE,
       threshold INTEGER NOT NULL CHECK(threshold BETWEEN 0 AND 9999999));
     CREATE TABLE IF NOT EXISTS payments (ref TEXT PRIMARY KEY, oid TEXT UNIQUE, amount INTEGER, mode TEXT, state TEXT, expires INTEGER, address TEXT, phone TEXT);`);
+  if(!db.prepare('PRAGMA table_info(order_returns)').all().some(column=>column.name==='selection'))
+    db.exec('ALTER TABLE order_returns ADD COLUMN selection TEXT');
   for(const product of products.values()){
     if(product.stock!=null)db.prepare('INSERT OR IGNORE INTO inventory VALUES(?,?)').run(product.id,product.stock);
   }
@@ -654,7 +656,8 @@ async function runService(){
       if(!request?.received||request.recorded)return false;
       const pricing=orderPricing(id);
       if(pricing){
-        const balance=pricing.total-refunded.get(id).amount;
+        const limit=request.selection?JSON.parse(request.selection).limit:pricing.total;
+        const balance=limit-refunded.get(id).amount;
         if(!Number.isSafeInteger(amount)||amount<1||amount>balance||remaining!==balance)return false;
         if(!db.prepare('INSERT OR IGNORE INTO refund_entries VALUES(?,?,?,?)').run(id,note.trim(),amount,now).changes)return false;
         if(amount<balance)return true;
@@ -696,7 +699,10 @@ async function runService(){
       if(row.kind==='orders')row.pricing=orderPricing(row.id);
       if(config.customers&&row.kind==='orders'){
         row.returnRequest=returnById.get(row.id);
-        if(row.returnRequest)row.returnRequest.refunds=refunds.all(row.id);
+        if(row.returnRequest){
+          row.returnRequest.refunds=refunds.all(row.id);
+          if(row.returnRequest.selection)row.returnRequest.selection=JSON.parse(row.returnRequest.selection);
+        }
       }
       if(row.kind==='book')row.moves=moves.all(row.id);
     }
@@ -1194,7 +1200,7 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
     CREATE INDEX IF NOT EXISTS customer_orders_owner ON customer_orders(customer)`);
   const auth=betterAuth(options),handle=toNodeHandler(auth);
   const history=db.prepare(`SELECT r.id,r.created,r.status,r.items,
-    (SELECT sum(amount) FROM refund_entries WHERE ref=r.id) AS refunded,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
+    (SELECT sum(amount) FROM refund_entries WHERE ref=r.id) AS refunded,t.selection,t.reason,t.requested,t.decision,t.response,t.decided,t.received,t.recorded,s.carrier,s.tracking,p.state AS payment,coalesce(p.address,a.address) AS address
     FROM customer_orders c JOIN requests r ON r.id=c.ref LEFT JOIN order_returns t ON t.ref=r.id
     LEFT JOIN shipments s ON r.id=s.ref LEFT JOIN payments p ON r.id=p.ref
     LEFT JOIN delivery a ON a.ref=r.id
@@ -1276,10 +1282,24 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
     if(path==='/api/customer/return'){
       if(typeof id!=='string'||typeof data.reason!=='string'||!data.reason.trim()||data.reason.length>500)
         return json(422,{error:'İade nedenini en fazla 500 karakterle yaz.'});
-      const result=db.prepare(`INSERT INTO order_returns(ref,reason,requested)
-        SELECT r.id,?,? FROM customer_orders c JOIN requests r ON r.id=c.ref
+      const order=db.prepare(`SELECT r.items FROM customer_orders c JOIN requests r ON r.id=c.ref
+        WHERE c.customer=? AND c.ref=? AND r.kind='orders' AND r.status='complete'`).get(owner,id);
+      if(!order)return json(409,{error:'Sipariş durumunu yenile.'});
+      const lines=JSON.parse(order.items);
+      const quantities=data.quantities===undefined?lines.map(line=>line.qty):data.quantities;
+      if(!Array.isArray(quantities)||quantities.length!==lines.length||!quantities.some(q=>q>0)||
+        quantities.some((q,i)=>!Number.isInteger(q)||q<0||q>lines[i].qty))
+        return json(422,{error:'İade edilecek ürün adetlerini kontrol et.'});
+      const partial=quantities.some((q,i)=>q!==lines[i].qty);
+      const pricing=orderPricing(id);
+      if(partial&&!pricing)return json(422,{error:'Tutarı saklanmamış siparişler yalnızca tümüyle iade edilebilir.'});
+      const selected=lines.map(({name,minor,netMinor},i)=>({name,qty:quantities[i],unit:netMinor??minor})).filter(item=>item.qty);
+      const selection=partial?JSON.stringify({items:selected.map(({name,qty})=>({name,qty})),
+        limit:selected.reduce((sum,item)=>sum+item.unit*item.qty,0)}):null;
+      const result=db.prepare(`INSERT INTO order_returns(ref,reason,requested,selection)
+        SELECT r.id,?,?,? FROM customer_orders c JOIN requests r ON r.id=c.ref
         WHERE c.customer=? AND c.ref=? AND r.kind='orders' AND r.status='complete'
-        ON CONFLICT(ref) DO NOTHING`).run(data.reason.trim(),new Date().toISOString(),owner,id);
+        ON CONFLICT(ref) DO NOTHING`).run(data.reason.trim(),new Date().toISOString(),selection,owner,id);
       return result.changes?json(201,{ok:true}):json(409,{error:'Talep oluşturulamadı. Sipariş durumunu yenile.'});
     }
     if(path==='/api/customer/favorite'){
@@ -1341,7 +1361,7 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing)
       if(!Number.isSafeInteger(page)||page<1||page>1000000)return json(400,{error:'Sayfa numarasını kontrol et.'});
       const rows=history.all(id,(page-1)*20);
       result.more=rows.length>20;
-      result.orders=rows.slice(0,20).map(row=>({...row,pricing:orderPricing(row.id),items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
+      result.orders=rows.slice(0,20).map(row=>({...row,selection:row.selection?JSON.parse(row.selection):null,pricing:orderPricing(row.id),items:JSON.parse(row.items).map(({name,qty,price})=>({name,qty,price}))}));
     }
     return json(200,result);
   }
@@ -1555,22 +1575,49 @@ function customerUI(){
         const state=order.recorded?'Mağaza geri ödeme kaydı ekledi':order.refunded?'Kısmi geri ödeme kaydı eklendi':order.received?'Ürün mağazaya ulaştı':
           order.decision==='accept'?'İade kabul edildi':order.decision==='decline'?'İade reddedildi':'İade inceleniyor';
         card.append(node('strong',state),node('p','İade nedeni · '+order.reason));
+        if(order.selection){
+          card.append(node('strong','İade talebindeki ürünler'));
+          for(const item of order.selection.items)card.append(node('p',item.qty+' × '+item.name));
+        }
         if(order.refunded)card.append(node('p','Kaydedilen geri ödeme · '+(order.refunded/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'})));
         if(order.response)card.append(node('p','Mağaza yanıtı · '+order.response));
       }else if(order.status==='complete'){
         const box=node('details',''),label=node('label','İade nedeni'),reason=node('textarea','');
         const submit=node('button','İade talebini gönder');
+        box.append(node('summary','İade talebi oluştur'),node('p','Sipariş başına tek talep oluşturabilirsin. Geri ödeme ayrıca yapılır.'));
+        const inputs=[];
+        if(order.pricing){
+          box.append(node('p','İade etmeyeceğin ürünlere 0 yaz. Kısmi iadede kargo hariç indirimli ürün tutarı esas alınır.'));
+          for(const item of order.items){
+            const field=node('label',item.name+' · İade adedi (en fazla '+item.qty+')'),input=node('input','');
+            input.type='number';input.min='0';input.max=String(item.qty);input.value=String(item.qty);
+            input.required=true;input.inputMode='numeric';inputs.push(input);field.append(input);box.append(field);
+          }
+        }else box.append(node('p','Talep tüm siparişi kapsar.'));
         reason.maxLength=500;reason.required=true;label.append(reason);
         submit.type='button';
-        submit.onclick=()=>run(async()=>{
-          if(!reason.value.trim())throw Error('İade nedeni gerekli.');
-          const res=await fetch('/api/customer/return',{method:'POST',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({customer:customer.id,id:order.id,reason:reason.value})});
-          if(!res.ok)throw Error((await res.json()).error||'İade talebi gönderilemedi.');
-          await load(page);
-          return 'İade talebi kaydedildi.';
-        });
-        box.append(node('summary','İade talebi oluştur'),node('p','Talep tüm siparişi kapsar. Geri ödeme mağaza tarafından ayrıca yapılır.'),label,submit);
+        const clearError=()=>inputs[0]?.setCustomValidity('');
+        inputs.forEach(input=>input.oninput=clearError);
+        reason.oninput=()=>reason.setCustomValidity('');
+        submit.onclick=()=>{
+          clearError();
+          if(inputs.some(input=>!input.reportValidity()))return;
+          const quantities=inputs.length?inputs.map(input=>input.valueAsNumber):undefined;
+          if(quantities&&!quantities.some(q=>q>0)){
+            inputs[0].setCustomValidity('En az bir ürün seç.');
+            inputs[0].reportValidity();return;
+          }
+          reason.setCustomValidity(reason.value.trim()?'':'İade nedeni gerekli.');
+          if(!reason.reportValidity())return;
+          run(async()=>{
+            const res=await fetch('/api/customer/return',{method:'POST',headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({customer:customer.id,id:order.id,reason:reason.value,quantities})});
+            if(!res.ok)throw Error((await res.json()).error||'İade talebi gönderilemedi.');
+            await load(page);
+            return 'İade talebi kaydedildi.';
+          });
+        };
+        box.append(label,submit);
         card.append(box);
       }
       $('orders').append(card);
@@ -1992,10 +2039,14 @@ function operatorUI(mountBlog){
     const t=r.returnRequest,box=el('section','');
     box.className='return-panel';
     const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
-    const remaining=r.pricing?r.pricing.total-t.refunds.reduce((sum,row)=>sum+row.amount,0):null;
+    const remaining=r.pricing?(t.selection?.limit??r.pricing.total)-t.refunds.reduce((sum,row)=>sum+row.amount,0):null;
     let amountField;
     const event=(title,time)=>box.append(el('p',title+' · '+new Date(time).toLocaleString('tr-TR')));
     box.append(el('strong','İade talebi'),el('p',t.reason));
+    if(t.selection){
+      box.append(el('strong','Kısmi iade · '+money(t.selection.limit)));
+      for(const line of t.selection.items)box.append(el('p',line.qty+' × '+line.name));
+    }else box.append(el('p','Tüm sipariş'));
     event('Başvuru',t.requested);
     const note=el('input','');
     function field(){
@@ -2033,7 +2084,7 @@ function operatorUI(mountBlog){
       if(t.received)event('Ürün teslim alındı',t.received);
       for(const entry of t.refunds)event('Harici geri ödeme kaydı · '+money(entry.amount)+' · '+entry.receipt,entry.recorded);
       if(t.recorded){
-        if(t.refunds.length)box.append(el('strong','Sipariş tutarının tamamı kaydedildi.'));
+        if(t.refunds.length)box.append(el('strong',t.selection?'Seçilen ürünlerin tutarı kaydedildi.':'Sipariş tutarının tamamı kaydedildi.'));
         else event('Harici geri ödeme kaydı · '+t.receipt,t.recorded);
       }else if(t.received){
         if(remaining!=null){

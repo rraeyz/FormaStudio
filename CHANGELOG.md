@@ -218,3 +218,7 @@ Mağaza yöneticileri ürünlerin ve kargonun fiyatına dahil KDV oranlarını a
 ### Kısmi geri ödeme kaydı
 
 Teslim alınan iadelerde önceden yapılmış harici geri ödemeler ayrı ayrı kaydedilebilir. Yönetim paneli kalan tutarı, müşteri hesabı kaydedilen toplamı gösterir.
+
+### İadede ürün seçimi
+
+Müşteri siparişindeki ürünleri ve iade edeceği adetleri seçebilir. Seçimler hem hesap geçmişinde hem yönetim panelinde görünür. Kısmi başvurular için indirimi hesaba katan bir kayıt sınırı uygulanır.

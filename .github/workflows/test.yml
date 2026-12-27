@@ -52,6 +52,7 @@ jobs:
       - run: python tests/business.py
       - run: python tests/customers.py
       - run: python tests/cart_payment.py
+      - run: python tests/return_limit.py
       - run: FORMA_SETUP_CUSTOMERS=1 python tests/setup.py
       - run: python tests/owner.py
       - run: python tests/administrators.py

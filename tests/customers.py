@@ -37,6 +37,10 @@ def account(page,email,register):
 def order(page,email,guest=False,deliver=False):
     page.goto(url)
     page.locator("[data-buy]").first.click()
+    if email==second and not guest:
+        page.locator("[data-buy]").first.click()
+        page.locator("[data-buy]").nth(1).click()
+        expect(page.locator("#cart-count")).to_have_text("Sepet (3)")
     form = page.locator('form[data-kind="orders"]')
     if guest:
         expect(form).to_contain_text("Misafir olarak")
@@ -144,10 +148,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         headers={"Origin":url,"Authorization":"Bearer "+env["FORMA_ADMIN_KEY"]}
         def manage(ref,command,**fields):
             return admin.request.post(url+"/api/admin",headers=headers,data={"id":ref,"command":command,**fields})
-        def request_return(tab,ref,reason="Kırık geldi"):
+        def request_return(tab,ref,reason="Kırık geldi",**extra):
             key=tab.request.get(url+"/api/customer").json()["customer"]["id"]
             return tab.request.post(url+"/api/customer/return",headers={"Origin":url},
-                                    data={"id":ref,"reason":reason,"customer":key})
+                                    data={"id":ref,"reason":reason,"customer":key,**extra})
         assert request_return(a,ref_a).status==409
         for ref in (ref_a,ref_b,guest_ref):
             assert manage(ref,"complete",previous="new").ok
@@ -164,7 +168,27 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).to_contain_text("İade inceleniyor")
         assert request_return(a,ref_a).status==409
         assert manage(ref_a,"return",step="receive").status==409
-        assert request_return(b,ref_b).status==201
+        for invalid in [[],[1],[0,0],[1,1,1],[-1,1],[3,0],[0,2],[0.5,0],["1",0],None]:
+            assert request_return(b,ref_b,quantities=invalid).status==422
+        b.set_viewport_size({"width":390,"height":900})
+        b.reload()
+        b.get_by_text("İade talebi oluştur",exact=True).click()
+        quantities=b.locator("#orders input[type=number]")
+        expect(quantities).to_have_count(2)
+        expect(quantities.first).to_have_value("2")
+        quantities.first.fill("0")
+        quantities.last.fill("0")
+        b.get_by_role("button",name="İade talebini gönder").click()
+        assert quantities.first.evaluate("el=>!el.validity.valid")
+        quantities.first.fill("1")
+        b.get_by_label("İade nedeni").fill("Bir kupanın kulpu kırıldı")
+        if os.getenv("FORMA_CAPTURE"):
+            b.locator("#orders details").screenshot(path="/tmp/urun-iadesi.png")
+        b.get_by_role("button",name="İade talebini gönder").click()
+        expect(b.locator("#orders")).to_contain_text("İade talebindeki ürünler")
+        selection=b.request.get(url+"/api/customer?page=1").json()["orders"][0]["selection"]
+        assert selection=={"items":[{"name":"Kum kupa","qty":1}],"limit":65000}
+        assert request_return(b,ref_b).status==409
         assert manage(ref_b,"return",step="decline",note="Sipariş için ek bilgi gerekiyor").ok
         assert manage(ref_b,"return",step="accept",note="Geç gelen karar").status==409
         b.reload()
@@ -175,6 +199,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         admin.get_by_role("button",name="Giriş yap").click()
         admin.locator('[data-kind="returns"]').click()
         expect(admin.locator("#count")).to_have_text("Talepler · 2")
+        partial=admin.locator("#records article").filter(has_text=ref_b).locator(".return-panel")
+        expect(partial).to_contain_text("Kısmi iade · ₺650,00")
+        expect(partial).to_contain_text("1 × Kum kupa")
         card=admin.locator("#records article").filter(has_text=ref_a)
         card.get_by_role("button",name="İadeyi kabul et").click()
         assert card.get_by_label("Müşteriye yanıt").evaluate("el=>!el.validity.valid")

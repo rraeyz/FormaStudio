@@ -217,3 +217,9 @@ Siparişin yazıldığı işlemde tarife sürümü doğrulanır ve etkinse oranl
 refund_entries her sipariş ve harici işlem referansı çifti için tek kayıt tutar. Yönetim işleminde ürün teslim durumu, kayıtlı toplam ve önceki geri ödemeler aynı SQLite yazma işlemi içinde denetlenir. Ekrandaki kalan tutar değişmişse kayıt reddedilir. Son girişle bakiye sıfırlanınca order_returns.recorded doldurulur. Tutarı saklanmamış eski siparişlerde tek referans akışı korunur.
 
 Müşteri sorgusu yalnızca ilgili müşterinin siparişleri için tutarların toplamını döndürür. Referanslar müşteri API'sine eklenmez. Bu kayıtlar stok ve ödeme sağlayıcısında işlem başlatmaz.
+
+### İade satırları
+
+Sunucu başlangıçta order_returns tablosuna eksikse selection sütununu ekler. Eski kayıtlar ve tam sipariş iadeleri bu sütunda NULL taşır. Eski istemciler adet göndermediğinde tam iade akışı korunur.
+
+Yeni istemci sipariş sırasıyla adet dizisi yollar. Ürün adı, birim fiyat ve üst sınır sunucudaki sipariş satırlarından türetilir. Başka hesap, tamamlanmamış sipariş, yanlış satır sayısı ve satın alınandan fazla adet reddedilir. Kısmi seçimlerde ürün adı, adet ve indirimli toplam saklanır. Harici geri ödeme kayıtlarının üst sınırı da bu toplamdır.

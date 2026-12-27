@@ -336,3 +336,7 @@ service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, tests/custom
 ## P4 · Kısmi harici geri ödeme kaydı
 
 service.js, FormaStudio.html, tests/customers.py, docs/kismi-iade.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (423) ve python tests/customers.py (üç motor) geçti. İade başvurusu siparişin tamamını kapsıyor. Tutarı bilinmeyen geçmiş kayıtlarda tek referans akışı korunuyor. Sonraki adım müşteri iade başvurusunda ürün satırı ve adet seçimi, siparişe ait olmayan satırların reddi ve panelde seçimin görünmesi.
+
+## P4 · Ürün ve adet seçerek iade başvurusu
+
+service.js, FormaStudio.html, tests/customers.py, tests/return_limit.py, .github/workflows/test.yml, docs/urun-iadesi.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (423), python tests/customers.py (üç motor) ve python tests/return_limit.py geçti. Sipariş başına tek talep var. Kısmi seçimlerde üst sınır kargo hariç indirimli ürün tutarı. Sonraki adım P4 indirim kodlarına isteğe bağlı başlangıç ve bitiş zamanı eklemek, süresi geçmiş kodun açık sepette stok hareketi yaratmadan reddedildiğini sınamak.

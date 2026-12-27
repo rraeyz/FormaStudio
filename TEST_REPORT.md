@@ -363,3 +363,9 @@ tests/customers.py üç motorda oranların kapatılması ve yedek dönüşünden
 ### Kısmi geri ödeme kaydı
 
 423 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit ile 1.199,90 TL'lik sipariş için 200,25 TL ve 999,65 TL tutarında iki yerel deneme kaydını doğruladı. Teslim öncesi, geçersiz tutarlı, tekrarlanan referanslı, eski bakiye kullanan ve kapanış sonrası gönderilen kayıtlar reddedildi. Stok aynı kaldı. Hesap geçmişi ve yedek dönüşünde toplam korundu, harici referanslar müşteri yanıtında görünmedi. Gerçek para gönderilmedi. [Mobil yönetim görünümü](docs/kismi-iade.png)
+
+### Ürün bazında iade
+
+423 Node testi ve tests/customers.py Chromium, Firefox ve WebKit senaryoları geçti. İki kupa ve bir tabağın bulunduğu siparişten tek kupa seçildi. Hatalı diziler, negatif veya fazla adetler, tümü sıfır seçim, başka kullanıcı ve ikinci başvuru reddedildi. Müşteri hesabındaki adet ve yönetim panelindeki tutar doğrulandı. [Mobil başvuru](docs/urun-iadesi.png)
+
+tests/return_limit.py önceki selection sütunu bulunmayan tabloyla yerel sunucuyu başlattı. %10 indirimli iki adet 650 TL üründen birinin iadesinde 650 TL ve 585,01 TL kayıtları reddedildi, 585 TL kaydı kabul edildi. Gerçek ödeme veya iade yapılmadı.

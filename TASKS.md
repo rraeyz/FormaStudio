@@ -194,3 +194,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Fiyata dahil ürün ve kargo KDV dökümü ile siparişte oranların korunması.
 
 - [x] Harici geri ödeme kayıtlarında kısmi tutar, tekrar kontrolü ve müşteri gizliliği.
+
+- [x] Sipariş satırlarıyla doğrulanan iade adedi ve yönetim panelinde kısmi başvuru görünümü.

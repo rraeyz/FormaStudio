@@ -294,11 +294,15 @@ Tek dosyalı HTML’de **Yazıyı oku** ile metin açılır. Site, kaynak ve sun
 Yeni site oluştur ekranında Şablon grubu ve Şablon ara birlikte kullanılabilir. Önce tam sayfa önizle kutusunu işaretleyip bir tasarım seçin. Telefon görünümü dar ekrandaki yerleşimi gösterir. Şablonlara dön ile seçiminiz ve aramanız korunur. Bu şablonla oluştur yeni bir bağımsız proje açar. Örnek fiyatları, tarihleri ve iletişim bilgilerini yayın öncesinde güncelleyin.
 
 ### Sipariş iadesi
-Hesabım sayfasında tamamlanan siparişi aç, **İade talebi oluştur** ile nedenini yaz. Talep siparişin tamamını kapsar ve yalnızca bir kez açılabilir. Misafir siparişleri için mağazayla iletişime geç.
+Hesabım sayfasında tamamlanan siparişi aç. **İade talebi oluştur** bölümünde her ürün için iade adedini gir. Başlangıçta tüm ürünler seçilidir. İade etmeyeceğin ürüne 0 yaz. Nedeni belirtip talebi gönder. Sipariş başına tek başvuru açılabildiğinden göndermeden önce tüm adetleri kontrol et. Misafir siparişleri için mağazayla iletişime geç.
+
+Kısmi başvuruda paneldeki kayıt sınırı seçilen ürünlerin sipariş anındaki indirimli birim fiyatları üzerinden hesaplanır. Kargo bu sınıra dahil edilmez. Sipariş tutarı kaydedilmemiş eski kayıtlar için yalnızca tüm siparişi kapsayan başvuru açılabilir.
+
+[Ürün ve adet seçimi](docs/urun-iadesi.png)
 
 Mağaza panelinde **İade talepleri** filtresini seç. Kararının yanında müşterinin göreceği bir yanıt yaz. Kabul edilen ürün eline ulaştığında teslimi kaydet. Harici ödeme sisteminde geri ödeme yapıldıysa işlem tutarını ve referansını kaydet. Satılabilir ürünleri kontrol ettikten sonra stok miktarını ayrıca güncelle.
 
-Kısmi geri ödemelerde her işlem için ayrı bir referans gir. Panel, indirim ve kargo dahil sipariş toplamından önceki kayıtları düşer. Kalan tutarın üstünde kayıt oluşturamazsın. Bakiye sıfırlanınca yeni kayıt girişi kapanır. Tutarı saklanmamış eski siparişlerde tek işlem referansı kaydedilebilir.
+Kısmi geri ödemelerde her işlem için ayrı bir referans gir. Panel önceki kayıtları ilgili üst sınırdan düşer. Tüm sipariş iade ediliyorsa üst sınır indirim sonrası kargo dahil toplamdır. Kalan tutarın üstünde kayıt oluşturamazsın. Bakiye sıfırlanınca yeni kayıt girişi kapanır. Tutarı saklanmamış eski siparişlerde tek işlem referansı kaydedilebilir.
 
 Müşteri kendi hesabında kaydedilen toplamı görür. Harici işlem referansları yalnızca siparişlere erişimi olan yönetim personeline gösterilir. Panel para göndermez.
 
