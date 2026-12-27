@@ -247,3 +247,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] İçerik bölümleri için ortak, tablet ve telefon görünümü ile aralık sıfırlama.
 
 - [x] İçerikten bağımsız bölüm varyantları ve yerleşim kilidi denetimi.
+
+- [x] Kapak ve iletişimde cihaza göre görünüm ve varyant yönetimi.

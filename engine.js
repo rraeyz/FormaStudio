@@ -56,8 +56,9 @@ function elementRules(selector,styles,limits,section=false){
     if(style.text)text.push('font-size:'+style.text+'px');
     if(style.leading)text.push('line-height:'+style.leading/100);
     const rule=(suffix,list)=>list.length?selector+suffix+'{'+list.join(';')+'}':'';
-    let rules=rule('',box)+rule(section?'>h2':' :is(h3,summary,figcaption)',title)+rule(' :is(p,blockquote)',text)+rule(' img',image);
-    if(section&&style.gap!=null)rules+=rule('>.rows',['gap:'+style.gap+'px']);
+    const heading=section==='intro'?'>.copy>h1':section?'>h2':' :is(h3,summary,figcaption)';
+    let rules=rule('',box)+rule(heading,title)+rule(' :is(p,blockquote)',text)+rule(' img',image);
+    if(section&&style.gap!=null)rules+=rule(['intro','contact'].includes(section)?'':'>.rows',['gap:'+style.gap+'px']);
     if(style.focusRing){
       const ring=style.focusRing==='contrast'
         ?['outline:3px solid #101820','outline-offset:2px','box-shadow:0 0 0 2px #fff']
@@ -580,7 +581,8 @@ ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const {phone,tablet}=cardBreaks(p.siteBreaks);
   const pad=(range,value)=>value<0?'':'@media('+range+'){#'+ids[i]+'{padding-block:clamp(20px,'+value+'vw,180px)}}';
-  const section=b.sectionStyle?elementRules('#'+ids[i],cleanSectionStyle(b.sectionStyle),p.siteBreaks,true):'';
+  const selector=(['intro','contact'].includes(b.kind)?'#content>':'')+'#'+ids[i];
+  const section=b.sectionStyle?elementRules(selector,cleanSectionStyle(b.sectionStyle),p.siteBreaks,b.kind):'';
   const cards=cardRules(b,ids[i],p.siteBreaks);
   const css=runtime==='preview'&&b.rows.length
     ?'</style><style data-card-rules="'+i+'">'+cards+'</style><style>':cards;

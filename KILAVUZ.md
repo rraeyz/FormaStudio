@@ -659,3 +659,9 @@ Bölümler sekmesinde bir içerik bölümünü aç. **Bölüm varyantları** dü
 Bir varyantı güncellemek veya silmek önceki uygulamaları değiştirmez. Proje başına 50 görünüm saklanabilir. Aynı bölüm türünde benzersiz, en fazla 60 karakterlik adlar kullan. Serbest yerleşim bu işlemi desteklemez. Varyantları başka cihaza taşımak için proje JSON yedeğini kullan.
 
 ![Varyant seçimi ve bölüm önizlemesi](docs/bolum-varyantlari.png)
+
+### Kapak ve iletişim görünümü
+
+Bölümler sekmesinden **Kapak** veya **İletişim** bölümüne geç. **Bölüm biçimi** altında ortak ayarları belirle, ardından telefon ya da tablet için yalnız değiştirmek istediğin alanları doldur. Öğeler arası boşluk, esnek veya ızgaralı yerleşimde komşu öğeler arasındaki mesafeyi ayarlar. İletişim bilgileri site genelinde ortaktır. Bölüm biçimi sayfaya özeldir.
+
+![Kapak varyantı önizlemesi](docs/kapak-varyanti.png)

@@ -440,3 +440,7 @@ model.js, engine.js, editor.js, studio.css, tests/site.mjs, tests/commerce.mjs, 
 ## P2 · Bölüm varyantları ve yedekten çıktı
 
 editor.js, model.js, team.mjs, tests/site.mjs, tests/sections.py, tests/section_styles.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (444 geçti), tests/sections.py ve tests/section_styles.py üç tarayıcıda geçti. Projeye ait adlandırılmış görünüm kopyaları içeriğe bağlanmaz. Sonraki adım kapak ve iletişim alanlarını bölüm denetçisine bağlamak ve özel başlık seçicilerini dört çıktıda sınamak.
+
+## P2 · Kapak ve iletişim
+
+editor.js, engine.js, model.js, tests/section_styles.py, tests/site.mjs, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (445 geçti), tests/section_styles.py üç motorda, tests/browser.py ve tests/layouts.py Chromium üzerinde geçti. Özel alanlar mevcut bölüm veri yapısını kullanır. Sonraki adım kapak düğmesi için bağımsız tipografi, renk, etkileşim ve odak ayarlarını eklemek.

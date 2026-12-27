@@ -740,3 +740,19 @@ test('Bölüm varyantı sadece görünüm ayarlarını taşır ve özel adını 
   assert.ok(!render(clean).includes(name));
   for(const [,data] of siteEntries(clean))if(typeof data==='string')assert.ok(!data.includes(name));
 });
+
+test('Kapak ve iletişim biçimleri kendi başlıklarını ve kapsayıcılarını hedefler',()=>{
+  const p=fresh(7);
+  for(const b of p.pages[0].blocks){
+    if(['intro','contact'].includes(b.kind))b.sectionStyle={base:{gap:21,title:47},phone:{title:26}};
+  }
+  p.sectionVariants=['intro','contact'].map(kind=>({kind,name:'Sade',look:{sectionStyle:{base:{gap:21}}}}));
+  const copy=verifyProject(p);
+  assert.equal(copy.sectionVariants.length,2);
+  const html=render(copy);
+  for(const selector of ['#content>#intro>.copy>h1','#content>#contact>h2']){
+    for(const size of [47,26])assert.ok(html.includes(selector+'{font-size:'+size+'px}'));
+  }
+  assert.ok(html.includes('#content>#intro{gap:21px}'));
+  assert.ok(html.includes('#content>#contact{gap:21px}'));
+});

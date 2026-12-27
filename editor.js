@@ -686,10 +686,12 @@ function blockPanel(p,q){
     return;
   }
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2',kinds[b.kind]));
-  if(b.kind==='intro'){panel.append(...heroFields());return;}
-  if(b.kind==='contact'){panel.append(...contactFields());return;}
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
   if(b.placement!=='free')panel.append(button('Bölüm varyantları',()=>variantDialog(sheet().blocks[selected],edit),'wide'));
+  if(b.kind==='intro'||b.kind==='contact'){
+    panel.append(sectionInspector(edit),...(b.kind==='intro'?heroFields():contactFields()));
+    return;
+  }
   if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
@@ -1397,7 +1399,8 @@ function sectionInspector(edit){
     }
     for(const [key,title] of Object.entries(sectionNumbers)){
       const [min,max]=cardBounds[key]||[0,64];
-      const row=field(title,scope[key]??'',v=>{
+      const label=key==='gap'&&['intro','contact'].includes(sheet().blocks[selected].kind)?'Öğeler arası boşluk':title;
+      const row=field(label,scope[key]??'',v=>{
         if(input.validity.valid)set(key,v===''?'':Number(v));
       },'number');
       const input=row.firstElementChild;
@@ -1696,9 +1699,12 @@ function sectionFrame(label,item){
   const frame=el('iframe','','section-preview');
   frame.title=label+' önizlemesi';
   frame.setAttribute('sandbox','');
-  const q={...sheet(),image:'',mobileImage:'',blocks:[block('intro'),item,block('contact')]};
+  const special=['intro','contact'].includes(item.kind);
+  const q=special?{...sheet(),blocks:[item]}:
+    {...sheet(),image:'',mobileImage:'',blocks:[block('intro'),item,block('contact')]};
+  const hidden=special?'':',main>#intro,main>#contact';
   let html=render({...current(),pages:[q]},0,true,'off').replace('</head>',
-    '<style>body>:not(main),main>#intro,main>#contact{display:none!important}main{pointer-events:none}</style></head>')
+    '<style>body>:not(main)'+hidden+'{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
   if(item.kind==='tabs'){
     const sample=document.implementation.createHTMLDocument('');

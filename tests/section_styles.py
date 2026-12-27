@@ -62,7 +62,32 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as
     click("Bölüm varyantları")
     page.get_by_label("Varyant adı").fill("Özel Torna düzeni")
     click("Mevcut görünümü kaydet")
+    for name,selector,desktop,mobile in [("Kapak","#intro h1",52,31),("İletişim","#contact h2",37,23)]:
+        click("← Tüm bölümler")
+        click(name)
+        panel.locator("summary").click()
+        field("Başlık boyutu").fill(str(desktop))
+        field("Öğeler arası boşluk").fill("18")
+        heading=page.frame_locator("#preview").locator(selector)
+        expect(heading).to_have_css("font-size",f"{desktop}px")
+        device=panel.get_by_role("combobox",name="Bölüm biçim aralığı",exact=True)
+        device.select_option("phone")
+        field("Başlık boyutu").fill(str(mobile))
+        expect(heading).to_have_css("font-size",f"{mobile}px")
+        device.select_option("base")
+        click("Bölüm varyantları")
+        page.get_by_label("Varyant adı").fill("Sade")
+        click("Mevcut görünümü kaydet")
+        click("Bölüm varyantları")
+        page.get_by_role("combobox",name="Varyant önizlemesi").select_option(label="Sade")
+        preview=page.frame_locator(".section-preview")
+        expect(preview.locator(selector)).to_be_visible()
+        expect(preview.locator("main>section")).to_have_count(1)
+        if name=="Kapak" and os.getenv("FORMA_CAPTURE"):
+            page.locator("#dialog").screenshot(path="/tmp/kapak-varyanti.png")
+        click("Varyantı uygula")
     expected=page.evaluate("current().sectionVariants")
+    assert len(expected)==3
     click("Projeler")
     with page.expect_download() as backup:
         click("Aktif projenin JSON yedeğini indir")
@@ -95,6 +120,10 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as
             expect(section.locator("h2")).to_have_css("font-size",f"{size}px")
             expect(section).to_have_css("border-radius","16px")
             expect(section.locator(".rows").first).to_have_css("gap","12px" if width<=680 else "27px")
+            expect(output.locator("#intro h1")).to_have_css("font-size","31px" if width<=680 else "52px")
+            expect(output.locator("#contact h2")).to_have_css("font-size","23px" if width<=680 else "37px")
+            for selector in ("#intro","#contact"):
+                expect(output.locator(selector)).to_have_css("gap","18px")
             assert output.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
 
     for label in ["Bu sayfa · HTML indir","Tüm site · ZIP indir","Kaynak paketi · ZIP indir","Sunuculu site · ZIP indir"]:

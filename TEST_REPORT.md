@@ -473,3 +473,7 @@ tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının 
 ### Bölüm varyantı ve JSON aktarımı
 
 444 Node testi geçti. Chromium, Firefox ve WebKit üzerinde tests/sections.py ile ekleme, aynı adın reddi, geri alma, güncelleme, silme ve 320, 390, 768, 1440 pikselde pencere genişliği denetlendi. tests/section_styles.py sipariş özelliği açık mağaza yedeğini boş tarayıcı profiline aktardı. Yeniden yüklemeden sonra varyantı uygulayıp tek HTML, statik ZIP, kaynak ZIP ve yerel Node sunucusunda sunuculu ZIP için 12 genişlikte başlık, köşe, boşluk ve yatay taşma kontrolleri geçti. Varyant adı ziyaretçi HTML metninde bulunmadı.
+
+### Kapak ve iletişim biçimleri
+
+445 Node testi geçti. tests/section_styles.py üç tarayıcıda kapak ve iletişim varyantlarının aynı adla saklanmasını, tek bölüm önizlemesini, yedek aktarımını, dört çıktıda 12 genişlikte başlık boyutlarını ve öğeler arası boşluğu doğruladı. Chromium üzerinde tests/browser.py geçti, tests/layouts.py 792 kontrolde taşma bulmadı.

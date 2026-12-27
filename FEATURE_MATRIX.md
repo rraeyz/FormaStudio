@@ -230,3 +230,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 ### Adlandırılmış bölüm görünümleri · Doğrulandı
 
 İçerik bölümünde oluşturma, önizleme, uygulama, güncelleme, silme ve geri alma çalışıyor. Mağaza örneğinde JSON aktarımı ve dört çıktı türü denendi. Serbest yerleşim kapsam dışında.
+
+Kapak ve iletişim biçimleri ve varyantları üç tarayıcıda doğrulandı. Başlık boyutu ve boşluklar dört teslim türünde korundu.

@@ -301,3 +301,5 @@ Kılavuz konumları katman görünümünde eksen başına 16 alanla sınırlı i
 ### Bölüm varyantları
 
 Projedeki isteğe bağlı sectionVariants dizisi, tür ve Türkçe büyük/küçük harf duyarsız adla ayrılır. model.js içindeki sectionLook yalnızca izin verilen görünüm alanlarını taşır. applySectionVariant önce türü ve yerleşim kilidini denetler, önceki cihaz biçimlerini değiştirir. Önizleme bağlı koleksiyonun güncel satırlarını kullanır. Şablon görünümü uygulandığında bağımsız bir kopya oluşur. Kısıtlı ekip kopyasından liste çıkarılır.
+
+Kapak ve iletişim bölümleri de sectionStyle kullanır. engine.js başlık kurallarını kapakta .copy içindeki h1, iletişimde doğrudan h2 ile sınırlar. Bu iki bölümün varyant önizlemesi yalnız ilgili bölümü işler.

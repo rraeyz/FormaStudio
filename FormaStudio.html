@@ -1456,7 +1456,7 @@ function sectionVariants(input){
   if(!Array.isArray(input))return output;
   for(const variant of input.slice(0,50)){
     const kind=variant?.kind;
-    if(typeof kind!=='string'||!Object.hasOwn(kinds,kind)||['intro','contact'].includes(kind)||
+    if(typeof kind!=='string'||!Object.hasOwn(kinds,kind)||
        typeof variant.name!=='string'||!variant.look||typeof variant.look!=='object')continue;
     const name=variant.name.trim().slice(0,60),key=kind+'/'+name.toLocaleLowerCase('tr-TR');
     const look=sectionLook(variant.look);
@@ -3244,8 +3244,9 @@ function elementRules(selector,styles,limits,section=false){
     if(style.text)text.push('font-size:'+style.text+'px');
     if(style.leading)text.push('line-height:'+style.leading/100);
     const rule=(suffix,list)=>list.length?selector+suffix+'{'+list.join(';')+'}':'';
-    let rules=rule('',box)+rule(section?'>h2':' :is(h3,summary,figcaption)',title)+rule(' :is(p,blockquote)',text)+rule(' img',image);
-    if(section&&style.gap!=null)rules+=rule('>.rows',['gap:'+style.gap+'px']);
+    const heading=section==='intro'?'>.copy>h1':section?'>h2':' :is(h3,summary,figcaption)';
+    let rules=rule('',box)+rule(heading,title)+rule(' :is(p,blockquote)',text)+rule(' img',image);
+    if(section&&style.gap!=null)rules+=rule(['intro','contact'].includes(section)?'':'>.rows',['gap:'+style.gap+'px']);
     if(style.focusRing){
       const ring=style.focusRing==='contrast'
         ?['outline:3px solid #101820','outline-offset:2px','box-shadow:0 0 0 2px #fff']
@@ -3768,7 +3769,8 @@ ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const {phone,tablet}=cardBreaks(p.siteBreaks);
   const pad=(range,value)=>value<0?'':'@media('+range+'){#'+ids[i]+'{padding-block:clamp(20px,'+value+'vw,180px)}}';
-  const section=b.sectionStyle?elementRules('#'+ids[i],cleanSectionStyle(b.sectionStyle),p.siteBreaks,true):'';
+  const selector=(['intro','contact'].includes(b.kind)?'#content>':'')+'#'+ids[i];
+  const section=b.sectionStyle?elementRules(selector,cleanSectionStyle(b.sectionStyle),p.siteBreaks,b.kind):'';
   const cards=cardRules(b,ids[i],p.siteBreaks);
   const css=runtime==='preview'&&b.rows.length
     ?'</style><style data-card-rules="'+i+'">'+cards+'</style><style>':cards;
@@ -10763,10 +10765,12 @@ function blockPanel(p,q){
     return;
   }
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2',kinds[b.kind]));
-  if(b.kind==='intro'){panel.append(...heroFields());return;}
-  if(b.kind==='contact'){panel.append(...contactFields());return;}
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
   if(b.placement!=='free')panel.append(button('Bölüm varyantları',()=>variantDialog(sheet().blocks[selected],edit),'wide'));
+  if(b.kind==='intro'||b.kind==='contact'){
+    panel.append(sectionInspector(edit),...(b.kind==='intro'?heroFields():contactFields()));
+    return;
+  }
   if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
@@ -11474,7 +11478,8 @@ function sectionInspector(edit){
     }
     for(const [key,title] of Object.entries(sectionNumbers)){
       const [min,max]=cardBounds[key]||[0,64];
-      const row=field(title,scope[key]??'',v=>{
+      const label=key==='gap'&&['intro','contact'].includes(sheet().blocks[selected].kind)?'Öğeler arası boşluk':title;
+      const row=field(label,scope[key]??'',v=>{
         if(input.validity.valid)set(key,v===''?'':Number(v));
       },'number');
       const input=row.firstElementChild;
@@ -11773,9 +11778,12 @@ function sectionFrame(label,item){
   const frame=el('iframe','','section-preview');
   frame.title=label+' önizlemesi';
   frame.setAttribute('sandbox','');
-  const q={...sheet(),image:'',mobileImage:'',blocks:[block('intro'),item,block('contact')]};
+  const special=['intro','contact'].includes(item.kind);
+  const q=special?{...sheet(),blocks:[item]}:
+    {...sheet(),image:'',mobileImage:'',blocks:[block('intro'),item,block('contact')]};
+  const hidden=special?'':',main>#intro,main>#contact';
   let html=render({...current(),pages:[q]},0,true,'off').replace('</head>',
-    '<style>body>:not(main),main>#intro,main>#contact{display:none!important}main{pointer-events:none}</style></head>')
+    '<style>body>:not(main)'+hidden+'{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
   if(item.kind==='tabs'){
     const sample=document.implementation.createHTMLDocument('');

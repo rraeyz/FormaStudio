@@ -300,3 +300,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - İçerik bölümlerine cihaz bazlı tipografi, renk, degrade, boşluk, konum, boyut, gölge ve kenar ayarları eklendi.
 
 - İçerik bölümlerinde adlandırılmış görünümler kaydedilebilir, önizlenebilir, güncellenebilir ve silinebilir.
+
+- Kapak ve iletişime cihaza göre bölüm biçimi, tek bölüm önizlemesi ve adlandırılmış varyantlar eklendi.

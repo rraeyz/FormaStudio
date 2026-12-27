@@ -747,7 +747,7 @@ function sectionVariants(input){
   if(!Array.isArray(input))return output;
   for(const variant of input.slice(0,50)){
     const kind=variant?.kind;
-    if(typeof kind!=='string'||!Object.hasOwn(kinds,kind)||['intro','contact'].includes(kind)||
+    if(typeof kind!=='string'||!Object.hasOwn(kinds,kind)||
        typeof variant.name!=='string'||!variant.look||typeof variant.look!=='object')continue;
     const name=variant.name.trim().slice(0,60),key=kind+'/'+name.toLocaleLowerCase('tr-TR');
     const look=sectionLook(variant.look);
