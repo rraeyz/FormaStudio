@@ -445,3 +445,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ## P1 · Birden çok proje
 
 437 Node testi geçti. Eski tek proje tablosu, birden çok proje kimliği, üyelik anahtarı değişimi ve silme SQLite üzerinde doğrulandı. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. Üç projeden iki tanesine erişim, üçüncünün geçmişine ve yeni proje oluşturmaya engel, yetki daraltma ve yedek dönüşü sınandı. Görsel docs/coklu-proje.png.
+
+## P1 · Proje bazlı rol
+
+437 Node testi geçti. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. Editör bir projede güncel sürümü kaydederken ikinci projede yalnızca taslak yazarı yetkisiyle metinleri görebildi. Geçmiş, tam proje, özel başlık, yazar ve ekip sürümüne kaydetme kısıtlandı. Atanmamış proje, geçersiz rol ve eski işlem reddedildi. Node testinde özel editör rolüyle kayıt ve genel rol değişiminde izin sıfırlama doğrulandı.

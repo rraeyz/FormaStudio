@@ -567,7 +567,7 @@ Ekip üyelerinde bir kişiyi Taslak yazarı olarak davet et. Yazar, Metinleri d�
 
 ### Bir üyeye proje atama
 
-Ekip alanı → Üyeleri yönet → Proje erişimi listesinden tek proje seç veya **Birden fazla proje** seçeneğiyle 2–32 proje işaretleyip davet oluştur. Aynı rol seçilen tüm projelerde geçerlidir. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
+Ekip alanı → Üyeleri yönet → Proje erişimi listesinden tek proje seç veya **Birden fazla proje** seçeneğiyle 2–32 proje işaretleyip davet oluştur. Üyelik rolü seçilen projelerin varsayılanıdır. Özel yetki için üyeyi açıp **Proje rolleri** bölümünde projeyi bul. Okuyucu, Editör, Taslak yazarı veya İçerik yöneticisi seç ve **Rolü kaydet** düğmesine bas. Üyelik rolünü değiştirirsen tüm özel roller sıfırlanır. Proje listesini değiştirirsen listede kalanların rolleri korunur. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
 
 Sınırlı editör önce atanmış bir projeyi açıp yeni sürüm kaydedebilir. Başka proje oluşturamaz. Okuyucu ve editör atanmış projenin geçmişini ve özel notlarını görebilir. Yalnızca metin düzenlemek için İçerik yöneticisi veya Taslak yazarı seç. Müşteriye sabit bir sürüm göndermek için Müşteri rolünü kullan. Erişim değişikliği daha önce cihaza alınmış kopyaları silmez.
 
@@ -622,3 +622,5 @@ Site sahibi veya yönetici olarak panelde **Yorum bekleyen siparişler** seçene
 ![Vitrinde onaylı ürün yorumu](docs/urun-yorumu.png)
 
 ![Üç projeden ikisine erişim verilen örnek üyelik](docs/coklu-proje.png)
+
+![İki farklı projede farklı yetkiler](docs/proje-rolleri.png)

@@ -122,7 +122,7 @@ export async function setupAccounts(db,hash){
           SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(actor.space);
         const reviews=db.prepare(`SELECT m.name,r.rev,r.decision,r.note,r.reviewed FROM client_reviews r
           JOIN members m ON m.digest=r.member_digest WHERE m.space=? ORDER BY r.rev DESC`).all(actor.space);
-        const members=rows.map(({memberKey,...item})=>({...item,scope:memberScope(db,memberKey)}));
+        const members=rows.map(({memberKey,...item})=>({...item,scope:memberScope(db,memberKey),projectRoles:projectRoles(db,memberKey)}));
         return json(200,{members,registration,projects,reviews});
       }
       const chunks=[];
@@ -150,7 +150,7 @@ export async function setupAccounts(db,hash){
         return json(201,{ok:true});
       }
       if(typeof data?.name!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(data.name)||
-        !['invite','role','revoke','pause','resume','share','scope'].includes(data.action)||
+        !['invite','role','revoke','pause','resume','share','scope','projectRole'].includes(data.action)||
         (['invite','role'].includes(data.action)&&!['editor','viewer','content','author'].includes(data.role)&&!(data.action==='invite'&&data.role==='client')))
         return json(422,{error:'Üye adı veya rol geçersiz.'});
       const current=await member(req);
@@ -182,6 +182,10 @@ export async function setupAccounts(db,hash){
   return {route,member};
 }
 
+function projectRoles(db,digest){
+  return Object.fromEntries(db.prepare('SELECT project_id,role FROM project_roles WHERE member_digest=? ORDER BY project_id')
+    .all(digest).map(row=>[row.project_id,row.role]));
+}
 function memberScope(db,digest){
   const ids=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=? ORDER BY project_id')
     .all(digest).map(row=>row.project_id);
@@ -189,7 +193,7 @@ function memberScope(db,digest){
 }
 
 // Only a local operator can provision another administrator.
-function updateMembership(db,hash,actor,{name,action,role,previous,expires,paused=0,scope,previousScope,projectId,revision,previousRevision}){
+function updateMembership(db,hash,actor,{name,action,role,previous,expires,paused=0,scope,previousScope,previousRoles={},projectId,revision,previousRevision}){
   db.exec('BEGIN IMMEDIATE');
   const reject=(status,error)=>{
     db.exec('ROLLBACK');
@@ -209,8 +213,10 @@ function updateMembership(db,hash,actor,{name,action,role,previous,expires,pause
         return reject(422,'Bu alandan en fazla 32 farklı proje seç.');
     }
     function assign(digest){
-      db.prepare('DELETE FROM member_projects WHERE member_digest=?').run(digest);
-      const insert=db.prepare('INSERT INTO member_projects VALUES(?,?)');
+      const remove=db.prepare('DELETE FROM member_projects WHERE member_digest=? AND project_id=?');
+      for(const row of db.prepare('SELECT project_id FROM member_projects WHERE member_digest=?').all(digest))
+        if(!ids.includes(row.project_id))remove.run(digest,row.project_id);
+      const insert=db.prepare('INSERT OR IGNORE INTO member_projects VALUES(?,?)');
       for(const id of ids)insert.run(digest,id);
     }
     if(action==='invite'){
@@ -228,10 +234,21 @@ function updateMembership(db,hash,actor,{name,action,role,previous,expires,pause
     }
     if(!entry||entry.role!==previous||entry.expires!==expires||entry.paused!==paused)
       return reject(409,'Üyelik değişti. Listeyi yenile.');
-    if(action==='scope'){
+    if(['role','scope','projectRole'].includes(action)&&
+        JSON.stringify(projectRoles(db,entry.digest))!==JSON.stringify(previousRoles))
+      return reject(409,'Proje rolleri değişti. Listeyi yenile.');
+    if(action==='scope'||action==='projectRole'){
       if(entry.expires<=now||JSON.stringify(memberScope(db,entry.digest))!==JSON.stringify(previousScope))
         return reject(409,'Proje erişimi değişti. Listeyi yenile.');
-      assign(entry.digest);
+      if(action==='scope')assign(entry.digest);
+      else{
+        if(entry.role==='client'||typeof projectId!=='string'||!['viewer','editor','author','content'].includes(role)||
+          !db.prepare('SELECT 1 FROM member_projects WHERE member_digest=? AND project_id=?').get(entry.digest,projectId))
+          return reject(422,'Atanmış bir proje ve geçerli bir rol seç.');
+        if(role===entry.role)db.prepare('DELETE FROM project_roles WHERE member_digest=? AND project_id=?').run(entry.digest,projectId);
+        else db.prepare(`INSERT INTO project_roles VALUES(?,?,?)
+          ON CONFLICT(member_digest,project_id) DO UPDATE SET role=excluded.role`).run(entry.digest,projectId,role);
+      }
     }else if(action==='share'){
       if(entry.role!=='client'||entry.expires<=now||typeof projectId!=='string'||
         !Number.isSafeInteger(previousRevision)||!Number.isSafeInteger(revision)||revision<=previousRevision)

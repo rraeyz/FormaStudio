@@ -285,3 +285,7 @@ Sunuculu çıktıda müşteri modülü etkinse customer_alerts tablosu ilk açı
 ### Mağaza yorumları
 
 Müşteri modülü product_ratings tablosunu ilk çalıştırmada ekler. Sipariş ve kalıcı ürün kodu birlikte tekildir. Ürün, oturum sahibinin tamamlanmış sipariş satırlarıyla sunucuda eşleştirilir. Yayın durumu ve sürüm panel işlem geçmişiyle aynı SQLite işlemi içinde değişir. Genel /api/ratings uç noktası sadece yayımlanmış puan ve metni döndürür. Metin tarayıcıda textContent ile yazılır.
+
+### Proje bazlı rol
+
+project_roles tablosu member_projects birleşik anahtarına bağlıdır. Atama silinince özel rol silinir. Üyelik rolü güncellendiğinde SQLite tetikleyicisi o üyeliğin özel rollerini temizler. Liste sorgusu proje başına rol ile özel alanları süzer. Sunucu düzenleme sırasında yetkiyi yeniden okur. Üyelik panelinde bekleyen bir değişiklik önceki rollerle uyuşmazsa 409 döner.

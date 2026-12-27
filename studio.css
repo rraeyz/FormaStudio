@@ -409,3 +409,8 @@ dialog.layer-actions::backdrop{background:#11182712}
 .members-panel .scope-picker .design-locks{max-height:230px;overflow:auto;margin:8px 0 0}
 .members-panel .scope-picker .design-locks label{display:flex;align-items:center;gap:8px;margin:0;min-height:36px}
 .members-panel .scope-picker .design-locks input{flex:none;width:18px;height:18px}
+
+.member-row .project-roles{flex:1 0 100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.project-roles summary{font-weight:600;cursor:pointer}
+.project-roles>div{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding-block:10px}
+.project-roles[open] summary{margin-bottom:8px}

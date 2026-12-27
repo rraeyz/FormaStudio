@@ -133,6 +133,16 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   assert.equal((await request(limited,'/'+id)).status,403);
   assert.equal((await request(limited,'/'+id+'/texts')).status,200);
   assert.equal((await request(limited,route)).status,403);
+  const mixed=cli('add','agency','mixed','author',id,article.id);
+  const grants=new DatabaseSync(env.FORMA_DB);
+  grants.prepare("INSERT INTO project_roles SELECT digest,?,'editor' FROM members WHERE name='mixed'").run(id);
+  assert.equal((await request(mixed,'/'+id,{rev:3,project})).status,201);
+  assert.equal((await request(mixed,'/'+article.id)).status,403);
+  assert.equal((await (await request(mixed,route)).json()).canCommit,false);
+  cli('role','agency','mixed','viewer');
+  assert.equal(grants.prepare('SELECT count(*) n FROM project_roles').get().n,0);
+  assert.equal((await request(mixed,'/'+id,{rev:4,project})).status,403);
+  grants.close();
   cli('revoke','agency','read');
   assert.equal((await request(reader)).status,401);
 });

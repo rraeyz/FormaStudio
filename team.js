@@ -61,20 +61,23 @@ function teamDialog(){
     if(data.role==='admin'&&teamSpace)list.append(button('Üyeleri yönet',membersDialog,'wide'));
     const assigned=Array.isArray(data.scope)?data.scope:[data.scope];
     if(data.scope)list.append(el('p','Erişimin '+assigned.length+' projeyle sınırlı. Yeni sürüm kaydetmek için önce atanmış bir projeyi aç.'));
-    if(['editor','admin'].includes(data.role)&&(!data.scope||assigned.includes(ref?.id))){
+    const activeRole=data.projects.find(p=>p.id===ref?.id)?.role||data.role;
+    if(['editor','admin'].includes(activeRole)&&(!data.scope||assigned.includes(ref?.id))){
       list.append(el('p','Paylaşılan projeye özel müşteri notları da dahildir. Yalnızca bu alandaki kişilerle paylaşmak istediğin projeyi kaydet.'),
         button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
       if(ref&&!data.scope)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
     }
     if(data.role==='client')list.append(el('p','Yalnızca paylaşılan sürümü görüyorsun. Değişikliklerin ekip projesine kaydedilmez.'));
-    if(data.role==='author')list.append(el('p','Kişisel metin taslaklarını kaydedebilirsin. Ekip sürümünü değiştiremezsin.'));
-    if(data.role==='content')list.append(el('p','Kapak ve bölüm metinlerini düzenleyebilirsin. Her kayıt ekipte yeni bir sürüm oluşturur.'));
+    if(data.role==='author'&&!data.projects.some(p=>p.role))list.append(el('p','Kişisel metin taslaklarını kaydedebilirsin. Ekip sürümünü değiştiremezsin.'));
+    if(data.role==='content'&&!data.projects.some(p=>p.role))list.append(el('p','Kapak ve bölüm metinlerini düzenleyebilirsin. Her kayıt ekipte yeni bir sürüm oluşturur.'));
     list.append(el('h3','Ortak projeler'));
     for(const p of data.projects){
       const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+(p.author?' · '+p.author:'')+' · '+new Date(p.updated).toLocaleString('tr-TR')));
-      if(data.role==='client')box.append(button('Kopyayı aç',load(p.id,'',true),'wide'));
-      else if(!['content','author'].includes(data.role))box.append(group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
-      if(['content','author','editor','admin'].includes(data.role))box.append(button('Metinleri düzenle',run(async()=>{
+      const role=p.role||data.role;
+      if(p.role)box.append(el('p','Bu projedeki rolün · '+teamRoleNames[role]));
+      if(role==='client')box.append(button('Kopyayı aç',load(p.id,'',true),'wide'));
+      else if(!['content','author'].includes(role))box.append(group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
+      if(['content','author','editor','admin'].includes(role))box.append(button('Metinleri düzenle',run(async()=>{
         const snapshot=await teamApi('/'+p.id+'/texts');
         if(list.isConnected&&$('dialog').open)teamTexts(p.title,snapshot);
       }),'wide'));

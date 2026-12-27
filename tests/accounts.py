@@ -328,6 +328,34 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert writer.request.get(projects_url+"/"+third+"/history",headers=headers).status==403
         assert writer.request.post(projects_url,headers=headers,data={"project":sample,"rev":0}).status==403
         assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":2}).status==201
+        roles=designer.locator(".project-roles")
+        roles.locator("summary").click()
+        line=roles.locator("div").filter(has_text=shared[:8])
+        line.locator("select").select_option("author")
+        admin.once("dialog",lambda d:d.accept())
+        line.get_by_role("button",name="Rolü kaydet").click()
+        expect(roles.locator("summary")).to_contain_text("1 özel rol")
+        roles.locator("summary").click()
+        expect(line.locator("select")).to_have_value("author")
+        if os.getenv("FORMA_CAPTURE"):
+            roles.screenshot(path="/tmp/proje-rolleri.png")
+        mine=writer.request.get(projects_url,headers=headers).json()
+        restricted=next(p for p in mine["projects"] if p["id"]==shared)
+        assert restricted["role"]=="author" and "author" not in restricted and "iç başlık" not in str(restricted)
+        assert writer.request.get(projects_url+"/"+original,headers=headers).ok
+        for path in ["","/1","/history"]:
+            assert writer.request.get(projects_url+"/"+shared+path,headers=headers).status==403
+        assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":3}).status==403
+        texts=projects_url+"/"+shared+"/texts"
+        assert not writer.request.get(texts,headers=headers).json()["canCommit"]
+        assert writer.request.post(texts,headers=headers,data={"action":"commit","rev":3,"changes":{"0.title":"Metin"}}).status==403
+        member=next(m for m in admin.request.get(origin+"/team/members",headers=headers).json()["members"] if m["name"]=="designer")
+        command={"name":"designer","previous":"editor","expires":member["expires"],"action":"projectRole",
+                 "previousScope":mine["scope"],"projectId":shared,"role":"editor"}
+        assert admin.request.post(origin+"/team/members",headers=headers,data=command).status==409
+        command["previousRoles"]=member["projectRoles"]
+        for invalid in [{"role":"admin"},{"role":"client"},{"projectId":third}]:
+            assert admin.request.post(origin+"/team/members",headers=headers,data={**command,**invalid}).status==422
         picker.select_option(original)
         admin.once("dialog",lambda d:d.accept())
         apply.click()

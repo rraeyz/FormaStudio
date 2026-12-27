@@ -257,7 +257,7 @@ function membersDialog(){
       scope.fill(data.projects,scope.input.options.length?scope.value():null);
       project.replaceChildren(new Option('Proje seç',''),...data.projects.map(p=>new Option(p.title+' · v'+p.rev,p.id+'@'+p.rev)));
       list.replaceChildren(...data.members.map(item=>row(item,data.projects,data.reviews)));
-      status.textContent=action?({scope:'Proje erişimi güncellendi.',invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.',pause:'Erişim duraklatıldı.',resume:'Erişim yeniden açıldı.',share:'Paylaşılan sürüm güncellendi.'})[action.action]:'';
+      status.textContent=action?({projectRole:'Proje rolü güncellendi.',scope:'Proje erişimi güncellendi.',invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.',pause:'Erişim duraklatıldı.',resume:'Erişim yeniden açıldı.',share:'Paylaşılan sürüm güncellendi.'})[action.action]:'';
     }catch(error){status.textContent=error.message;}
     finally{panel.inert=false;}
   }
@@ -266,7 +266,7 @@ function membersDialog(){
     const card=el('article','','member-row'),info=el('div');
     const expired=expires<=Date.now();
     const type=expired?'Süresi doldu':paused?'Duraklatıldı':({invite:'Davet bekliyor',account:'Hesap',key:'Ekip anahtarı'})[kind];
-    const action={name,expires,previous:role,paused};
+    const action={name,expires,previous:role,paused,previousRoles:item.projectRoles};
     info.append(el('b',name),el('p',type+' · '+new Date(expires).toLocaleDateString('tr-TR')));
     card.append(info,el('span',teamRoleNames[role]));
     if(role==='client'){
@@ -296,12 +296,36 @@ function membersDialog(){
         apply.disabled=next===undefined||JSON.stringify(next)===JSON.stringify(item.scope);
       };
       card.append(choice.field,apply);
+      if(item.scope){
+        const assigned=Array.isArray(item.scope)?item.scope:[item.scope];
+        const overrides=el('details','','project-roles');
+        overrides.append(el('summary','Proje rolleri · '+Object.keys(item.projectRoles).length+' özel rol'),
+          el('p','Okuyucu ve editör özel notları görebilir. Üyelik rolünü değiştirirsen tüm özel roller sıfırlanır.'));
+        for(const project of projects.filter(p=>assigned.includes(p.id))){
+          const title=project.title+' · '+project.id.slice(0,8);
+          const line=el('div'),label=el('label',title),input=el('select');
+          const current=item.projectRoles[project.id]||role;
+          for(const key of ['viewer','author','content','editor'])
+            input.append(new Option(roles[key]+(key===role?' · Varsayılan':''),key));
+          input.value=current;
+          label.append(input);
+          const save=button('Rolü kaydet',()=>{
+            if(confirm(name+' için '+title+' projesindeki rol '+roles[input.value]+' olsun mu?'))
+              update({...action,action:'projectRole',role:input.value,projectId:project.id,previousScope:item.scope});
+          });
+          save.disabled=true;
+          input.onchange=()=>{save.disabled=input.value===current;};
+          line.append(label,save);
+          overrides.append(line);
+        }
+        card.append(overrides);
+      }
     }
     if(role!=='admin'){
       if(!expired&&role!=='client')for(const next of ['viewer','editor','content','author']){
         if(next===role)continue;
         card.append(button(teamRoleNames[next]+' yap',()=>{
-          if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'))update({...action,action:'role',role:next});
+          if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'+(Object.keys(item.projectRoles).length?' Özel proje rolleri sıfırlanacak.':'')))update({...action,action:'role',role:next});
         }));
       }
       if(!expired&&kind!=='invite')card.append(button(paused?'Yeniden aç':'Duraklat',()=>{

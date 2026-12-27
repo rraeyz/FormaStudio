@@ -233,3 +233,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Tamamlanmış müşteri siparişinden ürün puanlama, yorum denetimi ve yayından kaldırma.
 
 - [x] Ekip üyesine 1–32 proje atama ve eski tek proje izinlerinin korunması.
+
+- [x] Atanan her proje için ekip rolü özelleştirme ve üyelik rolü değiştiğinde özel izinleri kaldırma.

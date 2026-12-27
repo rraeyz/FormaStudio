@@ -286,3 +286,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Müşteri hesaplı mağazalarda sipariş başına ürün yorumu, yönetici onayı ve vitrinde onaylı yorum gösterimi eklendi.
 
 - Ekip yöneticileri davet ve mevcut üyeliklerde birden fazla proje seçebilir. Komut satırı da birden çok proje kimliği kabul eder.
+
+- Yönetici her proje için ayrı editör, okuyucu, içerik yöneticisi veya taslak yazarı rolü atayabilir.

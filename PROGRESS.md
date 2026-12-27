@@ -412,3 +412,7 @@ service.js, tests/customers.py, belgeler ve iki dağıtım güncellendi. node av
 ## P1 · Birden çok proje
 
 team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, tests/accounts.py, tests/team.mjs, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (437 geçti), üç motorda tests/accounts.py, python3 avif/package.py ve ZIP testi geçti. Aynı rol 1–32 projeye atanabiliyor. Sonraki adım ayrı proje rollerinin sunucu, ekip listesi ve üyelik ekranında uygulanması.
+
+## P1 · Proje bazlı rol
+
+team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, tests/accounts.py, tests/team.mjs, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (437 geçti), üç motorda tests/accounts.py, AVIF paketleme ve ZIP denetimi geçti. Görsel docs/proje-rolleri.png. Tasarımcı ve yayıncı ayrımı açık. Sırada P0 kapsamında SQLite doluluk hatasında otomatik geri alma ve kurtarma testi var.

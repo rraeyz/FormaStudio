@@ -214,3 +214,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - Hesap içi sipariş bildirimleri · Son 20 durum değişikliği ve hesap tercihi. E-posta veya cihaz bildirimi yok.
 
 - Ürün yorumları · Doğrulandı. Müşteri hesabı ve kalıcı SKU gerekir. Aynı siparişte her ürüne bir yorum yazılabilir.
+
+- Proje bazlı roller · Yönetici atanan projelerde üyelik rolünü özelleştirebilir. Müşterilerin tek sürüm paylaşımı ayrıdır.
