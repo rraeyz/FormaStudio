@@ -229,3 +229,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] P4 · Aynı vitrinde kalıcı kodlu ilgili ürünler ve varyant bağlantısı.
 
 - [x] P4 · Sipariş durumları için hesap içi bildirimler, okuma kaydı ve kapatma tercihi.
+
+- [x] Tamamlanmış müşteri siparişinden ürün puanlama, yorum denetimi ve yayından kaldırma.

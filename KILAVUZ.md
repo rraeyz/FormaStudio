@@ -612,3 +612,11 @@ Bölümler üzerinden mağazayı aç. Önerilecek her ürüne benzersiz kalıcı
 Müşteri hesabıyla verilen siparişlerin son 20 durum değişikliği **Hesabım → Sipariş bildirimleri** bölümünde görünür. Sayfayı yenileyerek yeni kayıtları al. **Tümünü okundu işaretle** yeni sayacını sıfırlar. Bildirimleri kapattığında sipariş geçmişin korunur. Tekrar açtığında önceki hareketler okunmuş görünür. Bu tercih yalnızca hesap içindeki listeyi etkiler. E-posta, SMS veya tarayıcı bildirimi gönderilmez.
 
 ![İki durum değişikliği bulunan deneme hesabı](docs/siparis-bildirimleri.png)
+
+### Ürün yorumları
+
+Sunuculu mağazada müşteri hesaplarını aç ve ürünlere kalıcı, benzersiz kod ver. Müşteri **Hesabım** içindeki tamamlanmış siparişinden her ürün için bir kez 1–5 puan ve en çok 500 karakterlik yorum gönderebilir. Misafir siparişinde bu özellik yoktur.
+
+Site sahibi veya yönetici olarak panelde **Yorum bekleyen siparişler** seçeneğini aç. Yorumda kişisel bilgi bulunmadığını kontrol et. **Yorumu yayımla** ile onayla veya **Yorumu gizle** ile yayını engelle. Kararı değiştirmek için tüm siparişler içinden ilgili kaydı bul. Ziyaretçiler ürün kartında **Ürün yorumları** bölümünü açtığında en son gönderilen 20 onaylı yorum yüklenir. Ürün kodlarını başka ürünlerde yeniden kullanma.
+
+![Vitrinde onaylı ürün yorumu](docs/urun-yorumu.png)

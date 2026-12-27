@@ -212,3 +212,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - İlgili ürünler · Doğrulandı. Aynı bölümde kullanıcı seçimi, otomatik öneri yok.
 
 - Hesap içi sipariş bildirimleri · Son 20 durum değişikliği ve hesap tercihi. E-posta veya cihaz bildirimi yok.
+
+- Ürün yorumları · Doğrulandı. Müşteri hesabı ve kalıcı SKU gerekir. Aynı siparişte her ürüne bir yorum yazılabilir.

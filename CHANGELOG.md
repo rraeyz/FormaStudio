@@ -282,3 +282,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Mağaza kartlarına dört ilgili ürün seçimi ve klavyeyle hedef varyanta geçiş eklendi.
 
 - Müşteri hesabına sipariş durum bildirimleri, okunmamış sayısı ve kalıcı bildirim tercihi eklendi.
+
+- Müşteri hesaplı mağazalarda sipariş başına ürün yorumu, yönetici onayı ve vitrinde onaylı yorum gösterimi eklendi.

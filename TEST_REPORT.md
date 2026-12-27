@@ -437,3 +437,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ## P4 · Hesap içi bildirimler
 
 436 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit üzerinde geçti. İki bağımsız hesap, misafir siparişi, başka kullanıcıya ait işlem reddi, eski sürüm ve yeni durum çakışması, açma, kapatma, okundu kaydı, 320–1920 piksel aralığında dokuz genişlik ve yedekten tercih dönüşü sınandı. Görsel docs/siparis-bildirimleri.png.
+
+## P4 · Ürün yorumları
+
+436 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit üzerinde geçti. Tamamlanmamış sipariş, misafir kaydı, başka hesap, sepette olmayan ürün, geçersiz puan, tekrarlı yorum, operasyon görevlisinin yetki sınırı ve eski karar reddedildi. Yönetici onayı sonrasında genel API yalnızca metin ve puanı döndürdü. Gizleme sonrasında liste boşaldı. Görsel docs/urun-yorumu.png.

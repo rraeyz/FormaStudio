@@ -169,9 +169,19 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             key=tab.request.get(url+"/api/customer").json()["customer"]["id"]
             return tab.request.post(url+"/api/customer/return",headers={"Origin":url},
                                     data={"id":ref,"reason":reason,"customer":key,**extra})
+        def rate(ref,sku="urun0",stars=5):
+            return a.request.post(url+"/api/customer/rating",headers={"Origin":url},data={
+                "customer":initial["customer"]["id"],"id":ref,"sku":sku,"stars":stars,"comment":"Deneme"})
+        def published():
+            return admin.request.get(url+"/api/ratings?sku=urun0").json()
+        assert rate(ref_a).status==409
         assert request_return(a,ref_a).status==409
         for ref in (ref_a,ref_b,guest_ref):
             assert manage(ref,"complete",previous="new").ok
+        assert rate(ref_b).status==409
+        assert rate(guest_ref).status==409
+        assert rate(ref_a,"urun1").status==409
+        assert rate(ref_a,stars=6).status==422
         assert mark(a,old).status==409
         assert [e["unread"] for e in alerts(a)["alerts"]["items"]]==[True,False]
         assert alerts(b)["alerts"]["items"]==[]
@@ -195,6 +205,20 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         earlier=admin.request.get(url+"/api/admin",headers=headers).json()["stock"]
         a.set_viewport_size({"width":390,"height":900})
         a.reload()
+        a.locator("#orders summary").filter(has_text="için yorum yaz").first.click()
+        review=a.locator("#orders details[open] form").first
+        review.get_by_label("Puan").select_option("5")
+        comment="Kupanın kulpu rahat, sır dokusu çok güzel."
+        review.get_by_label("Yorum").fill(comment)
+        review.get_by_role("button",name="Yorumu gönder").click()
+        expect(a.locator("#orders")).to_contain_text("Yorum · Onay bekliyor")
+        assert rate(ref_a).status==409
+        assert published()==[]
+        issued=manage(ref_a,"grant",name="Destek",role="operations").json()["issued"]
+        limited={"Origin":url,"Authorization":"Bearer "+issued}
+        assert comment not in admin.request.get(url+"/api/admin",headers=limited).text()
+        assert admin.request.post(url+"/api/admin",headers=limited,data={"command":"rating","id":ref_a,
+            "sku":"urun0","state":"published","version":1}).status==403
         a.get_by_text("İade talebi oluştur",exact=True).click()
         a.get_by_label("İade nedeni").fill("Kupa çatlak geldi")
         a.get_by_role("button",name="İade talebini gönder").click()
@@ -216,7 +240,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         quantities.first.fill("1")
         b.get_by_label("İade nedeni").fill("Bir kupanın kulpu kırıldı")
         if os.getenv("FORMA_CAPTURE"):
-            b.locator("#orders details").screenshot(path="/tmp/urun-iadesi.png")
+            b.locator("#orders details").filter(has_text="İade talebi oluştur").screenshot(path="/tmp/urun-iadesi.png")
         b.get_by_role("button",name="İade talebini gönder").click()
         expect(b.locator("#orders")).to_contain_text("İade talebindeki ürünler")
         selection=b.request.get(url+"/api/customer?page=1").json()["orders"][0]["selection"]
@@ -230,8 +254,25 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         admin.goto(url+"/panel.html")
         admin.get_by_label("Yönetim anahtarı").fill(env["FORMA_ADMIN_KEY"])
         admin.get_by_role("button",name="Giriş yap").click()
+        admin.locator('[data-kind="ratings"]').click()
+        expect(admin.locator("#records")).to_contain_text(comment)
+        admin.get_by_role("button",name="Yorumu yayımla").click()
+        expect(admin.locator("#count")).to_have_text("Talepler · 0")
+        assert published()==[{"stars":5,"comment":comment}]
+        assert manage(ref_a,"rating",version=1,sku="urun0",state="hidden").status==409
+        shop=browser.new_page(viewport={"width":390,"height":844})
+        shop.goto(url)
+        ratings=shop.locator('[data-product-key="urun0"] details').filter(has_text="Ürün yorumları")
+        ratings.locator("summary").click()
+        expect(ratings).to_contain_text(comment)
+        if os.getenv("FORMA_CAPTURE"):
+            shop.locator('[data-product-key="urun0"]').screenshot(path="/tmp/urun-yorumu.png")
+        shop.close()
         admin.locator('[data-kind="returns"]').click()
         expect(admin.locator("#count")).to_have_text("Talepler · 2")
+        admin.get_by_role("button",name="Yorumu gizle").click()
+        expect(admin.get_by_role("button",name="Yorumu yayımla")).to_be_visible()
+        assert published()==[]
         partial=admin.locator("#records article").filter(has_text=ref_b).locator(".return-panel")
         expect(partial).to_contain_text("Kısmi iade · ₺650,00")
         expect(partial).to_contain_text("1 × Kum kupa")

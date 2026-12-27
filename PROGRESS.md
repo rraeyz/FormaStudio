@@ -404,3 +404,7 @@ model.js, editor.js, engine.js, experience.js, tests/site.mjs, tests/commerce.mj
 ## P4 · Hesap içi bildirimler
 
 service.js ve tests/customers.py, belgeler ve iki dağıtım güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (436 geçti), tests/customers.py (Chromium, Firefox, WebKit), python3 avif/package.py ve ZIP kontrolü geçti. request_events son 20 kayıtla sınırlı, yeni olaylar yenilemede yüklenir. Sırada tamamlanmış siparişin sahibine ürün yorumu, panelde yayın onayı ve vitrinde onaylı yorumlar var.
+
+## P4 · Ürün yorumları
+
+service.js, tests/customers.py, belgeler ve iki dağıtım güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (436 geçti), tests/customers.py (Chromium, Firefox, WebKit), python3 avif/package.py ve ZIP kontrolü geçti. Vitrinde seçilen ürünün son 20 onaylı yorumu gösterilir. Sıradaki adım P1 ekip erişiminde birden fazla proje seçiminin uygulanması ve sunucu izinlerinin doğrulanması.

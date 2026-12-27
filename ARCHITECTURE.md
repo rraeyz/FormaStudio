@@ -281,3 +281,7 @@ Mağaza satırında isteğe bağlı related dizisi en çok dört SKU tutar. Mode
 ### Hesap içi bildirimler
 
 Sunuculu çıktıda müşteri modülü etkinse customer_alerts tablosu ilk açılışta oluşturulur. Hesap başına etkinlik tercihi, son okunan olay sırası ve sürüm bulunur. Durumlar request_events üzerinden customer_orders sahiplik bağıyla sorgulanır. Aynı sekmede gösterilen en güncel olay veya tercih sürümü değişirse sunucu 409 döndürür. Geçmişin ayrı kopyası tutulmaz.
+
+### Mağaza yorumları
+
+Müşteri modülü product_ratings tablosunu ilk çalıştırmada ekler. Sipariş ve kalıcı ürün kodu birlikte tekildir. Ürün, oturum sahibinin tamamlanmış sipariş satırlarıyla sunucuda eşleştirilir. Yayın durumu ve sürüm panel işlem geçmişiyle aynı SQLite işlemi içinde değişir. Genel /api/ratings uç noktası sadece yayımlanmış puan ve metni döndürür. Metin tarayıcıda textContent ile yazılır.
