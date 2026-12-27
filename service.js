@@ -2,7 +2,7 @@
 // They must be self-contained and must never embed the editor's project state.
 function panelRoles(config){
   const roles=[];
-  if(config.posts?.length)roles.push('content');
+  if(config.posts?.length)roles.push('content','publisher');
   if(config.orders&&config.products.some(product=>product.stock!=null))roles.push('inventory');
   if(config.orders||config.inbox||config.book)roles.push('operations');
   return [...roles,'admin'];
@@ -31,7 +31,7 @@ async function ownerService(live,origin,secret,command,roles,posts){
       disableSignUp:!initialize,autoSignIn:false,revokeSessionsOnPasswordReset:true,
       resetPasswordTokenExpiresIn:900,
       onPasswordReset:async({user})=>{
-        db.prepare("UPDATE panel_accounts SET state='active' WHERE id=? AND role IN ('admin','content','inventory','operations') AND state='pending'").run(user.id);
+        db.prepare("UPDATE panel_accounts SET state='active' WHERE id=? AND role IN ('admin','content','publisher','inventory','operations') AND state='pending'").run(user.id);
       },
       ...(recover?{sendResetPassword:async({token})=>{link=origin+'/panel.html#yenile='+encodeURIComponent(token);}}:{})},
     databaseHooks:{session:{create:{before:async session=>{
@@ -44,12 +44,12 @@ async function ownerService(live,origin,secret,command,roles,posts){
     rateLimit:{enabled:true,window:60,max:30,customRules:{'/sign-in/email':{window:60,max:5}}}};
   await (await getMigrations(options)).runMigrations();
   const previousSchema=db.prepare("SELECT sql FROM sqlite_schema WHERE type='table' AND name='panel_accounts'").get();
-  const migrate=previousSchema&&!previousSchema.sql.includes("'inventory'");
+  const migrate=previousSchema&&!previousSchema.sql.includes("'publisher'");
   db.exec(`BEGIN IMMEDIATE;
     ${migrate?'ALTER TABLE panel_accounts RENAME TO panel_accounts_old;':''}
     CREATE TABLE IF NOT EXISTS panel_accounts (
     id TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
-    role TEXT NOT NULL CHECK(role IN ('owner','admin','content','inventory','operations')),
+    role TEXT NOT NULL CHECK(role IN ('owner','admin','content','publisher','inventory','operations')),
     state TEXT NOT NULL CHECK(state IN ('pending','active','disabled')));
     ${migrate?'INSERT INTO panel_accounts SELECT id,role,state FROM panel_accounts_old; DROP TABLE panel_accounts_old;':''}
     CREATE UNIQUE INDEX IF NOT EXISTS panel_single_owner ON panel_accounts(role) WHERE role='owner';
@@ -66,7 +66,7 @@ async function ownerService(live,origin,secret,command,roles,posts){
       DELETE FROM account_history WHERE seq<=(SELECT max(seq)-500 FROM account_history);
     END;
     CREATE TRIGGER IF NOT EXISTS account_change AFTER UPDATE OF state ON panel_accounts
-    WHEN NEW.role IN ('admin','content','inventory','operations')
+    WHEN NEW.role IN ('admin','content','publisher','inventory','operations')
     BEGIN
       INSERT INTO account_history(changed,action,target)
         SELECT CAST(unixepoch('subsec')*1000 AS INTEGER),
@@ -106,7 +106,7 @@ async function ownerService(live,origin,secret,command,roles,posts){
   function identity(user){
     if(!user)return null;
     const {role,path}=member.get(user.id)||{};
-    if(path)return role==='content'&&posts?.has(path)?{role,id:user.id,name:user.name,path}:null;
+    if(path)return ['content','publisher'].includes(role)&&posts?.has(path)?{role,id:user.id,name:user.name,path}:null;
     if(role==='owner')return {role};
     if(roles.includes(role))return {role,id:user.id,name:user.name};
     return null;
@@ -133,7 +133,7 @@ async function ownerService(live,origin,secret,command,roles,posts){
     }else if(req.method!=='GET')return json(405,{error:'Geçersiz yöntem.'});
     if((await active(req))?.role!=='owner')return json(403,{error:'Site sahibi oturumu gerekli.'});
     const list=()=>db.prepare(`SELECT u.id,u.name,u.email,a.state,a.role,p.path FROM panel_accounts a LEFT JOIN post_access p ON p.id=a.id
-      JOIN user u ON u.id=a.id WHERE a.role IN ('admin','content','inventory','operations') ORDER BY u.name,u.email`).all();
+      JOIN user u ON u.id=a.id WHERE a.role IN ('admin','content','publisher','inventory','operations') ORDER BY u.name,u.email`).all();
     if(req.method==='GET')return json(200,{members:list(),posts:posts?[...posts.keys()]:[]});
     if(updating)return json(409,{error:'Bir güncelleme sürüyor. Tekrar dene.'});
     updating=true;
@@ -141,7 +141,7 @@ async function ownerService(live,origin,secret,command,roles,posts){
       const action=payload?.action;
       if(payload?.path!=null&&typeof payload.path!=='string')return json(422,{error:'Geçersiz yazı.'});
       const scope=payload?.path||null;
-      if(scope&&(!['invite','reassign'].includes(action)||payload.role!=='content'||!posts?.has(scope)))
+      if(scope&&(!['invite','reassign'].includes(action)||!['content','publisher'].includes(payload.role)||!posts?.has(scope)))
         return json(422,{error:'Yazı seçimini kontrol et.'});
       let target;
       if(action==='invite'){
@@ -246,8 +246,8 @@ async function ownerService(live,origin,secret,command,roles,posts){
     return handle(req,res);
   }
   const history=()=>db.prepare(`SELECT changed,action,target,
-    CASE action WHEN 'admin-activate' THEN 'Davet edilen yönetici' WHEN 'content-activate' THEN 'İçerik görevlisi' WHEN 'inventory-activate' THEN 'Stok görevlisi' WHEN 'operations-activate' THEN 'İşletme görevlisi' ELSE 'Site sahibi' END actor,
-    CASE action WHEN 'admin-activate' THEN 'admin' WHEN 'content-activate' THEN 'content' WHEN 'inventory-activate' THEN 'inventory' WHEN 'operations-activate' THEN 'operations' ELSE 'owner' END role,NULL staff_id
+    CASE action WHEN 'publisher-activate' THEN 'Yayıncı' WHEN 'admin-activate' THEN 'Davet edilen yönetici' WHEN 'content-activate' THEN 'İçerik görevlisi' WHEN 'inventory-activate' THEN 'Stok görevlisi' WHEN 'operations-activate' THEN 'İşletme görevlisi' ELSE 'Site sahibi' END actor,
+    CASE action WHEN 'publisher-activate' THEN 'publisher' WHEN 'admin-activate' THEN 'admin' WHEN 'content-activate' THEN 'content' WHEN 'inventory-activate' THEN 'inventory' WHEN 'operations-activate' THEN 'operations' ELSE 'owner' END role,NULL staff_id
     FROM account_history ORDER BY seq DESC LIMIT 50`).all();
   return {active,route,history};
 }
@@ -746,7 +746,7 @@ async function runService(){
     }
     return false;
   }
-  function pageOfRequests(req,publisher){
+  function pageOfRequests(req,manager){
     const pageSize=24,params=new URL(req.url,'http://localhost').searchParams;
     const requested=Number(params.get('page'))||1;
     const filter=params.get('filter')||'all';
@@ -754,7 +754,7 @@ async function runService(){
     const query=decodeURIComponent(req.headers['x-forma-search']||'').trim().slice(0,254).toLocaleLowerCase('tr');
     const terms=[],args=[];
     if(config.customers&&filter==='returns')terms.push('r.id IN (SELECT ref FROM order_returns)');
-    else if(config.customers&&publisher&&filter==='ratings')terms.push("r.id IN (SELECT ref FROM product_ratings WHERE state='pending')");
+    else if(config.customers&&manager&&filter==='ratings')terms.push("r.id IN (SELECT ref FROM product_ratings WHERE state='pending')");
     else if(filter!=='all'){
       const column=['orders','book','inbox'].includes(filter)?'r.kind':filter==='review'?'p.state':'r.status';
       terms.push(column+'=?');args.push(filter);
@@ -769,7 +769,7 @@ async function runService(){
       count(*) FILTER(WHERE kind='inbox') AS inbox,
       (SELECT count(*) FROM payments WHERE state='review') AS review FROM requests`).get();
     if(config.customers)counts.returns=db.prepare('SELECT count(*) AS n FROM order_returns').get().n;
-    if(config.customers&&publisher)counts.ratings=db.prepare("SELECT count(DISTINCT ref) AS n FROM product_ratings WHERE state='pending'").get().n;
+    if(config.customers&&manager)counts.ratings=db.prepare("SELECT count(DISTINCT ref) AS n FROM product_ratings WHERE state='pending'").get().n;
     const total=where?db.prepare('SELECT count(*) AS n'+joins+where).get(...args).n:counts.all;
     const pages=Math.max(1,Math.ceil(total/pageSize));
     const page=Math.max(1,Math.min(pages,Math.floor(requested)));
@@ -779,7 +779,7 @@ async function runService(){
       row.history=events.all(row.id);
       if(row.kind==='orders')row.pricing=orderPricing(row.id);
       if(config.customers&&row.kind==='orders'){
-        if(publisher)row.ratings=db.prepare('SELECT sku,stars,comment,state,version FROM product_ratings WHERE ref=?').all(row.id);
+        if(manager)row.ratings=db.prepare('SELECT sku,stars,comment,state,version FROM product_ratings WHERE ref=?').all(row.id);
         row.returnRequest=returnById.get(row.id);
         if(row.returnRequest){
           row.returnRequest.refunds=refunds.all(row.id);
@@ -883,13 +883,13 @@ async function runService(){
     if(!user)return json(401,{error:'Yönetim anahtarı geçersiz veya süresi dolmuş.'});
     const query=new URL(req.url,'http://localhost').searchParams;
     const post=query.get('post');
-    const writer=user.role==='content',publisher=['owner','admin'].includes(user.role);
-    if(writer&&post===null){
+    const writer=user.role==='content',blogOnly=writer||user.role==='publisher',manager=['owner','admin'].includes(user.role);
+    if(blogOnly&&post===null){
       if(req.method!=='GET'||query.has('appointment'))return json(403,{error:'Yalnızca yazı taslaklarını düzenleyebilirsin.'});
       return json(200,{brand:config.brand,user,posts:user.path?[user.path]:Array.from(blog.posts.keys()),reviews:blog.reviews(user.path)});
     }
     if(post!==null){
-      if((user.path&&post!==user.path)||(!writer&&!publisher))return json(403,{error:'Yayın yetkisi gerekli.'});
+      if((user.path&&post!==user.path)||(!blogOnly&&!manager))return json(403,{error:'Yayın yetkisi gerekli.'});
       if(!blog?.posts.has(post))return json(404,{error:'Yazı bulunamadı.'});
       if(req.method==='GET'){
         const value=blog.read(post,Number(query.get('version')),user.path);
@@ -914,7 +914,7 @@ async function runService(){
       if(req.headers.origin!==site||req.headers['content-type']!=='application/json')return json(403,{error:'Site adresi doğrulanamadı.'});
       const chunks=[];let n=0;
       for await(const data of req){
-        if((n+=data.length)>(post?400000:publisher?16384:2048))return json(413,{error:'İstek çok büyük.'});
+        if((n+=data.length)>(post?400000:manager?16384:2048))return json(413,{error:'İstek çok büyük.'});
         chunks.push(data);
       }
       let payload;
@@ -927,14 +927,14 @@ async function runService(){
         if(current?.role!==user.role||current.id!==user.id||current.path!==user.path)return denied();
       }
       if(post){
-        if(user.path&&payload?.action!=='draft')return denied();
+        if(user.path&&payload?.action==='create')return denied();
         if(writer&&(!['draft','create'].includes(payload?.action)||(!bySession&&dashboardUser(header)?.id!==user.id)))return denied();
         return json(...blog.save(post,payload,user));
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
-      if(payload?.command==='rating'&&(!publisher||!customers))return denied();
+      if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
-      if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!publisher||!config.orders))return denied();
+      if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
       if(!staffAction&&(!['vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
@@ -1042,14 +1042,14 @@ async function runService(){
     if(stockOnly)return json(200,{brand,user,stock});
     db.exec('BEGIN');
     let result;
-    try{result=pageOfRequests(req,publisher);db.exec('COMMIT');}
+    try{result=pageOfRequests(req,manager);db.exec('COMMIT');}
     catch(err){if(db.isTransaction)db.exec('ROLLBACK');throw err;}
     const staff=user.role==='owner'?db.prepare('SELECT id,name,role,expires FROM staff_keys WHERE expires>? ORDER BY expires').all(Date.now()):undefined;
     const activity=user.role==='owner'?db.prepare('SELECT * FROM panel_history ORDER BY seq DESC LIMIT 50').all()
       .concat(owner?.history()||[]).sort((a,b)=>b.changed-a.changed).slice(0,50):undefined;
-    const posts=blog&&publisher?Array.from(blog.posts.keys()):undefined;
+    const posts=blog&&manager?Array.from(blog.posts.keys()):undefined;
     const now=Date.now();
-    const coupons=orders&&publisher?db.prepare(`SELECT code,percent,starts,ends,minimum,targets,
+    const coupons=orders&&manager?db.prepare(`SELECT code,percent,starts,ends,minimum,targets,
       CASE WHEN ends<=? THEN 'expired' WHEN starts>? THEN 'scheduled' ELSE 'active' END AS state`+
       couponSource+` ORDER BY state='expired',ends DESC,code LIMIT 120`).all(now,now).map(({targets,...item})=>targets?{...item,skus:JSON.parse(targets)}:item):undefined;
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
@@ -2076,7 +2076,7 @@ function blogUI(paths,authorization,writer){
   let record,dirty=false,busy=false;
   if(writer){
     get('blogActions').hidden=true;
-    get('blogHint').textContent='Taslakları kaydedebilirsin. Site sahibi veya yönetici inceleyip yayımlayabilir.';
+    get('blogHint').textContent='Taslakları kaydedebilirsin. Yayıncı, site sahibi veya yönetici inceleyip yayımlayabilir.';
   }
   for(const path of paths)post.add(new Option(path,path));
   const note=get('blogNote'),review=get('blogReview'),create=get('blogCreate');
@@ -2179,7 +2179,7 @@ function operatorUI(mountBlog){
   const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
-  const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',content:'İçerik görevlisi'};
+  const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',publisher:'Yayıncı',content:'İçerik görevlisi'};
   function accessPanel(data){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
@@ -2192,7 +2192,7 @@ function operatorUI(mountBlog){
       'rating-published':'Ürün yorumunu yayımladı','rating-hidden':'Ürün yorumunu gizledi',
       ship:'Kargoya verdi',reschedule:'Saati değiştirdi','return-accept':'İadeyi kabul etti',
       'return-decline':'İadeyi reddetti','return-receive':'İade ürününü aldı','return-record':'Harici geri ödeme kaydı ekledi'};
-    for(const role of ['inventory','operations']){
+    for(const role of ['inventory','operations','publisher']){
       verbs[role+'-pending']=roles[role]+' için davet hazırladı';
       verbs[role+'-activate']='Davetle parola belirledi';
       verbs[role+'-disable']=roles[role]+' erişimini kapattı';
@@ -2683,7 +2683,7 @@ function operatorUI(mountBlog){
         mountBlog=null;
       }
       if(data.reviews)updateReviews?.(data.reviews,data.posts);
-      if(writer){
+      if(writer||data.user.role==='publisher'){
         $('numbers').hidden=$('requests').hidden=$('inventory').hidden=true;
         $('brand').textContent=data.brand||'';
         return;
@@ -2755,7 +2755,7 @@ function operatorUI(mountBlog){
     select.append(new Option('Tüm yazılar ve yeni yazı oluşturma',''));
     for(const path of availablePosts)select.append(new Option(path,path));
     if(current&&availablePosts.includes(current))select.value=current;
-    const sync=()=>{label.hidden=role.value!=='content';};
+    const sync=()=>{label.hidden=!['content','publisher'].includes(role.value);};
     role.oninput=sync;
     sync();
     label.append(select);
@@ -2785,16 +2785,16 @@ function operatorUI(mountBlog){
         const item=el('li','');
         item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',roles[member.role]+' · '+states[member.state]));
         if(member.path)item.append(el('p','Yazı · '+member.path));
-        const choices=Array.from($('inviteRole').options).filter(option=>option.value&&(option.value!==member.role||option.value==='content'));
+        const choices=Array.from($('inviteRole').options).filter(option=>option.value&&(option.value!==member.role||['content','publisher'].includes(option.value)));
         if(choices.length){
           const change=el('details',''),label=el('label','Yeni rol'),select=el('select','');
           select.append(new Option('Rol seç',''));
           for(const option of choices)select.append(new Option(option.text,option.value));
           const article=postChoice(select,member.path);
-          const selectedPath=()=>select.value==='content'?article.select.value:null;
+          const selectedPath=()=>['content','publisher'].includes(select.value)?article.select.value:null;
           const apply=control('Rolü değiştir ve davet et',()=>{
             if(!select.value)return;
-            if(confirm(member.name+' · '+roles[member.role]+' → '+roles[select.value]+(select.value==='content'?' · '+(selectedPath()||'Tüm yazılar'):'')+'. Oturumlar ve önceki bağlantı iptal edilecek. Yeni davet oluşturulsun mu?'))
+            if(confirm(member.name+' · '+roles[member.role]+' → '+roles[select.value]+(['content','publisher'].includes(select.value)?' · '+(selectedPath()||'Tüm yazılar'):'')+'. Oturumlar ve önceki bağlantı iptal edilecek. Yeni davet oluşturulsun mu?'))
               administrators({action:'reassign',id:member.id,role:select.value,previous:member.role,state:member.state,path:selectedPath(),previousPath:member.path});
           });
           apply.disabled=true;
@@ -2827,7 +2827,7 @@ function operatorUI(mountBlog){
   }
   $('inviteAdmin').onsubmit=e=>{
     e.preventDefault();
-    administrators({action:'invite',role:$('inviteRole').value,path:$('inviteRole').value==='content'?$('inviteScope')?.querySelector('select').value:null,name:$('adminName').value,email:$('adminEmail').value});
+    administrators({action:'invite',role:$('inviteRole').value,path:['content','publisher'].includes($('inviteRole').value)?$('inviteScope')?.querySelector('select').value:null,name:$('adminName').value,email:$('adminEmail').value});
   };
   $('administrators').ontoggle=()=>{if($('administrators').open)administrators();else forgetInvite();};
   $('adminRefresh').onclick=()=>administrators();
@@ -3772,9 +3772,10 @@ function serverEntries(project){
 #blogPanel a{color:#07594e}
 #blogPanel #blogNotice{font-weight:600;color:#07594e}`;
   const roles=panelRoles({...config,posts});
-  const roleNames={content:'İçerik görevlisi',inventory:'Stok görevlisi',operations:'İşletme görevlisi',admin:'Yönetici'};
+  const roleNames={publisher:'Yayıncı',content:'İçerik görevlisi',inventory:'Stok görevlisi',operations:'İşletme görevlisi',admin:'Yönetici'};
   const inviteForm=`<form id="inviteAdmin" method="post">`;
   const panel=operatorHTML.replace(inviteForm,`
+    ${roles.includes('publisher')?'<p>Yayıncı izin verilen yazıları düzenler, yayımlar ve yayından kaldırır. İşletme kayıtlarını göremez.</p>':''}
     ${roles.includes('content')?'<p>İçerik görevlisi izin verilen yazıların sürümlerini görebilir ve taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>':''}
     ${roles.includes('inventory')?'<p>Stok görevlisi sadece ürün stoklarını ve uyarı sınırlarını yönetebilir.</p>':''}
     ${roles.includes('operations')?'<p>İşletme görevlisi müşteri verilerine erişir ve işletme kayıtlarını yönetir. Yazı yayımlayamaz.</p>':''}
@@ -3784,7 +3785,7 @@ function serverEntries(project){
   entries.set('public/panel.html',posts.length?panel.replace('</style>',blogStyles+'</style>')
     .replace('<details id="access"',blogPanel+'<details id="access"')
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
-    .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
+    .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını yayıncı, site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
   entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
   if(settings.orders)config.provinces=provinces;
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);

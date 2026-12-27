@@ -290,3 +290,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Yönetici her proje için ayrı editör, okuyucu, içerik yöneticisi veya taslak yazarı rolü atayabilir.
 
 - SQLite dolduğunda ekip ve mağaza sunucuları HTTP 507 ile Türkçe uyarı veriyor. SQLite kendiliğinden geri aldıysa uygulama tekrar geri almıyor.
+
+- Blog içeren paketlerde yayıncı hesabı, tek yazı erişimi ve yayın işlem kaydı eklendi.

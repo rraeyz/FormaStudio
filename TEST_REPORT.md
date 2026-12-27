@@ -453,3 +453,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ## P0 · SQLite kapasitesi
 
 tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının max_page_count sınırını düşürür. Ekip sürümü ve sipariş testleri düzeltmeden önce 500 döndürdü. Düzeltmeden sonra üç testte 507, önceki sürümün korunması, sipariş ve stok tutarlılığı, panel işlem geçmişinin atomikliği ve alan açılınca başarılı tekrar doğrulandı. 440 Node testi ile Chromium tests/quota.py ve tests/recovery.py geçti. Fiziksel dosya sistemi doldurulmadı.
+
+## P1 · Site yayıncısı
+
+440 Node testi ve tests/administrators.py Chromium, Firefox, WebKit üzerinde geçti. Eski şemadan geçiş, tek yazı daveti, başka yazıya ve işletme komutlarına erişim reddi, kayıt geçmişi, bağımsız sitede yayın ve kaldırma doğrulandı. Better Auth kapatılan hesapla olumsuz giriş testinde beklenen oturum hatasını yazdı. Görsel docs/yayinci.png.

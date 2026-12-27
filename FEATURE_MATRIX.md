@@ -218,3 +218,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - Proje bazlı roller · Yönetici atanan projelerde üyelik rolünü özelleştirebilir. Müşterilerin tek sürüm paylaşımı ayrıdır.
 
 - Depolama sınırı · SQLite sayfa limiti, Chromium kotası ve yeniden deneme doğrulandı. Fiziksel disk doluluğu sınanmadı.
+
+- Site yayıncısı · Tek yazıda yayınlama ve yayından kaldırma, diğer yazılara erişim reddi ve işletme kayıtlarının ayrımı doğrulandı.

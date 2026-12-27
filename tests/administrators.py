@@ -244,6 +244,43 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         guest=next(m for m in owner.request.get(endpoint).json()["members"] if m["name"]=="Sena")
         assert guest["path"]==path and guest["role"]=="content"
         owner.locator("#inviteHide").click()
+        owner.locator("#inviteRole").select_option("publisher")
+        owner.locator("#inviteScope select").select_option(path)
+        owner.locator("#adminName").fill("Aslı")
+        publisher_email="publisher@example.test"
+        owner.locator("#adminEmail").fill(publisher_email)
+        owner.locator("#inviteAdmin button").click()
+        expect(owner.locator("#inviteLink")).to_be_visible()
+        publisher=browser.new_page(viewport={"width":390,"height":880})
+        publisher.set_default_timeout(8000)
+        publisher.on("pageerror",lambda e:errors.append(str(e)))
+        publisher.on("dialog",lambda d:d.accept())
+        secret=secrets.token_urlsafe(20)
+        accept(publisher,owner.locator("#inviteLink").input_value(),secret)
+        login(publisher,publisher_email,secret)
+        expect(publisher.locator("#identity")).to_contain_text("Aslı · Yayıncı")
+        dashboard=publisher.request.get(api).json()
+        assert set(dashboard)=={"brand","posts","reviews","user"} and dashboard["posts"]==[path]
+        for selector in ["#requests","#numbers","#inventory","#activity","#administrators","#access","#blogNew"]:
+            expect(publisher.locator(selector)).to_be_hidden()
+        assert publisher.request.get(endpoint).status==403
+        assert publisher.request.get(post).status==403
+        assert publisher.request.post(post,headers=origin,data=dict(action="publish",version=1)).status==403
+        assert publisher.request.post(scoped,headers=origin,data=dict(action="create",title="Yeni",articleBody="Metin")).status==403
+        for command in ["grant","stock","complete","rating","vat"]:
+            assert publisher.request.post(api,headers=origin,data=dict(command=command,id="deneme")).status==403
+        publisher.locator("#blogPanel > summary").click()
+        expect(publisher.locator("#blogForm [name=title]")).to_have_value("Kapsamlı taslak")
+        publisher.locator("#blogPublish").click()
+        expect(publisher.locator("#blogNotice")).to_have_text("Yazı yayımlandı.")
+        assert "Kapsamlı taslak" in publisher.request.get(site+"/"+path).text()
+        latest=owner.request.get(api).json()["activity"][0]
+        assert latest["action"]=="blog-publish" and latest["role"]=="publisher"
+        if os.getenv("FORMA_CAPTURE"):
+            publisher.screenshot(path="/tmp/yayinci.png",full_page=True)
+        publisher.locator("#blogUnpublish").click()
+        expect(publisher.locator("#blogNotice")).to_contain_text("yayından kaldırıldı")
+        assert publisher.request.get(site+"/"+path).status==404
         assert not errors,errors
     finally:
         server.terminate()

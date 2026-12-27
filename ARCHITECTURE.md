@@ -289,3 +289,5 @@ Müşteri modülü product_ratings tablosunu ilk çalıştırmada ekler. Sipari�
 ### Proje bazlı rol
 
 project_roles tablosu member_projects birleşik anahtarına bağlıdır. Atama silinince özel rol silinir. Üyelik rolü güncellendiğinde SQLite tetikleyicisi o üyeliğin özel rollerini temizler. Liste sorgusu proje başına rol ile özel alanları süzer. Sunucu düzenleme sırasında yetkiyi yeniden okur. Üyelik panelinde bekleyen bir değişiklik önceki rollerle uyuşmazsa 409 döner.
+
+Panelde publisher rolü blog modülüne bağlıdır. Kişisel davetle etkinleşir. panel_accounts rol kısıtı güncellenirken eski hesaplar korunur. post_access tek yazı sınırını hem içerik görevlisi hem yayıncı için uygular. Blog erişimi işletme yönetimi yetkilerinden ayrıdır.

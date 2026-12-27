@@ -420,3 +420,7 @@ team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, tests/accoun
 ## P0 · SQLite kapasitesi
 
 team.mjs, accounts/server.mjs, service.js, tests/team.mjs, tests/commerce.mjs, tests/fixtures/limited-db.mjs, Türkçe belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (440 geçti), Chromium tests/quota.py ve tests/recovery.py, AVIF paketleme ve ZIP kontrolü geçti. SQLite otomatik geri alma korunuyor. İşletim sistemi disk doluluğu ayrıca sınanmalı. Sırada P1 site yayıncısının işletme verilerinden ayrılması ve tasarımcı rolü var.
+
+## P1 · Site yayıncısı
+
+service.js, tests/administrators.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (440 geçti), tests/administrators.py üç tarayıcıda, python3 avif/package.py ve ZIP testi geçti. Yayıncı kişisel panel hesabıdır. Bir sonraki adım Studio tasarımcısına özel alanları açmadan görünüm kaydetme yetkisi tanımlamak.

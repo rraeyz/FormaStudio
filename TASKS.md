@@ -237,3 +237,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Atanan her proje için ekip rolü özelleştirme ve üyelik rolü değiştiğinde özel izinleri kaldırma.
 
 - [x] SQLite kapasite sınırında ekip sürümü, sipariş, stok ve panel geçmişinin korunması.
+
+- [x] Yayıncıyı işletme ve üyelik yetkilerinden ayır, tek yazı kapsamı tanımla.

@@ -436,6 +436,7 @@ Parolalı paneli kendi Linux sunucunda kullanacaksan paket içindeki KURULUM.txt
 | Stok görevlisi | Stok izlenen ürünlerde adet ve düşük stok sınırı. Müşteri kayıtlarını göremez. |
 | İşletme görevlisi | Açık hizmetlerde müşteri kayıtları, siparişler, randevular, iletiler ve stok işlemleri. |
 | İçerik görevlisi | İzin verilen blog sürümlerini inceleme ve taslak hazırlama. |
+| Yayıncı | İzin verilen yazıları düzenleme, yayımlama, planlama ve yayından kaldırma. |
 | Yönetici | İşletme ve stok işlemleri, blog düzenleme ve yayınlama. |
 
 Sadece site sahibi davet verebilir, görevli anahtarı oluşturabilir ve panel işlem geçmişini okuyabilir. Rolün bağlı olduğu hizmeti paketten kaldırırsan o rol kullanılamaz. Erişimi kalıcı olarak kaldırmak için **Erişimi kapat** düğmesini kullan.
@@ -445,6 +446,12 @@ Sadece site sahibi davet verebilir, görevli anahtarı oluşturabilir ve panel i
 **Yönetici hesapları** listesindeki kişinin adını ve e-postasını kontrol et. **Rolü değiştir** bölümünde yeni rolü seç. **Rolü değiştir ve davet et** düğmesiyle onayladığında açık oturumlar ve önceki davet iptal edilir. Kişiye yeni bağlantıyı güvenli bir kanaldan ilet. Yeni parolayı belirleyene kadar panele giremez. İşlem geçmişinde eski ve yeni roller birlikte görünür.
 
 Başka bir oturumda hesabın durumu veya rolü değiştiyse **Hesapları yenile** düğmesini kullan. Bu işlemle site sahibi atanamaz.
+
+### Yayıncı daveti
+
+Blog içeren sunuculu pakette site sahibi **Yönetici hesapları → Yayıncı** seçerek kişisel davet oluşturabilir. **Yazı erişimi** alanında tek yazı seçersen yayıncı sadece o yazıyı yönetebilir. Tüm yazılar seçimi yeni yazı oluşturma yetkisini de içerir. Yayıncı müşteri kayıtlarına, stoklara, hesap yönetimine veya işlem geçmişine erişemez.
+
+![Yayıncı hesabında yazı yönetimi](docs/yayinci.png)
 
 ### Tek yazı için içerik görevlisi
 
