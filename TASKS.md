@@ -212,3 +212,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Taslak yazarı daveti, kişisel taslak yetkisi ve rol değişiminde taslak koruması.
 
 - [x] Liste, doğrudan erişim, geçmiş, taslak ve yeni sürüm işlemlerinde proje kapsamını doğrula.
+
+- [x] Katman görünümüne cetvelleri, X ve Y kılavuzlarını ve el aracını ekle.

@@ -254,3 +254,7 @@ Ekibe yalnızca kendi metin taslağını kaydedebilen bir üye davet edilebilir.
 ### Ekipte proje erişimi
 
 Yönetici davet oluştururken veya mevcut üyeliği düzenlerken tek proje seçebilir. Rol değişiklikleri ve davetin hesaba bağlanması kapsamı korur. Eski üyeliklerin kapsamı değişmez.
+
+### Tuval araçları
+
+Katman görünümüne piksel cetvelleri, yatay ve dikey kılavuzlar, fareyle sürükleme ve klavye ile kaydırma eklendi.

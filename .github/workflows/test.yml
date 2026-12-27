@@ -20,6 +20,7 @@ jobs:
       - run: python tests/dashboard.py
       - run: python tests/layers.py
       - run: python tests/context.py
+      - run: python tests/measures.py
       - run: python tests/inspector.py
       - run: python tests/linked_styles.py
       - run: python tests/groups.py

@@ -249,3 +249,7 @@ author ve content yalnızca çalışma alanındaki proje listesinin sınırlı g
 ### Proje kapsamı
 
 member_projects bir üyelik için tek proje kimliği tutar. Satır yoksa mevcut çalışma alanı davranışı korunur. SQLite yabancı anahtarı davet kabulünde değişen üyelik kimliğini izler ve üyelik silinince kapsamı kaldırır. Davet ve kapsam tek işlemde yazılır. Liste sorgusu çalışma alanı ve proje kimliğiyle daraltılır. Doğrudan açma, geçmiş, metin ve kaydetme istekleri de aynı kapsamı kullanır. Yazma sırasında rol ve kapsam BEGIN IMMEDIATE içinde yeniden kontrol edilir. Yönetici kapsam değiştirirken previousScope gönderir. Eski seçimle gelen güncelleme 409 döndürür. Müşteri paylaşımları ayrı bir tabloyla tek sürüme bağlı kalır.
+
+### Tuval ölçümü
+
+layers.js içindeki cetvel ve kılavuzlar yalnızca önizleme belgesine eklenir. Konumlar sayfanın CSS pikseli cinsindendir. Kaydırma ve boyut değişikliği olayları engellenen çerçevelerde yalnızca cetveller açıkken kare başına konum kontrol edilir. El aracı işaretçiyi üst sahnede yakalar ve sürüklemeyi önizleme ölçeğine dönüştürür. Katman görünümünden ayrılırken dinleyiciler ve ölçüm öğeleri temizlenir.

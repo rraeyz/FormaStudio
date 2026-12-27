@@ -188,3 +188,7 @@ Bu izinler çalışma alanı kapsamındadır. Başkasının kişisel taslağın�
 ### Üyelik kapsamı
 
 Editör, okuyucu, içerik yöneticisi ve taslak yazarı için tüm alan veya tek proje seçilebilir. Sınırlı editör atanmış projenin sürümünü güncelleyebilir. Yeni proje oluşturamaz. Aynı üyeye farklı projelerde farklı roller verme açık.
+
+### Ölçüm ve kaydırma
+
+Katmanlarda cetveller, iki eksende birer kılavuz ve fare veya klavyeyle kaydırma doğrulandı. Birden çok kılavuza yapışma yok. Fiziksel dokunmatik ekran kontrolü açık.

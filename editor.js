@@ -239,6 +239,7 @@ function refresh(sync=true,reset=false){
       const doc=frame.contentDocument;
       attachPreviewEditor(doc);
       attachLayerMarquee(doc);
+      drawMeasures(doc);
       renderCardDraft?.();
       resizeNavigation=previewNavigation(doc);
       if(doc.querySelector('.module.tabs'))previewTabs(doc);
@@ -1407,6 +1408,7 @@ function paletteControl(p){
   return holder;
 }
 function workspaceControls(){
+  bindPan();
   const prefs=state.preferences;
   const apply=()=>{
     document.body.dataset.theme=prefs.dark?'dark':'light';

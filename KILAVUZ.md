@@ -568,3 +568,9 @@ Ekip üyelerinde bir kişiyi Taslak yazarı olarak davet et. Yazar, Metinleri d�
 Ekip alanı → Üyeleri yönet → Proje erişimi listesinden bir proje seçip davet oluştur. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
 
 Tek proje seçilen editör önce bu projeyi açıp yeni sürüm kaydedebilir. Başka proje oluşturamaz. Okuyucu ve editör atanmış projenin geçmişini ve özel notlarını görebilir. Yalnızca metin düzenlemek için İçerik yöneticisi veya Taslak yazarı seç. Müşteriye sabit bir sürüm göndermek için Müşteri rolünü kullan. Erişim değişikliği daha önce cihaza alınmış kopyaları silmez.
+
+### Tuvali ölçme ve kaydırma
+
+Bölümler → Katmanları aç → Cetveller ile sayfadaki konumları CSS pikseli cinsinden gör. X alanına soldan uzaklığı, Y alanına üstten uzaklığı yaz. Turkuaz çizgiler sayfaya göre sabit kalır. Kılavuzu kaldırmak için alanı boşalt. Cetvelleri kapatmak iki çizgiyi de gizler.
+
+El aracı açıkken önizlemeyi sürükle veya araç düğmesi odaktayken ok tuşlarını kullan. Esc ile kart seçimine dön. Cetvel ve kılavuzlar katman görünümünden ayrılınca sıfırlanır. Yayın çıktısına girmez.

@@ -392,3 +392,11 @@ dialog.layer-actions::backdrop{background:#11182712}
 .layer-actions button:last-child{color:var(--sub);margin-top:4px}
 .member-row label{flex:1 1 180px;margin:0;min-width:0;font-size:13px;overflow-wrap:anywhere}
 .member-row select,.member-controls select{display:block;width:100%;max-width:100%;margin-top:5px}
+
+.stage.pan-ready{cursor:grab;touch-action:none;user-select:none}
+.stage.pan-ready.panning{cursor:grabbing}
+.stage.pan-ready>iframe{pointer-events:none}
+.canvas-tools button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.canvas-guides:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.canvas-guides label{min-width:0;font-size:12px}
+.canvas-guides input{width:100%}

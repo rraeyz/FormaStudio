@@ -372,3 +372,7 @@ team.mjs, team.js, accounts/server.mjs, accounts/ui.js, tests/team.mjs, tests/ac
 ## P1 · Proje kapsamı
 
 team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, tests/team.mjs, tests/accounts.py, iki dağıtım ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP bütünlük kontrolü, node --test test.mjs tests/*.mjs (427) ve python tests/accounts.py (üç motor) geçti. Birden çok projeyi ayrı ayrı yetkilendirme açık. Sonraki adım P2 katman görünümünde cetvel ve tuvali elle kaydırma.
+
+## P2 · Cetveller ve el aracı
+
+layers.js, editor.js, studio.css, tests/measures.py, CI, dağıtımlar ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (427), python tests/measures.py ve python tests/marquee.py (üç motor) geçti. Kılavuzlar geçicidir. Sonraki adım serbest ızgarada kart döndürme ve ekran bazında açı ayarları.

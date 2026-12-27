@@ -4,6 +4,7 @@ const layerSelection=new Set(),foldedLayers=new Set();
 let layerPage=null,updateLayerView=null,layerClipboard=null,layerShortcut=null;
 function clearLayerState(){
   if(!layerPage)return;
+  resetCanvasTools();
   layerClipboard=null;layerShortcut=null;
   layerSelection.clear();foldedLayers.clear();layerPage=null;updateLayerView=null;
   paintLayers();
@@ -205,7 +206,7 @@ function layerPanel(p,q){
   const inspector=layerInspector(rows),layout=groupInspector(q),grid=gridInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
     el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Esc ile vazgeç.'),
-    group(summary,selectAll),toolbar,clipboard,layout.box,grid.container,inspector.box,tree);
+    canvasTools(),group(summary,selectAll),toolbar,clipboard,layout.box,grid.container,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
     const edit=button('Düzenle',()=>switchTab('blocks',index),'',title+' bölümünü düzenle');
@@ -545,7 +546,7 @@ function layerInput(doc){
     const y=(event.clientY-rect.top)*frame.offsetHeight/rect.height-frame.clientTop;
     return {target:doc.elementFromPoint(x,y),pageX:x+win.scrollX,pageY:y+win.scrollY};
   }
-  function active(){return tab==='layers'&&getComputedStyle(frame).pointerEvents==='none';}
+  function active(){return !panning&&tab==='layers'&&getComputedStyle(frame).pointerEvents==='none';}
   listen(stage,'wheel',event=>{
     if(!active()||event.ctrlKey||!point(event).target)return;
     const unit=event.deltaMode===1?16:event.deltaMode===2?win.innerHeight:1;
@@ -922,4 +923,160 @@ function cardPresetFields(container,selection){
     container.append(label,usage,actions);
   }
   container.append(status);
+}
+// Cetveller ve el aracı yalnızca editör oturumu boyunca yaşar.
+let measuring=false,panning=false,stopMeasures,refreshMeasures;
+const guidePositions={x:'',y:''};
+function resetCanvasTools(){
+  stopMeasures?.();
+  measuring=false;panning=false;
+  guidePositions.x=guidePositions.y='';
+  frame.parentElement.classList.remove('pan-ready','panning');
+}
+function canvasTools(){
+  const stage=frame.parentElement;
+  const pan=button('El aracı',()=>setPan(!panning));
+  const ruler=button('Cetveller',()=>{
+    measuring=!measuring;
+    guides.hidden=!measuring;
+    ruler.setAttribute('aria-pressed',String(measuring));
+    drawMeasures(frame.contentDocument);
+  });
+  ruler.setAttribute('aria-pressed',String(measuring));
+  const tip=el('p','Tuvali sürükle veya ok tuşlarını kullan. Esc ile seçim aracına dön.');
+  function setPan(active){
+    panning=active;
+    pan.setAttribute('aria-pressed',String(active));
+    stage.classList.toggle('pan-ready',active);
+    tip.hidden=!active;
+    if(active)pan.focus({preventScroll:true});
+  }
+  setPan(panning);
+  pan.onkeydown=e=>{
+    if(!panning)return;
+    if(e.key==='Escape'){e.preventDefault();setPan(false);return;}
+    const by={ArrowLeft:[-64,0],ArrowRight:[64,0],ArrowUp:[0,-64],ArrowDown:[0,64]}[e.key];
+    if(Array.isArray(by)){
+      e.preventDefault();
+      stage.scrollLeft+=by[0];
+      frame.contentWindow.scrollBy({left:by[0],top:by[1],behavior:'instant'});
+    }
+  };
+  const box=el('div','','canvas-tools');
+  const guides=el('div','','canvas-guides');
+  guides.hidden=!measuring;
+  for(const [axis,label] of [['x','Dikey kılavuz · X (px)'],['y','Yatay kılavuz · Y (px)']]){
+    const field=el('label',label),input=el('input');
+    Object.assign(input,{type:'number',min:0,max:100000,placeholder:'Kapalı',value:guidePositions[axis]});
+    input.oninput=()=>{
+      guidePositions[axis]=input.validity.valid?input.value:'';
+      refreshMeasures?.();
+    };
+    field.append(input);guides.append(field);
+  }
+  box.append(group(ruler,pan),tip,guides);
+  return box;
+}
+function bindPan(){
+  const stage=frame.parentElement;
+  let drag;
+  stage.addEventListener('pointerdown',e=>{
+    if(!panning||!e.isPrimary||e.button!==0)return;
+    e.preventDefault();
+    const win=frame.contentWindow;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:win.scrollY,inner:win.scrollX,
+      scale:frame.offsetWidth/frame.getBoundingClientRect().width};
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('panning');
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!panning||e.pointerId!==drag?.id)return;
+    const dx=drag.x-e.clientX;
+    stage.scrollLeft=drag.left+dx;
+    frame.contentWindow.scrollTo({left:drag.inner+(dx-(stage.scrollLeft-drag.left))*drag.scale,
+      top:drag.top+(drag.y-e.clientY)*drag.scale,behavior:'instant'});
+  });
+  stage.addEventListener('lostpointercapture',e=>{
+    if(e.pointerId===drag?.id){drag=null;stage.classList.remove('panning');}
+  });
+  stage.addEventListener('wheel',e=>{
+    if(!panning||e.ctrlKey||!e.deltaY)return;
+    e.preventDefault();
+    frame.contentWindow.scrollBy({top:e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?frame.clientHeight:1),behavior:'instant'});
+  },{passive:false});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&panning&&!document.querySelector('dialog[open]')){
+      e.preventDefault();e.stopImmediatePropagation();
+      panel.querySelector('.canvas-tools button:last-child')?.click();
+    }
+  },true);
+}
+function drawMeasures(doc){
+  stopMeasures?.();
+  if(!measuring||tab!=='layers'||!doc?.body)return;
+  const win=doc.defaultView;
+  const bars=['x','y'].map(axis=>{
+    const bar=doc.createElement('div');
+    bar.dataset.ruler=axis;bar.setAttribute('aria-hidden','true');
+    bar.style.cssText='position:fixed;top:0;left:0;z-index:100000;pointer-events:none;overflow:hidden;background:#202635;color:white;font:10px/1 sans-serif;letter-spacing:normal';
+    const ticks=doc.createElement('div');
+    ticks.style.cssText='position:absolute;left:0;top:0;height:20px;transform-origin:0 0;background:repeating-linear-gradient(90deg,#9ba8bd 0 1px,transparent 1px 10px) 0 bottom/100% 4px no-repeat,repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 50px) 0 bottom/100% 8px no-repeat';
+    bar.append(ticks);
+    doc.body.append(bar);
+    return bar;
+  });
+  const guides=['x','y'].map(axis=>{
+    const line=doc.createElement('div');
+    line.dataset.guide=axis;
+    line.setAttribute('aria-hidden','true');
+    line.style.cssText='position:fixed;pointer-events:none;z-index:99999;background:#00bfd8;box-shadow:0 0 0 1px #08273866;'+
+      (axis==='x'?'top:0;width:1px;height:100%':'left:0;height:1px;width:100%');
+    doc.body.append(line);
+    return line;
+  });
+  const fallback=frame.hasAttribute('data-parent-input');
+  let task,previous='';
+  function paint(){
+    const w=doc.documentElement.clientWidth,h=doc.documentElement.clientHeight;
+    const state=[w,h,win.scrollX,win.scrollY,guidePositions.x,guidePositions.y].join(',');
+    if(previous!==state){
+      previous=state;
+      bars.forEach((bar,index)=>{
+        const length=index?h:w,start=index?win.scrollY:win.scrollX;
+        const guide=guides[index],value=guidePositions[guide.dataset.guide];
+        guide.hidden=value==='';
+        guide.style[index?'top':'left']=(Number(value)-start)+'px';
+        const width=index?20:w,height=index?h:20;
+        bar.style.width=width+'px';bar.style.height=height+'px';
+        const ticks=bar.firstChild,offset=Math.floor(start/100)*100;
+        ticks.style.width=length+100+'px';
+        ticks.style.transform=(index?'translateX(20px) rotate(90deg) ':'')+'translateX('+(offset-start)+'px)';
+        const count=Math.ceil(length/100)+1;
+        while(ticks.children.length>count)ticks.lastChild.remove();
+        for(let i=0;i<count;i++){
+          const label=ticks.children[i]||doc.createElement('span');
+          if(!label.parentNode){
+            label.style.cssText='position:absolute;top:2px;left:'+(i*100+3)+'px';
+            ticks.append(label);
+          }
+          const v=offset+i*100;
+          label.textContent=v-start<20?'':String(v);
+        }
+      });
+    }
+    if(fallback)task=requestAnimationFrame(paint);
+  }
+  if(!fallback){
+    refreshMeasures=paint;
+    win.addEventListener('scroll',paint,{passive:true});
+    win.addEventListener('resize',paint);
+  }
+  stopMeasures=()=>{
+    cancelAnimationFrame(task);
+    win.removeEventListener('scroll',paint);
+    win.removeEventListener('resize',paint);
+    [...bars,...guides].forEach(bar=>bar.remove());
+    stopMeasures=refreshMeasures=null;
+  };
+  paint();
 }

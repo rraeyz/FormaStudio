@@ -403,3 +403,7 @@ Node 24 ile 427 test geçti. tests/context.py ve tests/layers.py Chromium, Firef
 ### Proje kapsamı
 
 Node 24 ile 427 test geçti. tests/team.mjs iki projede kapsam dışı liste, açma, sürüm geçmişi, metin ve yazma işlemlerini sınadı. tests/accounts.py Chromium, Firefox ve WebKit üzerinde tek projeye davet, kabul, rol değişikliği, kapsam genişletme, geçersiz proje ve eski güncelleme reddini doğruladı. İlk denemede kapsam listesi bulunamadı. Açık erişilebilir adlar eklendi. WebKit müşteri davetinde bir kez zaman aşımına uğradı. Davet durumunu ayrıca kontrol eden tekrar geçti. [Üyelik görünümü](docs/proje-erisim.png)
+
+### Tuval ölçümü ve kaydırma
+
+427 Node testi geçti. İlk çizimde cetveller DOM içinde göründüğü halde ekran görüntüsünde eksikti. CSS çizimine geçildi. tests/measures.py gerçek görüntüden iki cetvelin piksellerini okuyor. Sürükleme, klavye, Esc, kaydırılan kılavuzlar ve proje verisinin değişmediği kontrol edildi. tests/measures.py ve tests/marquee.py Chromium, Firefox ve WebKit üzerinde geçti. [390 pikselde cetveller](docs/cetveller.png)
