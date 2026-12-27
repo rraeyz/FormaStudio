@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 // Load only bundled local definitions. Project data is parsed as JSON.
-const {verify,clientCopy}=runInNewContext(read('presets.js')+'\n'+read('model.js')+`
+const {verify,clientCopy,designerPatch}=runInNewContext(read('presets.js')+'\n'+read('model.js')+`
   function clientCopy(source){
     const p=verifyProject(source);
     delete p.cardPresets;
@@ -22,7 +22,7 @@ const {verify,clientCopy}=runInNewContext(read('presets.js')+'\n'+read('model.js
     }
     return p;
   }
-  ;({verify:verifyProject,clientCopy})`,{URL});
+  ;({verify:verifyProject,clientCopy,designerPatch})`,{URL});
 const enabled=process.env.FORMA_ACCOUNTS==='1';
 const html=read('FormaStudio.html').replace('<html lang="tr">',enabled?
   '<html lang="tr" data-team="yes" data-accounts="yes">':'<html lang="tr" data-team="yes">')
@@ -54,14 +54,18 @@ try{
     project_id TEXT NOT NULL, PRIMARY KEY(member_digest,project_id))`);
   if(legacy)db.exec(`INSERT INTO member_projects SELECT member_digest,project_id FROM member_projects_single;
     DROP TABLE member_projects_single`);
+  const rolesSchema=db.prepare("SELECT sql FROM sqlite_schema WHERE name='project_roles' AND type='table'").get();
+  const migrateRoles=rolesSchema&&!rolesSchema.sql.includes("'designer'");
+  if(migrateRoles)db.exec('DROP TRIGGER IF EXISTS reset_project_roles; ALTER TABLE project_roles RENAME TO project_roles_old');
   db.exec(`CREATE TABLE IF NOT EXISTS project_roles(
     member_digest TEXT NOT NULL, project_id TEXT NOT NULL,
-    role TEXT NOT NULL CHECK(role IN ('viewer','editor','content','author')),
+    role TEXT NOT NULL CHECK(role IN ('viewer','editor','content','author','designer')),
     PRIMARY KEY(member_digest,project_id),
     FOREIGN KEY(member_digest,project_id) REFERENCES member_projects(member_digest,project_id)
       ON DELETE CASCADE ON UPDATE CASCADE);
     CREATE TRIGGER IF NOT EXISTS reset_project_roles AFTER UPDATE OF role ON members
     BEGIN DELETE FROM project_roles WHERE member_digest=NEW.digest; END;`);
+  if(migrateRoles)db.exec('INSERT INTO project_roles SELECT member_digest,project_id,role FROM project_roles_old; DROP TABLE project_roles_old');
   db.exec('COMMIT');
 }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
 const projectScope=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=? ORDER BY project_id');
@@ -97,7 +101,7 @@ if(['disable-account','enable-account'].includes(command)){
 }
 if(command){
   if(![space,name].every(s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(s)))throw Error('Alan ve kullanıcı adını gir.');
-  if((command==='invite'&&role==='admin')||(['add','invite'].includes(command)&&['editor','viewer','content','author'].includes(role))){
+  if((command==='invite'&&role==='admin')||(['add','invite'].includes(command)&&['editor','viewer','content','author','designer'].includes(role))){
     const key=randomBytes(32).toString('base64url');
     const digest=command==='invite'?'invite:'+hash(key):hash(key);
     db.exec('BEGIN IMMEDIATE');
@@ -110,7 +114,7 @@ if(command){
       db.exec('COMMIT');
     }catch(error){if(db.isTransaction)db.exec('ROLLBACK');throw error;}
     console.log(key);
-  }else if(command==='role'&&['editor','viewer','content','author'].includes(role)){
+  }else if(command==='role'&&['editor','viewer','content','author','designer'].includes(role)){
     console.log(db.prepare("UPDATE members SET role=? WHERE space=? AND name=? AND role<>'client'").run(role,space,name).changes);
   }else if(command==='pause'){
     console.log(db.prepare(`INSERT OR IGNORE INTO paused_members(member_digest)
@@ -121,7 +125,7 @@ if(command){
       (SELECT digest FROM members WHERE space=? AND name=? AND expires>?)`).run(space,name,Date.now()).changes);
   }else if(command==='revoke'){
     console.log(db.prepare('DELETE FROM members WHERE space=? AND name=?').run(space,name).changes);
-  }else throw Error('add, invite veya role ALAN AD editor|viewer|content|author veya pause|resume|revoke ALAN AD');
+  }else throw Error('add, invite veya role ALAN AD editor|viewer|content|author|designer veya pause|resume|revoke ALAN AD');
   db.close();process.exit(0);
 }
 const accounts=enabled?await (await import('./accounts/server.mjs')).setupAccounts(db,hash):null;
@@ -139,7 +143,7 @@ const server=createServer(async(req,res)=>{
     }
     if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js','/team/members','/team/review'].includes(url.pathname)))
       return await accounts.route(req,res,url.pathname,json);
-    const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(texts|history|[0-9]+))?)?$/);
+    const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(texts|design|history|[0-9]+))?)?$/);
     if(!match)return json(404,{error:'Bulunamadı.'});
     const viaAccount=accounts&&!req.headers.authorization&&req.headers['x-forma-space'];
     const member=()=>viaAccount?accounts.member(req):db.prepare('SELECT space,name,role,digest FROM enabled_members WHERE digest=? AND expires>?').get(hash((req.headers.authorization||'').replace(/^Bearer /,'')),Date.now());
@@ -149,9 +153,11 @@ const server=createServer(async(req,res)=>{
     const scope=scopeOf(user.digest);
     if(scope.length&&!scope.includes(id)&&(id||req.method!=='GET'))
       return json(403,{error:'Yalnızca atanmış projelere erişebilirsin.'});
-    const texts=version==='texts',role=effectiveRole(user,id);
+    const texts=version==='texts',design=version==='design',role=effectiveRole(user,id);
     const restricted=role=>role==='content'||role==='author';
-    const permitted=(role,action)=>canWrite(role)||(texts&&restricted(role)&&!(role==='author'&&action==='commit'));
+    if(design!==(role==='designer')&&(id||req.method!=='GET'))
+      return json(403,{error:'Bu işlem tasarımcı erişimine uygun değil.'});
+    const permitted=(role,action)=>(design&&role==='designer')||canWrite(role)||(texts&&restricted(role)&&!(role==='author'&&action==='commit'));
     if(texts&&!permitted(role))return json(403,{error:'Metin düzenleme izni yok.'});
     if(restricted(role)&&!texts&&(id||req.method!=='GET'))
       return json(403,{error:'Yalnızca güncel sürümün metinlerini düzenleyebilirsin.'});
@@ -171,8 +177,8 @@ const server=createServer(async(req,res)=>{
     if(req.method==='GET'){
       if(!id){
         const projects=db.prepare(`SELECT r.id,r.rev,r.updated,pr.role,
-          CASE WHEN coalesce(pr.role,?) IN ('author','content') THEN json_extract(r.data,'$.brand') ELSE r.title END AS title,
-          CASE WHEN coalesce(pr.role,?) NOT IN ('author','content') THEN r.author END AS author
+          CASE WHEN coalesce(pr.role,?) IN ('author','content','designer') THEN json_extract(r.data,'$.brand') ELSE r.title END AS title,
+          CASE WHEN coalesce(pr.role,?) NOT IN ('author','content','designer') THEN r.author END AS author
           FROM revisions AS r LEFT JOIN project_roles pr ON pr.member_digest=? AND pr.project_id=r.id
           WHERE r.space=? AND (?=0 OR r.id IN (SELECT project_id FROM member_projects WHERE member_digest=?))
           AND r.rev=(SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY r.updated DESC`)
@@ -182,8 +188,9 @@ const server=createServer(async(req,res)=>{
         return json(200,{space:user.space,name:user.name,role:user.role,scope:scope.length>1?scope:scope[0]??null,projects});
       }
       if(version==='history')return json(200,db.prepare('SELECT rev,title,author,updated FROM revisions WHERE space=? AND id=? ORDER BY rev DESC LIMIT 50').all(user.space,id));
-      const rev=version&&!texts?Number(version):latest.get(user.space,id).rev;
+      const rev=version&&!texts&&!design?Number(version):latest.get(user.space,id).rev;
       const record=db.prepare('SELECT data FROM revisions WHERE space=? AND id=? AND rev=?').get(user.space,id,rev);
+      if(design&&record)return json(200,{id,rev,project:clientCopy(JSON.parse(record.data))});
       if(texts&&record){
         const saved=getDraft.get(user.digest,user.space,id);
         const draft=saved?{rev:saved.rev,stamp:saved.stamp,updated:saved.updated,changes:JSON.parse(saved.edits)}:null;
@@ -191,12 +198,13 @@ const server=createServer(async(req,res)=>{
       }
       return record?json(200,{id,rev,project:JSON.parse(record.data)}):json(404,{error:'Proje bulunamadı.'});
     }
-    if(req.method!=='POST'||(version&&!texts)||!permitted(role))return json(403,{error:'Yazma izni yok.'});
+    if(req.method!=='POST'||(version&&!texts&&!design)||!permitted(role))return json(403,{error:'Yazma izni yok.'});
     const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+server.address().port;
     if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{error:'Kaynak doğrulanamadı.'});
     const chunks=[];let size=0;
     for await(const chunk of req){
       size+=chunk.length;
+      if(design&&size>2048)return json(413,{error:'Görünüm ayarları çok büyük.'});
       if(size>16*1024*1024)return json(413,{error:'Proje boyutu 16 MB sınırını aşıyor.'});
       chunks.push(chunk);
     }
@@ -204,7 +212,10 @@ const server=createServer(async(req,res)=>{
     try{
       const payload=JSON.parse(Buffer.concat(chunks).toString());
       base=payload.rev;
-      if(texts){
+      if(design){
+        if(Object.keys(payload).some(k=>!['rev','changes'].includes(k)))throw Error();
+        changes=payload.changes;
+      }else if(texts){
         if(Object.keys(payload).some(k=>!['rev','changes','action','stamp'].includes(k)))throw Error();
         ({changes,action='commit',stamp=null}=payload);
         if(!['commit','draft','discard'].includes(action))throw Error();
@@ -227,7 +238,17 @@ const server=createServer(async(req,res)=>{
       const rev=latest.get(user.space,key).rev;
       if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}
       if(base!==rev){
-        db.exec('ROLLBACK');return json(409,{error:texts?'Yeni bir sürüm var. Metinlerini kopyalayıp güncel sürümü aç.':'Yeni bir sürüm var. Çalışmanı ayrı proje olarak kaydet veya güncel sürümü aç.'});
+        db.exec('ROLLBACK');return json(409,{error:design?'Yeni bir sürüm var. Görünümü yeniden aç.':texts?'Yeni bir sürüm var. Metinlerini kopyalayıp güncel sürümü aç.':'Yeni bir sürüm var. Çalışmanı ayrı proje olarak kaydet veya güncel sürümü aç.'});
+      }
+      if(design){
+        const row=db.prepare('SELECT data FROM revisions WHERE space=? AND id=? AND rev=?').get(user.space,id,rev);
+        const previous=JSON.parse(row.data);
+        const patch=designerPatch(previous,changes);
+        if(!patch){db.exec('ROLLBACK');return json(422,{error:'Değişiklik yok veya görünüm alanı kilitli ya da geçersiz.'});}
+        project=verify({...previous,...patch});
+        if(Buffer.byteLength(JSON.stringify(project))>16*1024*1024){
+          db.exec('ROLLBACK');return json(413,{error:'Proje boyutu 16 MB sınırını aşıyor.'});
+        }
       }
       if(texts){
         const owner=[user.digest,user.space,key];

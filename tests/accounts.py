@@ -1,5 +1,6 @@
 """End-to-end tests for the optional Studio server using temporary local data."""
 import os
+import re
 from pathlib import Path
 import secrets
 import socket
@@ -306,6 +307,31 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(reviewer).to_contain_text("v2 · Onaylandı")
         expect(reviewer.locator(".client-review")).to_have_count(2)
         guest.close()
+        design_key=cli("add","studio","visual","designer",shared)
+        design=browser.new_page(viewport={"width":1440,"height":950})
+        design.set_default_timeout(7000)
+        design.goto(origin)
+        click(design,"Ekip")
+        design.get_by_placeholder("Kişisel ekip anahtarı").fill(design_key)
+        click(design,"Bağlan")
+        click(design,"Görünümü düzenle")
+        settings=design.locator(".team-design")
+        expect(settings.locator("iframe")).to_be_visible()
+        expect(settings.get_by_role("button",name="Görünümü kaydet")).to_be_disabled()
+        settings.get_by_label("Vurgu rengi").fill("#156849")
+        settings.get_by_label("Başlık yazı tipi").select_option("serif")
+        expect(settings.locator("iframe")).to_have_attribute("srcdoc",re.compile("#156849"))
+        click(design,"Görünümü kaydet")
+        expect(settings.get_by_role("status")).to_contain_text("Görünüm kaydedildi · v3")
+        saved=writer.request.get(projects_url+"/"+shared,headers=headers).json()["project"]
+        assert saved["color"]=="#156849" and saved["font"]=="serif" and saved["notes"]=="özel not"
+        assert saved["pages"][0]["blocks"][1]["rows"][0]["hidden"]
+        if os.getenv("FORMA_CAPTURE"):
+            design.locator("#dialog").screenshot(path="/tmp/tasarimci.png")
+        for width in [320,360,390,430,768,1024,1280,1440,1920]:
+            design.set_viewport_size({"width":width,"height":844})
+            assert design.locator("#dialog").evaluate("d=>d.scrollWidth<=d.clientWidth+1"),width
+        design.close()
         sample["projectName"]="İç çalışma"
         third=writer.request.post(projects_url,headers=headers,data={"project":sample,"rev":0}).json()["id"]
         click(admin,"Listeyi yenile")
@@ -327,7 +353,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert mine["scope"]==sorted([original,shared]) and len(mine["projects"])==2
         assert writer.request.get(projects_url+"/"+third+"/history",headers=headers).status==403
         assert writer.request.post(projects_url,headers=headers,data={"project":sample,"rev":0}).status==403
-        assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":2}).status==201
+        assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":3}).status==201
         roles=designer.locator(".project-roles")
         roles.locator("summary").click()
         line=roles.locator("div").filter(has_text=shared[:8])
@@ -345,10 +371,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert writer.request.get(projects_url+"/"+original,headers=headers).ok
         for path in ["","/1","/history"]:
             assert writer.request.get(projects_url+"/"+shared+path,headers=headers).status==403
-        assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":3}).status==403
+        assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":4}).status==403
         texts=projects_url+"/"+shared+"/texts"
         assert not writer.request.get(texts,headers=headers).json()["canCommit"]
-        assert writer.request.post(texts,headers=headers,data={"action":"commit","rev":3,"changes":{"0.title":"Metin"}}).status==403
+        assert writer.request.post(texts,headers=headers,data={"action":"commit","rev":4,"changes":{"0.title":"Metin"}}).status==403
         member=next(m for m in admin.request.get(origin+"/team/members",headers=headers).json()["members"] if m["name"]=="designer")
         command={"name":"designer","previous":"editor","expires":member["expires"],"action":"projectRole",
                  "previousScope":mine["scope"],"projectId":shared,"role":"editor"}

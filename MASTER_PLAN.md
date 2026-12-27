@@ -34,7 +34,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Stok ve işletme görevlerine özel kişisel panel hesapları.
 - [x] Davetli panel hesaplarında oturum iptaliyle rol değişimi ve işlem kaydı.
 - [x] Davetli içerik görevlisini tek yazıyla sınırlama ve sürüm erişimini doğrulama.
-- [ ] Ayrıntılı roller ve içerik yetkileri.
+- [x] Proje bazlı roller, sınırlı tasarım ve metin erişimi ile site yayıncısı.
 - [x] İşletme panelinde hizmetlere göre özet, arama, filtreleme ve durum geçmişi.
 - [x] SQLite arama, sıralama ve talep sayfalaması.
 - [x] Mağaza hesabı, profil, misafir alışverişi ve kişisel sipariş geçmişi.
@@ -138,7 +138,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 |---|---|---|
 | 1–5 · Temel ve mimari | Yerel proje, SQLite, yedek, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, şablon, müşteri, medya ve etkinlik | Ekip ve yerel çalışma alanının aynı merkezde yönetimi, müşteri teslimi ve yetki akışlarının bütünleşik testi |
-| 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller ve site yayıncısı | Studio tasarımcı yetkilerinin ayrı doğrulanması |
+| 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Son sürümde rol geçişlerinin toplu regresyonu |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart biçimleri ve ayrık ekran değerleri | Aynı eksende birden fazla kılavuz, bölüm ve alt öğe düzeyinde özellik eşitliği |
 | 9 · Tasarım | 24 sektör, üçer başlangıç ve tasarım favorileri | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |

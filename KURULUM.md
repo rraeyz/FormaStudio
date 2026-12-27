@@ -342,3 +342,5 @@ Hesap daveti için `node team.mjs invite atolye yazar author`, anahtar için `no
 Güncellemeden önce ekip veritabanını yedekle. Hesap sunucusunu, ekip sunucusunu ve editörü birlikte güncelle. İlk açılışta member_projects tablosu oluşur. Mevcut üyeliklerde bir sınırlama tanımlanmadıkça tüm çalışma alanı erişimi devam eder. Proje kapsamını tanımayan eski sunucuya dönerken sınırlı üyelikleri önce duraklat veya kaldır.
 
 Yönetici panelinde Proje erişimi alanını kullanabilirsin. Komut satırında `node team.mjs invite atolye ayse editor PROJE_KIMLIGI` veya anahtar için `node team.mjs add atolye ayse editor PROJE_KIMLIGI` çalıştır. Rolün ardından boşlukla ayrılmış en fazla 32 ekip projesinin tam kimliğini verebilirsin. Parametre atlanırsa yetki alanın tamamı için geçerlidir.
+
+Tasarımcı rolü için örnek davet komutu `node team.mjs invite atolye ayse designer PROJE_KIMLIGI`. Güncellemeden önce ekip yedeği al. Başlangıçta project_roles tablosu eski atamalar korunarak dönüştürülür.

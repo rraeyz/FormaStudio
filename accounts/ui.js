@@ -198,7 +198,7 @@ function membersDialog(){
   const intro=el('p'),controls=el('div','','member-controls');
   const name=el('input'),label=el('label','Üye adı');
   name.maxLength=48;name.placeholder='Örn. tasarimci';label.append(name);
-  const roles={viewer:'Okuyucu',editor:'Editör',author:'Taslak yazarı',content:'İçerik yöneticisi',client:'Müşteri'};
+  const roles={designer:'Tasarımcı',viewer:'Okuyucu',editor:'Editör',author:'Taslak yazarı',content:'İçerik yöneticisi',client:'Müşteri'};
   const share=el('div'),project=el('select'),projectLabel=el('label','Paylaşılacak sürüm');
   projectLabel.append(project);
   share.hidden=true;
@@ -305,7 +305,7 @@ function membersDialog(){
           const title=project.title+' · '+project.id.slice(0,8);
           const line=el('div'),label=el('label',title),input=el('select');
           const current=item.projectRoles[project.id]||role;
-          for(const key of ['viewer','author','content','editor'])
+          for(const key of ['viewer','designer','author','content','editor'])
             input.append(new Option(roles[key]+(key===role?' · Varsayılan':''),key));
           input.value=current;
           label.append(input);
@@ -322,7 +322,7 @@ function membersDialog(){
       }
     }
     if(role!=='admin'){
-      if(!expired&&role!=='client')for(const next of ['viewer','editor','content','author']){
+      if(!expired&&role!=='client')for(const next of ['viewer','designer','editor','content','author']){
         if(next===role)continue;
         card.append(button(teamRoleNames[next]+' yap',()=>{
           if(confirm(name+' için yeni rol '+teamRoleNames[next]+' olsun mu?'+(Object.keys(item.projectRoles).length?' Özel proje rolleri sıfırlanacak.':'')))update({...action,action:'role',role:next});

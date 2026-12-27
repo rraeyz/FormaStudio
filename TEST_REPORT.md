@@ -457,3 +457,7 @@ tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının 
 ## P1 · Site yayıncısı
 
 440 Node testi ve tests/administrators.py Chromium, Firefox, WebKit üzerinde geçti. Eski şemadan geçiş, tek yazı daveti, başka yazıya ve işletme komutlarına erişim reddi, kayıt geçmişi, bağımsız sitede yayın ve kaldırma doğrulandı. Better Auth kapatılan hesapla olumsuz giriş testinde beklenen oturum hatasını yazdı. Görsel docs/yayinci.png.
+
+## P1 · Studio tasarımcısı
+
+441 Node testi geçti. Eski rol tablosunun dönüşümü, görünüm dışı veri reddi, kilitler, eski sürüm çakışması ve asıl içeriğin korunması doğrulandı. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. Tasarım ekranında kaydetme, önizleme ve 320–1920 px aralığında dokuz genişlikte yatay taşma sınandı. Görsel docs/tasarimci.png.

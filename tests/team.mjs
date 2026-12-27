@@ -143,6 +143,26 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   assert.equal(grants.prepare('SELECT count(*) n FROM project_roles').get().n,0);
   assert.equal((await request(mixed,'/'+id,{rev:4,project})).status,403);
   grants.close();
+  const designProject=structuredClone(story);
+  designProject.designLocks=['color','cover'];
+  const visual=await (await request(writer,'',{rev:0,project:designProject})).json();
+  const designer=cli('add','agency','visual','designer',visual.id);
+  const endpoint='/'+visual.id+'/design';
+  for(const suffix of ['','/history','/1','/texts'])
+    assert.equal((await request(designer,'/'+visual.id+suffix)).status,403);
+  assert.equal((await request(designer,'/'+id+'/design')).status,403);
+  assert.equal((await request(designer,'',{rev:0,project})).status,403);
+  const preview=await (await request(designer,endpoint)).json();
+  for(const value of ['İç not','Gizli taslak','Özel dosya adı'])
+    assert.ok(!JSON.stringify(preview).includes(value));
+  const font=preview.project.font==='mono'?'sans':'mono';
+  for(const changes of [{font,notes:'Deneme'},{color:'#289599'},{layout:'Dergi'},{composition:'atelier'},{font:'yok'},{font,pages:[]}])
+    assert.equal((await request(designer,endpoint,{rev:1,changes})).status,422);
+  assert.equal((await request(designer,endpoint,{rev:1,changes:{font}})).status,201);
+  assert.equal((await request(designer,endpoint,{rev:1,changes:{font}})).status,409);
+  const updated=await (await request(writer,'/'+visual.id)).json();
+  const before=await (await request(writer,'/'+visual.id+'/1')).json();
+  assert.deepEqual(updated.project,{...before.project,font});
   cli('revoke','agency','read');
   assert.equal((await request(reader)).status,401);
 });
@@ -218,4 +238,24 @@ test('Ekip kaydı için SQLite alanı kalmayınca eski sürüm ve yeniden deneme
   rmSync(env.FORMA_TEST_LIMIT);
   assert.equal((await save('/'+id,1)).status,201);
   assert.equal((await read()).rev,2);
+});
+
+test('Tasarımcı geçişinde önceki özel roller ve kapsam silme tetikleyicisi korunur',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'forma-roles-'));
+  const env={...process.env,FORMA_DB:join(dir,'roles.sqlite')};
+  const cli=(...args)=>execFileSync(process.execPath,['team.mjs',...args],{env,stdio:'pipe'});
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  cli('add','studio','bir','editor');
+  const db=new DatabaseSync(env.FORMA_DB);
+  t.after(()=>db.close());
+  db.exec(`DROP TABLE project_roles;
+    CREATE TABLE project_roles(member_digest TEXT,project_id TEXT,role TEXT CHECK(role IN ('author','viewer','editor','content')));
+    INSERT INTO revisions(space,id,rev) VALUES('studio','p1',1);
+    INSERT INTO member_projects SELECT digest,'p1' FROM members;
+    INSERT INTO project_roles SELECT digest,'p1','author' FROM members;`);
+  cli('invite','studio','iki','designer','p1');
+  assert.equal(db.prepare('SELECT role FROM project_roles').get().role,'author');
+  db.exec("UPDATE project_roles SET role='designer'");
+  cli('role','studio','bir','viewer');
+  assert.equal(db.prepare('SELECT count(*) n FROM project_roles').get().n,0);
 });

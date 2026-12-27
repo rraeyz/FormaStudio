@@ -574,7 +574,7 @@ Ekip üyelerinde bir kişiyi Taslak yazarı olarak davet et. Yazar, Metinleri d�
 
 ### Bir üyeye proje atama
 
-Ekip alanı → Üyeleri yönet → Proje erişimi listesinden tek proje seç veya **Birden fazla proje** seçeneğiyle 2–32 proje işaretleyip davet oluştur. Üyelik rolü seçilen projelerin varsayılanıdır. Özel yetki için üyeyi açıp **Proje rolleri** bölümünde projeyi bul. Okuyucu, Editör, Taslak yazarı veya İçerik yöneticisi seç ve **Rolü kaydet** düğmesine bas. Üyelik rolünü değiştirirsen tüm özel roller sıfırlanır. Proje listesini değiştirirsen listede kalanların rolleri korunur. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
+Ekip alanı → Üyeleri yönet → Proje erişimi listesinden tek proje seç veya **Birden fazla proje** seçeneğiyle 2–32 proje işaretleyip davet oluştur. Üyelik rolü seçilen projelerin varsayılanıdır. Özel yetki için üyeyi açıp **Proje rolleri** bölümünde projeyi bul. Okuyucu, Tasarımcı, Editör, Taslak yazarı veya İçerik yöneticisi seç ve **Rolü kaydet** düğmesine bas. Üyelik rolünü değiştirirsen tüm özel roller sıfırlanır. Proje listesini değiştirirsen listede kalanların rolleri korunur. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
 
 Sınırlı editör önce atanmış bir projeyi açıp yeni sürüm kaydedebilir. Başka proje oluşturamaz. Okuyucu ve editör atanmış projenin geçmişini ve özel notlarını görebilir. Yalnızca metin düzenlemek için İçerik yöneticisi veya Taslak yazarı seç. Müşteriye sabit bir sürüm göndermek için Müşteri rolünü kullan. Erişim değişikliği daha önce cihaza alınmış kopyaları silmez.
 
@@ -635,3 +635,9 @@ Site sahibi veya yönetici olarak panelde **Yorum bekleyen siparişler** seçene
 ### Sunucuda yer kalmazsa
 
 SQLite kapasitesi dolduğunda ekip kaydı, sipariş veya panel işlemi HTTP 507 ile uyarı verebilir. Ekip projesini yerel yedek olarak indir. Sunucuda yer açtıktan sonra son kayıtlı sürümü, mağazada sipariş listesini kontrol et. Başarısız işlemi yeniden dene. Veritabanı veya günlük dosyalarını elle silme.
+
+### Tasarımcıyla çalışma
+
+**Ekip → Üyeleri yönet** bölümünde Tasarımcı rolü ver. Üye, **Görünümü düzenle** ile ekip projesinin güncel sayfalarını önizleyebilir. Vurgu rengi, başlık yazı tipi, düzen, kompozisyon, menü, alt bilgi ve varsayılan çizimi değiştirebilir. Kapak kilidi düzen ve kompozisyonu birlikte korur. **Görünümü kaydet** seçilen değişiklikleri bütün sayfalara uygular ve yeni bir ekip sürümü oluşturur. Ekranı kaydetmeden kapatırsan değişiklikler kaybolur. Başka biri yeni bir sürüm oluşturduysa önizlemeyi yeniden aç.
+
+![Tasarımcı ekranında canlı önizleme](docs/tasarimci.png)

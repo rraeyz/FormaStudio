@@ -1,6 +1,6 @@
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
-const teamRoleNames={admin:'Yönetici',client:'Müşteri',editor:'Editör',author:'Taslak yazarı',content:'İçerik yöneticisi',viewer:'Okuyucu'};
+const teamRoleNames={designer:'Tasarımcı',admin:'Yönetici',client:'Müşteri',editor:'Editör',author:'Taslak yazarı',content:'İçerik yöneticisi',viewer:'Okuyucu'};
 let teamKey='',teamSpace='';
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
@@ -76,6 +76,10 @@ function teamDialog(){
       const role=p.role||data.role;
       if(p.role)box.append(el('p','Bu projedeki rolün · '+teamRoleNames[role]));
       if(role==='client')box.append(button('Kopyayı aç',load(p.id,'',true),'wide'));
+      else if(role==='designer')box.append(button('Görünümü düzenle',run(async()=>{
+        const snapshot=await teamApi('/'+p.id+'/design');
+        if(list.isConnected&&$('dialog').open)teamDesign(snapshot);
+      }),'wide'));
       else if(!['content','author'].includes(role))box.append(group(button('Aç',load(p.id)),button('Geçmiş',run(()=>history(p.id)))));
       if(['content','author','editor','admin'].includes(role))box.append(button('Metinleri düzenle',run(async()=>{
         const snapshot=await teamApi('/'+p.id+'/texts');
@@ -222,4 +226,57 @@ function teamTexts(title,snapshot){
   renderFields();
   showDialog(title+' · Metinler',panel);
   search.firstElementChild.focus();
+}
+
+// Tasarımcı önizlemesi yerel çalışma alanına proje eklemez.
+function teamDesign(snapshot){
+  const path='/'+snapshot.id+'/design';
+  const panel=el('div','','team-design'),settings=el('div','','design-fields');
+  const preview=el('iframe'),status=el('p'),version=el('p');
+  preview.title='Tasarım önizlemesi';
+  preview.setAttribute('sandbox','');
+  status.setAttribute('role','status');
+  const project=verifyProject(snapshot.project),locks=designLocks(project);
+  const changes={};
+  let pageIndex=0;
+  const save=button('Görünümü kaydet',async()=>{
+    if(save.disabled)return;
+    panel.inert=true;
+    status.textContent='Kaydediliyor…';
+    try{
+      const result=await teamApi(path,{rev:snapshot.rev,changes});
+      Object.assign(project,designerPatch(project,changes));
+      snapshot.rev=result.rev;
+      for(const key of Object.keys(changes))delete changes[key];
+      draw();
+      status.textContent='Görünüm kaydedildi · v'+result.rev;
+    }catch(error){status.textContent=error.message;}
+    finally{panel.inert=false;}
+  },'primary');
+  function draw(){
+    const patch=designerPatch(project,changes);
+    save.disabled=!patch;
+    version.textContent=project.brand+' · v'+snapshot.rev;
+    preview.srcdoc=render({...project,...patch},pageIndex,false,'off').replace('<body ','<body inert ');
+  }
+  if(project.pages.length>1)
+    settings.append(select('Önizleme sayfası',0,project.pages.map(p=>p.name),v=>{pageIndex=Number(v);draw();}));
+  for(const [key,title,options] of [
+    ['color','Vurgu rengi'],['font','Başlık yazı tipi',typefaces],['layout','Görsel düzen',listOptions(layouts)],
+    ['composition','Sayfa kompozisyonu',compositions],['shell','Menü biçimi',shells],
+    ['footer','Alt bilgi biçimi',footers],['art','Varsayılan çizim',arts]
+  ]){
+    const locked=locks.includes(key)||(locks.includes('cover')&&['composition','layout'].includes(key));
+    const row=field(title+(locked?' · Kilitli':''),project[key],value=>{
+      changes[key]=value;status.textContent='';draw();
+    },options?'select':'color',options);
+    row.firstElementChild.disabled=locked;
+    settings.append(row);
+  }
+  settings.append(save,status);
+  panel.append(settings,preview);
+  showDialog('Site görünümü',button('← Ekip alanına dön',()=>{
+    if(save.disabled||confirm('Kaydedilmemiş görünüm değişiklikleri silinsin mi?'))teamDialog();
+  },'back'),version,el('p','Görünüm tüm sayfalara uygulanır. İçerik ve kilitli ayarlar korunur.'),panel);
+  draw();
 }

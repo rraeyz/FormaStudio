@@ -239,3 +239,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] SQLite kapasite sınırında ekip sürümü, sipariş, stok ve panel geçmişinin korunması.
 
 - [x] Yayıncıyı işletme ve üyelik yetkilerinden ayır, tek yazı kapsamı tanımla.
+
+- [x] Studio tasarımcı ekranı, korunan içerik ve kilitlere uyan sunucu kaydı.

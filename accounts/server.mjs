@@ -151,7 +151,7 @@ export async function setupAccounts(db,hash){
       }
       if(typeof data?.name!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(data.name)||
         !['invite','role','revoke','pause','resume','share','scope','projectRole'].includes(data.action)||
-        (['invite','role'].includes(data.action)&&!['editor','viewer','content','author'].includes(data.role)&&!(data.action==='invite'&&data.role==='client')))
+        (['invite','role'].includes(data.action)&&!['editor','viewer','content','author','designer'].includes(data.role)&&!(data.action==='invite'&&data.role==='client')))
         return json(422,{error:'Üye adı veya rol geçersiz.'});
       const current=await member(req);
       if(current?.digest!==actor.digest)return json(403,{error:'Oturum değişti.'});
@@ -242,7 +242,7 @@ function updateMembership(db,hash,actor,{name,action,role,previous,expires,pause
         return reject(409,'Proje erişimi değişti. Listeyi yenile.');
       if(action==='scope')assign(entry.digest);
       else{
-        if(entry.role==='client'||typeof projectId!=='string'||!['viewer','editor','author','content'].includes(role)||
+        if(entry.role==='client'||typeof projectId!=='string'||!['viewer','editor','author','content','designer'].includes(role)||
           !db.prepare('SELECT 1 FROM member_projects WHERE member_digest=? AND project_id=?').get(entry.digest,projectId))
           return reject(422,'Atanmış bir proje ve geçerli bir rol seç.');
         if(role===entry.role)db.prepare('DELETE FROM project_roles WHERE member_digest=? AND project_id=?').run(entry.digest,projectId);

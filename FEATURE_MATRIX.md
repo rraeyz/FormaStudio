@@ -220,3 +220,5 @@ Türkiye’de il bazlı kargo, indirim sonrası eşik ve genel tarifeye dönüş
 - Depolama sınırı · SQLite sayfa limiti, Chromium kotası ve yeniden deneme doğrulandı. Fiziksel disk doluluğu sınanmadı.
 
 - Site yayıncısı · Tek yazıda yayınlama ve yayından kaldırma, diğer yazılara erişim reddi ve işletme kayıtlarının ayrımı doğrulandı.
+
+- Tasarımcı · Doğrulandı. Genel görünümü düzenler. Tam proje, özel not, geçmiş ve metin düzenleme yetkisi yoktur.

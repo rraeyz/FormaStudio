@@ -106,6 +106,21 @@ function generatedStyle(p,patch){
   if(locks.includes('footer')&&'shell' in next)next.footer=footerName(p);
   return next;
 }
+// Tasarımcı kaydı yalnızca açık ve tanınan görünüm alanlarını değiştirir.
+function designerPatch(project,changes){
+  if(!changes||typeof changes!=='object'||Array.isArray(changes))return null;
+  const choices={font:typefaces,art:arts,shell:shells,footer:footers,composition:compositions};
+  const locked=designLocks(project);
+  const patch={};
+  for(const [key,value] of Object.entries(changes)){
+    if(typeof value!=='string'||locked.includes(key)||
+      (locked.includes('cover')&&['layout','composition'].includes(key)))return null;
+    if(!(key==='color'?validColor(value):key==='layout'?layouts.includes(value):
+      Object.hasOwn(choices,key)&&Object.hasOwn(choices[key],value)))return null;
+    if(value!==project[key])patch[key]=value;
+  }
+  return Object.keys(patch).length?generatedStyle(project,patch):null;
+}
 function design(p,offset=1){
   const index=(layouts.indexOf(p.layout)+offset)%layouts.length;
   const pool={
