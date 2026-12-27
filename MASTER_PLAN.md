@@ -118,7 +118,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Harici kısmi geri ödeme kayıtları ve sipariş bakiyesi.
 - [x] İade talebinde ürün ve adet seçimi.
 - [x] Kampanya takvimi ve sepet alt sınırı.
-- [ ] Ürün bazında kampanya, bölgesel kargo, ürün bazlı vergi ve simüle ödeme.
+- [x] Ürün kodlarına göre kampanya, karma sepette alt sınır ve yerel ödeme benzetimi.
+- [ ] Bölgesel kargo ve ürün bazlı vergi.
 
 ## P5 · Teslim
 - [ ] İsteğe bağlı hareket, yerel 3B varlıklar, medya ve bağımlılık optimizasyonu.

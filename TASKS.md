@@ -218,3 +218,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Kart açısını denetçi, serbest tuval, geri alma ve bağımsız çıktı ile bütünleştir.
 
 - [x] Tasarım yönlerini ve karşılaştırma seçeneklerini içerikten bağımsız favorilere ekle.
+
+- [x] Ürün bazlı kuponlarda arama, kapsam, karma sepet alt sınırı, stok ve tutar doğrulaması.

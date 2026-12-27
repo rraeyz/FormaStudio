@@ -266,3 +266,7 @@ Serbest ızgaraya döndürme tutamacı eklendi. Kart açısı ortak, tablet ve t
 ### Tasarım favorileri
 
 Üç tasarım yönünden ve beşli karşılaştırmadan görünüm kaydedilebilir. Favoriler güncel proje içeriğiyle üçlü gruplar halinde önizlenebilir ve uygulanabilir.
+
+### Ürüne özel kuponlar
+
+Yönetim paneline ürün arama ve çoklu seçim eklendi. Alt sınır ve indirim seçili ürünlere göre hesaplanır. İndirime giren tutar müşteri ve yönetici sipariş dökümünde korunur.

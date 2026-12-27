@@ -261,3 +261,7 @@ model.js içindeki rotation alanı −180 ile 180 arasında tam sayıdır. engin
 ### Tasarım favorileri
 
 variants ürettiği nesnelerin görünüm tercihlerini WeakMap ile eşler. Yerel tercihlere yalnızca model.js tarafından doğrulanan düzen, renk, yazı tipi, çizim, menü, alt bilgi, kompozisyon, bölüm tonu ve yerleşimi yazılır. applyFavoriteStyle hedef projenin kopyası üzerinde generatedStyle ve sectionDirection ile kilitleri denetler. Galeri aynı anda en fazla üç önizleme üretir.
+
+### Ürün bazlı kampanyalar
+
+Sunuculu dışa aktarım kalıcı kodlu ve TL fiyatlı ürünleri config.couponSkus içine alır. coupon_targets tablosunda kayıt yoksa kupon sepet geneline uygulanır. Kayıt varsa ürün kimliği hem hedef listesinde hem geçerli katalogda olmalıdır. Konuma göre üretilen kimlikler indirim alamaz. Hedefler kod oluşturulduktan sonra değişmez. İndirim birim başına kuruş cinsinden yuvarlanır. Net birim fiyatlar ödeme ve iade hesabında kullanılır. order_coupon_bases indirime giren tutarı siparişle aynı işlemde saklar. Eski siparişler ek tutar olmadan okunur.

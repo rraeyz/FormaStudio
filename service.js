@@ -488,6 +488,9 @@ async function runService(){
     CREATE TABLE IF NOT EXISTS coupons (
       code TEXT PRIMARY KEY, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 99),
       active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+    CREATE TABLE IF NOT EXISTS coupon_targets (
+      code TEXT PRIMARY KEY REFERENCES coupons(code) ON DELETE CASCADE,
+      targets TEXT NOT NULL CHECK(json_valid(targets) AND json_array_length(targets)>0));
     CREATE TABLE IF NOT EXISTS coupon_terms (
       code TEXT PRIMARY KEY REFERENCES coupons(code) ON DELETE CASCADE,
       starts INTEGER, ends INTEGER, minimum INTEGER NOT NULL CHECK(minimum>=0),
@@ -505,6 +508,9 @@ async function runService(){
     INSERT OR IGNORE INTO shipping_policy VALUES(1,0,0,0);
     CREATE TABLE IF NOT EXISTS order_shipping (
       ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE, fee INTEGER NOT NULL CHECK(fee>=0));
+    CREATE TABLE IF NOT EXISTS order_coupon_bases (
+      ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
+      eligible INTEGER NOT NULL CHECK(eligible>0));
     CREATE TABLE IF NOT EXISTS order_prices (
       ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,
       subtotal INTEGER NOT NULL, discount INTEGER NOT NULL, total INTEGER NOT NULL,
@@ -589,15 +595,19 @@ async function runService(){
     return reply(code,code===200?'OK':'Unknown');
   }
   const savedVat=db.prepare('SELECT goodsRate,shippingRate,goodsVat,shippingVat FROM order_vat WHERE ref=?');
-  const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,fee AS shipping
-    FROM order_prices LEFT JOIN order_shipping USING(ref) WHERE ref=?`);
+  const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,eligible,fee AS shipping
+    FROM order_prices LEFT JOIN order_shipping USING(ref) LEFT JOIN order_coupon_bases USING(ref) WHERE ref=?`);
   function orderPricing(id){
     const pricing=savedPrice.get(id);
-    if(pricing)pricing.vat=savedVat.get(id);
+    if(pricing){
+      if(pricing.eligible==null)delete pricing.eligible;
+      pricing.vat=savedVat.get(id);
+    }
     return pricing;
   }
-  const couponSource=' FROM coupons LEFT JOIN coupon_terms USING(code) WHERE active=1';
-  const eligibleCoupon=db.prepare('SELECT percent,minimum'+couponSource+
+  const campaignSkus=new Set(config.couponSkus||[]);
+  const couponSource=' FROM coupons LEFT JOIN coupon_terms USING(code) LEFT JOIN coupon_targets USING(code) WHERE active=1';
+  const eligibleCoupon=db.prepare('SELECT percent,minimum,targets'+couponSource+
     ' AND code=? AND (starts IS NULL OR starts<=?) AND (ends IS NULL OR ends>?)');
   function activeCoupon(code){
     const now=Date.now();
@@ -617,19 +627,22 @@ async function runService(){
     const coupon=code?activeCoupon(code):null;
     const percent=coupon?.percent??0;
     if(code&&!percent)return null;
-    let subtotal=0,discount=0;
+    const targets=coupon?.targets?new Set(JSON.parse(coupon.targets)):null;
+    let subtotal=0,eligible=0,discount=0;
     for(const i of lines){
       subtotal+=i.minor*i.qty;
       // Round the discount per unit so that the payment basket matches the recorded amount.
-      const off=Math.min(i.minor-1,Math.floor((i.minor*percent+50)/100));
+      const applies=!targets||(campaignSkus.has(i.id)&&targets.has(i.id));
+      if(applies)eligible+=i.minor*i.qty;
+      const off=applies?Math.min(i.minor-1,Math.floor((i.minor*percent+50)/100)):0;
       discount+=off*i.qty;
       if(code)i.netMinor=i.minor-off;
     }
-    if(!Number.isSafeInteger(subtotal)||(code&&(!discount||subtotal<coupon.minimum)))return null;
+    if(!Number.isSafeInteger(subtotal)||(code&&(!discount||eligible<coupon.minimum)))return null;
     const net=subtotal-discount;
     const shipping=policy.fee?(policy.threshold&&net>=policy.threshold?0:policy.fee):null;
     const vat=includedVat(net,shipping,tax);
-    return {subtotal,discount,shipping,...(vat?{vat}:{}),total:net+(shipping??0),code:code||null,percent:percent||null};
+    return {subtotal,discount,shipping,...(targets?{eligible}:{}),...(vat?{vat}:{}),total:net+(shipping??0),code:code||null,percent:percent||null};
   }
   async function checkout(ref,ip,lines,data,amount,shipping){
     const oid=ref.replaceAll('-','');
@@ -902,7 +915,10 @@ async function runService(){
             if(payload.command==='coupon'){
               if(!Number.isInteger(payload.percent)||payload.percent<1||payload.percent>99)return [422,{error:'İndirim yüzdesi 1–99 arasında tam sayı olmalı.'}];
               const starts=campaignTime(payload.starts),ends=campaignTime(payload.ends);
-              const {minimum=0}=payload;
+              const {minimum=0,skus}=payload;
+              if(skus!==undefined&&(!Array.isArray(skus)||!skus.length||skus.length>100||
+                new Set(skus).size!==skus.length||skus.some(id=>!campaignSkus.has(id))))
+                return [422,{error:'Kampanya için 1 ile 100 arasında farklı, kalıcı kodlu ve TL fiyatlı ürün seç.'}];
               if(!Number.isSafeInteger(minimum)||minimum<0||minimum>999999999)return [422,{error:'Alt sınır için geçerli bir TL tutarı gir.'}];
               const now=Date.now();
               if(Number.isNaN(starts)||Number.isNaN(ends)||ends!=null&&(ends<=now||starts!=null&&starts>=ends))
@@ -911,6 +927,7 @@ async function runService(){
                 return [409,{error:'Önce etkin veya planlanmış bir kodu kapat.'}];
               if(!db.prepare('INSERT OR IGNORE INTO coupons(code,percent) VALUES(?,?)').run(payload.id,payload.percent).changes)
                 return [409,{error:'Daha önce kullanılmamış bir kod seç.'}];
+              if(skus)db.prepare('INSERT INTO coupon_targets VALUES(?,?)').run(payload.id,JSON.stringify(skus));
               if(starts!=null||ends!=null||minimum)db.prepare('INSERT INTO coupon_terms VALUES(?,?,?,?)').run(payload.id,starts,ends,minimum);
             }else if(!db.prepare('UPDATE coupons SET active=0 WHERE code=? AND active=1').run(payload.id).changes)
               return [409,{error:'Kod artık etkin değil.'}];
@@ -955,12 +972,13 @@ async function runService(){
       .concat(owner?.history()||[]).sort((a,b)=>b.changed-a.changed).slice(0,50):undefined;
     const posts=blog&&publisher?Array.from(blog.posts.keys()):undefined;
     const now=Date.now();
-    const coupons=orders&&publisher?db.prepare(`SELECT code,percent,starts,ends,minimum,
+    const coupons=orders&&publisher?db.prepare(`SELECT code,percent,starts,ends,minimum,targets,
       CASE WHEN ends<=? THEN 'expired' WHEN starts>? THEN 'scheduled' ELSE 'active' END AS state`+
-      couponSource+` ORDER BY state='expired',ends DESC,code LIMIT 120`).all(now,now):undefined;
+      couponSource+` ORDER BY state='expired',ends DESC,code LIMIT 120`).all(now,now).map(({targets,...item})=>targets?{...item,skus:JSON.parse(targets)}:item):undefined;
+    const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingPolicy.get():undefined;
     const vat=coupons?vatPolicy.get():undefined;
-    return json(200,{brand,user,vat,shipping,coupons,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -1160,6 +1178,7 @@ async function runService(){
         insert.run(ref,new Date().toISOString(),kind,kind==='book'?slot:null,name.trim(),email.trim(),message.trim(),JSON.stringify(lines));
         if(pricing)db.prepare('INSERT INTO order_prices VALUES(?,?,?,?,?,?)')
           .run(ref,pricing.subtotal,pricing.discount,pricing.subtotal-pricing.discount,pricing.code,pricing.percent);
+        if(pricing?.eligible!=null)db.prepare('INSERT INTO order_coupon_bases VALUES(?,?)').run(ref,pricing.eligible);
         if(pricing?.vat){
           const {goodsRate,shippingRate,goodsVat,shippingVat}=pricing.vat;
           db.prepare('INSERT INTO order_vat VALUES(?,?,?,?,?)').run(ref,goodsRate,shippingRate,goodsVat,shippingVat);
@@ -1589,6 +1608,7 @@ function customerUI(){
         const {subtotal,code,discount,total,shipping}=order.pricing;
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)card.append(node('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        if(order.pricing.eligible!=null)card.append(node('p','İndirime giren ürünler · '+money(order.pricing.eligible)));
         if(shipping!=null)card.append(node('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         if(order.pricing.vat){
           const {goodsRate,shippingRate,goodsVat,shippingVat}=order.pricing.vat;
@@ -2162,6 +2182,7 @@ function operatorUI(mountBlog){
         const {subtotal,code,discount,total,shipping}=r.pricing;
         const money=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
         if(code)item.append(el('p','Ara toplam '+money(subtotal)+' · '+code+' −'+money(discount)));
+        if(r.pricing.eligible!=null)item.append(el('p','İndirime giren ürünler · '+money(r.pricing.eligible)));
         if(shipping!=null)item.append(el('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         if(r.pricing.vat){
           const {goodsRate,shippingRate,goodsVat,shippingVat}=r.pricing.vat;
@@ -2276,13 +2297,48 @@ function operatorUI(mountBlog){
       $('coupons').hidden=!data.coupons;
       if(data.coupons){
         const form=$('newCoupon');
+        const targets=$('couponProducts'),limited=$('couponLimited');
+        const catalog=JSON.stringify(data.couponProducts);
+        if(targets.dataset.catalog!==catalog){
+          targets.dataset.catalog=catalog;
+          targets.replaceChildren();
+          for(const item of data.couponProducts){
+            const label=el('label',''),check=el('input','');
+            check.type='checkbox';check.value=item.id;
+            label.append(check,document.createTextNode(item.name+' · '+item.id));
+            targets.append(label);
+          }
+          limited.disabled=!data.couponProducts.length;
+          $('couponHelp').textContent=limited.disabled?'Ürün seçimi için kalıcı ürün kodu ve TL fiyatı gerekli.':'Alt sınır ve indirim yalnızca seçtiğin ürünlere uygulanır.';
+        }
         if(body?.command==='coupon')form.reset();
+        const search=$('couponSearch');
+        search.oninput=()=>{
+          const key=search.value.trim();
+          let count=0;
+          for(const row of targets.children){
+            row.hidden=!row.textContent.toLocaleLowerCase('tr').includes(key.toLocaleLowerCase('tr'))&&
+              !row.textContent.toLowerCase().includes(key.toLowerCase());
+            if(row.firstChild.checked)count++;
+          }
+          $('couponCount').textContent=count+' ürün seçildi';
+        };
+        targets.onchange=search.oninput;
+        limited.onchange=()=>{
+          targets.hidden=search.hidden=$('couponCount').hidden=!limited.checked;
+          if(limited.checked)search.oninput();
+        };
+        limited.onchange();
         form.onsubmit=e=>{
           e.preventDefault();
           const price=/^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec($('couponMinimum').value.trim()||'0');
           if(!price){$('status').textContent='Alt sınırı 250,50 biçiminde gir.';return;}
           const minimum=Number(price[1])*100+Number((price[2]||'').padEnd(2,'0'));
-          refresh({command:'coupon',id:$('couponCode').value.trim().toUpperCase(),percent:Number($('couponPercent').value),
+          const skus=limited.checked?[...targets.querySelectorAll('input:checked')].map(el=>el.value):undefined;
+          if(skus&&(!skus.length||skus.length>100)){
+            $('status').textContent='1 ile 100 arasında ürün seç.';search.focus();return;
+          }
+          refresh({command:'coupon',skus,id:$('couponCode').value.trim().toUpperCase(),percent:Number($('couponPercent').value),
             starts:$('couponStart').value,ends:$('couponEnd').value,minimum});
         };
         const list=$('couponList');
@@ -2291,11 +2347,12 @@ function operatorUI(mountBlog){
           list.replaceChildren();
           if(!data.coupons.length)list.append(el('p','Etkin indirim kodu yok.'));
           const date=n=>new Date(n).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
-          for(const {code,percent,starts,ends,minimum,state} of data.coupons){
+          for(const {code,percent,starts,ends,minimum,state,skus} of data.coupons){
             const row=el('div','');
             const label={active:'Etkin',scheduled:'Planlandı',expired:'Süresi doldu'}[state];
             row.append(el('strong',code+' · %'+percent),el('span',label));
             const terms=[];
+            if(skus)terms.push('Ürün kodları · '+skus.join(', '));
             if(starts!=null)terms.push('Başlangıç '+date(starts));
             if(ends!=null)terms.push('Bitiş '+date(ends));
             if(minimum)terms.push('En az '+(minimum/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'}));
@@ -2604,6 +2661,14 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #newCoupon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:14px;margin:18px 0}
 #newCoupon input{display:block;width:100%;min-width:0;margin:6px 0 0}
 #newCoupon label{min-width:0}
+#newCoupon .coupon-targets{grid-column:1/-1;min-width:0}
+#newCoupon .coupon-targets label:not([hidden]){display:flex;align-items:center;gap:10px;min-height:44px;overflow-wrap:anywhere}
+#newCoupon .coupon-targets input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+#newCoupon #couponSearch[hidden]{display:none}
+#couponCount{display:block;margin-block:8px}
+#couponCount[hidden]{display:none}
+#couponProducts{max-height:210px;overflow:auto}
+#couponHelp{margin:0;color:inherit}
 #couponList>div{padding:14px 0;border-top:1px solid #cedbd8;overflow-wrap:anywhere}
 #couponList span{margin-left:12px;color:#106458;font-weight:600}
 #inventory>p{margin-top:14px;color:#506264}
@@ -2696,6 +2761,9 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <label>Başlangıç (isteğe bağlı)<input type="datetime-local" id="couponStart"></label>
 <label>Bitiş (isteğe bağlı)<input type="datetime-local" id="couponEnd"></label>
 <label>Alt sınır (TL, isteğe bağlı)<input inputmode="decimal" id="couponMinimum" maxlength="10" placeholder="0,00"></label>
+<div class="coupon-targets"><label><input type="checkbox" id="couponLimited" aria-describedby="couponHelp">Yalnızca seçili ürünler</label>
+<p id="couponHelp"></p><input type="search" id="couponSearch" placeholder="Ürün adı veya kodu" aria-label="Kampanya ürünü ara" hidden>
+<span id="couponCount" role="status" hidden></span><div id="couponProducts" role="group" aria-label="Kampanya ürünleri" hidden></div></div>
 <button>Kod oluştur</button></form>
 <div id="couponList"></div></details>
 <details id="inventory"><summary id="stockTitle">Stok hareketleri</summary><p>Stok, belirlediğin sınıra veya altına düştüğünde burada uyarı görünür. 0 yalnızca tükenenleri işaretler.</p>
@@ -2832,8 +2900,8 @@ function visitor(products,connect){
       const summary=byId('total');
       const parts=[['Ara toplam',money(quote?.subtotal??subtotal)]];
       if(quote){
-        notice.textContent=quote.code+' uygulandı.';
-        parts.push(['İndirim · %'+quote.percent,'−'+money(quote.discount)]);
+        notice.textContent=quote.code+' uygulandı.'+(quote.eligible!=null?' İndirime giren ürünler toplamı '+money(quote.eligible)+'.':'');
+        parts.push([(quote.eligible!=null?'Seçili ürünlerde indirim':'İndirim')+' · %'+quote.percent,'−'+money(quote.discount)]);
       }
       const net=quote?quote.subtotal-quote.discount:subtotal;
       const fee=quote?quote.shipping:policy.threshold&&net>=policy.threshold?0:policy.fee;
@@ -3329,6 +3397,7 @@ function serverEntries(project){
             }
             const product=esc(productInfo.name+' · '+r.tag);
             data=data.slice(0,end)+`<button type="button" data-buy="${id}"${favorite?' id="favori-'+id+'"':''} data-product="${product}">Sepete ekle</button>`+favorite+data.slice(end);
+            if(r.sku?.trim()&&productInfo.minor)(config.couponSkus??=[]).push(id);
             config.products.push(productInfo);
           });
         });

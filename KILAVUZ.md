@@ -586,3 +586,9 @@ Serbest ızgarada tek kart seçiliyken 680 pikselden geniş önizlemelerde üst 
 Tasarım menüsünden Kodla 3 tasarım üret veya 5 alternatifi karşılaştır seçeneğini aç. Beğendiğin kartın altındaki Favorilere ekle düğmesini kullan. Görünümün başka bir projedeki halini görmek için o projeyi açıp Tasarım → Tasarım favorileri yolunu izle. Kartı seçtiğinde görünüm tüm sayfalara uygulanır. Geri al ile önceki tasarıma dönebilirsin.
 
 En fazla 12 görünüm saklanır. Mevcut metinler, yüklenen görseller, kilitli tercihler ve serbest yerleşimler korunur. Varsayılan çizim değişebilir. Favoriler yerel editörde cihaz tercihidir. Geçici oturumda ve ekip sunucusunda sekme kapanınca kaybolur. Proje yedeği ve site çıktısı favorileri içermez.
+
+### Seçili ürünlere kampanya
+
+Sunuculu mağazada yönetim panelinden İndirim kodları bölümünü aç. Yalnızca seçili ürünler kutusunu işaretle. Ürün adı veya koduyla ara ve 1–100 ürün seç. Arama değişince önceden işaretlediğin ürünler seçili kalır. Seçenekler yalnızca kalıcı ürün kodu ve geçerli TL fiyatı olan ürünleri içerir. Varyantların her biri ayrı seçilebilir. Yeni bir ürüne daha önce kullanılmış bir kod atama.
+
+Alt sınır yalnızca kampanyadaki ürünlerin indirim öncesi toplamına uygulanır. Örneğin uygun ürünler 650 TL, diğer ürünler 100 TL ise yüzde 10 indirim 65 TL olur. Kargo öncesi toplam 685 TL'dir. Alt sınır 700 TL ise aynı sepet kampanyaya girmez. Kutu işaretlenmezse önceki tüm sepet davranışı sürer. Eski indirim kodlarının kapsamı değişmez.

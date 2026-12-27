@@ -481,3 +481,44 @@ test('Sunucu paketinde sekmeler için betik ve içerik birlikte sunulur', async 
   assert.match(script.headers.get('content-type'),/javascript/);
   assert.match(await script.text(),/tabpanel/);
 });
+
+test('Karma sepette kampanya yalnızca seçili kalıcı ürün kodlarına uygulanır',async t=>{
+  const p=shop(true);
+  p.pages[0].blocks[1].rows[1].tag='100,00 TL';
+  const {admin,url,stock,notify}=await launch(t,p,false,68500);
+  const create={command:'coupon',id:'KIL10',percent:10,skus:['item0'],minimum:65000};
+  for(const skus of [[],null,'item0',['item0','item0'],['olmayan'],[1]]){
+    assert.equal((await admin({...create,skus})).status,422);
+  }
+  const panel=await (await admin(create)).json();
+  assert.deepEqual(panel.coupons[0].skus,['item0']);
+  assert.equal((await admin({...create,id:'ESIK',minimum:65001})).status,200);
+  const items=[{id:'item0',qty:1},{id:'item1',qty:1}];
+  const send=extra=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'orders',coupon:'KIL10',items,quote:true,...extra})});
+  assert.equal((await send({items:items.slice(1)})).status,422);
+  assert.equal((await send({coupon:'ESIK'})).status,422);
+  const quote=await (await send({})).json();
+  assert.equal(quote.discount,6500);
+  assert.equal(quote.total,68500);
+  const details={quote:false,name:'Alıcı',email:'test@example.test',phone:'5555555555',address:'Adres',expectedTotal:68500,expectedDiscount:6500};
+  assert.equal((await send({...details,expectedTotal:67500})).status,409);
+  assert.deepEqual(stock(),[1,1,1]);
+  const order=await send(details);
+  assert.equal(order.status,201);
+  const {ref}=await order.json();
+  assert.deepEqual(stock(),[0,0,1]);
+  assert.equal((await notify(ref,'68500')).status,200);
+  assert.deepEqual(stock(),[1,1,1]);
+  const closed=await (await admin({command:'retire',id:'KIL10'})).json();
+  assert.equal(closed.requests[0].pricing.eligible,65000);
+  assert.deepEqual(closed.requests[0].pricing,quote);
+  assert.equal((await send(details)).status,409);
+});
+
+test('Geçici konum kodu kampanya hedefi olamaz',async t=>{
+  const p=shop();
+  Object.assign(p.pages[0].blocks[1].rows[0],{sku:'',stock:''});
+  const {admin}=await launch(t,p);
+  assert.equal((await admin({command:'coupon',id:'URUN',percent:15,skus:['0-1-0']})).status,422);
+});

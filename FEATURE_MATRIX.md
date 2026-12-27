@@ -200,3 +200,7 @@ Denetçi ve serbest ızgara tutamacı çalışıyor. Küçük ekranda denetçide
 ### Tasarım favorileri
 
 Yerel tercihlerde 12 görünüme kadar saklama, uygulama, kaldırma ve sayfalama çalışıyor. Kilitli tasarım tercihleri ve müşteri içeriği korunur. Ekip modunda favoriler yalnızca açık oturumda kalır.
+
+### Ürün bazında kampanya
+
+Çalışıyor. Tek kodda 1–100 kalıcı ürün seçilebilir. Sepet geneli kuponlar korunur. Kapsam sonradan değiştirilemez. Kodu kapatıp yeni bir kod tanımla. PayTR testi yerel benzetimdir.

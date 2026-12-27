@@ -384,3 +384,7 @@ model.js, editor.js, engine.js, layers.js, tests/site.mjs, tests/rotation.py, CI
 ## P3 · Tasarım favorileri
 
 model.js, editor.js, studio.css, tests/site.mjs, tests/directions.py, CI, belgeler ve iki dağıtım güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (429), python tests/directions.py (üç motor) ve python tests/browser.py (Chromium) geçti. Favoriler ekip sunucusuna yazılmaz. Sonraki adım P4 ürün bazlı kampanyalar için service.js içindeki kupon ve sepet hesaplarına uygun ürün kodları eklemek. Önce tests/commerce.mjs içinde karma sepet, uygun olmayan ürün, değişen kampanya ve eski kuponla geriye uyumluluk senaryolarını yaz. İlk ürün kapsamının diğer açık kontrolleri MASTER_PLAN.md sonundadır.
+
+## P4 · Seçili ürün kampanyası
+
+service.js, tests/commerce.mjs, tests/coupons.py, dağıtımlar ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, python3 -m zipfile -t indir/FormaStudio-AVIF.zip, node --test test.mjs tests/*.mjs (431), python tests/coupons.py (üç motor) geçti. Gerçek ödeme yapılmadı. Kapsam için kalıcı ürün kodu ve TL fiyatı gerekir. Sonraki adım P4 bölgesel kargo. Önce tests/commerce.mjs içinde bölgeye göre tutar ve eşik, geçersiz bölge, değişen tarife ve eski genel tarife senaryolarını yaz. Ardından service.js içinde sunucu tutarı, yönetim paneli ve ödeme ekranını birlikte güncelle. Diğer açık başlıklar MASTER_PLAN.md sonundadır.

@@ -417,3 +417,7 @@ Node 24 ile 428 test geçti. tests/rotation.py Chromium, Firefox ve WebKit üzer
 429 Node testi geçti. tests/directions.py Chromium, Firefox ve WebKit üzerinde kodla tasarım üretimi, beşli karşılaştırma, yeniden yükleme, sayfalama, kilitli renk ve bölüm, uygulama, geri alma, 320 pikselde genişlik ve silmeyi doğruladı. Ekran görüntüsünden sonra önizleme yükleme kontrolü eklendi. [Favoriler](docs/tasarim-favorileri.png)
 
 Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denetim ve dışa aktarma akışlarını da geçti.
+
+### Seçili ürün kampanyası
+
+431 Node testi geçti. Yeni iki test kapsam desteğinden önce başarısız oldu. Karma sepette 650 TL uygun, 100 TL uygun olmayan ürünle %10 indirim uygulandı ve 685 TL yerel ödeme benzetimi doğrulandı. Test bildirimi stokları geri yükledi. Kapatılan kodun yeni kullanımı reddedildi, eski siparişin tutarı korundu. Geçici kodlar, tekrarlı seçim ve sınır altı sepet reddedildi. tests/coupons.py Chromium, Firefox ve WebKit üzerinde ürün araması, seçimin korunması, yönetici dökümü, sepet, vergi ve kargo akışlarını geçti. [Mobil panel](docs/urun-kampanya.png)
