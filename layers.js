@@ -301,7 +301,9 @@ function layerInspector(rows){
     function commit(reset){
       change((project,page)=>{
         for(const block of page.blocks)for(const row of block.rows){
-          if(selected.has(row.layerId))row.cardStyle=editedStyle(row,reset);
+          if(!selected.has(row.layerId))continue;
+          row.cardStyle=editedStyle(row,reset);
+          delete row.cardPresetId;
         }
       });
       panel.querySelector('.card-inspector summary')?.focus({preventScroll:true});
@@ -705,6 +707,7 @@ function cardLimitFields(panelBox,selection){
         return;
       }
       for(const b of q.blocks)for(const row of b.rows)if(layerSelection.has(row.layerId)){
+        delete row.cardPresetId;
         if(reset)delete row.cardBreaks;
         else row.cardBreaks={...limits};
       }
@@ -725,8 +728,10 @@ function cardPresetFields(container,selection){
   const info=el('p','Bir karttan biçim kaydet. Uygulama, seçili kartların tüm cihaz ayarlarını ve ekran sınırlarını değiştirir.');
   const status=el('p');status.setAttribute('role','status');
   container.replaceChildren(title,info);
-  function finish(text){
+  function finish(text,index){
     const next=panel.querySelector('.card-presets');
+    const select=next.querySelector('select');
+    if(select&&index!=null){select.selectedIndex=index;select.onchange();}
     next.open=true;
     next.querySelector('summary').focus({preventScroll:true});
     next.querySelector('[role=status]').textContent=text;
@@ -742,7 +747,7 @@ function cardPresetFields(container,selection){
         status.textContent='Boş veya kullanılmış bir ad girdin.';name.focus();return;
       }
       change(p=>{p.cardPresets=variants;});
-      finish('Biçim kaydedildi.');
+      finish('Biçim kaydedildi.',variants.length-1);
     };
     container.append(form);
   }else if(presets.length>=50)info.textContent+=' En fazla 50 biçim saklanabilir.';
@@ -751,23 +756,62 @@ function cardPresetFields(container,selection){
     const label=el('label','Kayıtlı kart biçimi'),list=el('select');
     presets.forEach((item,i)=>list.add(new Option(item.name,i)));
     label.append(list);
-    const apply=button('Biçimi uygula',()=>{
-      const preset=presets[list.selectedIndex];
+    const connected=selection.filter(row=>row.cardPresetId);
+    const allRows=current().pages.flatMap(page=>page.blocks.flatMap(section=>section.rows));
+    const uses=preset=>preset.id?allRows.filter(row=>row.cardPresetId===preset.id).length:0;
+    const usage=el('p');
+    list.onchange=()=>{
+      const count=uses(presets[list.selectedIndex]);
+      usage.textContent=count?'Projedeki bağlı kart sayısı · '+count:'Bu biçime bağlı kart yok.';
+    };
+    if(connected.length===selection.length&&connected.every(row=>row.cardPresetId===connected[0].cardPresetId)){
+      const index=presets.findIndex(item=>item.id===connected[0].cardPresetId);
+      if(index>=0)list.selectedIndex=index;
+    }
+    list.onchange();
+    function apply(linked){
+      const index=list.selectedIndex,preset=presets[index];
+      if(linked&&!preset.id){
+        const bytes=crypto.getRandomValues(new Uint8Array(16));
+        preset.id='c'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+      }
       change((p,q)=>{
-        for(const section of q.blocks)for(const row of section.rows)if(layerSelection.has(row.layerId)){
-          row.cardStyle=cleanCardStyle(preset.cardStyle);
-          row.cardBreaks=cardBreaks(preset.cardBreaks);
-        }
+        if(linked)p.cardPresets=presets;
+        for(const section of q.blocks)for(const row of section.rows)
+          if(layerSelection.has(row.layerId))applyCardPreset(row,preset,linked);
       });
-      finish(preset.name+' biçimi uygulandı.');
-    });
+      finish(preset.name+(linked?' biçimine bağlandı.':' biçimi uygulandı.'),index);
+    }
+    const actions=group(button('Biçimi uygula',()=>apply(false)),button('Bağlı uygula',()=>apply(true)));
+    if(connected.length){
+      info.textContent=connected.length+' seçili kart bağlı. Kartın biçimini veya ekran sınırlarını düzenlersen bağlantısı ayrılır.';
+      actions.append(button('Bağı ayır',()=>{
+        change((p,q)=>{
+          for(const section of q.blocks)for(const row of section.rows)
+            if(layerSelection.has(row.layerId))delete row.cardPresetId;
+        });
+        finish('Bağlantı ayrıldı. Kartların görünümü korundu.',list.selectedIndex);
+      }));
+    }
+    if(selection.length===1&&Object.keys(cleanCardStyle(selection[0].cardStyle)).length){
+      actions.append(button('Biçimi güncelle',()=>{
+        const index=list.selectedIndex,preset=presets[index],source=selection[0];
+        if(!confirm(preset.name+' biçimi seçili karttan güncellensin mi? Etkilenecek bağlı kart sayısı: '+uses(preset)))return;
+        change(p=>{
+          p.cardPresets=presets.map((item,i)=>i===index?{...item,
+            cardStyle:cleanCardStyle(source.cardStyle),cardBreaks:cardBreaks(source.cardBreaks||p.siteBreaks)}:item);
+        });
+        finish('Kayıtlı biçim ve bağlı kartlar güncellendi.',index);
+      }));
+    }
     const remove=button('Biçimi sil',()=>{
       const index=list.selectedIndex;
       if(!confirm(presets[index].name+' kayıtlı biçimlerden silinsin mi? Uygulanan kartlar korunur.'))return;
       change(p=>{p.cardPresets=presets.filter((_,i)=>i!==index);});
       finish('Biçim silindi.');
     },'danger');
-    container.append(label,group(apply,remove));
+    actions.append(remove);
+    container.append(label,usage,actions);
   }
   container.append(status);
 }

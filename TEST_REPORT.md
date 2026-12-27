@@ -321,3 +321,7 @@ Node 416/416 geçti. tests/inspector.py Chromium, Firefox ve WebKit'te iki kart�
 ### Kart kenarlığı ve klavye odağı
 
 417 Node testi geçti. tests/inspector.py Chromium, Firefox ve WebKit üzerinde kayıt, geri alma, yeniden açma, kenarlık biçimi ve kalınlığını doğruladı. İndirilen HTML'de 390, 768 ve 1440 pikselde Tab ile ikinci bağlantıya geçildi. Telefon için kesikli, diğer ekranlar için iki renkli halka ve hareket azaltıldığında kartın sabit kaldığı doğrulandı. Chromium görüntüsü docs/kart-odagi.png içinde. Bu kontrol tam WCAG denetimi değildir.
+
+### Bağlı kart biçimleri
+
+418 Node testi geçti. tests/site.mjs iki sayfa, geçersiz bağlantı, yinelenen kimlik ve yayında özel bilgilerin olmamasını doğruladı. tests/linked_styles.py Chromium, Firefox ve WebKit'te çoklu bağlantı, yenileme, toplu güncelleme, geri alma, yineleme, ayırma, silme, 320 piksel genişlik ve indirilen JSON yedeğini yeniden içe aktarma akışlarını doğruladı. tests/inspector.py Chromium'da geçti. Görüntü docs/bagli-bicimler.png içinde.

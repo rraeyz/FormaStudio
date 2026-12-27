@@ -304,3 +304,7 @@ editor.js, layers.js, engine.js, FormaStudio.html, tests/inspector.py ve Türkç
 ## P2 · Kenarlık ve klavye odağı
 
 model.js, engine.js, layers.js, FormaStudio.html, tests/site.mjs, tests/inspector.py, docs/kart-odagi.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (417) ve python tests/inspector.py (üç motor) geçti. Klavye odağı etkileşimli öğelerde görünür. Sonraki adım P2 kayıtlı kart biçimine bağlı örnekler, toplu güncelleme ve bağlantıyı ayırma.
+
+## P2 · Bağlı kart biçimleri
+
+model.js, layers.js, FormaStudio.html, tests/site.mjs, tests/linked_styles.py, .github/workflows/test.yml, docs/bagli-bicimler.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (418), python tests/linked_styles.py (üç motor) ve python tests/inspector.py (Chromium) geçti. Kapsam tek projedir. Sonraki adım P3 kart fotoğrafları için küçük ekran kopyası, fotoğraf değişiminde temizleme, dışa aktarma ve bağımsız doğrulama.

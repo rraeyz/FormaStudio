@@ -595,3 +595,36 @@ test('Kart kenar çizgisi ve odak halkası yalnızca izin verilen değerleri kul
     assert.doesNotMatch(html,/border-style:evil/);
   }
 });
+
+test('Bağlı biçim tüm sayfalara yayılır, silinince görünüm korunur',()=>{
+  const p=fresh(0),id='c'+'ab'.repeat(16);
+  p.pages.push(structuredClone(p.pages[0]));
+  const variant={id,name:'İç tasarım',cardStyle:{base:{radius:27},phone:{border:2}},cardBreaks:{phone:421,tablet:900}};
+  p.cardPresets=[variant,{...variant,name:'Başka'}];
+  for(const page of p.pages){
+    const rows=page.blocks[1].rows;
+    rows[0].cardPresetId=id;
+    rows[1].cardPresetId='c'+'cd'.repeat(16);
+    rows[2].cardPresetId='geçersiz';
+  }
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.equal(clean.cardPresets[1].id,undefined);
+  for(const page of clean.pages){
+    const [linked,missing,bad]=page.blocks[1].rows;
+    assert.equal(linked.cardStyle.base.radius,27);
+    assert.equal(linked.cardBreaks.phone,421);
+    assert.equal(missing.cardPresetId,undefined);
+    assert.equal(bad.cardPresetId,undefined);
+  }
+  clean.cardPresets[0].cardStyle.base.radius=23;
+  const changed=verifyProject(clean);
+  for(const page of changed.pages)assert.equal(page.blocks[1].rows[0].cardStyle.base.radius,23);
+  for(const value of siteEntries(changed).values())if(typeof value==='string'){
+    assert.ok(!value.includes(id)&&!value.includes(variant.name));
+  }
+  delete changed.cardPresets;
+  const detached=verifyProject(changed);
+  const row=detached.pages[1].blocks[1].rows[0];
+  assert.equal(row.cardPresetId,undefined);
+  assert.equal(row.cardStyle.base.radius,23);
+});

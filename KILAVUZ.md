@@ -459,3 +459,13 @@ Kapsamı değiştirmek için **Rolü değiştir** bölümünde yine **İçerik g
 **Klavye odağı** karttaki bağlantı, düğme ve diğer etkileşimli öğelere Tab tuşuyla gelindiğinde görünür. Düz ve kesikli halkalar metin rengini izler. Açık ve koyu zeminler bir aradaysa **İki renkli** seçeneğini dene. Bir karttaki tüm kontrolleri indirilen HTML üzerinde Tab ile dolaşarak kontrol et.
 
 [Tablette iki renkli odak halkası](docs/kart-odagi.png)
+
+### Bir biçimi birden fazla karta bağlama
+
+**Öğe biçimi → Kayıtlı biçimler** bölümünde istediğin biçimi seç. **Bağlı uygula** seçili kartları bu biçime bağlar. **Biçimi uygula** aynı görünümü bağımsız olarak kopyalar. Her iki işlemde de kartların kendi metinleri ve görselleri korunur.
+
+Bir örnek kartın görünümünü düzenleyip **Uygula** düğmesine bas. O kartı tek başına seç, kayıtlı biçimi seç ve **Biçimi güncelle** düğmesine bas. Onay kutusunda etkilenecek kart sayısını kontrol et. Projenin diğer sayfalarındaki bağlı kartlar da güncellenir. **Geri al** tümünü tek adımda eski durumuna döndürür.
+
+**Bağı ayır** görünümü korur. Bağlı kartın biçimini ya da ekran sınırlarını elle değiştirmek de bağlantıyı ayırır. Biçimi silersen kartlar son görünümlerini korur. Bağlantılar yalnızca aynı proje içinde çalışır.
+
+[Kayıtlı biçimler paneli](docs/bagli-bicimler.png)

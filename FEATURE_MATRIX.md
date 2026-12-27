@@ -139,3 +139,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Canlı kart biçimi — çalışıyor ve doğrulandı.** Geçici değişiklikler proje kaydından ayrıdır. Geçersiz alanlarda son geçerli görünüm korunur.
 
 **Kart kenarı ve klavye odağı — çalışıyor ve doğrulandı.** İndirilen HTML’de bağlantılar arasında Tab geçişi ve hareketi azaltma ayarı üç motorda sınandı.
+
+**Bağlı kart biçimleri — çalışıyor ve doğrulandı.** Çoklu uygulama, proje genelinde güncelleme, bağımsız kopya, ayırma, silme, yedekten dönüş. Projeler arası bağlantı yok.

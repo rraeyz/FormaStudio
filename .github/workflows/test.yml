@@ -20,6 +20,7 @@ jobs:
       - run: python tests/dashboard.py
       - run: python tests/layers.py
       - run: python tests/inspector.py
+      - run: python tests/linked_styles.py
       - run: python tests/groups.py
       - run: python tests/grid.py
       - run: python tests/snap.py

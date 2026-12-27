@@ -61,6 +61,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Cihaz başına kart boyutları, konumu ve başlık satır aralığı.
 - [x] Çoklu seçimde geçici biçim önizlemesi, uygulama ve iptal.
 - [x] Cihaz bazlı kart kenar çizgisi ve klavye odağı.
+- [x] Proje genelinde bağlı kart biçimleri, ayırma ve toplu güncelleme.
 - [ ] Özellik denetçisi ve bileşen varyantları.
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 

@@ -186,3 +186,7 @@ Kartların ölçüsünü, rengini ve yazı biçimini tuvalde deneyip Vazgeç ile
 ### Kart kenarları ve klavye odağı
 
 Kart kenarlıkları için düz, kesikli, noktalı ve çift çizgi seçenekleri eklendi. Kart içindeki kontrollerin klavye odağı ortak, tablet ve telefon aralıklarında ayrı seçilebilir.
+
+### Bağlı kart biçimleri
+
+Kayıtlı kart biçimlerini farklı sayfalardaki kartlara bağlayabilir, bir örnekten topluca güncelleyebilir ve görünümü koruyarak bağlantıyı ayırabilirsin.

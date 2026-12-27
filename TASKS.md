@@ -178,3 +178,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Kart stillerini uygulamadan deneme ve vazgeçme.
 
 - [x] Kart kenarlığı ve odak halkasını seçme, cihazlar arasında koruma.
+
+- [x] Bağlı kart biçimleri, ayırma ve JSON yedeğinden geri alma.

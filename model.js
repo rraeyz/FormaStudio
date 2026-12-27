@@ -191,6 +191,7 @@ function moveGroupedRows(block,ids,direction){
 // Project-local identifiers survive reordering. Old projects acquire them on first edit.
 function assignLayers(p){
   const seen=new Set(),missing=[],groups=[];
+  const styles=new Map(cardPresets(p.cardPresets).filter(item=>item.id).map(item=>[item.id,item]));
   let serial=Number.isSafeInteger(p.layerSerial)&&p.layerSerial>=0&&p.layerSerial<1e12?p.layerSerial:0;
   function visit(node){
     const id=node.layerId;
@@ -201,7 +202,15 @@ function assignLayers(p){
   for(const page of p.pages){
     visit(page);
     for(const section of page.blocks){
-      visit(section);section.rows.forEach(visit);
+      visit(section);
+      for(const row of section.rows){
+        visit(row);
+        if(row.cardPresetId){
+          const preset=styles.get(row.cardPresetId);
+          if(preset)applyCardPreset(row,preset,true);
+          else delete row.cardPresetId;
+        }
+      }
       if(section.groups){
         const links=layoutRanges(section).map(({layout,start,end})=>({layout,rows:section.rows.slice(start,end+1)}));
         groups.push({section,links});
@@ -370,7 +379,7 @@ function verifyProject(value){
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       const schema=recordSchema(b);
       if(b.recordSource!==undefined)requireValue(typeof b.recordSource==='string'&&/^l[1-9]\d{0,11}$/.test(b.recordSource)&&!b.rows.length&&!schema.length&&!b.reusable);
-      return {layerId:b.layerId,...(b.recordSource?{recordSource:b.recordSource}:{}),...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
+      return {layerId:b.layerId,...(b.recordSource?{recordSource:b.recordSource}:{}),...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...(validCardPresetId(r.cardPresetId)?{cardPresetId:r.cardPresetId}:{}),...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
@@ -1034,6 +1043,15 @@ function alignGridRows(rows,mode){
   return boxes.map(({span})=>({span,offset:mode==='right'?12-span:mode==='center'?Math.floor((12-span)/2):0}));
 }
 
+function validCardPresetId(id){
+  return typeof id==='string'&&/^c[0-9a-f]{32}$/.test(id);
+}
+function applyCardPreset(row,preset,linked){
+  row.cardStyle=cleanCardStyle(preset.cardStyle);
+  row.cardBreaks=cardBreaks(preset.cardBreaks);
+  if(linked&&validCardPresetId(preset.id))row.cardPresetId=preset.id;
+  else delete row.cardPresetId;
+}
 function cardPresets(input){
   if(!Array.isArray(input))return [];
   const output=[],seen=new Set();
@@ -1042,7 +1060,8 @@ function cardPresets(input){
     const name=item.name.trim().slice(0,60),key=name.toLocaleLowerCase('tr-TR');
     const cardStyle=cleanCardStyle(item.cardStyle);
     if(!name||seen.has(key)||!Object.keys(cardStyle).length)continue;
-    output.push({name,cardStyle,cardBreaks:cardBreaks(item.cardBreaks)});
+    const id=validCardPresetId(item.id)&&!output.some(p=>p.id===item.id)?item.id:null;
+    output.push({name,cardStyle,cardBreaks:cardBreaks(item.cardBreaks),...(id?{id}:{})});
     seen.add(key);
   }
   return output;

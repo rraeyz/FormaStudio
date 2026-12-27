@@ -175,3 +175,7 @@ cardBounds ve cleanCardStyle ölçüleri ve konumları doğrular. cardRules yaln
 ### Kart kenarlığı ve odak halkası
 
 cleanCardStyle yalnızca tanımlı borderStyle ve focusRing değerlerini kabul eder. cardRules odak biçimini kart içindeki :focus-visible öğesine uygular. Kartın üzerine gelindiğinde çalışan hareketten bağımsızdır. Eski projeler kalınlık belirtmişse düz çizgi korunur.
+
+### Bağlı kart biçimleri
+
+İlk bağlantı oluşturulurken biçime rastgele bir kimlik atanır. Ad aynı olsa bile farklı biçimler karışmaz. Kartta cardPresetId ile birlikte son geçerli cardStyle ve cardBreaks saklanır. assignLayers bağlantıları doğrular ve geçerli değerleri eşler. Bulunamayan kaynaklar son görünümle bağımsız kalır. Eski, kimliksiz kayıtlı biçimler desteklenir. Biçim adı ve kimliği yayınlanan kartın HTML veya CSS çıktısına eklenmez.
