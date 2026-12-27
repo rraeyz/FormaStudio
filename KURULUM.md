@@ -320,3 +320,15 @@ Bu yöntem doğrudan Node.js içindir. Hazır Compose ayarları parolalı paneli
 ### Hesap sepeti ve yedekler
 
 Müşteri hesaplarının etkin olduğu sunuculu pakette customer_carts tablosu ilk başlatmada oluşturulur. Yeni bir hizmet veya bağımlılık gerekmez. Mevcut sitenin veritabanını önce yedekle. Site yedeği sepet kayıtlarını da içerir. Misafir sepetleri tarayıcıya özeldir. Ürün kodlarını sabit tut. Başka bir ürün için eski kodu kullanma.
+
+### İsteğe bağlı AVIF paketi
+
+Depo kökünde aşağıdaki komutları çalıştır. İlk komut kayıtlı sürümleri npm üzerinden edinir. HTML dosyası oluşturulduktan sonra çevrimdışı çalışır.
+
+```bash
+npm ci --prefix avif --ignore-scripts --no-audit --no-fund
+node avif/build.mjs
+python3 avif/package.py
+```
+
+FormaStudio-AVIF.html tek dosyalı editördür. indir/FormaStudio-AVIF.zip kılavuzu ve lisans bilgilerini de içerir. Standart sürüm için yalnızca node build.mjs yeterlidir.

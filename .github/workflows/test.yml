@@ -47,6 +47,15 @@ jobs:
       - run: python tests/recovery.py
       - run: python tests/quota.py
       - run: python tests/media.py
+      - run: npm ci --prefix avif --ignore-scripts --no-audit --no-fund
+      - run: node avif/build.mjs
+      - run: python tests/avif.py
+      - run: python avif/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FormaStudio-AVIF
+          path: FormaStudio-AVIF.html
+          retention-days: 14
       - run: python tests/crop.py
       - run: npm ci --prefix accounts --omit=dev --ignore-scripts --no-audit --no-fund
       - run: python tests/accounts.py

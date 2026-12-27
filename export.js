@@ -85,7 +85,7 @@ function siteEntries(project,posts){
   const articles=articleFiles(p,files,true);
   if(posts)for(const post of articles.values())if(!post.record)post.hosted=true;
   files.forEach((file,i)=>{
-    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
+    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
         const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
         const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');

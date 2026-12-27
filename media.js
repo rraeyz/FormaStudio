@@ -47,6 +47,8 @@ function mediaDialog(selectImage){
         showLibrary();
         status.textContent=duplicate?'Bu kırpma zaten kütüphanede.':'Kırpılmış kopya eklendi.';
       },showLibrary,true),'wide',item.name+' görselini kırp'));
+      if(typeof avifControl==="function"&&!item.src.startsWith("data:image/avif;"))
+        card.append(avifControl(item,status,()=>{search.value="";display();search.focus();}));
       if(selectImage)card.append(use);
       grid.append(card);
     }

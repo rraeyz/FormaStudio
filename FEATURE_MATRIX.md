@@ -88,7 +88,7 @@ Kart biçimleri ve bölüm boşlukları için tüm sayfalarda ortak telefon ve t
 Serbest ızgaradaki tek kartı kenara hizalama, taşıma ve genişliğini değiştirme eklendi. İç içe grup taşıma ve dokunmatik sürükleme kapsam dışında.
 
 ### Görsel biçimleri
-AVIF fotoğraf yükleme ve 960 piksel mobil kopya üretme doğrulandı. AVIF olarak dışa aktarma yok.
+AVIF fotoğraf yükleme ve 960 piksel mobil kopya üretme doğrulandı. AVIF kodlama isteğe bağlı sürümde desteklenir.
 
 ### İşletme paneli erişimleri
 Site sahibi, işletme ve stok görevlerine ayrı yetkiler tanımlandı. Kişiye özel 30 günlük anahtar oluşturma, iptal, süre sonu ve yedek dönüşü doğrulandı. Personel parola oturumu eksik.
@@ -142,7 +142,7 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 
 **Bağlı kart biçimleri — çalışıyor ve doğrulandı.** Çoklu uygulama, proje genelinde güncelleme, bağımsız kopya, ayırma, silme, yedekten dönüş. Projeler arası bağlantı yok.
 
-**Mobil kart fotoğrafları — çalışıyor ve doğrulandı.** 960 piksel ve ana görsel arasında kaynak seçimi. AVIF girişi destekleniyor. AVIF çıktı kodlayıcısı eklenmedi.
+**Mobil kart fotoğrafları — çalışıyor ve doğrulandı.** 960 piksel ve ana görsel arasında kaynak seçimi. AVIF girişi destekleniyor. AVIF kopyası isteğe bağlı editörde üretilir.
 
 **Hesaba bağlı sepet — çalışıyor ve doğrulandı.** Sunuculu mağaza, iki profil, oturum ayrımı, eski sipariş reddi, yedek dönüşü ve yerel sahte ödeme sağlayıcısı. Canlı ödeme denenmedi.
 
@@ -161,3 +161,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Planlanmış indirim kodları — çalışıyor ve doğrulandı.** Tarih aralığı, alt sınır, süresi dolan kodun reddi. Ürün bazında kampanya ve kullanım kotası açık.
 
 **IndexedDB kota sınırı — Chromium üzerinde doğrulandı.** 128 KiB sınırında tarayıcı işlemi reddetti. Fiziksel disk doldurulmadı.
+
+**AVIF kodlama — çalışıyor ve doğrulandı.** Ayrı tek dosyalı editör, medya kopyası, standart editörde yedek açma ve site çıktıları. Tarayıcının AVIF görüntüleyebilmesi gerekir.

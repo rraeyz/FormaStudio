@@ -2,7 +2,7 @@
 
 Bir sektör seç, tasarım alternatiflerini karşılaştır ve siteni tarayıcıda düzenle. FormaStudio, **çevrimdışı çalışan bir web sitesi editörüdür**. Tek kişilik kullanım için hesap, yapay zekâ API’si, Node.js veya Docker gerekmez.
 
-[**Tek dosyayı indir**](https://github.com/rraeyz/FormaStudio/raw/refs/heads/main/FormaStudio.html) · [Kaynak ZIP](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) · [Kullanım kılavuzu](KILAVUZ.md) · [Sunucu kurulumu](KURULUM.md)
+[**Tek dosyayı indir**](https://github.com/rraeyz/FormaStudio/raw/refs/heads/main/FormaStudio.html) · [Kaynak ZIP](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) · [Kullanım kılavuzu](KILAVUZ.md) · [Sunucu kurulumu](KURULUM.md) · [AVIF kodlayıcılı sürüm](https://github.com/rraeyz/FormaStudio/raw/main/indir/FormaStudio-AVIF.zip)
 
 ![FormaStudio tasarım panelinde Gök Atlası sitesinin canlı önizlemesi](docs/editor.jpg)
 

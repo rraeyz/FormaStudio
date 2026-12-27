@@ -659,7 +659,7 @@ function artwork(kind, color) {
 ;
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const validColor = x => /^#[\da-f]{6}$/i.test(x);
-const validImage = x => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
+const validImage = x => /^data:image\/(?:jpeg|png|webp|avif);base64,[A-Za-z0-9+/]+=*$/.test(x);
 const validEmail = x => /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x);
 function luminance(hex) {
   const [r,g,b]=hex.slice(1).match(/../g).map(c=>{
@@ -3581,7 +3581,7 @@ function siteEntries(project,posts){
   const articles=articleFiles(p,files,true);
   if(posts)for(const post of articles.values())if(!post.record)post.hosted=true;
   files.forEach((file,i)=>{
-    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
+    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
         const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
         const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');
@@ -4782,7 +4782,7 @@ async function runService(){
         if(url.pathname==='/api/slots'&&config.book)return json(200,available(url.searchParams.get('day')||'',config.duration,null,party));
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path)&&!blog?.posts.has(path))return json(404,{error:'Bulunamadı.'});
-        const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',xml:'application/xml',txt:'text/plain'};
+        const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',avif:'image/avif',xml:'application/xml',txt:'text/plain'};
         if(path==='hesabim.html'||path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
         const file=blog?.posts.has(path)?null:readFileSync(new URL('public/'+path,root));
         const dynamic=blog&&(blog.posts.has(path)||config.blogPages.includes(path)||path==='sitemap.xml');
@@ -7714,6 +7714,8 @@ function mediaDialog(selectImage){
         showLibrary();
         status.textContent=duplicate?'Bu kırpma zaten kütüphanede.':'Kırpılmış kopya eklendi.';
       },showLibrary,true),'wide',item.name+' görselini kırp'));
+      if(typeof avifControl==="function"&&!item.src.startsWith("data:image/avif;"))
+        card.append(avifControl(item,status,()=>{search.value="";display();search.focus();}));
       if(selectImage)card.append(use);
       grid.append(card);
     }

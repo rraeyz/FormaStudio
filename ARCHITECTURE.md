@@ -227,3 +227,7 @@ Yeni istemci sipariş sırasıyla adet dizisi yollar. Ürün adı, birim fiyat v
 ### Kampanya koşulları
 
 coupon_terms isteğe bağlı başlangıç ve bitiş anlarını milisaniye, sepet alt sınırını kuruş olarak saklar. Bağlı satırı olmayan eski kodlar sınırsız kalır. Türkiye saati UTC+3 olarak yorumlanır. Sunucu geçerliliği fiyat sorgusunda ve stok yazma işlemi içinde denetler. Süresi geçen kodlar etkin kod kotasından çıkar. Panel açık ve planlanmış kodlara öncelik vererek en fazla 120 kayıt getirir.
+
+### AVIF
+
+avif/build.mjs standart derlemeyi çalıştırır. Ayrı HTML için tek iş parçacıklı kodlayıcı ile lisansları ekler. Medya kütüphanesindeki düğme yalnızca kodlayıcılı sürümde görünür. Kopya üretimi geçici bir modül işçisinde gerçekleştirilir. Çıktı yeniden çözülüp boyutları doğrulandıktan sonra kütüphaneye eklenir. İşçi sonlandırılır ve nesne adresi serbest bırakılır. Paketler oluşturulurken standart editör kodu kullanılır.

@@ -230,3 +230,7 @@ Müşteri siparişindeki ürünleri ve iade edeceği adetleri seçebilir. Seçim
 ### Depolama kotası
 
 Chromium testlerine, sınırlı bir test adresinde IndexedDB kaydı reddedildiğinde önceki veriyi, JSON yedeğini ve yeniden kaydı doğrulayan senaryo eklendi.
+
+### Çevrimdışı AVIF sürümü
+
+Medya kütüphanesine özgün görseli koruyan AVIF kopyası eklendi. Kodlayıcı yalnızca ayrı taşınabilir sürümdedir. Standart editör, ZIP ve sunuculu çıktı AVIF dosyalarını korur.

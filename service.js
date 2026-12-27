@@ -1029,7 +1029,7 @@ async function runService(){
         if(url.pathname==='/api/slots'&&config.book)return json(200,available(url.searchParams.get('day')||'',config.duration,null,party));
         const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
         if(!allowed.has(path)&&!blog?.posts.has(path))return json(404,{error:'Bulunamadı.'});
-        const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',xml:'application/xml',txt:'text/plain'};
+        const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',avif:'image/avif',xml:'application/xml',txt:'text/plain'};
         if(path==='hesabim.html'||path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
         const file=blog?.posts.has(path)?null:readFileSync(new URL('public/'+path,root));
         const dynamic=blog&&(blog.posts.has(path)||config.blogPages.includes(path)||path==='sitemap.xml');

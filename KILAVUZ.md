@@ -324,7 +324,7 @@ Tasarım sekmesinde **Site genelinde ekran sınırları** bölümünü aç. Tele
 Bölümü serbest ızgaraya geçir. Katmanlar içinde gruba bağlı olmayan tek kart seç. 681 piksel ve üzerindeki önizlemede sol üst tutamaçtan yatay taşı, sağ üstten genişliği değiştir. Diğer kartın kenarına yaklaştığında hizalama çizgisi görünür. Alt yakalamayı geçici olarak kapatır, Esc işlemi iptal eder. Klavye için **Izgarada hizala** bölümündeki taşıma ve genişlik düğmelerini kullan. Çakışan kartlar alt satıra geçer. Telefonda tek sütun korunur.
 
 ### Mobil kapak kopyası
-AVIF fotoğraflar tarayıcı destekliyorsa yerelde okunur. Görsel, taşınabilir projede ve çıktıda WebP veya PNG olarak saklanır. Uzun kenarı 960 pikseli aşan kapakta **Kapaktan mobil kopya oluştur** düğmesiyle ikinci bir boyut oluşturabilirsin. Kopya ancak dosya boyutu küçülüyorsa eklenir. Ana görsel korunur. Önceden seçilmiş mobil görselin üzerine yazılmaz. Mobil kopya 680 piksel ve daha dar ekranlarda gösterilir. Tek HTML dosyasında iki boyut da gömülüdür. ZIP çıktısında dosyalar ayrıdır.
+AVIF fotoğraflar tarayıcı destekliyorsa yerelde okunur. Normal yüklemede görsel WebP veya PNG olarak saklanır. AVIF sürümünde ayrıca AVIF kopyası üretebilirsin. Uzun kenarı 960 pikseli aşan kapakta **Kapaktan mobil kopya oluştur** düğmesiyle ikinci bir boyut oluşturabilirsin. Kopya ancak dosya boyutu küçülüyorsa eklenir. Ana görsel korunur. Önceden seçilmiş mobil görselin üzerine yazılmaz. Mobil kopya 680 piksel ve daha dar ekranlarda gösterilir. Tek HTML dosyasında iki boyut da gömülüdür. ZIP çıktısında dosyalar ayrıdır.
 
 ### İşletme panelini paylaşma
 Sunuculu sitenin sahibi **Görevli erişimleri** altında kişi başına bir anahtar oluşturabilir. **Stok görevlisi** siparişleri veya müşteri bilgilerini göremez. **İşletme görevlisi** müşterilere ve tüm işletme kayıtlarına erişir. Anahtarlar 30 gün sonra sona erer. Erişimi erken sonlandırmak için ilgili kişinin **Erişimi kaldır** düğmesini kullan. Görevli girişleri Studio hesabından ayrıdır. Ayrıntılar KURULUM.md içinde.
@@ -533,3 +533,12 @@ Bu seçenek, tüm ürünlerinde aynı KDV oranını uygulayan ve fiyatları KDV 
 Sepette ürünlerin indirimli toplamı ile kargo ücretinin içindeki vergi ayrı ayrı gösterilir. Ödenecek toplam değişmez. Geçmiş siparişlerde sipariş anındaki oranlar korunur. İşletmene uygun oranları kendin belirle. Bu döküm fatura düzenlemez ve beyanname oluşturmaz.
 
 [Mobil KDV dökümü](docs/kdv.png)
+
+
+### AVIF kopyası oluşturma
+
+[AVIF sürümünü indir](https://github.com/rraeyz/FormaStudio/raw/main/indir/FormaStudio-AVIF.zip). ZIP dosyasını açıp FormaStudio-AVIF.html dosyasını güncel bir tarayıcıda çalıştır. Dönüşüm için internet veya sunucu gerekmez. Farklı dosyalar ayrı depolama alanı kullanabileceğinden geçiş öncesinde tüm projeleri JSON olarak yedekle.
+
+**Projeler → Medya** altında bir görsel yükle. **AVIF kopyası oluştur** ile seçilen kütüphane görselinin ayrı bir kopyasını hazırla. Görsel açıklaması ve klasörü korunur. Boyut karşılaştırmasını incele. Her dosya küçülmeyebilir. Dönüştürme sırasında kütüphaneyi açık bırak.
+
+Kapak veya kart görselini seçerken yeni .avif dosyasını kullan. Standart güncel editör de bu kopyayı içeren yedekleri açabilir. AVIF görselleri eski editör sürümleri veya AVIF desteği olmayan ziyaretçi tarayıcıları için uygun değildir.

@@ -119,7 +119,7 @@ Serbest ızgaradaki tek kartı kenara hizalama, taşıma ve genişliğini deği�
 Altı örnek sitenin statik çıktısı Lighthouse ile ölçüldü. Komutlar KURULUM.md, sonuçlar TEST_REPORT.md içinde.
 
 ### Görsel biçimleri
-AVIF fotoğraf yükleme ve 960 piksel mobil kopya üretme doğrulandı. AVIF olarak dışa aktarma yok.
+AVIF fotoğraf yükleme ve 960 piksel mobil kopya üretme doğrulandı. AVIF kodlama isteğe bağlı sürümde desteklenir.
 
 ### İşletme paneli erişimleri
 Site sahibi, işletme ve stok görevlerine ayrı yetkiler tanımlandı. Kişiye özel 30 günlük anahtar oluşturma, iptal, süre sonu ve yedek dönüşü doğrulandı. Personel parola oturumu ve kişi bazlı işlem günlüğü eksik.
@@ -200,3 +200,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Türkiye saatiyle planlanmış indirim kodları ve asgari sepet tutarı.
 
 - [x] Tarayıcı tarafından uygulanan depolama kotasında JSON kurtarma ve kayıt tekrarı.
+
+- [x] İsteğe bağlı AVIF sürümü, proje aktarımı ve bağımsız paketlerde görsel doğrulaması.

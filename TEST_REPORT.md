@@ -377,3 +377,9 @@ tests/return_limit.py önceki selection sütunu bulunmayan tabloyla yerel sunucu
 ### Tarayıcı kotası
 
 .venv/bin/python tests/quota.py ve .venv/bin/python tests/recovery.py Chromium ile geçti. Ayrı profilde ilk kayıt yapıldıktan sonra tarayıcı yeniden açıldı ve test adresi için 131.072 bayt kota tanımlandı. Bu sınırı aşan JPEG nedeniyle IndexedDB yazmayı reddetti. Önceki marka korundu. Yeni marka ve JPEG kaydedilmeden JSON olarak indirildi. Sınır kaldırılınca kayıt tekrarı ve yenileme sonrası görselin tam eşleşmesi doğrulandı. Fiziksel disk ve telefon denenmedi.
+
+### AVIF kodlama
+
+425 Node testi geçti. tests/avif.py ve tests/media.py Chromium, Firefox ve WebKit ile geçti. 320 × 240 görüntü dönüştürüldü, yinelenen kopya engellendi. Standart editörde JSON aktarımı, tek HTML, statik ve kaynak ZIP dosyaları doğrulandı. Sunucuda ayrıca AVIF MIME türü ve içerik eşitliği sınandı.
+
+Playwright çevrimdışı ayarında Chromium ve Firefox geçti. WebKit bu ayarda dönüşümü tamamlayamadı. HTTP ve HTTPS isteklerinin engellendiği WebKit testinde dış istek olmadan dönüştürme geçti. Firefox ve WebKit doğrudan dosya açılışında da geçti. Gerçek Safari ve telefon denenmedi. [Medya görünümü](docs/avif.png)

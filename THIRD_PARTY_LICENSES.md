@@ -81,3 +81,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## İsteğe bağlı AVIF sürümü
+
+- [@jsquash/avif 2.1.1](https://www.npmjs.com/package/@jsquash/avif/v/2.1.1) paketindeki LICENSE dosyası Apache-2.0. Derleyici yalnızca tek iş parçacıklı avif_enc.js ve avif_enc.wasm kodlayıcısını ve varsayılan ayarları kullanır. Apache lisansı ve bildirimler HTML içinde avif-notices öğesindedir.
+- [libavif 1.0.1](https://github.com/AOMediaCodec/libavif/blob/v1.0.1/LICENSE) ve içerdiği bileşenler için [lisanslar](avif/notices/libavif.txt), AOM için [BSD lisansı](avif/notices/libaom.txt) ve [patent koşulları](avif/notices/libaom-patents.txt) pakete eklenir.
+- wasm-feature-detect 1.10.1 (Apache-2.0) npm bağımlılığıdır. Çıktıya eklenmez.
+- Standart FormaStudio.html ve dışa aktarılan siteler bu kodlayıcıyı içermez. avif/package-lock.json sürüm ve bütünlük değerlerini sabitler.

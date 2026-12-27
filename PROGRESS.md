@@ -348,3 +348,7 @@ service.js, FormaStudio.html, tests/commerce.mjs, tests/coupons.py, docs/kampany
 ## P0 · Depolama kotası
 
 tests/quota.py, .github/workflows/test.yml ve Türkçe belgeler güncellendi. Chromium üzerinde python tests/quota.py ve python tests/recovery.py geçti. Kota sadece geçici profilin yerel test adresi için tanımlanıyor. Sonraki adım standart taşınabilir paketi büyütmeden AVIF çıktısı üretmek.
+
+## P3 · AVIF kopyası
+
+avif/, indir/FormaStudio-AVIF.zip, media.js, model.js, service.js, export.js, FormaStudio.html, tests/avif.py, tests/commerce.mjs, CI ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, node --test test.mjs tests/*.mjs (425), python tests/avif.py ve python tests/media.py üç motorda geçti. WebKit çevrimdışı kip sınırı TEST_REPORT.md içinde. Sonraki adım ilk ürün hedefleriyle açık işlerin kapsam karşılaştırması. Editör değişikliklerinden sonra AVIF paketini yeniden oluştur.

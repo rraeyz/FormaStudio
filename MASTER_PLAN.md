@@ -80,7 +80,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Bağımsız kapak ve alt bilgi kilitleri.
 - [x] AVIF fotoğraf içe aktarma ve küçük mobil kapak oluşturma.
 - [x] Kart fotoğraflarında isteğe bağlı mobil kopya ve ekran sınırına göre kaynak seçimi.
-- [ ] AVIF kodlama.
+- [x] İsteğe bağlı taşınabilir sürümde çevrimdışı AVIF kodlama.
 
 ## P4 · İşletme
 - [x] Ürün kartında teknik bilgiler, bakım ve teslimat.

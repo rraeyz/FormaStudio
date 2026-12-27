@@ -457,3 +457,16 @@ test('Kampanya başlangıcı dahil, bitişi hariçtir ve açık sepet stoğu kor
   assert.equal(panel.requests.length,0);
   assert.equal(stock()[0],1);
 });
+
+test('AVIF medya dosyası sunucu paketinde doğru MIME türü ve özgün baytlarıyla sunulur',async t=>{
+  const image=readFileSync('tests/fixtures/teal.avif');
+  const p=shop();
+  p.pages[0].image='data:image/avif;base64,'+image.toString('base64');
+  const {url}=await launch(t,p);
+  const html=await (await fetch(url)).text();
+  const path=html.match(/src="(assets\/image-[^"]+\.avif)"/)[1];
+  const response=await fetch(url+'/'+path);
+  assert.equal(response.headers.get('content-type'),'image/avif');
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),image);
+  assert.doesNotMatch(html,/avifBundle|avifControl/);
+});
