@@ -59,10 +59,11 @@ function teamDialog(){
     const ref=teamRefs.get(state.active);
     list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+teamRoleNames[data.role]));
     if(data.role==='admin'&&teamSpace)list.append(button('Üyeleri yönet',membersDialog,'wide'));
-    if(['editor','admin'].includes(data.role)){
+    if(data.scope)list.append(el('p','Erişimin tek projeyle sınırlı. Yeni sürüm kaydetmek için önce atanmış projeyi aç.'));
+    if(['editor','admin'].includes(data.role)&&(!data.scope||ref?.id===data.scope)){
       list.append(el('p','Paylaşılan projeye özel müşteri notları da dahildir. Yalnızca bu alandaki kişilerle paylaşmak istediğin projeyi kaydet.'),
         button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
-      if(ref)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
+      if(ref&&!data.scope)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
     }
     if(data.role==='client')list.append(el('p','Yalnızca paylaşılan sürümü görüyorsun. Değişikliklerin ekip projesine kaydedilmez.'));
     if(data.role==='author')list.append(el('p','Kişisel metin taslaklarını kaydedebilirsin. Ekip sürümünü değiştiremezsin.'));

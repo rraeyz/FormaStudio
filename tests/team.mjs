@@ -116,6 +116,23 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   assert.deepEqual((await (await request(writer,'/'+article.id)).json()).project,previous);
   cli('role','agency','author','viewer');
   assert.equal((await request(content,route,{...edit,rev:2})).status,403);
+  assert.throws(()=>cli('add','different','limited','editor',id));
+  const limited=cli('add','agency','limited','editor',id);
+  const scope=await (await request(limited)).json();
+  assert.deepEqual(scope.projects.map(p=>p.id),[id]);
+  assert.equal(scope.scope,id);
+  for(const suffix of ['','/history','/1','/texts']){
+    assert.equal((await request(limited,'/'+article.id+suffix)).status,403);
+    assert.equal((await request(limited,'/'+id+suffix)).status,200);
+  }
+  assert.equal((await request(limited,'',{rev:0,project})).status,403);
+  assert.equal((await request(limited,'/'+article.id,{rev:2,project})).status,403);
+  assert.equal((await request(limited,route,{...edit,rev:2,action:'draft'})).status,403);
+  assert.equal((await request(limited,'/'+id,{rev:2,project})).status,201);
+  cli('role','agency','limited','content');
+  assert.equal((await request(limited,'/'+id)).status,403);
+  assert.equal((await request(limited,'/'+id+'/texts')).status,200);
+  assert.equal((await request(limited,route)).status,403);
   cli('revoke','agency','read');
   assert.equal((await request(reader)).status,401);
 });

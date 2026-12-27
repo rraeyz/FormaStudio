@@ -562,3 +562,9 @@ Bölümler → Katmanları aç yolunu izle. Tuvalde karta veya listede adına sa
 ### Taslak yazarı
 
 Ekip üyelerinde bir kişiyi Taslak yazarı olarak davet et. Yazar, Metinleri düzenle ekranında değişiklikleri karşılaştırabilir, kendi taslağını saklayabilir veya kaldırabilir. Diğer üyeler kişisel taslağı göremez. Ortak sürüme aktarma yetkisi vermek istersen aynı üyeyi İçerik yöneticisi yap. Üye ekip alanına dönüp metinleri yeniden açtığında taslağı korunur. Güncel sürüm değiştiyse eski taslak otomatik uygulanmaz. Ekip sürümü oluşturmak internette yayın yapmaz.
+
+### Bir üyeyi tek projeyle sınırlama
+
+Ekip alanı → Üyeleri yönet → Proje erişimi listesinden bir proje seçip davet oluştur. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
+
+Tek proje seçilen editör önce bu projeyi açıp yeni sürüm kaydedebilir. Başka proje oluşturamaz. Okuyucu ve editör atanmış projenin geçmişini ve özel notlarını görebilir. Yalnızca metin düzenlemek için İçerik yöneticisi veya Taslak yazarı seç. Müşteriye sabit bir sürüm göndermek için Müşteri rolünü kullan. Erişim değişikliği daha önce cihaza alınmış kopyaları silmez.

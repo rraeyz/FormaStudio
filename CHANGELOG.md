@@ -250,3 +250,7 @@ Katman ağacı ve tuvalde sağ tık menüsü, Shift+F10, İşlemler düğmesi, d
 ### Taslak yazarı rolü
 
 Ekibe yalnızca kendi metin taslağını kaydedebilen bir üye davet edilebilir. Üyeliğin rolü değiştiğinde kişisel taslak korunur. Yeni ekip sürümü için içerik yöneticisi, editör veya yönetici izni gerekir.
+
+### Ekipte proje erişimi
+
+Yönetici davet oluştururken veya mevcut üyeliği düzenlerken tek proje seçebilir. Rol değişiklikleri ve davetin hesaba bağlanması kapsamı korur. Eski üyeliklerin kapsamı değişmez.

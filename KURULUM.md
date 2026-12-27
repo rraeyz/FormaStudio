@@ -336,3 +336,9 @@ FormaStudio-AVIF.html tek dosyalı editördür. indir/FormaStudio-AVIF.zip kıla
 ### Kişisel taslak yetkisi
 
 Hesap daveti için `node team.mjs invite atolye yazar author`, anahtar için `node team.mjs add atolye yazar author` kullanılır. Mevcut üyelikte `node team.mjs role atolye yazar author` ile yetki daraltılabilir. `content` rolüne geçiş ortak metin sürümü oluşturmayı açar. Taslak aynı üyeliğe bağlıdır. Rol değişikliği için üyeliği silip yeniden oluşturma.
+
+### Üyeliği projeye bağlama
+
+Güncellemeden önce ekip veritabanını yedekle. Hesap sunucusunu, ekip sunucusunu ve editörü birlikte güncelle. İlk açılışta member_projects tablosu oluşur. Mevcut üyeliklerde bir sınırlama tanımlanmadıkça tüm çalışma alanı erişimi devam eder. Proje kapsamını tanımayan eski sunucuya dönerken sınırlı üyelikleri önce duraklat veya kaldır.
+
+Yönetici panelinde Proje erişimi alanını kullanabilirsin. Komut satırında `node team.mjs invite atolye ayse editor PROJE_KIMLIGI` veya anahtar için `node team.mjs add atolye ayse editor PROJE_KIMLIGI` çalıştır. Son parametre ekip projesinin tam kimliğidir. Parametre atlanırsa yetki alanın tamamı için geçerlidir.

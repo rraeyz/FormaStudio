@@ -101,6 +101,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         click(admin, "Üyeleri yönet")
         expect(admin.locator(".member-row")).to_have_count(2)
         expect(admin.locator(".members-panel")).not_to_contain_text("outsider")
+        scope_id=writer.request.get(origin+"/team/projects",headers=headers).json()["projects"][0]["id"]
+        admin.get_by_label("Proje erişimi",exact=True).select_option(scope_id)
         admin.get_by_label("Üye adı", exact=True).fill("customer")
         click(admin, "Davet oluştur")
         code = admin.get_by_label("Tek kullanımlık davet kodu",exact=True)
@@ -120,6 +122,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         click(admin, "Listeyi yenile")
         customer = admin.locator(".member-row").filter(has_text="customer")
         expect(customer).to_contain_text("Hesap")
+        assert reader.request.get(origin+"/team/projects",headers=headers).json()["scope"]==scope_id
+        expect(customer.get_by_label("Proje erişimi · customer")).to_have_value(scope_id)
+        if os.getenv("FORMA_CAPTURE"):
+            customer.screenshot(path="/tmp/proje-erisim.png")
         Path("test-output").mkdir(exist_ok=True)
         admin.screenshot(path=f"test-output/uyeler-{browser_type.name}.png")
         assert admin.locator("#dialog").evaluate("d=>d.scrollWidth<=d.clientWidth+1")
@@ -127,6 +133,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         customer.get_by_role("button",name="Editör yap").click()
         expect(customer).to_contain_text("Okuyucu yap")
         assert reader.request.get(origin+"/team/projects", headers=headers).json()["role"] == "editor"
+        assert reader.request.post(origin+"/team/projects",headers=headers,data={}).status==403
+        current=next(m for m in admin.request.get(origin+"/team/members",headers=headers).json()["members"] if m["name"]=="customer")
+        change={"action":"scope","name":"customer","previous":"editor","expires":current["expires"],"previousScope":scope_id,"scope":None}
+        assert admin.request.post(origin+"/team/members",headers=headers,data={**change,"scope":"missing"}).status==422
+        customer.get_by_label("Proje erişimi · customer").select_option("")
+        admin.once("dialog",lambda d:d.accept())
+        customer.get_by_role("button",name="Erişimi güncelle").click()
+        expect(admin.locator(".members-panel")).to_contain_text("Proje erişimi güncellendi.")
+        assert reader.request.get(origin+"/team/projects",headers=headers).json()["scope"] is None
+        assert admin.request.post(origin+"/team/members",headers=headers,data=change).status==409
         admin.once("dialog",lambda d:d.accept())
         customer.get_by_role("button",name="Duraklat").click()
         expect(customer).to_contain_text("Duraklatıldı")
@@ -243,6 +259,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         admin.get_by_label("Davet rolü").select_option("client")
         admin.get_by_label("Paylaşılacak sürüm").select_option(shared+"@1")
         click(admin,"Davet oluştur")
+        expect(admin.locator(".members-panel [role=status]")).to_have_text("Davet oluşturuldu.")
         invite=code.input_value()
         sample["brand"]="sonraki sürüm"
         assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":1}).status==201

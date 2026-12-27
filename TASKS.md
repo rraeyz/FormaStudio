@@ -210,3 +210,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Katmanlarda çoklu seçimi koruyan işlem menüsü, kopyalama ve çoğaltma.
 
 - [x] Taslak yazarı daveti, kişisel taslak yetkisi ve rol değişiminde taslak koruması.
+
+- [x] Liste, doğrudan erişim, geçmiş, taslak ve yeni sürüm işlemlerinde proje kapsamını doğrula.

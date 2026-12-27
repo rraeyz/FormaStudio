@@ -399,3 +399,7 @@ Node 24 ile 427 test geçti. tests/context.py ve tests/layers.py Chromium, Firef
 ### Taslak yazarı
 
 427 Node testi geçti. tests/team.mjs içinde tam proje, geçmiş, yeni proje ve sürüm kaydı reddedildi. Sürüm kaydında hem varsayılan eylem hem açık commit denendi. Yetki düşürülünce önceki ekranın sürüm kaydı reddedildi. tests/accounts.py Chromium, Firefox ve WebKit üzerinde davet, 390 pikselde kişisel taslak kaydı ve karşılaştırma, rol yükseltme, aynı taslağı ortak sürüme kaydetme ve hesap kurtarma adımlarını geçti. [Mobil karşılaştırma](docs/taslak-yazari.png)
+
+### Proje kapsamı
+
+Node 24 ile 427 test geçti. tests/team.mjs iki projede kapsam dışı liste, açma, sürüm geçmişi, metin ve yazma işlemlerini sınadı. tests/accounts.py Chromium, Firefox ve WebKit üzerinde tek projeye davet, kabul, rol değişikliği, kapsam genişletme, geçersiz proje ve eski güncelleme reddini doğruladı. İlk denemede kapsam listesi bulunamadı. Açık erişilebilir adlar eklendi. WebKit müşteri davetinde bir kez zaman aşımına uğradı. Davet durumunu ayrıca kontrol eden tekrar geçti. [Üyelik görünümü](docs/proje-erisim.png)

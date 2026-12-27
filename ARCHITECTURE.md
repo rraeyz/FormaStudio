@@ -245,3 +245,7 @@ Sekmeler ve zaman çizelgesi mevcut kart şemasını kullanır. mountTabs görü
 ### Metin yetkileri
 
 author ve content yalnızca çalışma alanındaki proje listesinin sınırlı görünümünü ve izin verilen metinleri alır. Kişisel taslaklar üyelik, alan ve proje ile ayrılır. author bir ekip sürümü oluşturamaz. Sunucu metin ekranına canCommit değerini verir. Her yazmada eylemi ve üyeliği denetler, SQLite işlemi içinde güncel rolü tekrar okur. Yeni rol mevcut metin sütununda saklanır.
+
+### Proje kapsamı
+
+member_projects bir üyelik için tek proje kimliği tutar. Satır yoksa mevcut çalışma alanı davranışı korunur. SQLite yabancı anahtarı davet kabulünde değişen üyelik kimliğini izler ve üyelik silinince kapsamı kaldırır. Davet ve kapsam tek işlemde yazılır. Liste sorgusu çalışma alanı ve proje kimliğiyle daraltılır. Doğrudan açma, geçmiş, metin ve kaydetme istekleri de aynı kapsamı kullanır. Yazma sırasında rol ve kapsam BEGIN IMMEDIATE içinde yeniden kontrol edilir. Yönetici kapsam değiştirirken previousScope gönderir. Eski seçimle gelen güncelleme 409 döndürür. Müşteri paylaşımları ayrı bir tabloyla tek sürüme bağlı kalır.

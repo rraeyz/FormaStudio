@@ -32,6 +32,10 @@ if(await databaseTool('team',live))process.exit(0);
 const db=new DatabaseSync(live);
 db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
  CREATE TABLE IF NOT EXISTS members(space TEXT, name TEXT, role TEXT, digest TEXT UNIQUE, expires INTEGER, PRIMARY KEY(space,name));
+ CREATE TABLE IF NOT EXISTS member_projects(
+   member_digest TEXT PRIMARY KEY NOT NULL REFERENCES members(digest) ON DELETE CASCADE ON UPDATE CASCADE,
+   project_id TEXT NOT NULL
+ );
  CREATE TABLE IF NOT EXISTS paused_members(
    member_digest TEXT PRIMARY KEY NOT NULL REFERENCES members(digest) ON DELETE CASCADE
  );
@@ -44,11 +48,13 @@ db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
    stamp TEXT NOT NULL,updated TEXT NOT NULL,edits TEXT NOT NULL,
    PRIMARY KEY(owner,space,id),FOREIGN KEY(space,id,rev) REFERENCES revisions(space,id,rev)
  );`);
+const projectScope=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=?');
+const scopeOf=digest=>projectScope.get(digest)?.project_id??null;
 const getDraft=db.prepare('SELECT rev,stamp,updated,edits FROM text_drafts WHERE owner=? AND space=? AND id=?');
 const deleteDraft=db.prepare('DELETE FROM text_drafts WHERE owner=? AND space=? AND id=?');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const canWrite=role=>['admin','editor'].includes(role);
-const [command,space,name,role]=process.argv.slice(2);
+const [command,space,name,role,projectId]=process.argv.slice(2);
 // Only the server operator may change an identity across workspaces.
 if(['disable-account','enable-account'].includes(command)){
   if(space!==undefined||!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='disabled_accounts'").get())
@@ -72,7 +78,15 @@ if(command){
   if(![space,name].every(s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(s)))throw Error('Alan ve kullanıcı adını gir.');
   if((command==='invite'&&role==='admin')||(['add','invite'].includes(command)&&['editor','viewer','content','author'].includes(role))){
     const key=randomBytes(32).toString('base64url');
-    db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,command==='invite'?'invite:'+hash(key):hash(key),Date.now()+(command==='invite'?2:30)*86400000);
+    const digest=command==='invite'?'invite:'+hash(key):hash(key);
+    db.exec('BEGIN IMMEDIATE');
+    try{
+      if(projectId!==undefined&&(role==='admin'||!db.prepare('SELECT 1 FROM revisions WHERE space=? AND id=?').get(space,projectId)))
+        throw Error('Bu alanda geçerli bir proje seç.');
+      db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,digest,Date.now()+(command==='invite'?2:30)*86400000);
+      if(projectId!==undefined)db.prepare('INSERT INTO member_projects VALUES(?,?)').run(digest,projectId);
+      db.exec('COMMIT');
+    }catch(error){db.exec('ROLLBACK');throw error;}
     console.log(key);
   }else if(command==='role'&&['editor','viewer','content','author'].includes(role)){
     console.log(db.prepare("UPDATE members SET role=? WHERE space=? AND name=? AND role<>'client'").run(role,space,name).changes);
@@ -110,6 +124,9 @@ const server=createServer(async(req,res)=>{
     const user=await member();
     if(!user)return json(401,{error:viaAccount?'Oturum veya ekip üyeliği sona erdi.':'Anahtar geçersiz veya süresi doldu.'});
     const [,id,version]=match;
+    const scope=scopeOf(user.digest);
+    if(scope!==null&&id!==scope&&(id||req.method!=='GET'))
+      return json(403,{error:'Yalnızca atanmış projeye erişebilirsin.'});
     const texts=version==='texts';
     const restricted=role=>role==='content'||role==='author';
     const permitted=(role,action)=>canWrite(role)||(texts&&restricted(role)&&!(role==='author'&&action==='commit'));
@@ -132,9 +149,9 @@ const server=createServer(async(req,res)=>{
     if(req.method==='GET'){
       if(!id){
         const columns=restricted(user.role)?"json_extract(data,'$.brand') AS title":'title,author';
-        const projects=db.prepare(`SELECT id,rev,${columns},updated FROM revisions AS r WHERE space=? AND rev=(
-          SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(user.space);
-        return json(200,{space:user.space,name:user.name,role:user.role,projects});
+        const projects=db.prepare(`SELECT id,rev,${columns},updated FROM revisions AS r WHERE space=? AND (? IS NULL OR id=?) AND rev=(
+          SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(user.space,scope,scope);
+        return json(200,{space:user.space,name:user.name,role:user.role,scope,projects});
       }
       if(version==='history')return json(200,db.prepare('SELECT rev,title,author,updated FROM revisions WHERE space=? AND id=? ORDER BY rev DESC LIMIT 50').all(user.space,id));
       const rev=version&&!texts?Number(version):latest.get(user.space,id).rev;
@@ -174,7 +191,7 @@ const server=createServer(async(req,res)=>{
     try{
       const source=viaAccount?'enabled_account_members':'enabled_members';
       const grant=db.prepare(`SELECT role FROM ${source} WHERE digest=? AND expires>?`).get(user.digest,Date.now());
-      if(!permitted(grant?.role,action)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
+      if(scopeOf(user.digest)!==scope||!permitted(grant?.role,action)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
       const rev=latest.get(user.space,key).rev;
       if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}
       if(base!==rev){
