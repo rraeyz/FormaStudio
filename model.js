@@ -404,8 +404,12 @@ function baseURL(p){
     return u.href.replace(/\/?$/,'/');
   }catch{return '';}
 }
+function variantGroup(row){
+  return typeof row.variantGroup==='string'?row.variantGroup.trim().slice(0,60):'';
+}
 function productFields(row){
-  const result={};
+  const group=variantGroup(row);
+  const result=group?{variantGroup:group}:{};
   for(const key of ['specs','care','dispatch']){
     if(typeof row[key]==='string'&&row[key].trim())result[key]=row[key];
   }
@@ -785,7 +789,7 @@ function catalogItem(r,fallback,paytr){
   const sku=(r.sku||'').trim(),initial=(r.stock||'').trim();
   if(sku&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(sku))throw Error('Ürün kodunda Latin harfi, rakam, kısa çizgi veya alt çizgi kullan.');
   if(initial!==''&&(!sku||!/^\d{1,7}$/.test(initial)))throw Error('Stok için kalıcı ürün kodu ve 0–9999999 arasında tam sayı gerekli.');
-  if((r.shade||r.size)&&!sku)throw Error('Renk ve beden seçeneklerinin her birine kalıcı bir ürün kodu ver.');
+  if((r.shade||r.size||variantGroup(r))&&!sku)throw Error('Renk ve beden seçeneklerinin her birine kalıcı bir ürün kodu ver.');
   const minor=priceInKurus(r.tag);
   if(paytr&&(!minor||!sku))throw Error('PayTR için her ürüne benzersiz kod ve TL fiyatı gir. Örnek 125,50 ₺');
   return {id:sku||fallback,name:productName(r),price:r.tag,minor,stock:initial===''?null:Number(initial)};

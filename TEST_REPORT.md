@@ -335,3 +335,7 @@ Node 416/416 geçti. tests/inspector.py Chromium, Firefox ve WebKit'te iki kart�
 419 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit'te iki ayrı profilde aynı hesabı, farklı müşterilerin ayrımını, misafir sepetine dönüşü, miktar sınırını, eski sürümle yazma ve sipariş reddini, bağlantı kesintisi sonrası yüklemeyi ve SQLite yedeğinden dönüşü doğruladı. Çakışma görüntüsü docs/hesap-sepeti.png içinde.
 
 tests/cart_payment.py yerel HTTP üzerinden üretilen sunucuyu çalıştırdı. Ödeme sağlayıcısına giden çağrı test sürecinde değiştirildi. Başlangıç kesintisinde stok ve sepet geri döndü. İkinci kesintide eşzamanlı sepet değişikliği korundu. Yeni sipariş test belirteciyle beklemeye geçti. Gerçek ödeme veya dış ağ çağrısı yapılmadı.
+
+### Mağaza varyantları
+
+420 Node testi geçti. tests/products.py ve tests/variants.py Chromium, Firefox ve WebKit ile geçti. Editörde kopya, taslaktan yayın, yeniden açma ve katman seçimi denendi. HTML, statik ZIP ve kaynak ZIP çıktılarında odak, fiyat, hızlı bakış, arama ve renk filtresi ile 320, 390, 768 ve 1440 pikselde yatay taşma kontrol edildi. Yerel sunucu paketinde tek stoklu seçenek siparişten sonra tükendi. Diğer seçenekte 3 adet kaldı. [Mobil görünüm](docs/urun-varyanti.png)

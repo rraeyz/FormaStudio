@@ -316,3 +316,25 @@ test('İşlem geçmişine yazılamadığında stok değişikliği de geri alın�
   assert.equal((await (await admin()).json()).activity.length,1);
   db.close();
 });
+
+test('Varyant grubu projede kalır, yalnızca yayımlanan seçenekler eşleşir',()=>{
+  const p=shop(),rows=p.pages[0].blocks[1].rows;
+  for(const row of rows)row.variantGroup='  özel-grup<&>  ';
+  Object.assign(rows[2],{hidden:true,title:'Özel taslak'});
+  const clean=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.equal(clean.pages[0].blocks[1].rows[0].variantGroup,'özel-grup<&>');
+  const files=serverEntries(clean);
+  assert.equal(files.get('public/index.html').match(/data-variant="1"/g)?.length,2);
+  for(const path of ['public/index.html','config.json']){
+    assert.doesNotMatch(files.get(path),/özel-grup|Özel taslak/);
+  }
+  rows[1].hidden=true;
+  assert.doesNotMatch(serverEntries(p).get('public/index.html'),/data-variant="1"/);
+  rows[0].sku=rows[0].stock='';
+  assert.throws(()=>serverEntries(p),/ürün kodu/);
+  rows[0].variantGroup='a'.repeat(100);
+  rows[1].variantGroup={};
+  const normalized=verifyProject(JSON.parse(JSON.stringify(p))).pages[0].blocks[1].rows;
+  assert.equal(normalized[0].variantGroup.length,60);
+  assert.equal(normalized[1].variantGroup,undefined);
+});

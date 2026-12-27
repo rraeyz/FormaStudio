@@ -184,3 +184,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Mobil kart kopyası ve bağımsız paketlerde görsel aktarımı.
 
 - [x] SQLite hesap sepeti, sürüm çakışması, bağlantı ve ödeme kesintisi testleri.
+
+- [x] Tek kartta varyant seçimi, taslak ayrımı ve SKU bazında bağımsız stok.

@@ -198,3 +198,7 @@ Kart görselleri için 960 piksellik isteğe bağlı kopya oluşturma, tahmini b
 ### Müşteri sepeti
 
 Giriş yapan müşterilerin sepeti sunucuda saklanır. İki cihaz farklı sürümlerle işlem yaparsa güncel sepet korunur. Misafir sepeti aynı sekmede ayrı kalır. Ödeme başlatılamadığında stok ve değişmemiş sepet geri alınır.
+
+### Mağaza seçenekleri
+
+Aynı bölümdeki ürünler ortak varyant grubuyla tek kartta sunulabilir. Seçenek değişince fotoğraf, fiyat ve stok ilgili üründen gelir. Katman paneli seçilen varyantı önizlemede gösterir.

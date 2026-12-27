@@ -189,3 +189,7 @@ cleanCardStyle yalnızca tanımlı borderStyle ve focusRing değerlerini kabul e
 Müşteri hesapları açıkken customer_carts her müşteri için bir sürüm ve ürün listesi saklar. Kimlik Better Auth oturumundan alınır. İstemci ürün kodu ve adet gönderir. Sunucu ürün adını ve fiyatını kendi kataloğundan okur. Eşleşmeyen kalemler yeniden yüklenmez. Her yazma mevcut sürümü karşılaştırır. GET /api/customer?cart=1 son sürümü, POST /api/customer/cart ise güncelleme sonucunu döndürür.
 
 Sipariş sırasında sürüm ve satırlar stok işlemiyle aynı SQLite işlemi içinde doğrulanır. Ödeme başlangıcı başarısız olursa stok serbest bırakılır. Bu sırada sepet değişmemişse kalemler geri konur. Misafirler yalnızca sekmeye ait depoyu kullanır. Eski istemcilerin sürüm belirtmediği siparişleri hesap sepetini silmez.
+
+### Ürün seçenekleri
+
+variantGroup proje içinde en fazla 60 karakterdir. engine.js her mağaza bölümü için yalnızca birden fazla görünür satırı olan grupları numaralandırır. Grup adı yayımlanmaz. experience.js seçenek değişiminde ilgili kartı gösterir. Arama, filtre ve favoriler her SKU için ayrı değerlendirilir. Stok ve sipariş API'leri eski ürün kodlarını kullanmaya devam eder.

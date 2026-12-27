@@ -483,3 +483,11 @@ Hesaplar açık olan mağazada giriş yaptıktan sonra ürün ekle veya miktarı
 İki cihazda aynı anda işlem yaparsan eski değişiklik reddedilir ve güncel sepet gösterilir. Ürünleri kontrol edip işlemi yeniden yap. Bağlantı kesilirse **Sepeti yeniden yükle** ile sunucudaki son kayda dön. Sipariş gönderilene kadar stok ayrılmaz. Fiyatı veya adı değişen ürünlerin yeniden eklenmesi gerekebilir.
 
 [İki cihazdan değişiklik yapıldığında sepet](docs/hesap-sepeti.png)
+
+### Aynı kartta renk ve beden seçimi
+
+Mağaza bölümünde ürüne bir SKU verip **Varyant kopyası ekle** düğmesini kullan. Kopya taslak olarak başlar. Her seçeneğe farklı SKU ver. Rengini, bedenini, fotoğrafını, fiyatını ve ilk stok adedini düzenleyip **Yayında** durumuna getir.
+
+Aynı bölümde aynı **Varyant grubu** adına sahip en az iki yayımlanmış ürün tek kartta görünür. Mevcut ürünlere aynı grup adını elle yazabilirsin. Bir ürünü ayırmak için grup adını temizle. JavaScript kapalıysa seçenekler ayrı kartlarda görünür. Stok takibi sunuculu mağazada SKU başına yapılır.
+
+[Telefonda ürün seçimi](docs/urun-varyanti.png)

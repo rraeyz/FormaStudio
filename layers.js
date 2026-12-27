@@ -1,4 +1,5 @@
 // Only layer IDs are saved. Selection and collapsed sections belong to this view.
+const variantActions=new WeakMap();
 const layerSelection=new Set(),foldedLayers=new Set();
 let layerPage=null,updateLayerView=null,layerClipboard=null,layerShortcut=null;
 function clearLayerState(){
@@ -18,6 +19,7 @@ function paintLayers(doc=frame.contentDocument){
     section.querySelectorAll('[data-row]').forEach(node=>{
       const id=block?.rows[Number(node.dataset.row)]?.layerId;
       if(!layerSelection.has(id))return;
+      if(layerSelection.size===1&&node.hidden)variantActions.get(node)?.();
       node.setAttribute('data-selected','');
       if(layerSelection.size!==1||block.placement!=='free'||block.locked||!node.matches('.free>.rows>[data-row]'))return;
       for(const [mode,title] of [['move','Kartı taşı'],['resize','Genişliği değiştir']]){
@@ -33,7 +35,7 @@ function paintLayers(doc=frame.contentDocument){
 }
 function pickLayer(event){
   const node=event.target.closest('[data-row]');
-  if(!node||event.target.closest('button,input,select,[contenteditable]'))return false;
+  if(!node||event.target.closest('button,input,select,.variant-picker,[contenteditable]'))return false;
   const index=[...node.ownerDocument.querySelectorAll('main section')].indexOf(node.closest('section'));
   const block=sheet().blocks[index];
   const id=block?.rows[Number(node.dataset.row)]?.layerId;

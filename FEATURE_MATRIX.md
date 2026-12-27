@@ -145,3 +145,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Mobil kart fotoğrafları — çalışıyor ve doğrulandı.** 960 piksel ve ana görsel arasında kaynak seçimi. AVIF girişi destekleniyor. AVIF çıktı kodlayıcısı eklenmedi.
 
 **Hesaba bağlı sepet — çalışıyor ve doğrulandı.** Sunuculu mağaza, iki profil, oturum ayrımı, eski sipariş reddi, yedek dönüşü ve yerel sahte ödeme sağlayıcısı. Canlı ödeme denenmedi.
+
+**Ürün varyantları — çalışıyor ve doğrulandı.** Bölüm bazında gruplama, arama ve renk filtresiyle uyumlu seçim, bağımsız fiyat ve stok. Otomatik renk ve beden kombinasyonu üretimi yok.

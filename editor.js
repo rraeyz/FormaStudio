@@ -206,17 +206,17 @@ function refresh(sync=true,reset=false){
       const doc=frame.contentDocument;
       attachPreviewEditor(doc);
       attachLayerMarquee(doc);
-      paintLayers(doc);
       renderCardDraft?.();
       resizeNavigation=previewNavigation(doc);
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.stay'))mountStay(doc);
-      if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin]'))mountExperience(doc);
+      if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin],[data-variant]'))mountExperience(doc,(card,reveal)=>variantActions.set(card,reveal));
+      paintLayers(doc);
       frame.contentWindow.scrollTo(0,scroll);
       doc.addEventListener('click',e=>{
         if(tab==='layers'&&pickLayer(e))return;
-        if(e.target.closest('button,input,select,summary'))return;
+        if(e.target.closest('button,input,select,summary,.variant-picker'))return;
         const link=e.target.closest('a');
         if(link){
           e.preventDefault();
@@ -715,12 +715,16 @@ function blockPanel(p,q){
       info.append(el('summary','Ürün ayrıntıları'),el('p','Doldurduğun alanlar ürün kartında açılır.'),
         rowField('specs','Teknik özellikler','area'),rowField('care','Kullanım ve bakım','area'),
         rowField('dispatch','Hazırlık ve teslimat','area'));
+      const variants=rowField('variantGroup','Varyant grubu');
+      variants.firstElementChild.maxLength=60;
       card.append(info,spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
-      rowField('subcategory','Alt kategori'),rowField('shade','Renk'),rowField('size','Beden veya boyut'),
+      rowField('subcategory','Alt kategori'),variants,rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
-        const copy=copyLayerRow(item.rows[i],'shop');
+        const source=item.rows[i];
+        if(!variantGroup(source))source.variantGroup=(source.sku?.trim()||source.layerId);
+        const copy=copyLayerRow(source,'shop');
         item.rows.splice(i+1,0,copy);
-      }),'wide'),el('p','Kopya taslak olarak açılır. Renk, boyut, stok ve ayrı SKU girip görünürlüğü Yayında yap.'),
+      }),'wide'),el('p','Aynı bölüm ve gruptaki ürünler tek kartta seçilir. Kopya taslaktır. Renk, boyut, stok ve ayrı SKU girip yayımla. Ayırmak için grubu sil.'),
       rowField('badge','Rozet · ör. Çok satan'),rowField('sku','Kalıcı ürün kodu (SKU)'),rowField('stock','İlk stok · boş ise sınırsız'),
       el('p','Fiyatı 125,50 ₺ şeklinde yaz. İlk stok sadece ilk kurulumda kullanılır.'));
     }
@@ -1327,7 +1331,7 @@ function serviceControls(p){
     }
     panel.append(days,property('Kapalı tarihler · Her satıra bir tarih (2027-01-01)','exceptions','site','area'));
   }
-  panel.append(el('p','Sepet aynı sekmede sayfalar arasında korunur. Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
+  panel.append(el('p',(p.customers?'Oturum açan müşterinin sepeti cihazlar arasında saklanır. Misafir sepeti ayrı kalır.':'Misafir sepeti aynı sekmede sayfalar arasında korunur.')+' Harici ödeme bağlantısı kullanıyorsan stok takibi ve PayTR sepetinden bağımsızdır.'));
 }
 function serverDownload(p){
   const box=el('div');

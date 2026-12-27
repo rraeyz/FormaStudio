@@ -104,8 +104,20 @@ function recordFacts(facts){
   }).join('');
   return `<dl class="record-fields">${entries}</dl>`;
 }
+function variantGroups(block){
+  const groups=new Map(),seen=new Set();
+  if(block.kind==='shop')for(const row of block.rows){
+    if(row.hidden)continue;
+    const key=variantGroup(row);
+    if(!key)continue;
+    if(seen.has(key)&&!groups.has(key))groups.set(key,groups.size+1);
+    seen.add(key);
+  }
+  return groups;
+}
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
+  const variants=variantGroups(b);
   const cards=b.rows.map((r,i)=>{
     if(r.hidden)return '';
     const {span,offset,link,action,illustration,mobileImage}=itemOptions(r);
@@ -119,10 +131,11 @@ function renderBlock(b,id,p,articles){
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
-    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"`:'';
+    const group=variants.get(variantGroup(r));
+    const attributes=kind==='shop'?` data-category="${esc(category.trim())}" data-subcategory="${esc(subcategory)}" data-shade="${esc(shade)}" data-size="${esc(size)}" data-product-key="${esc(sku)}" data-minor="${priceInKurus(r.tag)||0}"${group?' data-variant="'+group+'"':''}`:'';
     function productDetails(){
       const values=productFields(r);
-      if(!Object.keys(values).length)return '';
+      if(!values.specs&&!values.care&&!values.dispatch)return '';
       const list=[['Ürün kodu',sku],['Renk',shade],['Boyut',size],['Teknik özellikler',values.specs],
         ['Kullanım ve bakım',values.care],['Hazırlık ve teslimat',values.dispatch]];
       const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
@@ -189,7 +202,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
   const records=q.blocks.some(hasRecordSearch);
-  const dynamic=records||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length))||enabled.length||opts.film||(opts.notice&&opts.deadline);
+  const dynamic=records||q.blocks.some(b=>b.kind==='shop'&&(variantGroups(b).size||b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length)))||enabled.length||opts.film||(opts.notice&&opts.deadline);
   const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
   const enhanced=edition||styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
   const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer></script>':
@@ -482,7 +495,7 @@ ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
 ${flags.lightbox?viewerCSS:''}
 ${inquiry?stayCSS:''}
-${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).length))?`
+${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).some(key=>key!=='variantGroup')))?`
 :is(.shop,.product-dialog) .product-info{margin-block:14px;border-block:1px solid currentColor;font:normal 15px/1.55 system-ui;text-align:start;overflow-wrap:anywhere}
 :is(.shop,.product-dialog) .product-info summary{padding-block:12px;cursor:pointer;font-weight:600}
 :is(.shop,.product-dialog) .product-info dl{margin:0 0 16px}:is(.shop,.product-dialog) .product-info dt{font-weight:600;margin-top:12px}

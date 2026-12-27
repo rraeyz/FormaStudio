@@ -316,3 +316,7 @@ editor.js, engine.js, model.js, FormaStudio.html, tests/site.mjs, tests/media.py
 ## P4 · Müşteri hesabında kalıcı sepet
 
 service.js, FormaStudio.html, tests/customers.py, tests/cart_payment.py, .github/workflows/test.yml, docs/hesap-sepeti.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (419), python tests/customers.py (üç motor), python tests/cart_payment.py geçti. Misafir sepeti ayrı tutuluyor. Hesap sepeti açılışta ve işlemler sırasında eşleşiyor, arka planda canlı eşitleme yok. Sonraki adım ürün varyantlarının ortak bir ürün altında seçilebilmesi, bağımsız SKU ve stok denetimi.
+
+## P4 · Ürün varyantları
+
+model.js, editor.js, layers.js, engine.js, experience.js, FormaStudio.html, tests/commerce.mjs, tests/variants.py, .github/workflows/test.yml, docs/urun-varyanti.png ve Türkçe belgeler güncellendi. node build.mjs, node --test test.mjs tests/*.mjs (420), python tests/products.py ve python tests/variants.py (üç motor) geçti. JavaScript kapalıyken seçenekler ayrı karttır. Sonraki adım P4 indirim kodları için sipariş tutarlarını kuruş bazında sunucuda hesaplamak ve eski siparişlerin fiyatlarını korumak.

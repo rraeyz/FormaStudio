@@ -37,6 +37,7 @@ jobs:
       - run: python tests/shared_records.py
       - run: python tests/publishing.py
       - run: python tests/products.py
+      - run: python tests/variants.py
       - run: python tests/library.py
       - run: python tests/design_locks.py
       - run: python tests/navigation.py

@@ -138,6 +138,9 @@ const toolsCSS=`
 .store-actions{margin-top:14px}
 .store-actions button{padding:8px 12px;font-size:13px}
 [data-tools] button[aria-pressed=true],.store-actions button[aria-pressed=true]{background:var(--a);color:var(--ink);border-color:transparent}
+.shop .variant-picker{display:block;margin:14px 0;font:600 14px/1.4 system-ui;letter-spacing:normal;text-transform:none;text-align:start}
+.shop .variant-picker select{display:block;width:100%;min-width:0;min-height:44px;padding:8px;margin-top:6px;border:1px solid currentColor;border-radius:6px;background:var(--paper);color:var(--fg);font:400 15px/1.35 system-ui}
+.shop .variant-picker select:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .shop [hidden],.slidebar[hidden],.announcement[hidden]{display:none!important}
 .shop .rows>article{position:relative}
 .product-label{position:absolute;top:22px;left:8px;z-index:1;display:inline-block;background:var(--a);color:var(--ink);padding:6px 10px;font-size:12px;margin-bottom:8px}
@@ -162,7 +165,7 @@ const toolsCSS=`
 `;
 
 // No project object, editor state or user-provided JavaScript is serialized.
-function mountExperience(doc){
+function mountExperience(doc,onVariant){
   const win=doc.defaultView,body=doc.body;
   const use=k=>body.classList.contains('fx-'+k);
   const node=(tag,label='')=>{const n=doc.createElement(tag);n.textContent=label;return n;};
@@ -304,6 +307,23 @@ function mountExperience(doc){
     let query='',category='',favorites=false,sort='original';
     const facets=new Map();
     const liked=new Set();
+    const groups=new Map();
+    for(const card of cards){
+      const key=card.dataset.variant;
+      if(!key)continue;
+      if(!groups.has(key))groups.set(key,{items:[],chosen:card});
+      groups.get(key).items.push(card);
+    }
+    if(groups.size){
+      const ordered=cards.flatMap(card=>{
+        const group=groups.get(card.dataset.variant);
+        return !group?[card]:group.chosen===card?group.items:[];
+      });
+      if(ordered.some((card,i)=>card!==cards[i])){
+        cards.splice(0,cards.length,...ordered);
+        rows.replaceChildren(...ordered);
+      }
+    }
     const favoriteKey=c=>JSON.stringify(['forma-like',doc.title,shop.id,c.dataset.productKey||c.querySelector('h3').textContent]);
     const filter=()=>{
       let count=0;
@@ -311,6 +331,20 @@ function mountExperience(doc){
         card.hidden=[...facets].some(([key,select])=>select.value&&select.value!==card.dataset[key])||(favorites&&!liked.has(card))||(category&&category!==card.dataset.category)||
           !lower(card.dataset.search).includes(query);
         if(!card.hidden)count++;
+      }
+      for(const group of groups.values()){
+        if(!group.select)continue;
+        const {items,select,label}=group;
+        const visible=items.filter(card=>!card.hidden);
+        if(!visible.length)continue;
+        if(!visible.includes(group.chosen))group.chosen=visible[0];
+        const current=group.chosen;
+        items.forEach((card,i)=>{
+          select.options[i].disabled=card.hidden;
+          card.hidden=card!==current;
+        });
+        select.selectedIndex=items.indexOf(current);
+        if(label.parentNode!==current)current.querySelector('strong').after(label);
       }
       output.textContent=count?'':'Eşleşen ürün yok.';
     };
@@ -399,6 +433,40 @@ function mountExperience(doc){
         add.setAttribute('aria-pressed','false');actions.append(add);
       }
       if(actions.children.length)card.append(actions);
+    }
+    for(const group of groups.values()){
+      if(group.items.length<2)continue;
+      const label=group.label=node('label','Ürün seçeneği');
+      label.className='variant-picker';
+      const select=group.select=node('select');
+      label.append(select);
+      group.items.forEach((card,i)=>{
+        const title=card.querySelector('h3').textContent;
+        const price=card.querySelector('strong').textContent;
+        const option=node('option',title+' · '+price);
+        option.value=String(i);
+        select.append(option);
+        onVariant?.(card,()=>{group.chosen=card;filter();});
+      });
+      select.onchange=()=>{
+        group.chosen=group.items[select.selectedIndex];
+        filter();
+        select.focus({preventScroll:true});
+        select.scrollIntoView({block:'nearest'});
+      };
+    }
+    if(groups.size){
+      const reveal=()=>{
+        const target=doc.getElementById(win.location.hash.slice(1));
+        const card=target?.closest('[data-variant]');
+        if(!card||!rows.contains(card))return;
+        groups.get(card.dataset.variant).chosen=card;
+        filter();
+        if(!card.hidden)card.scrollIntoView({block:'center'});
+      };
+      filter();
+      if(win.location.hash)reveal();
+      win.addEventListener('hashchange',reveal);
     }
   }
 }
