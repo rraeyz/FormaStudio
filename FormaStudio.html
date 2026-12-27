@@ -6140,6 +6140,64 @@ button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:dis
   });
 }
 
+// Read-only checks for the exported Node site behind a local HTTPS proxy.
+async function checkPanel(){
+  const {readFileSync,accessSync,constants,realpathSync}=await import('node:fs');
+  const {resolve,dirname,relative,sep}=await import('node:path');
+  const {DatabaseSync}=await import('node:sqlite');
+  const root=dirname(resolve(process.argv[1]));
+  const config=JSON.parse(readFileSync(resolve(root,'config.json'),'utf8'));
+  const env=process.env,issues=[];
+  if(Number(process.versions.node.split('.')[0])<24)issues.push('Node.js 24 veya üzeri gerekli.');
+  const url=URL.parse(env.PUBLIC_ORIGIN);
+  if(url?.protocol!=='https:'||url.origin!==env.PUBLIC_ORIGIN)
+    issues.push('PUBLIC_ORIGIN yalnızca HTTPS kök adresi olmalı. Sonda eğik çizgi kullanma.');
+  if((env.BIND_HOST||'127.0.0.1')!=='127.0.0.1')issues.push('Yerel ters vekil için BIND_HOST=127.0.0.1 kullan.');
+  if(!/^[1-9][0-9]{0,4}$/.test(env.PORT||'3000')||Number(env.PORT)>65535)issues.push('PORT değerini kontrol et.');
+  const keys=['FORMA_OWNER_SECRET','FORMA_ADMIN_KEY'];
+  if(config.customers)keys.push('FORMA_CUSTOMER_SECRET');
+  const seen=new Set();
+  for(const key of keys){
+    const value=env[key]?.trim();
+    if(!value||value.length<32||seen.has(value))issues.push(key+' için bağımsız, en az 32 karakterli bir sır gerekli.');
+    seen.add(value);
+  }
+  try{await import('better-auth');await import('better-auth/db/migration');}
+  catch{issues.push('Better Auth 1.7.32 kurulumunu kontrol et.');}
+  const path=env.FORMA_DB;
+  if(!path)issues.push('FORMA_DB tanımla.');
+  else{
+    function insidePublic(file){
+      const location=relative(realpathSync(resolve(root,'public')),file);
+      return location!=='..'&&!location.startsWith('..'+sep);
+    }
+    if(insidePublic(resolve(path)))issues.push('Veritabanını public dışında tut.');
+    for(const [file,query,label] of [
+      [path,'SELECT 1 FROM requests LIMIT 0','İşletme'],
+      [path+'.owner.sqlite',"SELECT 1 FROM panel_accounts a JOIN user u ON a.id=u.id WHERE role='owner' AND state='active'",'Site sahibi']
+    ]){
+      let db;
+      try{
+        const actual=realpathSync(file);
+        if(insidePublic(actual)){
+          issues.push(label+' dosyasını public dışında tut.');
+          continue;
+        }
+        accessSync(dirname(actual),constants.W_OK);
+        accessSync(file,constants.R_OK|constants.W_OK);
+        db=new DatabaseSync(file,{readOnly:true});
+        const rows=db.prepare(query).all();
+        if(file!==path&&rows.length!==1)issues.push('Etkin site sahibi bulunamadı.');
+      }catch{issues.push(label+' veritabanı, şeması veya erişim izinleri uygun değil.');}
+      finally{db?.close();}
+    }
+  }
+  if(issues.length){
+    for(const issue of issues)console.error('• '+issue);
+    process.exitCode=1;
+  }else console.log('Parolalı panel için yerel ayarlar uygun. HTTPS sertifikası ve dış ağ sınanmadı.');
+}
+
 async function localStart(){
   const {readFileSync,existsSync}=await import('node:fs');
   const {parseEnv}=await import('node:util');
@@ -6236,6 +6294,7 @@ function serverEntries(project){
   entries.set('public/visitor.js','('+visitor.toString()+')('+JSON.stringify(titles)+');');
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('kur.mjs','await ('+localInstaller.toString()+')();');
+  entries.set('denetle.mjs','await ('+checkPanel.toString()+')();');
   entries.set('baslat.mjs','await ('+localStart.toString()+')();');
   let blogSource='';
   if(posts.length){
@@ -6295,6 +6354,17 @@ Parolayı değiştirmek için panelde Parola değiştir bölümüne gir. E-posta
 Site yedeği sahip hesabını içermez. Yedekten yeni kurulum yaparken site sahibini yeniden tanımla.
 Yerel yedek almak için node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite çalıştır.
 yerel-veri klasörünü gizli tut. İçinde anahtarlar ve müşteri verileri var. Ödeme ve e-posta yerel başlatıcıda kapalıdır.
+
+Parolalı paneli HTTPS arkasında çalıştırma (Linux, Node.js 24)
+
+1. Yeni pakette önce yerel kurulumla parolalı site sahibini oluştur. Yerel girişi doğrula ve sunucuyu durdur. Üretime geçmeden önce açık oturumları kapat. Hizmeti ayrı bir sistem kullanıcısıyla çalıştır. Paketi, yerel-veri dizinini ve yedeğini web kökünün dışında tut.
+2. Paket dizininde umask 077 uygula. Yeni kurulumda cp -n yerel-veri/ayarlar.env .env.yayin ile ayrı ayar dosyası hazırla. chmod 600 .env.yayin uygula. Var olan ayarları ezme. FORMA_OWNER_SECRET, FORMA_ADMIN_KEY ve varsa FORMA_CUSTOMER_SECRET farklı kalmalı. FORMA_DB işletme dosyasını gösterir. Yanında aynı adın sonuna .owner.sqlite eklenmiş hesap dosyası bulunmalıdır.
+3. .env.yayin içinde PUBLIC_ORIGIN değerini kendi HTTPS kök adresinle değiştir (örneğin https://site.example). BIND_HOST=127.0.0.1 kullan. PORT ile aynı makinedeki ters vekilin hedefini eşleştir. Kabuktan devralınan değişkenler dosyadakilere üstün gelir.
+4. Paket dizininde hizmet kullanıcısıyla node --env-file=.env.yayin denetle.mjs çalıştır. Hataları gider. Bu komut sunucu açmaz, sertifika, posta, ödeme veya dış erişimi doğrulamaz. İlk kurulum için güncel paket gerekir. Eski sahip veritabanında önce yedek alıp yerel geçişi tamamla.
+5. node --env-file=.env.yayin server.mjs ile başlat. Caddyfile.example içindeki alan adını ve portu düzenle. Ters vekil yalnızca uygulamaya yönlendirsin, paket dizinini sunmasın. HTTPS, giriş hız sınırı ve güvenlik duvarını denetle. TRUST_PROXY=1 ancak vekil X-Real-IP değerini kendisi yazıyorsa kullanılmalı.
+6. /panel.html üzerinden sahip girişi, çıkış ve yeni daveti doğrula. Kullanıcı işlemlerini açmadan önce yedek dönüşünü ayrı bir dizinde dene. Sorunda hizmeti durdur, önceki paket ve eşleşen veritabanlarıyla gizli ayarları birlikte geri al. Sahip parolasını yenilemek için yayını durdurup özgün yerel ayarlarla yalnızca 127.0.0.1 üzerinde yerel kurtarmayı kullan. Aynı verilerle iki sunucu başlatma.
+
+Bu yöntem doğrudan Node.js içindir. Hazır Compose ayarları parolalı paneli otomatik etkinleştirmez.
 
 Elle yapılandırma
 Node.js 24 ile bu klasörde node server.mjs çalıştır.

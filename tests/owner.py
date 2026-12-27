@@ -50,6 +50,18 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     assert password not in settings
     master=dict(line.split("=",1) for line in settings.splitlines())["FORMA_ADMIN_KEY"]
     assert (root/"yerel-veri/site.sqlite.owner.sqlite").is_file()
+    def check_panel(ok,expected,**overrides):
+        result=subprocess.run(["node","--env-file=yerel-veri/ayarlar.env","denetle.mjs"],cwd=root,
+            env={**os.environ,"PUBLIC_ORIGIN":"https://site.example",**overrides},text=True,capture_output=True)
+        output=result.stdout+result.stderr
+        assert master not in output and password not in output
+        assert (result.returncode==0)==ok and expected in output, output
+    check_panel(True,"yerel ayarlar uygun")
+    check_panel(False,"PUBLIC_ORIGIN",PUBLIC_ORIGIN="http://site.example")
+    check_panel(False,"BIND_HOST",BIND_HOST="0.0.0.0")
+    check_panel(False,"bağımsız",FORMA_OWNER_SECRET=master)
+    check_panel(False,"public dışında",FORMA_DB="public/kayip.sqlite")
+    assert not (root/"public/kayip.sqlite").exists()
     server=subprocess.Popen(["node","baslat.mjs"],cwd=root,stdout=subprocess.PIPE,text=True)
     try:
         site=server.stdout.readline().strip()

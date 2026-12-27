@@ -289,3 +289,7 @@ Yayından kaldırma için 409 Node testi ve tests/publishing.py üç motorda ge�
 ### Ek site yöneticileri
 
 Node.js 24 ile 415/415 test geçti. Chromium, Firefox ve WebKit üzerinde tests/administrators.py eski tek sahipten geçişi, yanlış kaynağın ve yinelenen davetin reddini, bağlantı yenilemesini, tek kullanımı, yönetici yayını ve yetki sınırlarını, yeniden başlatmayı, erişim iptalini, yeniden daveti ve geçmişi doğruladı. Kapalı hesapla giriş denemesinde Better Auth beklenen oturum oluşturma hatasını kaydetti. 390 pikselde taşma denetlendi. tests/owner.py ve tests/customers.py üç motorda, FORMA_OWNER_ONLY=1 ile sahip testi ayrıca Chromium'da geçti. Gerçek posta ve genel ağ kullanılmadı.
+
+### Parolalı panelin yayın ayarları
+
+415 Node testi geçti. tests/owner.py ile sihirbazın ürettiği kurulumda HTTPS kök adresi, HTTP adresinin reddi, dışarı açık dinleme adresinin reddi, yinelenen sır, public içindeki eksik dosya ve çıktı gizliliği sınandı. Chromium'da müşteri hesaplı ve hesapsız, Firefox ve WebKit'te müşteri hesaplı akış geçti. Canlı TLS ve dış ağ bu denetime dahil değil.

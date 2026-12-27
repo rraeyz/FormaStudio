@@ -143,3 +143,7 @@ Menü davranışı eski effects.menu tercihini korur. Geçerli menuLimit, 320–
 Better Auth kullanıcıları ve panel_accounts aynı .owner.sqlite dosyasında tutulur. Kısmi benzersiz indeks tek sahip sağlar. Yönetici pending, active veya disabled durumundadır. Parola belirleme kancası yalnızca bekleyen yöneticiye erişim açar. Yenileme ve kapatma, oturum ve yenileme kayıtlarını aynı SQLite işleminde siler. Her panel isteğinde etkin rol denetlenir. Kayıt ve davet oluşturma sadece sunucu içinden çağrılır.
 
 SQLite tetikleyicisi hesap durumunu, adı ve kısa kodu account_history tablosuna kaydeder. Sahip son 50 olayı iki geçmişten birleştirilmiş olarak görür. Her tablo en fazla 500 olay tutar. İşletme işlemlerinde yönetici kimliği panel_history içinde kalır.
+
+### Kurulum denetimi
+
+Sunuculu ZIP içindeki denetle.mjs, checkPanel işlevinden üretilir. SQLite dosyalarını salt okunur açar. Ortam değişkenlerini, yerel ters vekil adresini ve panel sahibinin varlığını kontrol eder. Dinleme başlatmaz ve geçiş uygulamaz.

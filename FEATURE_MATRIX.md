@@ -125,3 +125,5 @@ Kayıt ayrıntıları doğrulandı. Kartlar için HTML sayfaları pakete eklenir
 Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran değişimi, betiksiz erişim ve sepete geçiş çalışıyor. Fiziksel telefon kontrolü bekliyor.
 
 **Sunuculu site yöneticileri — çalışıyor ve doğrulandı.** Tek sahip, birden fazla davetli yönetici, bağımsız oturumlar, iptal ve hesap geçmişi. E-posta teslimi ve özelleştirilebilir yönetici rolleri yok.
+
+**HTTPS arkasında parolalı panel — kısmen doğrulandı.** Yerel paket ve ayar kontrolleri çalışıyor. Canlı TLS, dış ağ ve parolalı Compose doğrulanmadı.

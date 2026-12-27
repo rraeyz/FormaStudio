@@ -154,3 +154,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ### Sunuculu site yönetimi
 
 Site sahibi artık ek yöneticilere tek kullanımlık davet verebilir, erişimlerini kapatabilir ve hesap değişikliklerini işlem geçmişinde izleyebilir. Müşteri profilindeki yinelenen gizli parola alanı kaldırıldı.
+
+### Parolalı panelin kurulumu
+
+Sunuculu çıktıdaki denetle.mjs komutu, Node.js ve yerel ters vekil için ayarları ve veri dosyalarını hizmeti açmadan kontrol eder. Adımlar KURULUM.txt içinde.

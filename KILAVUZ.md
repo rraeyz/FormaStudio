@@ -412,3 +412,7 @@ Yönetici müşteri verilerini görebilir, işletme kayıtlarını değiştirebi
 **Yeni bağlantı oluştur** önceki bağlantıyı ve açık oturumları iptal eder. **Erişimi kapat** hesabı devre dışı bırakır. Tekrar erişim için **Yeniden davet et** seçeneğini kullan. İşlem geçmişindeki kısa kod aynı adlı hesapları ayırt eder.
 
 [Telefonda yönetici hesapları](docs/yonetici-hesaplari.png)
+
+### Yayından önce kontrol
+
+Parolalı paneli kendi Linux sunucunda kullanacaksan paket içindeki KURULUM.txt belgesinin HTTPS bölümünü izle. Ayarları hazırladıktan sonra paket klasöründe `node --env-file=.env.yayin denetle.mjs` çalıştır. Başarılı sonuç yalnızca yerel ayarları kapsar.

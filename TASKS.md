@@ -162,3 +162,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Mobil menüyü yedi biçimde ve bağımsız paketlerde üç motorda doğrula.
 
 - [x] Site yöneticilerini davet etme, oturum iptali, hesap geçmişi ve eski sahip geçişi.
+
+- [x] Parolalı panel için Linux ve Node.js kurulum rehberi ve yerel denetim.

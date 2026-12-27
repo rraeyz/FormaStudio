@@ -98,4 +98,4 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] WCAG 2.2 AA elle incelemesi ve gerçek cihaz kontrolü.
 - [x] Yerel sihirbaz, ilk site sahibi anahtarı, temiz kurulum ve yedekten başlatma.
 - [x] Yerel sihirbazda parolalı ilk yönetici hesabı.
-- [ ] Parolalı yönetici için üretim kurulumu rehberi.
+- [x] Parolalı panel için Node.js üretim rehberi ve yerel ayar denetimi.

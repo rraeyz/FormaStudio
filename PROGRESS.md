@@ -272,3 +272,7 @@ model.js, editor.js, engine.js, experience.js, tests/site.mjs, tests/navigation.
 ## P1 · Davetli site yöneticileri
 
 service.js, FormaStudio.html, tests/administrators.py, .github/workflows/test.yml, docs/yonetici-hesaplari.png ve Türkçe rehberler güncellendi. Better Auth ile ayrı panel rolleri ve hesap günlüğü eklendi. node build.mjs ve node --test test.mjs tests/*.mjs başarılı (415). python tests/administrators.py, python tests/owner.py ve python tests/customers.py üç tarayıcıda geçti. Davet elle iletilir. İşletme yedeği yönetici hesaplarını taşımaz. Sonraki adım parolalı site için Node.js üretim yapılandırmasını pakette belgelemek ve yerel HTTPS yapılandırma denetimini sınamak.
+
+## P5 · Parolalı panel kurulumu
+
+service.js üzerinden sunuculu pakete denetle.mjs ve KURULUM.txt yönergeleri eklendi. FormaStudio.html yeniden üretildi. tests/owner.py genişletildi. KURULUM.md, KILAVUZ.md ve durum belgeleri güncellendi. node build.mjs ve node --test test.mjs tests/*.mjs (415) başarılı. python tests/owner.py üç motorda ve FORMA_OWNER_ONLY=1 ile Chromium'da geçti. Üretime dağıtım yapılmadı. Sonraki adım P1 için davetli hesaplara yayın yetkisi olmayan içerik rolü ekleyip oturum ve görevli anahtarlarının aynı yetki sınırlarına uyduğunu sınamak.

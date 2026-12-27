@@ -305,3 +305,14 @@ Site sahibi verileri `yerel-veri/site.sqlite.owner.sqlite` dosyasında, ayrı ot
 Hizmeti durdurup işletme veritabanı, yanındaki `.owner.sqlite` dosyası ve gizli ayarları ayrı ve güvenli bir konumda sakla. Yeni paketi aynı veri yolu ve sırlarla başlat. Eski tek sahip otomatik tanınır. Beklenmeyen kullanıcı sayısında geçiş durur. Eski sürüme dönerken geçiş öncesi dosya takımını kullan.
 
 `node baslat.mjs --parola-yenile` yalnızca ilk sahibin parolasını yeniler. Ek yöneticilere panelden yeni davet verilir. İşletme yedeği sahip ve yönetici hesaplarını, oturumlarını veya davet geçmişini içermez. Yeni kurulumda yöneticileri yeniden davet et.
+
+### Parolalı paneli HTTPS arkasında çalıştırma (Linux, Node.js 24)
+
+1. Yeni pakette önce yerel kurulumla parolalı site sahibini oluştur. Yerel girişi doğrula ve sunucuyu durdur. Üretime geçmeden önce açık oturumları kapat. Hizmeti ayrı bir sistem kullanıcısıyla çalıştır. Paketi, yerel-veri dizinini ve yedeğini web kökünün dışında tut.
+2. Paket dizininde umask 077 uygula. Yeni kurulumda cp -n yerel-veri/ayarlar.env .env.yayin ile ayrı ayar dosyası hazırla. chmod 600 .env.yayin uygula. Var olan ayarları ezme. FORMA_OWNER_SECRET, FORMA_ADMIN_KEY ve varsa FORMA_CUSTOMER_SECRET farklı kalmalı. FORMA_DB işletme dosyasını gösterir. Yanında aynı adın sonuna .owner.sqlite eklenmiş hesap dosyası bulunmalıdır.
+3. .env.yayin içinde PUBLIC_ORIGIN değerini kendi HTTPS kök adresinle değiştir (örneğin https://site.example). BIND_HOST=127.0.0.1 kullan. PORT ile aynı makinedeki ters vekilin hedefini eşleştir. Kabuktan devralınan değişkenler dosyadakilere üstün gelir.
+4. Paket dizininde hizmet kullanıcısıyla node --env-file=.env.yayin denetle.mjs çalıştır. Hataları gider. Bu komut sunucu açmaz, sertifika, posta, ödeme veya dış erişimi doğrulamaz. İlk kurulum için güncel paket gerekir. Eski sahip veritabanında önce yedek alıp yerel geçişi tamamla.
+5. node --env-file=.env.yayin server.mjs ile başlat. Caddyfile.example içindeki alan adını ve portu düzenle. Ters vekil yalnızca uygulamaya yönlendirsin, paket dizinini sunmasın. HTTPS, giriş hız sınırı ve güvenlik duvarını denetle. TRUST_PROXY=1 ancak vekil X-Real-IP değerini kendisi yazıyorsa kullanılmalı.
+6. /panel.html üzerinden sahip girişi, çıkış ve yeni daveti doğrula. Kullanıcı işlemlerini açmadan önce yedek dönüşünü ayrı bir dizinde dene. Sorunda hizmeti durdur, önceki paket ve eşleşen veritabanlarıyla gizli ayarları birlikte geri al. Sahip parolasını yenilemek için yayını durdurup özgün yerel ayarlarla yalnızca 127.0.0.1 üzerinde yerel kurtarmayı kullan. Aynı verilerle iki sunucu başlatma.
+
+Bu yöntem doğrudan Node.js içindir. Hazır Compose ayarları parolalı paneli otomatik etkinleştirmez.
