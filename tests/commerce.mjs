@@ -553,3 +553,42 @@ test('İl tarifesi, indirim sonrası eşik, eski sepet ve varsayılan kargo',asy
   assert.equal(panel.requests[0].pricing.shipping,0);
   assert.equal((await (await quote()).json()).shipping,7000);
 });
+
+test('Panel 81 il tarifesini birlikte kaydeder, ilgisiz büyük istekleri reddeder',async t=>{
+  const {admin,url}=await launch(t,shop());
+  const regions=Array.from({length:81},(_,i)=>({province:i+1,fee:15000+i,threshold:900000}));
+  const form={command:'shipping',id:'Kargo',revision:0,fee:0,threshold:0,regions};
+  assert.equal((await admin({...form,command:'stock'})).status,413);
+  assert.equal((await admin({...form,extra:'x'.repeat(16384)})).status,413);
+  const response=await admin(form);
+  assert.equal(response.status,200);
+  assert.deepEqual((await response.json()).shipping.regions,regions);
+  assert.deepEqual(JSON.parse((await fetch(url+'/api/catalog')).headers.get('X-Forma-Shipping')).regions,regions);
+});
+
+test('Ürüne özel dahil KDV indirimden sonra oranlara ayrılır ve eski siparişte kalır',async t=>{
+  const p=shop();
+  p.pages[0].blocks[1].rows[1].tag='120 TL';
+  p.pages[0].blocks[1].rows[2].tag='50 TL';
+  const {admin,url,stock}=await launch(t,p);
+  const rates=[{id:'item0',rate:10},{id:'item2',rate:0}];
+  const settings={command:'vat',id:'KDV',goodsRate:20,shippingRate:10,revision:0,rates};
+  for(const invalid of [null,{},[null],[rates[0],rates[0]],[{id:'unknown',rate:20}],[{id:'item0',rate:101}],[{id:'item1',rate:0.5}]]){
+    assert.equal((await admin({...settings,rates:invalid})).status,422);
+  }
+  assert.equal((await admin({...settings,goodsRate:null,shippingRate:null})).status,422);
+  assert.deepEqual((await (await admin(settings)).json()).vat.rates,rates);
+  assert.equal((await admin({command:'coupon',id:'KDV10',skus:['item0'],percent:10})).status,200);
+  const send=extra=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'orders',items:[0,1,2].map(i=>({id:'item'+i,qty:1,rate:1})),coupon:'KDV10',name:'Alıcı',email:'test@example.test',...extra})});
+  const quote=await (await send({quote:true})).json();
+  assert.equal(quote.total,75500);
+  assert.equal(quote.vat.goodsVat,7318);
+  assert.deepEqual(quote.vat.groups,[{rate:0,gross:5000,amount:0},{rate:10,gross:58500,amount:5318},{rate:20,gross:12000,amount:2000}]);
+  const order={vatRevision:1,expectedTotal:75500,expectedDiscount:6500};
+  assert.equal((await send({...order,vatRevision:0})).status,409);
+  assert.deepEqual(stock(),[1,1,1]);
+  assert.equal((await send(order)).status,201);
+  const after=await (await admin({...settings,revision:1,rates:[]})).json();
+  assert.deepEqual(after.requests[0].pricing,quote);
+});

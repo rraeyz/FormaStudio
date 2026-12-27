@@ -427,14 +427,24 @@ function blogService(db,config,transaction){
   return {posts,read,save,render,reviews};
 }
 
-function includedVat(goods,shipping,policy){
+function includedVat(goods,shipping,policy,lines=[]){
   if(!policy||policy.goodsRate==null)return null;
   function split(gross,rate){
     const divisor=100+rate;
     return Math.floor((gross*rate+Math.floor(divisor/2))/divisor);
   }
   const {goodsRate,shippingRate}=policy;
-  return {goodsRate,shippingRate,goodsVat:split(goods,goodsRate),shippingVat:split(shipping||0,shippingRate)};
+  const result={goodsRate,shippingRate,goodsVat:split(goods,goodsRate),shippingVat:split(shipping||0,shippingRate)};
+  if(lines.some(row=>row.rate!=null&&row.rate!==goodsRate)){
+    const sums=new Map();
+    for(const line of lines){
+      const rate=line.rate??goodsRate;
+      sums.set(rate,(sums.get(rate)||0)+(line.netMinor??line.minor)*line.qty);
+    }
+    result.groups=[...sums].sort(([a],[b])=>a-b).map(([rate,gross])=>({rate,gross,amount:split(gross,rate)}));
+    result.goodsVat=result.groups.reduce((sum,g)=>sum+g.amount,0);
+  }
+  return result;
 }
 // Sıra, Türkiye il plaka kodlarına karşılık gelir.
 const provinces='Adana|Adıyaman|Afyonkarahisar|Ağrı|Amasya|Ankara|Antalya|Artvin|Aydın|Balıkesir|Bilecik|Bingöl|Bitlis|Bolu|Burdur|Bursa|Çanakkale|Çankırı|Çorum|Denizli|Diyarbakır|Edirne|Elazığ|Erzincan|Erzurum|Eskişehir|Gaziantep|Giresun|Gümüşhane|Hakkâri|Hatay|Isparta|Mersin|İstanbul|İzmir|Kars|Kastamonu|Kayseri|Kırklareli|Kırşehir|Kocaeli|Konya|Kütahya|Malatya|Manisa|Kahramanmaraş|Mardin|Muğla|Muş|Nevşehir|Niğde|Ordu|Rize|Sakarya|Samsun|Siirt|Sinop|Sivas|Tekirdağ|Tokat|Trabzon|Tunceli|Şanlıurfa|Uşak|Van|Yozgat|Zonguldak|Aksaray|Bayburt|Karaman|Kırıkkale|Batman|Şırnak|Bartın|Ardahan|Iğdır|Yalova|Karabük|Kilis|Osmaniye|Düzce'.split('|');
@@ -505,6 +515,10 @@ async function runService(){
       id INTEGER PRIMARY KEY CHECK(id=1), goodsRate INTEGER CHECK(goodsRate BETWEEN 0 AND 100),
       shippingRate INTEGER CHECK(shippingRate BETWEEN 0 AND 100), revision INTEGER NOT NULL);
     INSERT OR IGNORE INTO vat_policy VALUES(1,NULL,NULL,0);
+    CREATE TABLE IF NOT EXISTS product_vat (
+      sku TEXT PRIMARY KEY NOT NULL,rate INTEGER NOT NULL CHECK(rate BETWEEN 0 AND 100));
+    CREATE TABLE IF NOT EXISTS order_vat_groups (
+      ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE, breakdown TEXT NOT NULL CHECK(json_valid(breakdown)));
     CREATE TABLE IF NOT EXISTS order_vat (
       ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE, goodsRate INTEGER NOT NULL,
       shippingRate INTEGER NOT NULL, goodsVat INTEGER NOT NULL, shippingVat INTEGER NOT NULL);
@@ -605,7 +619,7 @@ async function runService(){
     });
     return reply(code,code===200?'OK':'Unknown');
   }
-  const savedVat=db.prepare('SELECT goodsRate,shippingRate,goodsVat,shippingVat FROM order_vat WHERE ref=?');
+  const savedVat=db.prepare('SELECT goodsRate,shippingRate,goodsVat,shippingVat,breakdown FROM order_vat LEFT JOIN order_vat_groups USING(ref) WHERE ref=?');
   const savedPrice=db.prepare(`SELECT subtotal,discount,total+coalesce(fee,0) AS total,code,percent,eligible,province,fee AS shipping
     FROM order_prices LEFT JOIN order_shipping USING(ref) LEFT JOIN order_coupon_bases USING(ref) LEFT JOIN order_regions USING(ref) WHERE ref=?`);
   function orderPricing(id){
@@ -613,7 +627,12 @@ async function runService(){
     if(pricing){
       if(pricing.province==null)delete pricing.province;
       if(pricing.eligible==null)delete pricing.eligible;
-      pricing.vat=savedVat.get(id);
+      const vat=savedVat.get(id);
+      if(vat){
+        const {breakdown,...summary}=vat;
+        if(breakdown)summary.groups=JSON.parse(breakdown);
+        pricing.vat=summary;
+      }
     }
     return pricing;
   }
@@ -633,6 +652,10 @@ async function runService(){
     return stamp;
   }
   const vatPolicy=db.prepare('SELECT goodsRate,shippingRate,revision FROM vat_policy WHERE id=1');
+  const productVat=db.prepare('SELECT sku AS id,rate FROM product_vat ORDER BY sku');
+  function productRates(){
+    return productVat.all().filter(row=>campaignSkus.has(row.id));
+  }
   const shippingPolicy=db.prepare('SELECT fee,threshold,revision FROM shipping_policy WHERE id=1');
   const regions=db.prepare('SELECT province,fee,threshold FROM shipping_regions ORDER BY province');
   function shippingSettings(){
@@ -661,7 +684,12 @@ async function runService(){
     if(!Number.isSafeInteger(subtotal)||(code&&(!discount||eligible<coupon.minimum)))return null;
     const net=subtotal-discount;
     const shipping=tariff.threshold&&net>=tariff.threshold?0:tariff.fee|| (policy.regions?0:null);
-    const vat=includedVat(net,shipping,tax);
+    let taxable=lines;
+    if(tax.goodsRate!=null){
+      const rates=new Map(productRates().map(row=>[row.id,row.rate]));
+      if(rates.size)taxable=lines.map(row=>({...row,rate:rates.get(row.id)}));
+    }
+    const vat=includedVat(net,shipping,tax,taxable);
     return {subtotal,discount,shipping,...(policy.regions?{province:config.provinces[province-1]}:{}),...(targets?{eligible}:{}),...(vat?{vat}:{}),total:net+(shipping??0),code:code||null,percent:percent||null};
   }
   async function checkout(ref,ip,lines,data,amount,shipping){
@@ -883,11 +911,12 @@ async function runService(){
       if(req.headers.origin!==site||req.headers['content-type']!=='application/json')return json(403,{error:'Site adresi doğrulanamadı.'});
       const chunks=[];let n=0;
       for await(const data of req){
-        if((n+=data.length)>(post?400000:2048))return json(413,{error:'İstek çok büyük.'});
+        if((n+=data.length)>(post?400000:publisher?16384:2048))return json(413,{error:'İstek çok büyük.'});
         chunks.push(data);
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
+      if(!post&&n>2048&&!['shipping','coupon','vat'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
       if(bySession){
@@ -919,9 +948,17 @@ async function runService(){
             if(payload.id!=='KDV'||!Number.isSafeInteger(revision)||revision<0||
               !(goodsRate===null&&shippingRate===null||[goodsRate,shippingRate].every(n=>Number.isInteger(n)&&n>=0&&n<=100)))
               return [422,{error:'İki oranı da 0–100 arasında tam sayı olarak gir veya ikisini de temizle.'}];
+            const rates=payload.rates===undefined?(goodsRate==null?[]:productRates()):payload.rates;
+            if(!Array.isArray(rates)||rates.length>100||goodsRate==null&&rates.length||
+              rates.some(row=>!campaignSkus.has(row?.id)||!Number.isInteger(row.rate)||row.rate<0||row.rate>100)||
+              new Set(rates.map(row=>row.id)).size!==rates.length)
+              return [422,{error:'En fazla 100 farklı ürün için 0–100 arasında tam sayı gir. Önce genel oranları belirle.'}];
             if(goodsRate!=null&&config.products.some(item=>!item.minor))return [422,{error:'KDV dökümü için tüm ürünlere TL fiyatı gir.'}];
             if(!db.prepare('UPDATE vat_policy SET goodsRate=?,shippingRate=?,revision=revision+1 WHERE id=1 AND revision=?')
               .run(goodsRate,shippingRate,revision).changes)return [409,{error:'KDV ayarı değişti. Sayfayı yenile.'}];
+            db.exec('DELETE FROM product_vat');
+            const insertRate=db.prepare('INSERT INTO product_vat VALUES(?,?)');
+            for(const row of rates)insertRate.run(row.id,row.rate);
           }else if(payload.command==='shipping'){
             const {fee,threshold,revision}=payload;
             if(payload.id!=='Kargo'||![fee,threshold,revision].every(n=>Number.isSafeInteger(n)&&n>=0)||
@@ -1005,7 +1042,7 @@ async function runService(){
       couponSource+` ORDER BY state='expired',ends DESC,code LIMIT 120`).all(now,now).map(({targets,...item})=>targets?{...item,skus:JSON.parse(targets)}:item):undefined;
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
-    const vat=coupons?vatPolicy.get():undefined;
+    const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
     return json(200,{brand,user,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
@@ -1059,8 +1096,9 @@ async function runService(){
         if(config.orders&&url.pathname==='/api/catalog'){
           res.setHeader('X-Forma-Vat',JSON.stringify(vatPolicy.get()));
           res.setHeader('X-Forma-Shipping',JSON.stringify(shippingSettings()));
+          const rates=new Map(productRates().map(row=>[row.id,row.rate]));
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
-          return json(200,config.products.map(p=>({id:p.id,minor:p.minor,units:p.stock==null?null:units.get(p.id).units})));
+          return json(200,config.products.map(p=>({id:p.id,minor:p.minor,rate:rates.get(p.id),units:p.stock==null?null:units.get(p.id).units})));
         }
         const party=config.tables?Number(url.searchParams.get('guests')??1):1;
         if(url.pathname==='/api/next-slot'&&config.book){
@@ -1209,6 +1247,7 @@ async function runService(){
         if(pricing?.eligible!=null)db.prepare('INSERT INTO order_coupon_bases VALUES(?,?)').run(ref,pricing.eligible);
         if(pricing?.vat){
           const {goodsRate,shippingRate,goodsVat,shippingVat}=pricing.vat;
+          if(pricing.vat.groups)db.prepare('INSERT INTO order_vat_groups VALUES(?,?)').run(ref,JSON.stringify(pricing.vat.groups));
           db.prepare('INSERT INTO order_vat VALUES(?,?,?,?,?)').run(ref,goodsRate,shippingRate,goodsVat,shippingVat);
         }
         if(pricing?.province)db.prepare('INSERT INTO order_regions VALUES(?,?)').run(ref,pricing.province);
@@ -1642,7 +1681,8 @@ function customerUI(){
         if(shipping!=null)card.append(node('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         if(order.pricing.vat){
           const {goodsRate,shippingRate,goodsVat,shippingVat}=order.pricing.vat;
-          card.append(node('p','Dahil ürün KDV’si (%'+goodsRate+') · '+money(goodsVat)));
+          for(const group of order.pricing.vat.groups||[{rate:goodsRate,amount:goodsVat}])
+            card.append(node('p','Dahil ürün KDV’si (%'+group.rate+') · '+money(group.amount)));
           if(shipping)card.append(node('p','Dahil kargo KDV’si (%'+shippingRate+') · '+money(shippingVat)));
         }
         card.append(node('strong','Toplam '+money(total)));
@@ -2217,7 +2257,8 @@ function operatorUI(mountBlog){
         if(shipping!=null)item.append(el('p','Kargo · '+(shipping?money(shipping):'Ücretsiz')));
         if(r.pricing.vat){
           const {goodsRate,shippingRate,goodsVat,shippingVat}=r.pricing.vat;
-          item.append(el('p','Dahil ürün KDV’si (%'+goodsRate+') · '+money(goodsVat)));
+          for(const group of r.pricing.vat.groups||[{rate:goodsRate,amount:goodsVat}])
+            item.append(el('p','Dahil ürün KDV’si (%'+group.rate+') · '+money(group.amount)));
           if(shipping)item.append(el('p','Dahil kargo KDV’si (%'+shippingRate+') · '+money(shippingVat)));
         }
         item.append(el('strong','Toplam '+money(total)));
@@ -2288,18 +2329,46 @@ function operatorUI(mountBlog){
       $('vatSettings').hidden=!data.vat;
       if(data.vat){
         const form=$('vatForm'),status=$('vatStatus');
-        const {revision,goodsRate,shippingRate}=data.vat;
+        const {revision,goodsRate,shippingRate,rates=[]}=data.vat;
+        const products=$('vatProducts'),search=$('vatSearch');
+        $('vatExceptions').hidden=!data.couponProducts.length;
         if(!form.dataset.revision||body?.command==='vat'){
           form.dataset.revision=String(revision);
           $('goodsRate').value=goodsRate??'';
           $('shippingRate').value=shippingRate??'';
+          products.replaceChildren();search.value='';
+          const previous=new Map(rates.map(row=>[row.id,row.rate]));
+          for(const {id,name} of data.couponProducts){
+            const label=el('label',name+' · '+id),input=el('input','');
+            Object.assign(input,{type:'number',min:0,max:100,placeholder:'Genel',value:previous.get(id)??''});
+            input.dataset.sku=id;
+            label.append(input);products.append(label);
+          }
+          search.oninput=()=>{
+            const key=search.value.trim().toLocaleLowerCase('tr');
+            for(const label of products.children)label.hidden=!label.textContent.toLocaleLowerCase('tr').includes(key);
+          };
         }
         status.textContent=goodsRate==null?'KDV dökümü kapalı.':'Ürün %'+goodsRate+' · Kargo %'+shippingRate;
+        if(rates.length)status.textContent+=' · '+rates.length+' özel oran';
         if(Number(form.dataset.revision)!==revision)status.textContent+=' Ayar değişti. Sayfayı yenile.';
         form.onsubmit=e=>{
           e.preventDefault();
           const rate=id=>$(id).value===''?null:$(id).valueAsNumber;
-          refresh({command:'vat',id:'KDV',revision:Number(form.dataset.revision),goodsRate:rate('goodsRate'),shippingRate:rate('shippingRate')});
+          const rates=[];
+          for(const input of products.querySelectorAll('input')){
+            if(!input.validity.valid){
+              $('vatExceptions').open=true;search.value='';search.oninput();
+              input.reportValidity();return;
+            }
+            if(input.value!=='')rates.push({id:input.dataset.sku,rate:input.valueAsNumber});
+          }
+          const goodsRate=rate('goodsRate'),shippingRate=rate('shippingRate');
+          if(goodsRate==null&&shippingRate==null&&rates.length){
+            if(!confirm('KDV dökümü kapatılırken özel oranlar da kaldırılsın mı?'))return;
+            rates.length=0;
+          }
+          refresh({command:'vat',id:'KDV',revision:Number(form.dataset.revision),goodsRate,shippingRate,rates});
         };
       }
       $('shippingSettings').hidden=!data.shipping;
@@ -2725,6 +2794,9 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #stock [data-state=empty] strong{color:#aa2828}
 #stock label:before{display:block;content:"";border-top:1px solid #d6e0df;margin:16px 0 10px}
 #stock article{overflow-wrap:anywhere}
+#vatProducts{max-height:260px;overflow:auto;margin-block:12px}
+#vatProducts label:not([hidden]){display:grid;grid-template-columns:1fr 96px;align-items:center;gap:10px;overflow-wrap:anywhere;padding:6px 0;border-bottom:1px solid #d6e0df}
+#vatProducts input,#vatSearch{width:100%;min-width:0;box-sizing:border-box}
 #regionalShipping{min-width:0;border:1px solid #ccd9d4;padding:14px;margin:14px 0}
 #regionalShipping :is(input,select){box-sizing:border-box;display:block;max-width:100%;width:100%;margin:4px 0 0}
 #regionalShipping label{min-width:0}
@@ -2818,7 +2890,11 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <p>Son 50 başarılı değişiklik gösterilir. Görevli adının yanındaki kısa kod erişim kaydını belirtir.</p><ol id="events"></ol></details>
 <nav id="numbers" aria-label="Talep özeti"></nav>
 <details id="vatSettings" hidden><summary>KDV dökümü</summary>
-<p>Fiyatlar KDV dahil olmalı. Ürünler için tek oran kullanılır. Kargo oranını ayrıca gir. Dökümü kapatmak için iki alanı da boş bırak.</p>
+<p>Fiyatlar KDV dahil olmalı. Özel oranı olmayan ürünlere genel oran uygulanır. Kargo oranını ayrıca gir. Dökümü kapatmak için iki alanı da boş bırak.</p>
+<details id="vatExceptions" hidden><summary>Ürüne özel KDV oranları</summary>
+<p>Kalıcı kodu olan en fazla 100 ürüne ayrı oran (%) verebilirsin. Genel orana dönmek için alanı boşaltıp KDV ayarını kaydet.</p>
+<label>Ürün ara<input type="search" id="vatSearch" placeholder="Ad veya ürün kodu"></label>
+<div id="vatProducts"></div></details>
 <form class="tools" id="vatForm"><label>Ürün KDV oranı (%)<input id="goodsRate" type="number" min="0" max="100"></label>
 <label>Kargo KDV oranı (%)<input id="shippingRate" type="number" min="0" max="100"></label>
 <button>KDV ayarını kaydet</button></form><p id="vatStatus" role="status"></p></details>
@@ -2996,9 +3072,10 @@ function visitor(products,connect){
       if(quote?fee!=null:policy.fee||policy.regions)parts.push(['Kargo',fee?money(fee):'Ücretsiz']);
       const remaining=fee&&tariff.threshold>net?tariff.threshold-net:0;
       displayedTotal=net+(fee??0);
-      const vat=quote?quote.vat:includedVat(net,fee,tax);
+      const vat=quote?quote.vat:includedVat(net,fee,tax,Array.from(cart,([id,line])=>({...stock.get(id),qty:line.qty})));
       if(vat){
-        parts.push(['Dahil ürün KDV’si (%'+vat.goodsRate+')',money(vat.goodsVat)]);
+        for(const group of vat.groups||[{rate:vat.goodsRate,amount:vat.goodsVat}])
+          parts.push(['Dahil ürün KDV’si (%'+group.rate+')',money(group.amount)]);
         if(fee)parts.push(['Dahil kargo KDV’si (%'+vat.shippingRate+')',money(vat.shippingVat)]);
       }
       parts.push(['Toplam',money(displayedTotal)]);

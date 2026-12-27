@@ -44,6 +44,7 @@ jobs:
       - run: python tests/variants.py
       - run: python tests/coupons.py
       - run: python tests/regions.py
+      - run: python tests/vat.py
       - run: python tests/library.py
       - run: python tests/tabs.py
       - run: python tests/design_locks.py

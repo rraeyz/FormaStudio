@@ -425,3 +425,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ### İl tarifeleri
 
 432 Node testi geçti. tests/commerce.mjs il seçimi zorunluluğu, hatalı veya tekrarlı il, ücretsiz teslimat, genel tarife, kupon sonrası eşik, eski tarife ve stok korumasını sınadı. tests/regions.py Chromium, Firefox ve WebKit üzerinde panelde tarife ekleme, İstanbul ve İzmir arasında seçim, indirim, sipariş, tarife kaldırma ve eski sipariş ilini doğruladı. Panel ve sepet 320, 390, 768 ve 1440 pikselde taşmadı. [İl tarifesi](docs/il-tarifesi.png)
+
+### Ürün bazlı KDV
+
+434 Node testi geçti. tests/commerce.mjs karma sepette %0, %10 ve %20 oranlarını ürün bazlı kuponla sınadı. 755 TL içinde 73,18 TL ürün KDV’si hesaplandı. Eski oranlarla gönderilen istek stok düşmeden reddedildi. Ayarlar değiştikten sonra sipariş tutarları korundu. 81 ilin birlikte kaydı ve yetki dışı büyük gövdelerin sınırı test edildi. tests/vat.py ve tests/coupons.py üç tarayıcı motorunda geçti. tests/customers.py Chromium üzerinde müşteri ve misafir siparişleri, adresler, hesap kurtarma ve yedek dönüşünü doğruladı. [Ürün oranları](docs/urun-kdv.png)

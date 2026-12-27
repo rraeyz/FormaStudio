@@ -392,3 +392,7 @@ service.js, tests/commerce.mjs, tests/coupons.py, dağıtımlar ve Türkçe belg
 ## P4 · İl tarifeleri
 
 service.js, tests/commerce.mjs, tests/regions.py, CI, taşınabilir dağıtımlar ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP doğrulaması, node --test test.mjs tests/*.mjs (432) ve python tests/regions.py (üç motor) geçti. Türkiye illeri destekleniyor. Adres doğrulama manuel. Sonraki adım ürün koduna göre KDV oranları, karma sepet ve eski siparişlerin korunması.
+
+## P4 · Karma KDV
+
+service.js, tests/commerce.mjs, tests/vat.py, tests/coupons.py, CI, iki dağıtım ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (434), python tests/vat.py ve python tests/coupons.py (üç motor), python tests/customers.py (Chromium) geçti. Yalnızca KDV dahil fiyatlar desteklenir. 81 il kaydı için paneldeki toplu işlem sınırı düzeltildi. Sonraki adım ürün kartından ilgili ürünlere ulaşma, filtre ve varyant uyumluluğu, statik ve sunuculu çıktılar.

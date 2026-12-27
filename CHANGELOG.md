@@ -274,3 +274,7 @@ Yönetim paneline ürün arama ve çoklu seçim eklendi. Alt sınır ve indirim 
 ### İl tarifeleri
 
 Mağaza panelinden Türkiye’nin 81 ili için genel kargo tarifesine istisna eklenebilir. Teslimat ili sipariş dökümünde saklanır. İl değişikliği kupon tutarını yeniden hesaplatır.
+
+### Ürün bazında KDV ve tarife kayıtları
+
+Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir. Sepette ve sipariş dökümünde oranlar ayrı gösterilir. Panel artık 81 il tarifesini tek işlemde kaydedebilir.

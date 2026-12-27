@@ -222,3 +222,6 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Ürün bazlı kuponlarda arama, kapsam, karma sepet alt sınırı, stok ve tutar doğrulaması.
 
 - [x] İl tarifelerini yönetim paneli, sepet, sipariş ve geçmişe bağla.
+
+- [x] Karma KDV, ürün bazlı oranlar ve geçmiş dökümünü koruma.
+- [x] 81 il tarifesini tek istekte kaydetme ve istek sınırı denetimi.

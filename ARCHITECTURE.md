@@ -269,3 +269,9 @@ Sunuculu dışa aktarım kalıcı kodlu ve TL fiyatlı ürünleri config.couponS
 ### İl bazında teslimat
 
 shipping_regions tablosu il plaka numarasını ücret ve eşikle eşler. Genel tarife ve il listesi aynı SQLite işlemi ve sürüm numarasıyla güncellenir. Liste boşken eski sepet davranışı korunur. Katalog başlığında sayısal kodlar kullanılır. Sunucu indirimli tutara göre tarifeyi seçer ve toplamı doğrular. order_regions teslimat ilinin adını sipariş anında saklar. Tarife değişikliği eski kaydı etkilemez.
+
+### Karma KDV oranları
+
+product_vat tablosu kalıcı ürün kodlarına bağlı oranları saklar. Ürün tarife değişiklikleri genel KDV sürümüyle tek işlemde yazılır. Katalogda özel oran ürünle birlikte aktarılır. Sunucu sepetten gelen oranları kullanmaz. İndirimli birim fiyatlar adetle çarpılıp aynı orana sahip satırlar toplanır ve her grubun içindeki vergi kuruşa yuvarlanır. order_vat_groups tutarları sipariş anında saklar. Özel oran içermeyen eski siparişlerin yanıt biçimi değişmez.
+
+Panelde tarife, KDV ve kupon komutları için yetkili yöneticinin istek boyutu sınırı 16 KiB olur. Diğer yönetim komutları 2 KiB ile sınırlı kalır. Blogun ayrı sınırı korunur.

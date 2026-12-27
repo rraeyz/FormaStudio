@@ -46,7 +46,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
             admin.locator("#shippingForm button").click()
             expect(admin.locator("#shippingStatus")).to_contain_text(fee+" TL")
         shipping("49,90")
-        admin.locator("#vatSettings summary").click()
+        admin.locator("#vatSettings > summary").click()
         admin.locator("#goodsRate").fill("10")
         admin.locator("#shippingRate").fill("20")
         admin.locator("#vatForm button").click()
