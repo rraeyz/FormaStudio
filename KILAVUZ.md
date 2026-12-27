@@ -429,3 +429,9 @@ Parolalı paneli kendi Linux sunucunda kullanacaksan paket içindeki KURULUM.txt
 | Yönetici | İşletme ve stok işlemleri, blog düzenleme ve yayınlama. |
 
 Sadece site sahibi davet verebilir, görevli anahtarı oluşturabilir ve panel işlem geçmişini okuyabilir. Rolün bağlı olduğu hizmeti paketten kaldırırsan o rol kullanılamaz. Erişimi kalıcı olarak kaldırmak için **Erişimi kapat** düğmesini kullan.
+
+### Davetli hesabın rolünü değiştirme
+
+**Yönetici hesapları** listesindeki kişinin adını ve e-postasını kontrol et. **Rolü değiştir** bölümünde yeni rolü seç. **Rolü değiştir ve davet et** düğmesiyle onayladığında açık oturumlar ve önceki davet iptal edilir. Kişiye yeni bağlantıyı güvenli bir kanaldan ilet. Yeni parolayı belirleyene kadar panele giremez. İşlem geçmişinde eski ve yeni roller birlikte görünür.
+
+Başka bir oturumda hesabın durumu veya rolü değiştiyse **Hesapları yenile** düğmesini kullan. Bu işlemle site sahibi atanamaz.

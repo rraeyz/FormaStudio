@@ -131,3 +131,5 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 **Davetli içerik görevlisi — çalışıyor ve doğrulandı.** Bloga bağlı rol, taslak ve geçmiş erişimi, işlem günlüğü ve oturum iptali. Yazı başına yetkilendirme henüz yok.
 
 **Kişisel stok ve işletme hesapları — çalışıyor ve doğrulandı.** Sunuculu mağazada stok değişikliği, işletme kayıtları görünümü, yetki ayrımı ve erişim iptali üç tarayıcıda geçti.
+
+**Panelde rol değişimi — çalışıyor ve doğrulandı.** Sahip onayıyla oturum iptali, yeniden davet, önceki ve yeni rolün kaydı.

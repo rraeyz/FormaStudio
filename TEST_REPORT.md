@@ -301,3 +301,7 @@ Node testleri 415/415. tests/administrators.py Chromium, Firefox ve WebKit'te ro
 ### Stok ve işletme hesapları
 
 Node 415/415 geçti. tests/owner.py Chromium, Firefox ve WebKit'te yeniden başlatma sonrası sahip oturumunu, iki kişisel daveti, stok artırmayı, stok görevlisinin müşteri verilerini alamamasını, işletme görevlisinin talep ekranını ve her iki erişimin iptalini doğruladı. İlk birleşik test aynı IP üzerinden dakikada beş giriş sınırına ulaştı. Davetli girişleri için hizmet yeniden başlatıldı. Hız sınırı değiştirilmedi. tests/administrators.py Chromium'da stok takibi olmayan sitede rol seçeneğinin bulunmadığını ve sunucunun daveti reddettiğini doğruladı.
+
+### Davetli hesabın rolünü değiştirme
+
+415 Node testi geçti. tests/administrators.py Chromium, Firefox ve WebKit ile yönetici hesabını içerik görevlisine dönüştürdü. Yetkisiz çağrı, site sahibi atama, etkin olmayan rol, aynı rol ve eski durumla değişiklik reddedildi. Oturum iptali, yeni parolayla giriş, yayın kısıtı ve iki rolün günlükte görünmesi doğrulandı.

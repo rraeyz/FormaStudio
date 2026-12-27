@@ -284,3 +284,7 @@ service.js, FormaStudio.html, tests/administrators.py, tests/owner.py, docs/yone
 ## P1 · Stok ve işletme hesapları
 
 service.js, FormaStudio.html, tests/owner.py, tests/administrators.py, docs/yonetici-hesaplari.png ve Türkçe belgeler güncellendi. Parolalı roller paket hizmetlerine göre seçiliyor. node build.mjs ve node --test test.mjs tests/*.mjs (415) geçti. python tests/owner.py üç tarayıcıda ve python tests/administrators.py Chromium'da geçti. Hesabın rolü henüz yerinde değiştirilemiyor. Sonraki adım site sahibinin rol değiştirirken açık oturumları ve eski davetleri iptal edebilmesi, yeniden davet ve işlem geçmişi doğrulaması.
+
+## P1 · Davetli rol değişimi
+
+service.js, FormaStudio.html, tests/administrators.py, docs/yonetici-hesaplari.png ve Türkçe belgeler güncellendi. Rol değişimi eski oturumları kapatıyor ve yeni davet gerektiriyor. node build.mjs ve node --test test.mjs tests/*.mjs (415), python tests/administrators.py (üç motor) geçti. Tek tek yazılara erişim kapsamı henüz tanımlanmıyor. Sonraki adım içerik görevlisini seçili blog yazısıyla sınırlandırmak, yayın ve diğer yazıların sürümlerine erişimi sunucuda reddetmek.

@@ -155,3 +155,7 @@ Eski panel_accounts tablosu tek SQLite işleminde content rolünü de kabul edec
 ### Hizmete bağlı roller
 
 panelRoles aynı yapılandırmadan dışa aktarılan panel seçeneklerini ve sunucuda izin verilen kişisel hesap rollerini üretir. Stok görevlisi için stok izlenen ürün, işletme görevlisi için sipariş, ileti veya randevu hizmeti gerekir. Eski görevli anahtarları korunur.
+
+### Davetli rolünün değiştirilmesi
+
+reassign işlemi beklenen eski rolü ve hesap durumunu denetler. SQLite işlemi yeni rolü beklemeye alır, açık oturumları ve önceki bağlantıları siler. account_role_change tetikleyicisi önceki ve yeni rolü işlem geçmişine yazar. Bağlantı üretimi tamamlanamazsa hesap beklemede kalır ve sahibi yeniden bağlantı verebilir.

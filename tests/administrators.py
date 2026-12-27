@@ -183,6 +183,31 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         owner.locator("#adminList li").filter(has_text=writer_email).get_by_role("button",name="Erişimi kapat").click()
         expect(owner.locator("#adminList")).to_contain_text("Erişim kapalı")
         assert admin.request.get(api).status==401
+        server.terminate()
+        server.wait(timeout=8)
+        server=start()
+        assert other.request.get(api).json()["user"]["role"]=="admin"
+        change=dict(action="reassign",id=member["id"],previous="admin",state="active",role="content")
+        assert other.request.post(endpoint,headers=origin,data=change).status==403
+        for role in ["admin","owner","inventory"]:
+            assert owner.request.post(endpoint,headers=origin,data={**change,"role":role}).status==422
+        entry=owner.locator("#adminList li").filter(has_text=admin_email)
+        entry.locator("summary").click()
+        apply=entry.get_by_role("button",name="Rolü değiştir ve davet et")
+        expect(apply).to_be_disabled()
+        entry.locator("select").select_option("content")
+        apply.click()
+        expect(owner.locator("#inviteLink")).to_be_visible()
+        assert other.request.get(api).status==401
+        assert owner.request.post(endpoint,headers=origin,data={**change,"role":"operations"}).status==409
+        new_secret=secrets.token_urlsafe(20)
+        accept(other,owner.locator("#inviteLink").input_value(),new_secret)
+        login(other,admin_email,new_secret)
+        expect(other.locator("#identity")).to_contain_text("Ece Demir · İçerik görevlisi")
+        assert other.request.post(post,headers=origin,data=dict(action="publish",version=3)).status==403
+        assert set(other.request.get(api).json())=={"brand","posts","reviews","user"}
+        owner.reload()
+        expect(owner.locator("#events")).to_contain_text("Yönetici → İçerik görevlisi")
         assert not errors,errors
     finally:
         server.terminate()

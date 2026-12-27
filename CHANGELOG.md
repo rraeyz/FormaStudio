@@ -166,3 +166,7 @@ Blog içeren sunuculu sitelerde kişisel parolayla taslak düzenlenebilir. İçe
 ### İşletme ve stok görevlileri
 
 **Yönetici hesapları** ekranındaki rol seçimi pakette açık hizmetlere göre hazırlanır. Stok ve işletme görevlileri artık kişisel parolayla giriş yapabilir.
+
+### Panelde rol değişikliği
+
+Site sahibi davetli hesabın rolünü değiştirirken eski oturum ve daveti iptal edebilir. Yeni rol için yeniden davet gerekir.

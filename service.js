@@ -55,6 +55,14 @@ async function ownerService(live,origin,secret,command,roles){
     CREATE UNIQUE INDEX IF NOT EXISTS panel_single_owner ON panel_accounts(role) WHERE role='owner';
     CREATE TABLE IF NOT EXISTS account_history (
       seq INTEGER PRIMARY KEY, changed INTEGER NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS account_role_change AFTER UPDATE OF role ON panel_accounts
+    WHEN NEW.role!=OLD.role
+    BEGIN
+      INSERT INTO account_history(changed,action,target)
+        SELECT CAST(unixepoch('subsec')*1000 AS INTEGER),'role:' || OLD.role || ':' || NEW.role,
+          name || ' · ' || substr(id,1,8) FROM user WHERE id=NEW.id;
+      DELETE FROM account_history WHERE seq<=(SELECT max(seq)-500 FROM account_history);
+    END;
     CREATE TRIGGER IF NOT EXISTS account_change AFTER UPDATE OF state ON panel_accounts
     WHEN NEW.role IN ('admin','content','inventory','operations')
     BEGIN
@@ -143,16 +151,26 @@ async function ownerService(live,origin,secret,command,roles){
         const {user}=await provision.api.signUpEmail({body:{name,email,password:randomBytes(32).toString('base64url')}});
         db.prepare("INSERT INTO panel_accounts VALUES(?,?,'pending')").run(user.id,role);
         target=user;
-      }else if(['disable','renew'].includes(action)&&typeof payload.id==='string'){
+      }else if(['disable','renew','reassign'].includes(action)&&typeof payload.id==='string'){
         target=list().find(row=>row.id===payload.id);
       }
       if(!target)return json(422,{error:'Davetli hesap seç.'});
+      if(action==='reassign'){
+        if(!roles.includes(payload.role)||target.role===payload.role)
+          return json(422,{error:'Farklı ve etkin bir rol seç.'});
+        if(target.role!==payload.previous||target.state!==payload.state)
+          return json(409,{error:'Hesap değişti. Hesapları yenile ve tekrar dene.'});
+      }
       if(action==='renew'&&!roles.includes(target.role))
         return json(422,{error:'Bu rol için ilgili hizmeti etkinleştir.'});
       db.exec('BEGIN IMMEDIATE');
       try{
-        db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role IN ('admin','content','inventory','operations')")
-          .run(action==='disable'?'disabled':'pending',target.id);
+        const updated=action==='reassign'
+          ?db.prepare("UPDATE panel_accounts SET role=?,state='pending' WHERE id=? AND role=? AND state=? AND role!='owner'")
+            .run(payload.role,target.id,payload.previous,payload.state)
+          :db.prepare("UPDATE panel_accounts SET state=? WHERE id=? AND role!='owner'")
+            .run(action==='disable'?'disabled':'pending',target.id);
+        if(updated.changes!==1){db.exec('ROLLBACK');return json(409,{error:'Hesap değişti. Listeyi yenile.'});}
         db.prepare('DELETE FROM session WHERE userId=?').run(target.id);
         clearReset.run(target.id);
         db.exec('COMMIT');
@@ -1568,7 +1586,9 @@ function operatorUI(mountBlog){
     for(const entry of data.activity||[]){
       const item=el('li','');
       const identifier=entry.staff_id?' · '+roles[entry.role]+' · '+entry.staff_id.slice(0,8):'';
-      item.append(el('strong',entry.actor+identifier),el('div',verbs[entry.action]||entry.action),
+      const [type,previous,next]=entry.action.split(':');
+      const description=type==='role'?'Rolü değiştirdi · '+roles[previous]+' → '+roles[next]:verbs[entry.action]||entry.action;
+      item.append(el('strong',entry.actor+identifier),el('div',description),
         el('small',entry.target+' · '+new Date(entry.changed).toLocaleString('tr-TR')));
       $('events').append(item);
     }
@@ -1902,6 +1922,22 @@ function operatorUI(mountBlog){
       for(const member of data.members){
         const item=el('li','');
         item.append(el('strong',member.name+' · '+member.id.slice(0,8)),el('div',member.email),el('p',roles[member.role]+' · '+states[member.state]));
+        const choices=Array.from($('inviteRole').options).filter(option=>option.value&&option.value!==member.role);
+        if(choices.length){
+          const change=el('details',''),label=el('label','Yeni rol'),select=el('select','');
+          select.append(new Option('Rol seç',''));
+          for(const option of choices)select.append(new Option(option.text,option.value));
+          const apply=control('Rolü değiştir ve davet et',()=>{
+            if(!select.value)return;
+            if(confirm(member.name+' · '+roles[member.role]+' → '+roles[select.value]+'. Oturumlar ve önceki bağlantı iptal edilecek. Yeni davet oluşturulsun mu?'))
+              administrators({action:'reassign',id:member.id,role:select.value,previous:member.role,state:member.state});
+          });
+          apply.disabled=true;
+          select.onchange=()=>{apply.disabled=!select.value;};
+          label.append(select);
+          change.append(el('summary','Rolü değiştir'),label,apply);
+          item.append(change);
+        }
         item.append(control(member.state==='disabled'?'Yeniden davet et':'Yeni bağlantı oluştur',()=>{
           if(confirm(member.name+' için yeni bağlantı oluşturulsun mu? Eski bağlantı ve mevcut oturumları kapanacak.'))
             administrators({action:'renew',id:member.id});
@@ -2046,6 +2082,8 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #adminIssued{padding:14px;background:#fff6dd;margin-bottom:14px}
 #adminIssued input{width:100%;margin:8px 0}
 #adminList button{margin-right:6px}
+#adminList select{display:block;width:100%;margin-top:6px}
+#adminList details{margin-top:14px}
 #inviteAdmin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:10px}
 #inviteRole,form input,form button{width:100%;margin-top:10px}
 #pagination{margin-top:12px}#position{margin:0 12px}button:disabled{cursor:default;opacity:.6}
