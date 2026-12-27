@@ -360,3 +360,7 @@ model.js, engine.js, layers.js, tests/site.mjs, tests/inspector.py, iki taşına
 ## P3 · Sekmeler ve zaman çizelgesi
 
 model.js, editor.js, layers.js, engine.js, experience.js, export.js, dağıtımlar, CI, tests/site.mjs, tests/commerce.mjs, tests/tabs.py ve belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP bütünlük testi, node --test test.mjs tests/*.mjs (427) ve python tests/tabs.py (üç motor) geçti. Ekran okuyucu kontrolü açık. Sonraki adım katman ağacı ve tuval için sağ tık ve klavye menüsü.
+
+## P2 · Katman işlem menüsü
+
+layers.js, studio.css, tests/context.py, CI, iki dağıtım ve Türkçe belgeler güncellendi. node avif/build.mjs, python3 avif/package.py, ZIP testi, node --test test.mjs tests/*.mjs (427), python tests/context.py ve python tests/layers.py (üç motor) geçti. Gerçek dokunmatik cihaz testi açık. Sonraki adım P1 içerik taslağı yazma ve ekip sürümüne aktarma yetkilerini ayırmak.

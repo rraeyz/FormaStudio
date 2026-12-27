@@ -552,3 +552,9 @@ Bölümler içinde **Katmanları aç** düğmesini kullan. Bir veya daha çok ka
 ### Sekmeler ve zaman çizelgesi
 
 Bölümler → Bileşen kütüphanesi → İçerik yolundan önizle ve ekle. Sekmelerde her kartın başlığı bir düğmeye dönüşür. Sağ ve sol oklarla sekme değiştir. Home ilk, End son sekmeyi açar. Tab tuşu açık içeriğe geçer. Betikler kapalıysa bütün metinler sırayla görünür. Tek görünür kartta düğme oluşmaz. Zaman çizelgesinde tarih veya aşamayı etikete yaz ve kartları istediğin sıraya getir.
+
+### Katman işlemleri
+
+Bölümler → Katmanları aç yolunu izle. Tuvalde karta veya listede adına sağ tıkla. Klavyede katmanın seçim kutusuna gelip Shift+F10 kullan. Dokunmatik ekranda kartları seçip İşlemler düğmesine dokun. Ok tuşlarıyla gez, Enter ile uygula, Esc ile kapat.
+
+Çoğalt seçili kartları aynı bölümün sonuna ekler. Ürün kopyaları stok ve ürün kodu olmadan taslağa alınır. Başka bir bölüme kopyalamak için Kopyala komutunu seç ve uyumlu hedefte bir karta sağ tıklayıp Bu bölüme yapıştır komutunu kullan. Boş bir bölüm için yan paneldeki Hedef bölüm listesini kullan.

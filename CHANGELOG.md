@@ -242,3 +242,7 @@ Kartlara ekran aralığına özel iki renkli degrade, dış boşluklar, katman s
 ### Sekmeler ve zaman çizelgesi
 
 Bileşen kütüphanesine iki düzen eklendi. Sekmeli bölümler klavye ile gezilebilir. Betikler yüklenmezse tüm kartlar okunur. Korumalı WebKit önizlemesinde yerleşik seçenekler kullanılır.
+
+### Katman işlemleri
+
+Katman ağacı ve tuvalde sağ tık menüsü, Shift+F10, İşlemler düğmesi, doğrudan hedef bölüme yapıştırma ve seçili kartları çoğaltma eklendi.

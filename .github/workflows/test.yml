@@ -19,6 +19,7 @@ jobs:
       - run: python tests/browser.py
       - run: python tests/dashboard.py
       - run: python tests/layers.py
+      - run: python tests/context.py
       - run: python tests/inspector.py
       - run: python tests/linked_styles.py
       - run: python tests/groups.py

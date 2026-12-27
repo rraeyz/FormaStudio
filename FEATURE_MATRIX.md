@@ -169,3 +169,7 @@ Mobil menü doğrulandı. Özel sınır, klavye, bağlantı takibi, ekran deği�
 ### İçerik bileşenleri
 
 Sekmeler ve zaman çizelgesi çalışıyor. Tek görünür kart düz içerik olarak kalır. Sekmeli bölümde kayıt araması kapalıdır. Ekran okuyucu ile manuel doğrulama bekliyor.
+
+### Katman işlem menüsü
+
+Çalışıyor. Kartlar ve katman ağacı aynı seçim ve işlem geçmişini kullanır. Klavye, sağ tık ve İşlemler düğmesi doğrulandı. Fiziksel dokunmatik ekran kontrolü bekliyor.

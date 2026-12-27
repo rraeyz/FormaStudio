@@ -237,3 +237,7 @@ Kart denetçisinde her ekran aralığında eksik degrade değerleri temel ayarla
 ### Sekmeli bölümler
 
 Sekmeler ve zaman çizelgesi mevcut kart şemasını kullanır. mountTabs görünür kartlara erişilebilir ilişkiler ekler. Editör dinleyicileri korumalı çerçeveye bağlar. Çerçeve olayları engelliyorsa seçim için yerleşik radyo düğmeleri ve CSS kullanır. Kütüphane ayrı bir belgede statik örnek üretir. HTML betiği içinde taşır. ZIP ve sunucu paketleri gerektiğinde tabs.js içerir. Çizelge yalnızca CSS kullanır.
+
+### Katman işlem menüsü
+
+İşlem menüsü editör belgesinde yerel dialog kullanır. Kart ve liste aynı layerId ile eşlenir. Komutlar paneldeki etkin işlemlere yönlenir. Çoğalt işlemi pasteLayers ile çalışır ve kopyalama panosuna yazmaz. Korumalı WebKit çerçevesinde üst sahne sağ düğmeyi pointerdown sırasında algılar. Menü ve seçili öğeler siteye aktarılmaz.

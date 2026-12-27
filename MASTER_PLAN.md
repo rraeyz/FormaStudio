@@ -45,6 +45,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Parolalı site panelinde yönetici daveti, erişim iptali ve hesap geçmişi.
 
 ## P2 · Editör
+
+- [x] Katmanlarda bağlam menüsü ve seçimi aynı bölüme çoğaltma.
 - [x] Sayfa, bölüm ve öğe kimlikleri, bölüm ağacı, öğelerde çoklu seçim, toplu görünürlük ve taşıma.
 - [x] Katman panelinde aynı sayfa içinde kesme, kopyalama ve yapıştırma.
 - [x] İç içe Grid ve Flexbox düzeni.
@@ -130,7 +132,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 1–5 · Temel ve mimari | Yerel proje, SQLite, yedek, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, şablon, müşteri, medya ve etkinlik | Ekip ve yerel çalışma alanının aynı merkezde yönetimi, müşteri teslimi ve yetki akışlarının bütünleşik testi |
 | 7 · Kimlik | Davet, oturum, roller ve içerik kısıtlamaları | Tasarımcı ve yayıncı yetkilerinin ayrı doğrulanması, kullanıcı ve proje düzeyinde yetki matrisi |
-| 8 · Editör | Katmanlar, seçim, ızgara, kart biçimleri ve ayrık ekran değerleri | Cetvel, serbest kılavuz, tuvalde döndürme, kaydırma, bağlam menüsü, bölüm ve alt öğe düzeyinde özellik eşitliği |
+| 8 · Editör | Katmanlar, seçim, ızgara, bağlam menüsü, kart biçimleri ve ayrık ekran değerleri | Cetvel, serbest kılavuz, tuvalde döndürme, kaydırma, bölüm ve alt öğe düzeyinde özellik eşitliği |
 | 9 · Tasarım | 24 sektör ve üçer başlangıç | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri, tasarım favorileri |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
 | 11 · Site paneli | Talepler, stok, blog, hesap ve kampanya | Editörsüz sayfa, menü, medya ve katalog yönetimi, yedek dönüşü arayüzü |

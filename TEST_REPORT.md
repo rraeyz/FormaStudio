@@ -391,3 +391,7 @@ Playwright çevrimdışı ayarında Chromium ve Firefox geçti. WebKit bu ayarda
 ### Sekmeler ve zaman çizelgesi
 
 Node 24 ile 427 test geçti. tests/tabs.py üç motorda ekleme, düzenleme, geri alma, yineleme, yeniden açma, önizleme, klavye, betiksiz okuma ve dokuz genişlikte tek HTML, kaynak ve statik ZIP çıktılarını doğruladı. WebKit ilk denemede çerçeve olaylarını engelledi. Yerleşik radyo düğmeleriyle tekrar geçti. tests/library.py üç motorda ve tests/browser.py Chromium üzerinde geliştirme sırasında geçti. Sunucu paketinde betik ve içerik HTTP ile doğrulandı. Mobil örnekler [sekmeler](docs/sekmeler.png) ve [çizelge](docs/zaman-cizelgesi.png).
+
+### Katman işlem menüsü
+
+Node 24 ile 427 test geçti. tests/context.py ve tests/layers.py Chromium, Firefox ve WebKit üzerinde geçti. Shift+F10, oklarla gezinme, Esc sonrası odak, çoklu seçim, hedef bölüme yapıştırma, geri alma, taslak, yayımlama ve çoğaltma doğrulandı. WebKit ilk denemede sağ tıklamayı aktarmadı. Üst sahnede sağ düğme algılandıktan sonra test geçti. [Menü görüntüsü](docs/katman-islemleri.png)
