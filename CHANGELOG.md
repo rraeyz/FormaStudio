@@ -284,3 +284,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Müşteri hesabına sipariş durum bildirimleri, okunmamış sayısı ve kalıcı bildirim tercihi eklendi.
 
 - Müşteri hesaplı mağazalarda sipariş başına ürün yorumu, yönetici onayı ve vitrinde onaylı yorum gösterimi eklendi.
+
+- Ekip yöneticileri davet ve mevcut üyeliklerde birden fazla proje seçebilir. Komut satırı da birden çok proje kimliği kabul eder.

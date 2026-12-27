@@ -32,10 +32,6 @@ if(await databaseTool('team',live))process.exit(0);
 const db=new DatabaseSync(live);
 db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
  CREATE TABLE IF NOT EXISTS members(space TEXT, name TEXT, role TEXT, digest TEXT UNIQUE, expires INTEGER, PRIMARY KEY(space,name));
- CREATE TABLE IF NOT EXISTS member_projects(
-   member_digest TEXT PRIMARY KEY NOT NULL REFERENCES members(digest) ON DELETE CASCADE ON UPDATE CASCADE,
-   project_id TEXT NOT NULL
- );
  CREATE TABLE IF NOT EXISTS paused_members(
    member_digest TEXT PRIMARY KEY NOT NULL REFERENCES members(digest) ON DELETE CASCADE
  );
@@ -48,13 +44,25 @@ db.exec(`PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;
    stamp TEXT NOT NULL,updated TEXT NOT NULL,edits TEXT NOT NULL,
    PRIMARY KEY(owner,space,id),FOREIGN KEY(space,id,rev) REFERENCES revisions(space,id,rev)
  );`);
-const projectScope=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=?');
-const scopeOf=digest=>projectScope.get(digest)?.project_id??null;
+// Eski tek proje atamalarını daha geniş bir yetki vermeden taşı.
+db.exec('BEGIN IMMEDIATE');
+try{
+  const legacy=db.prepare("PRAGMA table_info(member_projects)").all().some(c=>c.name==='project_id'&&!c.pk);
+  if(legacy)db.exec('ALTER TABLE member_projects RENAME TO member_projects_single');
+  db.exec(`CREATE TABLE IF NOT EXISTS member_projects(
+    member_digest TEXT NOT NULL REFERENCES members(digest) ON DELETE CASCADE ON UPDATE CASCADE,
+    project_id TEXT NOT NULL, PRIMARY KEY(member_digest,project_id))`);
+  if(legacy)db.exec(`INSERT INTO member_projects SELECT member_digest,project_id FROM member_projects_single;
+    DROP TABLE member_projects_single`);
+  db.exec('COMMIT');
+}catch(error){db.exec('ROLLBACK');throw error;}
+const projectScope=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=? ORDER BY project_id');
+const scopeOf=digest=>projectScope.all(digest).map(row=>row.project_id);
 const getDraft=db.prepare('SELECT rev,stamp,updated,edits FROM text_drafts WHERE owner=? AND space=? AND id=?');
 const deleteDraft=db.prepare('DELETE FROM text_drafts WHERE owner=? AND space=? AND id=?');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const canWrite=role=>['admin','editor'].includes(role);
-const [command,space,name,role,projectId]=process.argv.slice(2);
+const [command,space,name,role,...projectIds]=process.argv.slice(2);
 // Only the server operator may change an identity across workspaces.
 if(['disable-account','enable-account'].includes(command)){
   if(space!==undefined||!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='disabled_accounts'").get())
@@ -81,10 +89,11 @@ if(command){
     const digest=command==='invite'?'invite:'+hash(key):hash(key);
     db.exec('BEGIN IMMEDIATE');
     try{
-      if(projectId!==undefined&&(role==='admin'||!db.prepare('SELECT 1 FROM revisions WHERE space=? AND id=?').get(space,projectId)))
+      if(projectIds.length>32||new Set(projectIds).size!==projectIds.length||
+        projectIds.some(id=>role==='admin'||!db.prepare('SELECT 1 FROM revisions WHERE space=? AND id=?').get(space,id)))
         throw Error('Bu alanda geçerli bir proje seç.');
       db.prepare('INSERT INTO members VALUES (?,?,?,?,?)').run(space,name,role,digest,Date.now()+(command==='invite'?2:30)*86400000);
-      if(projectId!==undefined)db.prepare('INSERT INTO member_projects VALUES(?,?)').run(digest,projectId);
+      for(const projectId of projectIds)db.prepare('INSERT INTO member_projects VALUES(?,?)').run(digest,projectId);
       db.exec('COMMIT');
     }catch(error){db.exec('ROLLBACK');throw error;}
     console.log(key);
@@ -125,8 +134,8 @@ const server=createServer(async(req,res)=>{
     if(!user)return json(401,{error:viaAccount?'Oturum veya ekip üyeliği sona erdi.':'Anahtar geçersiz veya süresi doldu.'});
     const [,id,version]=match;
     const scope=scopeOf(user.digest);
-    if(scope!==null&&id!==scope&&(id||req.method!=='GET'))
-      return json(403,{error:'Yalnızca atanmış projeye erişebilirsin.'});
+    if(scope.length&&!scope.includes(id)&&(id||req.method!=='GET'))
+      return json(403,{error:'Yalnızca atanmış projelere erişebilirsin.'});
     const texts=version==='texts';
     const restricted=role=>role==='content'||role==='author';
     const permitted=(role,action)=>canWrite(role)||(texts&&restricted(role)&&!(role==='author'&&action==='commit'));
@@ -149,9 +158,9 @@ const server=createServer(async(req,res)=>{
     if(req.method==='GET'){
       if(!id){
         const columns=restricted(user.role)?"json_extract(data,'$.brand') AS title":'title,author';
-        const projects=db.prepare(`SELECT id,rev,${columns},updated FROM revisions AS r WHERE space=? AND (? IS NULL OR id=?) AND rev=(
-          SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(user.space,scope,scope);
-        return json(200,{space:user.space,name:user.name,role:user.role,scope,projects});
+        const projects=db.prepare(`SELECT id,rev,${columns},updated FROM revisions AS r WHERE space=? AND (?=0 OR id IN (SELECT project_id FROM member_projects WHERE member_digest=?)) AND rev=(
+          SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(user.space,scope.length,user.digest);
+        return json(200,{space:user.space,name:user.name,role:user.role,scope:scope.length>1?scope:scope[0]??null,projects});
       }
       if(version==='history')return json(200,db.prepare('SELECT rev,title,author,updated FROM revisions WHERE space=? AND id=? ORDER BY rev DESC LIMIT 50').all(user.space,id));
       const rev=version&&!texts?Number(version):latest.get(user.space,id).rev;
@@ -191,7 +200,7 @@ const server=createServer(async(req,res)=>{
     try{
       const source=viaAccount?'enabled_account_members':'enabled_members';
       const grant=db.prepare(`SELECT role FROM ${source} WHERE digest=? AND expires>?`).get(user.digest,Date.now());
-      if(scopeOf(user.digest)!==scope||!permitted(grant?.role,action)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
+      if(JSON.stringify(scopeOf(user.digest))!==JSON.stringify(scope)||!permitted(grant?.role,action)){db.exec('ROLLBACK');return json(403,{error:'İzin sona erdi.'});}
       const rev=latest.get(user.space,key).rev;
       if(id&&!rev){db.exec('ROLLBACK');return json(404,{error:'Proje bulunamadı.'});}
       if(base!==rev){

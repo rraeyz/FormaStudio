@@ -277,7 +277,7 @@ Medya ekranında Kırp ile bir oran seçin. Görseli sürükleyin veya klavyeyle
 
 Ekip alanında projenin altındaki **Metinleri düzenle** düğmesini açın. Sayfayı seçin, başlığa veya içerikte geçen bir kelimeye göre arayın. Birden fazla sayfayı düzenleyip **Değişiklikleri incele** ile eski ve yeni değerleri kontrol edin. **Yeni sürümü kaydet** ekipte yeni bir sürüm oluşturur. Açık editör kopyaları ve yayındaki site kendiliğinden güncellenmez. Başka biri bu arada bir sürüm kaydetmişse değişiklikleri kopyalayıp güncel sürümü açın.
 
-İçerik yöneticileri çalışma alanındaki tüm projelerin izinli metinlerine erişebilir. Bu rolü tek bir proje paylaşmak için kullanmayın. Özel notlar, gizli kartlar, mağaza, fiyat ve menü bölümleri bu ekrana gelmez. Editörler ve yöneticiler de bu ekranı kullanabilir.
+İçerik yöneticileri kendilerine açılan projelerin izinli metinlerine erişebilir. Özel notlar, gizli kartlar, mağaza, fiyat ve menü bölümleri bu ekrana gelmez. Editörler ve yöneticiler de bu ekranı kullanabilir.
 
 ### Kişisel metin taslakları
 Metinleri düzenle ekranında **Taslağı kaydet** ile o anki değişikliklerinizi sunucuda saklayın. Yeniden açınca aynı üyelikle kaydettiğiniz metinler gelir. Taslağınız diğer üyelerin ekranında görünmez. Değişiklikleri inceleyip yeni sürümü kaydettiğinizde taslağınız kaldırılır. Başka bir sekmenin daha yeni taslağı otomatik olarak ezilmez.
@@ -565,11 +565,11 @@ Bölümler → Katmanları aç yolunu izle. Tuvalde karta veya listede adına sa
 
 Ekip üyelerinde bir kişiyi Taslak yazarı olarak davet et. Yazar, Metinleri düzenle ekranında değişiklikleri karşılaştırabilir, kendi taslağını saklayabilir veya kaldırabilir. Diğer üyeler kişisel taslağı göremez. Ortak sürüme aktarma yetkisi vermek istersen aynı üyeyi İçerik yöneticisi yap. Üye ekip alanına dönüp metinleri yeniden açtığında taslağı korunur. Güncel sürüm değiştiyse eski taslak otomatik uygulanmaz. Ekip sürümü oluşturmak internette yayın yapmaz.
 
-### Bir üyeyi tek projeyle sınırlama
+### Bir üyeye proje atama
 
-Ekip alanı → Üyeleri yönet → Proje erişimi listesinden bir proje seçip davet oluştur. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
+Ekip alanı → Üyeleri yönet → Proje erişimi listesinden tek proje seç veya **Birden fazla proje** seçeneğiyle 2–32 proje işaretleyip davet oluştur. Aynı rol seçilen tüm projelerde geçerlidir. Aynı adlı projeleri ayırmak için adın yanında kimliğin ilk sekiz karakteri gösterilir. Mevcut bir üyenin kartından da seçim yapıp Erişimi güncelle düğmesine basabilirsin. Tüm projeler seçimi sonradan oluşturulan projeleri de kapsar.
 
-Tek proje seçilen editör önce bu projeyi açıp yeni sürüm kaydedebilir. Başka proje oluşturamaz. Okuyucu ve editör atanmış projenin geçmişini ve özel notlarını görebilir. Yalnızca metin düzenlemek için İçerik yöneticisi veya Taslak yazarı seç. Müşteriye sabit bir sürüm göndermek için Müşteri rolünü kullan. Erişim değişikliği daha önce cihaza alınmış kopyaları silmez.
+Sınırlı editör önce atanmış bir projeyi açıp yeni sürüm kaydedebilir. Başka proje oluşturamaz. Okuyucu ve editör atanmış projenin geçmişini ve özel notlarını görebilir. Yalnızca metin düzenlemek için İçerik yöneticisi veya Taslak yazarı seç. Müşteriye sabit bir sürüm göndermek için Müşteri rolünü kullan. Erişim değişikliği daha önce cihaza alınmış kopyaları silmez.
 
 ### Tuvali ölçme ve kaydırma
 
@@ -620,3 +620,5 @@ Sunuculu mağazada müşteri hesaplarını aç ve ürünlere kalıcı, benzersiz
 Site sahibi veya yönetici olarak panelde **Yorum bekleyen siparişler** seçeneğini aç. Yorumda kişisel bilgi bulunmadığını kontrol et. **Yorumu yayımla** ile onayla veya **Yorumu gizle** ile yayını engelle. Kararı değiştirmek için tüm siparişler içinden ilgili kaydı bul. Ziyaretçiler ürün kartında **Ürün yorumları** bölümünü açtığında en son gönderilen 20 onaylı yorum yüklenir. Ürün kodlarını başka ürünlerde yeniden kullanma.
 
 ![Vitrinde onaylı ürün yorumu](docs/urun-yorumu.png)
+
+![Üç projeden ikisine erişim verilen örnek üyelik](docs/coklu-proje.png)

@@ -441,3 +441,7 @@ Son paketle tests/browser.py Chromium üzerinde editör, yedek dönüşü, denet
 ## P4 · Ürün yorumları
 
 436 Node testi geçti. tests/customers.py Chromium, Firefox ve WebKit üzerinde geçti. Tamamlanmamış sipariş, misafir kaydı, başka hesap, sepette olmayan ürün, geçersiz puan, tekrarlı yorum, operasyon görevlisinin yetki sınırı ve eski karar reddedildi. Yönetici onayı sonrasında genel API yalnızca metin ve puanı döndürdü. Gizleme sonrasında liste boşaldı. Görsel docs/urun-yorumu.png.
+
+## P1 · Birden çok proje
+
+437 Node testi geçti. Eski tek proje tablosu, birden çok proje kimliği, üyelik anahtarı değişimi ve silme SQLite üzerinde doğrulandı. tests/accounts.py Chromium, Firefox ve WebKit üzerinde geçti. Üç projeden iki tanesine erişim, üçüncünün geçmişine ve yeni proje oluşturmaya engel, yetki daraltma ve yedek dönüşü sınandı. Görsel docs/coklu-proje.png.

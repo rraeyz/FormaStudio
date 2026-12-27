@@ -408,3 +408,7 @@ service.js ve tests/customers.py, belgeler ve iki dağıtım güncellendi. node 
 ## P4 · Ürün yorumları
 
 service.js, tests/customers.py, belgeler ve iki dağıtım güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (436 geçti), tests/customers.py (Chromium, Firefox, WebKit), python3 avif/package.py ve ZIP kontrolü geçti. Vitrinde seçilen ürünün son 20 onaylı yorumu gösterilir. Sıradaki adım P1 ekip erişiminde birden fazla proje seçiminin uygulanması ve sunucu izinlerinin doğrulanması.
+
+## P1 · Birden çok proje
+
+team.mjs, team.js, accounts/server.mjs, accounts/ui.js, studio.css, tests/accounts.py, tests/team.mjs, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (437 geçti), üç motorda tests/accounts.py, python3 avif/package.py ve ZIP testi geçti. Aynı rol 1–32 projeye atanabiliyor. Sonraki adım ayrı proje rollerinin sunucu, ekip listesi ve üyelik ekranında uygulanması.

@@ -404,3 +404,8 @@ dialog.layer-actions::backdrop{background:#11182712}
 .direction-save small{display:block;text-align:center;color:var(--sub);margin:0}
 .direction-save small:not(:empty){padding:0 4px 6px}
 .direction-code[hidden],.member-controls label[hidden]{display:none}
+
+.members-panel .scope-picker{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.members-panel .scope-picker .design-locks{max-height:230px;overflow:auto;margin:8px 0 0}
+.members-panel .scope-picker .design-locks label{display:flex;align-items:center;gap:8px;margin:0;min-height:36px}
+.members-panel .scope-picker .design-locks input{flex:none;width:18px;height:18px}

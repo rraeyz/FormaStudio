@@ -160,3 +160,27 @@ test('Workspace restores revision history without reviving member keys',t=>{
   result.close();
   cli(target,'add','studio','member','editor');
 });
+
+test('Eski tek proje kapsamı taşınır ve bir üyeye birden çok proje atanır',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'forma-scope-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const env={...process.env,FORMA_DB:join(dir,'old.sqlite')};
+  const db=new DatabaseSync(env.FORMA_DB);
+  t.after(()=>db.close());
+  db.exec(`CREATE TABLE members(space TEXT,name TEXT,role TEXT,digest TEXT UNIQUE,expires INTEGER,PRIMARY KEY(space,name));
+    CREATE TABLE member_projects(member_digest TEXT PRIMARY KEY NOT NULL REFERENCES members(digest)
+      ON DELETE CASCADE ON UPDATE CASCADE,project_id TEXT NOT NULL);
+    INSERT INTO members VALUES('studio','eski','editor','ilk',9999999999999);
+    INSERT INTO member_projects VALUES('ilk','p1')`);
+  const cli=(...args)=>execFileSync(process.execPath,['team.mjs',...args],{env,stdio:'pipe'});
+  cli('add','studio','yeni','editor');
+  assert.equal(db.prepare('SELECT project_id FROM member_projects WHERE member_digest=?').get('ilk').project_id,'p1');
+  db.exec("INSERT INTO revisions(space,id,rev) VALUES('studio','p1',1),('studio','p2',1),('diger','p3',1)");
+  assert.throws(()=>cli('add','studio','coklu','editor','p1','p3'));
+  assert.throws(()=>cli('add','studio','coklu','editor','p1','p1'));
+  cli('invite','studio','coklu','editor','p1','p2');
+  db.exec("UPDATE members SET digest='aktif' WHERE name='coklu'");
+  assert.equal(db.prepare("SELECT count(*) n FROM member_projects WHERE member_digest='aktif'").get().n,2);
+  db.exec("DELETE FROM members WHERE name='coklu'");
+  assert.equal(db.prepare('SELECT count(*) n FROM member_projects').get().n,1);
+});

@@ -28,7 +28,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Sunucu işletmecisi için hesap genelinde durdurma ve yeniden açma.
 - [x] İçerik yöneticisi, sınırlı metin ekranı ve değişiklik karşılaştırması.
 - [x] Taslak yazarını ortak sürüm oluşturabilen içerik yöneticisinden ayır.
-- [x] Ekip davetlerini ve anahtarlarını tek projeyle sınırlama, yetki değişiminde kapsamı koruma.
+- [x] Ekip davetlerini ve anahtarlarını 1–32 projeyle sınırlama, yetki değişiminde kapsamı koruma.
 - [x] Üyeye özel metin taslakları ve eşzamanlı değişiklik denetimi.
 - [x] Parolalı içerik görevlisi daveti ve taslak yetkisi.
 - [x] Stok ve işletme görevlerine özel kişisel panel hesapları.
@@ -138,7 +138,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 |---|---|---|
 | 1–5 · Temel ve mimari | Yerel proje, SQLite, yedek, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, şablon, müşteri, medya ve etkinlik | Ekip ve yerel çalışma alanının aynı merkezde yönetimi, müşteri teslimi ve yetki akışlarının bütünleşik testi |
-| 7 · Kimlik | Davet, oturum, roller ve içerik kısıtlamaları | Tasarımcı ve yayıncı yetkilerinin ayrı doğrulanması, birden fazla proje seçimi ve proje başına farklı roller |
+| 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları ve çoklu proje seçimi | Tasarımcı ve yayıncı yetkilerinin ayrı doğrulanması ve proje başına farklı roller |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart biçimleri ve ayrık ekran değerleri | Aynı eksende birden fazla kılavuz, bölüm ve alt öğe düzeyinde özellik eşitliği |
 | 9 · Tasarım | 24 sektör, üçer başlangıç ve tasarım favorileri | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |

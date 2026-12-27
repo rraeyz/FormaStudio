@@ -114,15 +114,16 @@ export async function setupAccounts(db,hash){
       const actor=await member(req);
       if(actor?.role!==(reviewing?'client':'admin'))return json(403,{error:'Bu işlem için yetkin yok.'});
       if(req.method==='GET'){
-        const rows=db.prepare(`SELECT name,role,expires,s.project_id AS scope,c.project_id AS projectId,c.rev AS revision,digest IN (SELECT member_digest FROM paused_members) AS paused,CASE
+        const rows=db.prepare(`SELECT name,role,expires,digest AS memberKey,c.project_id AS projectId,c.rev AS revision,digest IN (SELECT member_digest FROM paused_members) AS paused,CASE
           WHEN digest LIKE 'invite:%' THEN 'invite'
           WHEN digest LIKE 'member:%' THEN 'account'
-          ELSE 'key' END AS kind FROM members LEFT JOIN member_projects s ON s.member_digest=digest LEFT JOIN client_shares c ON c.member_digest=digest WHERE space=? ORDER BY name`).all(actor.space);
+          ELSE 'key' END AS kind FROM members LEFT JOIN client_shares c ON c.member_digest=digest WHERE space=? ORDER BY name`).all(actor.space);
         const projects=db.prepare(`SELECT id,title,rev FROM revisions r WHERE space=? AND rev=(
           SELECT MAX(rev) FROM revisions WHERE space=r.space AND id=r.id) ORDER BY updated DESC`).all(actor.space);
         const reviews=db.prepare(`SELECT m.name,r.rev,r.decision,r.note,r.reviewed FROM client_reviews r
           JOIN members m ON m.digest=r.member_digest WHERE m.space=? ORDER BY r.rev DESC`).all(actor.space);
-        return json(200,{members:rows,registration,projects,reviews});
+        const members=rows.map(({memberKey,...item})=>({...item,scope:memberScope(db,memberKey)}));
+        return json(200,{members,registration,projects,reviews});
       }
       const chunks=[];
       let size=0;
@@ -181,6 +182,12 @@ export async function setupAccounts(db,hash){
   return {route,member};
 }
 
+function memberScope(db,digest){
+  const ids=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=? ORDER BY project_id')
+    .all(digest).map(row=>row.project_id);
+  return ids.length>1?ids:ids[0]??null;
+}
+
 // Only a local operator can provision another administrator.
 function updateMembership(db,hash,actor,{name,action,role,previous,expires,paused=0,scope,previousScope,projectId,revision,previousRevision}){
   db.exec('BEGIN IMMEDIATE');
@@ -194,16 +201,23 @@ function updateMembership(db,hash,actor,{name,action,role,previous,expires,pause
     if(manager?.role!=='admin')return reject(403,'Yönetici izni sona erdi.');
     const entry=db.prepare('SELECT role,expires,digest,digest IN (SELECT member_digest FROM paused_members) AS paused FROM members WHERE space=? AND name=?').get(space,name);
     if(entry?.role==='admin')return reject(403,'Yönetici üyeliği sunucudan yönetilir.');
+    const ids=scope==null?[]:Array.isArray(scope)?scope:[scope];
     if(action==='scope'||(action==='invite'&&scope!==undefined)){
-      if(role==='client'||entry?.role==='client'||(scope!==null&&(typeof scope!=='string'||
-        !db.prepare('SELECT 1 FROM revisions WHERE space=? AND id=?').get(space,scope))))
-        return reject(422,'Bu alandan geçerli bir proje seç.');
+      const exists=db.prepare('SELECT 1 FROM revisions WHERE space=? AND id=?');
+      if(role==='client'||entry?.role==='client'||scope===undefined||(scope!==null&&!ids.length)||
+        ids.length>32||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!exists.get(space,id)))
+        return reject(422,'Bu alandan en fazla 32 farklı proje seç.');
+    }
+    function assign(digest){
+      db.prepare('DELETE FROM member_projects WHERE member_digest=?').run(digest);
+      const insert=db.prepare('INSERT INTO member_projects VALUES(?,?)');
+      for(const id of ids)insert.run(digest,id);
     }
     if(action==='invite'){
       if(entry)return reject(409,'Bu üye adı kullanılıyor. Önce mevcut üyeliği kontrol et.');
       const code=randomBytes(32).toString('base64url');
       db.prepare('INSERT INTO members VALUES(?,?,?,?,?)').run(space,name,role,'invite:'+hash(code),now+2*86400000);
-      if(scope!=null)db.prepare('INSERT INTO member_projects VALUES(?,?)').run('invite:'+hash(code),scope);
+      if(ids.length)assign('invite:'+hash(code));
       if(role==='client'){
         if(typeof projectId!=='string'||!Number.isSafeInteger(revision)||
           !db.prepare('SELECT 1 FROM revisions WHERE space=? AND id=? AND rev=?').get(space,projectId,revision))
@@ -215,11 +229,9 @@ function updateMembership(db,hash,actor,{name,action,role,previous,expires,pause
     if(!entry||entry.role!==previous||entry.expires!==expires||entry.paused!==paused)
       return reject(409,'Üyelik değişti. Listeyi yenile.');
     if(action==='scope'){
-      const current=db.prepare('SELECT project_id FROM member_projects WHERE member_digest=?').get(entry.digest);
-      if(entry.expires<=now||(current?.project_id??null)!==previousScope)return reject(409,'Proje erişimi değişti. Listeyi yenile.');
-      if(scope===null)db.prepare('DELETE FROM member_projects WHERE member_digest=?').run(entry.digest);
-      else db.prepare(`INSERT INTO member_projects VALUES(?,?)
-        ON CONFLICT(member_digest) DO UPDATE SET project_id=excluded.project_id`).run(entry.digest,scope);
+      if(entry.expires<=now||JSON.stringify(memberScope(db,entry.digest))!==JSON.stringify(previousScope))
+        return reject(409,'Proje erişimi değişti. Listeyi yenile.');
+      assign(entry.digest);
     }else if(action==='share'){
       if(entry.role!=='client'||entry.expires<=now||typeof projectId!=='string'||
         !Number.isSafeInteger(previousRevision)||!Number.isSafeInteger(revision)||revision<=previousRevision)

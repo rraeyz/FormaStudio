@@ -203,13 +203,36 @@ function membersDialog(){
   projectLabel.append(project);
   share.hidden=true;
   share.append(projectLabel,el('p','Müşteri seçtiğin sürümün yerel kopyasını alabilir. Özel notlar, teklif, stok ve taslak kartlar paylaşılmaz.'));
-  const scopeLabel=el('label','Proje erişimi'),scope=el('select');
-  scope.setAttribute('aria-label','Proje erişimi');
-  scopeLabel.append(scope);
-  function fillScopes(input,projects,value){
-    input.replaceChildren(new Option('Tüm projeler',''),...projects.map(p=>new Option(p.title+' · '+p.id.slice(0,8),p.id)));
-    input.value=value||'';
+  function projectPicker(title){
+    const field=el('div','','scope-picker'),label=el('label',title),input=el('select');
+    const group=el('fieldset','','design-locks');
+    input.setAttribute('aria-label',title);
+    label.append(input);field.append(label,group);
+    const selected=()=>[...group.querySelectorAll('input:checked')].map(c=>c.value).sort();
+    function value(){
+      if(input.selectedIndex<0)return undefined;
+      if(input.value!=='multiple')return input.value||null;
+      const ids=selected();
+      return ids.length>1&&ids.length<=32?ids:undefined;
+    }
+    function fill(projects,current){
+      const text=p=>p.title+' · '+p.id.slice(0,8);
+      input.replaceChildren(new Option('Tüm projeler',''),new Option('Birden fazla proje','multiple'),
+        ...projects.map(p=>new Option(text(p),p.id)));
+      input.value=Array.isArray(current)?'multiple':current===undefined?'multiple':current||'';
+      group.replaceChildren(el('legend','2–32 proje seç'));
+      for(const p of projects){
+        const option=el('label'),box=el('input');
+        box.type='checkbox';box.value=p.id;
+        box.checked=Array.isArray(current)?current.includes(p.id):p.id===current;
+        option.append(box,el('span',text(p)));group.append(option);
+      }
+      group.hidden=input.value!=='multiple';
+    }
+    input.onchange=()=>{group.hidden=input.value!=='multiple';};
+    return {field,fill,value,input};
   }
+  const scope=projectPicker('Proje erişimi');
   let role='viewer';
   status.setAttribute('role','status');
   async function update(action){
@@ -231,7 +254,7 @@ function membersDialog(){
       if(!panel.isConnected)return;
       intro.textContent=teamSpace+' · '+data.members.length+' kayıt. '+(data.registration?
         'Yeni hesaplar için davet gerekir.':'Yeni hesap kaydı kapalı. Davetler yalnızca mevcut hesaplarda kullanılabilir.');
-      fillScopes(scope,data.projects,scope.value);
+      scope.fill(data.projects,scope.input.options.length?scope.value():null);
       project.replaceChildren(new Option('Proje seç',''),...data.projects.map(p=>new Option(p.title+' · v'+p.rev,p.id+'@'+p.rev)));
       list.replaceChildren(...data.members.map(item=>row(item,data.projects,data.reviews)));
       status.textContent=action?({scope:'Proje erişimi güncellendi.',invite:'Davet oluşturuldu.',revoke:'Erişim kaldırıldı.',role:'Rol güncellendi.',pause:'Erişim duraklatıldı.',resume:'Erişim yeniden açıldı.',share:'Paylaşılan sürüm güncellendi.'})[action.action]:'';
@@ -258,18 +281,21 @@ function membersDialog(){
       }));
     }
     if(!expired&&role!=='admin'&&role!=='client'){
-      const field=el('label','Proje erişimi · '+name),choice=el('select');
-      choice.setAttribute('aria-label','Proje erişimi · '+name);
-      fillScopes(choice,projects,item.scope);
+      const choice=projectPicker('Proje erişimi · '+name);
+      choice.fill(projects,item.scope);
       const apply=button('Erişimi güncelle',()=>{
-        const selected=choice.selectedOptions[0];
-        if(selected&&confirm(name+' için erişim kapsamı değişsin mi? '+selected.textContent))
-          update({...action,action:'scope',scope:choice.value||null,previousScope:item.scope});
+        const selected=choice.value();
+        if(selected===undefined)return;
+        const description=Array.isArray(selected)?selected.length+' proje':choice.input.selectedOptions[0].textContent;
+        if(confirm(name+' için erişim kapsamı değişsin mi? '+description))
+          update({...action,action:'scope',scope:selected,previousScope:item.scope});
       });
       apply.disabled=true;
-      choice.onchange=()=>{apply.disabled=choice.value===(item.scope||'');};
-      field.append(choice);
-      card.append(field,apply);
+      choice.field.onchange=()=>{
+        const next=choice.value();
+        apply.disabled=next===undefined||JSON.stringify(next)===JSON.stringify(item.scope);
+      };
+      card.append(choice.field,apply);
     }
     if(role!=='admin'){
       if(!expired&&role!=='client')for(const next of ['viewer','editor','content','author']){
@@ -288,15 +314,15 @@ function membersDialog(){
     }
     return card;
   }
-  controls.append(label,select('Davet rolü',role,roles,v=>{role=v;share.hidden=v!=='client';scopeLabel.hidden=v==='client';}),scopeLabel,share,
+  controls.append(label,select('Davet rolü',role,roles,v=>{role=v;share.hidden=v!=='client';scope.field.hidden=v==='client';}),scope.field,share,
     button('Davet oluştur',()=>{
       const [projectId,revision]=project.value.split('@');
       if(role==='client'&&!projectId){status.textContent='Önce paylaşılacak projeyi seç.';project.focus();return;}
-      if(role!=='client'&&scope.selectedIndex<0){status.textContent='Proje erişimini seç.';return;}
-      update({action:'invite',name:name.value.trim(),role,...(role==='client'?{projectId,revision:Number(revision)}:{scope:scope.value||null})});
+      if(role!=='client'&&scope.value()===undefined){status.textContent='Proje erişimi için 2–32 proje seç veya tek proje seçimine dön.';return;}
+      update({action:'invite',name:name.value.trim(),role,...(role==='client'?{projectId,revision:Number(revision)}:{scope:scope.value()})});
     },'primary'));
   panel.append(group(button('Ekip alanına dön',teamDialog),button('Listeyi yenile',()=>update())),
-    intro,controls,el('p','Üye adı için İngilizce harf, sayı, alt çizgi veya kısa çizgi kullan. Okuyucular özel müşteri notlarını da görür. Tek proje seçersen üye yalnızca o projeye ve rolünün izin verdiği verilere erişir. Tüm projeler seçimi gelecekte eklenen projeleri de kapsar.'),
+    intro,controls,el('p','Üye adı için İngilizce harf, sayı, alt çizgi veya kısa çizgi kullan. Okuyucular özel müşteri notlarını da görür. Proje seçersen üye yalnızca seçilen projelere ve rolünün izin verdiği verilere erişir. Tüm projeler seçimi gelecekte eklenen projeleri de kapsar.'),
     status,result,list);
   showDialog('Üyeleri yönet',panel);
   update();

@@ -306,6 +306,34 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(reviewer).to_contain_text("v2 · Onaylandı")
         expect(reviewer.locator(".client-review")).to_have_count(2)
         guest.close()
+        sample["projectName"]="İç çalışma"
+        third=writer.request.post(projects_url,headers=headers,data={"project":sample,"rev":0}).json()["id"]
+        click(admin,"Listeyi yenile")
+        designer=admin.locator(".member-row").filter(has_text="designer")
+        picker=designer.get_by_label("Proje erişimi · designer",exact=True)
+        expect(picker.locator("option")).to_have_count(5)
+        picker.select_option("multiple")
+        apply=designer.get_by_role("button",name="Erişimi güncelle")
+        for project_id in (original,shared):
+            expect(apply).to_be_disabled()
+            designer.locator('input[value="'+project_id+'"]').check()
+        admin.once("dialog",lambda d:d.accept())
+        apply.click()
+        expect(admin.locator(".members-panel [role=status]")).to_have_text("Proje erişimi güncellendi.")
+        expect(designer.locator("input:checked")).to_have_count(2)
+        if os.getenv("FORMA_CAPTURE"):
+            designer.screenshot(path="/tmp/coklu-proje.png")
+        mine=writer.request.get(projects_url,headers=headers).json()
+        assert mine["scope"]==sorted([original,shared]) and len(mine["projects"])==2
+        assert writer.request.get(projects_url+"/"+third+"/history",headers=headers).status==403
+        assert writer.request.post(projects_url,headers=headers,data={"project":sample,"rev":0}).status==403
+        assert writer.request.post(projects_url+"/"+shared,headers=headers,data={"project":sample,"rev":2}).status==201
+        picker.select_option(original)
+        admin.once("dialog",lambda d:d.accept())
+        apply.click()
+        expect(designer.locator("fieldset")).to_be_hidden()
+        expect(apply).to_be_disabled()
+        assert writer.request.get(projects_url+"/"+shared,headers=headers).status==403
         signin(second)
         click(second, "Diğer oturumları kapat")
         expect(second.locator("#modal")).to_contain_text("Diğer oturumlar kapatıldı.")
