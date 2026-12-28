@@ -254,3 +254,5 @@ Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. TL fiy
 Sunuculu site ilk kurulumunda dosyadan ve paket klasöründen SQLite yedeğine dönüş doğrulandı. Bozuk dosya ile kurulum yapılmaz.
 
 Panelden SQLite yedeği alma yerel başlatıcı ve site sahibiyle doğrulandı. Genel sunucuda yedek alma komut satırındadır.
+
+**Panel ürünü arşivi — çalışıyor ve doğrulandı.** Site sahibi ve yönetici arşivleyebilir. Eski sepetten satış engellenir. Paket ürünlerinde bu işlem kapalıdır.

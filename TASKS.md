@@ -275,3 +275,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Panelden oluşturulan ürünlerin fiyat, görsel, stok ve sipariş akışlarını bağımsız mağaza paketinde doğrula.
 
 - [x] Vitrin seçimini birden çok sayfada, eski veritabanıyla ve yedekten dönüşte doğrula.
+
+- [x] Ürün arşivini açık sepet, favori, iptal sonrası stok ve yedekten dönüş ile doğrula.

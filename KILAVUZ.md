@@ -741,3 +741,7 @@ Siparişe açık mağazada en az bir ürüne Studio üzerinden kalıcı kod veri
 Yeni ürün otomatik seçilir. Görselleri ve teknik özellikleri düzenleyip yayımlayın. Stok değişiklikleri stok bölümünden yapılır. İlk değerlere dönmek stok hareketlerini geri almaz. Ürün adı ve kodu sabittir. Panelden en fazla 500 ürün eklenebilir. Yeni paket hazırlarken paneldeki kodları başka ürünlere vermeyin. Sunucudaki ürünler için site veritabanını yedekleyin.
 
 [Ürün ekleme formu](docs/yeni-urun.png) · [Örnek vitrin](docs/yeni-urun-vitrin.png)
+
+### Ürünü arşivleme
+
+**Ürün bilgileri ve fiyatlar** bölümünde panelden oluşturduğunuz ürünü seçin. **Ürünü arşivle** işlemi kartı vitrinden kaldırır. Açık sepetten satış yapılamaz. Stok ve önceki siparişler korunur. Bir sipariş iptal edilirse stok arşivde de güncellenir. Ürünü tekrar göstermek için listede **Arşiv** etiketiyle bulun ve **Ürünü yeniden yayımla** düğmesini kullanın. Studio paketindeki kartlar Studio üzerinden yönetilir.

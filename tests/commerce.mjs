@@ -937,3 +937,32 @@ test('Vitrin tercihi olmayan eski panel ürününün verileri taşınır',async 
     assert.equal(item.body,'Porselen');
   }
 });
+
+test('Arşivlenen panel ürünü eski sepette satılamaz, iptal stoğu ve geri yükleme korunur',async t=>{
+  const {admin,url,send}=await launch(t,shop());
+  const id='seri-4',basket=[{id,qty:1}],hide={id,command:'product-archive',revision:0};
+  const {issued}=await (await admin({command:'grant',name:'Depo',role:'inventory'})).json();
+  assert.equal((await admin({command:'product-create',id,name:'Kahve çifti',minor:120000,units:3,body:'Özel seri'})).status,200);
+  const {ref}=await (await send(basket)).json();
+  assert.ok(ref);
+  assert.equal((await admin(hide,issued)).status,403);
+  assert.equal((await admin({...hide,id:'item0'})).status,422);
+  assert.equal((await admin(hide)).status,200);
+  assert.equal((await admin(hide)).status,409);
+  const text=async path=>(await fetch(url+'/'+path)).text();
+  assert.ok(!(await text('')).includes('Kahve çifti'));
+  assert.ok(!(await text('visitor.js')).includes('Kahve çifti'));
+  assert.equal((await send(basket)).status,409);
+  assert.equal((await admin({command:'description',id,reset:true,revision:1})).status,409);
+  const info=async()=> (await admin()).json();
+  const units=async()=> (await info()).stock.find(row=>row.sku===id).units;
+  assert.equal(await units(),2);
+  assert.equal((await admin({command:'cancel',id:ref})).status,200);
+  assert.equal(await units(),3);
+  const restore={command:'product-restore',id,revision:1};
+  assert.equal((await admin(restore,issued)).status,403);
+  assert.equal((await admin(restore)).status,200);
+  assert.ok((await text('')).includes('Kahve çifti'));
+  assert.equal((await send(basket)).status,201);
+  assert.equal(await units(),2);
+});

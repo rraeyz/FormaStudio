@@ -532,3 +532,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ## Hedef vitrin
 
 `node --test test.mjs tests/*.mjs` ile 456 test geçti. İkinci mağaza sayfasına yerleştirme, hatalı hedef ve eski tablonun iki açılışta korunması doğrulandı. tests/descriptions.py Chromium, Firefox ve WebKit üzerinde, tests/customers.py Chromium üzerinde geçti. Yedekten dönüşte seçilen iki kart arasındaki konum korundu. Chromium ekran görüntüleri incelendi.
+
+## Ürün arşivi
+
+`node --test test.mjs tests/*.mjs` ile 457 test geçti. tests/descriptions.py üç tarayıcıda açık sepetten satışın reddini, ürünün sepetten çıkarılmasını ve tekrar yayından sonra siparişi doğruladı. İlk testte eski sepet temizlenmeden aynı ürün ikinci kez eklenmek istenmişti. Test artık müşterinin kaldırma işlemini de yapıyor. tests/customers.py Chromium üzerinde arşivdeki ürünün favorilerini, sepet kısıtını ve yedekten yeniden yayımlamayı doğruladı.

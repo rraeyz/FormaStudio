@@ -421,6 +421,14 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         extra=a.locator('[data-favorite="Ek-1"]')
         extra.click()
         expect(extra).to_have_attribute("aria-pressed","true")
+        assert admin.request.post(url+"/api/admin",headers=headers,data={
+            "command":"product-archive","id":"Ek-1","revision":0}).ok
+        profile=a.request.get(url+"/api/customer").json()["customer"]
+        assert {"id":"Ek-1"} in profile["favorites"]
+        assert a.request.post(url+"/api/customer/favorite",headers={"Origin":url},data={
+            "action":"add","id":"Ek-1","customer":profile["id"]}).status==404
+        assert a.request.post(url+"/api/customer/cart",headers={"Origin":url},data={
+            "customer":profile["id"],"version":basket(a)["version"],"items":[{"id":"Ek-1","qty":1}]}).status==422
         subprocess.run(["node","server.mjs","backup","saved.sqlite"],cwd=root,env=env,check=True)
     env["FORMA_DB"]=str(root/"restored.sqlite")
     subprocess.run(["node","server.mjs","restore","saved.sqlite"],cwd=root,env=env,check=True)
@@ -428,6 +436,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert b.request.get(url+"/api/customer?page=1").json()=={"customer":None}
         restored=admin.request.get(url+"/api/admin",headers=headers).json()["stock"]
         assert next(r["units"] for r in restored if r["sku"]=="Ek-1")==3
+        assert 'data-buy="Ek-1"' not in admin.request.get(url+"/").text()
+        assert admin.request.post(url+"/api/admin",headers=headers,data={
+            "command":"product-restore","id":"Ek-1","revision":1}).ok
         html=admin.request.get(url+"/").text()
         assert html.index('data-buy="urun1"')<html.index('data-buy="Ek-1"')<html.index('data-buy="urun2"')
         admin.close()

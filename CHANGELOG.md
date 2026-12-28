@@ -328,3 +328,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Mağaza panelinde kalıcı kodla ürün oluşturma, ilk stok girişi ve mevcut vitrine ekleme destekleniyor.
 
 - Panelde yeni ürün için hedef sayfa, vitrin ve önceki kart seçilebilir. Eski kayıtlar ilk kalıcı kartın yanındaki yerlerini korur.
+
+- Panelden eklenen ürünler sipariş ve stok kayıtları korunarak arşivlenip yeniden yayımlanabilir.

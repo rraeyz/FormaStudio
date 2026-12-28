@@ -495,7 +495,7 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
     }
   }
   function cards(rows,tone){
-    return rows.map(({id,name,minor,price,body})=>{
+    return rows.filter(row=>!archived(row.id)).map(({id,name,minor,price,body})=>{
       const favorite=config.customers?'<button type="button" data-favorite="'+id+'" hidden>Favorilere ekle</button><span id="favorite-status-'+id+'" role="status"></span>':'';
       return '<article class="'+tone+'" data-row="site-'+id+'" data-sku="site-'+id+'" data-product-key="'+id+
         '" data-minor="'+minor+'" data-category="" data-subcategory="" data-shade="" data-size="" style="--x:1;--w:1">'+
@@ -504,13 +504,19 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
     }).join('');
   }
   function visitorScript(file){
-    return added.length?file.toString().replace('/*site-products*/',()=>JSON.stringify(added.map(p=>[p.id,p.name+' · '+p.price])).slice(1,-1)+','):file;
+    const visible=added.filter(row=>!archived(row.id));
+    return visible.length?file.toString().replace('/*site-products*/',()=>JSON.stringify(visible.map(p=>[p.id,p.name+' · '+p.price])).slice(1,-1)+','):file;
   }
   db.exec('CREATE TABLE IF NOT EXISTS product_copy(sku TEXT PRIMARY KEY, revision INTEGER NOT NULL, changes TEXT NOT NULL)');
   const base=new Map(items.map(item=>[item.id,item]));
   load();
   const all=db.prepare('SELECT sku,revision,changes FROM product_copy');
   const get=db.prepare('SELECT revision,changes FROM product_copy WHERE sku=?');
+  function archived(id){
+    if(!base.get(id)?.created)return false;
+    const row=get.get(id);
+    return !!row&&JSON.parse(row.changes).archived===true;
+  }
   function price(id){
     const item=base.get(id);
     if(!item?.minor)return;
@@ -534,7 +540,7 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
     const rows=new Map(all.all().map(row=>[row.sku,row]));
     return items.map(item=>{
       const row=rows.get(item.id),changes=row?selection(JSON.parse(row.changes)):{};
-      return {...item,...changes,revision:row?.revision??0,custom:Object.keys(changes).some(key=>key!=='priceRevision')};
+      return {...item,...changes,revision:row?.revision??0,custom:Object.keys(changes).some(key=>key!=='priceRevision'&&key!=='archived')};
     });
   }
   function update(data){
@@ -543,6 +549,17 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
     const previous=get.get(item.id);
     const revision=previous?.revision??0;
     if(revision!==data.revision)return [409,{error:'Ürün değişti. Güncel ürün bilgilerini yükle.'}];
+    const old=previous?JSON.parse(previous.changes):{};
+    if(data.command==='product-archive'||data.command==='product-restore'){
+      if(!item.created)return [422,{error:'Yalnız panelden eklenen ürünler arşivlenebilir.'}];
+      const hide=data.command==='product-archive';
+      if(hide===!!old.archived)return [409,{error:'Ürünün yayın durumu değişti. Listeyi yenile.'}];
+      if(hide)old.archived=true;
+      else delete old.archived;
+      save.run(item.id,revision+1,JSON.stringify(old));
+      return;
+    }
+    if(old.archived)return [409,{error:'Düzenlemeden önce ürünü arşivden çıkar.'}];
     const changes={};
     if(data.reset!==true){
       const {image='',phoneImage='',alt=''}=data;
@@ -557,7 +574,6 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
         if(value.trim()!==item[field])changes[field]=value.trim();
       }
     }
-    const old=previous?JSON.parse(previous.changes):{};
     if(data.reset!==true&&item.minor&&data.minor!==undefined&&data.minor!==item.minor){
       if(!Number.isInteger(data.minor)||data.minor<1||data.minor>999999999)
         return [422,{error:'Geçerli bir TL fiyatı gir.'}];
@@ -609,7 +625,7 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
     return html.replace(/<a href="#(related-part-\d+-\d+)">[^<]*<\/a>/g,(tag,id)=>
       anchors.has(id)?'<a href="#'+id+'">'+anchors.get(id)+'</a>':tag);
   }
-  return {list,update,render,price,create,load,visitorScript};
+  return {list,update,render,price,create,load,visitorScript,archived};
 }
 
 function mediaStore(db,zlib,hash,media){
@@ -1202,7 +1218,7 @@ async function runService(){
     else console.log(JSON.stringify(manage(command,id,process.argv[4]),null,2));
     db.close();return;
   }
-  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites,config.products,orderPricing,descriptions?.price):null;
+  const customers=config.customers?await (await import('./customers.mjs')).default(db,origin,config.favorites,config.products,orderPricing,descriptions?.price,descriptions?.archived):null;
   const owner=process.env.FORMA_OWNER_SECRET?await ownerService(live,origin,process.env.FORMA_OWNER_SECRET,command,panelRoles(config),blog?.posts):null;
   if(command==='init'||command==='owner-reset'){db.close();return;}
   const admin=process.env.FORMA_ADMIN_KEY;
@@ -1328,7 +1344,7 @@ async function runService(){
         return json(...await localBackup(user));
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
-      if(['description','product-create'].includes(payload?.command)&&(!manager||!descriptions))return denied();
+      if(['description','product-create','product-archive','product-restore'].includes(payload?.command)&&(!manager||!descriptions))return denied();
       if(['page-create','page','upload','remove-media'].includes(payload?.command)&&!manager)return denied();
       const image=upload?library.prepare(payload):null;
       if(payload?.command==='upload'){
@@ -1338,7 +1354,7 @@ async function runService(){
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -1354,7 +1370,7 @@ async function runService(){
           }else if(payload.command==='product-create'){
             const error=descriptions.create(payload);
             if(error)return error;
-          }else if(payload.command==='description'){
+          }else if(['description','product-archive','product-restore'].includes(payload.command)){
             const error=descriptions.update(payload);
             if(error)return error;
           }else if(payload.command==='page-create'){
@@ -1532,6 +1548,7 @@ async function runService(){
           const rates=new Map(productRates().map(row=>[row.id,row.rate]));
           const units=db.prepare('SELECT units FROM inventory WHERE sku=?');
           return json(200,config.products.map(p=>{
+            if(descriptions?.archived(p.id))return {id:p.id,archived:true,units:0};
             const current=descriptions?.price(p.id);
             return {id:p.id,minor:p.minor,rate:rates.get(p.id),units:p.stock==null?null:units.get(p.id).units,
               ...(current?{...current,title:p.name+' · '+current.price}:{})};
@@ -1634,6 +1651,7 @@ async function runService(){
         const ids=new Set();
         for(const item of items){
           if(!products.has(item?.id)||!Number.isInteger(item.qty)||item.qty<1||item.qty>99||ids.has(item.id))return fail();
+          if(descriptions?.archived(item.id))return json(409,{error:'Satıştan kaldırılan ürünü sepetten çıkar.'});
           const current=descriptions?.price(item.id);
           if((current?.priceRevision??0)!==(item.priceRevision??0))
             return json(409,{priceChanged:true,error:'Ürün fiyatı değişti. Yeni toplamı kontrol edip siparişi tekrar gönder.'});
@@ -1674,6 +1692,9 @@ async function runService(){
       const ref=randomUUID();
       db.exec('BEGIN IMMEDIATE');
       try{
+        if(lines.some(line=>descriptions?.archived(line.id))){
+          db.exec('ROLLBACK');return json(409,{error:'Satıştan kaldırılan ürünü sepetten çıkar.'});
+        }
         if(lines.some(line=>(descriptions?.price(line.id)?.priceRevision??0)!==(line.priceRevision??0))){
           db.exec('ROLLBACK');return json(409,{priceChanged:true,error:'Ürün fiyatı değişti. Yeni toplamı kontrol et.'});
         }
@@ -1753,7 +1774,7 @@ async function runService(){
 
 
 // Serialized only for shops that opt into customer accounts.
-async function customerService(db,origin,catalog=[],allProducts=[],orderPricing,currentPrice){
+async function customerService(db,origin,catalog=[],allProducts=[],orderPricing,currentPrice,archived=()=>false){
   const secret=process.env.FORMA_CUSTOMER_SECRET;
   if(!origin||new URL(origin).origin!==origin||
     !(/^https:\/\//.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))
@@ -1861,14 +1882,14 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing,
     const row=stored.get(owner);
     if(!row)return {version:0,items:[]};
     const original=JSON.parse(row.items);
-    const items=original.filter(item=>titles.get(item.id)===item.title);
+    const items=original.filter(item=>!archived(item.id)&&titles.get(item.id)===item.title);
     return {version:row.version,items,...(items.length!==original.length?{changed:true}:{})};
   }
   function saveCart(owner,version,items){
     if(!Number.isSafeInteger(version)||version<0||!Array.isArray(items)||items.length>100)return;
     const seen=new Set(),lines=[];
     for(const item of items){
-      if(!titles.has(item?.id)||seen.has(item.id)||!Number.isInteger(item.qty)||item.qty<1||item.qty>99)return;
+      if(!titles.has(item?.id)||archived(item.id)||seen.has(item.id)||!Number.isInteger(item.qty)||item.qty<1||item.qty>99)return;
       seen.add(item.id);
       lines.push({id:item.id,qty:item.qty,title:titles.get(item.id)});
     }
@@ -1953,7 +1974,7 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing,
     if(path==='/api/customer/favorite'){
       if(typeof id!=='string'||!['add','remove'].includes(action))return json(422,{error:'Ürünü kontrol et.'});
       if(action==='add'){
-        if(!products.has(id))return json(404,{error:'Bu ürün artık listede yok.'});
+        if(!products.has(id)||archived(id))return json(404,{error:'Bu ürün artık listede yok.'});
         db.prepare('INSERT OR IGNORE INTO customer_favorites(customer,sku) VALUES(?,?)').run(owner,id);
       }else db.prepare('DELETE FROM customer_favorites WHERE customer=? AND sku=?').run(owner,id);
       return json(200,{ok:true});
@@ -2002,6 +2023,7 @@ async function customerService(db,origin,catalog=[],allProducts=[],orderPricing,
     if(!current)return json(200,mail?{customer:null,recovery:true,verify:mail.verify}:{customer:null});
     const {id,name,email}=current;
     const favorites=saved.all(id).map(({sku})=>{
+      if(archived(sku))return {id:sku};
       const product=products.get(sku),current=currentPrice?.(sku);
       return product&&current?{...product,price:current.price}:product||{id:sku};
     });
@@ -2642,6 +2664,7 @@ const descriptionHTML=`<details id="descriptionPanel" hidden><summary>Ürün bil
 <button>Yeni ürünü yayımla</button></form>
 <label>Ürün adı veya koduyla ara<input type="search" id="descriptionSearch"></label>
 <label>Düzenlenecek ürün<select id="descriptionSku"></select></label>
+<button type="button" id="archiveProduct" hidden>Ürünü arşivle</button>
 <form id="descriptionForm">
 <label id="priceLabel">Satış fiyatı (TL)<input id="productPrice" inputmode="decimal" maxlength="10" required aria-describedby="priceHint">
 <small id="priceHint">Örnek 650,50. Fiyat değişirse açık sepetlerde yeniden onay gerekir.</small></label>
@@ -2666,7 +2689,9 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
   const current=()=>items.find(item=>item.id===select.value);
   function show(){
     const row=current();
-    form.hidden=!row;
+    form.hidden=!row||!!row.archived;
+    $('archiveProduct').hidden=!row?.created;
+    $('archiveProduct').textContent=row?.archived?'Ürünü yeniden yayımla':'Ürünü arşivle';
     if(!row){status.textContent='Eşleşen ürün yok.';return;}
     for(const field of form.querySelectorAll('textarea'))field.value=row[field.name];
     $('productVisuals').hidden=!media.length;
@@ -2679,12 +2704,12 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
     form.dataset.dirty='';
     $('descriptionReset').disabled=!row.custom;
     $('descriptionReset').textContent=row.created?'İlk ürün değerlerine dön':'Ürünün paket değerlerine dön';
-    status.textContent=row.missing?'Seçilen görsel artık yok. Paket görseli kullanılıyor.':row.custom?'Panelde düzenlendi.':row.created?'Panelde oluşturuldu.':'Paket değerleri kullanılıyor.';
+    status.textContent=row.archived?'Ürün arşivde. Stok ve sipariş geçmişi korunuyor.':row.missing?'Seçilen görsel artık yok. Paket görseli kullanılıyor.':row.custom?'Panelde düzenlendi.':row.created?'Panelde oluşturuldu.':'Paket değerleri kullanılıyor.';
   }
   function filter(){
     const key=search.value.trim().toLocaleLowerCase('tr');
     const matches=items.filter(item=>(item.name+' '+item.id).toLocaleLowerCase('tr').includes(key));
-    select.replaceChildren(...matches.map(item=>new Option(item.name+' · '+item.id,item.id)));
+    select.replaceChildren(...matches.map(item=>new Option((item.archived?'Arşiv · ':'')+item.name+' · '+item.id,item.id)));
     if(matches.some(item=>item.id===form.dataset.id))select.value=form.dataset.id;
     if(form.dataset.dirty&&current()){
       if(current().revision!==Number(form.dataset.revision))status.textContent='Ürün değişti. Güncel ürün bilgilerini yükle.';
@@ -2722,7 +2747,9 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
   }
   if(posted)form.dataset.dirty='';
   filter();
-  if(posted)status.textContent=posted.command==='product-create'?'Yeni ürün yayımlandı.':posted.reset?
+  if(posted?.command==='product-archive')status.textContent='Ürün arşivlendi. Stok ve sipariş geçmişi korunuyor.';
+  else if(posted?.command==='product-restore')status.textContent='Ürün yeniden yayımlandı.';
+  else if(posted)status.textContent=posted.command==='product-create'?'Yeni ürün yayımlandı.':posted.reset?
     (current()?.created?'İlk ürün değerlerine dönüldü.':'Paket değerlerine dönüldü.'):'Ürün bilgileri yayımlandı.';
   select.onchange=()=>{if(discard())show();else select.value=form.dataset.id;};
   search.oninput=()=>{
@@ -2744,6 +2771,12 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
       if(data.minor!==Number(form.dataset.minor)&&!confirm(current().name+' için yeni satış fiyatı '+raw+' TL olarak yayımlansın mı?'))return;
     }
     refresh(data);
+  };
+  $('archiveProduct').onclick=()=>{
+    const row=current();
+    if(!row?.created||!discard())return;
+    const prompt=row.archived?' tekrar satışa açılsın mı?':' vitrinden ve satıştan kaldırılsın mı?';
+    if(confirm(row.name+prompt))refresh({...command(),command:row.archived?'product-restore':'product-archive'});
   };
   $('descriptionReload').onclick=()=>{if(discard()){form.dataset.dirty='';refresh();}};
   $('descriptionReset').onclick=()=>{
@@ -2921,7 +2954,7 @@ function operatorUI(mountBlog,showDescriptions){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={'product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -3239,7 +3272,7 @@ function operatorUI(mountBlog,showDescriptions){
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
       $('backupPanel').hidden=!data.localBackup;
-      showDescriptions?.(data.descriptions,['description','product-create'].includes(body?.command)?body:null,refresh,data.media,mediaFields);
+      showDescriptions?.(data.descriptions,['description','product-create','product-archive','product-restore'].includes(body?.command)?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
       pagePanel(data.sitePages,['page','page-create'].includes(body?.command)?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
@@ -3468,7 +3501,7 @@ function operatorUI(mountBlog,showDescriptions){
       if(id===revision){
         $('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;
         if(['upload','remove-media'].includes(body?.command))$('mediaNotice').textContent=$('status').textContent;
-        if(['description','product-create'].includes(body?.command))$('descriptionStatus').textContent=$('status').textContent;
+        if(['description','product-create','product-archive','product-restore'].includes(body?.command))$('descriptionStatus').textContent=$('status').textContent;
         if(['page','page-create'].includes(body?.command))$('pageNotice').textContent=$('status').textContent;
       }
     }
@@ -4014,7 +4047,7 @@ function visitor(products,connect){
       if(rates)tax=rates;
       if(next)policy=next;
       for(const item of items){
-        if((stock.get(item.id)?.priceRevision??0)>(item.priceRevision??0))continue;
+        if(!item.archived&&(stock.get(item.id)?.priceRevision??0)>(item.priceRevision??0))continue;
         stock.set(item.id,item);
       }
       for(const b of catalog){
@@ -4028,7 +4061,7 @@ function visitor(products,connect){
           if(card.id)for(const link of document.querySelectorAll('a[href="#'+card.id+'"]'))link.textContent=info.title;
         }
         b.disabled=count===0;
-        b.textContent=count===0?'Tükendi':count>0?'Sepete ekle · '+count+' adet':'Sepete ekle';
+        b.textContent=info?.archived?'Satıştan kaldırıldı':count===0?'Tükendi':count>0?'Sepete ekle · '+count+' adet':'Sepete ekle';
       }
       showCart();
     }catch{/* The server enforces stock even if the preview failed. */}
@@ -4080,7 +4113,7 @@ function visitor(products,connect){
       count+=line.qty;
       if(line.qty>limit(id)){
         invalid=true;
-        row.append(el('strong','Stok yetersiz · Kalan '+limit(id)+' '));
+        row.append(el('strong',stock.get(id)?.archived?'Satıştan kaldırıldı ': 'Stok yetersiz · Kalan '+limit(id)+' '));
       }
       for(const d of [-1,1]){
         const b=el('button',d===1?'+':'−');b.type='button';

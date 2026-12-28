@@ -496,3 +496,7 @@ service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, docs/
 ## P1 · Vitrin seçimi
 
 service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, iki vitrin görseli, kılavuz ve paketler güncellendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs (456 geçti), tests/descriptions.py üç tarayıcıda ve tests/customers.py Chromium üzerinde başarılı. site_products.host paket ürününün kodunu saklar. Konum oluştururken seçilir. Sonraki adım panel ürünlerini stok ve sipariş geçmişini koruyarak arşivleme ve geri yükleme.
+
+## P1 · Ürün arşivi
+
+service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (457 geçti), tests/descriptions.py üç tarayıcıda, tests/customers.py Chromium üzerinde geçti. Arşiv yalnız panelden eklenen ürünlerde geçerli. Sonraki adım P2 kapsamında kapak açıklamasının tipografisini ve görünümünü düğmeden bağımsız düzenlemek.
