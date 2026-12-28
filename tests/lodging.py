@@ -83,6 +83,27 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw, site_root()
         expect(editor.locator("#records")).to_contain_text("İptal")
         dates()
         expect(form.locator("#roomResult")).to_contain_text("1 oda müsait")
+        care=editor.locator("#roomCare")
+        care.locator("summary").click()
+        care.get_by_label("Bakım gecesi").fill(first)
+        units=care.get_by_label("Kapalı oda sayısı")
+        units.fill("1")
+        click("Bakımı kaydet")
+        expect(care.get_by_role("status")).to_have_text("Bakım kaydedildi.")
+        dates()
+        expect(form.locator("#roomResult")).to_contain_text("boş oda yok")
+        for width in (320,360,390,430,768,1024,1280,1440,1920):
+            editor.set_viewport_size({"width":width,"height":920})
+            assert editor.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+            if os.getenv("FORMA_CAPTURE") and width in (390,1024):
+                care.screenshot(path=f"/tmp/bakim-{width}.png")
+        care.get_by_role("button",name="oda kapalı").click()
+        expect(units).to_have_value("1")
+        units.fill("0")
+        click("Bakımı kaydet")
+        expect(care.get_by_role("status")).to_have_text("Bakım kaldırıldı.")
+        dates()
+        expect(form.locator("#roomResult")).to_contain_text("1 oda müsait")
         assert not errors,errors
     finally:
         server.terminate()

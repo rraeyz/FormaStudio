@@ -463,19 +463,39 @@ function roomCalendar(db,config){
     const ms=Date.parse(value);
     return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms/day:NaN;
   }
+  db.exec('CREATE TABLE IF NOT EXISTS room_maintenance(night TEXT PRIMARY KEY,units INTEGER NOT NULL,revision INTEGER NOT NULL)');
+  const holds=db.prepare('SELECT * FROM room_maintenance WHERE night>=? AND night<? ORDER BY night');
+  const put=db.prepare('INSERT INTO room_maintenance VALUES(?,?,?) ON CONFLICT(night) DO UPDATE SET units=excluded.units,revision=excluded.revision');
+  const today=()=>Math.floor((Date.now()+10800000)/day);
+  const iso=n=>new Date(n*day).toISOString().slice(0,10);
+  function calendar(){
+    const start=today(),min=iso(start),max=iso(start+394);
+    return {rooms:config.rooms,min,max,nights:holds.all(min,iso(start+395))};
+  }
+  function maintain({id,revision,units}){
+    const n=date(id),start=today();
+    if(!(n>=start&&n<=start+394)||!Number.isInteger(units)||units<0||units>config.rooms)
+      return [422,{error:'Bakım tarihini ve oda sayısını kontrol et.'}];
+    const end=iso(n+1);
+    if(revision!==(holds.get(id,end)?.revision??0))return [409,{error:'Bakım kaydı değişti. Paneli yenile.'}];
+    if(units&&active.all(id,end).length+units>config.rooms)
+      return [409,{error:'Bu gece için alınmış rezervasyonlar var. Daha az oda seç.'}];
+    put.run(id,units,revision+1);
+  }
   function check({arrival,departure,guests}){
-    const start=date(arrival),end=date(departure),today=Math.floor((Date.now()+10800000)/day);
+    const start=date(arrival),end=date(departure),now=today();
     if(!Number.isInteger(guests)||guests<1||guests>config.roomSize)return {error:'Oda için konuk sayısını kontrol edin.'};
-    if(!(start>=today&&start<=today+365&&end>start&&end-start<=30))
+    if(!(start>=now&&start<=now+365&&end>start&&end-start<=30))
       return {error:'Giriş gelecek 365 gün içinde, konaklama 1–30 gece olmalı.'};
     const used=new Uint32Array(end-start);
+    for(const row of holds.all(arrival,departure))used[date(row.night)-start]=row.units;
     for(const row of active.all(arrival,departure)){
       const until=Math.min(end,date(row.departure));
       for(let i=Math.max(start,date(row.arrival));i<until;i++)used[i-start]++;
     }
     return {nights:used.length,remaining:Math.max(0,config.rooms-Math.max(...used))};
   }
-  return {check,get:ref=>read.get(ref),save:(ref,data)=>add.run(ref,data.arrival,data.departure,data.guests)};
+  return {check,calendar,maintain,get:ref=>read.get(ref),save:(ref,data)=>add.run(ref,data.arrival,data.departure,data.guests)};
 }
 
 function siteRecords(db,rows,style){
@@ -1635,6 +1655,7 @@ async function runService(){
         if(!mayBackup(req,user))return denied();
         return json(...await localBackup(user));
       }
+      if(payload?.command==='maintenance'&&(!manager||!stays))return denied();
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(['description','product-create','product-archive','product-restore'].includes(payload?.command)&&(!manager||!descriptions))return denied();
       if(['record','record-schema','record-create'].includes(payload?.command)&&(!manager||!collections))return denied();
@@ -1647,7 +1668,7 @@ async function runService(){
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['record','record-schema','record-create','product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['maintenance','record','record-schema','record-create','product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -1659,6 +1680,9 @@ async function runService(){
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
           }else if(payload.command==='upload'||payload.command==='remove-media'){
             const error=image?library.save(image):library.remove(payload.id);
+            if(error)return error;
+          }else if(payload.command==='maintenance'){
+            const error=stays.maintain(payload);
             if(error)return error;
           }else if(payload.command==='record-create'){
             changeResult=collections.create(payload);
@@ -1789,7 +1813,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,records:manager?collections?.list():undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.lodging?{lodging:true}:{}),...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,maintenance:manager?stays?.calendar():undefined,records:manager?collections?.list():undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.lodging?{lodging:true}:{}),...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -3124,7 +3148,47 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
   };
 }
 
-function operatorUI(mountBlog,showDescriptions,showRecords){
+const maintenanceHTML=`<details id="roomCare" hidden><summary>Oda bakım takvimi</summary>
+<p>Seçilen gece için rezervasyona kapanacak toplam oda sayısını belirle. Bakımı kaldırmak için sıfır yaz.</p>
+<form id="careForm"><label>Bakım gecesi<input type="date" required id="careDate"></label>
+<label>Kapalı oda sayısı<input type="number" required min="0" step="1" id="careUnits"></label>
+<button>Bakımı kaydet</button></form>
+<p role="status" id="careStatus"></p><div id="careNights"></div></details>`;
+function maintenancePanel(data,posted,refresh){
+  const $=id=>document.getElementById(id);
+  $('roomCare').hidden=!data;
+  if(!data)return;
+  const date=$('careDate'),units=$('careUnits'),form=$('careForm'),status=$('careStatus');
+  date.min=data.min;date.max=data.max;units.max=data.rooms;
+  function select(){
+    const row=data.nights.find(row=>row.night===date.value);
+    units.value=row?.units??0;
+    form.dataset.revision=row?.revision??0;
+    status.textContent='';
+  }
+  date.onchange=select;
+  if(!date.value||posted){
+    date.value=posted?.id||data.min;
+    select();
+    if(posted)status.textContent=posted.units?'Bakım kaydedildi.':'Bakım kaldırıldı.';
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();
+    refresh({command:'maintenance',id:date.value,units:units.valueAsNumber,revision:Number(form.dataset.revision)});
+  };
+  const list=$('careNights');
+  list.replaceChildren();
+  for(const {night,units} of data.nights){
+    if(!units)continue;
+    const button=document.createElement('button');
+    button.textContent=night.split('-').reverse().join('.')+' · '+units+' / '+data.rooms+' oda kapalı';
+    button.onclick=()=>{date.value=night;select();$('careUnits').focus();};
+    list.append(button);
+  }
+  if(!list.children.length)list.textContent='Planlanmış bakım yok.';
+}
+
+function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance){
   const $=id=>document.getElementById(id);
   let key='',page=1,timer,revision=0,stockSnapshot,updateReviews;
   const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
@@ -3294,7 +3358,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'record-create':'Koleksiyon taslağı ekledi','record-schema':'Koleksiyon alanlarını yapılandırdı',record:'Koleksiyon alanlarını güncelledi','product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={maintenance:'Bakım kapasitesini değiştirdi','record-create':'Koleksiyon taslağı ekledi','record-schema':'Koleksiyon alanlarını yapılandırdı',record:'Koleksiyon alanlarını güncelledi','product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -3617,6 +3681,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
       $('backupPanel').hidden=!data.localBackup;
       showDescriptions?.(data.descriptions,['description','product-create','product-archive','product-restore'].includes(body?.command)?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
+      showMaintenance?.(data.maintenance,body?.command==='maintenance'?body:null,refresh);
       showRecords?.(data.records,['record','record-schema','record-create'].includes(body?.command)?{...body,createdRecord:data.createdRecord}:null,refresh);
       pagePanel(data.sitePages,['page','page-create'].includes(body?.command)?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
@@ -3844,6 +3909,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
     }catch(err){
       if(id===revision){
         $('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;
+        if(body?.command==='maintenance')$('careStatus').textContent=$('status').textContent;
         if(['upload','remove-media'].includes(body?.command))$('mediaNotice').textContent=$('status').textContent;
         if(['description','product-create','product-archive','product-restore'].includes(body?.command))$('descriptionStatus').textContent=$('status').textContent;
         if(['record','record-schema','record-create'].includes(body?.command))$('recordNotice').textContent=$('status').textContent;
@@ -5151,7 +5217,15 @@ function serverEntries(project){
       #collectionPanel label{display:block;font-weight:600;margin:14px 0}
       #collectionPanel :is(textarea,select,input){display:block;margin-top:6px;padding:10px;width:100%;border:1px solid #859b97;border-radius:6px;font:inherit;font-weight:400}
       #collectionPanel [type=button]{background:#edf4f2;color:#07594e}</style>`):operator;
-  const panel=recordPanel.replace(inviteForm,`
+  const withCare=settings.lodging?recordPanel.replace('<details id="sitePages"',maintenanceHTML+'<details id="sitePages"')
+    .replace('</style>',`#roomCare{padding:18px;margin:18px 0;border:1px solid #c8d6d3;background:white;border-radius:10px}
+      #roomCare summary,#careStatus{font-weight:600;color:#07594e}
+      #careForm{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+      #careForm label{flex:1 1 170px;min-width:0;font-weight:600}
+      #careForm input{display:block;width:100%;margin-top:6px;min-width:0}
+      #careNights{display:flex;flex-wrap:wrap;gap:8px}
+      #careNights button{color:#07594e;background:#edf4f2}</style>`):recordPanel;
+  const panel=withCare.replace(inviteForm,`
     ${roles.includes('publisher')?'<p>Yayıncı izin verilen yazıları düzenler, yayımlar ve yayından kaldırır. İşletme kayıtlarını göremez.</p>':''}
     ${roles.includes('content')?'<p>İçerik görevlisi izin verilen yazıların sürümlerini görebilir ve taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>':''}
     ${roles.includes('inventory')?'<p>Stok görevlisi sadece ürün stoklarını ve uyarı sınırlarını yönetebilir.</p>':''}
@@ -5163,7 +5237,9 @@ function serverEntries(project){
     .replace('<details id="access"',blogPanel+'<details id="access"')
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını yayıncı, site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
-  entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'null')+(config.descriptions?','+descriptionPanel.toString():records.length?',null':'')+(records.length?','+collectionPanelUI.toString():'')+');');
+  const modules=[posts.length&&blogUI,config.descriptions&&descriptionPanel,records.length&&collectionPanelUI,settings.lodging&&maintenancePanel];
+  while(modules.length>1&&!modules.at(-1))modules.pop();
+  entries.set('public/operator.js','('+operatorUI.toString()+')('+modules.map(fn=>fn?fn.toString():'null').join(',')+');');
   if(settings.orders)config.provinces=provinces;
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js',(settings.orders?includedVat.toString()+'\n':'')+'('+visitor.toString()+')('+(config.descriptions?'[/*site-products*/'+JSON.stringify(titles).slice(1):JSON.stringify(titles))+

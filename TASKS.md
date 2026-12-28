@@ -324,3 +324,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Panelden ayrıntı sayfası
 
 - [x] Paneldeki yeni kart için isteğe bağlı sayfa ve arama motoru bağlantılarını yayınla eşleştir.
+
+## P4 · Oda bakım takvimi
+
+- [x] Bakım, müsaitlik, rezervasyon ve iptal akışlarını bağla.

@@ -382,3 +382,7 @@ Sekme çalışmaları ve ekip sürümleri aynı merkezde. Kaydedilmemiş değiş
 ## P4 · Panelden ayrıntı sayfası
 
 Panelde oluşturulan koleksiyon kartları için isteğe bağlı ayrıntı sayfası, listeye dönüş ve site haritası bağlantısı eklendi.
+
+## P4 · Oda bakım takvimi
+
+Konaklama panelinde bakım için oda kapatma, yeniden açma ve ziyaretçinin müsaitlik sorgusuna yansıtma eklendi.

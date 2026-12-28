@@ -302,3 +302,7 @@ Doğrulandı · Ekip anahtarı, okuyucu ve editör görünümü, proje arama, fi
 ## P4 · Panelden ayrıntı sayfası
 
 Doğrulandı · Panelde yeni kartlara ayrıntı metni ekleme, sabit adres, taslağa alma, tekrar yayımlama, adresi kapatma ve SQLite geçişi. HTTPS site adresi varsa kanonik adres ve site haritası üretilir.
+
+## P4 · Oda bakım takvimi
+
+Doğrulandı · Sahip ve yönetici için gecelik bakım, çakışan kayıtların reddi, değişiklik geçmişine yazma, ziyaretçi kapasitesi. Fiziksel oda numarası atanmaz.

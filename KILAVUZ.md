@@ -828,3 +828,7 @@ Ekip ekranında **Bu sekme** ile yerel kopyalara, **Ekip alanı** ile sunucu kay
 ## P4 · Panelden ayrıntı sayfası
 
 Sunuculu site panelinde **Koleksiyon kayıtları** altında panelden eklediğin kartı seç. **Ayrıntı metni** alanını doldurup **Kartı yayımla** düğmesine bas. Boş satır yeni paragraf oluşturur. **Ayrıntı sayfasını aç** ile incele. Metni silip yayımlarsan kart listede kalır ve ayrıntı adresi kapanır. Yayından kaldırdığında ikisi de gizlenir.
+
+## P4 · Oda bakım takvimi
+
+Konaklama sitesinde **Oda bakım takvimi** bölümünde geceyi seç ve o gece kullanılamayacak toplam oda sayısını kaydet. Listeden tarihi seçerek sayıyı değiştirebilirsin. Sıfır bakım kısıtını kaldırır. Mevcut taleplerle çakışan kapatma reddedilir.

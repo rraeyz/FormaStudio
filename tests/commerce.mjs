@@ -1239,3 +1239,34 @@ test('Eski panel kartları ayrıntı alanı eklenirken aynı kimlik, metin ve s�
     }
   }finally{db.close();}
 });
+
+test('Bakım kapatması yöneticiye özgü, gecelik, sürümlü ve oda talebiyle atomiktir',async t=>{
+  const p=verifyProject({...fresh(3),sector:'Konaklama',lodging:true,rooms:2,roomSize:3});
+  const {admin,url}=await launch(t,p);
+  const {issued}=await (await admin({command:'grant',name:'Görevli',role:'operations'})).json();
+  const date=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+  const hold={command:'maintenance',id:date(4),units:1,revision:0};
+  const check=async(a,b)=>(await (await fetch(url+'/api/rooms?arrival='+date(a)+'&departure='+date(b)+'&guests=1')).json()).remaining;
+  const book=()=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','content-type':'application/json'},
+    body:JSON.stringify({kind:'lodging',arrival:date(3),departure:date(6),guests:1,name:'Kaya',email:'kaya@example.test'})});
+  assert.equal((await admin(hold,issued)).status,403);
+  assert.equal((await (await admin(undefined,issued)).json()).maintenance,undefined);
+  for(const id of [date(-2),date(400),'2029-02-29','yarın'])
+    assert.equal((await admin({...hold,id})).status,422);
+  for(const units of [3,0.5,-1,'1'])
+    assert.equal((await admin({...hold,units})).status,422);
+  assert.equal((await admin(hold)).status,200);
+  assert.equal((await admin(hold)).status,409);
+  assert.equal(await check(3,4),2);
+  assert.equal(await check(3,5),1);
+  assert.equal(await check(5,6),2);
+  const both=await Promise.all([book(),admin({...hold,revision:1,units:2})]);
+  assert.deepEqual(both.map(r=>r.status).sort(),[both[0].status===201?201:200,409]);
+  assert.equal(await check(3,6),0);
+  assert.equal((await book()).status,409);
+  const {maintenance}=await (await admin()).json();
+  const {revision}=maintenance.nights[0];
+  assert.equal((await admin({...hold,revision,units:0})).status,200);
+  assert.equal(await check(3,6),both[0].status===201?1:2);
+  assert.equal((await admin(hold)).status,409);
+});

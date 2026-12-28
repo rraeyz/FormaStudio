@@ -560,3 +560,7 @@ dashboard.js, team.js, studio.css ve CI güncellendi. tests/team_center.py ve ac
 ## P4 · Panelden ayrıntı sayfası
 
 export.js ve service.js içinde aynı ayrıntı şablonu yeniden kullanıldı. tests/commerce.mjs ve tests/site_records.py güncellendi. 476 Node testi ve üç tarayıcı geçti. Standart ve AVIF sürümleri üretildi. Sunucudaki metinler site veritabanındadır. Sırada oda takviminde gecelik bakım kapasitesi ve mevcut rezervasyonların korunması var.
+
+## P4 · Oda bakım takvimi
+
+service.js, tests/commerce.mjs ve tests/lodging.py güncellendi. 477 Node testi ve üç tarayıcı geçti. İki paket yenilendi. Şu an tek oda havuzu var. Sırada model.js ve editor.js ile oda tipi tanımlama, ardından service.js içinde her tipin müsaitlik ve bakımını ayırma var.
