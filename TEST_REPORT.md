@@ -548,3 +548,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ## Geniş menü
 
 `node --test test.mjs tests/*.mjs` ile 463 test geçti. tests/navigation.py Chromium, Firefox ve WebKit üzerinde geçti. İlk örnek yalnız kapak ve iletişim içerdiği için testte hedef bölüm yoktu. Hizmetler bölümü eklenen örnekte ZIP ve kaynak paketinden ikinci sayfanın bölümüne geçiş doğrulandı. Tek HTML, JavaScript kapalı ana bağlantılar, klavye, dokuz genişlik ve 390 ile 1280 piksel görüntüleri kontrol edildi. Sunucu testinde sayfa etiketi ve görünürlüğü güncellenirken sepet bağlantısı korundu.
+
+## Bülten talepleri
+
+`node --test test.mjs tests/*.mjs` ile 465 test geçti. tests/newsletter.py Chromium, Firefox ve WebKit üzerinde dört çıktı türünde dokuz genişliği doğruladı. E-posta taslağının konu ve içerik alanları, adres değişiminde eski taslağın temizlenmesi, açık onay, ayrılma ve iki talebin işletme paneline ulaşması sınandı. 390 ve 1280 piksel görüntüleri incelendi. Gerçek e-posta gönderilmedi.

@@ -512,3 +512,7 @@ model.js, editor.js, engine.js, experience.js, export.js, tests/site.mjs, tests/
 ## P3 · Geniş menü
 
 model.js, editor.js, engine.js, experience.js, tests/navigation.py, tests/site.mjs, tests/commerce.mjs, belgeler, görüntüler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (463 geçti), tests/navigation.py üç tarayıcıda başarılı. Tek sayfada ilk beş uygun karta kısayol verilir. Sonraki adım bülten kayıt ve ayrılma talebi bileşenini çevrimdışı e-posta taslağı ve sunuculu mesaj kutusuyla bağlamak.
+
+## P3 · Bülten formu
+
+model.js, engine.js, editor.js, experience.js, export.js, service.js, tests/newsletter.py, tests/site.mjs, tests/commerce.mjs, iş akışı, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (465 geçti), tests/newsletter.py üç tarayıcıda başarılı. Bülten yalnızca kayıt ve ayrılma talebi toplar. Sonraki adım P4 kapsamında herkese açık koleksiyon alanlarını sunucu panelinden güncellemek ve kartlarla ayrıntı sayfalarında eşitlemek.

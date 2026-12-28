@@ -936,3 +936,54 @@ function mountPanels(doc,native=false){
     }else trigger.onclick=prepare;
   }
 }
+
+function mountNewsletters(doc,preview=false){
+  for(const form of doc.querySelectorAll('form.bulletin')){
+    const {email:address,topic,server}=form.dataset;
+    if(!address&&!server&&!preview)continue;
+    const {choice,permission,email}=form.elements;
+    const status=form.querySelector('output'),button=form.querySelector('button'),link=status.nextElementSibling;
+    const label=form.closest('article').querySelector('h3').textContent;
+    function reset(){
+      const join=choice.value==='join';
+      permission.disabled=permission.parentElement.hidden=!join;
+      if(!join)permission.checked=false;
+      status.textContent='';
+      link.hidden=true;link.removeAttribute('href');
+    }
+    form.oninput=reset;
+    choice.onchange=reset;
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(preview||button.disabled)return;
+      reset();
+      const join=choice.value==='join';
+      if(!server){
+        const subject=(join?'Bülten kayıt talebi':'Bültenden ayrılma talebi')+' · '+label;
+        const body=email.value+' adresine '+(join?'bülten gönderilmesini istiyorum.':'bülten gönderilmesini durdurun.');
+        link.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+        status.textContent='Taslak hazır. Talebi e-posta uygulamanızdan gönderin.';
+        link.hidden=false;
+        return;
+      }
+      const payload={kind:'newsletter',topic,choice:choice.value,email:email.value,permission:permission.checked};
+      button.disabled=email.disabled=choice.disabled=permission.disabled=true;
+      status.textContent='Talep gönderiliyor…';
+      try{
+        const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const result=await response.json();
+        if(response.status!==201||!result.ref){status.textContent=result.error||'Talep kaydedilemedi.';return;}
+        form.reset();reset();
+        status.textContent='Talebiniz işletmeye iletildi. Takip kodu · '+result.ref;
+      }catch{status.textContent='Gönderim doğrulanamadı. Bağlantınızı kontrol edin.';}
+      finally{
+        button.disabled=email.disabled=choice.disabled=false;
+        permission.disabled=choice.value==='leave';
+      }
+    };
+    if(server)button.textContent='Talebi gönder';
+    if(preview){button.disabled=true;button.textContent='Önizlemede gönderim kapalı';}
+    form.hidden=false;
+    form.nextElementSibling.hidden=true;
+  }
+}

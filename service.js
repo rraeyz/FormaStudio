@@ -1612,6 +1612,14 @@ async function runService(){
       let data;
       try{data=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       const fail=()=>json(422,{error:'Bilgileri kontrol et.'});
+      if(url.pathname==='/api/requests'&&data?.kind==='newsletter'){
+        const {topic,choice,email,permission}=data;
+        if(!config.inbox||typeof topic!=='string'||!Object.hasOwn(config.newsletters||{},topic)||
+           !['join','leave'].includes(choice)||choice==='join'&&permission!==true)return fail();
+        const label=choice==='join'?'Bülten kayıt talebi':'Bültenden ayrılma talebi';
+        const note=choice==='join'?'Bu adrese bülten gönderilmesini istiyorum.':'Bu adrese bülten gönderilmesini durdurun.';
+        data={kind:'inbox',email,name:label,message:config.newsletters[topic]+' · '+note};
+      }
       const {kind,email,name,message='',items=[],slot=''}=data||{};
       if(url.pathname==='/api/track'){
         if(typeof data?.ref!=='string'||data.ref.length>48||typeof email!=='string'||email.length>254)return fail();
@@ -4697,6 +4705,12 @@ function serverEntries(project){
     if(files.includes(path)){
       if(!p.logo)data=data.replace('</head>','<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTUiIGZpbGw9IiMyMjI1MzgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI3IiBmaWxsPSIjZmJmYWY1Ii8+PC9zdmc+"></head>');
       const idx=files.indexOf(path),page=p.pages[idx];
+      if(settings.inbox)data=data.replace(/<form class="bulletin" data-topic="(part-(\d+)-(\d+))"/g,(tag,key,j,k)=>{
+        const topic=resolveSection(p,page.blocks[j]).rows[k].title.trim();
+        const id=idx+'-'+key;
+        (config.newsletters??={})[id]=topic.slice(0,180);
+        return '<form class="bulletin" data-server="true" data-topic="'+id+'"';
+      });
       const hasProducts=settings.orders;
       if(settings.orders){
         page.blocks.forEach((b,j)=>{

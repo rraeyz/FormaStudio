@@ -732,7 +732,7 @@ const kinds = {
   portfolio:'Proje galerisi', articles:'Yazılar', courses:'Ders planı', shop:'Ürün vitrini',
   story:'Metin ve fotoğraf', faq:'Sık sorulan sorular', prices:'Fiyat paketleri',
   quotes:'Müşteri yorumları', stats:'Rakamlar', team:'Ekip', contact:'İletişim',
-  tabs:'Sekmeler',timeline:'Zaman çizelgesi',modal:'Ayrıntı penceresi',drawer:'Yan çekmece'
+  tabs:'Sekmeler',timeline:'Zaman çizelgesi',modal:'Ayrıntı penceresi',drawer:'Yan çekmece',newsletter:'Bülten formu'
 };
 const sectors=['schedule','menu','features','portfolio','articles','features','courses','shop'];
 const typefaces={auto:'Düzene uygun',sans:'Modern',serif:'Klasik',mono:'Teknik'};
@@ -765,6 +765,9 @@ function sampleRow(kind,values,index){
   return item;
 }
 function block(kind){
+  if(kind==='newsletter')return {kind,title:'Bülten',rows:[
+    row(['Ayda bir','Atölyeden mektup','Yeni koleksiyonları, açık atölye günlerini ve yaklaşan dersleri e-postayla haber veriyoruz.'])
+  ]};
   if(kind==='modal')return {kind,title:'Atölye buluşmaları',rows:[
     ['Cumartesi · 11.00','Tornada ilk gün','Çömlekçi çarkını birlikte tanıyıp ilk kaseni şekillendir. İki saatlik derste önlük ve tüm malzemeler atölyeden.'],
     ['Pazar · 14.00','Sır denemeleri','Hazır karo üzerinde üç farklı sırın fırında nasıl değiştiğini keşfet. Pişen örnekleri ertesi hafta atölyeden alabilirsin.']
@@ -1242,7 +1245,7 @@ function audit(p){
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
   let products=0;
-  if((p.book||p.orders||p.inbox)&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
+  if((p.book||p.orders||p.inbox||p.pages.some(q=>q.blocks.some(b=>b.kind==='newsletter')))&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
   if((p.book||p.orders||p.inbox)&&baseURL(p)&&new URL(baseURL(p)).pathname!=='/')
     warnings.push('Sunuculu ZIP için siteyi alan adının kökünde çalıştır.');
   p.pages.forEach((q,i)=>{
@@ -3317,6 +3320,57 @@ function mountPanels(doc,native=false){
   }
 }
 
+function mountNewsletters(doc,preview=false){
+  for(const form of doc.querySelectorAll('form.bulletin')){
+    const {email:address,topic,server}=form.dataset;
+    if(!address&&!server&&!preview)continue;
+    const {choice,permission,email}=form.elements;
+    const status=form.querySelector('output'),button=form.querySelector('button'),link=status.nextElementSibling;
+    const label=form.closest('article').querySelector('h3').textContent;
+    function reset(){
+      const join=choice.value==='join';
+      permission.disabled=permission.parentElement.hidden=!join;
+      if(!join)permission.checked=false;
+      status.textContent='';
+      link.hidden=true;link.removeAttribute('href');
+    }
+    form.oninput=reset;
+    choice.onchange=reset;
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(preview||button.disabled)return;
+      reset();
+      const join=choice.value==='join';
+      if(!server){
+        const subject=(join?'Bülten kayıt talebi':'Bültenden ayrılma talebi')+' · '+label;
+        const body=email.value+' adresine '+(join?'bülten gönderilmesini istiyorum.':'bülten gönderilmesini durdurun.');
+        link.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+        status.textContent='Taslak hazır. Talebi e-posta uygulamanızdan gönderin.';
+        link.hidden=false;
+        return;
+      }
+      const payload={kind:'newsletter',topic,choice:choice.value,email:email.value,permission:permission.checked};
+      button.disabled=email.disabled=choice.disabled=permission.disabled=true;
+      status.textContent='Talep gönderiliyor…';
+      try{
+        const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const result=await response.json();
+        if(response.status!==201||!result.ref){status.textContent=result.error||'Talep kaydedilemedi.';return;}
+        form.reset();reset();
+        status.textContent='Talebiniz işletmeye iletildi. Takip kodu · '+result.ref;
+      }catch{status.textContent='Gönderim doğrulanamadı. Bağlantınızı kontrol edin.';}
+      finally{
+        button.disabled=email.disabled=choice.disabled=false;
+        permission.disabled=choice.value==='leave';
+      }
+    };
+    if(server)button.textContent='Talebi gönder';
+    if(preview){button.disabled=true;button.textContent='Önizlemede gönderim kapalı';}
+    form.hidden=false;
+    form.nextElementSibling.hidden=true;
+  }
+}
+
 ;
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
@@ -3511,6 +3565,19 @@ function renderBlock(b,id,p,articles){
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ${directionIcon}</a>`:'';
     const card=()=>{switch(kind){
+      case 'newsletter':{
+        const email=validEmail(p.contact)?esc(p.contact):'';
+        const privacy=safeLink(p.privacy)?`<a href="${esc(p.privacy)}" rel="noopener noreferrer">Gizlilik bildirimi</a>`:'';
+        const fallback=email?`<a href="mailto:${email}">Bülten için e-posta gönder</a>`:'Bülten talepleri için işletmeyle iletişime geçin.';
+        return `<article>${image}${about}
+          <form class="bulletin" data-topic="${id}-${i}" data-email="${email}" method="post" aria-label="${title}" hidden>
+          <label>E-posta adresi<input required type="email" autocomplete="email" name="email" maxlength="254"></label>
+          <label>Talep<select name="choice"><option value="join">Bültene katıl</option><option value="leave">Bültenden ayrıl</option></select></label>
+          <label class="permission"><input type="checkbox" required name="permission">Bu adrese bülten gönderilmesini istiyorum.</label>
+          ${privacy}<button type="submit">E-posta taslağı hazırla</button>
+          <output aria-live="polite"></output><a hidden>E-posta uygulamasında aç</a></form>
+          <div class="bulletin-alt">${fallback}</div></article>`;
+      }
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
       case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p>${details}${more}</div><b>${tag}</b></article>`;
@@ -3561,6 +3628,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const newsletter=q.blocks.some(b=>b.kind==='newsletter'&&b.rows.some(r=>!r.hidden));
+  const newsScript=!newsletter||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="newsletter.js" defer><\/script>':
+    '<script type="module">('+mountNewsletters.toString()+')(document);<\/script>';
   const panels=q.blocks.some(b=>['modal','drawer'].includes(b.kind)&&b.rows.some(r=>!r.hidden));
   const panelScript=!panels||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="panels.js" defer><\/script>':
     '<script type="module">('+mountPanels.toString()+')(document);<\/script>';
@@ -3862,6 +3932,28 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${newsletter?`
+.newsletter .bulletin{display:grid;gap:16px;margin-top:24px;max-width:620px;min-width:0;text-align:left}
+.newsletter .bulletin [hidden],.newsletter .bulletin[hidden],.newsletter .bulletin-alt[hidden]{display:none!important}
+.bulletin label{display:grid;gap:6px;font:600 15px/1.5 system-ui;min-width:0}
+.bulletin :is(input:not([type=checkbox]),select,button){width:100%;min-width:0;padding:12px 14px;min-height:46px;font:400 16px/1.4 system-ui;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit}
+.bulletin option{color:#161616;background:white}
+.bulletin label.permission{display:flex;align-items:center;gap:10px;font-weight:400}
+.bulletin .permission input{width:22px;height:22px;flex:none}
+.newsletter .bulletin button[type=submit]{background:var(--a);color:var(--ink);border:1px solid currentColor;font-weight:700;cursor:pointer}
+.newsletter .bulletin button[type=submit]:focus-visible{outline:3px solid currentColor;box-shadow:0 0 0 5px var(--a)}
+.newsletter.auto>.rows>article:only-child{grid-column:1/-1}
+@media(min-width:900px){
+.newsletter.auto>.rows>article:only-child:has(>.bulletin:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;align-items:start;column-gap:7%}
+.newsletter.auto>.rows>article:only-child>:not(form){grid-column:1}
+.newsletter.auto>.rows>article:only-child>form{grid-column:2;grid-row:1/span 10;margin-top:0;width:100%}
+.newsletter.auto>.rows>article:only-child>h3{font-size:clamp(26px,3vw,44px);letter-spacing:-.03em;line-height:1.12}
+}
+.bulletin button:disabled{cursor:wait}
+.bulletin :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.bulletin output:empty{display:none}
+.bulletin a,.bulletin-alt a{text-decoration:underline;text-underline-offset:4px}
+`:''}
 ${panels?`
 .module:is(.modal,.drawer) article>[hidden]{display:none!important}
 .read-more,.reading-panel button{font:600 15px/1.4 system-ui;min-height:44px;padding:10px 18px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
@@ -3980,7 +4072,7 @@ header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outlin
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}</body></html>`;
+<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}</body></html>`;
 }
 
 ;
@@ -4088,6 +4180,7 @@ function siteEntries(project,posts,assets=new Map()){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
+    if(html.includes('<script src="newsletter.js" defer>'))entries.set('newsletter.js','('+mountNewsletters.toString()+')(document);');
     if(html.includes('<script src="panels.js" defer>'))entries.set('panels.js','('+mountPanels.toString()+')(document);');
     if(html.includes('<script src="tabs.js" defer>'))entries.set('tabs.js','('+mountTabs.toString()+')(document);');
     if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags,p.pages.some(page=>page.blocks.some(hasRecordSearch))));
@@ -4124,9 +4217,9 @@ function sourceEntries(project){
       }
       return '<link href="'+styles.get(css)+'" rel="stylesheet">';
     });
-    entries.set(name,html.replace(/<script src="(experience|tabs|panels)\.js" defer>/g,'<script src="js/$1.js" defer>'));
+    entries.set(name,html.replace(/<script src="(experience|tabs|panels|newsletter)\.js" defer>/g,'<script src="js/$1.js" defer>'));
   }
-  for(const path of ['experience.js','tabs.js','panels.js'])if(entries.has(path)){
+  for(const path of ['experience.js','tabs.js','panels.js','newsletter.js'])if(entries.has(path)){
     entries.set('js/'+path,entries.get(path));entries.delete(path);
   }
   if(!entries.has('404.html')){
@@ -5857,6 +5950,14 @@ async function runService(){
       let data;
       try{data=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       const fail=()=>json(422,{error:'Bilgileri kontrol et.'});
+      if(url.pathname==='/api/requests'&&data?.kind==='newsletter'){
+        const {topic,choice,email,permission}=data;
+        if(!config.inbox||typeof topic!=='string'||!Object.hasOwn(config.newsletters||{},topic)||
+           !['join','leave'].includes(choice)||choice==='join'&&permission!==true)return fail();
+        const label=choice==='join'?'Bülten kayıt talebi':'Bültenden ayrılma talebi';
+        const note=choice==='join'?'Bu adrese bülten gönderilmesini istiyorum.':'Bu adrese bülten gönderilmesini durdurun.';
+        data={kind:'inbox',email,name:label,message:config.newsletters[topic]+' · '+note};
+      }
       const {kind,email,name,message='',items=[],slot=''}=data||{};
       if(url.pathname==='/api/track'){
         if(typeof data?.ref!=='string'||data.ref.length>48||typeof email!=='string'||email.length>254)return fail();
@@ -8942,6 +9043,12 @@ function serverEntries(project){
     if(files.includes(path)){
       if(!p.logo)data=data.replace('</head>','<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTUiIGZpbGw9IiMyMjI1MzgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI3IiBmaWxsPSIjZmJmYWY1Ii8+PC9zdmc+"></head>');
       const idx=files.indexOf(path),page=p.pages[idx];
+      if(settings.inbox)data=data.replace(/<form class="bulletin" data-topic="(part-(\d+)-(\d+))"/g,(tag,key,j,k)=>{
+        const topic=resolveSection(p,page.blocks[j]).rows[k].title.trim();
+        const id=idx+'-'+key;
+        (config.newsletters??={})[id]=topic.slice(0,180);
+        return '<form class="bulletin" data-server="true" data-topic="'+id+'"';
+      });
       const hasProducts=settings.orders;
       if(settings.orders){
         page.blocks.forEach((b,j)=>{
@@ -11498,6 +11605,7 @@ function refresh(sync=true,reset=false){
       if(doc.querySelector('.module:is(.modal,.drawer)'))mountPanels(doc,frame.hasAttribute('data-parent-input'));
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
+      if(doc.querySelector('form.bulletin'))mountNewsletters(doc,true);
       if(doc.querySelector('form.stay'))mountStay(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin],[data-variant]'))mountExperience(doc,(card,reveal)=>variantActions.set(card,reveal));
       paintLayers(doc);
@@ -11957,6 +12065,7 @@ function blockPanel(p,q){
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
+    newsletter:['Gönderim sıklığı','Bülten adı','Bülten açıklaması'],
     modal:['Üst bilgi','Pencere başlığı','Pencere metni'],drawer:['Üst bilgi','Çekmece başlığı','Çekmece metni'],
     tabs:['Üst bilgi','Sekme başlığı','İçerik'],timeline:['Tarih veya aşama','Başlık','Açıklama'],
     schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
@@ -11965,6 +12074,7 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
+  if(b.kind==='newsletter')panel.append(el('p','İletişim formu açık sunuculu sitede talepler mesaj kutusuna gelir. Diğer çıktılarda ziyaretçi e-posta taslağını kendisi gönderir. Bülten dağıtımı otomatik değildir.'));
   panel.append(collectionPanel(b,edit));
   const bounds=[];
   function markSiblings(nodes){
@@ -12982,10 +13092,11 @@ function sectionFrame(label,item){
   let html=render({...current(),pages:[q]},0,true,'off').replace('</head>',
     '<style>body>:not(main)'+hidden+'{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
-  if(['tabs','modal','drawer'].includes(item.kind)){
+  if(['tabs','modal','drawer','newsletter'].includes(item.kind)){
     const sample=document.implementation.createHTMLDocument('');
     sample.documentElement.innerHTML=html;
     if(item.kind==='tabs')mountTabs(sample);
+    else if(item.kind==='newsletter')mountNewsletters(sample,true);
     else{
       mountPanels(sample,true);
       if(sample.querySelector('.read-more')){

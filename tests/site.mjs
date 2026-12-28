@@ -838,3 +838,15 @@ test('Geniş menü açık tercih gerektirir ve diğer sayfalardaki bölüm hedef
   assert.doesNotMatch(render(q,0,true),/Soru &amp; yanıt/);
   assert.match(entries.get('experience.js'),/menu-column/);
 });
+
+test('Bülten betiği yalnız görünür formda yer alır ve statik sitede sunucuya bağlı değildir',()=>{
+  const p=fresh(7),news=block('newsletter');
+  assert.ok(!siteEntries(p).has('newsletter.js'));
+  p.pages[0].blocks.push(news);
+  const entries=siteEntries(p);
+  assert.ok(entries.has('newsletter.js'));
+  assert.ok(render(p).includes('mountNewsletters'));
+  assert.ok(!entries.get('index.html').includes('data-server="true"'));
+  news.rows[0].hidden=true;
+  assert.ok(!siteEntries(p).has('newsletter.js'));
+});

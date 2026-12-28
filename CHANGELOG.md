@@ -336,3 +336,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Bileşen kütüphanesine klavye destekli ayrıntı penceresi ve yan çekmece eklendi.
 
 - Geniş menü ile sayfa ve bölüm başlıkları gruplandırılabilir. Tek sayfalı sitelerde uygun kartlara kısayollar eklenir.
+
+- Kütüphaneden bülten formu eklenebilir. Kayıt ve ayrılma talepleri e-posta taslağı veya sunuculu mesaj kutusu üzerinden iletilir.

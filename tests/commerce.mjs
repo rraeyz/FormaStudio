@@ -991,3 +991,22 @@ test('Geniş menü sunucu panelindeki görünürlük ve sayfa adı değişiklikl
   assert.ok(!(await nav()).includes('href="atolye.html"'));
   assert.ok((await nav()).includes('id="cart-count"'));
 });
+
+test('Bülten kayıt ve ayrılma talepleri yalnız tanımlı konularda mesaj olarak saklanır',async t=>{
+  const p=shop();p.inbox=true;
+  p.pages[0].blocks.splice(1,0,block('newsletter'));
+  const {url,admin}=await launch(t,p);
+  const request=fields=>fetch(url+'/api/requests',{method:'POST',headers:{origin:'https://shop.example','Content-Type':'application/json'},
+    body:JSON.stringify({kind:'newsletter',topic:'0-part-1-0',choice:'join',email:'okur@example.test',permission:true,...fields})});
+  for(const bad of [{topic:'bilinmeyen'},{choice:'other'},{email:'okur'},{permission:false},{permission:1}])
+    assert.equal((await request(bad)).status,422);
+  assert.equal((await request({})).status,201);
+  assert.equal((await request({choice:'leave',permission:false})).status,201);
+  const {requests}=await (await admin()).json();
+  assert.equal(requests.length,2);
+  assert.ok(requests.every(r=>r.kind==='inbox'&&r.message.includes('Atölyeden mektup')));
+  assert.ok(requests.some(r=>r.name==='Bülten kayıt talebi'));
+  assert.ok(requests.some(r=>r.name==='Bültenden ayrılma talebi'));
+  p.inbox=false;
+  assert.ok(!serverEntries(p).get('public/index.html').includes('data-server="true"'));
+});

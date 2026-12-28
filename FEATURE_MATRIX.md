@@ -262,3 +262,5 @@ Panelden SQLite yedeği alma yerel başlatıcı ve site sahibiyle doğrulandı. 
 **Ayrıntı penceresi ve yan çekmece — çalışıyor ve doğrulandı.** HTML, statik ZIP ve kaynak paketinde üç tarayıcıda klavye kontrolü yapıldı. Sunuculu pakette betiğin HTTP yanıtı doğrulandı.
 
 **Geniş menü — çalışıyor ve doğrulandı.** Çok sayfada bölüm bağlantıları, tek sayfada uygun kartlara geçiş ve JavaScript kapalıyken ana bağlantılar desteklenir.
+
+**Bülten talep formu — çalışıyor ve doğrulandı.** Statik taslak ve sunuculu işletme mesajları desteklenir. E-posta dağıtımı ve onaylı abone listesi bulunmuyor.

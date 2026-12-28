@@ -357,3 +357,7 @@ modal ve drawer mevcut satır modelini kullanır. Metin önce normal makale içi
 ## Geniş menü
 
 megaMenu seçeneği visualOptions ile doğrulanır. Aynı anda bir mobil menü sınırı verilirse sınır önceliklidir. Ana bağlantılar HTML olarak sunulur. mountNavigation görünür bağlantıları gruplar ve çok sayfalı çıktıda bölüm adreslerini data-outline alanından okur. Sunucu paneli sayfa sırası ve başlığını güncelleyebilir.
+
+## Bülten talepleri
+
+newsletter bileşeninde yayımlanan her kart bir konu tanımlar. Statik çıktıda ziyaretçi e-posta taslağını açık bir bağlantıyla açabilir. Sunucuda iletişim kutusu etkinse konu kimlikleri paket oluşturulurken tanımlanır. Sunucu konu, işlem, adres ve kayıt onayını doğrular, mesajı kendisi oluşturur ve mevcut inbox akışında saklar. Bu istekler adres sahipliği kanıtı sayılmaz. Ziyaretçi adresi proje dosyasına yazılmaz.

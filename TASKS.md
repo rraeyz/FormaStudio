@@ -283,3 +283,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Pencere ve çekmece bileşenlerinde klavye odağı, mobil görünüm, geri alma, kayıt ve bağımsız yayın testi.
 
 - [x] Geniş menüde tek sayfa, çok sayfa, klavye odağı ve panelden sayfa gizleme testi.
+
+- [x] Bülten talebinde açık onay, ayrılma, e-posta taslağı ve panel mesajlarını doğrula.

@@ -246,6 +246,7 @@ function refresh(sync=true,reset=false){
       if(doc.querySelector('.module:is(.modal,.drawer)'))mountPanels(doc,frame.hasAttribute('data-parent-input'));
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
+      if(doc.querySelector('form.bulletin'))mountNewsletters(doc,true);
       if(doc.querySelector('form.stay'))mountStay(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin],[data-variant]'))mountExperience(doc,(card,reveal)=>variantActions.set(card,reveal));
       paintLayers(doc);
@@ -705,6 +706,7 @@ function blockPanel(p,q){
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
+    newsletter:['Gönderim sıklığı','Bülten adı','Bülten açıklaması'],
     modal:['Üst bilgi','Pencere başlığı','Pencere metni'],drawer:['Üst bilgi','Çekmece başlığı','Çekmece metni'],
     tabs:['Üst bilgi','Sekme başlığı','İçerik'],timeline:['Tarih veya aşama','Başlık','Açıklama'],
     schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
@@ -713,6 +715,7 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
+  if(b.kind==='newsletter')panel.append(el('p','İletişim formu açık sunuculu sitede talepler mesaj kutusuna gelir. Diğer çıktılarda ziyaretçi e-posta taslağını kendisi gönderir. Bülten dağıtımı otomatik değildir.'));
   panel.append(collectionPanel(b,edit));
   const bounds=[];
   function markSiblings(nodes){
@@ -1730,10 +1733,11 @@ function sectionFrame(label,item){
   let html=render({...current(),pages:[q]},0,true,'off').replace('</head>',
     '<style>body>:not(main)'+hidden+'{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
-  if(['tabs','modal','drawer'].includes(item.kind)){
+  if(['tabs','modal','drawer','newsletter'].includes(item.kind)){
     const sample=document.implementation.createHTMLDocument('');
     sample.documentElement.innerHTML=html;
     if(item.kind==='tabs')mountTabs(sample);
+    else if(item.kind==='newsletter')mountNewsletters(sample,true);
     else{
       mountPanels(sample,true);
       if(sample.querySelector('.read-more')){

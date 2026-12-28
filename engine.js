@@ -191,6 +191,19 @@ function renderBlock(b,id,p,articles){
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
     const order=validEmail(p.contact)?`<a class="more" href="mailto:${esc(p.contact)}?subject=${encodeURIComponent(productName(r).toWellFormed?.()??r.title)}">Bilgi al ${directionIcon}</a>`:'';
     const card=()=>{switch(kind){
+      case 'newsletter':{
+        const email=validEmail(p.contact)?esc(p.contact):'';
+        const privacy=safeLink(p.privacy)?`<a href="${esc(p.privacy)}" rel="noopener noreferrer">Gizlilik bildirimi</a>`:'';
+        const fallback=email?`<a href="mailto:${email}">Bülten için e-posta gönder</a>`:'Bülten talepleri için işletmeyle iletişime geçin.';
+        return `<article>${image}${about}
+          <form class="bulletin" data-topic="${id}-${i}" data-email="${email}" method="post" aria-label="${title}" hidden>
+          <label>E-posta adresi<input required type="email" autocomplete="email" name="email" maxlength="254"></label>
+          <label>Talep<select name="choice"><option value="join">Bültene katıl</option><option value="leave">Bültenden ayrıl</option></select></label>
+          <label class="permission"><input type="checkbox" required name="permission">Bu adrese bülten gönderilmesini istiyorum.</label>
+          ${privacy}<button type="submit">E-posta taslağı hazırla</button>
+          <output aria-live="polite"></output><a hidden>E-posta uygulamasında aç</a></form>
+          <div class="bulletin-alt">${fallback}</div></article>`;
+      }
       case 'courses':case 'faq':
         return `<details><summary><small>${tag}</small> ${title}</summary>${image}<p>${copy}</p></details>`;
       case 'menu':return `<article>${image}<div><h3>${title}</h3><p>${copy}</p>${details}${more}</div><b>${tag}</b></article>`;
@@ -241,6 +254,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const newsletter=q.blocks.some(b=>b.kind==='newsletter'&&b.rows.some(r=>!r.hidden));
+  const newsScript=!newsletter||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="newsletter.js" defer></script>':
+    '<script type="module">('+mountNewsletters.toString()+')(document);</script>';
   const panels=q.blocks.some(b=>['modal','drawer'].includes(b.kind)&&b.rows.some(r=>!r.hidden));
   const panelScript=!panels||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="panels.js" defer></script>':
     '<script type="module">('+mountPanels.toString()+')(document);</script>';
@@ -542,6 +558,28 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${newsletter?`
+.newsletter .bulletin{display:grid;gap:16px;margin-top:24px;max-width:620px;min-width:0;text-align:left}
+.newsletter .bulletin [hidden],.newsletter .bulletin[hidden],.newsletter .bulletin-alt[hidden]{display:none!important}
+.bulletin label{display:grid;gap:6px;font:600 15px/1.5 system-ui;min-width:0}
+.bulletin :is(input:not([type=checkbox]),select,button){width:100%;min-width:0;padding:12px 14px;min-height:46px;font:400 16px/1.4 system-ui;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit}
+.bulletin option{color:#161616;background:white}
+.bulletin label.permission{display:flex;align-items:center;gap:10px;font-weight:400}
+.bulletin .permission input{width:22px;height:22px;flex:none}
+.newsletter .bulletin button[type=submit]{background:var(--a);color:var(--ink);border:1px solid currentColor;font-weight:700;cursor:pointer}
+.newsletter .bulletin button[type=submit]:focus-visible{outline:3px solid currentColor;box-shadow:0 0 0 5px var(--a)}
+.newsletter.auto>.rows>article:only-child{grid-column:1/-1}
+@media(min-width:900px){
+.newsletter.auto>.rows>article:only-child:has(>.bulletin:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;align-items:start;column-gap:7%}
+.newsletter.auto>.rows>article:only-child>:not(form){grid-column:1}
+.newsletter.auto>.rows>article:only-child>form{grid-column:2;grid-row:1/span 10;margin-top:0;width:100%}
+.newsletter.auto>.rows>article:only-child>h3{font-size:clamp(26px,3vw,44px);letter-spacing:-.03em;line-height:1.12}
+}
+.bulletin button:disabled{cursor:wait}
+.bulletin :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.bulletin output:empty{display:none}
+.bulletin a,.bulletin-alt a{text-decoration:underline;text-underline-offset:4px}
+`:''}
 ${panels?`
 .module:is(.modal,.drawer) article>[hidden]{display:none!important}
 .read-more,.reading-panel button{font:600 15px/1.4 system-ui;min-height:44px;padding:10px 18px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
@@ -660,5 +698,5 @@ header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outlin
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}</body></html>`;
+<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}</body></html>`;
 }

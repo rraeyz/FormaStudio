@@ -53,6 +53,7 @@ jobs:
       - run: python tests/library.py
       - run: python tests/tabs.py
       - run: python tests/panels.py
+      - run: python tests/newsletter.py
       - run: python tests/design_locks.py
       - run: python tests/navigation.py
       - run: python tests/sections.py

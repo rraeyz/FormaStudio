@@ -769,3 +769,13 @@ Yeni ürün otomatik seçilir. Görselleri ve teknik özellikleri düzenleyip ya
 Yayımlanan sitede **Ayrıntıları aç** düğmesiyle içeriği görüntüleyebilirsin. Esc veya **Kapat** odağı ilgili karta geri taşır. JavaScript kapalıysa metin doğrudan kartta görünür.
 
 [Bilgisayarda pencere](docs/modal.png) · [Telefonda çekmece](docs/drawer.png)
+
+## Bülten kayıt ve ayrılma talepleri
+
+**Bölümler → Bileşen kütüphanesi → İçerik → Bülten formu** ile gönderim sıklığı, bülten adı ve açıklama ekleyebilirsin. Site ayarlarında iletişim adresini ve gizlilik bağlantısını kontrol et.
+
+- Tek HTML, statik ZIP ve kaynak paketinde ziyaretçi bir e-posta taslağı oluşturur. Talebin ulaşması için e-posta uygulamasında gönderimi tamamlaması gerekir.
+- Sunuculu ZIP içinde **İletişim formu** açıksa talep işletme panelindeki mesajlara düşer. Ziyaretçi takip kodu alır. İletişim formu kapalıysa e-posta taslağı kullanılır.
+- Kayıt talebi açık onay gerektirir. Ayrılma için onay istenmez. Bu bölüm talepleri toplar. Adres sahipliğini doğrulama, gönderim listesini güncelleme ve toplu e-posta dağıtımı işletmeye aittir.
+
+[Bilgisayarda bülten formu](docs/bulten-1280.png) · [Telefon görünümü](docs/bulten-390.png)

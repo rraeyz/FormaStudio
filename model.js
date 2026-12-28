@@ -23,7 +23,7 @@ const kinds = {
   portfolio:'Proje galerisi', articles:'Yazılar', courses:'Ders planı', shop:'Ürün vitrini',
   story:'Metin ve fotoğraf', faq:'Sık sorulan sorular', prices:'Fiyat paketleri',
   quotes:'Müşteri yorumları', stats:'Rakamlar', team:'Ekip', contact:'İletişim',
-  tabs:'Sekmeler',timeline:'Zaman çizelgesi',modal:'Ayrıntı penceresi',drawer:'Yan çekmece'
+  tabs:'Sekmeler',timeline:'Zaman çizelgesi',modal:'Ayrıntı penceresi',drawer:'Yan çekmece',newsletter:'Bülten formu'
 };
 const sectors=['schedule','menu','features','portfolio','articles','features','courses','shop'];
 const typefaces={auto:'Düzene uygun',sans:'Modern',serif:'Klasik',mono:'Teknik'};
@@ -56,6 +56,9 @@ function sampleRow(kind,values,index){
   return item;
 }
 function block(kind){
+  if(kind==='newsletter')return {kind,title:'Bülten',rows:[
+    row(['Ayda bir','Atölyeden mektup','Yeni koleksiyonları, açık atölye günlerini ve yaklaşan dersleri e-postayla haber veriyoruz.'])
+  ]};
   if(kind==='modal')return {kind,title:'Atölye buluşmaları',rows:[
     ['Cumartesi · 11.00','Tornada ilk gün','Çömlekçi çarkını birlikte tanıyıp ilk kaseni şekillendir. İki saatlik derste önlük ve tüm malzemeler atölyeden.'],
     ['Pazar · 14.00','Sır denemeleri','Hazır karo üzerinde üç farklı sırın fırında nasıl değiştiğini keşfet. Pişen örnekleri ertesi hafta atölyeden alabilirsin.']
@@ -533,7 +536,7 @@ function audit(p){
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
   let products=0;
-  if((p.book||p.orders||p.inbox)&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
+  if((p.book||p.orders||p.inbox||p.pages.some(q=>q.blocks.some(b=>b.kind==='newsletter')))&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
   if((p.book||p.orders||p.inbox)&&baseURL(p)&&new URL(baseURL(p)).pathname!=='/')
     warnings.push('Sunuculu ZIP için siteyi alan adının kökünde çalıştır.');
   p.pages.forEach((q,i)=>{
