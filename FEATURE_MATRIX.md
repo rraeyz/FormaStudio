@@ -252,3 +252,5 @@ Görsel yükleme, arama, yinelenen kayıt ve kullanılan kapak denetimi, silme, 
 Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. TL fiyatı panelden değiştirilebilir. Ürün görselleri panelden değiştirilebilir. Yeni ürün ekleme Studio üzerinden yapılır.
 
 Sunuculu site ilk kurulumunda dosyadan ve paket klasöründen SQLite yedeğine dönüş doğrulandı. Bozuk dosya ile kurulum yapılmaz.
+
+Panelden SQLite yedeği alma yerel başlatıcı ve site sahibiyle doğrulandı. Genel sunucuda yedek alma komut satırındadır.

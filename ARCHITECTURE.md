@@ -329,3 +329,5 @@ product_copy içinde TL tutarı tam sayı kuruş olarak saklanır. Fiyat değiş
 Ürün ve kapak seçimleri mediaStore.known ile doğrulanır. product_copy içindeki image ve phoneImage bağlantıları kullanımdaki yüklemelerin silinmesini engeller. Mobil görsel kartın etkin telefon sınırına göre picture içinde sunulur.
 
 Yerel kurulumda kur.mjs tarayıcıdan gelen ayarları en fazla 4096 baytlık JSON öneki ile alır. Yedek akışı rastgele geçici dizine 0600 izniyle yazılır, tür ve bütünlük doğrulanır. Mevcut restore işlemi ayrı bir kuruluma kopyalar. İstek sonunda geçici dizin temizlenir. Dosya seçimi isteğe bağlıdır.
+
+Yerel başlatıcı FORMA_LOCAL_BACKUP seçeneğini etkinleştirir. Panel isteğinde sahip rolü, yerel uçlar, Host ve köken denetlenir. Aynı süreçte tek bir yedek alınır. backup.js açık veritabanını ayrı dosyaya kopyalayıp doğrular. Panel kopyayı indirmez. Kayıt geçmişi yedek tamamlandıktan sonra yazılır.

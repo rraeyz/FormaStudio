@@ -480,3 +480,7 @@ service.js, tests/commerce.mjs, tests/descriptions.py, tests/store_fixture.py, b
 ## P0 · Sihirbazdan geri yükleme
 
 service.js, tests/setup.py, kılavuzlar ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/setup.py üç tarayıcıda ve FORMA_SETUP_CUSTOMERS=1 ile Chromium üzerinde geçti. Sonraki adım yalnızca yerel başlatıcıyla çalışan sitede sahibin doğrulanmış yedek oluşturabilmesi.
+
+## P0 · Site sahibi panelinden yedek
+
+backup.js, service.js, tests/commerce.mjs, tests/setup.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/setup.py üç tarayıcıda ve FORMA_SETUP_CUSTOMERS=1 ile Chromium üzerinde geçti. Panel yalnız yerel başlatıcıdaki site sahibine açılır. Ayrı yönetici veritabanı bu kopyaya dahil değildir. Sonraki adım panelde menü değiştiğinde alt bilgi bağlantılarını da eşitlemek ve bağımsız sayfa eklemek.

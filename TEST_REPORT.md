@@ -513,3 +513,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ### Kurulumda dosyadan dönüş
 
 452 Node testi geçti. tests/setup.py üç motorda temiz kurulum, klasör yedeği ve seçilen dosyadan geri yükleme ile eski anahtar reddi, kayıtların görünmesi, bozuk yedek sonrası tekrar deneme, kaynak baytlarının korunması ve dokuz ekran genişliğini doğruladı. Chromium ayrıca FORMA_SETUP_CUSTOMERS=1 ile geçti. 256 MiB sınırında yük testi yapılmadı.
+
+### Yerel panelden yedek alma
+
+452 Node testi geçti. tests/setup.py Chromium, Firefox ve WebKit ile geçici mağazada iki farklı yedek oluşturdu. Dosya izinleri, önceki kopyanın korunması, web erişiminin reddi, stok görevlisi yetki reddi, dosya doğrulama, kayıtların yeni kurulumda açılması ve eski anahtarların reddi geçti. FORMA_SETUP_CUSTOMERS=1 ile Chromium ayrıca hesap modülü açık mağazada aynı panelden yedek alma ve dosyadan geri yükleme döngüsünü geçti.

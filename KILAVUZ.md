@@ -717,3 +717,11 @@ Aynı sitenin sunuculu paketini boş bir klasöre aç. Node.js 24 ile `node kur.
 Seçtiğin dosya yalnız bu bilgisayarda işlenir. Kurulum eski oturumları ve görevli anahtarlarını geri açmaz. Yeni erişim bilgilerini sakla, siteyi başlat ve kayıtlarını kontrol et. Projeler menüsündeki JSON yedeği Studio içindir.
 
 ![Yerel kurulumda yedek seçimi](docs/yedek-sec.png)
+
+### Panelden yerel site yedeği alma
+
+`node baslat.mjs` ile açtığın sitede site sahibi olarak **Yerel site yedeği → Yedek oluştur** düğmesine bas. Doğrulama tamamlanınca panelde dosya adını ve boyutunu görürsün. Veritabanı aynı bilgisayardaki `yerel-veri/yedekler` klasörüne ayrı bir SQLite dosyası olarak yazılır. Önceki yedekler otomatik silinmez. Boş alanı takip et.
+
+Bu yedek site veritabanını içerir. Site paketini, yapılandırmanı ve ayrı yönetici hesap veritabanını ayrıca güvenli yerde sakla. Kopyada kişisel veriler bulunabilir. Yeni bir yerel kurulumda **Yedek dosyası seç** ile bu SQLite dosyasını açabilirsin.
+
+![Panelde yerel yedek sonucu](docs/panel-yedek.png)

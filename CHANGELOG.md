@@ -320,3 +320,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Site panelinde ürünlere ana ve mobil görsel seçimi, önizleme, alternatif metin ve kullanımda silme koruması eklendi.
 
 - İlk kurulumda SQLite yedeği dosya seçiciden yüklenebilir. Mevcut klasör yöntemi korundu.
+
+- Yerel site sahibi panelden benzersiz dosya adıyla doğrulanmış SQLite yedeği alabilir.

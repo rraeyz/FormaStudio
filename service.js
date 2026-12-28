@@ -1130,6 +1130,37 @@ async function runService(){
       return {issued:token};
     });
   }
+  let backingUp=false;
+  const mayBackup=(req,user)=>user.role==='owner'&&process.env.FORMA_LOCAL_BACKUP==='1'&&
+    req.socket.localAddress==='127.0.0.1'&&req.socket.remoteAddress==='127.0.0.1'&&
+    origin==='http://127.0.0.1:'+req.socket.localPort&&origin==='http://'+req.headers.host;
+  async function localBackup(user){
+    if(backingUp)return [409,{error:'Yedekleme zaten sürüyor.'}];
+    backingUp=true;
+    try{
+      const {resolve,dirname}=await import('node:path');
+      const {mkdir,lstat,realpath,stat}=await import('node:fs/promises');
+      const directory=resolve(dirname(live),'yedekler');
+      await mkdir(directory,{mode:0o700,recursive:true});
+      if(!(await lstat(directory)).isDirectory()||await realpath(directory)!==directory)
+        return [409,{error:'Yedek dizini normal bir yerel klasör olmalı.'}];
+      const filename='site-'+new Date().toISOString().replace(/[:.]/g,'-')+'-'+randomUUID().slice(0,8)+'.sqlite';
+      const target=resolve(directory,filename);
+      await databaseTool('site',live,['backup',target]);
+      const bytes=(await stat(target)).size;
+      let logged=true;
+      try{
+        transaction(()=>{
+          db.prepare("INSERT INTO panel_history(changed,actor,role,staff_id,action,target) VALUES(?,?,?,?,?,?)")
+            .run(Date.now(),user.name||'Site sahibi',user.role,user.id||null,'local-backup',filename);
+          db.exec('DELETE FROM panel_history WHERE seq<=(SELECT max(seq)-500 FROM panel_history)');
+        });
+      }catch{logged=false;}
+      return [201,{filename,bytes,logged}];
+    }catch{
+      return [500,{error:'Yedek alınamadı. Boş alanı ve yerel-veri klasörünün izinlerini kontrol et.'}];
+    }finally{backingUp=false;}
+  }
   async function dashboard(req,res,json){
     if(!admin||admin.length<32)return json(404,{error:'Panel etkin değil.'});
     const header=req.headers.authorization||'';
@@ -1187,6 +1218,10 @@ async function runService(){
         if(user.path&&payload?.action==='create')return denied();
         if(writer&&(!['draft','create'].includes(payload?.action)||(!bySession&&dashboardUser(header)?.id!==user.id)))return denied();
         return json(...blog.save(post,payload,user));
+      }
+      if(payload?.command==='local-backup'){
+        if(!mayBackup(req,user))return denied();
+        return json(...await localBackup(user));
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(payload?.command==='description'&&(!manager||!descriptions))return denied();
@@ -1328,7 +1363,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -2703,7 +2738,7 @@ function operatorUI(mountBlog,showDescriptions){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={'local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -3020,6 +3055,7 @@ function operatorUI(mountBlog,showDescriptions){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
+      $('backupPanel').hidden=!data.localBackup;
       showDescriptions?.(data.descriptions,body?.command==='description'?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
       pagePanel(data.sitePages,body?.command==='page'?body:null,data.media);
@@ -3259,6 +3295,23 @@ function operatorUI(mountBlog,showDescriptions){
   window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   $('login').onsubmit=e=>{e.preventDefault();key=$('pass').value.trim();$('pass').value='';refresh();};
   const authorization=()=>key?{Authorization:'Bearer '+key}:{};
+  $('createBackup').onclick=async()=>{
+    const button=$('createBackup'),status=$('backupStatus');
+    if(button.disabled)return;
+    button.disabled=true;
+    status.textContent='Site veritabanı kopyalanıyor ve doğrulanıyor…';
+    try{
+      const response=await fetch('/api/admin',{method:'POST',headers:{...authorization(),'Content-Type':'application/json'},
+        body:JSON.stringify({command:'local-backup'})});
+      const result=await response.json();
+      if(!response.ok){status.textContent=result.error;return;}
+      const size=(result.bytes/1048576).toLocaleString('tr-TR',{maximumFractionDigits:2});
+      status.textContent='Doğrulandı · '+size+' MiB · yerel-veri/yedekler/'+result.filename+
+        (result.logged?'':' · İşlem geçmişine yazılamadı.');
+      await refresh();
+    }catch{status.textContent='Sonuç alınamadı. Yeniden denemeden önce yedekler klasörünü kontrol et.';}
+    finally{button.disabled=false;}
+  };
   async function ownerAction(path,body){
     const result=await fetch('/api/owner/'+path,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body),cache:'no-store'});
@@ -3522,7 +3575,8 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #couponList span{margin-left:12px;color:#106458;font-weight:600}
 #inventory>p{margin-top:14px;color:#506264}
 [hidden]{display:none!important}
-#mediaPanel p{margin:12px 0}
+#backupPanel p,#mediaPanel p{margin:12px 0}
+#backupPanel summary,#backupStatus{color:#07594e;font-weight:600;overflow-wrap:anywhere}
 #mediaPanel summary,#mediaNotice,#mediaUsage{color:#07594e;font-weight:600}
 #mediaForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;align-items:end}
 #mediaPanel label{min-width:0;font-weight:600}
@@ -3546,7 +3600,7 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #descriptionPanel p{margin:10px 0}
 #descriptionPanel button[type=button]{background:#edf4f2;color:#07594e}
 #descriptionForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px}
-#descriptionPanel,#mediaPanel,#sitePages{background:#fff;border:1px solid #c8d6d3;border-radius:10px;padding:18px;margin:18px 0}
+#backupPanel,#descriptionPanel,#mediaPanel,#sitePages{background:#fff;border:1px solid #c8d6d3;border-radius:10px;padding:18px;margin:18px 0}
 #sitePages summary,#pageLink,#pageNotice{color:#07594e;font-weight:600}
 #sitePages label{display:block;font-weight:600;margin:14px 0}
 #sitePages :is(input:not([type=checkbox]),textarea,select){width:100%;display:block;margin-top:6px;font:inherit;font-weight:400}
@@ -3630,6 +3684,11 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <form id="ownerChange" method="post"><label>Mevcut parola<input id="oldPassword" type="password" required autocomplete="current-password"></label>
 <label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>
 <button>Parolayı değiştir ve diğer oturumları kapat</button></form></details>
+<details id="backupPanel" hidden><summary>Yerel site yedeği</summary>
+<p>İşletme kayıtları, müşteri verileri, panel değişiklikleri ve yüklenen görseller bu bilgisayarda yerel-veri/yedekler klasörüne kaydedilir. Her yedek ayrı bir dosyadır.</p>
+<p>Site paketini ve yönetici ayarlarını ayrıca sakla. Yedekler kişisel veriler içerebilir. Yayımlama veya paylaşma.</p>
+<button id="createBackup" type="button">Yedek oluştur</button>
+<p id="backupStatus" role="status"></p></details>
 <details id="mediaPanel" hidden><summary>Medya kütüphanesi</summary>
 <p id="mediaUsage"></p>
 <p>Yüklenen görseller bağlantıyla herkese açılır. Kişisel belge yükleme. JPEG, PNG, WebP ve tarayıcının desteklediği AVIF dosyalarını seçebilirsin. En fazla 12 MiB.</p>
@@ -4381,7 +4440,7 @@ async function localStart(){
   catch{throw Error('Yerel ayarlar bulunamadı. Önce node kur.mjs çalıştır.');}
   if(!/^\d{4,5}$/.test(local.PORT)||!local.FORMA_ADMIN_KEY)throw Error('Yerel ayarlar eksik.');
   const env={PORT:local.PORT,BIND_HOST:'127.0.0.1',PUBLIC_ORIGIN:'http://127.0.0.1:'+local.PORT,
-    FORMA_ADMIN_KEY:local.FORMA_ADMIN_KEY,FORMA_DB:'./yerel-veri/site.sqlite',PAYTR_MODE:'test',FORMA_MAIL_MODE:'off'};
+    FORMA_ADMIN_KEY:local.FORMA_ADMIN_KEY,FORMA_LOCAL_BACKUP:'1',FORMA_DB:'./yerel-veri/site.sqlite',PAYTR_MODE:'test',FORMA_MAIL_MODE:'off'};
   if(local.FORMA_OWNER_SECRET)env.FORMA_OWNER_SECRET=local.FORMA_OWNER_SECRET;
   if(local.FORMA_CUSTOMER_SECRET)env.FORMA_CUSTOMER_SECRET=local.FORMA_CUSTOMER_SECRET;
   const recovery=process.argv[2]==='--parola-yenile';
@@ -4551,7 +4610,7 @@ Bu seçimde site sahibi için anahtar girişi kapanır. Görevli anahtarları ku
 Parolalı giriş seçmezsen oluşturulan yönetim anahtarını sakla. node baslat.mjs ile yerel siteyi aç. Durdurmak için Ctrl+C kullan.
 Parolayı değiştirmek için panelde Parola değiştir bölümüne gir. E-posta ile parola kurtarma yok.
 Site yedeği sahip hesabını içermez. Yedekten yeni kurulum yaparken site sahibini yeniden tanımla.
-Yerel yedek almak için node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite çalıştır.
+Yerel yedek almak için panelde Yerel site yedeği bölümünü aç veya node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite çalıştır.
 yerel-veri klasörünü gizli tut. İçinde anahtarlar ve müşteri verileri var. Ödeme ve e-posta yerel başlatıcıda kapalıdır.
 
 Parolalı paneli HTTPS arkasında çalıştırma (Linux, Node.js 24)

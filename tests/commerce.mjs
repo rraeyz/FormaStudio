@@ -90,6 +90,8 @@ test('Operator dashboard checks access, rejects stale stock and allows fulfillme
   assert.equal((await admin(null,'wrong')).status,401);
   const data=await (await admin()).json();
   assert.equal(data.requests[0].id,ref);
+  assert.equal(data.localBackup,undefined);
+  assert.equal((await admin({command:'local-backup'})).status,403);
   const change={command:'stock',id:'item0',units:0,change:2};
   assert.equal((await admin(change)).status,200);
   assert.equal((await admin(change)).status,409);

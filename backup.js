@@ -1,6 +1,6 @@
 // Shared by the team command line and the standalone server export.
-async function databaseTool(kind,live){
-  const [command,file,...extra]=process.argv.slice(2);
+async function databaseTool(kind,live,args=process.argv.slice(2)){
+  const [command,file,...extra]=args;
   if(!['backup','verify','restore'].includes(command))return false;
   if(!file||extra.length)throw Error('backup DOSYA | verify DOSYA | restore DOSYA');
   const {DatabaseSync,backup}=await import('node:sqlite');

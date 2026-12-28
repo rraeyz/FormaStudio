@@ -15,7 +15,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     previous=None
     cases=[("shop",False),("shop",True),("shop","upload")]
     if os.getenv("FORMA_SETUP_CUSTOMERS"):
-        cases.append(("customers",False))
+        cases.extend([("customers",False),("customers","upload")])
     for mode,restore in cases:
         root=Path(tmp)/(mode+str(restore))
         subprocess.run(["node","-e",export,root,mode],check=True)
@@ -100,11 +100,37 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             page.locator("#login button").click()
             expect(page.locator("#identity")).to_have_text("Site sahibi")
             if restore:
+                assert page.request.get(url+"/api/admin",headers={"Authorization":"Bearer "+staff["issued"]}).status==401
                 expect(page.locator("#records")).to_contain_text("Yerel deneme")
-            elif mode=="shop":
+            else:
                 assert page.request.post(url+"/api/requests",headers={"Origin":url},
                     data=dict(kind="inbox",name="Örnek",message="Yerel deneme",email="test@example.test")).ok
-                subprocess.run(["node","--env-file=yerel-veri/ayarlar.env","server.mjs","backup",backup],cwd=root,check=True)
+                auth={"Origin":url,"Authorization":"Bearer "+secret}
+                endpoint=url+"/api/admin"
+                staff=page.request.post(endpoint,headers=auth,data={"command":"grant","name":"Depo","role":"inventory"}).json()
+                denied={"Origin":url,"Authorization":"Bearer "+staff["issued"]}
+                assert page.request.post(endpoint,headers=denied,data={"command":"local-backup"}).status==403
+                assert "localBackup" not in page.request.get(endpoint,headers=denied).json()
+                panel=page.locator("#backupPanel")
+                panel.locator("summary").click()
+                panel.locator("#createBackup").click()
+                expect(panel.locator("#backupStatus")).to_contain_text("Doğrulandı")
+                location=root/"yerel-veri/yedekler"
+                snapshots=list(location.glob("site-*.sqlite"))
+                assert len(snapshots)==1
+                backup=snapshots[0]
+                assert backup.stat().st_mode&0o077==0
+                assert page.request.get(url+"/yerel-veri/yedekler/"+backup.name).status==404
+                expect(page.locator("#events")).to_contain_text(backup.name)
+                if os.getenv("FORMA_CAPTURE"):
+                    panel.screenshot(path="/tmp/panel-yedek.png")
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                first=backup.read_bytes()
+                with page.expect_response(lambda r:r.url==endpoint and r.request.method=="POST") as result:
+                    panel.locator("#createBackup").click()
+                assert result.value.status==201
+                assert len(list(location.glob("site-*.sqlite")))==2 and backup.read_bytes()==first
+                subprocess.run(["node","--env-file=yerel-veri/ayarlar.env","server.mjs","verify",backup],cwd=root,check=True)
             previous=secret
         finally:
             server.terminate()

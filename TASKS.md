@@ -267,3 +267,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Mağazada ürün ve varyant görseli yönetimi.
 
 - [x] Yerel kurulum yardımcısında dosya seçimi, bozuk yedek reddi ve yeni dizine geri yükleme.
+
+- [x] Yerel site sahibi için panelden yedek alma ve sihirbazdan geri yükleme.
