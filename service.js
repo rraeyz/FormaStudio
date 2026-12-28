@@ -452,6 +452,70 @@ function provinceOptions(){
   return provinces.map((name,i)=>({name,id:i+1})).sort((a,b)=>a.name.localeCompare(b.name,'tr'))
     .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
 }
+function publishedPages(db,source){
+  db.exec('CREATE TABLE IF NOT EXISTS site_pages(path TEXT PRIMARY KEY, revision INTEGER NOT NULL, changes TEXT NOT NULL)');
+  const defaults=new Map(source.map(page=>[page.id,page]));
+  const records=db.prepare('SELECT path,revision,changes FROM site_pages');
+  const read=db.prepare('SELECT revision FROM site_pages WHERE path=?');
+  const put=db.prepare('INSERT INTO site_pages VALUES(?,?,?) ON CONFLICT(path) DO UPDATE SET revision=excluded.revision,changes=excluded.changes');
+  function list(){
+    const edits=new Map(records.all().map(row=>[row.path,row]));
+    return source.map(page=>{
+      const row=edits.get(page.id);
+      const changes=row?JSON.parse(row.changes):{};
+      return {...page,...changes,revision:row?.revision??0,custom:Object.keys(changes).length>0};
+    });
+  }
+  function update(data){
+    const base=defaults.get(data.id);
+    if(!base)return [404,{error:'Sayfa bulunamadı.'}];
+    const revision=read.get(data.id)?.revision??0;
+    if(data.revision!==revision)return [409,{error:'Sayfa başka bir oturumda değişti. Güncel ayarları yükle.'}];
+    const changes={};
+    if(data.reset!==true){
+      for(const [key,max] of Object.entries({name:80,title:180,description:500,heading:180,intro:1200})){
+        const raw=data[key];
+        if(raw===base[key])continue;
+        if(typeof raw!=='string'||raw.length>max||(!raw.trim()&&!['description','intro'].includes(key)))
+          return [422,{error:'Menü adını, başlıkları ve açıklama uzunluğunu kontrol et.'}];
+        if(raw.trim()!==base[key])changes[key]=raw.trim();
+      }
+      if(typeof data.visible!=='boolean'||!Number.isInteger(data.rank)||data.rank<1||data.rank>999)
+        return [422,{error:'Menü sırası 1 ile 999 arasında olmalı.'}];
+      if(data.visible!==base.visible)changes.visible=data.visible;
+      if(data.rank!==base.rank)changes.rank=data.rank;
+    }
+    put.run(data.id,revision+1,JSON.stringify(changes));
+  }
+  function render(path,file){
+    const pages=list();
+    if(!pages.some(page=>page.custom))return file;
+    const page=pages.find(item=>item.id===path);
+    let html=file.toString();
+    if(page.custom){
+      const {title,description}=page;
+      html=html.replace(/(<div class="copy"><small>[^<]*<\/small>)<h1>[^<]*<\/h1><p>[^<]*<\/p>/,
+          (_,start)=>start+'<h1>'+esc(page.heading)+'</h1><p>'+esc(page.intro)+'</p>')
+        .replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(title)+'</title>')
+        .replace(/(<meta (?:name|property)="(?:twitter:|og:)?(title|description)" content=")[^"]*"/g,
+          (_,start,key)=>start+esc(page[key])+'"')
+        .replace(/<script type="application\/ld\+json">([^<]*)<\/script>/, (tag,data)=>{
+          const schema=JSON.parse(data);
+          if(schema['@type']!=='WebPage')return tag;
+          schema.name=title;schema.description=description;
+          return '<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>';
+        });
+    }
+    if(pages.length>1){
+      const links=pages.filter(p=>p.visible).sort((a,b)=>a.rank-b.rank).map(p=>
+        '<a href="'+esc(p.id)+'"'+(p.id===path?' aria-current="page"':'')+'>'+esc(p.name)+'</a>').join('');
+      html=html.replace(/(<nav(?: [^>]*)?>)(?:<a [^>]+>[^<]*<\/a>)+(?=<a href="#contact">)/,(_,nav)=>nav+links);
+    }
+    return html;
+  }
+  return {list,update,render,has:path=>defaults.has(path)};
+}
+
 async function runService(){
   const {createServer}=await import('node:http');
   const {readFileSync,existsSync}=await import('node:fs');
@@ -836,6 +900,7 @@ async function runService(){
     }
     throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
   }
+  const sitePages=publishedPages(db,config.sitePages||[]);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
   const [, ,command,id]=process.argv;
   if(command==='owner-reset'&&!process.env.FORMA_OWNER_SECRET)throw Error('Parolalı site sahibi tanımlanmamış.');
@@ -919,7 +984,7 @@ async function runService(){
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
-      if(!post&&n>2048&&!['shipping','coupon','vat'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
+      if(!post&&n>2048&&!['shipping','coupon','vat','page'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
       if(bySession){
@@ -932,10 +997,11 @@ async function runService(){
         return json(...blog.save(post,payload,user));
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
+      if(payload?.command==='page'&&!manager)return denied();
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -945,6 +1011,9 @@ async function runService(){
           if(staffAction){
             changeResult=staffChange(payload);
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
+          }else if(payload.command==='page'){
+            const error=sitePages.update(payload);
+            if(error)return error;
           }else if(payload.command==='rating'){
             const {id,sku,version,state}=payload;
             if(!['published','hidden'].includes(state)||typeof sku!=='string'||!Number.isSafeInteger(version))
@@ -1055,7 +1124,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,sitePages:manager?sitePages.list():undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -1131,9 +1200,10 @@ async function runService(){
         if(path==='hesabim.html'||path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
         const file=blog?.posts.has(path)?null:readFileSync(new URL('public/'+path,root));
         const dynamic=blog&&(blog.posts.has(path)||config.blogPages.includes(path)||path==='sitemap.xml');
-        const content=dynamic?blog.render(path,file):file;
+        let content=dynamic?blog.render(path,file):file;
         if(content===null)return json(404,{error:'Bulunamadı.'});
-        if(dynamic)res.setHeader('Cache-Control','no-store');
+        if(sitePages.has(path))content=sitePages.render(path,content);
+        if(dynamic||sitePages.has(path))res.setHeader('Cache-Control','no-store');
         res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(content);
       }
       if(req.method!=='POST'||!['/api/requests','/api/track'].includes(url.pathname))return json(404,{error:'Bulunamadı.'});
@@ -2180,11 +2250,62 @@ function operatorUI(mountBlog){
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
   const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',publisher:'Yayıncı',content:'İçerik görevlisi'};
+  function pagePanel(pages,saved){
+    $('sitePages').hidden=!pages?.length;
+    if(!pages?.length)return;
+    const form=$('pageSettings'),picker=$('pagePath'),notice=$('pageNotice');
+    const multi=pages.length>1;
+    $('menuSettings').hidden=!multi;
+    $('menuSettings').disabled=!multi;
+    const selected=()=>pages.find(row=>row.id===picker.value);
+    function show(){
+      const row=selected();
+      form.dataset.path=row.id;
+      form.dataset.version=row.revision;
+      form.dataset.dirty='';
+      $('pageHeading').value=row.heading;
+      $('pageIntro').value=row.intro;
+      $('pageTitle').value=row.title;
+      $('pageDescription').value=row.description;
+      $('menuLabel').value=row.name;
+      $('menuRank').value=row.rank;
+      $('menuVisible').checked=row.visible;
+      $('pageLink').href='/'+row.id;
+      $('pageReset').disabled=!row.custom;
+      notice.textContent=row.custom?'Panelde düzenlendi.':'Studio paketindeki değerler kullanılıyor.';
+    }
+    const previous=form.dataset.path;
+    picker.replaceChildren(...pages.map(row=>new Option(row.name+' · /'+row.id,row.id)));
+    if(previous&&pages.some(row=>row.id===previous))picker.value=previous;
+    if(saved||!form.dataset.dirty){
+      show();
+      if(saved)notice.textContent=saved.reset?'Paket ayarlarına dönüldü.':'Değişiklikler yayımlandı.';
+    }else if(Number(form.dataset.version)!==selected().revision)
+      notice.textContent='Sayfa başka bir oturumda değişti. Güncel ayarları yükle.';
+    picker.onchange=()=>{
+      if(form.dataset.dirty&&!confirm('Kaydedilmemiş değişiklikler bırakılsın mı?'))picker.value=form.dataset.path;
+      else show();
+    };
+    form.oninput=()=>{form.dataset.dirty='yes';notice.textContent='Henüz yayımlanmadı.';};
+    const command=()=>({command:'page',id:form.dataset.path,revision:Number(form.dataset.version)});
+    form.onsubmit=e=>{
+      e.preventDefault();
+      refresh({...command(),heading:$('pageHeading').value,intro:$('pageIntro').value,title:$('pageTitle').value,description:$('pageDescription').value,
+        name:$('menuLabel').value,rank:$('menuRank').valueAsNumber,visible:$('menuVisible').checked});
+    };
+    $('pageReset').onclick=()=>{
+      if(confirm('Bu sayfa için paket ayarları yeniden yayımlansın mı?'))refresh({...command(),reset:true});
+    };
+    $('pageReload').onclick=()=>{
+      if(form.dataset.dirty&&!confirm('Değişiklikleri bırakıp yayındaki ayarlar yüklensin mi?'))return;
+      form.dataset.dirty='';refresh();
+    };
+  }
   function accessPanel(data){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -2500,6 +2621,7 @@ function operatorUI(mountBlog){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
+      pagePanel(data.sitePages,body?.command==='page'?body:null);
       $('vatSettings').hidden=!data.vat;
       if(data.vat){
         const form=$('vatForm'),status=$('vatStatus');
@@ -2722,7 +2844,12 @@ function operatorUI(mountBlog){
       }
       filterStock();
       if(body?.command==='threshold')$('status').textContent='Uyarı sınırı kaydedildi.';
-    }catch(err){if(id===revision)$('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;}
+    }catch(err){
+      if(id===revision){
+        $('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;
+        if(body?.command==='page')$('pageNotice').textContent=$('status').textContent;
+      }
+    }
     finally{if(id===revision)$('panel').inert=$('login').inert=false;}
   }
   window.addEventListener('pagehide',()=>{forgetIssued();key='';});
@@ -2992,6 +3119,25 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #couponList span{margin-left:12px;color:#106458;font-weight:600}
 #inventory>p{margin-top:14px;color:#506264}
 [hidden]{display:none!important}
+#sitePages{background:#fff;border:1px solid #c8d6d3;border-radius:10px;padding:18px;margin:18px 0}
+#sitePages summary,#pageLink,#pageNotice{color:#07594e;font-weight:600}
+#sitePages label{display:block;font-weight:600;margin:14px 0}
+#sitePages :is(input:not([type=checkbox]),textarea,select){width:100%;display:block;margin-top:6px;font:inherit;font-weight:400}
+#sitePages textarea{padding:12px;border:1px solid #859b97;border-radius:6px;resize:vertical}
+#sitePages fieldset{border:0;border-top:1px solid #c8d6d3;min-width:0;padding:8px 0}
+#sitePages legend{padding-right:12px;font-weight:700}
+#sitePages .page-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+#sitePages .page-tools button{width:auto;margin:0}
+#sitePages #menuVisible{width:20px;height:20px;vertical-align:middle;margin:0 6px 0 0;accent-color:#07594e}
+#sitePages small{display:block}
+@media(min-width:760px){
+  #sitePages #menuSettings{display:grid;grid-template-columns:minmax(0,1fr) 100px auto;gap:0 20px;align-items:center}
+  #menuSettings small{grid-column:1/-1}
+  #pageSettings,#pageSettings fieldset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px}
+  #pageSettings fieldset,#pageSettings .page-tools,#pageNotice{grid-column:1/-1}
+}
+#sitePages button[type=button]{background:#edf4f2;color:#07594e}
+#sitePages :focus-visible{outline:3px solid #007d73;outline-offset:3px}
 #events{padding-inline-start:22px;max-height:46vh;overflow:auto}
 #events li{padding:10px 0;border-bottom:1px solid #c8d6d3}
 #activity summary{color:#106458;margin-bottom:14px}
@@ -3052,6 +3198,25 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <form id="ownerChange" method="post"><label>Mevcut parola<input id="oldPassword" type="password" required autocomplete="current-password"></label>
 <label>Yeni parola · en az 12 karakter<input id="newPassword" type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label>
 <button>Parolayı değiştir ve diğer oturumları kapat</button></form></details>
+<details id="sitePages" hidden><summary>Sayfalar ve menü</summary>
+<label>Sayfa seç<select id="pagePath"></select></label>
+<a id="pageLink" target="_blank" rel="noopener">Yayındaki sayfayı aç (yeni sekme)</a>
+<form id="pageSettings">
+<label>Kapak başlığı<input id="pageHeading" maxlength="180"></label>
+<label>Kapak açıklaması<textarea rows="3" id="pageIntro" maxlength="1200"></textarea></label>
+<fieldset><legend>Arama ve paylaşım</legend>
+<label>Sekme ve paylaşım başlığı<input id="pageTitle" maxlength="180" required></label>
+<label>Arama ve paylaşım açıklaması<textarea rows="3" id="pageDescription" maxlength="500"></textarea></label></fieldset>
+<fieldset id="menuSettings"><legend>Ana menü</legend>
+<label>Menü adı<input id="menuLabel" required maxlength="80"></label>
+<label>Sıra<input id="menuRank" required type="number" min="1" max="999"></label>
+<label><input type="checkbox" id="menuVisible"> Menüde göster</label>
+<small>Gizlenen sayfa bağlantıyla açılabilir. Eşit sıralarda paket sırası korunur.</small>
+</fieldset>
+<div class="page-tools"><button type="submit">Değişiklikleri yayımla</button>
+<button type="button" id="pageReload">Güncel ayarları yükle</button>
+<button type="button" id="pageReset">Paket ayarlarına dön</button></div>
+<p id="pageNotice" role="status"></p></form></details>
 <details id="access" hidden><summary>Görevli erişimleri</summary>
 <p><span id="operationsScope">İşletme görevlisi müşteri bilgilerini görebilir ve etkin hizmetlerdeki tüm kayıtları yönetebilir.</span> <span id="stockScope">Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarıyla çalışır.</span> Anahtarlar 30 gün geçerlidir.</p>
 <form id="grantForm"><label>Görevli adı<input id="staffName" required maxlength="80" autocomplete="off"></label>
@@ -3713,6 +3878,7 @@ function serverEntries(project){
   const entries=new Map(),config={...settings,brand:p.brand,holidays:holidays(settings),products:[],files:[]};
   delete config.exceptions;
   const files=fileNames(p);
+  config.sitePages=p.pages.map((q,i)=>({id:files[i],name:q.name,...metadata(p,q),heading:q.title,intro:q.description,visible:true,rank:i+1}));
   const posts=[];
   for(let [path,data] of siteEntries(p,posts)){
     if(files.includes(path)){
@@ -3801,9 +3967,9 @@ function serverEntries(project){
     config.blogPages=[...new Set(posts.map(item=>item.back.split('#')[0]))];
     config.blogStyle={brand:p.brand,font:p.font,color:p.color,url:p.url};
     entries.set('config.json',JSON.stringify(config,null,2));
-    blogSource='const esc='+esc.toString()+';\n'+[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
+    blogSource=[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
   }
-  entries.set('server.mjs',includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  entries.set('server.mjs','const esc='+esc.toString()+';\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data

@@ -306,3 +306,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Kapak düğmesi için ayrı yazı, zemin, kenar, gölge, klavye odağı, hareket ve geçiş süresi ayarları eklendi.
 
 - Ekip projesi, sipariş ve panel stoğu için gerçekten dolu dosya sisteminde veri bütünlüğü testi eklendi.
+
+- Sunuculu sitede sayfa metinleri, arama ve paylaşım bilgileri, menü adı, sırası ve görünürlüğü yönetim panelinden değiştirilebilir.

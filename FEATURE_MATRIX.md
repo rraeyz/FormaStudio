@@ -236,3 +236,7 @@ Kapak ve iletişim biçimleri ve varyantları üç tarayıcıda doğrulandı. Ba
 Kapak düğmesinin bağımsız görünümü, odak ve hareket tercihi üç tarayıcı ve dört çıktı türünde doğrulandı.
 
 Dosya sistemi doluluğu Docker tmpfs üzerinde doğrulandı. Fiziksel telefon depolaması test edilmedi.
+
+### Sunuculu sayfalar · Kısmen çalışıyor
+
+Mevcut sayfada kapak metni, SEO, paylaşım ve çok sayfalı menü ayarları doğrulandı. Yeni sayfa oluşturma ve sayfa adresi değişikliği Studio üzerinden yapılır.

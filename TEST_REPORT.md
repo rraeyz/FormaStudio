@@ -485,3 +485,7 @@ tests/fixtures/limited-db.mjs yalnızca test sürecinde geçici veritabanının 
 ### P0 · Dosya sistemi doluluğu
 
 bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden önce 8 MiB tmpfs üzerinde kullanılabilir blok sayısı sıfırdı. HTTP 507 sonrasında proje sürümü, sipariş sayısı, stok ve panel geçmişi korundu. Yer açıldıktan sonra integrity_check ve foreign_key_check geçti, aynı işlem başarıyla tekrarlandı. Bu koşuda SQLite sayfa sınırı kullanılmadı. Normal Node takımı ayrıca 446 testi geçti. Fiziksel telefon denenmedi.
+
+### Sayfalar ve menü
+
+447 Node testi geçti. tests/commerce.mjs yetki, geçersiz girişler, sürüm çakışması, menü sıralaması, görünürlük, özel karakterler, JSON-LD ve geçmişi sınadı. tests/page_settings.py Chromium, Firefox ve WebKit üzerinde 320–1920 piksel arası dokuz genişlikte panel ve ziyaretçi sayfasını kontrol etti. Farklı menü adına sahip ikinci paket aynı SQLite ile yeniden başlatıldı. Önce kayıtlı menü adı, sıfırlamadan sonra yeni paketteki ad görüldü.

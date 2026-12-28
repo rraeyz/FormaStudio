@@ -1,0 +1,79 @@
+"""Sunuculu sayfa ve menü ayarları, geri dönüş ve ekran genişlikleri."""
+import os
+import secrets
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright,expect
+from runtime import engine
+from store_fixture import export
+
+with TemporaryDirectory() as root,sync_playwright() as pw:
+    driver,options=engine(pw)
+    browser=driver.launch(**options)
+    subprocess.run(["node","-e",export,root,"pages"],check=True)
+    key=secrets.token_urlsafe(32)
+    env=dict(os.environ,PORT="0",FORMA_ADMIN_KEY=key,BIND_HOST="127.0.0.1",
+             PUBLIC_ORIGIN="",FORMA_DB=str(Path(root)/"test.sqlite"))
+    proc=subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
+    try:
+        url=proc.stdout.readline().strip()
+        admin=browser.new_page()
+        shop=browser.new_page(viewport={"width":390,"height":900})
+        errors=[]
+        for page in (admin,shop):
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.set_default_timeout(6000)
+        admin.goto(url+"/panel.html")
+        admin.get_by_label("Yönetim anahtarı").fill(key)
+        admin.get_by_text("Giriş yap",exact=True).click()
+        panel=admin.locator("#sitePages")
+        panel.locator("summary").click()
+        panel.get_by_role("combobox").select_option("atolye.html")
+        panel.get_by_label("Kapak başlığı").fill("Karaköy’de buluşalım")
+        panel.get_by_label("Kapak açıklaması").fill("Vapur iskelesinden beş dakika yürüyün.")
+        panel.get_by_label("Menü adı").fill("Bize ulaşın")
+        panel.get_by_label("Sekme ve paylaşım başlığı").fill("Atölyeye yol tarifi")
+        panel.get_by_label("Arama ve paylaşım açıklaması").fill("Hafta içi Karaköy’de buluşalım.")
+        panel.get_by_label("Menüde göster").uncheck()
+        def save():
+            panel.get_by_role("button",name="Değişiklikleri yayımla").click()
+            expect(panel.get_by_role("status")).to_have_text("Değişiklikler yayımlandı.")
+        save()
+        shop.goto(url+"/atolye.html")
+        expect(shop.locator("#intro h1")).to_have_text("Karaköy’de buluşalım")
+        expect(shop.locator("#intro .copy>p")).to_have_text("Vapur iskelesinden beş dakika yürüyün.")
+        expect(shop).to_have_title("Atölyeye yol tarifi")
+        expect(shop.locator('meta[name="twitter:description"]')).to_have_attribute("content","Hafta içi Karaköy’de buluşalım.")
+        expect(shop.locator('nav a[href="atolye.html"]')).to_have_count(0)
+        proc.terminate()
+        proc.wait(timeout=8)
+        subprocess.run(["node","-e",export,root,"pages","Yeni atölye"],check=True)
+        proc=subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
+        url=proc.stdout.readline().strip()
+        admin.goto(url+"/panel.html")
+        admin.get_by_label("Yönetim anahtarı").fill(key)
+        admin.get_by_text("Giriş yap",exact=True).click()
+        panel.locator("summary").click()
+        panel.get_by_role("combobox").select_option("atolye.html")
+        expect(panel.get_by_label("Menü adı")).to_have_value("Bize ulaşın")
+        panel.get_by_label("Menüde göster").check()
+        save()
+        shop.goto(url+"/")
+        expect(shop.locator('nav a[href="atolye.html"]')).to_have_text("Bize ulaşın")
+        for width in (320,360,390,430,768,1024,1280,1440,1920):
+            for tab in (admin,shop):
+                tab.set_viewport_size({"width":width,"height":950})
+                assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+            if width==1024 and os.getenv("FORMA_CAPTURE"):
+                panel.screenshot(path="/tmp/sayfa-ayarlari.png")
+        admin.once("dialog",lambda d:d.accept())
+        panel.get_by_role("button",name="Paket ayarlarına dön").click()
+        expect(panel.get_by_role("status")).to_have_text("Paket ayarlarına dönüldü.")
+        shop.reload()
+        expect(shop.locator('nav a[href="atolye.html"]')).to_have_text("Yeni atölye")
+        assert not errors,errors
+    finally:
+        proc.terminate()
+        proc.wait(timeout=8)
+        browser.close()

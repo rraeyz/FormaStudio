@@ -657,3 +657,44 @@ test('Bölüm biçimi düzenleyici olmadan sunuculu mağazada da sunulur',async 
   assert.match(html,/@media\(max-width:680px\)\{#part-1>h2\{font-size:25px\}/);
   assert.doesNotMatch(html,/section-inspector|sectionInspector\(/);
 });
+
+test('Panel sayfa ayarları yetki, sıralama, sürüm ve güvenli üst veri ile yayımlanır',async t=>{
+  const p=shop();
+  p.url='https://shop.example';
+  p.pages.push({...fresh(1).pages[0],slug:'atolye',name:'Atölye'});
+  p.pages.push({...fresh(2).pages[0],slug:'rehber',name:'Rehber'});
+  const {admin,url}=await launch(t,p);
+  const list=async()=> (await (await admin()).json()).sitePages;
+  const [home,second,third]=await list();
+  const patch={...third,command:'page',name:'İlk & son',rank:1,title:'Ev <b> & "$&"',description:'</script><img src=x>'};
+  for(const role of ['inventory','operations']){
+    const {issued}=await (await admin({command:'grant',name:'Deneme',role})).json();
+    assert.equal((await (await admin(undefined,issued)).json()).sitePages,undefined);
+    assert.equal((await admin(patch,issued)).status,403);
+  }
+  assert.equal((await admin({...patch,id:'panel.html'})).status,404);
+  for(const bad of [{rank:0},{visible:'yes'},{title:' '},{name:'x'.repeat(81)},{description:'x'.repeat(501)}])
+    assert.equal((await admin({...patch,...bad})).status,422);
+  assert.equal((await admin(patch)).status,200);
+  assert.equal((await admin(patch)).status,409);
+  assert.equal((await admin({...home,command:'page',visible:false})).status,200);
+  const html=async path=>(await fetch(url+'/'+path)).text();
+  const page=await html(third.id);
+  assert.ok(page.includes('<title>Ev &lt;b&gt; &amp; &quot;$&amp;&quot;</title>'));
+  assert.ok(page.includes('property="og:description" content="&lt;/script&gt;&lt;img src=x&gt;"'));
+  assert.ok(!page.includes('</script><img src=x>'));
+  const schema=JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.equal(schema.name,patch.title);
+  assert.equal(schema.description,patch.description);
+  for(const path of [home.id,second.id,third.id]){
+    const nav=(await html(path)).match(/<nav[^>]*>(.*?)<\/nav>/s)[1];
+    assert.ok(!nav.includes('href="index.html"'));
+    assert.ok(nav.includes('İlk &amp; son'));
+    assert.ok(nav.indexOf(third.id)<nav.indexOf(second.id));
+    assert.equal(nav.includes('aria-current="page"'),path!==home.id);
+  }
+  assert.equal((await admin({id:third.id,command:'page',revision:1,reset:true})).status,200);
+  assert.equal((await list())[2].title,third.title);
+  assert.equal((await admin(patch)).status,409);
+  assert.equal((await (await admin()).json()).activity[0].action,'page');
+});

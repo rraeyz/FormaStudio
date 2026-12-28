@@ -671,3 +671,13 @@ Bölümler sekmesinden **Kapak** veya **İletişim** bölümüne geç. **Bölüm
 **Bölümler → Kapak → Kapak düğmesi biçimi** altında yazı, zemin, degrade, kenar ve gölge ayarlarını yapabilirsin. Klavye odağında düz, kesikli veya çift renkli gösterge seçebilirsin. Üzerine gelince yükselme efekti, ziyaretçi hareket azaltmayı seçtiğinde devre dışı kalır. Telefon ve tablet ayarları ayrı saklanır. Kapak varyantını kaydettiğinde düğmenin biçimi de kaydedilir.
 
 ![Özelleştirilmiş kapak düğmesi](docs/kapak-dugmesi.png)
+
+### Sunuculu sitede sayfa ve menü yönetimi
+
+Site sahibi veya yönetici olarak **panel.html → Sayfalar ve menü** bölümünü aç. Sayfayı seç, kapak metinlerini ve arama sonuçlarıyla sosyal paylaşımlarda kullanılacak bilgileri düzenle. **Değişiklikleri yayımla** seçili sayfayı hemen günceller. **Yayındaki sayfayı aç** bağlantısından kontrol edebilirsin.
+
+Çok sayfalı sitede menü adını ve sırasını ayarlayabilirsin. Küçük sıra numaraları önce gelir. **Menüde göster** işaretini kaldırırsan sayfa doğrudan adresiyle açılmaya devam eder. Bu ayar erişimi kısıtlamaz. Tek sayfalı sitelerde bölüm bağlantıları korunur.
+
+Aynı adresi kullanarak paketi yenilediğinde panel değişiklikleri korunur. Bu nedenle farklı bir sayfa için eski adresi kullanmadan önce ayarlarını kontrol et. **Paket ayarlarına dön** seçili sayfanın panel değişikliklerini kaldırır. Başka bir yönetici aynı sayfayı değiştirmişse kendi metnini kopyalayıp **Güncel ayarları yükle** ile yeni sürümü incele.
+
+![Sayfalar ve menü](docs/sayfa-ayarlari.png)

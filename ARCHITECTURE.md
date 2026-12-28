@@ -305,3 +305,9 @@ Projedeki isteğe bağlı sectionVariants dizisi, tür ve Türkçe büyük/küç
 Kapak ve iletişim bölümleri de sectionStyle kullanır. engine.js başlık kurallarını kapakta .copy içindeki h1, iletişimde doğrudan h2 ile sınırlar. Bu iki bölümün varyant önizlemesi yalnız ilgili bölümü işler.
 
 Kapak bloğuna özgü actionStyle, bölümden bağımsız izin listesi ile cleanElementStyle üzerinden doğrulanır. Düğme stilleri doğrudan bağlantıya uygulanır. Hareket kuralları prefers-reduced-motion tercihine bağlıdır.
+
+### Sunuculu sayfa ayarları
+
+service.js içindeki publishedPages, config.json dosyasındaki yayımlanmış sayfaları temel alır. SQLite site_pages tablosunda dosya yolu, artan sürüm ve paketten ayrılan alanlar saklanır. Sıfırlamada sürüm ilerler. Panel komutu ve geçmiş kaydı aynı işlemde yazılır. Yalnız site sahibi ve yönetici okuyup değiştirebilir. Statik site paketi etkilenmez.
+
+Sunucu, istek sırasında blog işlemesinden sonra engine.js tarafından üretilen kapak, başlık, meta, JSON-LD ve ana menü işaretlemesini günceller. Bu işaretleme değiştiğinde tests/commerce.mjs ve tests/page_settings.py tekrar çalıştırılmalıdır. Menü görünürlüğü erişim yetkisi değildir.

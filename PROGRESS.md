@@ -452,3 +452,7 @@ editor.js, engine.js, model.js, tests/section_styles.py, tests/site.mjs, belgele
 ## P0 · Gerçek dosya sistemi doluluğu
 
 tests/capacity.sh, tests/fixtures/capacity.mjs, tests/commerce.mjs, tests/team.mjs, CI ve belgeler güncellendi. bash tests/capacity.sh (3 geçti), node --test test.mjs tests/*.mjs (446 geçti). Docker tmpfs alanı yalnız test için kullanılıyor. Uygulama dağıtımı değişmedi. Fiziksel mobil cihaz kontrolü açık. Sonraki adım sunuculu sitede sayfa başlığı ve menü ayarlarını editör olmadan yetkili panelden yönetmek.
+
+## P1 · Sunuculu site sayfaları
+
+service.js, tests/commerce.mjs, tests/store_fixture.py, tests/page_settings.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (447 geçti), tests/page_settings.py üç tarayıcıda, python3 avif/package.py ve ZIP kontrolü geçti. Ayarlar yayımlanmış dosya adresine bağlıdır. Yeni sayfa ekleme henüz Studio içinde. Sonraki adım sayfa panelinde kapak görseli seçimi ve alternatif metin yönetimi.
