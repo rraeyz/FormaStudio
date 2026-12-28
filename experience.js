@@ -850,3 +850,64 @@ function mountTabs(doc,onPanel){
     activate(0);
   }
 }
+
+// Yerleşik pencere desteği olmayan tarayıcılarda metin kartta okunmaya devam eder.
+function mountPanels(doc,native=false){
+  if(typeof doc.createElement('dialog').showModal!=='function')return;
+  if(native&&!('commandForElement' in doc.createElement('button')))return;
+  let index=0;
+  for(const card of doc.querySelectorAll('.module:is(.modal,.drawer) article[data-row]')){
+    const title=card.querySelector('h3'),copy=card.querySelector('p');
+    if(!title||!copy||card.querySelector('.read-more'))continue;
+    const trigger=doc.createElement('button');
+    trigger.className='read-more';trigger.type='button';
+    trigger.textContent='Ayrıntıları aç';
+    trigger.setAttribute('aria-label','Ayrıntıları aç · '+title.textContent);
+    trigger.setAttribute('aria-haspopup','dialog');
+    const content=[...card.children].slice([...card.children].indexOf(copy));
+    for(const node of content)node.hidden=true;
+    card.append(trigger);
+    const id='reading-'+(++index);
+    function prepare(){
+      const dialog=doc.createElement('dialog');
+      dialog.id=id;
+      dialog.className='reading-panel'+(card.closest('.drawer')?' side-panel':'');
+      const close=doc.createElement('button');
+      close.type='button';close.textContent='Kapat';close.autofocus=true;
+      const heading=doc.createElement('h2');
+      heading.id=id+'-title';heading.textContent=title.textContent;
+      dialog.setAttribute('aria-labelledby',heading.id);
+      dialog.append(close);
+      const tag=card.querySelector('small');
+      if(tag?.textContent)dialog.append(tag.cloneNode(true));
+      dialog.append(heading);
+      const image=card.querySelector('picture,img');
+      if(image)dialog.append(image.cloneNode(true));
+      for(const node of content){
+        const clone=node.cloneNode(true);
+        clone.hidden=false;
+        dialog.append(clone);
+      }
+      doc.body.append(dialog);
+      if(native){
+        close.setAttribute('commandfor',id);close.setAttribute('command','close');
+        return;
+      }
+      close.onclick=()=>dialog.close();
+      dialog.onclose=()=>{
+        dialog.remove();
+        if(trigger.isConnected)trigger.focus({preventScroll:true});
+      };
+      dialog.onclick=event=>{
+        if(event.target!==dialog)return;
+        const box=dialog.getBoundingClientRect();
+        if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();
+      };
+      dialog.showModal();
+    }
+    if(native){
+      prepare();
+      trigger.setAttribute('commandfor',id);trigger.setAttribute('command','show-modal');
+    }else trigger.onclick=prepare;
+  }
+}

@@ -279,3 +279,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Ürün arşivini açık sepet, favori, iptal sonrası stok ve yedekten dönüş ile doğrula.
 
 - [x] Kapak ve iletişim alt öğelerini varyant, yedek ve dört çıktı türünde denetle.
+
+- [x] Pencere ve çekmece bileşenlerinde klavye odağı, mobil görünüm, geri alma, kayıt ve bağımsız yayın testi.

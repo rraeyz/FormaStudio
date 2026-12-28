@@ -243,6 +243,7 @@ function refresh(sync=true,reset=false){
       renderCardDraft?.();
       resizeNavigation=previewNavigation(doc);
       if(doc.querySelector('.module.tabs'))previewTabs(doc);
+      if(doc.querySelector('.module:is(.modal,.drawer)'))mountPanels(doc,frame.hasAttribute('data-parent-input'));
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.stay'))mountStay(doc);
@@ -700,6 +701,7 @@ function blockPanel(p,q){
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
+    modal:['Üst bilgi','Pencere başlığı','Pencere metni'],drawer:['Üst bilgi','Çekmece başlığı','Çekmece metni'],
     tabs:['Üst bilgi','Sekme başlığı','İçerik'],timeline:['Tarih veya aşama','Başlık','Açıklama'],
     schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
     faq:['Kategori','Soru','Yanıt'],courses:['Hafta','Ders'],prices:['Fiyat','Paket'],
@@ -1719,10 +1721,20 @@ function sectionFrame(label,item){
   let html=render({...current(),pages:[q]},0,true,'off').replace('</head>',
     '<style>body>:not(main)'+hidden+'{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
-  if(item.kind==='tabs'){
+  if(['tabs','modal','drawer'].includes(item.kind)){
     const sample=document.implementation.createHTMLDocument('');
     sample.documentElement.innerHTML=html;
-    mountTabs(sample);
+    if(item.kind==='tabs')mountTabs(sample);
+    else{
+      mountPanels(sample,true);
+      if(sample.querySelector('.read-more')){
+        sample.querySelector('main').removeAttribute('inert');
+        for(const link of sample.querySelectorAll('a'))link.removeAttribute('href');
+        const style=sample.createElement('style');
+        style.textContent='main .read-more{pointer-events:auto}body>dialog.reading-panel[open]{display:block!important}';
+        sample.head.append(style);
+      }
+    }
     html='<!doctype html>'+sample.documentElement.outerHTML;
   }
   frame.srcdoc=html;

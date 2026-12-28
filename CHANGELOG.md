@@ -332,3 +332,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Panelden eklenen ürünler sipariş ve stok kayıtları korunarak arşivlenip yeniden yayımlanabilir.
 
 - Kapak üst yazısı, görseli, açıklaması, adres ve iletişim bağlantıları için ekran aralığına göre bağımsız biçim ayarları eklendi.
+
+- Bileşen kütüphanesine klavye destekli ayrıntı penceresi ve yan çekmece eklendi.

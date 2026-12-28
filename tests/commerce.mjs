@@ -966,3 +966,14 @@ test('Arşivlenen panel ürünü eski sepette satılamaz, iptal stoğu ve geri y
   assert.equal((await send(basket)).status,201);
   assert.equal(await units(),2);
 });
+
+test('Sunuculu site ayrıntı pencerelerini bağımsız betikle sunar',async t=>{
+  const p=shop();
+  p.pages[0].blocks.push(block('modal'),block('drawer'));
+  const {url}=await launch(t,p);
+  assert.match(await (await fetch(url)).text(),/src="panels.js"/);
+  const script=await fetch(url+'/panels.js');
+  assert.equal(script.status,200);
+  assert.match(script.headers.get('content-type'),/javascript/);
+  assert.match(await script.text(),/showModal/);
+});

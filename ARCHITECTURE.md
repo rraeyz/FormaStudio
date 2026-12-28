@@ -349,3 +349,7 @@ Panelden eklenen ürünler için product_copy içindeki archived bayrağı ve re
 ## Kapak ve iletişim öğelerinin biçimi
 
 model.js içinde styling, kapak üst yazısı için tagStyle, görsel için visualStyle, açıklama ve adres için copyStyle, iletişim bağlantıları için linkStyle alanlarını yalnız uygun bölüm türünde tutar. Boş alanlar eski projelere eklenmez. Adlandırılmış bölüm varyantı uygulanırken önceki alt öğe ayarları temizlenir. engine.js aynı doğrulamayı önizleme ve dışa aktarım için kullanır.
+
+## Ayrıntı pencereleri
+
+modal ve drawer mevcut satır modelini kullanır. Metin önce normal makale içinde oluşturulur. mountPanels yalnız desteklenen tarayıcılarda düğme ve yerleşik dialog ekler. Korumalı önizleme çerçevesinde olay dinleyicileri çalışmadığında yerleşik commandfor komutları kullanılır. Bu komutlar yoksa metin açık kalır. Görünür kartı olan sayfalarda tek HTML içine kod gömülür, diğer yayın paketlerine panels.js eklenir.

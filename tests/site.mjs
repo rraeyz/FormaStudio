@@ -809,3 +809,17 @@ test('Üst yazı ve görsel biçimleri kapakla sınırlıdır, ekran aralıklar�
   assert.ok(html.includes('#content>#intro>.copy>small{'));
   assert.ok(html.includes('--photo-gray:0%'));
 });
+
+test('Pencere ve çekmece betiği yalnızca görünür kartlı çıktılara katılır',()=>{
+  const p=fresh(7);
+  assert.ok(!siteEntries(p).has('panels.js'));
+  const modal=block('modal'),drawer=block('drawer');
+  p.pages[0].blocks.splice(1,0,modal,drawer);
+  assert.ok(render(verifyProject(p)).includes('mountPanels'));
+  const entries=siteEntries(p);
+  assert.ok(entries.has('panels.js'));
+  assert.equal(entries.get('index.html').split('src="panels.js"').length,2);
+  for(const card of [...modal.rows,...drawer.rows])card.hidden=true;
+  assert.ok(!siteEntries(p).has('panels.js'));
+  assert.ok(!render(p).includes('Tornada ilk gün'));
+});

@@ -23,7 +23,7 @@ const kinds = {
   portfolio:'Proje galerisi', articles:'Yazılar', courses:'Ders planı', shop:'Ürün vitrini',
   story:'Metin ve fotoğraf', faq:'Sık sorulan sorular', prices:'Fiyat paketleri',
   quotes:'Müşteri yorumları', stats:'Rakamlar', team:'Ekip', contact:'İletişim',
-  tabs:'Sekmeler',timeline:'Zaman çizelgesi'
+  tabs:'Sekmeler',timeline:'Zaman çizelgesi',modal:'Ayrıntı penceresi',drawer:'Yan çekmece'
 };
 const sectors=['schedule','menu','features','portfolio','articles','features','courses','shop'];
 const typefaces={auto:'Düzene uygun',sans:'Modern',serif:'Klasik',mono:'Teknik'};
@@ -56,6 +56,14 @@ function sampleRow(kind,values,index){
   return item;
 }
 function block(kind){
+  if(kind==='modal')return {kind,title:'Atölye buluşmaları',rows:[
+    ['Cumartesi · 11.00','Tornada ilk gün','Çömlekçi çarkını birlikte tanıyıp ilk kaseni şekillendir. İki saatlik derste önlük ve tüm malzemeler atölyeden.'],
+    ['Pazar · 14.00','Sır denemeleri','Hazır karo üzerinde üç farklı sırın fırında nasıl değiştiğini keşfet. Pişen örnekleri ertesi hafta atölyeden alabilirsin.']
+  ].map(row)};
+  if(kind==='drawer')return {kind,title:'Sipariş rehberi',rows:[
+    ['01','Teslimat ve paketleme','Her parçayı ayrı sarıyor, kutudaki boşlukları geri dönüştürülmüş kâğıtla dolduruyoruz. Hazır ürünler üç iş günü içinde kargoya verilir.'],
+    ['02','Bakım önerileri','Sırlı yüzeyleri yumuşak bir süngerle yıka. Fırından çıkan sıcak seramiği soğuk bir yüzeye doğrudan koyma.']
+  ].map(row)};
   if(kind==='tabs')return {kind,title:'Atölye ziyareti',rows:[
     ['Salı – Cumartesi','Ziyaret','Karaköy’deki atölyemiz 11.00 ile 18.00 arasında açık. Son giriş 17.30’da.'],
     ['90 dakika','Çalışma masası','Kendi kupanı şekillendir. Kil, sır ve iki fırınlama katılım ücretine dahil.'],

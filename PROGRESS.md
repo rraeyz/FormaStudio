@@ -504,3 +504,7 @@ service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, belge
 ## P2 · Kapak görseli ve metin biçimleri
 
 model.js, engine.js, editor.js, studio.css, tests/site.mjs, tests/section_styles.py, docs/kapak görselleri, belgeler ve dağıtımlar güncellendi. Ortak denetçi tür bazında doğrulanmış alanları gösterir. node avif/build.mjs, node --test test.mjs tests/*.mjs (459 geçti) ve tests/section_styles.py üç tarayıcıda başarılı. İletişim bağlantıları tek biçimi paylaşır. Sonraki adım P3 kitaplığına klavye destekli ayrıntı penceresi ve yan çekmece eklemek.
+
+## P3 · Ayrıntı penceresi ve yan çekmece
+
+model.js, editor.js, engine.js, experience.js, export.js, tests/site.mjs, tests/commerce.mjs, tests/panels.py, iş akışı, belgeler, ekran görüntüleri ve paketler güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (461 geçti) ve tests/panels.py üç tarayıcıda başarılı. Betik yalnız görünür kartlar için paketlenir. Bazı eski tarayıcılarda korumalı önizleme metni doğrudan gösterir. Sonraki adım çok sayfalı sitelerde bölümlere ayrılmış, klavyeyle gezilebilir geniş menü seçeneği.

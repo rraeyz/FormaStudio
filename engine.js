@@ -241,6 +241,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const panels=q.blocks.some(b=>['modal','drawer'].includes(b.kind)&&b.rows.some(r=>!r.hidden));
+  const panelScript=!panels||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="panels.js" defer></script>':
+    '<script type="module">('+mountPanels.toString()+')(document);</script>';
   const tabs=q.blocks.some(b=>b.kind==='tabs'&&b.rows.filter(r=>!r.hidden).length>1);
   const tabScript=!tabs||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="tabs.js" defer></script>':
     '<script type="module">('+mountTabs.toString()+')(document);</script>';
@@ -536,6 +539,22 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${panels?`
+.module:is(.modal,.drawer) article>[hidden]{display:none!important}
+.read-more,.reading-panel button{font:600 15px/1.4 system-ui;min-height:44px;padding:10px 18px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.read-more{margin-top:18px}
+.read-more:after{content:' →'}
+.read-more:focus-visible,.reading-panel :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+html:has(.reading-panel[open]){overflow:hidden}
+dialog.reading-panel{box-sizing:border-box;position:fixed;inset:0;width:min(570px,94vw);max-width:none;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;margin:auto;padding:clamp(22px,4vw,48px);border:0;border-radius:14px;background:var(--paper,#fff);color:var(--fg,#171c21);box-shadow:0 28px 80px #0003}
+dialog.reading-panel::backdrop{background:#101820a8}
+dialog.reading-panel.side-panel{margin:0 0 0 auto;width:min(480px,100vw);height:100%;max-height:100%;border-radius:0}
+.reading-panel button{display:block;margin:0 0 28px auto}
+.reading-panel h2{font:inherit;font-size:clamp(28px,4vw,46px);line-height:1.1;letter-spacing:-.035em;margin:12px 0 22px}
+.reading-panel p{max-width:none;opacity:1;line-height:1.65}
+.reading-panel img{display:block;width:100%;max-height:35vh;object-fit:cover}
+.reading-panel a{display:inline-block;text-decoration:underline;padding-block:12px}
+`:''}
 ${tabs?`
 .module.tabs .tab-strip{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #8886;margin:0 0 24px}
 .module.tabs .tab-strip>*{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;min-height:46px;max-width:100%;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
@@ -627,5 +646,5 @@ header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outlin
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}</body></html>`;
+<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}</body></html>`;
 }

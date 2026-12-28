@@ -732,7 +732,7 @@ const kinds = {
   portfolio:'Proje galerisi', articles:'Yazılar', courses:'Ders planı', shop:'Ürün vitrini',
   story:'Metin ve fotoğraf', faq:'Sık sorulan sorular', prices:'Fiyat paketleri',
   quotes:'Müşteri yorumları', stats:'Rakamlar', team:'Ekip', contact:'İletişim',
-  tabs:'Sekmeler',timeline:'Zaman çizelgesi'
+  tabs:'Sekmeler',timeline:'Zaman çizelgesi',modal:'Ayrıntı penceresi',drawer:'Yan çekmece'
 };
 const sectors=['schedule','menu','features','portfolio','articles','features','courses','shop'];
 const typefaces={auto:'Düzene uygun',sans:'Modern',serif:'Klasik',mono:'Teknik'};
@@ -765,6 +765,14 @@ function sampleRow(kind,values,index){
   return item;
 }
 function block(kind){
+  if(kind==='modal')return {kind,title:'Atölye buluşmaları',rows:[
+    ['Cumartesi · 11.00','Tornada ilk gün','Çömlekçi çarkını birlikte tanıyıp ilk kaseni şekillendir. İki saatlik derste önlük ve tüm malzemeler atölyeden.'],
+    ['Pazar · 14.00','Sır denemeleri','Hazır karo üzerinde üç farklı sırın fırında nasıl değiştiğini keşfet. Pişen örnekleri ertesi hafta atölyeden alabilirsin.']
+  ].map(row)};
+  if(kind==='drawer')return {kind,title:'Sipariş rehberi',rows:[
+    ['01','Teslimat ve paketleme','Her parçayı ayrı sarıyor, kutudaki boşlukları geri dönüştürülmüş kâğıtla dolduruyoruz. Hazır ürünler üç iş günü içinde kargoya verilir.'],
+    ['02','Bakım önerileri','Sırlı yüzeyleri yumuşak bir süngerle yıka. Fırından çıkan sıcak seramiği soğuk bir yüzeye doğrudan koyma.']
+  ].map(row)};
   if(kind==='tabs')return {kind,title:'Atölye ziyareti',rows:[
     ['Salı – Cumartesi','Ziyaret','Karaköy’deki atölyemiz 11.00 ile 18.00 arasında açık. Son giriş 17.30’da.'],
     ['90 dakika','Çalışma masası','Kendi kupanı şekillendir. Kil, sır ve iki fırınlama katılım ücretine dahil.'],
@@ -3223,6 +3231,67 @@ function mountTabs(doc,onPanel){
   }
 }
 
+// Yerleşik pencere desteği olmayan tarayıcılarda metin kartta okunmaya devam eder.
+function mountPanels(doc,native=false){
+  if(typeof doc.createElement('dialog').showModal!=='function')return;
+  if(native&&!('commandForElement' in doc.createElement('button')))return;
+  let index=0;
+  for(const card of doc.querySelectorAll('.module:is(.modal,.drawer) article[data-row]')){
+    const title=card.querySelector('h3'),copy=card.querySelector('p');
+    if(!title||!copy||card.querySelector('.read-more'))continue;
+    const trigger=doc.createElement('button');
+    trigger.className='read-more';trigger.type='button';
+    trigger.textContent='Ayrıntıları aç';
+    trigger.setAttribute('aria-label','Ayrıntıları aç · '+title.textContent);
+    trigger.setAttribute('aria-haspopup','dialog');
+    const content=[...card.children].slice([...card.children].indexOf(copy));
+    for(const node of content)node.hidden=true;
+    card.append(trigger);
+    const id='reading-'+(++index);
+    function prepare(){
+      const dialog=doc.createElement('dialog');
+      dialog.id=id;
+      dialog.className='reading-panel'+(card.closest('.drawer')?' side-panel':'');
+      const close=doc.createElement('button');
+      close.type='button';close.textContent='Kapat';close.autofocus=true;
+      const heading=doc.createElement('h2');
+      heading.id=id+'-title';heading.textContent=title.textContent;
+      dialog.setAttribute('aria-labelledby',heading.id);
+      dialog.append(close);
+      const tag=card.querySelector('small');
+      if(tag?.textContent)dialog.append(tag.cloneNode(true));
+      dialog.append(heading);
+      const image=card.querySelector('picture,img');
+      if(image)dialog.append(image.cloneNode(true));
+      for(const node of content){
+        const clone=node.cloneNode(true);
+        clone.hidden=false;
+        dialog.append(clone);
+      }
+      doc.body.append(dialog);
+      if(native){
+        close.setAttribute('commandfor',id);close.setAttribute('command','close');
+        return;
+      }
+      close.onclick=()=>dialog.close();
+      dialog.onclose=()=>{
+        dialog.remove();
+        if(trigger.isConnected)trigger.focus({preventScroll:true});
+      };
+      dialog.onclick=event=>{
+        if(event.target!==dialog)return;
+        const box=dialog.getBoundingClientRect();
+        if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();
+      };
+      dialog.showModal();
+    }
+    if(native){
+      prepare();
+      trigger.setAttribute('commandfor',id);trigger.setAttribute('command','show-modal');
+    }else trigger.onclick=prepare;
+  }
+}
+
 ;
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
@@ -3467,6 +3536,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const panels=q.blocks.some(b=>['modal','drawer'].includes(b.kind)&&b.rows.some(r=>!r.hidden));
+  const panelScript=!panels||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="panels.js" defer><\/script>':
+    '<script type="module">('+mountPanels.toString()+')(document);<\/script>';
   const tabs=q.blocks.some(b=>b.kind==='tabs'&&b.rows.filter(r=>!r.hidden).length>1);
   const tabScript=!tabs||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="tabs.js" defer><\/script>':
     '<script type="module">('+mountTabs.toString()+')(document);<\/script>';
@@ -3762,6 +3834,22 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
 }
 ${enhanced?themeCSS(opts)+toolsCSS:''}
 ${edition?compositionCSS:''}
+${panels?`
+.module:is(.modal,.drawer) article>[hidden]{display:none!important}
+.read-more,.reading-panel button{font:600 15px/1.4 system-ui;min-height:44px;padding:10px 18px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.read-more{margin-top:18px}
+.read-more:after{content:' →'}
+.read-more:focus-visible,.reading-panel :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+html:has(.reading-panel[open]){overflow:hidden}
+dialog.reading-panel{box-sizing:border-box;position:fixed;inset:0;width:min(570px,94vw);max-width:none;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;margin:auto;padding:clamp(22px,4vw,48px);border:0;border-radius:14px;background:var(--paper,#fff);color:var(--fg,#171c21);box-shadow:0 28px 80px #0003}
+dialog.reading-panel::backdrop{background:#101820a8}
+dialog.reading-panel.side-panel{margin:0 0 0 auto;width:min(480px,100vw);height:100%;max-height:100%;border-radius:0}
+.reading-panel button{display:block;margin:0 0 28px auto}
+.reading-panel h2{font:inherit;font-size:clamp(28px,4vw,46px);line-height:1.1;letter-spacing:-.035em;margin:12px 0 22px}
+.reading-panel p{max-width:none;opacity:1;line-height:1.65}
+.reading-panel img{display:block;width:100%;max-height:35vh;object-fit:cover}
+.reading-panel a{display:inline-block;text-decoration:underline;padding-block:12px}
+`:''}
 ${tabs?`
 .module.tabs .tab-strip{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #8886;margin:0 0 24px}
 .module.tabs .tab-strip>*{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;min-height:46px;max-width:100%;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
@@ -3853,7 +3941,7 @@ header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outlin
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}</body></html>`;
+<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}</body></html>`;
 }
 
 ;
@@ -3961,6 +4049,7 @@ function siteEntries(project,posts,assets=new Map()){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
+    if(html.includes('<script src="panels.js" defer>'))entries.set('panels.js','('+mountPanels.toString()+')(document);');
     if(html.includes('<script src="tabs.js" defer>'))entries.set('tabs.js','('+mountTabs.toString()+')(document);');
     if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags,p.pages.some(page=>page.blocks.some(hasRecordSearch))));
     entries.set(file,html);
@@ -3996,9 +4085,9 @@ function sourceEntries(project){
       }
       return '<link href="'+styles.get(css)+'" rel="stylesheet">';
     });
-    entries.set(name,html.replace(/<script src="(experience|tabs)\.js" defer>/g,'<script src="js/$1.js" defer>'));
+    entries.set(name,html.replace(/<script src="(experience|tabs|panels)\.js" defer>/g,'<script src="js/$1.js" defer>'));
   }
-  for(const path of ['experience.js','tabs.js'])if(entries.has(path)){
+  for(const path of ['experience.js','tabs.js','panels.js'])if(entries.has(path)){
     entries.set('js/'+path,entries.get(path));entries.delete(path);
   }
   if(!entries.has('404.html')){
@@ -11367,6 +11456,7 @@ function refresh(sync=true,reset=false){
       renderCardDraft?.();
       resizeNavigation=previewNavigation(doc);
       if(doc.querySelector('.module.tabs'))previewTabs(doc);
+      if(doc.querySelector('.module:is(.modal,.drawer)'))mountPanels(doc,frame.hasAttribute('data-parent-input'));
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.stay'))mountStay(doc);
@@ -11824,6 +11914,7 @@ function blockPanel(p,q){
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
   const labels={
+    modal:['Üst bilgi','Pencere başlığı','Pencere metni'],drawer:['Üst bilgi','Çekmece başlığı','Çekmece metni'],
     tabs:['Üst bilgi','Sekme başlığı','İçerik'],timeline:['Tarih veya aşama','Başlık','Açıklama'],
     schedule:['Saat','Etkinlik'],menu:['Fiyat','Yemek'],shop:['Fiyat','Ürün'],
     faq:['Kategori','Soru','Yanıt'],courses:['Hafta','Ders'],prices:['Fiyat','Paket'],
@@ -12843,10 +12934,20 @@ function sectionFrame(label,item){
   let html=render({...current(),pages:[q]},0,true,'off').replace('</head>',
     '<style>body>:not(main)'+hidden+'{display:none!important}main{pointer-events:none}</style></head>')
     .replace('<main id="content"','<main inert id="content"');
-  if(item.kind==='tabs'){
+  if(['tabs','modal','drawer'].includes(item.kind)){
     const sample=document.implementation.createHTMLDocument('');
     sample.documentElement.innerHTML=html;
-    mountTabs(sample);
+    if(item.kind==='tabs')mountTabs(sample);
+    else{
+      mountPanels(sample,true);
+      if(sample.querySelector('.read-more')){
+        sample.querySelector('main').removeAttribute('inert');
+        for(const link of sample.querySelectorAll('a'))link.removeAttribute('href');
+        const style=sample.createElement('style');
+        style.textContent='main .read-more{pointer-events:auto}body>dialog.reading-panel[open]{display:block!important}';
+        sample.head.append(style);
+      }
+    }
     html='<!doctype html>'+sample.documentElement.outerHTML;
   }
   frame.srcdoc=html;

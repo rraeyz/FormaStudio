@@ -755,3 +755,11 @@ Yeni ürün otomatik seçilir. Görselleri ve teknik özellikleri düzenleyip ya
 ### Ürünü arşivleme
 
 **Ürün bilgileri ve fiyatlar** bölümünde panelden oluşturduğunuz ürünü seçin. **Ürünü arşivle** işlemi kartı vitrinden kaldırır. Açık sepetten satış yapılamaz. Stok ve önceki siparişler korunur. Bir sipariş iptal edilirse stok arşivde de güncellenir. Ürünü tekrar göstermek için listede **Arşiv** etiketiyle bulun ve **Ürünü yeniden yayımla** düğmesini kullanın. Studio paketindeki kartlar Studio üzerinden yönetilir.
+
+## Ayrıntı penceresi ve yan çekmece
+
+**Bölümler → Bileşen kütüphanesi → İçerik** bölümünde **Ayrıntı penceresi** veya **Yan çekmece** seç. Her kartın üst bilgisini, başlığını ve metnini değiştir. İstersen fotoğraf ve bağlantı ekle. Pencere ekranın ortasında açılır. Çekmece sağ kenarda yer alır ve dar ekranda genişliğin tamamını kullanır.
+
+Yayımlanan sitede **Ayrıntıları aç** düğmesiyle içeriği görüntüleyebilirsin. Esc veya **Kapat** odağı ilgili karta geri taşır. JavaScript kapalıysa metin doğrudan kartta görünür.
+
+[Bilgisayarda pencere](docs/modal.png) · [Telefonda çekmece](docs/drawer.png)

@@ -540,3 +540,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ## Kapak ve iletişim alt öğeleri
 
 `node --test test.mjs tests/*.mjs` ile 459 test geçti. tests/section_styles.py Chromium, Firefox ve WebKit üzerinde varyant, otomatik kayıt, yedek içe aktarma ve dört çıktı türünde 12 genişliği doğruladı. Kapak önizlemesi ve biçim paneli Chromium görüntüleri incelendi. Üst yazı ve görsel alanları eklenmeden önceki ara sürümde Chromium tests/browser.py ile tests/layouts.py geçti (792 genişlik kontrolü).
+
+## Ayrıntı penceresi ve yan çekmece
+
+`node --test test.mjs tests/*.mjs` ile 461 test geçti. tests/panels.py Chromium, Firefox ve WebKit üzerinde geçti. Kütüphane, önizleme, geri alma, yineleme, kaydetme, yenileme, Enter, Esc, kapat düğmesi, odak dönüşü, dokuz genişlik ve JavaScript kapalıyken içeriğin okunması denetlendi. WebKit korumalı tuvalinde yerleşik açma ve kapatma komutlarıyla sorun giderildi. 1280 ve 390 piksel görüntüleri incelendi.

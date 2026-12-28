@@ -89,7 +89,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 ## P3 · Tasarım
 - [x] İçerikten bağımsız tasarım favorileri ve kilitleri koruyan önizleme.
 
-- [x] Sekmeler ve zaman çizelgesi, klavye ve dışa aktarım.
+- [x] Sekmeler, zaman çizelgesi, ayrıntı penceresi ve yan çekmece için klavye ve dışa aktarım.
 - [x] Fotoğrafçılık için üç kompozisyon ve klavye destekli galeri.
 - [x] Konaklama için üç başlangıç ve e-posta taslağı.
 - [x] Klinik için üç başlangıç ve sunuculu randevu akışı.
@@ -154,7 +154,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Son sürümde rol geçişlerinin toplu regresyonu |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Yeni bileşenlerde alt öğe denetimleri ve tüm çıktı türlerinde eşdeğerlik |
 | 9 · Tasarım | 24 sektör, üçer başlangıç ve tasarım favorileri | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri |
-| 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
+| 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler, zaman çizelgesi, pencere ve çekmece | Mega menü ve bülten için klavye, mobil ve bağımsız çıktı testi |
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri | uzak sunucuda yedek yönetimi |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
 | 14 · CMS | Özel alan, bölüm kaynağı, ayrıntı sayfası ve zamanlanmış blog | Panelden dinamik koleksiyon ve şema değişikliği, oda müsaitliği ve sektöre özgü kapasite sınırları |

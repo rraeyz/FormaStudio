@@ -258,3 +258,5 @@ Panelden SQLite yedeği alma yerel başlatıcı ve site sahibiyle doğrulandı. 
 **Panel ürünü arşivi — çalışıyor ve doğrulandı.** Site sahibi ve yönetici arşivleyebilir. Eski sepetten satış engellenir. Paket ürünlerinde bu işlem kapalıdır.
 
 **Kapak ve iletişim öğeleri — çalışıyor ve doğrulandı.** Üst yazı, açıklama, görsel, adres ve iletişim bağlantılarının ayrı biçimleri varyantlara ve dört yayın paketine taşınır.
+
+**Ayrıntı penceresi ve yan çekmece — çalışıyor ve doğrulandı.** HTML, statik ZIP ve kaynak paketinde üç tarayıcıda klavye kontrolü yapıldı. Sunuculu pakette betiğin HTTP yanıtı doğrulandı.
