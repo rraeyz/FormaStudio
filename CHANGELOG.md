@@ -362,3 +362,7 @@ Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve ipta
 ## P5 · 3B ürün görüntüleyicisi
 
 Ürün kartlarına yerel GLB ve glTF 2.0 modelleri eklenebilir. Döndürme, eğim, yakınlaştırma ve klavye desteği dört çıktıda çalışır. Görünür model içermeyen paketlere Three.js eklenmez.
+
+## P5 · Etkileşim betiği
+
+Kullanılmayan mağaza, galeri ve hareket kodu çıktılardan ayrıldı. Hareket azaltmayı açık bir sayfada etkinleştirdiğinizde giriş animasyonu, kart eğimi ve paralaks durur.

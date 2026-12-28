@@ -850,3 +850,24 @@ test('Bülten betiği yalnız görünür formda yer alır ve statik sitede sunuc
   news.rows[0].hidden=true;
   assert.ok(!siteEntries(p).has('newsletter.js'));
 });
+
+test('Etkileşim betiği sadece gereken modülleri ve çok sayfada ortak bağımlılıkları içerir',()=>{
+  const project=fresh(0);
+  const size=key=>siteEntries({...project,effects:{[key]:true}}).get('experience.js')||'';
+  for(const key of ['cursor','gradient','quick'])assert.equal(size(key),'');
+  assert.match(size('theme'),/function mountTheme/);
+  assert.doesNotMatch(render({...project,effects:{theme:true}}),/@keyframes aurora|\.product-dialog\{width:/);
+  assert.ok(Buffer.byteLength(size('theme'))<500);
+  assert.doesNotMatch(size('menu'),/mountStore|mountMotion|mountGallery/);
+  assert.doesNotMatch(size('motion'),/mountStore|mountNavigation|mountTheme/);
+  assert.doesNotMatch(render({...project,effects:{gradient:true}}),/<script src="experience.js"|function mountExperience/);
+  const shop=fresh(7).pages[0];
+  shop.name='Butik';shop.slug='butik';
+  project.pages.push(shop);
+  project.effects={quick:true,theme:true};
+  const files=siteEntries(project);
+  assert.match(files.get('experience.js'),/function mountStore/);
+  assert.match(files.get('experience.js'),/function mountTheme/);
+  assert.doesNotMatch(render(project,0),/function mountStore/);
+  assert.match(render(project,1),/function mountStore/);
+});

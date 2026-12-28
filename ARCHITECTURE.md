@@ -389,3 +389,7 @@ model.js, ürünün model3d alanında en fazla 2 MiB boyutunda dosyanın Base64 
 Three.js 0.188.0 ve GLTFLoader birlikte seçildi. Kendi WebGL çizicisini yazma maliyeti, OGL yükleyicisinde malzemeleri ayrıca yorumlama ihtiyacı ve model-viewer bileşeninin ek özellikleri değerlendirildi. viewer/view.js içinde isteğe bağlı WebGL 2 çizimi ve sınırlı yazılımsal görünüm bulunur. Dosya aktarımı ve çalışma anında CDN gerekmez. WebGL kaynakları pencere kapanınca bırakılır.
 
 Görüntüleyici kaynaklarını değiştirirseniz önce viewer dizininde npm ci ve npm run build çalıştırın. modelviewer.js depoda derlenmiş olarak bulunur. Ardından kökte node avif/build.mjs ve python3 avif/package.py çalıştırın. Taşınabilir editör 640.735 baytlık görüntüleyiciyi çevrimdışı kullanım için taşır. HTML çıktısı sadece görünür modeli olan sayfada betiği içerir. ZIP ve sunucu paketleri aynı product-view.js dosyasını paylaşır. Kaynak paketinde dosya js klasöründedir.
+
+## Etkileşim betiği
+
+experienceParts, proje seçenekleri ile bölüm içeriğinden gereken işlevleri seçer. Tek HTML için yalnız o sayfanın, ZIP paketleri için tüm sayfaların ortak işlevleri alınır. Sadece CSS gerektiren seçenekler betik oluşturmaz. Mağaza ve kapak galerisi aynı görsel kopyalama yardımcısını paylaşır. Sistem hareket tercihi değişince gözlemci, kaydırma ve işaretçi olayları yeniden düzenlenir.

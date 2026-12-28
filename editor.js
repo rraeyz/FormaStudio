@@ -249,7 +249,7 @@ function refresh(sync=true,reset=false){
       if(doc.querySelector('form.bulletin'))mountNewsletters(doc,true);
       if(doc.querySelector('template[data-model]'))mountModels(doc,frame.hasAttribute('data-parent-input'));
       if(doc.querySelector('form.stay'))mountStay(doc);
-      if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin],[data-variant]'))mountExperience(doc,(card,reveal)=>variantActions.set(card,reveal));
+      if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin],[data-variant]'))mountExperience(doc,experienceParts(experience(p),sheet().blocks,true),(card,reveal)=>variantActions.set(card,reveal));
       paintLayers(doc);
       frame.contentWindow.scrollTo(0,scroll);
       doc.addEventListener('click',e=>{

@@ -123,7 +123,9 @@ function siteEntries(project,posts,assets=new Map(),records){
     if(html.includes('<script src="newsletter.js" defer>'))entries.set('newsletter.js','('+mountNewsletters.toString()+')(document);');
     if(html.includes('<script src="panels.js" defer>'))entries.set('panels.js','('+mountPanels.toString()+')(document);');
     if(html.includes('<script src="tabs.js" defer>'))entries.set('tabs.js','('+mountTabs.toString()+')(document);');
-    if(html.includes('<script src="experience.js" defer>'))entries.set('experience.js',experienceScript(experience(p).flags,p.pages.some(page=>page.blocks.some(hasRecordSearch))));
+    if(!entries.has('experience.js')&&html.includes('<script src="experience.js" defer>')){
+      entries.set('experience.js',experienceScript(experienceParts(experience(p),p.pages.flatMap(q=>q.blocks))));
+    }
     entries.set(file,html);
   });
   for(const post of articles.values()){

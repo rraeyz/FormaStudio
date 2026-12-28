@@ -308,3 +308,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 
 - [x] Ürün modelleri için GLB ve glTF yükleme, yedek, erişilebilir denetimler ve koşullu çıktı.
 - [ ] Dokulu büyük modellerin gerçek cihazlarda bellek kullanımını ölç.
+
+- [x] Ortak betiği işlevlere ayır ve açık sayfanın hareket tercihini izle.

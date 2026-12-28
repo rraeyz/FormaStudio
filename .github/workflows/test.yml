@@ -31,6 +31,7 @@ jobs:
       - run: python tests/canvas.py
       - run: python tests/rotation.py
       - run: python tests/photography.py
+      - run: python tests/motion.py
       - run: python tests/stays.py
       - run: python tests/lodging.py
       - run: python tests/clinics.py

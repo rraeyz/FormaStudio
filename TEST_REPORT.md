@@ -578,3 +578,17 @@ node --test test.mjs tests/*.mjs ile 466 test geçti. tests/site_records.py Chro
 - node --test test.mjs tests/*.mjs ile 471 test geçti. Geçersiz kaynak, döngü, boyut, gizli kart ve betik ayrımı denetlendi.
 - tests/product_models.py ile GLB önizlemesi ve glTF yedekten dönüşü, tek HTML, statik ZIP, kaynak ZIP ve bağımsız Node sitesi üç tarayıcıda geçti. Chromium ve WebKit WebGL 2, Firefox dokusuz görünüm kullandı. Klavye, sürükleme, odak dönüşü ve 320–1920 piksel arasında dokuz genişlik kontrol edildi. [390 piksel](docs/model-390.png) ve [1024 piksel](docs/model-1024.png) görüntüleri incelendi.
 - Chromium tests/browser.py geçti. Doğrudan dosya açma Chromium’da ERR_BLOCKED_BY_ADMINISTRATOR ile engellendi. FORMA_TEST_FILES=1 FORMA_BROWSER=firefox .venv/bin/python tests/product_models.py geçti.
+
+## P5 · Betik boyutu ve hareket
+
+472 Node testi geçti. tests/motion.py Chromium, Firefox ve WebKit ile açık sayfada azaltılmış hareket, normal hareket ve tekrar azaltılmış hareket geçişini, ardından tema değişimini doğruladı. [Chromium görüntüsü](docs/azaltilmis-hareket.png) incelendi. Modül ayrımı sonrasında Chromium ile catalog.py (60 başlangıç, 11 genişlik), photography.py, stays.py, variants.py ve navigation.py geçti. Son CSS ayrımından sonra hareket testi üç tarayıcıda tekrar geçti.
+
+Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm için fresh(7) projesinde yalnız ilgili seçenek açıkken Buffer.byteLength ile ölçüldü.
+
+| Seçenek | Önce | Sonra |
+|---|---:|---:|
+| Tema | 15423 | 328 |
+| Menü | 18823 | 3526 |
+| Giriş hareketi | 15423 | 2214 |
+| Renk geçişi | 15423 | 0 |
+| Hızlı görünüm | 15423 | 12467 |

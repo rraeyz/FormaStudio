@@ -147,7 +147,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 ## P5 · Teslim
 - [x] Yerel GLB ve glTF ürün modeli, çevrimdışı gösterim ve koşullu paketleme.
-- [ ] İsteğe bağlı hareket, medya ve bağımlılık optimizasyonu.
+- [ ] Medya ve bağımlılık optimizasyonu.
+- [x] Kullanılan hareket modüllerini paketle ve sistem tercihi değiştiğinde durdur.
 - [x] Altı örnek statik sitede Lighthouse mobil ölçümü ve kategori başına 90 hedefi.
 - [ ] WCAG 2.2 AA elle incelemesi ve gerçek cihaz kontrolü.
 - [x] Yerel sihirbaz, ilk site sahibi anahtarı, temiz kurulum ve yedekten başlatma.
@@ -169,7 +170,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri | uzak sunucuda yedek yönetimi |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
 | 14 · CMS | Panelde yeni kart, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası, zamanlanmış blog, rezervasyon başına kişi sınırı ve gecelik oda takibi | Yeni kartlara özel ayrıntı adresleri, farklı oda tipleri ve bakım günleri |
-| 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler, GLB ve glTF ürün modelleri | Efekt betiklerinin ayrılması, hareket azaltma denetimi |
+| 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler, GLB ve glTF ürün modelleri | Dokulu modellerin cihaz denemeleri |
 | 16 · SEO ve erişim | Site haritası, sayfa üst verileri, örnek Lighthouse ölçümleri | Temsili sunuculu siteler, ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi |
 | 17 · Teslim | HTML, ZIP, Node, Docker ve kurulum yardımcısı | Güncel sürümle temiz kurulumdan kurtarmaya tam deneme, YunoHost ileri aşamada |
 | 18–22 · Kalite ve süreklilik | Otomatik testler, ekran görüntüleri, sürüm kayıtları | Son sürümde tüm tarayıcı ve cihaz matrisinin yeniden çalıştırılması, açık sorunların kapatılması |

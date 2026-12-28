@@ -540,3 +540,7 @@ model.js, editor.js, service.js, tests/commerce.mjs, tests/lodging.py, CI, belge
 ## P5 · 3B ürün modeli
 
 viewer, modelviewer.js, index.html, editor.js, model.js, engine.js, experience.js, export.js, service.js, tests/product_models.mjs, tests/product_models.py, CI, lisanslar ve dağıtımlar güncellendi. node viewer/build.mjs, node avif/build.mjs, node --test test.mjs tests/*.mjs (471 geçti), üç tarayıcıda model testi ve Firefox dosya modu başarılı. Chromium dosya modu ortam ilkesiyle kapalı. Otomatik örnek dokusuz vazo kullanıyor. Sonraki adım ortak experience.js paketinde kullanılmayan mağaza ve hareket kodunu ayırmak, azaltılmış hareket tercihini ve çıktı boyutunu sınamak.
+
+## P5 · Etkileşim paketleri
+
+experience.js, editor.js, engine.js, export.js, tests/site.mjs, tests/motion.py, CI ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (472 geçti), tests/motion.py üç tarayıcıda başarılı. Ölçümler TEST_REPORT.md içinde. Katalogda ilk altı grubun 18 masaüstü kapağı incelendi. Emlak ile mimarlıkta aynı cephe resmi, üç farklı projede aynı iş akışı çizimi görülüyor. Sonraki adım bu tekrarları azaltmak ve emlak ilanlarına düzenlenebilir filtreler eklemek.

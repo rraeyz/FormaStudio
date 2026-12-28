@@ -270,12 +270,13 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const tabs=q.blocks.some(b=>b.kind==='tabs'&&b.rows.filter(r=>!r.hidden).length>1);
   const tabScript=!tabs||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="tabs.js" defer></script>':
     '<script type="module">('+mountTabs.toString()+')(document);</script>';
-  const records=q.blocks.some(hasRecordSearch);
-  const dynamic=records||q.blocks.some(b=>b.kind==='shop'&&(variantGroups(b).size||b.rows.some(r=>!r.hidden&&itemOptions(r).frames.length)))||enabled.length||opts.film||(opts.notice&&opts.deadline);
+  const parts=experienceParts(opts,q.blocks);
+  const dynamic=parts.length>0,records=parts.includes(mountRecordSearch);
   const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
-  const enhanced=edition||styled||dynamic||opts.notice||q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
+  const badges=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
+  const enhanced=edition||styled||dynamic||enabled.length||opts.notice||badges;
   const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer></script>':
-    '<script>'+experienceScript(flags,records)+'</script>';
+    '<script>'+experienceScript(parts)+'</script>';
   const end=opts.deadline+'+03:00';
   const clock=opts.deadline&&Number.isFinite(Date.parse(end))?`<time datetime="${esc(end)}"></time>`:'';
   const notice=opts.notice.trim()?`<div class="announcement">${esc(opts.notice)}${clock}</div>`:'';
@@ -563,7 +564,7 @@ nav a{display:inline-flex;align-items:center;min-height:40px}
   .menu b{display:block;max-width:100%;margin-top:12px}
   .module.menu img{margin-bottom:14px}
 }
-${enhanced?themeCSS(opts)+toolsCSS:''}
+${enhanced?themeCSS(opts)+toolsCSS(opts,parts,badges):''}
 ${edition?compositionCSS:''}
 ${newsletter?`
 .newsletter .bulletin{display:grid;gap:16px;margin-top:24px;max-width:620px;min-width:0;text-align:left}

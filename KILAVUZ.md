@@ -808,3 +808,7 @@ Site bölümünde Oda rezervasyonu seçeneğini açın. Aynı tip oda sayısın�
 4. Dosyayı değiştirmek için yeniden seçin veya **3B modeli kaldır** düğmesini kullanın. Yedekler model dosyasını da içerir. Çok sayıda model yerel depolama alanını doldurabilir.
 
 WebGL 2 kullanılamıyorsa en fazla 24 bin üçgenlik modellerin dokusuz görünümü açılır. WebKit’in korumalı editör önizlemesinde kaydırıcıları kullanın. Animasyon oynatılmaz. Görüntüleyici modeli pencere açılınca işler.
+
+### Hareketi azaltma
+
+Ziyaretçi sistem ayarlarından hareketi azaltmayı açarsa sayfayı yenilemeden giriş animasyonu, paralaks ve kart eğimi durur. Menü ve tema düğmesi çalışmaya devam eder.
