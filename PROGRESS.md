@@ -488,3 +488,7 @@ backup.js, service.js, tests/commerce.mjs, tests/setup.py, belgeler ve dağıtı
 ## P1 · Bağımsız içerik sayfaları
 
 service.js, tests/commerce.mjs, tests/page_settings.py, tests/site_media.py, docs/yeni-sayfa görselleri, belgeler ve dağıtımlar güncellendi. SQLite üzerinde taslak, yayın, yayından kaldırma ve alt bilgi eşitlemesi eklendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs (453 başarılı) tamamlandı. İki Python senaryosu Chromium, Firefox ve WebKit üzerinde geçti. Ek sayfalar sabit adresli, düz metinli ve sunucuya özgü. Sonraki adım panelden yeni ürün oluşturabilmek için paket dışı SKU kayıtlarını stok ve katalogla birleştirmek.
+
+## P1 · Panelden ürün ekleme
+
+service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, docs/yeni-urun görselleri, belgeler ve dağıtımlar güncellendi. Kalıcı kodlu mağazada sunucunun SQLite kataloğu stok ve müşteri hesaplarıyla birlikte çalışır. node avif/build.mjs ve node --test test.mjs tests/*.mjs (454 başarılı) tamamlandı. tests/descriptions.py üç tarayıcıda, tests/customers.py Chromium üzerinde geçti. Ürün ilk kalıcı kodlu kartın yanına girer, ad ve kod sabittir. Sonraki adım çok vitrinli mağazalarda hedef vitrini panelden seçmek, seçimi yeniden başlatma ve yedekten dönüşte doğrulamak.

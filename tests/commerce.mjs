@@ -875,3 +875,28 @@ test('Panelde taslak sayfa yayına girince menü, alt bilgi ve site haritası bi
   assert.ok(!(await text('sitemap.xml')).includes(id));
   assert.ok(!(await text('')).includes(id));
 });
+
+test('Panel ürünü yalnız yönetici tarafından eklenir ve kalıcı stokla satılır',async t=>{
+  const {send,url,admin,cli}=await launch(t,shop());
+  const id='Kupa-04',create={command:'product-create',id,name:'Kupa & çay',body:'El <işi>',units:1,minor:42525};
+  const {issued}=await (await admin({command:'grant',name:'Depo',role:'inventory'})).json();
+  assert.equal((await admin(create,issued)).status,403);
+  for(const bad of [{minor:0},{units:-1},{units:1.5},{id:'abc/def'},{name:' '},{body:'a'.repeat(1001)}])
+    assert.equal((await admin({...create,...bad})).status,422);
+  assert.equal((await admin({...create,id:'item0'})).status,409);
+  assert.equal((await admin(create)).status,200);
+  assert.equal((await admin(create)).status,409);
+  const html=await (await fetch(url+'/')).text();
+  assert.ok(html.includes('Kupa &amp; çay</h3><strong>425,25 ₺</strong><p>El &lt;işi&gt;</p>'));
+  const sku=async()=> (await (await fetch(url+'/api/catalog')).json()).find(p=>p.id===id);
+  assert.equal((await sku()).units,1);
+  const item=(await (await admin()).json()).descriptions.find(p=>p.id===id);
+  assert.equal((await admin({...item,command:'description',minor:37500,specs:'250 ml'})).status,200);
+  assert.equal((await sku()).minor,37500);
+  assert.ok((await (await fetch(url+'/')).text()).includes('250 ml'));
+  const line={id,qty:1,priceRevision:(await sku()).priceRevision};
+  assert.equal((await send([line])).status,201);
+  assert.equal((await send([line])).status,409);
+  assert.equal((await sku()).units,0);
+  assert.equal(JSON.parse(cli('stock')).find(p=>p.sku===id).units,0);
+});

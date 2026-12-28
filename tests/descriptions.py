@@ -87,6 +87,43 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         expect(product.locator(".product-info")).to_have_count(0)
         expect(product.locator("img")).to_have_count(0)
         expect(product.locator("strong").first).to_have_text(original)
+        panel.locator("#openProduct").click()
+        create=panel.locator("#createProduct")
+        for field,value in dict(name="Sırlı fincan",id="Kupa-04",price="425,25",units="1",body="Çömlekçi çarkında şekillendirildi.").items():
+            create.locator('[name="'+field+'"]').fill(value)
+        for width in [320,360,390,430,768,1024,1280,1440,1920]:
+            admin.set_viewport_size({"width":width,"height":940})
+            assert admin.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+            if width==1024 and os.getenv("FORMA_CAPTURE"):
+                create.screenshot(path="/tmp/yeni-urun.png")
+        admin.once("dialog",lambda d:d.accept())
+        create.get_by_role("button").click()
+        expect(panel.locator("#descriptionSku")).to_have_value("Kupa-04")
+        expect(panel.locator("#descriptionStatus")).to_have_text("Yeni ürün yayımlandı.")
+        desktop.select_option(index=1)
+        panel.locator("#itemAlt").fill("Sırlı fincan")
+        panel.get_by_role("button",name="Ürün bilgilerini yayımla").click()
+        expect(panel.locator("#descriptionStatus")).to_have_text("Ürün bilgileri yayımlandı.")
+        shop.reload()
+        new=shop.locator('[data-product-key="Kupa-04"]')
+        expect(new.locator("h3")).to_have_text("Sırlı fincan")
+        expect(new.locator("img")).to_have_attribute("alt","Sırlı fincan")
+        for width in [320,360,390,430,768,1024,1280,1440,1920]:
+            shop.set_viewport_size({"width":width,"height":940})
+            assert shop.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+            if width==1280 and os.getenv("FORMA_CAPTURE"):
+                new.locator("xpath=..").screenshot(path="/tmp/yeni-urun-vitrin.png")
+        new.locator("[data-buy]").click()
+        shop.reload()
+        expect(shop.locator("#basket")).to_contain_text("Sırlı fincan")
+        expect(shop.locator("#basket")).to_contain_text("425,25 ₺")
+        form.locator('[name="name"]').fill("Deneme")
+        form.locator('[name="email"]').fill("deneme@example.test")
+        with shop.expect_response(url+"/api/requests") as result:
+            shop.locator("#place").click()
+        assert result.value.status==201
+        shop.reload()
+        expect(new.locator("[data-buy]")).to_be_disabled()
         assert not errors,errors
     finally:
         proc.terminate()

@@ -415,18 +415,27 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(device.locator("#cart-count")).to_have_text("Sepet (1)")
         expect(device.locator("#basket")).not_to_contain_text("Kum kupa")
         device.close()
+        assert admin.request.post(url+"/api/admin",headers=headers,data={
+            "command":"product-create","id":"Ek-1","name":"Kahve seti","minor":159900,"body":"İki kişilik","units":3}).ok
+        a.goto(url)
+        extra=a.locator('[data-favorite="Ek-1"]')
+        extra.click()
+        expect(extra).to_have_attribute("aria-pressed","true")
         subprocess.run(["node","server.mjs","backup","saved.sqlite"],cwd=root,env=env,check=True)
     env["FORMA_DB"]=str(root/"restored.sqlite")
     subprocess.run(["node","server.mjs","restore","saved.sqlite"],cwd=root,env=env,check=True)
     with serve():
         assert b.request.get(url+"/api/customer?page=1").json()=={"customer":None}
         restored=admin.request.get(url+"/api/admin",headers=headers).json()["stock"]
+        assert next(r["units"] for r in restored if r["sku"]=="Ek-1")==3
+        assert 'data-buy="Ek-1"' in admin.request.get(url+"/").text()
         admin.close()
         assert next(r["threshold"] for r in restored if r["sku"]=="urun0")==current_units
         account(a,first,False)
         expect(a.locator("#orders")).to_contain_text(ref_a)
         expect(a.locator("#orders")).to_contain_text("Mağaza geri ödeme kaydı ekledi")
         assert basket(a)["items"][0]["qty"]==2
+        assert any(f["id"]=="Ek-1" for f in a.request.get(url+"/api/customer").json()["customer"]["favorites"])
         expect(a.locator("#orders")).to_contain_text("KUPA10")
         expect(a.locator("#alertTitle")).to_contain_text("Kapalı")
         restored_order=a.request.get(url+"/api/customer?page=1").json()["orders"][0]
@@ -440,6 +449,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]
         a.locator("#savedTitle").click()
+        a.locator("#favorites article").filter(has_text="Kahve seti").locator("button").click()
+        expect(a.locator("#favorites a")).to_have_count(1)
         items=a.request.get(url+"/api/admin",headers=headers).json()["descriptions"]
         item=next(row for row in items if row["id"]=="urun0")
         update={**item,"command":"description","minor":79995}

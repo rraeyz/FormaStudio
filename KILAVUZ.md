@@ -733,3 +733,11 @@ Site sahibi veya yönetici olarak sayfa ayarlarını açın. Yeni sayfa formuna 
 Başlığı, kapak metnini, görseli ve sekme başlığını düzenleyin. İçeriğe en fazla 4000 karakter düz metin yazın. Paragrafları boş satırla ayırın. **Taslağı kaydet** ile devam edebilir veya sayfayı yayımlayabilirsiniz. Menüden gizlenen yayımlanmış sayfaya bağlantıyla erişilebilir. **Yayından kaldır** işlemi metni taslakta saklar ve herkese açık adresi kapatır.
 
 [Bilgisayarda örnek](docs/yeni-sayfa-1280.png) · [Telefonda örnek](docs/yeni-sayfa-390.png)
+
+## Site panelinden ürün ekleme
+
+Siparişe açık mağazada en az bir ürüne Studio üzerinden kalıcı kod verin. Sunuculu pakette site sahibi veya yönetici olarak **Ürün bilgileri ve fiyatlar → Yeni ürün ekle** bölümünü açın. Ürün adını, benzersiz kodu, TL fiyatını, başlangıç stokunu ve açıklamayı girip yayını onaylayın. İlk kalıcı kodlu ürünün yanında yeni bir kart görünür. **Sıfır stoklu kart da görünür**, ancak satın alınamaz.
+
+Yeni ürün otomatik seçilir. Görselleri ve teknik özellikleri düzenleyip yayımlayın. Stok değişiklikleri stok bölümünden yapılır. İlk değerlere dönmek stok hareketlerini geri almaz. Ürün adı ve kodu sabittir. Panelden en fazla 500 ürün eklenebilir. Yeni paket hazırlarken paneldeki kodları başka ürünlere vermeyin. Sunucudaki ürünler için site veritabanını yedekleyin.
+
+[Ürün ekleme formu](docs/yeni-urun.png) · [Örnek vitrin](docs/yeni-urun-vitrin.png)

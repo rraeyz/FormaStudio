@@ -335,3 +335,9 @@ Yerel başlatıcı FORMA_LOCAL_BACKUP seçeneğini etkinleştirir. Panel isteği
 ## Panelden eklenen sayfalar
 
 Sunucuda site_pages tablosunun sayfa.<kısa-ad>.html yolları bağımsız sayfalara ayrılır. Oluşturma ve düzenleme yönetici işlemi içinde kaydedilir. Düzenleme sırasında sürüm karşılaştırılır. Ziyaretçi yanıtı ana sayfanın kabuğunu kullanır. İçerik düz metin olarak kaçışlanır. Yalnızca yayımlanmış ek sayfalar yönlendirme, menüler ve yapılandırılmış site haritasına katılır. Studio proje dosyası ve statik çıktılar değişmez. Bu içerik için site veritabanını yedekleyin.
+
+## Sunucuda eklenen ürünler
+
+Kalıcı ürün kodu içeren sipariş paketlerinde site_products ilk adı, fiyatı (kuruş) ve açıklamayı saklar. Yeni ürün, inventory satırı ve işlem geçmişi aynı SQLite işlemiyle yazılır. İşlem tamamlanınca ve sunucu açılınca katalog, kampanya kodları ve müşteri listeleri güncellenir. Paketle kod çakışması sunucu açılışında bildirilir. Böyle bir durumda paket tarafındaki çakışan kodu değiştirin.
+
+Ek ürünler ilk kalıcı kodlu kartın vitrin stilini kullanır. product_copy düzenlemeleri ve sürüm kontrolü paketle gelen ürünlerle ortaktır. Ziyaretçinin sepetinde saklanan ilk başlık için visitor.js yanıtına ek ürün listesi katılır. Fiyat ve stok sunucuda denetlenir. Dağıtım tek Node.js süreci varsayar.
