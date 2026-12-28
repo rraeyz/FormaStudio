@@ -544,3 +544,7 @@ viewer, modelviewer.js, index.html, editor.js, model.js, engine.js, experience.j
 ## P5 · Etkileşim paketleri
 
 experience.js, editor.js, engine.js, export.js, tests/site.mjs, tests/motion.py, CI ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (472 geçti), tests/motion.py üç tarayıcıda başarılı. Ölçümler TEST_REPORT.md içinde. Katalogda ilk altı grubun 18 masaüstü kapağı incelendi. Emlak ile mimarlıkta aynı cephe resmi, üç farklı projede aynı iş akışı çizimi görülüyor. Sonraki adım bu tekrarları azaltmak ve emlak ilanlarına düzenlenebilir filtreler eklemek.
+
+## P3 · Filtrelenebilir ilanlar
+
+art.js, model.js, presets.js, tests/catalog.py, tests/commerce.mjs ve dağıtımlar güncellendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs (473 geçti) başarılı. Emlak grubu üç tarayıcıda, SaaS ve portföy Chromium’da doğrulandı. Fiyatlar metin olarak süzülür. Sonraki adım ekip sunucusunda ortak projeler ile sekmedeki kopyaları aynı proje merkezinde erişilebilir kılmak. Çevrimdışı projeler otomatik gönderilmemeli.

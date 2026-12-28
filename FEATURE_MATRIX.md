@@ -288,3 +288,5 @@ Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve ipta
 **Yerel 3B ürün gösterimi — kısmen doğrulandı.** Gömülü GLB ve glTF, yedekleme, yeniden açma, WebGL 2 ve basit görünüm denendi. Harici kaynaklar desteklenmez. Dokular, iskelet animasyonları ve fiziksel telefonun GPU davranışı doğrulanmadı.
 
 **Etkileşim modülleri ve hareket tercihi — çalışıyor ve doğrulandı.** Menü, tema, hareket, galeri ve mağaza gereksinime göre seçilir. Mağazanın kendi içindeki araçlar aynı modüldedir.
+
+**Emlak ilanları — çalışıyor ve doğrulandı.** Yaka ve Kat başlangıçlarında alan filtreleri ve fiyat değişikliği çalışır. Koy tek bir yazlık için bilgi sunar. Dış ilan platformu bağlantısı yoktur.

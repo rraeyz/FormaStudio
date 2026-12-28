@@ -393,3 +393,7 @@ Görüntüleyici kaynaklarını değiştirirseniz önce viewer dizininde npm ci 
 ## Etkileşim betiği
 
 experienceParts, proje seçenekleri ile bölüm içeriğinden gereken işlevleri seçer. Tek HTML için yalnız o sayfanın, ZIP paketleri için tüm sayfaların ortak işlevleri alınır. Sadece CSS gerektiren seçenekler betik oluşturmaz. Mağaza ve kapak galerisi aynı görsel kopyalama yardımcısını paylaşır. Sistem hareket tercihi değişince gözlemci, kaydırma ve işaretçi olayları yeniden düzenlenir.
+
+## İlan şablonları
+
+industryCatalog içindeki listings yardımcısı, ilanları standart koleksiyon alanlarına ve sabit ayrıntı adreslerine dönüştürür. Metrekare ve kapasite sayıdır. Fiyat, para birimiyle yazılan metindir. Filtreler tam değer eşleşmesi kullanır. Eski projelerin mevcut çizim kimlikleri korunur.

@@ -310,3 +310,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [ ] Dokulu büyük modellerin gerçek cihazlarda bellek kullanımını ölç.
 
 - [x] Ortak betiği işlevlere ayır ve açık sayfanın hareket tercihini izle.
+
+- [x] Emlak ilanlarını koleksiyonlara bağla ve tekrar kullanılan dört kapak çizimini ayrıştır.

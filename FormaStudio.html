@@ -491,7 +491,7 @@ const briefs = [
   ['E-ticaret vitrini','Torna','El yapımı seramik','Topraktan sofraya.','Küçük partiler hâlinde üretilen taş çamuru seramikler. Sipariş için bize ulaş.','Koleksiyonu gör','Koleksiyon','650 ₺|Kum kupa|Mat sır, 280 ml\n840 ₺|Dalga tabak|Kobalt mavi, 22 cm\n970 ₺|Çakıl kâse|Alacalı sır, 18 cm','Raf','#954326','clay']
 ];
 const layouts = ['Panorama','Dergi','Vitrin','Afiş','Sinema','Katalog','Tuval','Stüdyo','Sofra','Raf'];
-const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer',enamel:'Mine',iris:'İris',stride:'Hareket',terrace:'Teras',tower:'Cephe',pipeline:'İş akışı',wave:'Dalga',ridge:'Sıradağ',wheel:'Jant',coupe:'Klasik otomobil',headlight:'Far'};
+const arts = {space:'Tutulma', sun:'Gün batımı', form:'Kinetik çizgiler', citrus:'Narenciye', clay:'Seramik', arch:'Kemer',enamel:'Mine',iris:'İris',stride:'Hareket',terrace:'Teras',tower:'Cephe',pipeline:'İş akışı',wave:'Dalga',ridge:'Sıradağ',wheel:'Jant',coupe:'Klasik otomobil',headlight:'Far',harbor:'Kadıköy iskelesi',floorplan:'Ofis planı',reports:'Rapor sayfaları',routes:'Rota haritası'};
 function preset(i) {
   const [sector,brand,tag,title,description,cta,section,items,layout,color,art] = briefs[i];
   return {sector,brand,tag,title,description,cta,section,items,layout,color,art,
@@ -606,6 +606,61 @@ function artwork(kind, color) {
     <path fill="#fff0cf" d="M425 320L900 420V700H425Z"/>
     ${repeat(4,i=>`<path fill="#363933" transform="translate(${465+i*116} ${440+i*22})" d="M0 300V48a46 48 0 0 1 92 0V300"/>`)}
     <path fill="${color}" d="M0 650L425 582 900 675V700H0Z"/>${grain}`);
+  if(kind==='harbor')return wrap(`
+    <rect width="900" height="700" fill="#eac4a2"/>
+    <circle cx="624" cy="282" r="114" fill="#ffebbd"/>
+    <path fill="#bc8970" d="M0 297Q199 213 419 329T900 291V475H0Z"/>
+    ${repeat(25,i=>{
+      const h=32+Math.floor(random()*86);
+      return `<g transform="translate(${i*38-8},${411-h})"><path fill="${['#926556','#d99561','#e3b38d','#aa7759'][i%4]}" d="M0 0l21 -12 21 12V${h}H0Z"/><path stroke="#634f46" stroke-width="6" stroke-dasharray="6 6" d="M8 14h26"/></g>`;
+    })}
+    <path fill="#296067" d="M0 400H900V700H0Z"/>
+    <path fill="${color}" d="M0 491Q200 440 368 471T900 476V700H0Z"/>
+    <g stroke="#f7cc99" stroke-width="3" opacity=".75">${repeat(52,i=>`<path d="M${Math.floor(random()*930)} ${414+i*5}h${22+i%5*17}"/>`)}</g>
+    <g transform="translate(191 241)">
+      <path d="M96 143V21M407 136V38M80 52H116M391 59H423" stroke="#393934" stroke-width="5"/>
+      <path fill="#3d3b35" d="M225 139V46H270V139Z"/><path fill="#ad512d" d="M225 57H270V86H225Z"/>
+      <path fill="#fff2d9" d="M20 146H76V98H170V113H382V143H449V174H20Z"/>
+      <path stroke="#514b3e" stroke-width="13" stroke-dasharray="12 8" d="M94 113h60M48 155H426"/>
+      <path fill="#222e2c" d="M0 159Q200 187 484 160L448 205H58Z"/>
+      <path fill="#b35731" d="M42 192H460L448 205H58Z"/>
+    </g>
+    <path stroke="#393934" stroke-width="5" fill="none" d="M551 151q23 -3 32 13 9 -25 30 -24M678 173q12 -4 24 8 6 -16 20 -16M237 236q19 -3 30 10 5 -20 23 -20"/>${grain}`);
+  if(kind==='floorplan')return wrap(`
+    <rect width="900" height="700" fill="${color}"/>
+    <g stroke="#fff9de" opacity=".16">${repeat(30,i=>`<path d="M0 ${i*32}H900 M${i*32} 0V700"/>`)}</g>
+    <g transform="rotate(-12 450 350)" stroke="#e8f6fa" fill="none">
+      <path d="M72 112H798V591H534M433 591H72Z M350 112V261M350 338V591 M594 112V269H797 M350 402H441M515 402H798 M594 402V591" stroke-width="12"/>
+      <path d="M350 338h-77a77 77 0 0 1 77 -77 M441 402v74a74 74 0 0 0 74 -74 M433 591V490a101 101 0 0 1 101 101" stroke-width="2"/>
+      <g stroke-width="3" fill="#f6d394" fill-opacity=".3">
+        ${repeat(3,i=>`<g transform="translate(125 ${159+i*145})"><rect width="164" height="68"/><circle cx="82" cy="90" r="19"/><path d="M14 12h66v32H14Z"/></g>`)}
+        <rect x="402" y="171" width="142" height="178" rx="56"/>
+        <circle cx="690" cy="195" r="45"/>
+        <path d="M622 456h144v85H622Z"/>
+      </g>
+      <path d="M72 76H798M72 58v34M798 58v34M832 112V591M815 112h34M815 591h34" stroke-width="2"/>
+    </g>`);
+  if(kind==='reports')return wrap(`
+    <rect width="900" height="700" fill="#1b385e"/>
+    <g transform="rotate(-11 450 350)">
+      <path fill="#5878ad" d="M176 199H687V624H176Z"/>
+      <path fill="${color}" d="M210 144H722V569H210Z"/>
+      <path fill="#f9f7ed" d="M244 93H756V518H244Z"/>
+      <path fill="none" stroke="#27446c" stroke-width="11" d="M296 154H491M296 183H424"/>
+      ${repeat(8,i=>`<rect fill="${i===7?'#ef6b45':'#99bfda'}" x="${300+i*52}" y="${443-[63,88,111,85,133,164,144,205][i]}" width="34" height="${[63,88,111,85,133,164,144,205][i]}"/>`)}
+      <path stroke="#152c49" stroke-width="9" fill="none" d="M305 335L415 274 466 303 565 230 628 252 689 173"/>
+      <circle cx="689" cy="173" r="16" fill="#ef6b45"/>
+    </g>${grain}`);
+  if(kind==='routes')return wrap(`
+    <rect width="900" height="700" fill="#1a2326"/>
+    <g transform="rotate(18 450 350)">
+      <g stroke="#66736b" stroke-width="4" opacity=".56">${repeat(13,i=>`<path d="M${i*99-128} -200V900M-200 ${i*90-170}H1100"/>`)}</g>
+      <path fill="none" stroke="#335c61" stroke-width="78" d="M-90 495Q182 319 374 496T977 312"/>
+      <path fill="none" stroke="${color}" stroke-width="16" stroke-linejoin="round" d="M72 460H267V190H467V370H665V282H865"/>
+      ${[[72,460],[267,190],[467,370],[665,282],[865,282]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="#1a2326" stroke="${color}" stroke-width="9"/>`).join('')}
+    </g>
+    <circle cx="463" cy="373" r="47" fill="#ff8657"/>
+    <path fill="#1a2326" d="M432 383l62 -43 -21 65 -11 -23Z"/>`);
   if(kind==='tower')return wrap(`
     <rect width="900" height="700" fill="#dde4e0"/>
     <path fill="#263b44" d="M55 700V272L487 66 850 268V700Z"/>
@@ -2184,6 +2239,12 @@ const industryCatalog=(()=>{
   const design=(brand,tag,layout,shell,font,color,art,title,description,cta,...sections)=>
     ({brand,tag,layout,shell,font,color,art,title,description,cta,sections});
   const shop=(title,placement,...products)=>section('shop',title,products,placement);
+  const listings=(kind,title,labels,items)=>({
+    ...section(kind,title,items.map(([tag,heading,body,art,slug,detail,...values])=>[tag,heading,body,art,
+      {recordSlug:slug,recordBody:detail,recordValues:Object.fromEntries(values.map((value,i)=>['f'+(i+1),value]))}]),'pair'),
+    recordSearch:items.length>1,
+    recordFields:labels.map(([label,type='text'],i)=>({id:'f'+(i+1),label,type,visible:true}))
+  });
   const agenda=(title,...rows)=>section('schedule',title,rows,'stack');
   const courses=(title,...rows)=>section('courses',title,rows,'stack');
   const prices=(title,...rows)=>section('prices',title,rows,'pair');
@@ -2368,14 +2429,22 @@ const industryCatalog=(()=>{
         gallery('Uygulama',[['Kesit','İç avlu','Geri alınabilir ahşap oturma elemanları.','terrace']],'stack'))
     ],
     'Emlak':[
-      design('Yaka','Satılık konut','Katalog','tech','sans','#235541','tower','Kadıköy seçkisi','Rıhtıma yürüyüş mesafesinde iki farklı yaşam alanı.','İlanlara bak',
-        gallery('Satılık daireler',[['8.400.000 ₺','Yeldeğirmeni','2+1 · Net 82 m² · İkinci kat','arch'],['11.500.000 ₺','Moda','3+1 · Net 116 m² · Teraslı','terrace']]),
+      design('Yaka','Satılık konut','Katalog','tech','sans','#235541','harbor','Kadıköy seçkisi','Rıhtıma yürüyüş mesafesinde iki farklı yaşam alanı.','İlanlara bak',
+        listings('portfolio','Satılık daireler',[['Oda düzeni'],['Net alan (m²)','number'],['Satış fiyatı']],[
+          ['Kadıköy · 01','Yeldeğirmeni','İkinci katta, iki cepheden ışık alan daire.','arch','yeldegirmeni',
+            'İskeleye çıkan sokakta, asansörlü bir apartmanın ikinci katı. Salon ve çalışma odası sabah güneşi alıyor. Mutfak kapalı, antrede gömme dolap var.','2+1','82','8.400.000 ₺'],
+          ['Kadıköy · 02','Moda','Yoğurtçu Parkı’na yakın, geniş teraslı çatı katı.','terrace','moda',
+            'Teras, salon ve mutfaktan ayrı kapılarla bahçelere açılıyor. Arka cephede üç oda, banyoda ayrı çamaşır nişi bulunuyor.','3+1','116','11.500.000 ₺']]),
         faq('Yerinde görme','Ne zaman gezebilirim?','İlan adını ve uygun olduğunuz günü iletin. Ev sahibiyle saati netleştirelim.')),
       design('Koy','Yazlık kiralama','Panorama','dark','serif','#ffcf92','sun','Bir yaz Datça’da','Mayıs ve eylül arasında aylık kiralanan tek katlı taş ev.','Evi tanı',
         story('Taş ev','Eski Datça','Bahçeye açılan odalar','İki yatak odası ve açık mutfak ortak bir verandaya bakıyor.'),
         section('prices','Aylık kira',[['45.000 ₺','Mayıs','Su ve internet dahil.'],['68.000 ₺','Temmuz','Bahçe bakımı dahil.']],'pair')),
-      design('Kat','Ofis kiralama','Vitrin','center','sans','#164261','tower','İzmir’de ofis bul','Bayraklı’da ekibinize uygun ofisi kişi sayısına göre seçin.','Planları karşılaştır',
-        cards('Boş ofisler',[['6 kişi','65 m²','Aylık 32.000 ₺ · Mobilyalı'],['18 kişi','178 m²','Aylık 75.000 ₺ · İki toplantı odası']]),
+      design('Kat','Ofis kiralama','Vitrin','center','sans','#164261','floorplan','İzmir’de ofis bul','Bayraklı’da ekibinize uygun ofisi kişi sayısına göre seçin.','Planları karşılaştır',
+        listings('features','Boş ofisler',[['Kapasite (kişi)','number'],['Net alan (m²)','number'],['Aylık kira']],[
+          ['Batı kanadı','Körfez','Mobilyalı, küçük ekipler için açık ofis.','auto','korfez',
+            'Girişte karşılama alanı ve kilitli dolaplar var. Ortak mutfak ve telefon kabini aynı katta.','6','65','32.000 ₺'],
+          ['Doğu kanadı','Kordon','İki toplantı odası ve ayrı çalışma alanı.','auto','kordon',
+            'Büyük toplantı odası sekiz kişilik. Açık çalışma bölümünde ağ prizleri, ayrı bir arşiv odası ve mutfak bulunuyor.','18','178','75.000 ₺']]),
         section('schedule','Tanıtım saatleri',[['Salı','10.00–12.00','Lobide buluşma.'],['Cuma','14.00–16.00','Önceden randevu alın.']]))
     ],
     'Kreatif ajans':[
@@ -2396,7 +2465,7 @@ const industryCatalog=(()=>{
       design('Vardiya','Ekip planlama','Vitrin','center','sans','#195847','stride','Haftayı paylaş','Kafenin açılış ve kapanış ekiplerini tek takvimde planlayın.','Örneği incele',
         section('schedule','Pazartesi örneği',[['07.30','Açılış','Tezgâh ve fırın hazırlığı.'],['15.30','Devir','Kasayı sayıp stok listesini aktarın.']]),
         faq('Planlama','İzinli günler nasıl işlenir?','Ekip takviminde günü seçip izin türünü kaydedin.')),
-      design('İzlek','Raporlama','Stüdyo','index','sans','#abd6fb','pipeline','Veriden karara','Ajansınızın müşteri raporlarını her ay aynı şablonla hazırlayın.','Planları gör',
+      design('İzlek','Raporlama','Stüdyo','index','sans','#abd6fb','reports','Veriden karara','Ajansınızın müşteri raporlarını her ay aynı şablonla hazırlayın.','Planları gör',
         section('prices','Abonelikler',[['290 ₺ / ay','Bağımsız','Üç müşteri dosyası.'],['890 ₺ / ay','Ajans','Yirmi müşteri dosyası.']],'pair'),
         story('Örnek rapor','Aylık özet','Bir sayfada kampanya','Harcama, erişim ve ekibin yorumunu tek belgede birleştirin.'))
     ],
@@ -2404,7 +2473,7 @@ const industryCatalog=(()=>{
       design('Ece Bal','İllüstratör','Tuval','index','sans','#ffbd85','sun','Güneş defteri','Kıyı kasabalarında tuttuğum eskiz defterlerinden baskılar.','Baskılara göz at',
         gallery('İki renk',[['Linol','İskele','Akşamın son vapuru.','sun'],['Serigrafi','Bahçe','Portakal ağaçları arasında.','citrus']]),
         faq('Baskılar','Nasıl sipariş verebilirim?','Eser adı ve istediğiniz ölçüyle bana yazın.')),
-      design('Can Ural','Ürün tasarımcısı','Afiş','tech','mono','#a6ffd4','pipeline','Karmaşayı çiziyorum','Lojistik ekipleri için kullanılabilir araçlar tasarlıyorum.','Deneyime git',
+      design('Can Ural','Ürün tasarımcısı','Afiş','tech','mono','#a6ffd4','routes','Karmaşayı çiziyorum','Lojistik ekipleri için kullanılabilir araçlar tasarlıyorum.','Deneyime git',
         section('schedule','Deneyim',[['2024–','Depo yazılımı','El terminali arayüzleri.'],['2021–23','Rota planlama','Sürücü araştırmaları.']]),
         story('Vaka çalışması','Saha','Eldivenle kullanım','Depoda dokunma hedeflerini büyütüp işlemleri tek ele taşıdık.')),
       design('Lale Su','Bağımsız yazar','Dergi','print','serif','#633553','terrace','Yol kenarı notları','Gittiğim kentleri pazarlarından ve istasyonlarından okuyorum.','Yazıları oku',
@@ -2421,7 +2490,7 @@ function industryProject(sector,index){
   const p=fresh(briefs.findIndex(b=>b[0]===sector)),q=p.pages[0],[intro,products,contact]=q.blocks;
   Object.assign(p,{brand,layout,shell,font,color,art});
   Object.assign(q,{title,tag,description,cta});
-  q.blocks=[intro,...sections.map(({kind,title,placement,rows})=>{
+  q.blocks=[intro,...sections.map(({kind,title,placement,rows,recordFields,recordSearch})=>{
     if(kind==='shop'){
       p.orders=true;
       p.effects={search:rows.length>1,categories:rows.length>1,favorites:true};
@@ -2433,7 +2502,7 @@ function industryProject(sector,index){
         return {...item,sku:'SRM-'+id,stock:'12',image:photoSets.torna[id],alt:item.title};
       })};
     }
-    return {kind,title,placement,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto',...values[4]}))};
+    return {kind,title,placement,recordFields,recordSearch,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto',...values[4]}))};
   }),contact];
   return verifyProject(p);
 }

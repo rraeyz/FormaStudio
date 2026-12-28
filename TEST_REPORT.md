@@ -592,3 +592,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 | Giriş hareketi | 15423 | 2214 |
 | Renk geçişi | 15423 | 0 |
 | Hızlı görünüm | 15423 | 12467 |
+
+## P3 · Emlak ve kapaklar
+
+473 Node testi geçti. tests/catalog.py, FORMA_CATALOG_SECTOR=Emlak ile üç tarayıcıda üç şablon ve 11 genişlikte geçti. İlan filtreleri, temizleme ve ayrıntılar denetlendi. tests/commerce.mjs ile alan ve fiyat değişiklikleri iki sunuculu şablonda ana liste ve ayrıntı adresinde doğrulandı. SaaS ve portföy grupları Chromium’da geçti. [Yaka](docs/emlak-yaka.png), [Kat](docs/emlak-kat.png), İzlek ve Can Ural kapakları incelendi.

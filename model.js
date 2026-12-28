@@ -1475,6 +1475,12 @@ const industryCatalog=(()=>{
   const design=(brand,tag,layout,shell,font,color,art,title,description,cta,...sections)=>
     ({brand,tag,layout,shell,font,color,art,title,description,cta,sections});
   const shop=(title,placement,...products)=>section('shop',title,products,placement);
+  const listings=(kind,title,labels,items)=>({
+    ...section(kind,title,items.map(([tag,heading,body,art,slug,detail,...values])=>[tag,heading,body,art,
+      {recordSlug:slug,recordBody:detail,recordValues:Object.fromEntries(values.map((value,i)=>['f'+(i+1),value]))}]),'pair'),
+    recordSearch:items.length>1,
+    recordFields:labels.map(([label,type='text'],i)=>({id:'f'+(i+1),label,type,visible:true}))
+  });
   const agenda=(title,...rows)=>section('schedule',title,rows,'stack');
   const courses=(title,...rows)=>section('courses',title,rows,'stack');
   const prices=(title,...rows)=>section('prices',title,rows,'pair');
@@ -1659,14 +1665,22 @@ const industryCatalog=(()=>{
         gallery('Uygulama',[['Kesit','İç avlu','Geri alınabilir ahşap oturma elemanları.','terrace']],'stack'))
     ],
     'Emlak':[
-      design('Yaka','Satılık konut','Katalog','tech','sans','#235541','tower','Kadıköy seçkisi','Rıhtıma yürüyüş mesafesinde iki farklı yaşam alanı.','İlanlara bak',
-        gallery('Satılık daireler',[['8.400.000 ₺','Yeldeğirmeni','2+1 · Net 82 m² · İkinci kat','arch'],['11.500.000 ₺','Moda','3+1 · Net 116 m² · Teraslı','terrace']]),
+      design('Yaka','Satılık konut','Katalog','tech','sans','#235541','harbor','Kadıköy seçkisi','Rıhtıma yürüyüş mesafesinde iki farklı yaşam alanı.','İlanlara bak',
+        listings('portfolio','Satılık daireler',[['Oda düzeni'],['Net alan (m²)','number'],['Satış fiyatı']],[
+          ['Kadıköy · 01','Yeldeğirmeni','İkinci katta, iki cepheden ışık alan daire.','arch','yeldegirmeni',
+            'İskeleye çıkan sokakta, asansörlü bir apartmanın ikinci katı. Salon ve çalışma odası sabah güneşi alıyor. Mutfak kapalı, antrede gömme dolap var.','2+1','82','8.400.000 ₺'],
+          ['Kadıköy · 02','Moda','Yoğurtçu Parkı’na yakın, geniş teraslı çatı katı.','terrace','moda',
+            'Teras, salon ve mutfaktan ayrı kapılarla bahçelere açılıyor. Arka cephede üç oda, banyoda ayrı çamaşır nişi bulunuyor.','3+1','116','11.500.000 ₺']]),
         faq('Yerinde görme','Ne zaman gezebilirim?','İlan adını ve uygun olduğunuz günü iletin. Ev sahibiyle saati netleştirelim.')),
       design('Koy','Yazlık kiralama','Panorama','dark','serif','#ffcf92','sun','Bir yaz Datça’da','Mayıs ve eylül arasında aylık kiralanan tek katlı taş ev.','Evi tanı',
         story('Taş ev','Eski Datça','Bahçeye açılan odalar','İki yatak odası ve açık mutfak ortak bir verandaya bakıyor.'),
         section('prices','Aylık kira',[['45.000 ₺','Mayıs','Su ve internet dahil.'],['68.000 ₺','Temmuz','Bahçe bakımı dahil.']],'pair')),
-      design('Kat','Ofis kiralama','Vitrin','center','sans','#164261','tower','İzmir’de ofis bul','Bayraklı’da ekibinize uygun ofisi kişi sayısına göre seçin.','Planları karşılaştır',
-        cards('Boş ofisler',[['6 kişi','65 m²','Aylık 32.000 ₺ · Mobilyalı'],['18 kişi','178 m²','Aylık 75.000 ₺ · İki toplantı odası']]),
+      design('Kat','Ofis kiralama','Vitrin','center','sans','#164261','floorplan','İzmir’de ofis bul','Bayraklı’da ekibinize uygun ofisi kişi sayısına göre seçin.','Planları karşılaştır',
+        listings('features','Boş ofisler',[['Kapasite (kişi)','number'],['Net alan (m²)','number'],['Aylık kira']],[
+          ['Batı kanadı','Körfez','Mobilyalı, küçük ekipler için açık ofis.','auto','korfez',
+            'Girişte karşılama alanı ve kilitli dolaplar var. Ortak mutfak ve telefon kabini aynı katta.','6','65','32.000 ₺'],
+          ['Doğu kanadı','Kordon','İki toplantı odası ve ayrı çalışma alanı.','auto','kordon',
+            'Büyük toplantı odası sekiz kişilik. Açık çalışma bölümünde ağ prizleri, ayrı bir arşiv odası ve mutfak bulunuyor.','18','178','75.000 ₺']]),
         section('schedule','Tanıtım saatleri',[['Salı','10.00–12.00','Lobide buluşma.'],['Cuma','14.00–16.00','Önceden randevu alın.']]))
     ],
     'Kreatif ajans':[
@@ -1687,7 +1701,7 @@ const industryCatalog=(()=>{
       design('Vardiya','Ekip planlama','Vitrin','center','sans','#195847','stride','Haftayı paylaş','Kafenin açılış ve kapanış ekiplerini tek takvimde planlayın.','Örneği incele',
         section('schedule','Pazartesi örneği',[['07.30','Açılış','Tezgâh ve fırın hazırlığı.'],['15.30','Devir','Kasayı sayıp stok listesini aktarın.']]),
         faq('Planlama','İzinli günler nasıl işlenir?','Ekip takviminde günü seçip izin türünü kaydedin.')),
-      design('İzlek','Raporlama','Stüdyo','index','sans','#abd6fb','pipeline','Veriden karara','Ajansınızın müşteri raporlarını her ay aynı şablonla hazırlayın.','Planları gör',
+      design('İzlek','Raporlama','Stüdyo','index','sans','#abd6fb','reports','Veriden karara','Ajansınızın müşteri raporlarını her ay aynı şablonla hazırlayın.','Planları gör',
         section('prices','Abonelikler',[['290 ₺ / ay','Bağımsız','Üç müşteri dosyası.'],['890 ₺ / ay','Ajans','Yirmi müşteri dosyası.']],'pair'),
         story('Örnek rapor','Aylık özet','Bir sayfada kampanya','Harcama, erişim ve ekibin yorumunu tek belgede birleştirin.'))
     ],
@@ -1695,7 +1709,7 @@ const industryCatalog=(()=>{
       design('Ece Bal','İllüstratör','Tuval','index','sans','#ffbd85','sun','Güneş defteri','Kıyı kasabalarında tuttuğum eskiz defterlerinden baskılar.','Baskılara göz at',
         gallery('İki renk',[['Linol','İskele','Akşamın son vapuru.','sun'],['Serigrafi','Bahçe','Portakal ağaçları arasında.','citrus']]),
         faq('Baskılar','Nasıl sipariş verebilirim?','Eser adı ve istediğiniz ölçüyle bana yazın.')),
-      design('Can Ural','Ürün tasarımcısı','Afiş','tech','mono','#a6ffd4','pipeline','Karmaşayı çiziyorum','Lojistik ekipleri için kullanılabilir araçlar tasarlıyorum.','Deneyime git',
+      design('Can Ural','Ürün tasarımcısı','Afiş','tech','mono','#a6ffd4','routes','Karmaşayı çiziyorum','Lojistik ekipleri için kullanılabilir araçlar tasarlıyorum.','Deneyime git',
         section('schedule','Deneyim',[['2024–','Depo yazılımı','El terminali arayüzleri.'],['2021–23','Rota planlama','Sürücü araştırmaları.']]),
         story('Vaka çalışması','Saha','Eldivenle kullanım','Depoda dokunma hedeflerini büyütüp işlemleri tek ele taşıdık.')),
       design('Lale Su','Bağımsız yazar','Dergi','print','serif','#633553','terrace','Yol kenarı notları','Gittiğim kentleri pazarlarından ve istasyonlarından okuyorum.','Yazıları oku',
@@ -1712,7 +1726,7 @@ function industryProject(sector,index){
   const p=fresh(briefs.findIndex(b=>b[0]===sector)),q=p.pages[0],[intro,products,contact]=q.blocks;
   Object.assign(p,{brand,layout,shell,font,color,art});
   Object.assign(q,{title,tag,description,cta});
-  q.blocks=[intro,...sections.map(({kind,title,placement,rows})=>{
+  q.blocks=[intro,...sections.map(({kind,title,placement,rows,recordFields,recordSearch})=>{
     if(kind==='shop'){
       p.orders=true;
       p.effects={search:rows.length>1,categories:rows.length>1,favorites:true};
@@ -1724,7 +1738,7 @@ function industryProject(sector,index){
         return {...item,sku:'SRM-'+id,stock:'12',image:photoSets.torna[id],alt:item.title};
       })};
     }
-    return {kind,title,placement,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto',...values[4]}))};
+    return {kind,title,placement,recordFields,recordSearch,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto',...values[4]}))};
   }),contact];
   return verifyProject(p);
 }

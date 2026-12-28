@@ -1152,3 +1152,24 @@ test('Konaklama her geceyi ayrı sayar, son oda için yarış ve iptal kapasitey
   assert.equal((await admin({command:'cancel',id:ref})).status,200);
   assert.equal((await check(3,5)).remaining,1);
 });
+
+test('Emlak başlangıcında fiyat ve alan bilgileri bağlı ilan adresine yansır',async t=>{
+  const {industryProject}=runInNewContext(source+'\n;({industryProject})',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(const [index,slug] of [[0,'moda'],[2,'kordon']]){
+    const p=industryProject('Emlak',index);
+    const {admin,url}=await launch(t,p);
+    const {records}=await (await admin()).json();
+    assert.equal(records.length,2);
+    const row=records[1];
+    assert.equal(row.detail,'kayit-'+slug+'.html');
+    const values=Object.fromEntries(row.fields.map(f=>[f.id,f.value]));
+    values.f2='104.5';
+    values.f3='Yeni tutar';
+    assert.equal((await admin({command:'record',id:row.id,revision:0,values})).status,200);
+    for(const path of ['',row.detail]){
+      const html=await (await fetch(url+'/'+path)).text();
+      assert.ok(html.includes('104,5')&&html.includes('Yeni tutar'));
+      assert.ok(!html.includes(row.fields[2].value));
+    }
+  }
+});

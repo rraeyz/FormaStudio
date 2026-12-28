@@ -62,6 +62,61 @@ function artwork(kind, color) {
     <path fill="#fff0cf" d="M425 320L900 420V700H425Z"/>
     ${repeat(4,i=>`<path fill="#363933" transform="translate(${465+i*116} ${440+i*22})" d="M0 300V48a46 48 0 0 1 92 0V300"/>`)}
     <path fill="${color}" d="M0 650L425 582 900 675V700H0Z"/>${grain}`);
+  if(kind==='harbor')return wrap(`
+    <rect width="900" height="700" fill="#eac4a2"/>
+    <circle cx="624" cy="282" r="114" fill="#ffebbd"/>
+    <path fill="#bc8970" d="M0 297Q199 213 419 329T900 291V475H0Z"/>
+    ${repeat(25,i=>{
+      const h=32+Math.floor(random()*86);
+      return `<g transform="translate(${i*38-8},${411-h})"><path fill="${['#926556','#d99561','#e3b38d','#aa7759'][i%4]}" d="M0 0l21 -12 21 12V${h}H0Z"/><path stroke="#634f46" stroke-width="6" stroke-dasharray="6 6" d="M8 14h26"/></g>`;
+    })}
+    <path fill="#296067" d="M0 400H900V700H0Z"/>
+    <path fill="${color}" d="M0 491Q200 440 368 471T900 476V700H0Z"/>
+    <g stroke="#f7cc99" stroke-width="3" opacity=".75">${repeat(52,i=>`<path d="M${Math.floor(random()*930)} ${414+i*5}h${22+i%5*17}"/>`)}</g>
+    <g transform="translate(191 241)">
+      <path d="M96 143V21M407 136V38M80 52H116M391 59H423" stroke="#393934" stroke-width="5"/>
+      <path fill="#3d3b35" d="M225 139V46H270V139Z"/><path fill="#ad512d" d="M225 57H270V86H225Z"/>
+      <path fill="#fff2d9" d="M20 146H76V98H170V113H382V143H449V174H20Z"/>
+      <path stroke="#514b3e" stroke-width="13" stroke-dasharray="12 8" d="M94 113h60M48 155H426"/>
+      <path fill="#222e2c" d="M0 159Q200 187 484 160L448 205H58Z"/>
+      <path fill="#b35731" d="M42 192H460L448 205H58Z"/>
+    </g>
+    <path stroke="#393934" stroke-width="5" fill="none" d="M551 151q23 -3 32 13 9 -25 30 -24M678 173q12 -4 24 8 6 -16 20 -16M237 236q19 -3 30 10 5 -20 23 -20"/>${grain}`);
+  if(kind==='floorplan')return wrap(`
+    <rect width="900" height="700" fill="${color}"/>
+    <g stroke="#fff9de" opacity=".16">${repeat(30,i=>`<path d="M0 ${i*32}H900 M${i*32} 0V700"/>`)}</g>
+    <g transform="rotate(-12 450 350)" stroke="#e8f6fa" fill="none">
+      <path d="M72 112H798V591H534M433 591H72Z M350 112V261M350 338V591 M594 112V269H797 M350 402H441M515 402H798 M594 402V591" stroke-width="12"/>
+      <path d="M350 338h-77a77 77 0 0 1 77 -77 M441 402v74a74 74 0 0 0 74 -74 M433 591V490a101 101 0 0 1 101 101" stroke-width="2"/>
+      <g stroke-width="3" fill="#f6d394" fill-opacity=".3">
+        ${repeat(3,i=>`<g transform="translate(125 ${159+i*145})"><rect width="164" height="68"/><circle cx="82" cy="90" r="19"/><path d="M14 12h66v32H14Z"/></g>`)}
+        <rect x="402" y="171" width="142" height="178" rx="56"/>
+        <circle cx="690" cy="195" r="45"/>
+        <path d="M622 456h144v85H622Z"/>
+      </g>
+      <path d="M72 76H798M72 58v34M798 58v34M832 112V591M815 112h34M815 591h34" stroke-width="2"/>
+    </g>`);
+  if(kind==='reports')return wrap(`
+    <rect width="900" height="700" fill="#1b385e"/>
+    <g transform="rotate(-11 450 350)">
+      <path fill="#5878ad" d="M176 199H687V624H176Z"/>
+      <path fill="${color}" d="M210 144H722V569H210Z"/>
+      <path fill="#f9f7ed" d="M244 93H756V518H244Z"/>
+      <path fill="none" stroke="#27446c" stroke-width="11" d="M296 154H491M296 183H424"/>
+      ${repeat(8,i=>`<rect fill="${i===7?'#ef6b45':'#99bfda'}" x="${300+i*52}" y="${443-[63,88,111,85,133,164,144,205][i]}" width="34" height="${[63,88,111,85,133,164,144,205][i]}"/>`)}
+      <path stroke="#152c49" stroke-width="9" fill="none" d="M305 335L415 274 466 303 565 230 628 252 689 173"/>
+      <circle cx="689" cy="173" r="16" fill="#ef6b45"/>
+    </g>${grain}`);
+  if(kind==='routes')return wrap(`
+    <rect width="900" height="700" fill="#1a2326"/>
+    <g transform="rotate(18 450 350)">
+      <g stroke="#66736b" stroke-width="4" opacity=".56">${repeat(13,i=>`<path d="M${i*99-128} -200V900M-200 ${i*90-170}H1100"/>`)}</g>
+      <path fill="none" stroke="#335c61" stroke-width="78" d="M-90 495Q182 319 374 496T977 312"/>
+      <path fill="none" stroke="${color}" stroke-width="16" stroke-linejoin="round" d="M72 460H267V190H467V370H665V282H865"/>
+      ${[[72,460],[267,190],[467,370],[665,282],[865,282]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="#1a2326" stroke="${color}" stroke-width="9"/>`).join('')}
+    </g>
+    <circle cx="463" cy="373" r="47" fill="#ff8657"/>
+    <path fill="#1a2326" d="M432 383l62 -43 -21 65 -11 -23Z"/>`);
   if(kind==='tower')return wrap(`
     <rect width="900" height="700" fill="#dde4e0"/>
     <path fill="#263b44" d="M55 700V272L487 66 850 268V700Z"/>

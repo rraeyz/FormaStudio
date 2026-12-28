@@ -87,6 +87,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
 
 ## P3 · Tasarım
+- [x] İlanlarda filtreler, sabit adresler, panel fiyat güncellemeleri ve sektöre özgü kapaklar.
 - [x] İçerikten bağımsız tasarım favorileri ve kilitleri koruyan önizleme.
 
 - [x] Sekmeler, zaman çizelgesi, ayrıntı penceresi ve yan çekmece için klavye ve dışa aktarım.

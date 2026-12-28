@@ -812,3 +812,7 @@ WebGL 2 kullanılamıyorsa en fazla 24 bin üçgenlik modellerin dokusuz görün
 ### Hareketi azaltma
 
 Ziyaretçi sistem ayarlarından hareketi azaltmayı açarsa sayfayı yenilemeden giriş animasyonu, paralaks ve kart eğimi durur. Menü ve tema düğmesi çalışmaya devam eder.
+
+## Emlak ilanlarını düzenleme
+
+Yaka ve Kat şablonlarında Bölümler üzerinden Satılık daireler veya Boş ofisler bölümünü açın. Karttaki koleksiyon alanlarını, ayrıntı metnini ve adresi düzenleyin. Şablondaki fiyat ve ilan bilgileri örnektir. Yayımlamadan önce kendi bilgilerinizle değiştirin. Ziyaretçiler oda düzeni veya kişi kapasitesi, net alan ve fiyat üzerinden arama yapabilir. Tek HTML ayrıntıları kart içinde açar. ZIP'te ilanlara ayrı sayfalar oluşturulur. Sunuculu pakette yöneticiler Koleksiyon kayıtları bölümünden fiyatları güncelleyebilir.
