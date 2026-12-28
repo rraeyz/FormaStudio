@@ -264,3 +264,7 @@ Panelden SQLite yedeği alma yerel başlatıcı ve site sahibiyle doğrulandı. 
 **Geniş menü — çalışıyor ve doğrulandı.** Çok sayfada bölüm bağlantıları, tek sayfada uygun kartlara geçiş ve JavaScript kapalıyken ana bağlantılar desteklenir.
 
 **Bülten talep formu — çalışıyor ve doğrulandı.** Statik taslak ve sunuculu işletme mesajları desteklenir. E-posta dağıtımı ve onaylı abone listesi bulunmuyor.
+
+## P4 · Sunuculu koleksiyon kayıtları
+
+Yayımlanan metin, sayı ve tarih değerlerini panelden düzenleme ve paket değerlerine geri dönme doğrulandı. Bağlı sayfalar aynı veriyi kullanır.

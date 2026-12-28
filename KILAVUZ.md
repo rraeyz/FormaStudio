@@ -779,3 +779,7 @@ Yayımlanan sitede **Ayrıntıları aç** düğmesiyle içeriği görüntüleyeb
 - Kayıt talebi açık onay gerektirir. Ayrılma için onay istenmez. Bu bölüm talepleri toplar. Adres sahipliğini doğrulama, gönderim listesini güncelleme ve toplu e-posta dağıtımı işletmeye aittir.
 
 [Bilgisayarda bülten formu](docs/bulten-1280.png) · [Telefon görünümü](docs/bulten-390.png)
+
+## P4 · Sunuculu koleksiyon kayıtları
+
+Studio’da kartlara görünür alan ekleyip sunuculu ZIP oluşturun. Yönetim panelinde Koleksiyon kayıtları bölümünden kartı seçin. Alanları yayımla ile değişiklikleri ziyaretçilere açın. Güncel değerleri yükle kaydedilmemiş düzenlemeyi bırakır. Paket değerlerine dön seçili kaydın alanlarını ilk değerlerine çevirir. Statik dosyalar ve Studio projesi değişmez.

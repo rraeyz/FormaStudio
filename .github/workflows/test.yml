@@ -40,6 +40,7 @@ jobs:
       - run: python tests/records.py
       - run: python tests/record_pages.py
       - run: python tests/shared_records.py
+      - run: python tests/site_records.py
       - run: python tests/publishing.py
       - run: python tests/products.py
       - run: python tests/related.py

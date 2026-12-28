@@ -1060,6 +1060,9 @@ function linkedViews(p,sources){
   const ids=new Set(sources.map(b=>b.layerId));
   return p.pages.flatMap(q=>q.blocks.filter(b=>b.recordSource&&ids.has(b.recordSource)&&!sources.includes(b)));
 }
+function hasPublishedFields(p){
+  return p.pages.some(q=>q.blocks.some(b=>supportsRecordPage(b.kind)&&b.recordFields?.some(f=>f.visible)&&b.rows.some(r=>!r.hidden)));
+}
 function recordSchema(block){
   const fields=block.recordFields;
   if(fields===undefined)return [];
@@ -3495,7 +3498,8 @@ function publishedCard(row,path){
 function recordText(body){
   return body.trim().split(/\r?\n\s*\n/).map(text=>'<p>'+esc(text).replace(/\r?\n/g,'<br>')+'</p>').join('');
 }
-function recordFacts(facts){
+function recordFacts(facts,recordId){
+  if(recordId)return '<template data-facts="'+recordId+'"></template>'+recordFacts(facts);
   if(!facts?.length)return '';
   const entries=facts.map(({label,type,value})=>{
     const text=type==='date'?`<time datetime="${esc(value)}">${esc(value.split('-').reverse().join('.'))}</time>`:
@@ -3555,7 +3559,7 @@ function renderBlock(b,id,p,articles){
       });
       return '<details class="related-products"><summary>Birlikte keşfet</summary>'+links.join('')+'</details>';
     }
-    const details=recordFacts(publicFacts(b,r));
+    const details=recordFacts(publicFacts(b,r),articles?.recordKeys?.get(r));
     let more='';
     if(supportsRecordPage(kind)&&r.recordBody?.trim()){
       const file=articles?.get(r);
@@ -4124,7 +4128,7 @@ function zip(entries){
   end.setUint32(16,offset,true);
   return new Blob([...files,...directory,end.buffer],{type:'application/zip'});
 }
-function articleDocument(p,{row:r,path,section,back,record=false,facts},asset){
+function articleDocument(p,{row:r,path,section,back,record=false,facts,recordId},asset){
   const {meta,content,tags}=record?{meta:'',content:recordText(r.recordBody),tags:''}:postDetails(r),base=baseURL(p),canonical=base?base+path:'';
   const title=r.title.trim()||section||(record?'Kayıt':'Yazı'),description=r.body.trim()||(record?r.recordBody:r.articleBody).slice(0,160);
   const schema={'@context':'https://schema.org','@type':record?'WebPage':'BlogPosting',...(record?{name:title}:{headline:title}),description,inLanguage:'tr',
@@ -4150,7 +4154,7 @@ img{width:100%;display:block;margin:36px 0}.category{font-size:13px;letter-spaci
 .category:before{content:'';display:inline-block;width:32px;height:6px;margin-right:12px;background:${p.color};vertical-align:middle}
 .post-info,.post-tags,footer{font-size:14px}.post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}.post-tags span{border:1px solid #bbb;padding:4px 12px}
 footer{border-top:1px solid #bbb;border-bottom:none}
-${facts?.length?`.record-fields{max-width:720px;margin:32px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:20px}
+${recordId||facts?.length?`.record-fields{max-width:720px;margin:32px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:20px}
 .record-fields div{border-top:1px solid #8b8982;padding-top:10px;min-width:0}
 .record-fields dt{font-size:14px;color:#56554f}.record-fields dd{margin:4px 0;font-size:21px;font-weight:600}`:''}
 </style></head><body id="top"><header><a href="index.html">${esc(p.brand)}</a><a href="${back}">← ${esc(section||(record?'Koleksiyon':'Yazılar'))}</a></header>
@@ -4158,9 +4162,26 @@ ${facts?.length?`.record-fields{max-width:720px;margin:32px auto;display:grid;gr
 ${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" alt="${esc(r.alt)}">`:''}
 ${recordFacts(facts)}${content}${tags}</article></main><footer><a href="${back}">${record?'Listeye dön':'Yazılara dön'}</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
-function siteEntries(project,posts,assets=new Map()){
+function siteEntries(project,posts,assets=new Map(),records){
   const p=verifyProject(project),entries=new Map(),files=fileNames(p);
   const articles=articleFiles(p,files,true);
+  if(records){
+    articles.recordKeys=new Map();
+    for(const page of p.pages)for(const block of page.blocks){
+      if(!supportsRecordPage(block.kind)||block.recordSource)continue;
+      const schema=recordSchema(block).filter(field=>field.visible);
+      if(!schema.length)continue;
+      for(const row of block.rows){
+        if(row.hidden)continue;
+        const id=row.layerId;
+        articles.recordKeys.set(row,id);
+        const detail=articles.get(row);
+        if(detail)detail.recordId=id;
+        const fields=schema.map(({id,label,type})=>({id,label,type,value:row.recordValues?.[id]||''}));
+        records.push({id,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
+      }
+    }
+  }
   if(posts)for(const post of articles.values())if(!post.record)post.hosted=true;
   files.forEach((file,i)=>{
     let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
@@ -4790,6 +4811,104 @@ function provinceOptions(){
   return provinces.map((name,i)=>({name,id:i+1})).sort((a,b)=>a.name.localeCompare(b.name,'tr'))
     .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
 }
+function siteRecords(db,rows){
+  db.exec('CREATE TABLE IF NOT EXISTS site_records(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,changes TEXT NOT NULL)');
+  const base=new Map(rows.map(row=>[row.id,row]));
+  const read=db.prepare('SELECT revision,changes FROM site_records WHERE id=?');
+  const write=db.prepare('INSERT INTO site_records VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,changes=excluded.changes');
+  function current(row){
+    const saved=read.get(row.id);
+    if(!saved)return {...row,revision:0};
+    const edits=JSON.parse(saved.changes);
+    const fields=row.fields.map(field=>{
+      const edit=edits[field.id];
+      return edit&&edit.type===field.type&&edit.label===field.label?{...field,value:edit.value}:field;
+    });
+    return {...row,fields,revision:saved.revision,custom:!!Object.keys(edits).length};
+  }
+  function update({id,revision,values,reset}){
+    const row=base.get(id);
+    if(!row)return [404,{error:'Kayıt bulunamadı.'}];
+    if(revision!==(read.get(id)?.revision??0))return [409,{error:'Kayıt başka bir oturumda değişti. Güncel değerleri yükle.'}];
+    const changes={};
+    if(reset!==true){
+      if(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length!==row.fields.length||
+        !row.fields.every(f=>typeof values[f.id]==='string'))return [422,{error:'Alan listesini kontrol et.'}];
+      try{recordData(row.fields,{recordValues:values});}
+      catch{return [422,{error:'Metin, sayı ve tarih değerlerini kontrol et.'}];}
+      for(const {id,label,type,value} of row.fields){
+        if(values[id]!==value)changes[id]={label,type,value:values[id]};
+      }
+    }
+    write.run(id,revision+1,JSON.stringify(changes));
+  }
+  const details=new Map(rows.filter(row=>row.detail).map(row=>[row.detail,row]));
+  const facts=row=>recordFacts(current(row).fields.filter(field=>field.value.trim()));
+  function render(path,file){
+    const html=file.toString(),detail=details.get(path);
+    if(detail){
+      if(!read.get(detail.id))return file;
+      const data=facts(detail);
+      if(html.includes('<dl class="record-fields">'))
+        return html.replace(/<dl class="record-fields">[\s\S]*?<\/dl>/,()=>data);
+      return html.replace(/(<\/h1>\s*(?:<p class="lead">[^<]*<\/p>)?(?:<img [^>]+>)?)/,(_,head)=>head+data);
+    }
+    return html.replace(/<template data-facts="(l\d+)"><\/template>(?:<dl class="record-fields">[\s\S]*?<\/dl>)?/g,(_,id)=>{
+      const row=base.get(id);
+      return row?facts(row):'';
+    });
+  }
+  return {list:()=>rows.map(current),update,render,details};
+}
+
+const recordsHTML=`<details id="collectionPanel" hidden><summary>Koleksiyon kayıtları</summary>
+<p>Yayımlanan alanları değiştir. Aynı kaydı kullanan kartlar ve ayrıntı sayfası birlikte güncellenir.</p>
+<label>Kayıt seç<select id="recordPicker"></select></label>
+<form id="editRecord"><div id="recordFields"></div><button>Alanları yayımla</button>
+<button type="button" id="recordReload">Güncel değerleri yükle</button>
+<button type="button" id="recordReset">Paket değerlerine dön</button></form>
+<p role="status" id="recordNotice"></p></details>`;
+
+function collectionPanelUI(rows,posted,refresh){
+  const $=id=>document.getElementById(id);
+  const panel=$('collectionPanel'),select=$('recordPicker'),form=$('editRecord'),status=$('recordNotice');
+  panel.hidden=!rows?.length;
+  if(!rows?.length)return;
+  const previous=form.dataset.id;
+  select.replaceChildren(...rows.map(row=>new Option(row.section+' · '+row.title,row.id)));
+  if(rows.some(row=>row.id===previous))select.value=previous;
+  const selected=()=>rows.find(row=>row.id===select.value);
+  function show(){
+    const row=selected();
+    form.dataset.id=row.id;
+    form.dataset.revision=row.revision;
+    form.dataset.dirty='';
+    $('recordReset').disabled=!row.custom;
+    $('recordFields').replaceChildren(...row.fields.map(field=>{
+      const label=document.createElement('label');
+      label.textContent=field.label;
+      const input=document.createElement(field.type==='text'?'textarea':'input');
+      if(field.type==='text'){input.rows=2;input.maxLength=2000;}
+      else{input.type=field.type;if(field.type==='number')input.step='any';}
+      input.name=field.id;
+      input.value=field.value;
+      label.append(input);
+      return label;
+    }));
+    status.textContent=row.custom?'Panelde düzenlendi.':'Paket değerleri kullanılıyor.';
+  }
+  if(posted||!form.dataset.dirty)show();
+  else if(Number(form.dataset.revision)!==selected().revision)status.textContent='Kayıt değişti. Güncel değerleri yükle.';
+  if(posted)status.textContent=posted.reset?'Paket değerlerine dönüldü.':'Koleksiyon alanları yayımlandı.';
+  const discard=()=>!form.dataset.dirty||confirm('Yayımlanmamış kayıt değişiklikleri bırakılsın mı?');
+  select.onchange=()=>{if(discard())show();else select.value=form.dataset.id;};
+  form.oninput=()=>{form.dataset.dirty='yes';status.textContent='Henüz yayımlanmadı.';};
+  const command=()=>({command:'record',id:form.dataset.id,revision:Number(form.dataset.revision)});
+  form.onsubmit=e=>{e.preventDefault();refresh({...command(),values:Object.fromEntries(new FormData(form))});};
+  $('recordReload').onclick=()=>{if(discard()){form.dataset.dirty='';refresh();}};
+  $('recordReset').onclick=()=>{if(confirm('Bu kaydın paket değerleri yayımlansın mı?'))refresh({...command(),reset:true});};
+}
+
 function productDescriptions(db,items,library,config,products,campaignSkus){
   const hosts=new Map(items.map(item=>[item.id,item]));
   db.exec('CREATE TABLE IF NOT EXISTS site_products(sku TEXT PRIMARY KEY, name TEXT NOT NULL, minor INTEGER NOT NULL, body TEXT NOT NULL)');
@@ -5547,6 +5666,7 @@ async function runService(){
   }
   const library=mediaStore(db,await import('node:zlib'),(await import('node:crypto')).createHash,config.media||[]);
   const descriptions=config.descriptions?.length?productDescriptions(db,config.descriptions,library,config,products,campaignSkus):null;
+  const collections=config.records?.length?siteRecords(db,config.records):null;
   const sitePages=publishedPages(db,config.sitePages||[],config.mediaBase,library);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
   const [, ,command,id]=process.argv;
@@ -5578,6 +5698,7 @@ async function runService(){
     const name=typeof payload.name==='string'?payload.name.trim():'';
     if(!name||name.length>80||!['operations','inventory','content'].includes(payload.role))return null;
     if(payload.role==='content'&&!blog)return null;
+    if(payload.role==='operations'&&!config.orders&&!config.inbox&&!config.book&&collections)return null;
     if(payload.role==='inventory'&&(!config.orders||!db.prepare('SELECT 1 FROM inventory LIMIT 1').get()))return null;
     return transaction(()=>{
       db.prepare('DELETE FROM staff_keys WHERE expires<=?').run(Date.now());
@@ -5658,14 +5779,15 @@ async function runService(){
       const upload=manager&&post===null&&query.has('upload');
       const chunks=[];let n=0;
       for await(const data of req){
-        if((n+=data.length)>(upload?8600000:post?400000:manager?32768:2048))return json(413,{error:'İstek çok büyük.'});
+        if((n+=data.length)>(upload?8600000:post?400000:manager&&collections?300000:manager?32768:2048))return json(413,{error:'İstek çok büyük.'});
         chunks.push(data);
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       if(upload&&payload?.command!=='upload')return json(422,{error:'Görsel yüklemesi bekleniyor.'});
-      if(!upload&&!post&&n>16384&&payload?.command!=='page')return json(413,{error:'İstek çok büyük.'});
-      if(!upload&&!post&&n>2048&&!['shipping','coupon','vat','page','description'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
+      if(!upload&&!post&&n>32768&&payload?.command!=='record')return json(413,{error:'İstek çok büyük.'});
+      if(!upload&&!post&&n>16384&&!['page','record'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
+      if(!upload&&!post&&n>2048&&!['shipping','coupon','vat','page','description','record'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
       if(bySession){
@@ -5683,6 +5805,7 @@ async function runService(){
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(['description','product-create','product-archive','product-restore'].includes(payload?.command)&&(!manager||!descriptions))return denied();
+      if(payload?.command==='record'&&(!manager||!collections))return denied();
       if(['page-create','page','upload','remove-media'].includes(payload?.command)&&!manager)return denied();
       const image=upload?library.prepare(payload):null;
       if(payload?.command==='upload'){
@@ -5692,7 +5815,7 @@ async function runService(){
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['record','product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -5704,6 +5827,9 @@ async function runService(){
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
           }else if(payload.command==='upload'||payload.command==='remove-media'){
             const error=image?library.save(image):library.remove(payload.id);
+            if(error)return error;
+          }else if(payload.command==='record'){
+            const error=collections.update(payload);
             if(error)return error;
           }else if(payload.command==='product-create'){
             const error=descriptions.create(payload);
@@ -5828,7 +5954,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,records:manager?collections?.list():undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -5921,6 +6047,10 @@ async function runService(){
         if(sitePages.has(path)){
           content=sitePages.render(path,content);
           if(descriptions)content=descriptions.render(path,content);
+        }
+        if(collections&&path.endsWith('.html')&&(collections.details.has(path)||content.includes('<template data-facts='))){
+          content=collections.render(path,content);
+          res.setHeader('Cache-Control','no-store');
         }
         if(path==='visitor.js'&&descriptions){
           res.setHeader('Cache-Control','no-store');
@@ -7130,7 +7260,7 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
   };
 }
 
-function operatorUI(mountBlog,showDescriptions){
+function operatorUI(mountBlog,showDescriptions,showRecords){
   const $=id=>document.getElementById(id);
   let key='',page=1,timer,revision=0,stockSnapshot,updateReviews;
   const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
@@ -7300,7 +7430,7 @@ function operatorUI(mountBlog,showDescriptions){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={record:'Koleksiyon alanlarını güncelledi','product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -7327,7 +7457,9 @@ function operatorUI(mountBlog,showDescriptions){
     if(!data.staff)return;
     $('inventoryRole').disabled=!data.stock.length||!data.modules.orders;
     $('inventoryRole').hidden=$('stockScope').hidden=$('inventoryRole').disabled;
-    const contentOnly=data.posts&&!data.modules.orders&&!data.modules.book&&!data.modules.inbox&&!data.total;
+    const contentOnly=(data.posts||data.records)&&!data.modules.orders&&!data.modules.book&&!data.modules.inbox&&!data.total;
+    $('grantForm').hidden=!!(contentOnly&&!data.posts);
+    if($('grantForm').hidden&&!data.staff.length)$('access').hidden=true;
     $('operationsRole').disabled=$('operationsRole').hidden=$('operationsScope').hidden=!!contentOnly;
     if($('staffRole').selectedOptions[0]?.disabled||!$('staffRole').value){
       $('staffRole').value=contentOnly?'content':'operations';
@@ -7620,6 +7752,7 @@ function operatorUI(mountBlog,showDescriptions){
       $('backupPanel').hidden=!data.localBackup;
       showDescriptions?.(data.descriptions,['description','product-create','product-archive','product-restore'].includes(body?.command)?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
+      showRecords?.(data.records,body?.command==='record'?body:null,refresh);
       pagePanel(data.sitePages,['page','page-create'].includes(body?.command)?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
       if(data.vat){
@@ -7810,7 +7943,7 @@ function operatorUI(mountBlog,showDescriptions){
         return;
       }
       const stockOnly=data.user.role==='inventory';
-      const blogOnly=data.posts&&!data.modules.book&&!data.modules.orders&&!data.modules.inbox&&!data.total;
+      const blogOnly=(data.posts||data.records)&&!data.modules.book&&!data.modules.orders&&!data.modules.inbox&&!data.total;
       $('numbers').hidden=$('requests').hidden=stockOnly||!!blogOnly;
       if(stockOnly)$('inventory').open=true;
       else{page=data.page;overview(data);draw(data);}
@@ -7848,6 +7981,7 @@ function operatorUI(mountBlog,showDescriptions){
         $('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;
         if(['upload','remove-media'].includes(body?.command))$('mediaNotice').textContent=$('status').textContent;
         if(['description','product-create','product-archive','product-restore'].includes(body?.command))$('descriptionStatus').textContent=$('status').textContent;
+        if(body?.command==='record')$('recordNotice').textContent=$('status').textContent;
         if(['page','page-create'].includes(body?.command))$('pageNotice').textContent=$('status').textContent;
       }
     }
@@ -9027,11 +9161,12 @@ function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
   if(p.sector==='Sağlık & klinik'&&settings.book)settings.clinic=true;
   if(settings.book&&scheduleError(settings))throw Error(scheduleError(settings));
-  if(!settings.inbox&&!settings.book&&!settings.orders&&!articleFiles(p).size)throw Error('Önce en az bir hizmeti aç.');
+  if(!settings.inbox&&!settings.book&&!settings.orders&&!hasPublishedFields(p)&&!articleFiles(p).size)throw Error('Önce en az bir hizmeti aç.');
   const entries=new Map(),config={...settings,brand:p.brand,holidays:holidays(settings),products:[],files:[]};
   delete config.exceptions;
   const files=fileNames(p);
-  const posts=[],assets=new Map(),site=siteEntries(p,posts,assets);
+  const posts=[],records=[],assets=new Map(),site=siteEntries(p,posts,assets,records);
+  if(records.length)config.records=records;
   config.mediaBase=baseURL(p);
   config.media=[...assets.values()].map(path=>({path,bytes:site.get(path).length}));
   config.sitePages=p.pages.map((q,i)=>({
@@ -9111,7 +9246,13 @@ function serverEntries(project){
   const roleNames={publisher:'Yayıncı',content:'İçerik görevlisi',inventory:'Stok görevlisi',operations:'İşletme görevlisi',admin:'Yönetici'};
   const inviteForm=`<form id="inviteAdmin" method="post">`;
   const operator=config.descriptions?operatorHTML.replace('<details id="inventory"',descriptionHTML+'<details id="inventory"'):operatorHTML;
-  const panel=operator.replace(inviteForm,`
+  const recordPanel=records.length?operator.replace('<details id="sitePages"',recordsHTML+'<details id="sitePages"')
+    .replace('</style>',`#collectionPanel{margin:18px 0;background:#fff;border:1px solid #c8d6d3;border-radius:10px;padding:18px}
+      #collectionPanel summary,#recordNotice{font-weight:600;color:#07594e}
+      #collectionPanel label{display:block;font-weight:600;margin:14px 0}
+      #collectionPanel :is(textarea,select,input){display:block;margin-top:6px;padding:10px;width:100%;border:1px solid #859b97;border-radius:6px;font:inherit;font-weight:400}
+      #collectionPanel [type=button]{background:#edf4f2;color:#07594e}</style>`):operator;
+  const panel=recordPanel.replace(inviteForm,`
     ${roles.includes('publisher')?'<p>Yayıncı izin verilen yazıları düzenler, yayımlar ve yayından kaldırır. İşletme kayıtlarını göremez.</p>':''}
     ${roles.includes('content')?'<p>İçerik görevlisi izin verilen yazıların sürümlerini görebilir ve taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>':''}
     ${roles.includes('inventory')?'<p>Stok görevlisi sadece ürün stoklarını ve uyarı sınırlarını yönetebilir.</p>':''}
@@ -9123,7 +9264,7 @@ function serverEntries(project){
     .replace('<details id="access"',blogPanel+'<details id="access"')
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını yayıncı, site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
-  entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'null')+(config.descriptions?','+descriptionPanel.toString():'')+');');
+  entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'null')+(config.descriptions?','+descriptionPanel.toString():records.length?',null':'')+(records.length?','+collectionPanelUI.toString():'')+');');
   if(settings.orders)config.provinces=provinces;
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js',(settings.orders?includedVat.toString()+'\n':'')+'('+visitor.toString()+')('+(config.descriptions?'[/*site-products*/'+JSON.stringify(titles).slice(1):JSON.stringify(titles))+
@@ -9141,7 +9282,8 @@ function serverEntries(project){
     blogSource=[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
   }
   const descriptionSource=config.descriptions?productDetailsHTML.toString()+'\n'+productDescriptions.toString()+'\n':'';
-  entries.set('server.mjs',descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  const recordsSource=records.length?[...(posts.length?[]:[recordFacts]),recordData,siteRecords].map(f=>f.toString()).join('\n')+'\n':'';
+  entries.set('server.mjs',recordsSource+descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data
@@ -12930,7 +13072,7 @@ function serviceControls(p){
 }
 function serverDownload(p){
   const box=el('div');
-  const enabled=p.inbox||p.book||p.orders||articleFiles(p).size>0;
+  const enabled=p.inbox||p.book||p.orders||hasPublishedFields(p)||articleFiles(p).size>0;
   const btn=button('Sunuculu site · ZIP indir',()=>{
     try{download('forma-server.zip',zip(serverEntries(p)));}
     catch(err){alert(err.message);}

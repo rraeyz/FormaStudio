@@ -516,3 +516,7 @@ model.js, editor.js, engine.js, experience.js, tests/navigation.py, tests/site.m
 ## P3 · Bülten formu
 
 model.js, engine.js, editor.js, experience.js, export.js, service.js, tests/newsletter.py, tests/site.mjs, tests/commerce.mjs, iş akışı, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (465 geçti), tests/newsletter.py üç tarayıcıda başarılı. Bülten yalnızca kayıt ve ayrılma talebi toplar. Sonraki adım P4 kapsamında herkese açık koleksiyon alanlarını sunucu panelinden güncellemek ve kartlarla ayrıntı sayfalarında eşitlemek.
+
+## P4 · Sunuculu koleksiyon kayıtları
+
+model.js, engine.js, editor.js, export.js, service.js, tests/commerce.mjs, tests/site_records.py, CI ve dağıtımlar güncellendi. node avif/build.mjs ve 466 Node testi ile üç tarayıcıdaki kayıt akışı geçti. Sırada panelden koleksiyona alan eklemek ve şema değişirken eski formların üzerine yazmasını engellemek var.

@@ -351,6 +351,9 @@ function linkedViews(p,sources){
   const ids=new Set(sources.map(b=>b.layerId));
   return p.pages.flatMap(q=>q.blocks.filter(b=>b.recordSource&&ids.has(b.recordSource)&&!sources.includes(b)));
 }
+function hasPublishedFields(p){
+  return p.pages.some(q=>q.blocks.some(b=>supportsRecordPage(b.kind)&&b.recordFields?.some(f=>f.visible)&&b.rows.some(r=>!r.hidden)));
+}
 function recordSchema(block){
   const fields=block.recordFields;
   if(fields===undefined)return [];

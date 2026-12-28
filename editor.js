@@ -1571,7 +1571,7 @@ function serviceControls(p){
 }
 function serverDownload(p){
   const box=el('div');
-  const enabled=p.inbox||p.book||p.orders||articleFiles(p).size>0;
+  const enabled=p.inbox||p.book||p.orders||hasPublishedFields(p)||articleFiles(p).size>0;
   const btn=button('Sunuculu site · ZIP indir',()=>{
     try{download('forma-server.zip',zip(serverEntries(p)));}
     catch(err){alert(err.message);}

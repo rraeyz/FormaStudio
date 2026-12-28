@@ -1010,3 +1010,42 @@ test('Bülten kayıt ve ayrılma talepleri yalnız tanımlı konularda mesaj ola
   p.inbox=false;
   assert.ok(!serverEntries(p).get('public/index.html').includes('data-server="true"'));
 });
+
+test('Sunuculu koleksiyon yalnız yayımlanan alanları kart, bağlantılı bölüm ve ayrıntıda günceller',async t=>{
+  const p=verifyProject({...fresh(3),inbox:true});
+  const b=p.pages[0].blocks[1];
+  b.recordFields=[
+    {id:'f1',label:'Açılış',type:'date',visible:true},{id:'f2',label:'Alan',type:'number',visible:true},
+    {id:'f3',label:'Özel not',type:'text',visible:false},{id:'f4',label:'Adres',type:'text',visible:true}];
+  b.rows[0].recordValues={f2:'48',f3:'Özel değer'};
+  b.rows[0].recordBody='Ayrıntı metni';b.rows[0].recordSlug='bilgi';
+  b.rows[1].hidden=true;b.rows[1].title='Gizli taslak';
+  const linked=fresh(3).pages[0];
+  linked.name='Şubeler';linked.slug='subeler';
+  linked.blocks[1]={...block(b.kind),rows:[],recordSource:b.layerId};
+  p.pages.push(linked);
+  const pkg=serverEntries(p);
+  for(const [path,file] of pkg)if(typeof file==='string')assert.doesNotMatch(file,/Özel not|Özel değer|Gizli taslak/,path);
+  const {admin,url}=await launch(t,p);
+  const {issued}=await (await admin({command:'grant',name:'Görevli',role:'operations'})).json();
+  const record=(await (await admin()).json()).records[0];
+  assert.equal((await (await admin(undefined,issued)).json()).records,undefined);
+  const values={f1:'2028-02-29',f2:'82.5',f4:'<Merkez> & sahil'};
+  const command={command:'record',revision:0,id:record.id,values};
+  assert.equal((await admin(command,issued)).status,403);
+  for(const bad of [{f1:'2026-02-29'},{f2:'NaN'},{f3:'özel'},{f4:'x'.repeat(2001)}])
+    assert.equal((await admin({...command,values:{...values,...bad}})).status,422);
+  assert.equal((await admin(command)).status,200);
+  assert.equal((await admin(command)).status,409);
+  for(const path of ['index.html','subeler.html','kayit-bilgi.html']){
+    const response=await fetch(url+'/'+path);
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert.ok(html.includes('29.02.2028'),path);
+    assert.ok(html.includes('82,5'),path);
+    assert.ok(html.includes('&lt;Merkez&gt; &amp; sahil'),path);
+    assert.ok(!html.includes('<template data-facts='),path);
+  }
+  assert.equal((await admin({...command,revision:1,reset:true})).status,200);
+  assert.ok(!(await (await fetch(url+'/')).text()).includes('29.02.2028'));
+});

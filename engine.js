@@ -121,7 +121,8 @@ function publishedCard(row,path){
 function recordText(body){
   return body.trim().split(/\r?\n\s*\n/).map(text=>'<p>'+esc(text).replace(/\r?\n/g,'<br>')+'</p>').join('');
 }
-function recordFacts(facts){
+function recordFacts(facts,recordId){
+  if(recordId)return '<template data-facts="'+recordId+'"></template>'+recordFacts(facts);
   if(!facts?.length)return '';
   const entries=facts.map(({label,type,value})=>{
     const text=type==='date'?`<time datetime="${esc(value)}">${esc(value.split('-').reverse().join('.'))}</time>`:
@@ -181,7 +182,7 @@ function renderBlock(b,id,p,articles){
       });
       return '<details class="related-products"><summary>Birlikte keşfet</summary>'+links.join('')+'</details>';
     }
-    const details=recordFacts(publicFacts(b,r));
+    const details=recordFacts(publicFacts(b,r),articles?.recordKeys?.get(r));
     let more='';
     if(supportsRecordPage(kind)&&r.recordBody?.trim()){
       const file=articles?.get(r);

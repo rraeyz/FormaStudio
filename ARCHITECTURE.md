@@ -361,3 +361,7 @@ megaMenu seçeneği visualOptions ile doğrulanır. Aynı anda bir mobil menü s
 ## Bülten talepleri
 
 newsletter bileşeninde yayımlanan her kart bir konu tanımlar. Statik çıktıda ziyaretçi e-posta taslağını açık bir bağlantıyla açabilir. Sunucuda iletişim kutusu etkinse konu kimlikleri paket oluşturulurken tanımlanır. Sunucu konu, işlem, adres ve kayıt onayını doğrular, mesajı kendisi oluşturur ve mevcut inbox akışında saklar. Bu istekler adres sahipliği kanıtı sayılmaz. Ziyaretçi adresi proje dosyasına yazılmaz.
+
+## P4 · Sunuculu koleksiyon kayıtları
+
+export.js yalnızca görünür alanları ve kartları sunucuya aktarır. service.js her kartın farklarını SQLite site_records içinde katman kimliği ve sürümüyle tutar. Etiket ve tür eşleşmesi eski değerlerin başka alanlarda kullanılmasını önler. Sunucu yanıtında kart ve ayrıntı sayfaları aynı kaynaktan oluşturulur. Her site için ayrı veritabanı kullanın.

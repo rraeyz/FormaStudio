@@ -552,3 +552,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ## Bülten talepleri
 
 `node --test test.mjs tests/*.mjs` ile 465 test geçti. tests/newsletter.py Chromium, Firefox ve WebKit üzerinde dört çıktı türünde dokuz genişliği doğruladı. E-posta taslağının konu ve içerik alanları, adres değişiminde eski taslağın temizlenmesi, açık onay, ayrılma ve iki talebin işletme paneline ulaşması sınandı. 390 ve 1280 piksel görüntüleri incelendi. Gerçek e-posta gönderilmedi.
+
+## P4 · Sunuculu koleksiyon kayıtları
+
+node --test test.mjs tests/*.mjs ile 466 test geçti. tests/site_records.py Chromium, Firefox ve WebKit ile 320–1920 piksel arasında dokuz genişlikte geçti. Rol sınırı, özel alanların paket dışında kalması, sürüm çakışması, bağlı sayfa ve sıfırlama denetlendi. Chromium ile browser.py, layouts.py (792 kontrol), records.py, shared_records.py ve record_pages.py geçti. [Mobil](docs/koleksiyon-390.png) ve [masaüstü](docs/koleksiyon-1024.png) görüntüleri incelendi.

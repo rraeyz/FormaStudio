@@ -46,7 +46,7 @@ function zip(entries){
   end.setUint32(16,offset,true);
   return new Blob([...files,...directory,end.buffer],{type:'application/zip'});
 }
-function articleDocument(p,{row:r,path,section,back,record=false,facts},asset){
+function articleDocument(p,{row:r,path,section,back,record=false,facts,recordId},asset){
   const {meta,content,tags}=record?{meta:'',content:recordText(r.recordBody),tags:''}:postDetails(r),base=baseURL(p),canonical=base?base+path:'';
   const title=r.title.trim()||section||(record?'Kayıt':'Yazı'),description=r.body.trim()||(record?r.recordBody:r.articleBody).slice(0,160);
   const schema={'@context':'https://schema.org','@type':record?'WebPage':'BlogPosting',...(record?{name:title}:{headline:title}),description,inLanguage:'tr',
@@ -72,7 +72,7 @@ img{width:100%;display:block;margin:36px 0}.category{font-size:13px;letter-spaci
 .category:before{content:'';display:inline-block;width:32px;height:6px;margin-right:12px;background:${p.color};vertical-align:middle}
 .post-info,.post-tags,footer{font-size:14px}.post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}.post-tags span{border:1px solid #bbb;padding:4px 12px}
 footer{border-top:1px solid #bbb;border-bottom:none}
-${facts?.length?`.record-fields{max-width:720px;margin:32px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:20px}
+${recordId||facts?.length?`.record-fields{max-width:720px;margin:32px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:20px}
 .record-fields div{border-top:1px solid #8b8982;padding-top:10px;min-width:0}
 .record-fields dt{font-size:14px;color:#56554f}.record-fields dd{margin:4px 0;font-size:21px;font-weight:600}`:''}
 </style></head><body id="top"><header><a href="index.html">${esc(p.brand)}</a><a href="${back}">← ${esc(section||(record?'Koleksiyon':'Yazılar'))}</a></header>
@@ -80,9 +80,26 @@ ${facts?.length?`.record-fields{max-width:720px;margin:32px auto;display:grid;gr
 ${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" alt="${esc(r.alt)}">`:''}
 ${recordFacts(facts)}${content}${tags}</article></main><footer><a href="${back}">${record?'Listeye dön':'Yazılara dön'}</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
-function siteEntries(project,posts,assets=new Map()){
+function siteEntries(project,posts,assets=new Map(),records){
   const p=verifyProject(project),entries=new Map(),files=fileNames(p);
   const articles=articleFiles(p,files,true);
+  if(records){
+    articles.recordKeys=new Map();
+    for(const page of p.pages)for(const block of page.blocks){
+      if(!supportsRecordPage(block.kind)||block.recordSource)continue;
+      const schema=recordSchema(block).filter(field=>field.visible);
+      if(!schema.length)continue;
+      for(const row of block.rows){
+        if(row.hidden)continue;
+        const id=row.layerId;
+        articles.recordKeys.set(row,id);
+        const detail=articles.get(row);
+        if(detail)detail.recordId=id;
+        const fields=schema.map(({id,label,type})=>({id,label,type,value:row.recordValues?.[id]||''}));
+        records.push({id,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
+      }
+    }
+  }
   if(posts)for(const post of articles.values())if(!post.record)post.hosted=true;
   files.forEach((file,i)=>{
     let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
