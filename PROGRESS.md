@@ -468,3 +468,7 @@ service.js, tests/commerce.mjs, tests/site_media.py, CI, belgeler ve dağıtıml
 ## P1 · Mağaza ürün metinleri
 
 service.js, engine.js, tests/commerce.mjs, tests/descriptions.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (451 geçti), tests/descriptions.py üç tarayıcıda, tests/variants.py, tests/page_settings.py, tests/site_media.py Chromium üzerinde ve bash tests/capacity.sh geçti. Kalıcı ürün kodu olmayan mağazaya bu modül eklenmez. Sonraki adım panelden SKU fiyat yönetimi ve açık sepetlerde sürüm uyuşmazlığı denetimi.
+
+## P1 · Ürün fiyatları
+
+service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/descriptions.py üç tarayıcıda ve tests/customers.py Chromium üzerinde geçti. Fiyat düzenlemesi sayısal TL tutarı ve kalıcı SKU gerektirir. Sonraki adım panel medya kütüphanesini ürün görsellerine bağlamak ve kullanımda silme denetimini genişletmek.

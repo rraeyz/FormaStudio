@@ -440,10 +440,18 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(a.locator("#orders")).to_contain_text("Örnek Sokak 2")
         assert a.request.get(url+"/api/customer").json()["customer"]["addresses"]==[]
         a.locator("#savedTitle").click()
+        items=a.request.get(url+"/api/admin",headers=headers).json()["descriptions"]
+        item=next(row for row in items if row["id"]=="urun0")
+        update={**item,"command":"description","minor":79995}
+        assert a.request.post(url+"/api/admin",headers=headers,data=update).status==200
+        before=a.request.get(url+"/api/customer?page=1").json()
+        assert before["customer"]["favorites"][0]["price"]=="799,95 ₺"
+        assert before["orders"][0]["pricing"]["total"]==119990
         a.locator("#favorites a").click()
         expect(a.locator('[data-favorite="urun0"]')).to_have_attribute("aria-pressed","true")
         a.get_by_text("Hesabım ve siparişlerim",exact=True).click()
         a.locator("#savedTitle").click()
+        expect(a.locator("#favorites a")).to_contain_text("799,95 ₺")
         a.locator("#favorites button").click()
         expect(a.locator("#notice")).to_have_text("Ürün favorilerden çıkarıldı.")
         assert a.request.get(url+"/api/customer").json()["customer"]["favorites"]==[]

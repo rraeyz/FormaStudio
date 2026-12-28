@@ -696,8 +696,14 @@ Yüklemeler adla aranabilir. Aynı piksel verisi iki kez saklanmaz. En fazla 100
 
 ### Mağaza panelinde ürün metinleri
 
-Sipariş özelliği açık ve kalıcı ürün kodu olan bir mağazada site sahibi veya yönetici olarak **Ürün metinleri** bölümüne gir. Ad ya da ürün koduyla ara, ürünü seç, açıklama, teknik özellikler, kullanım ve bakım veya hazırlık ve teslimat alanlarını düzenle. Her alanda en fazla 1000 karakter kullanabilirsin. **Ürün metinlerini yayımla** değişikliği mağazada görünür kılar.
+Sipariş özelliği açık ve kalıcı ürün kodu olan bir mağazada site sahibi veya yönetici olarak **Ürün bilgileri ve fiyatlar** bölümüne gir. Ad ya da ürün koduyla ara, ürünü seç, açıklama, teknik özellikler, kullanım ve bakım veya hazırlık ve teslimat alanlarını düzenle. Her alanda en fazla 1000 karakter kullanabilirsin. **Ürün bilgilerini yayımla** değişikliği mağazada görünür kılar.
 
-Her varyant kendi ürün kodunu kullanır. Aynı kodla yeni bir paket yüklediğinde panelde değiştirdiğin alanlar korunur. **Ürünün paket metinlerine dön** seçili ürünün güncel paket değerlerini yeniden yayımlar. Bu form stok ve fiyatı değiştirmez.
+Her varyant kendi ürün kodunu kullanır. Aynı kodla yeni bir paket yüklediğinde panelde değiştirdiğin alanlar korunur. **Ürünün paket değerlerine dön** seçili ürünün güncel paket değerlerini yeniden yayımlar. Sıfırlama fiyatı da kapsar. Stok ayrı yönetilir.
 
 ![Ürün metni düzenleme](docs/urun-metinleri.png)
+
+### Mağaza fiyatını değiştirme
+
+**Ürün bilgileri ve fiyatlar** bölümündeki **Satış fiyatı (TL)**, kalıcı ürün kodu ve sayısal TL fiyatı olan ürünlerde görünür. Örneğin 735,25 yaz, ürün bilgilerini yayımla ve fiyat değişikliğini onayla. Her ürün seçeneğinin fiyatını ayrı düzenleyebilirsin.
+
+Sepetteki ürünün fiyatı sonradan değişirse eski fiyatla gönderilen sipariş reddedilir. Alıcı güncel tutarı kontrol edip siparişi tekrar gönderebilir. Varsa indirim kodu yeniden uygulanır. Önceden verilen siparişler kendi kayıtlı tutarlarını korur.

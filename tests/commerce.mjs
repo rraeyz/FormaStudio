@@ -792,3 +792,37 @@ test('Kalıcı ürün kodu olmayan siteye ürün düzenleme modülü eklenmez',(
   assert.ok(!pkg.get('public/operator.js').includes('function descriptionPanel('));
   assert.ok(!pkg.get('server.mjs').includes('function productDescriptions('));
 });
+
+test('Panel fiyatı sepet sürümünü, ilgili ürünleri ve tahsilat anındaki sipariş tutarını korur',async t=>{
+  const p=shop(true);
+  const rows=p.pages[0].blocks[1].rows;
+  rows[1].related=['item0'];
+  const {admin,url,stock,send,notify}=await launch(t,p,false,73525);
+  const first=async()=> (await (await admin()).json()).descriptions[0];
+  const item=await first(),command={...item,command:'description',minor:73525};
+  for(const minor of [0,-1,1.5,1000000000,'1'])
+    assert.equal((await admin({...command,minor})).status,422);
+  assert.equal((await admin(command)).status,200);
+  const html=await (await fetch(url+'/')).text();
+  assert.match(html,/data-minor="73525"/);
+  assert.ok(html.includes('735,25 ₺</a>'));
+  const price=async()=> (await (await fetch(url+'/api/catalog')).json())[0];
+  assert.equal((await price()).minor,73525);
+  const stale=await send();
+  assert.equal(stale.status,409);
+  assert.equal((await stale.json()).priceChanged,true);
+  assert.equal(stock()[0],1);
+  const priceRevision=(await price()).priceRevision;
+  assert.equal((await admin({...await first(),command:'description',care:'Yumuşak bez'})).status,200);
+  assert.equal((await price()).priceRevision,priceRevision);
+  const receipt=await send([{id:item.id,qty:1,minor:1,priceRevision}]);
+  assert.equal(receipt.status,201);
+  const {ref}=await receipt.json();
+  assert.equal((await admin({id:item.id,revision:2,reset:true,command:'description'})).status,200);
+  assert.equal((await price()).minor,item.minor);
+  assert.notEqual((await price()).priceRevision,priceRevision);
+  assert.equal((await notify(ref,'73525')).status,200);
+  const {requests}=await (await admin()).json();
+  assert.equal(requests[0].pricing.total,73525);
+  assert.equal(requests[0].payment,'test');
+});

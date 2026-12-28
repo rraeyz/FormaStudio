@@ -249,4 +249,4 @@ Görsel yükleme, arama, yinelenen kayıt ve kullanılan kapak denetimi, silme, 
 
 ### Ürün metinleri · Doğrulandı
 
-Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. Fiyat, görsel ve ürün ekleme işlemleri Studio üzerinden yapılır.
+Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. TL fiyatı panelden değiştirilebilir. Görsel ve yeni ürün ekleme işlemleri Studio üzerinden yapılır.

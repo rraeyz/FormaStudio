@@ -321,3 +321,7 @@ Site paneli tarayıcıda açılmış görselin boyutlarını ve RGBA piksellerin
 ### Ürün açıklamaları
 
 Siparişli sitede görünür ve kalıcı kodlu ürünlerin açıklama alanları config.descriptions ile taşınır. product_copy tablosunda yalnız değişen alanlar ve sürüm saklanır. Kimlik için SKU kullanılır. Ürün ayrıntılarını statik ve sunuculu sayfalarda engine.js içindeki productDetailsHTML üretir. İşlem geçmişi ve ürün değişikliği aynı transaction içindedir.
+
+### Fiyat sürümü
+
+product_copy içinde TL tutarı tam sayı kuruş olarak saklanır. Fiyat değişikliği veya paket fiyatına geri dönüş priceRevision değerini ilerletir. Salt metin düzenlemesi fiyat sürümünü korur. Tarayıcı her satırın son gördüğü sürümü gönderir. Sunucu fiyatı kendi kayıtlarından hesaplar, sürümü istek sırasında ve stok işleminde yeniden denetler. Eski siparişlerde tutar ve indirim sipariş anındaki veriden okunur.
