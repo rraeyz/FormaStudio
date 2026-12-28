@@ -70,6 +70,14 @@ function elementRules(selector,styles,limits,section=false){
     if(visual&&style.radius!=null)rules+=rule('>*',['border-radius:inherit']);
     if(!copy&&!action&&!visual)rules+=rule(' :is(p,blockquote)',text)+rule(' img',image);
     if(section&&style.gap!=null)rules+=rule(['intro','contact'].includes(section)?'':'>.rows',['gap:'+style.gap+'px']);
+    if(action){
+      for(const [key,pseudo] of [['hover',':hover:not(:focus-visible)'],['focus',':focus-visible']]){
+        const color=style[key+'Color'],background=style[key+'Background'],values=[];
+        if(color)values.push('color:'+color);
+        if(background)values.push('background:'+background);
+        rules+=rule(pseudo,values);
+      }
+    }
     if(style.focusRing){
       const ring=style.focusRing==='contrast'
         ?['outline:3px solid #101820','outline-offset:2px','box-shadow:0 0 0 2px #fff']

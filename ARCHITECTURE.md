@@ -417,3 +417,7 @@ room_maintenance tablosu gece başına kapalı oda sayısını ve sürümü sakl
 ## P4 · Oda tipleri
 
 Standart oda eski kapasite alanlarını korur. model.js ek oda tiplerini kimliğe göre doğrular. SQLite geçişi eski konaklama ve bakım kayıtlarını standard kimliğine bağlar. Oda tipi ile gece bakım anahtarını oluşturur. Geçmiş kayıtlarda talep anındaki ad saklanır.
+
+## P2 · İşaretçi ve klavye renkleri
+
+cleanActionStyle, kapak düğmesi ve iletişim bağlantılarının dört durum rengini altı haneli onaltılık değerlerle sınırlar. :focus-visible seçicisi fareyle üzerine gelme renginden önceliklidir. Ortak değerler cihaz aralıklarında devralınır.

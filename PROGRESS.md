@@ -568,3 +568,7 @@ service.js, tests/commerce.mjs ve tests/lodging.py güncellendi. 477 Node testi 
 ## P4 · Oda tipleri
 
 model.js, editor.js, service.js, tests/commerce.mjs ve tests/lodging.py güncellendi. 478 test ve üç tarayıcı geçti. Taşınabilir ve AVIF paketleri yenilendi. Kapasite oda tipi düzeyindedir. Sonraki adım P2 kapsamında eylem düğmelerinde işaretçi ve klavye renklerini ayrı düzenleyip aktarımlarda doğrulamak.
+
+## P2 · İşaretçi ve klavye renkleri
+
+model.js, editor.js, engine.js, tests/site.mjs ve tests/section_styles.py güncellendi. 479 test ve üç tarayıcı geçti. İki paket yenilendi. Degrade kontrastı elle incelenmeli. Sırada 72 hazır şablonun dokuz genişlikte taranması ve masaüstü ile telefon kapaklarının görsel incelemesi var.

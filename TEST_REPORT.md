@@ -616,3 +616,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P4 · Oda tipleri
 
 `node --test test.mjs tests/*.mjs` 478/478 geçti. Eski konaklama ve bakım tabloları iki kez açıldı. `tests/lodging.py` Chromium, Firefox ve WebKit’te geçti. Süit doluyken standart odada müsaitlik sürdü. [Ziyaretçi](docs/oda-tipi-390.png) ve [yönetim](docs/oda-bakim-390.png) görünümleri incelendi.
+
+## P2 · İşaretçi ve klavye renkleri
+
+`node --test test.mjs tests/*.mjs` 479/479 geçti. `tests/section_styles.py` Chromium, Firefox ve WebKit’te yedek dönüşü, HTML, statik ZIP, kaynak ZIP ve sunuculu ZIP ile geçti. [Klavye odağı](docs/odak-renk.png) ve [işaretçi](docs/isaretci-renk.png) görselleri incelendi.

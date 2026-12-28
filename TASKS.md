@@ -332,3 +332,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Oda tipleri
 
 - [x] Farklı oda tiplerinde bağımsız müsaitlik, yönetim, talep takibi ve bakım.
+
+## P2 · İşaretçi ve klavye renkleri
+
+- [x] Eylem renklerini klavye ve işaretçi durumlarına göre düzenle, dışa aktarımda doğrula.

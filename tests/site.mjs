@@ -871,3 +871,22 @@ test('Etkileşim betiği sadece gereken modülleri ve çok sayfada ortak bağım
   assert.doesNotMatch(render(project,0),/function mountStore/);
   assert.match(render(project,1),/function mountStore/);
 });
+
+test('Düğme durumlarında yalnız geçerli renkler aktarılır ve düşük kontrast aralığa göre bildirilir',()=>{
+  const p=fresh(7);
+  const intro=p.pages[0].blocks.find(b=>b.kind==='intro');
+  intro.actionStyle={base:{background:'#102020',color:'#ffffff',focusColor:'#FfFfFf',hoverBackground:'url(x)',focusBackground:['#ffffff']},
+    phone:{hoverBackground:'#fafafa',hoverColor:'#ffffff',focusBackground:'#eeeeee'}};
+  const copy=verifyProject(p);
+  const {base}=copy.pages[0].blocks.find(b=>b.kind==='intro').actionStyle;
+  assert.equal(base.focusColor,'#FfFfFf');
+  assert.equal(base.hoverBackground,undefined);
+  assert.equal(base.focusBackground,undefined);
+  const warnings=audit(copy);
+  assert.ok(warnings.some(v=>v.includes('Telefon · Üzerine gelince · Yazı ve zemin kontrastı düşük')));
+  assert.ok(warnings.some(v=>v.includes('Telefon · Klavye odağı · Yazı ve zemin kontrastı düşük')));
+  assert.ok(!warnings.some(v=>v.includes('Ortak · Klavye odağı')));
+  const html=render(copy);
+  assert.ok(html.includes('.action:hover:not(:focus-visible){color:#ffffff;background:#fafafa}'));
+  assert.ok(!html.includes('url(x)'));
+});

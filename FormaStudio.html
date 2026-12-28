@@ -1398,7 +1398,16 @@ function audit(p){
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
     for(const block of q.blocks){
       const b=resolveSection(p,block);
-      if(['intro','contact'].includes(b.kind))continue;
+      if(['intro','contact'].includes(b.kind)){
+        const styles=cleanActionStyle(b.kind==='intro'?b.actionStyle:b.linkStyle);
+        for(const [device,scope] of Object.entries(styles)){
+          const base=actionWarnings(styles.base||{});
+          for(const warning of actionWarnings({...styles.base,...scope})){
+            if(device==='base'||!base.includes(warning))warn(kinds[b.kind]+' · '+cardDevices[device]+' · '+warning);
+          }
+        }
+        continue;
+      }
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
       if(p.orders&&b.kind==='shop')for(const [k,r] of b.rows.entries()){
         if(r.hidden)continue;
@@ -1570,8 +1579,29 @@ function cleanVisualStyle(input){
 function cleanCopyStyle(input){
   return cleanElementStyle(input,copyNumbers,copyChoices);
 }
+const stateColors={hoverColor:'Üzerine gelince yazı',hoverBackground:'Üzerine gelince zemin',
+  focusColor:'Odakta yazı',focusBackground:'Odakta zemin'};
+const actionColors={...sectionColors,...stateColors};
+function actionWarnings(style){
+  const warnings=[];
+  for(const [prefix,label] of [['','Normal'],['hover','Üzerine gelince'],['focus','Klavye odağı']]){
+    const ink=style[prefix+'Color'],fill=style[prefix+'Background'];
+    if(prefix&&!ink&&!fill)continue;
+    if(!fill&&style.fill==='linear'&&style.gradientEnd)continue;
+    const ratio=cardContrast({color:ink||style.color,background:fill||style.background});
+    if(ratio!==null&&ratio<4.5)warnings.push(label+' · Yazı ve zemin kontrastı düşük ('+ratio.toFixed(2)+':1).');
+  }
+  return warnings;
+}
 function cleanActionStyle(input){
-  return cleanElementStyle(input,actionNumbers,actionChoices);
+  const styles=cleanElementStyle(input,actionNumbers,actionChoices);
+  for(const device of Object.keys(cardDevices)){
+    for(const key of Object.keys(stateColors)){
+      const color=input?.[device]?.[key];
+      if(typeof color==='string'&&validColor(color))(styles[device]??={})[key]=color;
+    }
+  }
+  return styles;
 }
 function cleanSectionStyle(input){
   return cleanElementStyle(input,sectionNumbers,sectionChoices);
@@ -3823,6 +3853,14 @@ function elementRules(selector,styles,limits,section=false){
     if(visual&&style.radius!=null)rules+=rule('>*',['border-radius:inherit']);
     if(!copy&&!action&&!visual)rules+=rule(' :is(p,blockquote)',text)+rule(' img',image);
     if(section&&style.gap!=null)rules+=rule(['intro','contact'].includes(section)?'':'>.rows',['gap:'+style.gap+'px']);
+    if(action){
+      for(const [key,pseudo] of [['hover',':hover:not(:focus-visible)'],['focus',':focus-visible']]){
+        const color=style[key+'Color'],background=style[key+'Background'],values=[];
+        if(color)values.push('color:'+color);
+        if(background)values.push('background:'+background);
+        rules+=rule(pseudo,values);
+      }
+    }
     if(style.focusRing){
       const ring=style.focusRing==='contrast'
         ?['outline:3px solid #101820','outline-offset:2px','box-shadow:0 0 0 2px #fff']
@@ -13718,7 +13756,7 @@ function sectionInspector(edit,type='section'){
     ?[cleanVisualStyle,visualChoices,visualNumbers,visualColors]
     :copy?[cleanCopyStyle,copyChoices,copyNumbers]
     :type==='section'?[cleanSectionStyle,sectionChoices,sectionNumbers]
-    :[cleanActionStyle,actionChoices,actionNumbers];
+    :[cleanActionStyle,actionChoices,actionNumbers,actionColors];
   const box=el('details','','options card-inspector element-inspector '+type+'-inspector');
   const fields=el('div','','card-fields'),status=el('p');
   status.setAttribute('role','status');
@@ -13747,15 +13785,18 @@ function sectionInspector(edit,type='section'){
       else delete block[property];
     },property+'-'+selected+'-'+device+'-'+(key||'reset'));
     reset.disabled=!next[device];
-    const effective={...next.base,...next[device]};
+    checkColors({...next.base,...next[device]});
+  }
+  function checkColors(effective){
     const ratio=cardContrast(effective);
     status.textContent=effective.fill==='linear'&&(!effective.gradientEnd||!effective.background)
-      ?'Degrade için iki zemin rengi seç.':ratio!=null&&ratio<4.5?'Yazı ve zemin kontrastı düşük · '+ratio.toFixed(2):'';
+      ?'Degrade için iki zemin rengi seç.':colors===actionColors?actionWarnings(effective).join(' '):ratio!=null&&ratio<4.5?'Yazı ve zemin kontrastı düşük · '+ratio.toFixed(2):'';
   }
   function populate(){
     fields.replaceChildren();status.textContent='';
     const all=styles(),scope=all[device]||{},base=device==='base'?{}:all.base||{};
     reset.disabled=!all[device];
+    checkColors({...base,...scope});
     function set(key,value){
       if(value==='')delete scope[key];
       else scope[key]=value;

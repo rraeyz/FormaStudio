@@ -390,3 +390,7 @@ Konaklama panelinde bakım için oda kapatma, yeniden açma ve ziyaretçinin mü
 ## P4 · Oda tipleri
 
 Konaklama siteleri artık standart odaya ek olarak dokuz farklı oda tipi sunabilir. Her tipin müsaitliği, konuk sınırı ve bakımı ayrıdır.
+
+## P2 · İşaretçi ve klavye renkleri
+
+Kapak ve iletişim eylemlerine işaretçi ve klavye durumlarında ayrı yazı ve zemin renkleri ile düşük kontrast uyarısı eklendi.

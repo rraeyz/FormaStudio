@@ -310,3 +310,7 @@ Doğrulandı · Sahip ve yönetici için gecelik bakım, çakışan kayıtların
 ## P4 · Oda tipleri
 
 Doğrulandı · Oda tipini düzenleme, sunuculu siteye aktarma, farklı kapasite, talep, yönetim, takip, iptal, bakım ve eski tabloların geçişi. Oda numarası ve gecelik ücret hesabı dahil değildir.
+
+## P2 · İşaretçi ve klavye renkleri
+
+Doğrulandı · Odak ve işaretçi renkleri, telefon geçersiz kılması, varyant, yedek dönüşü ve dört çıktı. Kontrast uyarısı açıkça belirlenmiş düz renk çiftlerini denetler. Otomatik WCAG uygunluk kararı vermez.

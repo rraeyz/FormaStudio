@@ -1386,7 +1386,7 @@ function sectionInspector(edit,type='section'){
     ?[cleanVisualStyle,visualChoices,visualNumbers,visualColors]
     :copy?[cleanCopyStyle,copyChoices,copyNumbers]
     :type==='section'?[cleanSectionStyle,sectionChoices,sectionNumbers]
-    :[cleanActionStyle,actionChoices,actionNumbers];
+    :[cleanActionStyle,actionChoices,actionNumbers,actionColors];
   const box=el('details','','options card-inspector element-inspector '+type+'-inspector');
   const fields=el('div','','card-fields'),status=el('p');
   status.setAttribute('role','status');
@@ -1415,15 +1415,18 @@ function sectionInspector(edit,type='section'){
       else delete block[property];
     },property+'-'+selected+'-'+device+'-'+(key||'reset'));
     reset.disabled=!next[device];
-    const effective={...next.base,...next[device]};
+    checkColors({...next.base,...next[device]});
+  }
+  function checkColors(effective){
     const ratio=cardContrast(effective);
     status.textContent=effective.fill==='linear'&&(!effective.gradientEnd||!effective.background)
-      ?'Degrade için iki zemin rengi seç.':ratio!=null&&ratio<4.5?'Yazı ve zemin kontrastı düşük · '+ratio.toFixed(2):'';
+      ?'Degrade için iki zemin rengi seç.':colors===actionColors?actionWarnings(effective).join(' '):ratio!=null&&ratio<4.5?'Yazı ve zemin kontrastı düşük · '+ratio.toFixed(2):'';
   }
   function populate(){
     fields.replaceChildren();status.textContent='';
     const all=styles(),scope=all[device]||{},base=device==='base'?{}:all.base||{};
     reset.disabled=!all[device];
+    checkColors({...base,...scope});
     function set(key,value){
       if(value==='')delete scope[key];
       else scope[key]=value;

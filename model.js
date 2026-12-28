@@ -605,7 +605,16 @@ function audit(p){
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
     for(const block of q.blocks){
       const b=resolveSection(p,block);
-      if(['intro','contact'].includes(b.kind))continue;
+      if(['intro','contact'].includes(b.kind)){
+        const styles=cleanActionStyle(b.kind==='intro'?b.actionStyle:b.linkStyle);
+        for(const [device,scope] of Object.entries(styles)){
+          const base=actionWarnings(styles.base||{});
+          for(const warning of actionWarnings({...styles.base,...scope})){
+            if(device==='base'||!base.includes(warning))warn(kinds[b.kind]+' · '+cardDevices[device]+' · '+warning);
+          }
+        }
+        continue;
+      }
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
       if(p.orders&&b.kind==='shop')for(const [k,r] of b.rows.entries()){
         if(r.hidden)continue;
@@ -777,8 +786,29 @@ function cleanVisualStyle(input){
 function cleanCopyStyle(input){
   return cleanElementStyle(input,copyNumbers,copyChoices);
 }
+const stateColors={hoverColor:'Üzerine gelince yazı',hoverBackground:'Üzerine gelince zemin',
+  focusColor:'Odakta yazı',focusBackground:'Odakta zemin'};
+const actionColors={...sectionColors,...stateColors};
+function actionWarnings(style){
+  const warnings=[];
+  for(const [prefix,label] of [['','Normal'],['hover','Üzerine gelince'],['focus','Klavye odağı']]){
+    const ink=style[prefix+'Color'],fill=style[prefix+'Background'];
+    if(prefix&&!ink&&!fill)continue;
+    if(!fill&&style.fill==='linear'&&style.gradientEnd)continue;
+    const ratio=cardContrast({color:ink||style.color,background:fill||style.background});
+    if(ratio!==null&&ratio<4.5)warnings.push(label+' · Yazı ve zemin kontrastı düşük ('+ratio.toFixed(2)+':1).');
+  }
+  return warnings;
+}
 function cleanActionStyle(input){
-  return cleanElementStyle(input,actionNumbers,actionChoices);
+  const styles=cleanElementStyle(input,actionNumbers,actionChoices);
+  for(const device of Object.keys(cardDevices)){
+    for(const key of Object.keys(stateColors)){
+      const color=input?.[device]?.[key];
+      if(typeof color==='string'&&validColor(color))(styles[device]??={})[key]=color;
+    }
+  }
+  return styles;
 }
 function cleanSectionStyle(input){
   return cleanElementStyle(input,sectionNumbers,sectionChoices);

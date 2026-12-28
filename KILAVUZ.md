@@ -836,3 +836,7 @@ Konaklama sitesinde **Oda bakım takvimi** bölümünde geceyi seç ve o gece ku
 ## P4 · Oda tipleri
 
 **Site → Sunucu hizmetleri → Oda rezervasyonu** içinde **+ Oda tipi ekle** ile ad, oda sayısı ve konuk sınırı belirle. Her talep seçilen tipten bir oda ayırır. Bakım takviminde önce tipi seç. Adı değiştirmek önceki talebin görünen adını korur. Aynı tip için silip yeniden ekleme yeni kimlik üretir. Gelecek rezervasyonları kontrol etmeden oda tipi kaldırma veya kapasite düşürme.
+
+## P2 · İşaretçi ve klavye renkleri
+
+**Kapak düğmesi** veya **İletişim bağlantıları** biçimlerinde üzerine gelince ve odakta yazı ile zemin renklerini belirle. Alanı temizlemek ortak ayarı devralır. Açıkça seçilmiş düz renklerde 4,5:1 altındaki kontrast uyarı verir. Fotoğraf, degrade ve tema üzerinde görünürlüğü ayrıca kontrol et.

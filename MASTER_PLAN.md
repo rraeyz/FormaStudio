@@ -60,6 +60,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Parolalı site panelinde yönetici daveti, erişim iptali ve hesap geçmişi.
 
 ## P2 · Editör
+- [x] Kapak ve iletişim eylemlerinde işaretçi ve klavye renklerini cihaz aralığına göre doğrula.
 - [x] Kapak üst yazısı, görsel, açıklama, iletişim adresi ve bağlantıları için bağımsız ekran ayarları.
 - [x] Serbest kartlarda döndürme tutamacı ve ekran aralığına göre açı ayarları.
 - [x] Tuvalde piksel cetvelleri, X ve Y kılavuzları ve el aracı.
