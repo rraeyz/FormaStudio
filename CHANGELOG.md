@@ -354,3 +354,7 @@ Yönetici mevcut koleksiyona taslak kart ekleyebilir, içeriğini ve ortak alanl
 ## P4 · Rezervasyon başına kişi sınırı
 
 Restoranlarda salon kapasitesini değiştirmeden tek rezervasyonda alınabilecek kişi sayısı sınırlandırılabilir. Form, saat arama ve kayıt doğrulandı.
+
+## P4 · Gecelik oda rezervasyonu
+
+Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve iptal doğrulandı. Tek tip oda kapasitesi kullanılır. Bir talep bir oda ayırır.

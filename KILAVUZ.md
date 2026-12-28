@@ -795,3 +795,7 @@ Koleksiyon kayıtları içinde Yeni kart oluştur bölümünden hedefi seçip ba
 ## P4 · Rezervasyon başına kişi sınırı
 
 Site bölümünde Randevu takvimi ve Masa rezervasyonu açıkken önce salon kapasitesini, ardından Rezervasyon başına en fazla kişi değerini seçin. Salon kapasitesi seçeneği toplam sınırı takip eder. Birden fazla rezervasyon aynı saati toplam kapasite dolana kadar paylaşabilir. Masa numarası atanmaz.
+
+## P4 · Gecelik oda rezervasyonu
+
+Site bölümünde Oda rezervasyonu seçeneğini açın. Aynı tip oda sayısını ve oda başına konuk sınırını belirleyip sunuculu ZIP indirin. Ziyaretçi 365 gün içinde giriş ve 1–30 gece seçebilir. Sorgu oda ayırmaz. Talep kabul edildiğinde oda kapasiteden düşer. Panelin Konaklama filtresinden onaylayın veya iptal edin. İptal odayı serbest bırakır. Çıkış günü yeni giriş yapılabilir. Tarihler Türkiye saatine göredir. Ödeme ve oda numarası ataması yoktur. Statik sitede isteğe bağlı e-posta taslağı kullanılabilir.

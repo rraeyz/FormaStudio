@@ -539,8 +539,8 @@ function audit(p){
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
   let products=0;
-  if((p.book||p.orders||p.inbox||p.pages.some(q=>q.blocks.some(b=>b.kind==='newsletter')))&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
-  if((p.book||p.orders||p.inbox)&&baseURL(p)&&new URL(baseURL(p)).pathname!=='/')
+  if((p.lodging||p.book||p.orders||p.inbox||p.pages.some(q=>q.blocks.some(b=>b.kind==='newsletter')))&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
+  if((p.lodging||p.book||p.orders||p.inbox)&&baseURL(p)&&new URL(baseURL(p)).pathname!=='/')
     warnings.push('Sunuculu ZIP için siteyi alan adının kökünde çalıştır.');
   p.pages.forEach((q,i)=>{
     const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
@@ -771,6 +771,7 @@ function studioOptions(p){
   const tables=p.book===true&&p.tables===true&&p.sector==='Restoran & kafe';
   const partyLimit=tables?bound(p.partyLimit,0,capacity,0):0;
   return {...(p.siteBreaks?{siteBreaks:cardBreaks(p.siteBreaks)}:{}),shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables,...(partyLimit?{partyLimit}:{}),inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
+    ...(p.sector==='Konaklama'&&p.lodging===true?{lodging:true,rooms:bound(p.rooms,1,100,1),roomSize:bound(p.roomSize,1,20,2)}:{}),
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',

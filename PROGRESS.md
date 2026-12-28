@@ -532,3 +532,7 @@ engine.js, export.js, service.js, tests/commerce.mjs, tests/site_records.py, bel
 ## P4 · Rezervasyon başına kişi sınırı
 
 model.js, editor.js, service.js, tests/service.mjs, tests/clinics.py ve paketler güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (468 geçti) ve FORMA_DINING=1 ile üç tarayıcı başarılı. Sonraki adım konaklama için oda ve gece bazında müsaitlik hesaplamak.
+
+## P4 · Gecelik oda rezervasyonu
+
+model.js, editor.js, service.js, tests/commerce.mjs, tests/lodging.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (469 geçti), üç tarayıcıda tests/lodging.py başarılı. Tek tip oda destekleniyor. Sırada yerel GLB ve GLTF ürün gösterimi için çevrimdışı görüntüleyici, model doğrulama ve koşullu dışa aktarma var.

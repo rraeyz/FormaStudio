@@ -32,6 +32,7 @@ jobs:
       - run: python tests/rotation.py
       - run: python tests/photography.py
       - run: python tests/stays.py
+      - run: python tests/lodging.py
       - run: python tests/clinics.py
       - run: FORMA_DINING=1 python tests/clinics.py
       - run: python tests/catalog.py

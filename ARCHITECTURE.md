@@ -377,3 +377,7 @@ site_cards tablosu panel kartlarının metin ve yayın durumunu saklar. d önekl
 ## P4 · Rezervasyon başına kişi sınırı
 
 model.js yalnız masa rezervasyonu açık restoranlarda partyLimit değerini işler. Eski projelerde sınır salon kapasitesidir. Mevcut rezervasyonları taşırken kayıtlı kişi sayısı ve salon kapasitesi geçerlidir.
+
+## P4 · Gecelik oda rezervasyonu
+
+room_stays tablosu requests kaydına bağlıdır. roomCalendar giriş dahil, çıkış hariç her geceyi sayar. Sorgu yalnızca gece sayısı ve minimum boş oda sayısını verir. Talep yazılırken SQLite yazma işlemi içinde yeniden kontrol edilir. roomCalendar ve roomAvailability yalnız etkin sunucu çıktısına eklenir.

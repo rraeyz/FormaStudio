@@ -4,7 +4,7 @@ function panelRoles(config){
   const roles=[];
   if(config.posts?.length)roles.push('content','publisher');
   if(config.orders&&config.products.some(product=>product.stock!=null))roles.push('inventory');
-  if(config.orders||config.inbox||config.book)roles.push('operations');
+  if(config.orders||config.inbox||config.book||config.lodging)roles.push('operations');
   return [...roles,'admin'];
 }
 
@@ -452,6 +452,32 @@ function provinceOptions(){
   return provinces.map((name,i)=>({name,id:i+1})).sort((a,b)=>a.name.localeCompare(b.name,'tr'))
     .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
 }
+function roomCalendar(db,config){
+  db.exec('CREATE TABLE IF NOT EXISTS room_stays(ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,arrival TEXT NOT NULL,departure TEXT NOT NULL,guests INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS room_dates ON room_stays(departure,arrival)');
+  const active=db.prepare("SELECT arrival,departure FROM room_stays JOIN requests ON ref=requests.id WHERE status!='cancel' AND departure>? AND arrival<?");
+  const read=db.prepare('SELECT arrival,departure,guests FROM room_stays WHERE ref=?');
+  const add=db.prepare('INSERT INTO room_stays VALUES(?,?,?,?)');
+  const day=86400000;
+  function date(value){
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return NaN;
+    const ms=Date.parse(value);
+    return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms/day:NaN;
+  }
+  function check({arrival,departure,guests}){
+    const start=date(arrival),end=date(departure),today=Math.floor((Date.now()+10800000)/day);
+    if(!Number.isInteger(guests)||guests<1||guests>config.roomSize)return {error:'Oda için konuk sayısını kontrol edin.'};
+    if(!(start>=today&&start<=today+365&&end>start&&end-start<=30))
+      return {error:'Giriş gelecek 365 gün içinde, konaklama 1–30 gece olmalı.'};
+    const used=new Uint32Array(end-start);
+    for(const row of active.all(arrival,departure)){
+      const until=Math.min(end,date(row.departure));
+      for(let i=Math.max(start,date(row.arrival));i<until;i++)used[i-start]++;
+    }
+    return {nights:used.length,remaining:Math.max(0,config.rooms-Math.max(...used))};
+  }
+  return {check,get:ref=>read.get(ref),save:(ref,data)=>add.run(ref,data.arrival,data.departure,data.guests)};
+}
+
 function siteRecords(db,rows){
   db.exec('CREATE TABLE IF NOT EXISTS site_records(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,changes TEXT NOT NULL)');
   const base=new Map(rows.map(row=>[row.id,row]));
@@ -1361,7 +1387,7 @@ async function runService(){
     if(config.customers&&filter==='returns')terms.push('r.id IN (SELECT ref FROM order_returns)');
     else if(config.customers&&manager&&filter==='ratings')terms.push("r.id IN (SELECT ref FROM product_ratings WHERE state='pending')");
     else if(filter!=='all'){
-      const column=['orders','book','inbox'].includes(filter)?'r.kind':filter==='review'?'p.state':'r.status';
+      const column=['orders','book','inbox','lodging'].includes(filter)?'r.kind':filter==='review'?'p.state':'r.status';
       terms.push(column+'=?');args.push(filter);
     }
     if(query){
@@ -1373,6 +1399,7 @@ async function runService(){
       count(*) FILTER(WHERE kind='orders') AS orders,count(*) FILTER(WHERE kind='book') AS book,
       count(*) FILTER(WHERE kind='inbox') AS inbox,
       (SELECT count(*) FROM payments WHERE state='review') AS review FROM requests`).get();
+    if(config.lodging)counts.lodging=db.prepare("SELECT count(*) AS n FROM requests WHERE kind='lodging'").get().n;
     if(config.customers)counts.returns=db.prepare('SELECT count(*) AS n FROM order_returns').get().n;
     if(config.customers&&manager)counts.ratings=db.prepare("SELECT count(DISTINCT ref) AS n FROM product_ratings WHERE state='pending'").get().n;
     const total=where?db.prepare('SELECT count(*) AS n'+joins+where).get(...args).n:counts.all;
@@ -1382,6 +1409,7 @@ async function runService(){
       .all(...args,pageSize,(page-1)*pageSize);
     for(const row of requests){
       row.history=events.all(row.id);
+      if(row.kind==='lodging')row.stay=stays?.get(row.id);
       if(row.kind==='orders')row.pricing=orderPricing(row.id);
       if(config.customers&&row.kind==='orders'){
         if(manager)row.ratings=db.prepare('SELECT sku,stars,comment,state,version FROM product_ratings WHERE ref=?').all(row.id);
@@ -1396,7 +1424,8 @@ async function runService(){
     return {requests,counts,page,pages,total};
   }
   function manage(command,id,quantity){
-    if(command==='list')return db.prepare(fields+joins+' ORDER BY created DESC').all();
+    if(command==='list')return db.prepare(fields+joins+' ORDER BY created DESC').all()
+      .map(row=>row.kind==='lodging'?{...row,stay:stays?.get(row.id)}:row);
     if(command==='stock'){
       if(id){
         if(!/^\d{1,7}$/.test(quantity)||!db.prepare('UPDATE inventory SET units=? WHERE sku=?').run(Number(quantity),id).changes)throw Error('Ürün kodunu ve miktarı kontrol et.');
@@ -1443,6 +1472,7 @@ async function runService(){
   }
   const library=mediaStore(db,await import('node:zlib'),(await import('node:crypto')).createHash,config.media||[]);
   const descriptions=config.descriptions?.length?productDescriptions(db,config.descriptions,library,config,products,campaignSkus):null;
+  const stays=config.lodging?roomCalendar(db,config):null;
   const collections=config.records?.length?siteRecords(db,config.records):null;
   const sitePages=publishedPages(db,config.sitePages||[],config.mediaBase,library);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
@@ -1475,7 +1505,7 @@ async function runService(){
     const name=typeof payload.name==='string'?payload.name.trim():'';
     if(!name||name.length>80||!['operations','inventory','content'].includes(payload.role))return null;
     if(payload.role==='content'&&!blog)return null;
-    if(payload.role==='operations'&&!config.orders&&!config.inbox&&!config.book&&collections)return null;
+    if(payload.role==='operations'&&!config.orders&&!config.inbox&&!config.book&&!config.lodging&&collections)return null;
     if(payload.role==='inventory'&&(!config.orders||!db.prepare('SELECT 1 FROM inventory LIMIT 1').get()))return null;
     return transaction(()=>{
       db.prepare('DELETE FROM staff_keys WHERE expires<=?').run(Date.now());
@@ -1734,7 +1764,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,records:manager?collections?.list():undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,records:manager?collections?.list():undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.lodging?{lodging:true}:{}),...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -1787,6 +1817,12 @@ async function runService(){
       if(url.pathname==='/api/admin')return await dashboard(req,res,json);
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
+        if(stays&&url.pathname==='/api/rooms'){
+          const {arrival,departure,guests}=Object.fromEntries(url.searchParams);
+          const result=stays.check({arrival,departure,guests:Number(guests)});
+          res.setHeader('Cache-Control','no-store');
+          return json(result.error?422:200,result);
+        }
         if(config.orders&&url.pathname==='/api/catalog'){
           res.setHeader('X-Forma-Vat',JSON.stringify(vatPolicy.get()));
           res.setHeader('X-Forma-Shipping',JSON.stringify(shippingSettings()));
@@ -1879,6 +1915,7 @@ async function runService(){
           return json(404,{error:'Kod ve e-posta eşleşmedi.'});
         const result={kind:row.kind,status:row.status,payment:row.payment,carrier:row.carrier,tracking:row.tracking};
         if(row.guests)result.guests=row.guests;
+        if(row.kind==='lodging')result.stay=stays?.get(data.ref.trim());
         if(row.kind==='book'&&row.status==='confirm'){
           const start=Date.parse(row.slot+':00+03:00');
           const utc=time=>new Date(time).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
@@ -1894,7 +1931,7 @@ async function runService(){
         }
         return json(200,result);
       }
-      if(!['inbox','orders','book'].includes(kind)||!config[kind])return fail();
+      if(!['inbox','orders','book','lodging'].includes(kind)||!config[kind])return fail();
       const quote=kind==='orders'&&data.quote===true;
       if(!quote&&(typeof name!=='string'||!name.trim()||name.length>100||typeof email!=='string'||email.length>254||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message!=='string'||message.length>1500||
@@ -1968,6 +2005,13 @@ async function runService(){
           db.exec('ROLLBACK');
           return json(409,{error:'Sepet değişti. Güncel sepeti kontrol edip siparişi tekrar gönder.',cart:customers.readCart(customerOwner.id)});
         }
+        if(kind==='lodging'){
+          const result=stays.check(data);
+          if(!result.remaining){
+            db.exec('ROLLBACK');
+            return json(result.error?422:409,{error:result.error||'Bu tarihlerde boş oda kalmadı. Başka bir tarih seçin.'});
+          }
+        }
         if(kind==='book'&&(typeof slot!=='string'||!available(slot.slice(0,10),config.duration,null,guests).includes(slot))){
           db.exec('ROLLBACK');return json(409,{error:'Bu saat uygun değil. Başka bir saat seç.'});
         }
@@ -1989,6 +2033,7 @@ async function runService(){
         }
         if(pricing?.province)db.prepare('INSERT INTO order_regions VALUES(?,?)').run(ref,pricing.province);
         if(pricing?.shipping!=null)db.prepare('INSERT INTO order_shipping VALUES(?,?)').run(ref,pricing.shipping);
+        if(kind==='lodging')stays.save(ref,data);
         if(kind==='book'&&config.tables)db.prepare('INSERT INTO parties VALUES(?,?)').run(ref,guests);
         if(!pay&&kind==='orders'&&customers&&data.delivery){
           const [id,version]=typeof data.delivery==='string'?data.delivery.split(':'):[];
@@ -3045,7 +3090,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
   const $=id=>document.getElementById(id);
   let key='',page=1,timer,revision=0,stockSnapshot,updateReviews;
   const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
-  const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
+  const labels={orders:'Sipariş',book:'Randevu',lodging:'Konaklama',inbox:'Mesaj',new:'Yeni',cancel:'İptal',complete:'Tamamlandı',confirm:'Onaylandı',
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
   const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',publisher:'Yayıncı',content:'İçerik görevlisi'};
@@ -3238,7 +3283,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
     if(!data.staff)return;
     $('inventoryRole').disabled=!data.stock.length||!data.modules.orders;
     $('inventoryRole').hidden=$('stockScope').hidden=$('inventoryRole').disabled;
-    const contentOnly=(data.posts||data.records)&&!data.modules.orders&&!data.modules.book&&!data.modules.inbox&&!data.total;
+    const contentOnly=(data.posts||data.records)&&!data.modules.orders&&!data.modules.book&&!data.modules.inbox&&!data.modules.lodging&&!data.total;
     $('grantForm').hidden=!!(contentOnly&&!data.posts);
     if($('grantForm').hidden&&!data.staff.length)$('access').hidden=true;
     $('operationsRole').disabled=$('operationsRole').hidden=$('operationsScope').hidden=!!contentOnly;
@@ -3274,7 +3319,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
   function overview(data){
     if(data.modules.tables)labels.book='Rezervasyon';
     const options={all:'Tümü',new:'Yeni',confirm:'Onaylandı',complete:'Tamamlandı',cancel:'İptal'};
-    for(const kind of ['orders','book','inbox']){
+    for(const kind of ['orders','book','inbox','lodging']){
       if(data.modules[kind]||data.counts[kind])options[kind]=labels[kind];
     }
     if(options.orders)options.shipped=labels.shipped;
@@ -3286,7 +3331,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
     if(options[previous])filter.value=previous;
     const focused=document.activeElement?.dataset.kind;
     $('numbers').replaceChildren();
-    for(const kind of ['all','new','orders','returns','ratings','book','inbox','review']){
+    for(const kind of ['all','new','orders','returns','ratings','book','inbox','lodging','review']){
       if(!options[kind])continue;
       const tile=control(options[kind],()=>{
         filter.value=kind;$('query').value='';refresh(null,1);
@@ -3426,6 +3471,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
       const item=el('article','');
       item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
         el('h3',r.name),el('p',[r.email,r.phone,r.address].filter(Boolean).join(' · ')));
+      if(r.stay)item.append(el('b',r.stay.arrival+' → '+r.stay.departure+' · '+r.stay.guests+' konuk'));
       if(r.guests)item.append(el('p','Masa rezervasyonu · '+r.guests+' kişi'));
       if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR) · '+r.minutes+' dk'));
       if(r.kind==='book'){
@@ -3724,7 +3770,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
         return;
       }
       const stockOnly=data.user.role==='inventory';
-      const blogOnly=(data.posts||data.records)&&!data.modules.book&&!data.modules.orders&&!data.modules.inbox&&!data.total;
+      const blogOnly=(data.posts||data.records)&&!data.modules.book&&!data.modules.orders&&!data.modules.inbox&&!data.modules.lodging&&!data.total;
       $('numbers').hidden=$('requests').hidden=stockOnly||!!blogOnly;
       if(stockOnly)$('inventory').open=true;
       else{page=data.page;overview(data);draw(data);}
@@ -4262,6 +4308,36 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <nav id="pagination" hidden aria-label="Sayfalar"><button id="prev">Önceki</button> <span id="position" aria-live="polite"></span> <button id="next">Sonraki</button></nav>
 <div id="records"></div></section></main><script src="operator.js"></script></html>`;
 
+function roomAvailability(){
+  const check=document.getElementById('checkRooms');
+  if(!check)return;
+  const form=check.form,{arrival,departure,guests}=form.elements,result=document.getElementById('roomResult');
+  const day=86400000,today=Math.floor((Date.now()+10800000)/day);
+  const iso=n=>new Date(n*day).toISOString().slice(0,10);
+  arrival.min=iso(today);arrival.max=iso(today+365);
+  let version=0;
+  function clear(){
+    version++;result.textContent='';
+    const start=arrival.valueAsNumber/day;
+    departure.min=iso(Number.isFinite(start)?start+1:today+1);
+    departure.max=iso(Number.isFinite(start)?start+30:today+395);
+  }
+  for(const input of [arrival,departure,guests])input.oninput=clear;
+  form.onreset=()=>queueMicrotask(clear);
+  clear();
+  check.onclick=async()=>{
+    if(![arrival,departure,guests].every(input=>input.reportValidity()))return;
+    const id=++version;
+    result.textContent='Odalar kontrol ediliyor…';
+    try{
+      const params=new URLSearchParams({arrival:arrival.value,departure:departure.value,guests:guests.value});
+      const response=await fetch('/api/rooms?'+params);
+      const data=await response.json();
+      if(id===version)result.textContent=data.error||(data.remaining?data.nights+' gece boyunca '+data.remaining+' oda müsait. Henüz oda ayrılmadı.':'Bu tarihlerde boş oda yok.');
+    }catch{if(id===version)result.textContent='Müsaitlik sorgulanamadı. Tekrar deneyin.';}
+  };
+  form.addEventListener('submit',clear);
+}
 function visitor(products,connect){
   const byId=id=>document.getElementById(id);
   const cart=new Map();
@@ -4498,6 +4574,7 @@ function visitor(products,connect){
       e.preventDefault();
       const kind=form.dataset.kind;
       const payload={...Object.fromEntries(new FormData(form)),kind};
+      if(kind==='lodging')payload.guests=Number(payload.guests);
       if(kind==='book'&&partySize)payload.guests=Number(partySize.value);
       if(kind==='orders'){
         if(sending||submit.disabled)return;
@@ -4541,10 +4618,10 @@ function visitor(products,connect){
           return;
         }
         if(kind==='track'){
-          const labels={orders:'Sipariş',book:'Randevu',inbox:'Mesaj',new:'Alındı',confirm:'Onaylandı',
+          const labels={orders:'Sipariş',book:'Randevu',lodging:'Konaklama',inbox:'Mesaj',new:'Alındı',confirm:'Onaylandı',
             shipped:'Kargoda',complete:'Tamamlandı',cancel:'İptal edildi',pending:'Ödeme bekleniyor',
             test:'Test ödemesi',paid:'Ödendi',review:'Ödeme inceleniyor',failed:'Ödeme başarısız',expired:'Ödeme süresi doldu'};
-          status.textContent=[info.guests?'Rezervasyon · '+info.guests+' kişi':labels[info.kind],labels[info.status],labels[info.payment],info.carrier,info.tracking].filter(Boolean).join(' · ');
+          status.textContent=[info.stay?info.stay.arrival+' → '+info.stay.departure+' · '+info.stay.guests+' konuk':'',info.guests?'Rezervasyon · '+info.guests+' kişi':labels[info.kind],labels[info.status],labels[info.payment],info.carrier,info.tracking].filter(Boolean).join(' · ');
           if(info.calendar){
             const link=el('a','Takvime ekle (.ics)');
             link.download='randevu.ics';
@@ -4598,6 +4675,7 @@ function requestMarkup(s,hasProducts){
     </details>
     <div class="forms">
     ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><label id="deliveryRegion" hidden>Teslimat ili<select id="deliveryProvince" disabled><option value="">İl seç</option>'+provinceOptions()+'</select></label><strong id="total"></strong><label>İndirim kodu (isteğe bağlı)<input id="coupon" maxlength="24" autocomplete="off"></label><button type="button" id="applyCoupon">İndirimi uygula</button><span role="status" id="couponStatus"></span>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
+    ${s.lodging?form('lodging','Oda rezervasyonu','<p>Bir oda için 1–30 gece seçin. Rezervasyon işletme onayıyla kesinleşir.</p><label>Giriş tarihi<input type="date" name="arrival" required></label><label>Çıkış tarihi<input type="date" name="departure" required></label><label>Konuk sayısı<input name="guests" type="number" min="1" max="'+s.roomSize+'" value="1" required></label><button type="button" id="checkRooms">Müsaitliği kontrol et</button><p role="status" id="roomResult"></p>','Oda talep et'):''}
     ${s.book?form('book',(s.tables?'Masa rezervasyonu':'Randevu')+' · '+s.duration+' dk',guests+'<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>',s.tables?'Rezervasyon talep et':'Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
@@ -4942,11 +5020,12 @@ function serverEntries(project){
   const p=verifyProject(project),settings=studioOptions(p);
   if(p.sector==='Sağlık & klinik'&&settings.book)settings.clinic=true;
   if(settings.book&&scheduleError(settings))throw Error(scheduleError(settings));
-  if(!settings.inbox&&!settings.book&&!settings.orders&&!hasPublishedFields(p)&&!articleFiles(p).size)throw Error('Önce en az bir hizmeti aç.');
+  if(!settings.lodging&&!settings.inbox&&!settings.book&&!settings.orders&&!hasPublishedFields(p)&&!articleFiles(p).size)throw Error('Önce en az bir hizmeti aç.');
   const entries=new Map(),config={...settings,brand:p.brand,holidays:holidays(settings),products:[],files:[]};
   delete config.exceptions;
   const files=fileNames(p);
-  const posts=[],records=[],assets=new Map(),site=siteEntries(p,posts,assets,records);
+  const output=settings.lodging?{...p,effects:{...p.effects,stay:false}}:p;
+  const posts=[],records=[],assets=new Map(),site=siteEntries(output,posts,assets,records);
   if(records.length)config.records=records;
   config.mediaBase=baseURL(p);
   config.media=[...assets.values()].map(path=>({path,bytes:site.get(path).length}));
@@ -4995,8 +5074,8 @@ function serverEntries(project){
           });
         });
       }
-      if(hasProducts||settings.book||settings.inbox){
-        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.tables?'<a href="#requests">Masa ayırt</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
+      if(hasProducts||settings.lodging||settings.book||settings.inbox){
+        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.lodging?'<a href="#requests">Oda ayırt</a>':settings.tables?'<a href="#requests">Masa ayırt</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
           .replace('</style>',requestCSS+'</style>')
           .replace('</main>',()=>requestMarkup(settings,hasProducts)+'</main>')
           .replace('</body>','<script src="visitor.js" defer></script></body>');
@@ -5049,7 +5128,7 @@ function serverEntries(project){
   if(settings.orders)config.provinces=provinces;
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js',(settings.orders?includedVat.toString()+'\n':'')+'('+visitor.toString()+')('+(config.descriptions?'[/*site-products*/'+JSON.stringify(titles).slice(1):JSON.stringify(titles))+
-    (settings.customers?','+customerCheckout.toString():'')+');');
+    (settings.customers?','+customerCheckout.toString():'')+');'+(settings.lodging?'('+roomAvailability.toString()+')();':''));
   entries.set('config.json',JSON.stringify(config,null,2));
   entries.set('kur.mjs','await ('+localInstaller.toString()+')();');
   entries.set('denetle.mjs','await ('+checkPanel.toString()+')();');
@@ -5064,7 +5143,7 @@ function serverEntries(project){
   }
   const descriptionSource=config.descriptions?productDetailsHTML.toString()+'\n'+productDescriptions.toString()+'\n':'';
   const recordsSource=records.length?[...(posts.length?[]:[recordFacts]),recordData,siteRecords].map(f=>f.toString()).join('\n')+'\n':'';
-  entries.set('server.mjs',recordsSource+descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  entries.set('server.mjs',(settings.lodging?roomCalendar.toString()+'\n':'')+recordsSource+descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data

@@ -1541,7 +1541,7 @@ function serviceControls(p){
   const s=studioOptions(p);
   const enabled=(key,label)=>select(label,s[key]?'yes':'no',{no:'Kapalı',yes:'Açık'},v=>change(n=>n[key]=v==='yes'));
   const numeric=(key,label,first,last)=>select(label,s[key],
-    Object.fromEntries(Array.from({length:last-first+1},(_,i)=>[i+first,key==='capacity'?String(first+i):String(first+i).padStart(2,'0')+'.00'])),
+    Object.fromEntries(Array.from({length:last-first+1},(_,i)=>[i+first,['capacity','rooms','roomSize'].includes(key)?String(first+i):String(first+i).padStart(2,'0')+'.00'])),
     v=>change(n=>n[key]=Number(v)));
   panel.append(el('hr'),el('h3','Sunucu hizmetleri'),
     el('p','Bu formlar yalnızca sunuculu ZIP paketinde çalışır. Önizleme ve statik çıktılar veri toplamaz.'),
@@ -1550,6 +1550,11 @@ function serviceControls(p){
     el('p','Hesaplı mağaza için sunucuda paket kurulumu ve ayrı bir anahtar gerekir. Misafir siparişi açık kalır.'),
     enabled('paytr','PayTR ile ödeme'),
     el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
+  if(p.sector==='Konaklama'){
+    panel.append(enabled('lodging','Oda rezervasyonu'));
+    if(s.lodging)panel.append(numeric('rooms','Aynı tip oda sayısı',1,100),numeric('roomSize','Oda başına en fazla konuk',1,20),
+      el('p','Her talep bir oda ayırır. Bekleyen talepler iptal edilene kadar kapasiteden düşer. Statik sitede oda takibi yapılmaz.'));
+  }
   if(s.book){
     if(p.sector==='Restoran & kafe')panel.append(enabled('tables','Masa rezervasyonu'),
       el('p','Masa rezervasyonunda her talep seçilen kişi sayısı kadar kapasite kullanır. Masa numarası atanmaz.'));
@@ -1575,7 +1580,7 @@ function serviceControls(p){
 }
 function serverDownload(p){
   const box=el('div');
-  const enabled=p.inbox||p.book||p.orders||hasPublishedFields(p)||articleFiles(p).size>0;
+  const enabled=p.lodging||p.inbox||p.book||p.orders||hasPublishedFields(p)||articleFiles(p).size>0;
   const btn=button('Sunuculu site · ZIP indir',()=>{
     try{download('forma-server.zip',zip(serverEntries(p)));}
     catch(err){alert(err.message);}

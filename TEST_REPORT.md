@@ -568,3 +568,7 @@ node --test test.mjs tests/*.mjs ile 466 test geçti. tests/site_records.py Chro
 ## P4 · Rezervasyon başına kişi sınırı
 
 468 Node testi geçti. FORMA_DINING=1 ile tests/clinics.py üç tarayıcıda, üç restoran şablonunda geçti. Beş kişilik salonda üst sınır üçken eşzamanlı iki üç kişilik talebin yalnız biri alındı. Kalan iki koltuk ayrıca doldu. [Form görüntüsü](docs/masa-siniri.png) incelendi.
+
+## P4 · Gecelik oda rezervasyonu
+
+469 Node testi geçti. Eşzamanlı son oda talebi, art arda konaklama, geçersiz tarih ve kişi, CLI listeleme, onay ve iptal sınandı. tests/lodging.py üç tarayıcıda dokuz genişlikte geçti. Statik tests/stays.py Chromium’da geçti. [390 piksel](docs/oda-390.png) ve [1024 piksel](docs/oda-1024.png) görüntüleri incelendi.

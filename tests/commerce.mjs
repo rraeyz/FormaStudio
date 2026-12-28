@@ -1121,3 +1121,34 @@ test('Panel kartı taslaktan yayına ve tekrar taslağa bağlı sayfalarda birli
   assert.equal((await admin({...command,revision:1,published:false})).status,200);
   await visible(false);
 });
+
+test('Konaklama her geceyi ayrı sayar, son oda için yarış ve iptal kapasiteyi korur',async t=>{
+  const p=verifyProject({...fresh(3),sector:'Konaklama',lodging:true,rooms:2,roomSize:3});
+  assert.equal(p.rooms,2);
+  const optional=serverEntries({...p,lodging:false,inbox:true});
+  assert.doesNotMatch(optional.get('server.mjs'),/function roomCalendar/);
+  assert.doesNotMatch(optional.get('public/visitor.js'),/function roomAvailability/);
+  assert.equal(verifyProject({...p,sector:'Restoran & kafe'}).lodging,undefined);
+  const {url,admin,cli}=await launch(t,p);
+  const date=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+  const origin='https://shop.example';
+  const book=(a,b,guests=2)=>fetch(url+'/api/requests',{method:'POST',headers:{origin,'content-type':'application/json'},
+    body:JSON.stringify({kind:'lodging',arrival:date(a),departure:date(b),guests,name:'Gaye',email:'g@example.test'})});
+  const check=async(a,b)=> (await fetch(url+'/api/rooms?arrival='+date(a)+'&departure='+date(b)+'&guests=2')).json();
+  for(const args of [[-2,1],[2,2],[3,2],[2,33],[367,368],[2,3,4],[2,3,1.5]])
+    assert.equal((await book(...args)).status,422,args.join(','));
+  assert.equal((await book(2,4)).status,201);
+  assert.equal((await book(4,6)).status,201);
+  assert.deepEqual(await check(2,6),{remaining:1,nights:4});
+  const responses=await Promise.all([book(3,5),book(3,5)]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),[201,409]);
+  const {ref}=await responses.find(r=>r.status===201).json();
+  assert.deepEqual(JSON.parse(cli('list')).find(r=>r.id===ref).stay,{arrival:date(3),departure:date(5),guests:2});
+  assert.equal((await check(2,6)).remaining,0);
+  assert.equal((await check(5,6)).remaining,1);
+  assert.equal((await check(6,7)).remaining,2);
+  assert.equal((await admin({command:'confirm',id:ref})).status,200);
+  assert.equal((await check(3,5)).remaining,0);
+  assert.equal((await admin({command:'cancel',id:ref})).status,200);
+  assert.equal((await check(3,5)).remaining,1);
+});

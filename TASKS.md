@@ -301,3 +301,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Rezervasyon başına kişi sınırı
 
 - [x] Tek masa talebi ve toplam eşzamanlı kişi sınırı ayrı uygulansın.
+
+## P4 · Gecelik oda rezervasyonu
+
+- [x] Konaklama talebinde gecelik kapasite aşılamasın ve iptal odayı tekrar açsın.
