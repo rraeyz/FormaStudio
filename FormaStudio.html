@@ -3334,6 +3334,14 @@ function variantGroups(block){
   }
   return groups;
 }
+function productDetailsHTML(values){
+  const {sku,shade,size}=values;
+  if(!values.specs&&!values.care&&!values.dispatch)return '';
+  const list=[['Ürün kodu',sku],['Renk',shade],['Boyut',size],['Teknik özellikler',values.specs],
+    ['Kullanım ve bakım',values.care],['Hazırlık ve teslimat',values.dispatch]];
+  const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
+  return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
+}
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const variants=variantGroups(b);
@@ -3366,14 +3374,6 @@ function renderBlock(b,id,p,articles){
       });
       return '<details class="related-products"><summary>Birlikte keşfet</summary>'+links.join('')+'</details>';
     }
-    function productDetails(){
-      const values=productFields(r);
-      if(!values.specs&&!values.care&&!values.dispatch)return '';
-      const list=[['Ürün kodu',sku],['Renk',shade],['Boyut',size],['Teknik özellikler',values.specs],
-        ['Kullanım ve bakım',values.care],['Hazırlık ve teslimat',values.dispatch]];
-      const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
-      return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
-    }
     const details=recordFacts(publicFacts(b,r));
     let more='';
     if(supportsRecordPage(kind)&&r.recordBody?.trim()){
@@ -3401,7 +3401,7 @@ function renderBlock(b,id,p,articles){
         return `<article>${image}<div>${about}${meta}${more}</div></article>`;
       }
       case 'story':return `<article>${image}<div>${about}${details}${more}</div></article>`;
-      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails()+recommendations():''}${order}</article>`;
+      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetailsHTML({...productFields(r),sku,shade,size})+recommendations():''}${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
     };
@@ -4528,6 +4528,52 @@ function provinceOptions(){
   return provinces.map((name,i)=>({name,id:i+1})).sort((a,b)=>a.name.localeCompare(b.name,'tr'))
     .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
 }
+function productDescriptions(db,items){
+  db.exec('CREATE TABLE IF NOT EXISTS product_copy(sku TEXT PRIMARY KEY, revision INTEGER NOT NULL, changes TEXT NOT NULL)');
+  const base=new Map(items.map(item=>[item.id,item]));
+  const all=db.prepare('SELECT sku,revision,changes FROM product_copy');
+  const get=db.prepare('SELECT revision FROM product_copy WHERE sku=?');
+  const save=db.prepare('INSERT INTO product_copy VALUES(?,?,?) ON CONFLICT(sku) DO UPDATE SET revision=excluded.revision,changes=excluded.changes');
+  function list(){
+    const rows=new Map(all.all().map(row=>[row.sku,row]));
+    return items.map(item=>{
+      const row=rows.get(item.id),changes=row?JSON.parse(row.changes):{};
+      return {...item,...changes,revision:row?.revision??0,custom:Object.keys(changes).length>0};
+    });
+  }
+  function update(data){
+    const item=base.get(data.id);
+    if(!item)return [404,{error:'Ürün kodu bulunamadı.'}];
+    const revision=get.get(item.id)?.revision??0;
+    if(revision!==data.revision)return [409,{error:'Ürün değişti. Güncel metinleri yükle.'}];
+    const changes={};
+    if(data.reset!==true){
+      for(const field of ['body','specs','care','dispatch']){
+        const value=data[field];
+        if(value===item[field])continue;
+        if(typeof value!=='string'||value.length>1000)return [422,{error:'Her metin en fazla 1000 karakter olabilir.'}];
+        if(value.trim()!==item[field])changes[field]=value.trim();
+      }
+    }
+    save.run(item.id,revision+1,JSON.stringify(changes));
+  }
+  function render(path,content){
+    const edits=new Map();
+    for(const {sku,changes} of all.iterate()){
+      const item=base.get(sku);
+      if(item?.path===path&&changes!=='{}')edits.set(sku,{...item,...JSON.parse(changes)});
+    }
+    if(!edits.size)return content;
+    return content.toString().replace(/<article [^>]*data-product-key="([^"]+)"[^>]*>[\s\S]*?<\/article>/g,(card,key)=>{
+      const item=edits.get(key.trim());
+      if(!item)return card;
+      return card.replace(/<\/strong><p>[^<]*<\/p>(?:<details class="product-info">[\s\S]*?<\/details>)?/,
+        ()=>'</strong><p>'+esc(item.body)+'</p>'+productDetailsHTML(item));
+    });
+  }
+  return {list,update,render};
+}
+
 function mediaStore(db,zlib,hash){
   db.exec('CREATE TABLE IF NOT EXISTS site_media(path TEXT PRIMARY KEY, name TEXT NOT NULL, image BLOB NOT NULL)');
   const list=db.prepare('SELECT path,name,length(image) AS bytes FROM site_media ORDER BY rowid DESC');
@@ -5060,6 +5106,7 @@ async function runService(){
     throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
   }
   const library=mediaStore(db,await import('node:zlib'),(await import('node:crypto')).createHash);
+  const descriptions=config.descriptions?.length?productDescriptions(db,config.descriptions):null;
   const sitePages=publishedPages(db,config.sitePages||[],config.media||[],config.mediaBase,library);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
   const [, ,command,id]=process.argv;
@@ -5146,7 +5193,7 @@ async function runService(){
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       if(upload&&payload?.command!=='upload')return json(422,{error:'Görsel yüklemesi bekleniyor.'});
-      if(!upload&&!post&&n>2048&&!['shipping','coupon','vat','page'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
+      if(!upload&&!post&&n>2048&&!['shipping','coupon','vat','page','description'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
       if(bySession){
@@ -5159,6 +5206,7 @@ async function runService(){
         return json(...blog.save(post,payload,user));
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
+      if(payload?.command==='description'&&(!manager||!descriptions))return denied();
       if(['page','upload','remove-media'].includes(payload?.command)&&!manager)return denied();
       const image=upload?library.prepare(payload):null;
       if(payload?.command==='upload'){
@@ -5168,7 +5216,7 @@ async function runService(){
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -5180,6 +5228,9 @@ async function runService(){
             if(!changeResult)return [422,{error:'Adı, rolü ve erişim listesini kontrol et. En fazla 50 etkin anahtar olabilir.'}];
           }else if(payload.command==='upload'||payload.command==='remove-media'){
             const error=image?library.save(image):library.remove(payload.id);
+            if(error)return error;
+          }else if(payload.command==='description'){
+            const error=descriptions.update(payload);
             if(error)return error;
           }else if(payload.command==='page'){
             const error=sitePages.update(payload);
@@ -5294,7 +5345,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,sitePages:manager?sitePages.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -5378,7 +5429,10 @@ async function runService(){
         const dynamic=blog&&(blog.posts.has(path)||config.blogPages.includes(path)||path==='sitemap.xml');
         let content=dynamic?blog.render(path,file):file;
         if(content===null)return json(404,{error:'Bulunamadı.'});
-        if(sitePages.has(path))content=sitePages.render(path,content);
+        if(sitePages.has(path)){
+          content=sitePages.render(path,content);
+          if(descriptions)content=descriptions.render(path,content);
+        }
         if(dynamic||sitePages.has(path))res.setHeader('Cache-Control','no-store');
         res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(content);
       }
@@ -6418,7 +6472,68 @@ function blogUI(paths,authorization,writer){
   return list;
 }
 
-function operatorUI(mountBlog){
+const descriptionHTML=`<details id="descriptionPanel" hidden><summary>Ürün metinleri</summary>
+<p>Kalıcı ürün kodu olan ürünleri düzenleyebilirsin. Her seçenek kendi metinlerini kullanır.</p>
+<label>Ürün adı veya koduyla ara<input type="search" id="descriptionSearch"></label>
+<label>Düzenlenecek ürün<select id="descriptionSku"></select></label>
+<form id="descriptionForm">
+<label>Ürün açıklaması<textarea name="body" maxlength="1000" rows="4"></textarea></label>
+<label>Teknik özellikler<textarea name="specs" maxlength="1000" rows="4"></textarea></label>
+<label>Kullanım ve bakım<textarea name="care" maxlength="1000" rows="4"></textarea></label>
+<label>Hazırlık ve teslimat<textarea name="dispatch" maxlength="1000" rows="4"></textarea></label>
+<button>Ürün metinlerini yayımla</button>
+<button type="button" id="descriptionReload">Güncel metinleri yükle</button>
+<button type="button" id="descriptionReset">Ürünün paket metinlerine dön</button>
+</form><p role="status" id="descriptionStatus"></p></details>`;
+
+function descriptionPanel(items,posted,refresh){
+  const $=id=>document.getElementById(id);
+  $('descriptionPanel').hidden=!items?.length;
+  if(!items?.length)return;
+  const form=$('descriptionForm'),select=$('descriptionSku'),search=$('descriptionSearch'),status=$('descriptionStatus');
+  const current=()=>items.find(item=>item.id===select.value);
+  function show(){
+    const row=current();
+    form.hidden=!row;
+    if(!row){status.textContent='Eşleşen ürün yok.';return;}
+    for(const field of form.querySelectorAll('textarea'))field.value=row[field.name];
+    form.dataset.id=row.id;
+    form.dataset.revision=row.revision;
+    form.dataset.dirty='';
+    $('descriptionReset').disabled=!row.custom;
+    status.textContent=row.custom?'Panelde düzenlendi.':'Paket metinleri kullanılıyor.';
+  }
+  function filter(){
+    const key=search.value.trim().toLocaleLowerCase('tr');
+    const matches=items.filter(item=>(item.name+' '+item.id).toLocaleLowerCase('tr').includes(key));
+    select.replaceChildren(...matches.map(item=>new Option(item.name+' · '+item.id,item.id)));
+    if(matches.some(item=>item.id===form.dataset.id))select.value=form.dataset.id;
+    if(form.dataset.dirty&&current()){
+      if(current().revision!==Number(form.dataset.revision))status.textContent='Ürün değişti. Güncel metinleri yükle.';
+    }else show();
+  }
+  const discard=()=>!form.dataset.dirty||confirm('Yayımlanmayan ürün metinleri bırakılsın mı?');
+  if(posted)form.dataset.dirty='';
+  filter();
+  if(posted)status.textContent=posted.reset?'Paket metinlerine dönüldü.':'Ürün metinleri yayımlandı.';
+  select.onchange=()=>{if(discard())show();else select.value=form.dataset.id;};
+  search.oninput=()=>{
+    if(!discard()){search.value=search.dataset.previous||'';return;}
+    form.dataset.dirty='';search.dataset.previous=search.value;filter();
+  };
+  form.oninput=()=>{form.dataset.dirty='yes';status.textContent='Henüz yayımlanmadı.';};
+  const command=()=>({command:'description',id:form.dataset.id,revision:Number(form.dataset.revision)});
+  form.onsubmit=e=>{
+    e.preventDefault();
+    refresh({...command(),...Object.fromEntries(new FormData(form))});
+  };
+  $('descriptionReload').onclick=()=>{if(discard()){form.dataset.dirty='';refresh();}};
+  $('descriptionReset').onclick=()=>{
+    if(confirm('Paket metinleri bu ürün için yeniden yayımlansın mı?'))refresh({...command(),reset:true});
+  };
+}
+
+function operatorUI(mountBlog,showDescriptions){
   const $=id=>document.getElementById(id);
   let key='',page=1,timer,revision=0,stockSnapshot,updateReviews;
   const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
@@ -6568,7 +6683,7 @@ function operatorUI(mountBlog){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={description:'Ürün metnini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -6885,6 +7000,7 @@ function operatorUI(mountBlog){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
+      showDescriptions?.(data.descriptions,body?.command==='description'?body:null,refresh);
       mediaPanel(data.media,body?.command);
       pagePanel(data.sitePages,body?.command==='page'?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
@@ -7113,6 +7229,7 @@ function operatorUI(mountBlog){
       if(id===revision){
         $('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;
         if(['upload','remove-media'].includes(body?.command))$('mediaNotice').textContent=$('status').textContent;
+        if(body?.command==='description')$('descriptionStatus').textContent=$('status').textContent;
         if(body?.command==='page')$('pageNotice').textContent=$('status').textContent;
       }
     }
@@ -7399,7 +7516,14 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #mediaList strong{flex:1;overflow-wrap:anywhere}
 #mediaList small{display:block;font-weight:400}
 #mediaList button{color:#8c322a;background:#fff1ed}
-#mediaPanel,#sitePages{background:#fff;border:1px solid #c8d6d3;border-radius:10px;padding:18px;margin:18px 0}
+#descriptionPanel label{display:block;min-width:0;font-weight:600;margin:12px 0}
+#descriptionPanel :is(select,input,textarea){display:block;width:100%;margin-top:6px;font:inherit;font-weight:400}
+#descriptionPanel textarea{border:1px solid #859b97;border-radius:6px;resize:vertical;padding:10px}
+#descriptionPanel summary,#descriptionStatus{color:#07594e;font-weight:600}
+#descriptionPanel p{margin:10px 0}
+#descriptionPanel button[type=button]{background:#edf4f2;color:#07594e}
+#descriptionForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px}
+#descriptionPanel,#mediaPanel,#sitePages{background:#fff;border:1px solid #c8d6d3;border-radius:10px;padding:18px;margin:18px 0}
 #sitePages summary,#pageLink,#pageNotice{color:#07594e;font-weight:600}
 #sitePages label{display:block;font-weight:600;margin:14px 0}
 #sitePages :is(input:not([type=checkbox]),textarea,select){width:100%;display:block;margin-top:6px;font:inherit;font-weight:400}
@@ -8209,6 +8333,11 @@ function serverEntries(project){
             const product=esc(productInfo.name+' · '+r.tag);
             data=data.slice(0,end)+`<button type="button" data-buy="${id}"${favorite?' id="favori-'+id+'"':''} data-product="${product}">Sepete ekle</button>`+favorite+data.slice(end);
             if(r.sku?.trim()&&productInfo.minor)(config.couponSkus??=[]).push(id);
+            if(r.sku?.trim()){
+              const {shade,size}=itemOptions(r);
+              const {specs='',care='',dispatch=''}=productFields(r);
+              (config.descriptions??=[]).push({id,sku:id,path,name:productInfo.name,shade,size,body:r.body,specs,care,dispatch});
+            }
             config.products.push(productInfo);
           });
         });
@@ -8244,7 +8373,8 @@ function serverEntries(project){
   const roles=panelRoles({...config,posts});
   const roleNames={publisher:'Yayıncı',content:'İçerik görevlisi',inventory:'Stok görevlisi',operations:'İşletme görevlisi',admin:'Yönetici'};
   const inviteForm=`<form id="inviteAdmin" method="post">`;
-  const panel=operatorHTML.replace(inviteForm,`
+  const operator=config.descriptions?operatorHTML.replace('<details id="inventory"',descriptionHTML+'<details id="inventory"'):operatorHTML;
+  const panel=operator.replace(inviteForm,`
     ${roles.includes('publisher')?'<p>Yayıncı izin verilen yazıları düzenler, yayımlar ve yayından kaldırır. İşletme kayıtlarını göremez.</p>':''}
     ${roles.includes('content')?'<p>İçerik görevlisi izin verilen yazıların sürümlerini görebilir ve taslak hazırlayabilir. Yayın yapamaz ve müşteri kayıtlarını göremez.</p>':''}
     ${roles.includes('inventory')?'<p>Stok görevlisi sadece ürün stoklarını ve uyarı sınırlarını yönetebilir.</p>':''}
@@ -8256,7 +8386,7 @@ function serverEntries(project){
     .replace('<details id="access"',blogPanel+'<details id="access"')
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını yayıncı, site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
-  entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'')+');');
+  entries.set('public/operator.js','('+operatorUI.toString()+')('+(posts.length?blogUI.toString():'null')+(config.descriptions?','+descriptionPanel.toString():'')+');');
   if(settings.orders)config.provinces=provinces;
   const titles=config.products.map(item=>[item.id,item.name+' · '+item.price]);
   entries.set('public/visitor.js',(settings.orders?includedVat.toString()+'\n':'')+'('+visitor.toString()+')('+JSON.stringify(titles)+
@@ -8273,7 +8403,8 @@ function serverEntries(project){
     entries.set('config.json',JSON.stringify(config,null,2));
     blogSource=[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
   }
-  entries.set('server.mjs','const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  const descriptionSource=config.descriptions?productDetailsHTML.toString()+'\n'+productDescriptions.toString()+'\n':'';
+  entries.set('server.mjs',descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data

@@ -464,3 +464,7 @@ service.js, export.js, tests/commerce.mjs, tests/page_settings.py, tests/store_f
 ## P1 · Site medya kütüphanesi
 
 service.js, tests/commerce.mjs, tests/site_media.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (449 geçti), tests/site_media.py üç tarayıcıda, python3 avif/package.py ve ZIP kontrolü geçti. PNG depolaması kayıpsızdır ancak fotoğraf boyutunu artırabilir. Sonraki adım mevcut SKU ürünlerinin metinlerini yönetim panelinden kalıcı olarak güncellemek ve mağaza çıktılarındaki tutarlılığı doğrulamak.
+
+## P1 · Mağaza ürün metinleri
+
+service.js, engine.js, tests/commerce.mjs, tests/descriptions.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (451 geçti), tests/descriptions.py üç tarayıcıda, tests/variants.py, tests/page_settings.py, tests/site_media.py Chromium üzerinde ve bash tests/capacity.sh geçti. Kalıcı ürün kodu olmayan mağazaya bu modül eklenmez. Sonraki adım panelden SKU fiyat yönetimi ve açık sepetlerde sürüm uyuşmazlığı denetimi.

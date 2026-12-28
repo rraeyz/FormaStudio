@@ -497,3 +497,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ### Panelde medya yükleme
 
 449 Node testi geçti. tests/commerce.mjs ile yetki, sınırlar, yinelenen veri, PNG yanıtı ve yeni SQLite dosyasına geri yüklenen görsel baytları ve sayfa bağı doğrulandı. tests/site_media.py üç motorda dokuz genişlikte çalıştı. WebP yükleme, Türkçe arama, yinelenen yüklemenin reddi, kullanılan kapağın korunması, yeni sunucu sürecinde görselin yüklenmesi, varsayılana dönüp silme ve 404 sonucu geçti. Her dosya biçimi için ayrı yükleme testi yapılmadı.
+
+### Ürün metinleri
+
+451 Node testi geçti. Yetki, SKU eşlemesi, değişiklik çakışması, kaçış, stok korunumu ve modülün gerekmeyen sitelerde çıkarılması doğrulandı. tests/descriptions.py Chromium, Firefox ve WebKit üzerinde dokuz genişlikte panelden düzenleme, mağazadaki ayrıntılar, ürün değiştirme ve sıfırlamayı kontrol etti. Chromium üzerinde tests/variants.py, tests/page_settings.py ve tests/site_media.py tekrar geçti. bash tests/capacity.sh içinde üç doluluk kontrolü geçti.

@@ -312,3 +312,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Site panelinde paket içindeki görselleri ana ve mobil kapak olarak kullanma, önizleme ve alternatif metin düzenleme eklendi.
 
 - Site panelinde kalıcı görsel yüklemesi, arama, kota, kapakta kullanım ve güvenli silme eklendi.
+
+- Site sahibi ve yönetici, kalıcı ürün koduna bağlı açıklama, özellik, bakım ve teslimat metinlerini panelden yayımlayabilir.

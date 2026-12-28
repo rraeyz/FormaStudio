@@ -259,3 +259,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Sunuculu sayfalarda paket görsellerinden kapak seçimi ve paylaşım güncellemesi.
 
 - [x] Sunuculu site paneli medya yüklemesi, kullanım denetimi ve yedek dönüşü.
+
+- [x] Ürün ve varyant açıklamalarını panelden düzenleme, arama, sürüm denetimi ve paket değerlerine dönme.

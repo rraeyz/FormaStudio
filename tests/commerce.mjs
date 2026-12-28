@@ -751,3 +751,44 @@ test('Panel yüklemeleri yetki ve boyut denetiminden geçer, yedek görseli ve k
     assert.equal(JSON.parse(db.prepare('SELECT changes FROM site_pages WHERE path=?').get(page.id).changes).cover,path);
   }finally{db.close();}
 });
+
+test('Ürün açıklaması yalnız kalıcı koda bağlanır, yetki ve sürüm denetlenir',async t=>{
+  const p=shop();
+  const rows=p.pages[0].blocks[1].rows;
+  Object.assign(rows[0],{sku:' urun_1 ',size:'S',shade:'Mavi',specs:'Seramik',related:['item1']});
+  Object.assign(rows[2],{sku:'',stock:''});
+  const {admin,url,stock}=await launch(t,p);
+  const before=await (await admin()).json();
+  const item=before.descriptions.find(row=>row.id==='urun_1');
+  assert.equal(item.specs,'Seramik');
+  const update={...item,command:'description',body:'A & <B>',care:'Elde yıka',dispatch:'İki gün',specs:''};
+  for(const role of ['inventory','operations']){
+    const {issued}=await (await admin({command:'grant',name:'Yetki',role})).json();
+    assert.equal((await (await admin(undefined,issued)).json()).descriptions,undefined);
+    assert.equal((await admin(update,issued)).status,403);
+  }
+  assert.equal((await admin({...update,id:'0-1-2'})).status,404);
+  assert.equal((await admin({...update,care:'x'.repeat(1001)})).status,422);
+  assert.equal((await admin(update)).status,200);
+  assert.equal((await admin(update)).status,409);
+  const html=await (await fetch(url+'/')).text();
+  assert.ok(html.includes('<p>A &amp; &lt;B&gt;</p>'));
+  assert.ok(html.includes('<dt>Kullanım ve bakım</dt><dd>Elde yıka</dd>'));
+  assert.ok(html.includes('<dt>Renk</dt><dd>Mavi</dd>'));
+  assert.ok(html.includes('class="related-products"'));
+  assert.equal(stock()[0],1);
+  const after=await (await admin()).json();
+  assert.equal(after.activity[0].action,'description');
+  assert.deepEqual(after.descriptions[1],before.descriptions[1]);
+  assert.equal((await admin({command:'description',id:item.id,revision:1,reset:true})).status,200);
+  assert.equal((await (await admin()).json()).descriptions[0].specs,'Seramik');
+});
+
+test('Kalıcı ürün kodu olmayan siteye ürün düzenleme modülü eklenmez',()=>{
+  const p=fresh(1);
+  p.inbox=true;
+  const pkg=serverEntries(p);
+  assert.ok(!pkg.get('public/panel.html').includes('id="descriptionPanel"'));
+  assert.ok(!pkg.get('public/operator.js').includes('function descriptionPanel('));
+  assert.ok(!pkg.get('server.mjs').includes('function productDescriptions('));
+});

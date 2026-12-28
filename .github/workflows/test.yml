@@ -49,6 +49,7 @@ jobs:
       - run: python tests/vat.py
       - run: python tests/page_settings.py
       - run: python tests/site_media.py
+      - run: python tests/descriptions.py
       - run: python tests/library.py
       - run: python tests/tabs.py
       - run: python tests/design_locks.py

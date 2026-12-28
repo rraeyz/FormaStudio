@@ -693,3 +693,11 @@ Tarayıcı en fazla 12 MiB boyutundaki JPEG, PNG, WebP ve destekliyorsa AVIF dos
 Yüklemeler adla aranabilir. Aynı piksel verisi iki kez saklanmaz. En fazla 100 yükleme ve 100 MiB toplam görsel verisi tutulur. Bir görseli silmeden önce onu kullanan sayfaların kapağını değiştir. Silme kalıcıdır. Paket dosyaları bu listeden silinmez. Yüklemeler sunucunun site veritabanı yedeğine dahildir.
 
 ![Panelde medya kütüphanesi](docs/site-medya.png)
+
+### Mağaza panelinde ürün metinleri
+
+Sipariş özelliği açık ve kalıcı ürün kodu olan bir mağazada site sahibi veya yönetici olarak **Ürün metinleri** bölümüne gir. Ad ya da ürün koduyla ara, ürünü seç, açıklama, teknik özellikler, kullanım ve bakım veya hazırlık ve teslimat alanlarını düzenle. Her alanda en fazla 1000 karakter kullanabilirsin. **Ürün metinlerini yayımla** değişikliği mağazada görünür kılar.
+
+Her varyant kendi ürün kodunu kullanır. Aynı kodla yeni bir paket yüklediğinde panelde değiştirdiğin alanlar korunur. **Ürünün paket metinlerine dön** seçili ürünün güncel paket değerlerini yeniden yayımlar. Bu form stok ve fiyatı değiştirmez.
+
+![Ürün metni düzenleme](docs/urun-metinleri.png)

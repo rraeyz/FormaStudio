@@ -317,3 +317,7 @@ export.js içindeki siteEntries, yayımlanan görsellerin eşlemesini isteğe ba
 ### Site medyası
 
 Site paneli tarayıcıda açılmış görselin boyutlarını ve RGBA piksellerini gönderir. Ayrı yükleme sorgusu için gövde sınırı 8.600.000 bayttır. Sunucu boyutu ve veri uzunluğunu doğrular. Node 24 zlib ile PNG oluşturur. Kullanıcının dosya yolu, dosya başlığı ve EXIF verisi taşınmaz. Ad bilgisi yalnızca yetkili panel yanıtına girer. Görselin içerik özetinden türetilen yol herkese açıktır. site_media tablosu aynı veritabanında yedeklenir. Kota, yinelenen kayıt ve kapak bağlantısı denetimleri geçmiş kaydıyla aynı SQLite işleminde çalışır.
+
+### Ürün açıklamaları
+
+Siparişli sitede görünür ve kalıcı kodlu ürünlerin açıklama alanları config.descriptions ile taşınır. product_copy tablosunda yalnız değişen alanlar ve sürüm saklanır. Kimlik için SKU kullanılır. Ürün ayrıntılarını statik ve sunuculu sayfalarda engine.js içindeki productDetailsHTML üretir. İşlem geçmişi ve ürün değişikliği aynı transaction içindedir.

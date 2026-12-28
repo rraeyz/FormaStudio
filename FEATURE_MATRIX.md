@@ -246,3 +246,7 @@ Sunuculu panelde paketteki görsellerden ana ve telefon kapağı belirleme, alte
 ### Site medyası · Doğrulandı
 
 Görsel yükleme, arama, yinelenen kayıt ve kullanılan kapak denetimi, silme, veritabanı yedeği ve geri yükleme çalışıyor. Panel yüklemeleri PNG olarak saklanır. Mevcut kullanım alanı sayfa kapaklarıdır.
+
+### Ürün metinleri · Doğrulandı
+
+Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. Fiyat, görsel ve ürün ekleme işlemleri Studio üzerinden yapılır.

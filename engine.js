@@ -132,6 +132,14 @@ function variantGroups(block){
   }
   return groups;
 }
+function productDetailsHTML(values){
+  const {sku,shade,size}=values;
+  if(!values.specs&&!values.care&&!values.dispatch)return '';
+  const list=[['Ürün kodu',sku],['Renk',shade],['Boyut',size],['Teknik özellikler',values.specs],
+    ['Kullanım ve bakım',values.care],['Hazırlık ve teslimat',values.dispatch]];
+  const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
+  return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
+}
 function renderBlock(b,id,p,articles){
   const kind=b.kind,style=styling(b);
   const variants=variantGroups(b);
@@ -164,14 +172,6 @@ function renderBlock(b,id,p,articles){
       });
       return '<details class="related-products"><summary>Birlikte keşfet</summary>'+links.join('')+'</details>';
     }
-    function productDetails(){
-      const values=productFields(r);
-      if(!values.specs&&!values.care&&!values.dispatch)return '';
-      const list=[['Ürün kodu',sku],['Renk',shade],['Boyut',size],['Teknik özellikler',values.specs],
-        ['Kullanım ve bakım',values.care],['Hazırlık ve teslimat',values.dispatch]];
-      const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
-      return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
-    }
     const details=recordFacts(publicFacts(b,r));
     let more='';
     if(supportsRecordPage(kind)&&r.recordBody?.trim()){
@@ -199,7 +199,7 @@ function renderBlock(b,id,p,articles){
         return `<article>${image}<div>${about}${meta}${more}</div></article>`;
       }
       case 'story':return `<article>${image}<div>${about}${details}${more}</div></article>`;
-      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetails()+recommendations():''}${order}</article>`;
+      case 'prices':case 'shop':return `<article>${kind==='shop'&&badge?`<span class="product-label">${esc(badge)}</span>`:''}${image}<h3>${title}</h3><strong>${tag}</strong><p>${copy}</p>${kind==='shop'?productDetailsHTML({...productFields(r),sku,shade,size})+recommendations():''}${order}</article>`;
       default:return `<article>${image}${about}</article>`;
     }
     };
