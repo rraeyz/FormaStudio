@@ -153,7 +153,12 @@ test('Dining reservations enforce party capacity together and retain legacy book
     '\n;({diningProject,verifyProject})',{URL,TextEncoder,Blob,atob,structuredClone});
   assert.equal(verifyProject({...fresh(1),book:true}).tables,false);
   assert.equal(verifyProject({...fresh(0),book:true,tables:true}).tables,false);
-  const p=verifyProject({...diningProject('garden'),capacity:5,closed:[]});
+  const dining={...diningProject('garden'),capacity:5,closed:[]};
+  assert.equal(verifyProject(dining).partyLimit,undefined);
+  assert.equal(verifyProject({...dining,partyLimit:20}).partyLimit,5);
+  assert.equal(verifyProject({...dining,partyLimit:1.5}).partyLimit,undefined);
+  const p=verifyProject({...dining,partyLimit:3});
+  assert.equal(verifyProject(JSON.parse(JSON.stringify(p))).partyLimit,3);
   assert.equal(p.tables,true);
   assert.doesNotMatch(siteEntries(p).get('index.html'),/party-size/);
   for(const [name,data] of serverEntries(p)){
@@ -166,11 +171,13 @@ test('Dining reservations enforce party capacity together and retain legacy book
   const origin=(await once(proc.stdout,'data'))[0].toString().trim();
   const day=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
   const slots=async n=>(await fetch(origin+'/api/slots?day='+day+'&guests='+n)).json();
-  const [slot]=await slots(5);
+  assert.deepEqual(await slots(4),[]);
+  assert.deepEqual(await (await fetch(origin+'/api/next-slot?guests=4')).json(),[]);
+  const [slot]=await slots(3);
   assert.ok(slot);
   const reserve=guests=>fetch(origin+'/api/requests',{method:'POST',headers:{origin,'Content-Type':'application/json'},
     body:JSON.stringify({name:'Ada',email:'ada@example.test',kind:'book',slot,guests})});
-  for(const n of [0,-1,6,1.5,undefined])assert.equal((await reserve(n)).status,422);
+  for(const n of [0,-1,4,6,1.5,undefined])assert.equal((await reserve(n)).status,422);
   assert.deepEqual((await Promise.all([reserve(3),reserve(3)])).map(r=>r.status).sort(),[201,409]);
   assert.ok((await slots(2)).includes(slot));
   assert.ok(!(await slots(3)).includes(slot));

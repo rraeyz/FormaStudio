@@ -528,3 +528,7 @@ service.js, export.js, tests/commerce.mjs, tests/site_records.py, belgeler ve da
 ## P4 · Koleksiyon kartı oluşturma
 
 engine.js, export.js, service.js, tests/commerce.mjs, tests/site_records.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs başarılı (468 test). Üç tarayıcıda kart akışı geçti. Yeni kartlarda ayrı ayrıntı adresi henüz yok. Sonraki adım restoranlarda rezervasyon başına kişi sınırı eklemek.
+
+## P4 · Rezervasyon başına kişi sınırı
+
+model.js, editor.js, service.js, tests/service.mjs, tests/clinics.py ve paketler güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (468 geçti) ve FORMA_DINING=1 ile üç tarayıcı başarılı. Sonraki adım konaklama için oda ve gece bazında müsaitlik hesaplamak.

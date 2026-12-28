@@ -107,6 +107,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 ## P4 · İşletme
 
+- [x] Tek masa talebi ve toplam eşzamanlı kişi sınırı ayrı uygulansın.
+
 - [x] Panelde oluşturulan kartlar bağlı sayfalarda birlikte yayımlansın ve taslaklara geri alınabilsin.
 
 - [x] Koleksiyonun ortak alanları panelden değiştirilebilsin ve saklı değerler korunabilsin.
@@ -163,7 +165,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler, zaman çizelgesi, pencere, çekmece, geniş menü ve bülten formu | Bülten adresi doğrulama ve liste yönetimi |
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri | uzak sunucuda yedek yönetimi |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
-| 14 · CMS | Panelde yeni kart, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası ve zamanlanmış blog | Yeni kartlara özel ayrıntı adresleri, oda müsaitliği ve sektöre özgü kapasite sınırları |
+| 14 · CMS | Panelde yeni kart, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası, zamanlanmış blog ve rezervasyon başına kişi sınırı | Yeni kartlara özel ayrıntı adresleri, oda müsaitliği ve konaklama kapasitesi |
 | 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler | Yerel GLB ve GLTF gösterimi, yalnızca kullanılan bağımlılıkların eklenmesi, hareket azaltma denetimi |
 | 16 · SEO ve erişim | Site haritası, sayfa üst verileri, örnek Lighthouse ölçümleri | Temsili sunuculu siteler, ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi |
 | 17 · Teslim | HTML, ZIP, Node, Docker ve kurulum yardımcısı | Güncel sürümle temiz kurulumdan kurtarmaya tam deneme, YunoHost ileri aşamada |

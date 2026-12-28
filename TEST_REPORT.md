@@ -564,3 +564,7 @@ node --test test.mjs tests/*.mjs ile 466 test geçti. tests/site_records.py Chro
 ## P4 · Koleksiyon kartı oluşturma
 
 468 Node testi geçti. tests/site_records.py Chromium, Firefox ve WebKit ile taslak, yayın, filtreleme, yayından kaldırma ve SQLite ile yeniden başlatmayı doğruladı. [390 piksel](docs/kart-390.png) ve [1024 piksel](docs/kart-1024.png) görüntüleri incelendi.
+
+## P4 · Rezervasyon başına kişi sınırı
+
+468 Node testi geçti. FORMA_DINING=1 ile tests/clinics.py üç tarayıcıda, üç restoran şablonunda geçti. Beş kişilik salonda üst sınır üçken eşzamanlı iki üç kişilik talebin yalnız biri alındı. Kalan iki koltuk ayrıca doldu. [Form görüntüsü](docs/masa-siniri.png) incelendi.

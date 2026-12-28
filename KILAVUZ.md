@@ -791,3 +791,7 @@ Koleksiyon kayıtları altında Koleksiyon alanlarını yönet bölümüne girin
 ## P4 · Koleksiyon kartı oluşturma
 
 Koleksiyon kayıtları içinde Yeni kart oluştur bölümünden hedefi seçip başlık girin. Taslak oluştur ile açılan kartta etiket, açıklama ve diğer değerleri doldurun. Taslağı kaydet ziyaretçilere göstermez. Kartı yayımla kartı listenin sonuna ekler. Yayından kaldır ve kaydet değerleri saklar. Her koleksiyona en fazla 100 kart eklenir. Sekmeler, pencere, çekmece ve bülten türlerinde yeni kart oluşturulamaz. Yeni kartlara özel ayrıntı adresi verilmez.
+
+## P4 · Rezervasyon başına kişi sınırı
+
+Site bölümünde Randevu takvimi ve Masa rezervasyonu açıkken önce salon kapasitesini, ardından Rezervasyon başına en fazla kişi değerini seçin. Salon kapasitesi seçeneği toplam sınırı takip eder. Birden fazla rezervasyon aynı saati toplam kapasite dolana kadar paylaşabilir. Masa numarası atanmaz.

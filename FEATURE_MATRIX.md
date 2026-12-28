@@ -276,3 +276,7 @@ Panelde ortak alan ekleme, yeniden adlandırma, gizleme ve geri açma doğruland
 ## P4 · Koleksiyon kartı oluşturma
 
 Yönetici mevcut koleksiyona taslak kart ekleyebilir, içeriğini ve ortak alanlarını kaydedebilir, yayımlayabilir ve tekrar taslağa çevirebilir. Bağlı bölümler ve kayıt filtresi doğrulandı.
+
+## P4 · Rezervasyon başına kişi sınırı
+
+Restoranlarda salon kapasitesini değiştirmeden tek rezervasyonda alınabilecek kişi sayısı sınırlandırılabilir. Form, saat arama ve kayıt doğrulandı.

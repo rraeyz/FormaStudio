@@ -373,3 +373,7 @@ site_schemas tablosu kaynak bölüm kimliğiyle tutulur. Sunucudaki alanların c
 ## P4 · Koleksiyon kartı oluşturma
 
 site_cards tablosu panel kartlarının metin ve yayın durumunu saklar. d önekli kimlikler Studio katmanlarından ayrıdır. site_records ve site_schemas aynı kayıt ve sürüm kurallarını uygular. Sunucu, kaynak bölüm kimliğini taşıyan işaretlere sadece yayımlanan kartları ekler.
+
+## P4 · Rezervasyon başına kişi sınırı
+
+model.js yalnız masa rezervasyonu açık restoranlarda partyLimit değerini işler. Eski projelerde sınır salon kapasitesidir. Mevcut rezervasyonları taşırken kayıtlı kişi sayısı ve salon kapasitesi geçerlidir.

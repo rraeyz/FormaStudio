@@ -1745,6 +1745,7 @@ async function runService(){
   const currentDay=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   function available(day,minutes=config.duration,exclude=null,guests=1){
     if(!Number.isInteger(guests)||guests<1||guests>config.capacity)return [];
+    if(!exclude&&config.tables&&guests>(config.partyLimit||config.capacity))return [];
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<currentDay())return [];
     const ms=Date.parse(day+'T00:00:00Z');
     if(!Number.isFinite(ms)||ms>Date.now()+180*86400000||new Date(ms).toISOString().slice(0,10)!==day)return [];
@@ -1899,7 +1900,7 @@ async function runService(){
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message!=='string'||message.length>1500||
         (kind==='inbox'&&!message.trim())))return fail();
       const guests=kind==='book'&&config.tables?data.guests:1;
-      if(!Number.isInteger(guests)||guests<1||guests>config.capacity)return fail();
+      if(!Number.isInteger(guests)||guests<1||guests>(config.partyLimit||config.capacity))return fail();
       if(config.clinic&&kind==='book'&&message)return fail();
       const lines=[];
       if(kind==='orders'){
@@ -4577,7 +4578,7 @@ function visitor(products,connect){
   });
 }
 function requestMarkup(s,hasProducts){
-  const guests=s.tables?`<label>Kişi sayısı<select id="party-size">${Array.from({length:s.capacity},(_,i)=>`<option value="${i+1}">${i+1} kişi</option>`).join('')}</select></label>`:'';
+  const guests=s.tables?`<label>Kişi sayısı<select id="party-size">${Array.from({length:s.partyLimit||s.capacity},(_,i)=>`<option value="${i+1}">${i+1} kişi</option>`).join('')}</select></label>`:'';
   function form(kind,title,fields,submit){
     return `<form data-kind="${kind}" method="post" action="/api/requests">
       <h3>${title}</h3>${fields}

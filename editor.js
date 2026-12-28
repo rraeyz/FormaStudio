@@ -1556,7 +1556,11 @@ function serviceControls(p){
     panel.append(numeric('start','Açılış · Türkiye saati',0,23),
       numeric('end','Kapanış',1,24),
       select(s.tables?'Masa kullanım süresi':'Randevu süresi',s.duration,Object.fromEntries(durations.map(d=>[d,d+' dakika'])),v=>change(n=>n.duration=Number(v))),
-      numeric('capacity','Aynı anda en fazla kişi',1,100),el('h3','Çalışma günleri'));
+      numeric('capacity','Aynı anda en fazla kişi',1,100));
+    if(s.tables)panel.append(select('Rezervasyon başına en fazla kişi',s.partyLimit||0,
+      Object.fromEntries([[0,'Salon kapasitesi ('+s.capacity+')'],...Array.from({length:s.capacity},(_,i)=>[i+1,(i+1)+' kişi'])]),
+      v=>change(n=>n.partyLimit=Number(v))));
+    panel.append(el('h3','Çalışma günleri'));
     const days=el('div','','workdays');
     for(const i of [1,2,3,4,5,6,0]){
       const day=button(weekdays[i],()=>change(n=>{

@@ -297,3 +297,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Koleksiyon kartı oluşturma
 
 - [x] Panelde oluşturulan kartlar bağlı sayfalarda birlikte yayımlansın ve taslaklara geri alınabilsin.
+
+## P4 · Rezervasyon başına kişi sınırı
+
+- [x] Tek masa talebi ve toplam eşzamanlı kişi sınırı ayrı uygulansın.

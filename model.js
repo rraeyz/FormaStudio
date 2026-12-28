@@ -767,11 +767,14 @@ function scheduleError(s){
   return '';
 }
 function studioOptions(p){
-  return {...(p.siteBreaks?{siteBreaks:cardBreaks(p.siteBreaks)}:{}),shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables:p.book===true&&p.tables===true&&p.sector==='Restoran & kafe',inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
+  const capacity=bound(p.capacity,1,100,1);
+  const tables=p.book===true&&p.tables===true&&p.sector==='Restoran & kafe';
+  const partyLimit=tables?bound(p.partyLimit,0,capacity,0):0;
+  return {...(p.siteBreaks?{siteBreaks:cardBreaks(p.siteBreaks)}:{}),shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables,...(partyLimit?{partyLimit}:{}),inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
-    start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
+    start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity,
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
 // Count groups as one grid item. A group with no visible descendants takes no track.

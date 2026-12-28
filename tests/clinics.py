@@ -33,6 +33,13 @@ with sync_playwright() as pw, site_root() as origin:
             expect(editor.locator(".starter-library button:visible")).to_have_count(3)
         click(label)
         expect(editor.frame_locator("#preview").locator("body."+layout)).to_have_count(1)
+        if dining:
+            limit=editor.get_by_label("Rezervasyon başına en fazla kişi")
+            if not limit.is_visible():
+                click("Site")
+            capacity=int(editor.get_by_label("Aynı anda en fazla kişi").input_value())
+            limit.select_option(str(capacity-2))
+            expect(limit).to_have_value(str(capacity-2))
         click("Dışa aktar ↓")
         with editor.expect_download() as download:
             click("Sunuculu site · ZIP indir")
@@ -58,7 +65,10 @@ with sync_playwright() as pw, site_root() as origin:
                 expect(form).to_contain_text(f"{minutes} dk")
                 if dining:
                     seats=form.locator("#party-size option").count()
-                    form.get_by_label("Kişi sayısı").select_option(str(seats-2))
+                    assert seats==capacity-2
+                    form.get_by_label("Kişi sayısı").select_option(str(seats))
+                    if os.getenv("FORMA_CAPTURE") and layout=="cinema":
+                        form.screenshot(path="/tmp/masa-siniri.png")
                 else:
                     expect(form.locator("textarea")).to_have_count(0)
                     form.locator("#next-slot").click()
@@ -85,7 +95,7 @@ with sync_playwright() as pw, site_root() as origin:
                 admin.get_by_text("Giriş yap",exact=True).click()
                 expect(admin.locator("#records")).to_contain_text(slot.replace("T"," "))
                 if dining:
-                    expect(admin.locator("#records")).to_contain_text(f"Masa rezervasyonu · {seats-2} kişi")
+                    expect(admin.locator("#records")).to_contain_text(f"Masa rezervasyonu · {seats} kişi")
                 admin.on("dialog",lambda d:d.accept())
                 admin.get_by_role("button",name="Onayla",exact=True).click()
                 expect(admin.locator("#records")).to_contain_text("Onaylandı")

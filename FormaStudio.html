@@ -1476,11 +1476,14 @@ function scheduleError(s){
   return '';
 }
 function studioOptions(p){
-  return {...(p.siteBreaks?{siteBreaks:cardBreaks(p.siteBreaks)}:{}),shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables:p.book===true&&p.tables===true&&p.sector==='Restoran & kafe',inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
+  const capacity=bound(p.capacity,1,100,1);
+  const tables=p.book===true&&p.tables===true&&p.sector==='Restoran & kafe';
+  const partyLimit=tables?bound(p.partyLimit,0,capacity,0):0;
+  return {...(p.siteBreaks?{siteBreaks:cardBreaks(p.siteBreaks)}:{}),shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables,...(partyLimit?{partyLimit}:{}),inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
-    start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity:bound(p.capacity,1,100,1),
+    start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity,
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
 // Count groups as one grid item. A group with no visible descendants takes no track.
@@ -6106,6 +6109,7 @@ async function runService(){
   const currentDay=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   function available(day,minutes=config.duration,exclude=null,guests=1){
     if(!Number.isInteger(guests)||guests<1||guests>config.capacity)return [];
+    if(!exclude&&config.tables&&guests>(config.partyLimit||config.capacity))return [];
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<currentDay())return [];
     const ms=Date.parse(day+'T00:00:00Z');
     if(!Number.isFinite(ms)||ms>Date.now()+180*86400000||new Date(ms).toISOString().slice(0,10)!==day)return [];
@@ -6260,7 +6264,7 @@ async function runService(){
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof message!=='string'||message.length>1500||
         (kind==='inbox'&&!message.trim())))return fail();
       const guests=kind==='book'&&config.tables?data.guests:1;
-      if(!Number.isInteger(guests)||guests<1||guests>config.capacity)return fail();
+      if(!Number.isInteger(guests)||guests<1||guests>(config.partyLimit||config.capacity))return fail();
       if(config.clinic&&kind==='book'&&message)return fail();
       const lines=[];
       if(kind==='orders'){
@@ -8938,7 +8942,7 @@ function visitor(products,connect){
   });
 }
 function requestMarkup(s,hasProducts){
-  const guests=s.tables?`<label>Kişi sayısı<select id="party-size">${Array.from({length:s.capacity},(_,i)=>`<option value="${i+1}">${i+1} kişi</option>`).join('')}</select></label>`:'';
+  const guests=s.tables?`<label>Kişi sayısı<select id="party-size">${Array.from({length:s.partyLimit||s.capacity},(_,i)=>`<option value="${i+1}">${i+1} kişi</option>`).join('')}</select></label>`:'';
   function form(kind,title,fields,submit){
     return `<form data-kind="${kind}" method="post" action="/api/requests">
       <h3>${title}</h3>${fields}
@@ -13198,7 +13202,11 @@ function serviceControls(p){
     panel.append(numeric('start','Açılış · Türkiye saati',0,23),
       numeric('end','Kapanış',1,24),
       select(s.tables?'Masa kullanım süresi':'Randevu süresi',s.duration,Object.fromEntries(durations.map(d=>[d,d+' dakika'])),v=>change(n=>n.duration=Number(v))),
-      numeric('capacity','Aynı anda en fazla kişi',1,100),el('h3','Çalışma günleri'));
+      numeric('capacity','Aynı anda en fazla kişi',1,100));
+    if(s.tables)panel.append(select('Rezervasyon başına en fazla kişi',s.partyLimit||0,
+      Object.fromEntries([[0,'Salon kapasitesi ('+s.capacity+')'],...Array.from({length:s.capacity},(_,i)=>[i+1,(i+1)+' kişi'])]),
+      v=>change(n=>n.partyLimit=Number(v))));
+    panel.append(el('h3','Çalışma günleri'));
     const days=el('div','','workdays');
     for(const i of [1,2,3,4,5,6,0]){
       const day=button(weekdays[i],()=>change(n=>{
