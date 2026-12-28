@@ -672,6 +672,16 @@ Bölümler sekmesinden **Kapak** veya **İletişim** bölümüne geç. **Bölüm
 
 ![Özelleştirilmiş kapak düğmesi](docs/kapak-dugmesi.png)
 
+### Kapak ve iletişim öğeleri
+
+**Bölümler → Kapak** altında üst yazıyı, görseli, açıklamayı ve düğmeyi ayrı ayrı düzenleyebilirsin. Görsel için parlaklık, gri ton, opaklık, kenar, köşe ve gölge ayarları bulunur. Açıklamanın satır aralığı veya genişliği başlıktan bağımsızdır.
+
+**Bölümler → İletişim** altında adres metni ve bağlantılar için ayrı bölümler var. E-posta, telefon ve randevu bağlantıları aynı yazı ve klavye odağı tercihlerini kullanır.
+
+Önce **Ortak** değerleri belirle. Ardından telefon veya tablet aralığında yalnız farklı olmasını istediğin alanları doldur. Bir aralığı sıfırladığında diğer aralıklar korunur. **Bölüm varyantları** ile bu ayarları başka bir kapak veya iletişim bölümüne taşıyabilirsin.
+
+![Kapak açıklamasının düzenlenmesi](docs/kapak-aciklama.png)
+
 ### Sunuculu sitede sayfa ve menü yönetimi
 
 Site sahibi veya yönetici olarak **panel.html → Sayfalar ve menü** bölümünü aç. Sayfayı seç, kapak metinlerini ve arama sonuçlarıyla sosyal paylaşımlarda kullanılacak bilgileri düzenle. **Değişiklikleri yayımla** seçili sayfayı hemen günceller. **Yayındaki sayfayı aç** bağlantısından kontrol edebilirsin.

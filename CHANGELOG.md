@@ -330,3 +330,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Panelde yeni ürün için hedef sayfa, vitrin ve önceki kart seçilebilir. Eski kayıtlar ilk kalıcı kartın yanındaki yerlerini korur.
 
 - Panelden eklenen ürünler sipariş ve stok kayıtları korunarak arşivlenip yeniden yayımlanabilir.
+
+- Kapak üst yazısı, görseli, açıklaması, adres ve iletişim bağlantıları için ekran aralığına göre bağımsız biçim ayarları eklendi.

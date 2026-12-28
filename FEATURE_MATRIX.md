@@ -256,3 +256,5 @@ Sunuculu site ilk kurulumunda dosyadan ve paket klasöründen SQLite yedeğine d
 Panelden SQLite yedeği alma yerel başlatıcı ve site sahibiyle doğrulandı. Genel sunucuda yedek alma komut satırındadır.
 
 **Panel ürünü arşivi — çalışıyor ve doğrulandı.** Site sahibi ve yönetici arşivleyebilir. Eski sepetten satış engellenir. Paket ürünlerinde bu işlem kapalıdır.
+
+**Kapak ve iletişim öğeleri — çalışıyor ve doğrulandı.** Üst yazı, açıklama, görsel, adres ve iletişim bağlantılarının ayrı biçimleri varyantlara ve dört yayın paketine taşınır.

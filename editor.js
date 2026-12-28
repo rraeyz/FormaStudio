@@ -690,8 +690,10 @@ function blockPanel(p,q){
   if(b.placement!=='free')panel.append(button('Bölüm varyantları',()=>variantDialog(sheet().blocks[selected],edit),'wide'));
   if(b.kind==='intro'||b.kind==='contact'){
     panel.append(sectionInspector(edit));
-    if(b.kind==='intro')panel.append(sectionInspector(edit,true),...heroFields());
-    else panel.append(...contactFields());
+    if(b.kind==='intro')panel.append(sectionInspector(edit,'tag'),sectionInspector(edit,'visual'));
+    panel.append(sectionInspector(edit,'copy'));
+    if(b.kind==='intro')panel.append(sectionInspector(edit,'action'),...heroFields());
+    else panel.append(sectionInspector(edit,'link'),...contactFields());
     return;
   }
   if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
@@ -1302,7 +1304,7 @@ function variantDialog(block,edit){
     active=options[Number(value)-1];
     const item={...resolveSection(project,block)};
     delete item.recordSource;
-    if(active)Object.assign(item,{sectionStyle:undefined,actionStyle:undefined},active.look);
+    if(active)Object.assign(item,{sectionStyle:undefined,actionStyle:undefined,copyStyle:undefined,linkStyle:undefined,visualStyle:undefined,tagStyle:undefined},active.look);
     preview.replaceChildren(sectionFrame(active?.name||block.title,item));
     use.disabled=!active||block.locked;
     replace.disabled=remove.disabled=!active;
@@ -1336,11 +1338,17 @@ function compareSection(b,edit){
   display(alternatives[0],options.children[1]);
   showDialog('Bölüm düzenini karşılaştır',options,preview,apply);
 }
-function sectionInspector(edit,action=false){
-  const property=action?'actionStyle':'sectionStyle';
-  const clean=action?cleanActionStyle:cleanSectionStyle;
-  const title=action?'Kapak düğmesi':'Bölüm';
-  const box=el('details','','options card-inspector '+(action?'action-inspector':'section-inspector'));
+function sectionInspector(edit,type='section'){
+  const property=type+'Style';
+  const copy=type==='copy'||type==='tag';
+  const title={section:'Bölüm',action:'Kapak düğmesi',link:'İletişim bağlantıları',tag:'Kapak üst yazısı',visual:'Kapak görseli',
+    copy:sheet().blocks[selected].kind==='intro'?'Kapak açıklaması':'Adres metni'}[type];
+  const [clean,choicesByKey,numbers,colors=sectionColors]=type==='visual'
+    ?[cleanVisualStyle,visualChoices,visualNumbers,visualColors]
+    :copy?[cleanCopyStyle,copyChoices,copyNumbers]
+    :type==='section'?[cleanSectionStyle,sectionChoices,sectionNumbers]
+    :[cleanActionStyle,actionChoices,actionNumbers];
+  const box=el('details','','options card-inspector element-inspector '+type+'-inspector');
   const fields=el('div','','card-fields'),status=el('p');
   status.setAttribute('role','status');
   let device='base';
@@ -1382,7 +1390,7 @@ function sectionInspector(edit,action=false){
       else scope[key]=value;
       write(scope,key);
     }
-    for(const [key,title] of Object.entries(sectionColors)){
+    for(const [key,title] of Object.entries(colors)){
       const row=field(title+' rengi',scope[key]||'',v=>{
         if(!v||validColor(v))set(key,v);
       });
@@ -1397,12 +1405,12 @@ function sectionInspector(edit,action=false){
       };
       const pair=el('div','','color-pair');pair.append(row,swatch);fields.append(pair);
     }
-    const names={hover:'Üzerine gelince',focusRing:'Klavye odağı',fill:'Zemin türü',font:action?'Düğme yazı tipi':'Başlık yazı tipi',align:'Metin hizası',placement:'Bölüm konumu',borderStyle:'Kenar çizgisi',shadow:'Gölge'};
-    for(const [key,choices] of Object.entries(action?actionChoices:sectionChoices)){
+    const names={hover:'Üzerine gelince',focusRing:'Klavye odağı',fill:'Zemin türü',font:type==='action'?'Düğme yazı tipi':type==='section'?'Başlık yazı tipi':'Yazı tipi',align:'Metin hizası',placement:copy?'Metin konumu':'Bölüm konumu',borderStyle:'Kenar çizgisi',shadow:'Gölge'};
+    for(const [key,choices] of Object.entries(choicesByKey)){
       const fallback=base[key]?'Ortak · '+choices[base[key]]:'Varsayılan';
       fields.append(select(names[key],scope[key]||'',{'':fallback,...choices},v=>set(key,v)));
     }
-    for(const [key,title] of Object.entries(action?actionNumbers:sectionNumbers)){
+    for(const [key,title] of Object.entries(numbers)){
       const [min,max]=cardBounds[key]||[0,64];
       const label=key==='gap'&&['intro','contact'].includes(sheet().blocks[selected].kind)?'Öğeler arası boşluk':title;
       const row=field(label,scope[key]??'',v=>{

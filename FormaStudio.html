@@ -438,9 +438,9 @@ dialog.layer-actions::backdrop{background:#11182712}
   .team-design .design-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   .team-design .design-fields :is(p,button){grid-column:1/-1}
 }
-.section-inspector .color-pair{grid-column:1/-1}
-.section-inspector .card-fields{margin-block:12px}
-.section-inspector .card-fields :invalid{outline:2px solid #b13931}
+.element-inspector .color-pair{grid-column:1/-1}
+.element-inspector .card-fields{margin-block:12px}
+.element-inspector .card-fields :invalid{outline:2px solid #b13931}
 </style>
 </head>
 <body>
@@ -1348,8 +1348,14 @@ function box(r){
 }
 function styling(b){
   const sectionStyle=cleanSectionStyle(b.sectionStyle);
+  const visualStyle=b.kind==='intro'?cleanVisualStyle(b.visualStyle):{};
+  const tagStyle=b.kind==='intro'?cleanCopyStyle(b.tagStyle):{};
   const actionStyle=b.kind==='intro'?cleanActionStyle(b.actionStyle):{};
-  return {...(Object.keys(actionStyle).length?{actionStyle}:{}),...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+  const linkStyle=b.kind==='contact'?cleanActionStyle(b.linkStyle):{};
+  const copyStyle=['intro','contact'].includes(b.kind)?cleanCopyStyle(b.copyStyle):{};
+  return {...(Object.keys(visualStyle).length?{visualStyle}:{}),...(Object.keys(tagStyle).length?{tagStyle}:{}),
+    ...(Object.keys(copyStyle).length?{copyStyle}:{}),...(Object.keys(linkStyle).length?{linkStyle}:{}),
+    ...(Object.keys(actionStyle).length?{actionStyle}:{}),...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
@@ -1401,19 +1407,33 @@ const actionNumbers={title:'Yazı boyutu',weight:'Yazı kalınlığı',tracking:
 const actionChoices={fill:sectionChoices.fill,font:sectionChoices.font,borderStyle:sectionChoices.borderStyle,
   shadow:sectionChoices.shadow,hover:{none:'Yok',lift:'Yüksel',outline:'Çerçeve'},
   focusRing:{solid:'Düz',dashed:'Kesikli',contrast:'Çift renk'}};
+const copyNumbers={title:'Yazı boyutu',weight:'Yazı kalınlığı',tracking:'Harf aralığı',titleLeading:'Satır aralığı (%)',
+  padding:'İç boşluk',radius:'Köşe yarıçapı',border:'Kenar kalınlığı',marginTop:'Üst dış boşluk',marginBottom:'Alt dış boşluk',
+  maxWidth:'En fazla genişlik (%)',gradientAngle:'Degrade açısı'};
+const copyChoices={fill:sectionChoices.fill,font:sectionChoices.font,align:sectionChoices.align,placement:sectionChoices.placement,
+  borderStyle:sectionChoices.borderStyle,shadow:sectionChoices.shadow};
+const visualNumbers={brightness:'Parlaklık (%)',grayscale:'Gri ton (%)',opacity:'Opaklık (%)',radius:'Köşe yarıçapı',border:'Kenar kalınlığı'};
+const visualChoices={borderStyle:sectionChoices.borderStyle,shadow:sectionChoices.shadow};
+const visualColors={stroke:'Kenar'};
+function cleanVisualStyle(input){
+  return cleanElementStyle(input,visualNumbers,visualChoices,visualColors);
+}
+function cleanCopyStyle(input){
+  return cleanElementStyle(input,copyNumbers,copyChoices);
+}
 function cleanActionStyle(input){
   return cleanElementStyle(input,actionNumbers,actionChoices);
 }
 function cleanSectionStyle(input){
   return cleanElementStyle(input,sectionNumbers,sectionChoices);
 }
-function cleanElementStyle(input,numbers,choices){
+function cleanElementStyle(input,numbers,choices,colors=sectionColors){
   if(!input)return {};
   const result={},styles=cleanCardStyle(input);
   for(const device of Object.keys(cardDevices)){
     const scope={};
     for(const [key,value] of Object.entries(styles[device]||{})){
-      if(Object.hasOwn(numbers,key)||Object.hasOwn(choices,key)||Object.hasOwn(sectionColors,key))scope[key]=value;
+      if(Object.hasOwn(numbers,key)||Object.hasOwn(choices,key)||Object.hasOwn(colors,key))scope[key]=value;
     }
     const gap=input[device]?.gap;
     if(Object.hasOwn(numbers,'gap')&&Number.isInteger(gap)&&gap>=0&&gap<=64)scope.gap=gap;
@@ -1485,6 +1505,10 @@ function applySectionVariant(block,variant){
   if(!saved)return false;
   delete block.sectionStyle;
   delete block.actionStyle;
+  delete block.tagStyle;
+  delete block.visualStyle;
+  delete block.copyStyle;
+  delete block.linkStyle;
   Object.assign(block,saved.look);
   return true;
 }
@@ -3219,6 +3243,7 @@ function elementRules(selector,styles,limits,section=false){
   const ranges={base:'',tablet:`(min-width:${phone+1}px) and (max-width:${tablet}px)`,phone:`(max-width:${phone}px)`};
   for(const [device,style] of Object.entries(styles)){
     const box=[],title=[],text=[],image=[];
+    const visual=section==='visual';
     if(style.font){
       const family='font-family:'+fonts[style.font];
       box.push(family);title.push(family);text.push(family);
@@ -3229,7 +3254,7 @@ function elementRules(selector,styles,limits,section=false){
     if(style.brightness!=null)box.push('--photo-light:'+style.brightness+'%');
     if(style.grayscale!=null)box.push('--photo-gray:'+style.grayscale+'%');
     if(style.brightness!=null||style.grayscale!=null)
-      image.push('filter:brightness(var(--photo-light,100%)) grayscale(var(--photo-gray,0%))');
+      (visual?box:image).push('filter:brightness(var(--photo-light,100%)) grayscale(var(--photo-gray,0%))');
     if(style.maxWidth!=null||style.placement)box.push('box-sizing:border-box','width:100%');
     if(style.minHeight!=null)box.push('min-height:'+style.minHeight+'px');
     if(style.maxWidth!=null)box.push('max-width:'+style.maxWidth+'%');
@@ -3237,6 +3262,7 @@ function elementRules(selector,styles,limits,section=false){
     if(style.titleLeading!=null)title.push('line-height:'+style.titleLeading/100);
     if(style.padding!=null)box.push('padding:'+style.padding+'px');
     if(style.radius!=null)box.push('border-radius:'+style.radius+'px');
+    if(visual&&style.radius!=null)box.push('overflow:hidden');
     if(style.marginTop!=null)box.push('margin-top:'+style.marginTop+'px');
     if(style.marginBottom!=null)box.push('margin-bottom:'+style.marginBottom+'px');
     if(style.zIndex!=null)box.push('position:relative','z-index:'+style.zIndex);
@@ -3258,10 +3284,17 @@ function elementRules(selector,styles,limits,section=false){
     if(style.text)text.push('font-size:'+style.text+'px');
     if(style.leading)text.push('line-height:'+style.leading/100);
     const rule=(suffix,list)=>list.length?selector+suffix+'{'+list.join(';')+'}':'';
-    const action=section==='action';
+    const action=section==='action',copy=section==='copy';
+    if(copy){
+      box.push('overflow-wrap:anywhere');
+      if(style.color)box.push('opacity:1');
+    }
     if(action)box.push('max-width:100%','min-height:24px','overflow-wrap:anywhere');
-    const heading=action?'':section==='intro'?'>.copy>h1':section?'>h2':' :is(h3,summary,figcaption)';
-    let rules=rule('',box)+rule(heading,title)+rule(' :is(p,blockquote)',text)+rule(' img',image);
+    const heading=action||copy?'':section==='intro'?'>.copy>h1':section?'>h2':' :is(h3,summary,figcaption)';
+    let rules=rule('',box)+rule(heading,title);
+    if(copy&&selector.endsWith('>small'))rules+=rule('',['display:block'])+rule(':empty',['display:none']);
+    if(visual&&style.radius!=null)rules+=rule('>*',['border-radius:inherit']);
+    if(!copy&&!action&&!visual)rules+=rule(' :is(p,blockquote)',text)+rule(' img',image);
     if(section&&style.gap!=null)rules+=rule(['intro','contact'].includes(section)?'':'>.rows',['gap:'+style.gap+'px']);
     if(style.focusRing){
       const ring=style.focusRing==='contrast'
@@ -3789,11 +3822,19 @@ ${q.blocks.map((b,i)=>{
   const section=b.sectionStyle?elementRules(selector,cleanSectionStyle(b.sectionStyle),p.siteBreaks,b.kind):'';
   const action=b.kind==='intro'&&b.actionStyle
     ?elementRules(selector+'>.copy>.action',cleanActionStyle(b.actionStyle),p.siteBreaks,'action'):'';
+  const copy=b.copyStyle&&['intro','contact'].includes(b.kind)
+    ?elementRules(selector+(b.kind==='intro'?'>.copy>p':'>div>p'),cleanCopyStyle(b.copyStyle),p.siteBreaks,'copy'):'';
+  const links=b.kind==='contact'&&b.linkStyle
+    ?elementRules(selector+'>div>a',cleanActionStyle(b.linkStyle),p.siteBreaks,'action'):'';
+  const tag=b.kind==='intro'&&b.tagStyle
+    ?elementRules(selector+'>.copy>small',cleanCopyStyle(b.tagStyle),p.siteBreaks,'copy'):'';
+  const visual=b.kind==='intro'&&b.visualStyle
+    ?elementRules(selector+'>.visual',cleanVisualStyle(b.visualStyle),p.siteBreaks,'visual'):'';
   const cards=cardRules(b,ids[i],p.siteBreaks);
   const css=runtime==='preview'&&b.rows.length
     ?'</style><style data-card-rules="'+i+'">'+cards+'</style><style>':cards;
   return pad(`min-width:${phone+1}px) and (max-width:${tablet}px`,tabletPad)+pad(`max-width:${phone}px`,phonePad)
-    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+section+action+css;
+    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+section+copy+links+action+tag+visual+css;
 }).join('')}
 ${opts.menuLimit?`
 header .nav-trigger[hidden],header #site-navigation[hidden]{display:none!important}
@@ -11773,8 +11814,10 @@ function blockPanel(p,q){
   if(b.placement!=='free')panel.append(button('Bölüm varyantları',()=>variantDialog(sheet().blocks[selected],edit),'wide'));
   if(b.kind==='intro'||b.kind==='contact'){
     panel.append(sectionInspector(edit));
-    if(b.kind==='intro')panel.append(sectionInspector(edit,true),...heroFields());
-    else panel.append(...contactFields());
+    if(b.kind==='intro')panel.append(sectionInspector(edit,'tag'),sectionInspector(edit,'visual'));
+    panel.append(sectionInspector(edit,'copy'));
+    if(b.kind==='intro')panel.append(sectionInspector(edit,'action'),...heroFields());
+    else panel.append(sectionInspector(edit,'link'),...contactFields());
     return;
   }
   if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
@@ -12385,7 +12428,7 @@ function variantDialog(block,edit){
     active=options[Number(value)-1];
     const item={...resolveSection(project,block)};
     delete item.recordSource;
-    if(active)Object.assign(item,{sectionStyle:undefined,actionStyle:undefined},active.look);
+    if(active)Object.assign(item,{sectionStyle:undefined,actionStyle:undefined,copyStyle:undefined,linkStyle:undefined,visualStyle:undefined,tagStyle:undefined},active.look);
     preview.replaceChildren(sectionFrame(active?.name||block.title,item));
     use.disabled=!active||block.locked;
     replace.disabled=remove.disabled=!active;
@@ -12419,11 +12462,17 @@ function compareSection(b,edit){
   display(alternatives[0],options.children[1]);
   showDialog('Bölüm düzenini karşılaştır',options,preview,apply);
 }
-function sectionInspector(edit,action=false){
-  const property=action?'actionStyle':'sectionStyle';
-  const clean=action?cleanActionStyle:cleanSectionStyle;
-  const title=action?'Kapak düğmesi':'Bölüm';
-  const box=el('details','','options card-inspector '+(action?'action-inspector':'section-inspector'));
+function sectionInspector(edit,type='section'){
+  const property=type+'Style';
+  const copy=type==='copy'||type==='tag';
+  const title={section:'Bölüm',action:'Kapak düğmesi',link:'İletişim bağlantıları',tag:'Kapak üst yazısı',visual:'Kapak görseli',
+    copy:sheet().blocks[selected].kind==='intro'?'Kapak açıklaması':'Adres metni'}[type];
+  const [clean,choicesByKey,numbers,colors=sectionColors]=type==='visual'
+    ?[cleanVisualStyle,visualChoices,visualNumbers,visualColors]
+    :copy?[cleanCopyStyle,copyChoices,copyNumbers]
+    :type==='section'?[cleanSectionStyle,sectionChoices,sectionNumbers]
+    :[cleanActionStyle,actionChoices,actionNumbers];
+  const box=el('details','','options card-inspector element-inspector '+type+'-inspector');
   const fields=el('div','','card-fields'),status=el('p');
   status.setAttribute('role','status');
   let device='base';
@@ -12465,7 +12514,7 @@ function sectionInspector(edit,action=false){
       else scope[key]=value;
       write(scope,key);
     }
-    for(const [key,title] of Object.entries(sectionColors)){
+    for(const [key,title] of Object.entries(colors)){
       const row=field(title+' rengi',scope[key]||'',v=>{
         if(!v||validColor(v))set(key,v);
       });
@@ -12480,12 +12529,12 @@ function sectionInspector(edit,action=false){
       };
       const pair=el('div','','color-pair');pair.append(row,swatch);fields.append(pair);
     }
-    const names={hover:'Üzerine gelince',focusRing:'Klavye odağı',fill:'Zemin türü',font:action?'Düğme yazı tipi':'Başlık yazı tipi',align:'Metin hizası',placement:'Bölüm konumu',borderStyle:'Kenar çizgisi',shadow:'Gölge'};
-    for(const [key,choices] of Object.entries(action?actionChoices:sectionChoices)){
+    const names={hover:'Üzerine gelince',focusRing:'Klavye odağı',fill:'Zemin türü',font:type==='action'?'Düğme yazı tipi':type==='section'?'Başlık yazı tipi':'Yazı tipi',align:'Metin hizası',placement:copy?'Metin konumu':'Bölüm konumu',borderStyle:'Kenar çizgisi',shadow:'Gölge'};
+    for(const [key,choices] of Object.entries(choicesByKey)){
       const fallback=base[key]?'Ortak · '+choices[base[key]]:'Varsayılan';
       fields.append(select(names[key],scope[key]||'',{'':fallback,...choices},v=>set(key,v)));
     }
-    for(const [key,title] of Object.entries(action?actionNumbers:sectionNumbers)){
+    for(const [key,title] of Object.entries(numbers)){
       const [min,max]=cardBounds[key]||[0,64];
       const label=key==='gap'&&['intro','contact'].includes(sheet().blocks[selected].kind)?'Öğeler arası boşluk':title;
       const row=field(label,scope[key]??'',v=>{

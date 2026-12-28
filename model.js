@@ -639,8 +639,14 @@ function box(r){
 }
 function styling(b){
   const sectionStyle=cleanSectionStyle(b.sectionStyle);
+  const visualStyle=b.kind==='intro'?cleanVisualStyle(b.visualStyle):{};
+  const tagStyle=b.kind==='intro'?cleanCopyStyle(b.tagStyle):{};
   const actionStyle=b.kind==='intro'?cleanActionStyle(b.actionStyle):{};
-  return {...(Object.keys(actionStyle).length?{actionStyle}:{}),...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
+  const linkStyle=b.kind==='contact'?cleanActionStyle(b.linkStyle):{};
+  const copyStyle=['intro','contact'].includes(b.kind)?cleanCopyStyle(b.copyStyle):{};
+  return {...(Object.keys(visualStyle).length?{visualStyle}:{}),...(Object.keys(tagStyle).length?{tagStyle}:{}),
+    ...(Object.keys(copyStyle).length?{copyStyle}:{}),...(Object.keys(linkStyle).length?{linkStyle}:{}),
+    ...(Object.keys(actionStyle).length?{actionStyle}:{}),...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
     spacing:bound(b.spacing,0,14,6),center:b.center===true};
 }
@@ -692,19 +698,33 @@ const actionNumbers={title:'Yazı boyutu',weight:'Yazı kalınlığı',tracking:
 const actionChoices={fill:sectionChoices.fill,font:sectionChoices.font,borderStyle:sectionChoices.borderStyle,
   shadow:sectionChoices.shadow,hover:{none:'Yok',lift:'Yüksel',outline:'Çerçeve'},
   focusRing:{solid:'Düz',dashed:'Kesikli',contrast:'Çift renk'}};
+const copyNumbers={title:'Yazı boyutu',weight:'Yazı kalınlığı',tracking:'Harf aralığı',titleLeading:'Satır aralığı (%)',
+  padding:'İç boşluk',radius:'Köşe yarıçapı',border:'Kenar kalınlığı',marginTop:'Üst dış boşluk',marginBottom:'Alt dış boşluk',
+  maxWidth:'En fazla genişlik (%)',gradientAngle:'Degrade açısı'};
+const copyChoices={fill:sectionChoices.fill,font:sectionChoices.font,align:sectionChoices.align,placement:sectionChoices.placement,
+  borderStyle:sectionChoices.borderStyle,shadow:sectionChoices.shadow};
+const visualNumbers={brightness:'Parlaklık (%)',grayscale:'Gri ton (%)',opacity:'Opaklık (%)',radius:'Köşe yarıçapı',border:'Kenar kalınlığı'};
+const visualChoices={borderStyle:sectionChoices.borderStyle,shadow:sectionChoices.shadow};
+const visualColors={stroke:'Kenar'};
+function cleanVisualStyle(input){
+  return cleanElementStyle(input,visualNumbers,visualChoices,visualColors);
+}
+function cleanCopyStyle(input){
+  return cleanElementStyle(input,copyNumbers,copyChoices);
+}
 function cleanActionStyle(input){
   return cleanElementStyle(input,actionNumbers,actionChoices);
 }
 function cleanSectionStyle(input){
   return cleanElementStyle(input,sectionNumbers,sectionChoices);
 }
-function cleanElementStyle(input,numbers,choices){
+function cleanElementStyle(input,numbers,choices,colors=sectionColors){
   if(!input)return {};
   const result={},styles=cleanCardStyle(input);
   for(const device of Object.keys(cardDevices)){
     const scope={};
     for(const [key,value] of Object.entries(styles[device]||{})){
-      if(Object.hasOwn(numbers,key)||Object.hasOwn(choices,key)||Object.hasOwn(sectionColors,key))scope[key]=value;
+      if(Object.hasOwn(numbers,key)||Object.hasOwn(choices,key)||Object.hasOwn(colors,key))scope[key]=value;
     }
     const gap=input[device]?.gap;
     if(Object.hasOwn(numbers,'gap')&&Number.isInteger(gap)&&gap>=0&&gap<=64)scope.gap=gap;
@@ -776,6 +796,10 @@ function applySectionVariant(block,variant){
   if(!saved)return false;
   delete block.sectionStyle;
   delete block.actionStyle;
+  delete block.tagStyle;
+  delete block.visualStyle;
+  delete block.copyStyle;
+  delete block.linkStyle;
   Object.assign(block,saved.look);
   return true;
 }

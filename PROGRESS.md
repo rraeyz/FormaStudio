@@ -500,3 +500,7 @@ service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, iki v
 ## P1 · Ürün arşivi
 
 service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (457 geçti), tests/descriptions.py üç tarayıcıda, tests/customers.py Chromium üzerinde geçti. Arşiv yalnız panelden eklenen ürünlerde geçerli. Sonraki adım P2 kapsamında kapak açıklamasının tipografisini ve görünümünü düğmeden bağımsız düzenlemek.
+
+## P2 · Kapak görseli ve metin biçimleri
+
+model.js, engine.js, editor.js, studio.css, tests/site.mjs, tests/section_styles.py, docs/kapak görselleri, belgeler ve dağıtımlar güncellendi. Ortak denetçi tür bazında doğrulanmış alanları gösterir. node avif/build.mjs, node --test test.mjs tests/*.mjs (459 geçti) ve tests/section_styles.py üç tarayıcıda başarılı. İletişim bağlantıları tek biçimi paylaşır. Sonraki adım P3 kitaplığına klavye destekli ayrıntı penceresi ve yan çekmece eklemek.

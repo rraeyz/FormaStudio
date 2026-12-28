@@ -536,3 +536,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ## Ürün arşivi
 
 `node --test test.mjs tests/*.mjs` ile 457 test geçti. tests/descriptions.py üç tarayıcıda açık sepetten satışın reddini, ürünün sepetten çıkarılmasını ve tekrar yayından sonra siparişi doğruladı. İlk testte eski sepet temizlenmeden aynı ürün ikinci kez eklenmek istenmişti. Test artık müşterinin kaldırma işlemini de yapıyor. tests/customers.py Chromium üzerinde arşivdeki ürünün favorilerini, sepet kısıtını ve yedekten yeniden yayımlamayı doğruladı.
+
+## Kapak ve iletişim alt öğeleri
+
+`node --test test.mjs tests/*.mjs` ile 459 test geçti. tests/section_styles.py Chromium, Firefox ve WebKit üzerinde varyant, otomatik kayıt, yedek içe aktarma ve dört çıktı türünde 12 genişliği doğruladı. Kapak önizlemesi ve biçim paneli Chromium görüntüleri incelendi. Üst yazı ve görsel alanları eklenmeden önceki ara sürümde Chromium tests/browser.py ile tests/layouts.py geçti (792 genişlik kontrolü).

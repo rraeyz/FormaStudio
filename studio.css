@@ -430,6 +430,6 @@ dialog.layer-actions::backdrop{background:#11182712}
   .team-design .design-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   .team-design .design-fields :is(p,button){grid-column:1/-1}
 }
-.section-inspector .color-pair{grid-column:1/-1}
-.section-inspector .card-fields{margin-block:12px}
-.section-inspector .card-fields :invalid{outline:2px solid #b13931}
+.element-inspector .color-pair{grid-column:1/-1}
+.element-inspector .card-fields{margin-block:12px}
+.element-inspector .card-fields :invalid{outline:2px solid #b13931}

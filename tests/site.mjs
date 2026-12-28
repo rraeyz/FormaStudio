@@ -771,3 +771,41 @@ test('Kapak düğmesi yalnızca izinli değerleri alır ve bölüm varyantına t
   assert.ok(html.includes('#content>#intro>.copy>.action:focus-visible{outline:3px dashed'));
   assert.ok(!html.includes('red;display:none'));
 });
+
+test('Kapak açıklaması, adres ve iletişim bağlantıları kendi ayarlarını taşır',()=>{
+  const p=fresh(7);
+  const copyStyle={base:{title:18,titleLeading:155,maxWidth:80,hover:'lift',color:'red;display:none'},phone:{title:16}};
+  const linkStyle={base:{title:25,focusRing:'contrast',marginTop:10},tablet:{title:22}};
+  for(const b of p.pages[0].blocks)Object.assign(b,{copyStyle,linkStyle});
+  p.sectionVariants=[{kind:'contact',name:'Telefon',look:{copyStyle,linkStyle}}];
+  const copy=verifyProject(p);
+  const contact=copy.pages[0].blocks.find(b=>b.kind==='contact');
+  for(const b of copy.pages[0].blocks){
+    assert.equal(!!b.linkStyle,b.kind==='contact');
+    assert.equal(!!b.copyStyle,['intro','contact'].includes(b.kind));
+  }
+  assert.deepEqual(copy.sectionVariants[0].look.linkStyle,contact.linkStyle);
+  assert.deepEqual(copy.sectionVariants[0].look.copyStyle,contact.copyStyle);
+  assert.equal(contact.copyStyle.base.hover,undefined);
+  const html=render(copy);
+  assert.ok(html.includes('#content>#contact>div>a:focus-visible{outline:3px solid #101820'));
+  assert.ok(html.includes('#content>#intro>.copy>p{'));
+  assert.ok(!html.includes('red;display:none'));
+});
+
+test('Üst yazı ve görsel biçimleri kapakla sınırlıdır, ekran aralıkları bağımsızdır',()=>{
+  const p=fresh(7);
+  for(const b of p.pages[0].blocks){
+    b.visualStyle={base:{brightness:105,grayscale:20,opacity:90,color:'#112233',background:'#ffffff',radius:24},phone:{radius:8,grayscale:0,opacity:-1}};
+    b.tagStyle={base:{title:14,tracking:2,opacity:90,hover:'lift'}};
+  }
+  const copy=verifyProject(p);
+  const intro=copy.pages[0].blocks.find(b=>b.kind==='intro');
+  assert.deepEqual(JSON.parse(JSON.stringify(intro.visualStyle)),{base:{radius:24,brightness:105,grayscale:20,opacity:90},phone:{radius:8,grayscale:0}});
+  assert.deepEqual(JSON.parse(JSON.stringify(intro.tagStyle)),{base:{title:14,tracking:2}});
+  for(const b of copy.pages[0].blocks)if(b!==intro)assert.ok(!b.tagStyle&&!b.visualStyle);
+  const html=render(copy);
+  assert.ok(html.includes('#content>#intro>.visual{'));
+  assert.ok(html.includes('#content>#intro>.copy>small{'));
+  assert.ok(html.includes('--photo-gray:0%'));
+});

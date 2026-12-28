@@ -277,3 +277,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Vitrin seçimini birden çok sayfada, eski veritabanıyla ve yedekten dönüşte doğrula.
 
 - [x] Ürün arşivini açık sepet, favori, iptal sonrası stok ve yedekten dönüş ile doğrula.
+
+- [x] Kapak ve iletişim alt öğelerini varyant, yedek ve dört çıktı türünde denetle.

@@ -345,3 +345,7 @@ Ek ürünlerin konumu site_products.host sütununda paket kartının kalıcı ko
 ## Ürün arşivi
 
 Panelden eklenen ürünler için product_copy içindeki archived bayrağı ve revizyon aynı işlemde değiştirilir. Ürün satırı ve stok kaydı silinmez. Arşivdeki ürünler vitrinde ve ziyaretçi sepet betiğinde görünmez. Sunucu önce istek doğrulamasında, sonra stok işlemi içinde satışa açıklığı kontrol eder.
+
+## Kapak ve iletişim öğelerinin biçimi
+
+model.js içinde styling, kapak üst yazısı için tagStyle, görsel için visualStyle, açıklama ve adres için copyStyle, iletişim bağlantıları için linkStyle alanlarını yalnız uygun bölüm türünde tutar. Boş alanlar eski projelere eklenmez. Adlandırılmış bölüm varyantı uygulanırken önceki alt öğe ayarları temizlenir. engine.js aynı doğrulamayı önizleme ve dışa aktarım için kullanır.
