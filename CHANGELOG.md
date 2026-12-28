@@ -370,3 +370,7 @@ Kullanılmayan mağaza, galeri ve hareket kodu çıktılardan ayrıldı. Hareket
 ## P3 · İlan şablonları
 
 Yaka ve Kat için filtrelenebilir ilan kartları ve ayrıntı sayfaları eklendi. Emlak, raporlama ve tasarımcı portföyü için dört yeni çevrimdışı vektör çizimi hazırlandı.
+
+## P0 · Özel koleksiyon alanları
+
+Müşteri, tasarımcı ve şablon kopyalarından gizli alan adları ve değerleri çıkarıldı. Yeni şablonlar oda hizmeti ayarlarını devralmaz.

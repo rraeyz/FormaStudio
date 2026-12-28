@@ -548,3 +548,7 @@ experience.js, editor.js, engine.js, export.js, tests/site.mjs, tests/motion.py,
 ## P3 · Filtrelenebilir ilanlar
 
 art.js, model.js, presets.js, tests/catalog.py, tests/commerce.mjs ve dağıtımlar güncellendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs (473 geçti) başarılı. Emlak grubu üç tarayıcıda, SaaS ve portföy Chromium’da doğrulandı. Fiyatlar metin olarak süzülür. Sonraki adım ekip sunucusunda ortak projeler ile sekmedeki kopyaları aynı proje merkezinde erişilebilir kılmak. Çevrimdışı projeler otomatik gönderilmemeli.
+
+## P0 · Özel koleksiyon alanları
+
+model.js, team.mjs, tests/accounts.py, tests/team.mjs, tests/workspace.mjs ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (474 geçti), Chromium tests/accounts.py başarılı. Daha önce teslim edilmiş dosyalar değişmez. Sonraki adım ekip panelini proje merkezine bağlamak.

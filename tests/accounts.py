@@ -254,6 +254,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         sample=writer.request.get(projects_url+"/"+original,headers=headers).json()["project"]
         sample.update(projectName="iç başlık",notes="özel not",quote="özel teklif",client="özel ad")
         sample["pages"][0]["blocks"][1]["rows"][0].update(hidden=True,title="gizli taslak")
+        section=sample["pages"][0]["blocks"][1]
+        section["recordFields"]=[dict(id="f1",type="text",label="Gizli etiket",visible=False),
+                                 dict(id="f2",type="text",label="Süre",visible=True)]
+        section["rows"][1]["recordValues"]={"f1":"Özel değer","f2":"İki hafta"}
         shared=writer.request.post(projects_url,headers=headers,data={"project":sample,"rev":0}).json()["id"]
         click(admin,"Listeyi yenile")
         admin.get_by_label("Üye adı",exact=True).fill("reviewer")
@@ -277,7 +281,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert guest.request.get(projects_url+"/"+shared+"/2",headers=headers).status==403
         assert guest.request.post(projects_url,headers=headers,data={}).status==403
         view=guest.request.get(projects_url+"/"+shared,headers=headers).json()
-        assert view["rev"]==1 and not any(x in str(view) for x in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","sonraki sürüm"])
+        assert view["rev"]==1 and not any(x in str(view) for x in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","sonraki sürüm","Gizli etiket","Özel değer"])
+        assert "İki hafta" in str(view)
         click(guest,"Düzeltme iste")
         expect(guest.locator("#modal")).to_contain_text("İstediğin düzeltmeyi yaz.")
         guest.get_by_label("Değerlendirme notu").fill("Kapak başlığını kısaltalım.")

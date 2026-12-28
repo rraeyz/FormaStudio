@@ -290,3 +290,7 @@ Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve ipta
 **Etkileşim modülleri ve hareket tercihi — çalışıyor ve doğrulandı.** Menü, tema, hareket, galeri ve mağaza gereksinime göre seçilir. Mağazanın kendi içindeki araçlar aynı modüldedir.
 
 **Emlak ilanları — çalışıyor ve doğrulandı.** Yaka ve Kat başlangıçlarında alan filtreleri ve fiyat değişikliği çalışır. Koy tek bir yazlık için bilgi sunar. Dış ilan platformu bağlantısı yoktur.
+
+## P0 · Özel koleksiyon alanları
+
+Kopya gizliliği doğrulandı. Yetkili tam proje sürümleri ve yedeklerde özgün içerik korunur.

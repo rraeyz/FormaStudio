@@ -18,12 +18,12 @@ const {verify,clientCopy,designerPatch}=runInNewContext(read('presets.js')+'\n'+
     for(const key of ['client','notes','quote','maintenance','plan','handover','projectName'])p[key]='';
     p.phase=phases[0];
     for(const page of p.pages)for(const block of page.blocks){
-      removeLayerRows(block,new Set(block.rows.filter(r=>r.hidden).map(r=>r.layerId)));
+      stripPrivateRecords(block);
       for(const row of block.rows)row.stock='';
     }
     return p;
   }
-  ;({verify:verifyProject,clientCopy,designerPatch})`,{URL});
+  ;({verify:verifyProject,clientCopy,designerPatch})`,{URL,atob,TextDecoder});
 const enabled=process.env.FORMA_ACCOUNTS==='1';
 const html=read('FormaStudio.html').replace('<html lang="tr">',enabled?
   '<html lang="tr" data-team="yes" data-accounts="yes">':'<html lang="tr" data-team="yes">')
@@ -136,7 +136,7 @@ const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' data: blob:; img-src 'self' data: blob:; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
   try{
     const url=new URL(req.url,'http://localhost');
     if(req.method==='GET'&&url.pathname==='/'){

@@ -1996,15 +1996,27 @@ function recoverWorkspace(value){
   return {active,projects,meta,templates,media:mediaCollection(value.media,true)};
 }
 
+// Yalnızca doğrulanmış, bağımsız kopyalarda kullanılır.
+function stripPrivateRecords(block){
+  removeLayerRows(block,new Set(block.rows.filter(row=>row.hidden).map(row=>row.layerId)));
+  if(!block.recordFields)return;
+  const visible=block.recordFields.filter(field=>field.visible);
+  for(const row of block.rows){
+    const publicData=recordData(visible,row);
+    delete row.recordValues;
+    Object.assign(row,publicData);
+  }
+  if(visible.length)block.recordFields=visible;
+  else delete block.recordFields;
+}
 function templateProject(source){
   const project=verifyProject(structuredClone(source));
   for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
     'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])project[key]='';
   project.phase=phases[0];
   project.tables=project.book=project.inbox=project.orders=project.customers=project.paytr=false;
-  for(const page of project.pages)for(const block of page.blocks){
-    removeLayerRows(block,new Set(block.rows.filter(row=>row.hidden).map(r=>r.layerId)));
-  }
+  for(const key of ['lodging','rooms','roomSize','partyLimit'])delete project[key];
+  for(const page of project.pages)for(const block of page.blocks)stripPrivateRecords(block);
   return project;
 }
 

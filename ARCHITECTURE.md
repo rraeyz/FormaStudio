@@ -397,3 +397,7 @@ experienceParts, proje seçenekleri ile bölüm içeriğinden gereken işlevleri
 ## İlan şablonları
 
 industryCatalog içindeki listings yardımcısı, ilanları standart koleksiyon alanlarına ve sabit ayrıntı adreslerine dönüştürür. Metrekare ve kapasite sayıdır. Fiyat, para birimiyle yazılan metindir. Filtreler tam değer eşleşmesi kullanır. Eski projelerin mevcut çizim kimlikleri korunur.
+
+## P0 · Özel koleksiyon alanları
+
+model.js içindeki stripPrivateRecords doğrulanmış kopyanın gizli satırlarını ve alanlarını çıkarır. team.mjs aynı yordamı müşteri ve tasarımcı yanıtlarında kullanır. Sunucudaki proje doğrulayıcısı 3B dosya başlıkları için atob ve TextDecoder kullanır.

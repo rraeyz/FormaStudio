@@ -146,6 +146,9 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   grants.close();
   const designProject=structuredClone(story);
   designProject.designLocks=['color','cover'];
+  const block=designProject.pages[0].blocks[1];
+  block.recordFields=[{id:'f1',type:'text',label:'Yayımlanan',visible:true},{id:'f2',type:'text',label:'Gizli alan',visible:false}];
+  block.rows[0].recordValues={f1:'Dışarıda',f2:'İçeride'};
   const visual=await (await request(writer,'',{rev:0,project:designProject})).json();
   const designer=cli('add','agency','visual','designer',visual.id);
   const endpoint='/'+visual.id+'/design';
@@ -154,8 +157,9 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   assert.equal((await request(designer,'/'+id+'/design')).status,403);
   assert.equal((await request(designer,'',{rev:0,project})).status,403);
   const preview=await (await request(designer,endpoint)).json();
-  for(const value of ['İç not','Gizli taslak','Özel dosya adı'])
+  for(const value of ['İç not','Gizli taslak','Özel dosya adı','Gizli alan','İçeride'])
     assert.ok(!JSON.stringify(preview).includes(value));
+  assert.deepEqual(preview.project.pages[0].blocks[1].rows[0].recordValues,{f1:'Dışarıda'});
   const font=preview.project.font==='mono'?'sans':'mono';
   for(const changes of [{font,notes:'Deneme'},{color:'#289599'},{layout:'Dergi'},{composition:'atelier'},{font:'yok'},{font,pages:[]}])
     assert.equal((await request(designer,endpoint,{rev:1,changes})).status,422);
@@ -164,6 +168,7 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   const updated=await (await request(writer,'/'+visual.id)).json();
   const before=await (await request(writer,'/'+visual.id+'/1')).json();
   assert.deepEqual(updated.project,{...before.project,font});
+  assert.equal(updated.project.pages[0].blocks[1].rows[0].recordValues.f2,'İçeride');
   cli('revoke','agency','read');
   assert.equal((await request(reader)).status,401);
 });

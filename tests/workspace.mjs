@@ -164,3 +164,18 @@ test('Free grid snaps moving edges and resize handles within available tracks',(
   assert.equal(snap(row,-8,true,[0]).span,1);
   assert.equal(snap(row,-0.3,false,[0]).guide,0);
 });
+
+test('Şablon gizli alanları ve oda ayarlarını ayırır, asıl kayıt korunur',()=>{
+  const p={...fresh(0),sector:'Konaklama',lodging:true,rooms:4,roomSize:3};
+  const block=p.pages[0].blocks[1];
+  block.recordFields=[{id:'f1',type:'text',label:'Özel not',visible:false},{id:'f2',type:'number',label:'Alan',visible:true}];
+  block.rows[0].recordValues={f1:'Özel değer',f2:'50'};
+  block.rows[1].recordValues={f1:'Özel bilgi'};
+  const {project}=verifyTemplate({name:'Otel',project:p});
+  assert.doesNotMatch(JSON.stringify(project),/Özel not|Özel değer|Özel bilgi/);
+  assert.equal(project.lodging,undefined);
+  assert.equal(project.rooms,undefined);
+  assert.equal(project.pages[0].blocks[1].rows[0].recordValues.f2,'50');
+  assert.equal(project.pages[0].blocks[1].rows[1].recordValues,undefined);
+  assert.equal(block.rows[0].recordValues.f1,'Özel değer');
+});

@@ -816,3 +816,7 @@ Ziyaretçi sistem ayarlarından hareketi azaltmayı açarsa sayfayı yenilemeden
 ## Emlak ilanlarını düzenleme
 
 Yaka ve Kat şablonlarında Bölümler üzerinden Satılık daireler veya Boş ofisler bölümünü açın. Karttaki koleksiyon alanlarını, ayrıntı metnini ve adresi düzenleyin. Şablondaki fiyat ve ilan bilgileri örnektir. Yayımlamadan önce kendi bilgilerinizle değiştirin. Ziyaretçiler oda düzeni veya kişi kapasitesi, net alan ve fiyat üzerinden arama yapabilir. Tek HTML ayrıntıları kart içinde açar. ZIP'te ilanlara ayrı sayfalar oluşturulur. Sunuculu pakette yöneticiler Koleksiyon kayıtları bölümünden fiyatları güncelleyebilir.
+
+## P0 · Özel koleksiyon alanları
+
+Müşteri paylaşımı ve tasarımcı görünümü yalnızca görünen koleksiyon alanlarını içerir. Tam proje ve çalışma alanı yedekleri özel değerleri de saklar. Önceden dışarıya verilmiş kopyalar değişmez. Hassas veri paylaştıysanız alıcılarla eski kopyaları ayrıca gözden geçirin.

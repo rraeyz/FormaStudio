@@ -596,3 +596,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P3 · Emlak ve kapaklar
 
 473 Node testi geçti. tests/catalog.py, FORMA_CATALOG_SECTOR=Emlak ile üç tarayıcıda üç şablon ve 11 genişlikte geçti. İlan filtreleri, temizleme ve ayrıntılar denetlendi. tests/commerce.mjs ile alan ve fiyat değişiklikleri iki sunuculu şablonda ana liste ve ayrıntı adresinde doğrulandı. SaaS ve portföy grupları Chromium’da geçti. [Yaka](docs/emlak-yaka.png), [Kat](docs/emlak-kat.png), İzlek ve Can Ural kapakları incelendi.
+
+## P0 · Özel koleksiyon alanları
+
+474 Node testi geçti. tests/team.mjs tasarımcı görünümünü ve tam sürümdeki özgün değeri, tests/workspace.mjs şablon temizliğini denetledi. Chromium tests/accounts.py müşteri paylaşımı, davet, rol değişikliği, oturum ve geri yükleme testlerini geçti.

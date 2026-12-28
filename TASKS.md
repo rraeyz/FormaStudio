@@ -312,3 +312,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Ortak betiği işlevlere ayır ve açık sayfanın hareket tercihini izle.
 
 - [x] Emlak ilanlarını koleksiyonlara bağla ve tekrar kullanılan dört kapak çizimini ayrıştır.
+
+## P0 · Özel koleksiyon alanları
+
+- [x] Gizli koleksiyon alanlarının sınırlı kopyalara geçmesini engelle.

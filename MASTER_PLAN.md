@@ -3,6 +3,7 @@
 Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski projeler ve bağımsız çıktı kontrol edilir. Doğrulanmış sonuçlar TEST_REPORT.md içine işlenir.
 
 ## P0 · Temel
+- [x] Müşteri, tasarımcı ve yeniden kullanılabilir şablon kopyalarında gizli alanların ayrılması.
 - [x] Yerel site sahibi panelinden yedek oluşturma ve yeni kurulumda açma.
 - [x] Yardımcıda SQLite yedeğini tarayıcıdan seçme, bozuk kopyayı reddetme ve önceki erişimi kapatma.
 - [x] Başlangıç testleri, editör görüntüleri ve çıktı incelemesi.
