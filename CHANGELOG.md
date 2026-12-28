@@ -316,3 +316,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Site sahibi ve yönetici, kalıcı ürün koduna bağlı açıklama, özellik, bakım ve teslimat metinlerini panelden yayımlayabilir.
 
 - Mağaza panelinde ürün fiyatı güncelleme ve açık sepette eski fiyatla siparişin önlenmesi eklendi.
+
+- Site panelinde ürünlere ana ve mobil görsel seçimi, önizleme, alternatif metin ve kullanımda silme koruması eklendi.

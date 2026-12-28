@@ -750,6 +750,17 @@ test('Panel yüklemeleri yetki ve boyut denetiminden geçer, yedek görseli ve k
     assert.deepEqual(Buffer.from(binary),original);
     assert.equal(JSON.parse(db.prepare('SELECT changes FROM site_pages WHERE path=?').get(page.id).changes).cover,path);
   }finally{db.close();}
+  assert.equal((await admin({command:'page',id:page.id,revision:1,reset:true})).status,200);
+  const item=(await (await admin()).json()).descriptions[0];
+  const edit={...item,command:'description',image:path,alt:'Kupa & kâse'};
+  assert.equal((await admin({...edit,image:'panel.html'})).status,422);
+  assert.equal((await admin({...edit,phoneImage:'https://example.test/x.png'})).status,422);
+  assert.equal((await admin(edit)).status,200);
+  const html=await (await fetch(url+'/')).text();
+  assert.ok(html.includes('src="'+path+'" alt="Kupa &amp; kâse"'));
+  assert.equal((await admin({command:'remove-media',id:path})).status,409);
+  assert.equal((await admin({command:'description',id:item.id,revision:1,reset:true})).status,200);
+  assert.equal((await admin({command:'remove-media',id:path})).status,200);
 });
 
 test('Ürün açıklaması yalnız kalıcı koda bağlanır, yetki ve sürüm denetlenir',async t=>{

@@ -263,3 +263,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Ürün ve varyant açıklamalarını panelden düzenleme, arama, sürüm denetimi ve paket değerlerine dönme.
 
 - [x] SKU fiyat güncellemesi, sepet sürümü ve geçmiş sipariş tutarının korunması.
+
+- [x] Mağazada ürün ve varyant görseli yönetimi.

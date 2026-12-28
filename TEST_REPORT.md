@@ -505,3 +505,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ### Panel fiyatları
 
 452 Node testi geçti. tests/commerce.mjs fiyatın kuruş hassasiyetini, eski sepetin 409 ile reddedilmesini, stok ve geçmiş tutar korunmasını yerel sahte ödeme yanıtı ile doğruladı. tests/descriptions.py üç tarayıcıda açık sepet, fiyat güncelleme, ret, tekrar gönderip 201 alma ve sıfırlama senaryosunu geçti. tests/customers.py Chromium ile geri yüklenmiş hesapta favorinin güncel tutarını ve önceki siparişin geçmiş tutarını doğruladı. Gerçek ödeme yapılmadı.
+
+### Ürün görselleri
+
+452 Node testi geçti. tests/commerce.mjs izinli görsel yolları, özel karakterler, kullanılan ürün görselinin silinememesi ve sıfırlamadan sonra silinmesini doğruladı. tests/descriptions.py Chromium, Firefox ve WebKit üzerinde dokuz genişlikte ürünün etkin görselini, açıklamasını ve paket görünümüne dönüşünü kontrol etti.

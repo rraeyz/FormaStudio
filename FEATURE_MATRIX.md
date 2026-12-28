@@ -245,8 +245,8 @@ Sunuculu panelde paketteki görsellerden ana ve telefon kapağı belirleme, alte
 
 ### Site medyası · Doğrulandı
 
-Görsel yükleme, arama, yinelenen kayıt ve kullanılan kapak denetimi, silme, veritabanı yedeği ve geri yükleme çalışıyor. Panel yüklemeleri PNG olarak saklanır. Mevcut kullanım alanı sayfa kapaklarıdır.
+Görsel yükleme, arama, yinelenen kayıt ve kullanılan kapak denetimi, silme, veritabanı yedeği ve geri yükleme çalışıyor. Panel yüklemeleri PNG olarak saklanır. Yüklemeler sayfa kapaklarında ve mağaza ürünlerinde kullanılabilir.
 
 ### Ürün metinleri · Doğrulandı
 
-Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. TL fiyatı panelden değiştirilebilir. Görsel ve yeni ürün ekleme işlemleri Studio üzerinden yapılır.
+Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. TL fiyatı panelden değiştirilebilir. Ürün görselleri panelden değiştirilebilir. Yeni ürün ekleme Studio üzerinden yapılır.

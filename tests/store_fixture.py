@@ -6,7 +6,7 @@ const {fresh,serverEntries,photoSets}=new Function(source+';return {fresh,server
 const customers=process.argv[2]==='customers',shop=customers||process.argv[2]==='shop';
 const p={...fresh(7),brand:'Mavi Atölye',inbox:true,customers,orders:shop,book:shop,paytr:false};
 if(process.argv[2]==="pages")p.pages.push({...fresh(1).pages[0],slug:"atolye",name:process.argv[3]||"Atölye"});
-if(process.argv[2]==="pages"){
+if(process.argv[2]==="pages"||process.argv[3]==="photos"){
   p.url="https://example.test/";
   p.pages[0].image=photoSets.torna[0];
   p.pages[0].mobileImage=photoSets.torna[1];

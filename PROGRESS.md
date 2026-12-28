@@ -472,3 +472,7 @@ service.js, engine.js, tests/commerce.mjs, tests/descriptions.py, CI, belgeler v
 ## P1 · Ürün fiyatları
 
 service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/descriptions.py üç tarayıcıda ve tests/customers.py Chromium üzerinde geçti. Fiyat düzenlemesi sayısal TL tutarı ve kalıcı SKU gerektirir. Sonraki adım panel medya kütüphanesini ürün görsellerine bağlamak ve kullanımda silme denetimini genişletmek.
+
+## P1 · Ürün görselleri
+
+service.js, tests/commerce.mjs, tests/descriptions.py, tests/store_fixture.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/descriptions.py üç tarayıcıda geçti. Sonraki adım yerel kurulum yardımcısında yedek dosyasını seçerek güvenli, yeni bir kuruluma aktarma.

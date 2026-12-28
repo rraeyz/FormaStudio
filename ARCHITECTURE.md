@@ -325,3 +325,5 @@ Siparişli sitede görünür ve kalıcı kodlu ürünlerin açıklama alanları 
 ### Fiyat sürümü
 
 product_copy içinde TL tutarı tam sayı kuruş olarak saklanır. Fiyat değişikliği veya paket fiyatına geri dönüş priceRevision değerini ilerletir. Salt metin düzenlemesi fiyat sürümünü korur. Tarayıcı her satırın son gördüğü sürümü gönderir. Sunucu fiyatı kendi kayıtlarından hesaplar, sürümü istek sırasında ve stok işleminde yeniden denetler. Eski siparişlerde tutar ve indirim sipariş anındaki veriden okunur.
+
+Ürün ve kapak seçimleri mediaStore.known ile doğrulanır. product_copy içindeki image ve phoneImage bağlantıları kullanımdaki yüklemelerin silinmesini engeller. Mobil görsel kartın etkin telefon sınırına göre picture içinde sunulur.
