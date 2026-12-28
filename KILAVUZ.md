@@ -832,3 +832,7 @@ Sunuculu site panelinde **Koleksiyon kayıtları** altında panelden eklediğin 
 ## P4 · Oda bakım takvimi
 
 Konaklama sitesinde **Oda bakım takvimi** bölümünde geceyi seç ve o gece kullanılamayacak toplam oda sayısını kaydet. Listeden tarihi seçerek sayıyı değiştirebilirsin. Sıfır bakım kısıtını kaldırır. Mevcut taleplerle çakışan kapatma reddedilir.
+
+## P4 · Oda tipleri
+
+**Site → Sunucu hizmetleri → Oda rezervasyonu** içinde **+ Oda tipi ekle** ile ad, oda sayısı ve konuk sınırı belirle. Her talep seçilen tipten bir oda ayırır. Bakım takviminde önce tipi seç. Adı değiştirmek önceki talebin görünen adını korur. Aynı tip için silip yeniden ekleme yeni kimlik üretir. Gelecek rezervasyonları kontrol etmeden oda tipi kaldırma veya kapasite düşürme.

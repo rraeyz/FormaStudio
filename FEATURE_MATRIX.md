@@ -306,3 +306,7 @@ Doğrulandı · Panelde yeni kartlara ayrıntı metni ekleme, sabit adres, tasla
 ## P4 · Oda bakım takvimi
 
 Doğrulandı · Sahip ve yönetici için gecelik bakım, çakışan kayıtların reddi, değişiklik geçmişine yazma, ziyaretçi kapasitesi. Fiziksel oda numarası atanmaz.
+
+## P4 · Oda tipleri
+
+Doğrulandı · Oda tipini düzenleme, sunuculu siteye aktarma, farklı kapasite, talep, yönetim, takip, iptal, bakım ve eski tabloların geçişi. Oda numarası ve gecelik ücret hesabı dahil değildir.

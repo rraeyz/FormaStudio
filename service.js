@@ -453,49 +453,71 @@ function provinceOptions(){
     .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
 }
 function roomCalendar(db,config){
+  const types=[{id:'standard',name:'Standart oda',rooms:config.rooms,roomSize:config.roomSize},...(config.roomTypes||[])];
+  const lookup=(id='standard')=>types.find(type=>type.id===id);
   db.exec('CREATE TABLE IF NOT EXISTS room_stays(ref TEXT PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE,arrival TEXT NOT NULL,departure TEXT NOT NULL,guests INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS room_dates ON room_stays(departure,arrival)');
-  const active=db.prepare("SELECT arrival,departure FROM room_stays JOIN requests ON ref=requests.id WHERE status!='cancel' AND departure>? AND arrival<?");
-  const read=db.prepare('SELECT arrival,departure,guests FROM room_stays WHERE ref=?');
-  const add=db.prepare('INSERT INTO room_stays VALUES(?,?,?,?)');
+  if(!db.prepare('PRAGMA table_info(room_stays)').all().some(col=>col.name==='roomType'))
+    db.exec("ALTER TABLE room_stays ADD COLUMN roomType TEXT NOT NULL DEFAULT 'standard'; ALTER TABLE room_stays ADD COLUMN roomName TEXT NOT NULL DEFAULT ''");
+  const active=db.prepare("SELECT arrival,departure FROM room_stays JOIN requests ON ref=requests.id WHERE status!='cancel' AND departure>? AND arrival<? AND roomType=?");
+  const read=db.prepare('SELECT arrival,departure,guests,roomName FROM room_stays WHERE ref=?');
+  const add=db.prepare('INSERT INTO room_stays(ref,arrival,departure,guests,roomType,roomName) VALUES(?,?,?,?,?,?)');
   const day=86400000;
   function date(value){
     if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return NaN;
     const ms=Date.parse(value);
     return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms/day:NaN;
   }
-  db.exec('CREATE TABLE IF NOT EXISTS room_maintenance(night TEXT PRIMARY KEY,units INTEGER NOT NULL,revision INTEGER NOT NULL)');
-  const holds=db.prepare('SELECT * FROM room_maintenance WHERE night>=? AND night<? ORDER BY night');
-  const put=db.prepare('INSERT INTO room_maintenance VALUES(?,?,?) ON CONFLICT(night) DO UPDATE SET units=excluded.units,revision=excluded.revision');
+  if(db.prepare('PRAGMA table_info(room_maintenance)').all().some(col=>col.name==='night'&&col.pk===1))
+    db.exec('ALTER TABLE room_maintenance RENAME TO room_maintenance_old');
+  db.exec('CREATE TABLE IF NOT EXISTS room_maintenance(roomType TEXT NOT NULL,night TEXT NOT NULL,units INTEGER NOT NULL,revision INTEGER NOT NULL,PRIMARY KEY(roomType,night))');
+  if(db.prepare('PRAGMA table_info(room_maintenance_old)').get())
+    db.exec("INSERT INTO room_maintenance SELECT 'standard',night,units,revision FROM room_maintenance_old; DROP TABLE room_maintenance_old");
+  const holds=db.prepare('SELECT night,units,revision FROM room_maintenance WHERE roomType=? AND night>=? AND night<? ORDER BY night');
+  const put=db.prepare('INSERT INTO room_maintenance VALUES(?,?,?,?) ON CONFLICT(roomType,night) DO UPDATE SET units=excluded.units,revision=excluded.revision');
   const today=()=>Math.floor((Date.now()+10800000)/day);
   const iso=n=>new Date(n*day).toISOString().slice(0,10);
   function calendar(){
     const start=today(),min=iso(start),max=iso(start+394);
-    return {rooms:config.rooms,min,max,nights:holds.all(min,iso(start+395))};
+    const rows=types.map(({id,name,rooms})=>({id,name,rooms,nights:holds.all(id,min,iso(start+395))}));
+    return {min,max,...rows[0],extra:rows.slice(1)};
   }
-  function maintain({id,revision,units}){
+  function maintain({id,revision,units,roomType}){
+    const type=lookup(roomType);
+    if(!type)return [422,{error:'Oda tipini kontrol et.'}];
     const n=date(id),start=today();
-    if(!(n>=start&&n<=start+394)||!Number.isInteger(units)||units<0||units>config.rooms)
+    if(!(n>=start&&n<=start+394)||!Number.isInteger(units)||units<0||units>type.rooms)
       return [422,{error:'Bakım tarihini ve oda sayısını kontrol et.'}];
     const end=iso(n+1);
-    if(revision!==(holds.get(id,end)?.revision??0))return [409,{error:'Bakım kaydı değişti. Paneli yenile.'}];
-    if(units&&active.all(id,end).length+units>config.rooms)
+    if(revision!==(holds.get(type.id,id,end)?.revision??0))return [409,{error:'Bakım kaydı değişti. Paneli yenile.'}];
+    if(units&&active.all(id,end,type.id).length+units>type.rooms)
       return [409,{error:'Bu gece için alınmış rezervasyonlar var. Daha az oda seç.'}];
-    put.run(id,units,revision+1);
+    put.run(type.id,id,units,revision+1);
   }
-  function check({arrival,departure,guests}){
+  function check({arrival,departure,guests,roomType}){
+    const type=lookup(roomType);
+    if(!type)return {error:'Oda tipini kontrol edin.'};
     const start=date(arrival),end=date(departure),now=today();
-    if(!Number.isInteger(guests)||guests<1||guests>config.roomSize)return {error:'Oda için konuk sayısını kontrol edin.'};
+    if(!Number.isInteger(guests)||guests<1||guests>type.roomSize)return {error:'Oda için konuk sayısını kontrol edin.'};
     if(!(start>=now&&start<=now+365&&end>start&&end-start<=30))
       return {error:'Giriş gelecek 365 gün içinde, konaklama 1–30 gece olmalı.'};
     const used=new Uint32Array(end-start);
-    for(const row of holds.all(arrival,departure))used[date(row.night)-start]=row.units;
-    for(const row of active.all(arrival,departure)){
+    for(const row of holds.all(type.id,arrival,departure))used[date(row.night)-start]=row.units;
+    for(const row of active.all(arrival,departure,type.id)){
       const until=Math.min(end,date(row.departure));
       for(let i=Math.max(start,date(row.arrival));i<until;i++)used[i-start]++;
     }
-    return {nights:used.length,remaining:Math.max(0,config.rooms-Math.max(...used))};
+    return {nights:used.length,remaining:Math.max(0,type.rooms-Math.max(...used))};
   }
-  return {check,calendar,maintain,get:ref=>read.get(ref),save:(ref,data)=>add.run(ref,data.arrival,data.departure,data.guests)};
+  function get(ref){
+    const stay=read.get(ref);
+    if(stay&&!stay.roomName)delete stay.roomName;
+    return stay;
+  }
+  function save(ref,data){
+    const type=lookup(data.roomType);
+    add.run(ref,data.arrival,data.departure,data.guests,type.id,types.length>1?type.name:'');
+  }
+  return {check,calendar,maintain,get,save};
 }
 
 function siteRecords(db,rows,style){
@@ -1517,7 +1539,7 @@ async function runService(){
   }
   const library=mediaStore(db,await import('node:zlib'),(await import('node:crypto')).createHash,config.media||[]);
   const descriptions=config.descriptions?.length?productDescriptions(db,config.descriptions,library,config,products,campaignSkus):null;
-  const stays=config.lodging?roomCalendar(db,config):null;
+  const stays=config.lodging?transaction(()=>roomCalendar(db,config)):null;
   const collections=config.records?.length?siteRecords(db,config.records,config.blogStyle):null;
   const sitePages=publishedPages(db,config.sitePages||[],config.mediaBase,library);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
@@ -1867,8 +1889,8 @@ async function runService(){
       if(config.paytr&&req.method==='POST'&&url.pathname==='/api/paytr')return await notification(req,res);
       if(req.method==='GET'){
         if(stays&&url.pathname==='/api/rooms'){
-          const {arrival,departure,guests}=Object.fromEntries(url.searchParams);
-          const result=stays.check({arrival,departure,guests:Number(guests)});
+          const {arrival,departure,guests,roomType}=Object.fromEntries(url.searchParams);
+          const result=stays.check({arrival,departure,roomType,guests:Number(guests)});
           res.setHeader('Cache-Control','no-store');
           return json(result.error?422:200,result);
         }
@@ -3150,7 +3172,7 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
 
 const maintenanceHTML=`<details id="roomCare" hidden><summary>Oda bakım takvimi</summary>
 <p>Seçilen gece için rezervasyona kapanacak toplam oda sayısını belirle. Bakımı kaldırmak için sıfır yaz.</p>
-<form id="careForm"><label>Bakım gecesi<input type="date" required id="careDate"></label>
+<form id="careForm"><label hidden id="careTypeLabel">Oda tipi<select id="careType"></select></label><label>Bakım gecesi<input type="date" required id="careDate"></label>
 <label>Kapalı oda sayısı<input type="number" required min="0" step="1" id="careUnits"></label>
 <button>Bakımı kaydet</button></form>
 <p role="status" id="careStatus"></p><div id="careNights"></div></details>`;
@@ -3159,14 +3181,20 @@ function maintenancePanel(data,posted,refresh){
   $('roomCare').hidden=!data;
   if(!data)return;
   const date=$('careDate'),units=$('careUnits'),form=$('careForm'),status=$('careStatus');
-  date.min=data.min;date.max=data.max;units.max=data.rooms;
+  const types=[data,...data.extra],picker=$('careType'),previous=picker.value;
+  $('careTypeLabel').hidden=!data.extra.length;
+  picker.replaceChildren(...types.map(t=>new Option(t.name,t.id)));
+  picker.value=posted?.roomType||previous||data.id;
+  const current=()=>types.find(t=>t.id===picker.value)||data;
+  date.min=data.min;date.max=data.max;
   function select(){
-    const row=data.nights.find(row=>row.night===date.value);
+    units.max=current().rooms;
+    const row=current().nights.find(row=>row.night===date.value);
     units.value=row?.units??0;
     form.dataset.revision=row?.revision??0;
     status.textContent='';
   }
-  date.onchange=select;
+  picker.onchange=date.onchange=select;
   if(!date.value||posted){
     date.value=posted?.id||data.min;
     select();
@@ -3174,15 +3202,15 @@ function maintenancePanel(data,posted,refresh){
   }
   form.onsubmit=e=>{
     e.preventDefault();
-    refresh({command:'maintenance',id:date.value,units:units.valueAsNumber,revision:Number(form.dataset.revision)});
+    refresh({command:'maintenance',roomType:current().id,id:date.value,units:units.valueAsNumber,revision:Number(form.dataset.revision)});
   };
   const list=$('careNights');
   list.replaceChildren();
-  for(const {night,units} of data.nights){
+  for(const type of types)for(const {night,units} of type.nights){
     if(!units)continue;
     const button=document.createElement('button');
-    button.textContent=night.split('-').reverse().join('.')+' · '+units+' / '+data.rooms+' oda kapalı';
-    button.onclick=()=>{date.value=night;select();$('careUnits').focus();};
+    button.textContent=(types.length>1?type.name+' · ':'')+night.split('-').reverse().join('.')+' · '+units+' / '+type.rooms+' oda kapalı';
+    button.onclick=()=>{picker.value=type.id;date.value=night;select();$('careUnits').focus();};
     list.append(button);
   }
   if(!list.children.length)list.textContent='Planlanmış bakım yok.';
@@ -3573,7 +3601,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance){
       const item=el('article','');
       item.append(el('small',labels[r.kind]+' · '+labels[r.status]+' · '+new Date(r.created).toLocaleString('tr-TR')),
         el('h3',r.name),el('p',[r.email,r.phone,r.address].filter(Boolean).join(' · ')));
-      if(r.stay)item.append(el('b',r.stay.arrival+' → '+r.stay.departure+' · '+r.stay.guests+' konuk'));
+      if(r.stay)item.append(el('b',r.stay.arrival+' → '+r.stay.departure+' · '+r.stay.guests+' konuk'+(r.stay.roomName?' · '+r.stay.roomName:'')));
       if(r.guests)item.append(el('p','Masa rezervasyonu · '+r.guests+' kişi'));
       if(r.slot)item.append(el('b',r.slot.replace('T',' ')+' (TR) · '+r.minutes+' dk'));
       if(r.kind==='book'){
@@ -4415,18 +4443,19 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 function roomAvailability(){
   const check=document.getElementById('checkRooms');
   if(!check)return;
-  const form=check.form,{arrival,departure,guests}=form.elements,result=document.getElementById('roomResult');
+  const form=check.form,{arrival,departure,guests,roomType}=form.elements,result=document.getElementById('roomResult');
   const day=86400000,today=Math.floor((Date.now()+10800000)/day);
   const iso=n=>new Date(n*day).toISOString().slice(0,10);
   arrival.min=iso(today);arrival.max=iso(today+365);
   let version=0;
   function clear(){
     version++;result.textContent='';
+    if(roomType)guests.max=roomType.selectedOptions[0].dataset.limit;
     const start=arrival.valueAsNumber/day;
     departure.min=iso(Number.isFinite(start)?start+1:today+1);
     departure.max=iso(Number.isFinite(start)?start+30:today+395);
   }
-  for(const input of [arrival,departure,guests])input.oninput=clear;
+  for(const input of [arrival,departure,guests,roomType].filter(Boolean))input.oninput=clear;
   form.onreset=()=>queueMicrotask(clear);
   clear();
   check.onclick=async()=>{
@@ -4435,6 +4464,7 @@ function roomAvailability(){
     result.textContent='Odalar kontrol ediliyor…';
     try{
       const params=new URLSearchParams({arrival:arrival.value,departure:departure.value,guests:guests.value});
+      if(roomType)params.set('roomType',roomType.value);
       const response=await fetch('/api/rooms?'+params);
       const data=await response.json();
       if(id===version)result.textContent=data.error||(data.remaining?data.nights+' gece boyunca '+data.remaining+' oda müsait. Henüz oda ayrılmadı.':'Bu tarihlerde boş oda yok.');
@@ -4725,7 +4755,7 @@ function visitor(products,connect){
           const labels={orders:'Sipariş',book:'Randevu',lodging:'Konaklama',inbox:'Mesaj',new:'Alındı',confirm:'Onaylandı',
             shipped:'Kargoda',complete:'Tamamlandı',cancel:'İptal edildi',pending:'Ödeme bekleniyor',
             test:'Test ödemesi',paid:'Ödendi',review:'Ödeme inceleniyor',failed:'Ödeme başarısız',expired:'Ödeme süresi doldu'};
-          status.textContent=[info.stay?info.stay.arrival+' → '+info.stay.departure+' · '+info.stay.guests+' konuk':'',info.guests?'Rezervasyon · '+info.guests+' kişi':labels[info.kind],labels[info.status],labels[info.payment],info.carrier,info.tracking].filter(Boolean).join(' · ');
+          status.textContent=[info.stay?info.stay.arrival+' → '+info.stay.departure+' · '+info.stay.guests+' konuk'+(info.stay.roomName?' · '+info.stay.roomName:''):'',info.guests?'Rezervasyon · '+info.guests+' kişi':labels[info.kind],labels[info.status],labels[info.payment],info.carrier,info.tracking].filter(Boolean).join(' · ');
           if(info.calendar){
             const link=el('a','Takvime ekle (.ics)');
             link.download='randevu.ics';
@@ -4768,6 +4798,8 @@ function requestMarkup(s,hasProducts){
       ${kind==='book'&&s.clinic?'':`<label>${kind==='inbox'?'Mesaj':'Not (isteğe bağlı)'}<textarea name="message" maxlength="1500" ${kind==='inbox'?'required':''}></textarea></label>`}
       <button type="submit" ${kind==='orders'?'id="place" disabled':''}>${submit}</button><output aria-live="polite"></output></form>`;
   }
+  const types=s.roomTypes?.length?'<label>Oda tipi<select name="roomType">'+
+    [{id:'standard',name:'Standart oda',roomSize:s.roomSize},...s.roomTypes].map(t=>'<option value="'+t.id+'" data-limit="'+t.roomSize+'">'+esc(t.name)+' · en fazla '+t.roomSize+' konuk</option>').join('')+'</select></label>':'';
   return `<section class="requests" id="requests"><h2>Talepler</h2>
     <p>${s.tables?'Rezervasyonunuz işletme onayıyla kesinleşir. Takip kodunuzu saklayın.':s.clinic?'Randevunuz klinik onayından sonra kesinleşir. Takip kodunuzu saklayın. Sağlık bilgisi paylaşmayın.':'İşletme talepleri e-posta ile yanıtlar. Kart bilgisi yazmayın.'}</p>
     <details class="lookup"><summary>Talebimi takip et</summary>
@@ -4779,7 +4811,7 @@ function requestMarkup(s,hasProducts){
     </details>
     <div class="forms">
     ${hasProducts?form('orders','Sepet','<ul id="basket"></ul><label id="deliveryRegion" hidden>Teslimat ili<select id="deliveryProvince" disabled><option value="">İl seç</option>'+provinceOptions()+'</select></label><strong id="total"></strong><label>İndirim kodu (isteğe bağlı)<input id="coupon" maxlength="24" autocomplete="off"></label><button type="button" id="applyCoupon">İndirimi uygula</button><span role="status" id="couponStatus"></span>'+(s.paytr?'<label>Telefon<input type="tel" maxlength="20" name="phone" required></label><label>Adres<textarea maxlength="400" name="address" required></textarea></label><p>Ödeme, PayTR formunda tamamlanır.</p>':'<p>Bu işlem sipariş talebidir. Ödeme alınmaz.</p>'),s.paytr?'Ödeme formunu aç':'Sipariş talebi gönder'):''}
-    ${s.lodging?form('lodging','Oda rezervasyonu','<p>Bir oda için 1–30 gece seçin. Rezervasyon işletme onayıyla kesinleşir.</p><label>Giriş tarihi<input type="date" name="arrival" required></label><label>Çıkış tarihi<input type="date" name="departure" required></label><label>Konuk sayısı<input name="guests" type="number" min="1" max="'+s.roomSize+'" value="1" required></label><button type="button" id="checkRooms">Müsaitliği kontrol et</button><p role="status" id="roomResult"></p>','Oda talep et'):''}
+    ${s.lodging?form('lodging','Oda rezervasyonu','<p>Bir oda için 1–30 gece seçin. Rezervasyon işletme onayıyla kesinleşir.</p>'+types+'<label>Giriş tarihi<input type="date" name="arrival" required></label><label>Çıkış tarihi<input type="date" name="departure" required></label><label>Konuk sayısı<input name="guests" type="number" min="1" max="'+s.roomSize+'" value="1" required></label><button type="button" id="checkRooms">Müsaitliği kontrol et</button><p role="status" id="roomResult"></p>','Oda talep et'):''}
     ${s.book?form('book',(s.tables?'Masa rezervasyonu':'Randevu')+' · '+s.duration+' dk',guests+'<button id="next-slot" type="button">İlk uygun saati bul</button><p id="slot-status" role="status"></p><div class="slot-fields"><label>Tarih · Türkiye saati<input type="date" required id="date"></label><label>Saat<select required name="slot" id="hour"><option value="">Önce tarih seç</option></select></label></div>',s.tables?'Rezervasyon talep et':'Randevu talep et'):''}
     ${s.inbox?form('inbox','Mesaj bırak','','Gönder'):''}
     </div></section>`;
@@ -5222,7 +5254,7 @@ function serverEntries(project){
       #roomCare summary,#careStatus{font-weight:600;color:#07594e}
       #careForm{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
       #careForm label{flex:1 1 170px;min-width:0;font-weight:600}
-      #careForm input{display:block;width:100%;margin-top:6px;min-width:0}
+      #careStatus:not(:empty){margin:12px 0}#careForm :is(input,select){display:block;max-width:100%;width:100%;margin-top:6px;min-width:0}
       #careNights{display:flex;flex-wrap:wrap;gap:8px}
       #careNights button{color:#07594e;background:#edf4f2}</style>`):recordPanel;
   const panel=withCare.replace(inviteForm,`

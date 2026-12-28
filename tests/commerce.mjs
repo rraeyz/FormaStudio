@@ -1270,3 +1270,39 @@ test('Bakım kapatması yöneticiye özgü, gecelik, sürümlü ve oda talebiyle
   assert.equal(await check(3,6),both[0].status===201?1:2);
   assert.equal((await admin(hold)).status,409);
 });
+
+test('Oda tipi kimliği proje ve SQLite geçişinde kapasiteyi ayırır, geçmişteki adı korur',async()=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const {roomCalendar,templateProject}=runInNewContext(source+'\n;({roomCalendar,templateProject})',{URL,TextEncoder,Blob,atob,structuredClone});
+  const suite={id:'r12345678',name:'Avlu süiti',rooms:2,roomSize:4};
+  const p=verifyProject({...fresh(3),sector:'Konaklama',lodging:true,rooms:2,roomSize:2,roomTypes:[suite,suite,{id:'!'}]});
+  assert.equal(verifyProject(JSON.parse(JSON.stringify(p))).roomTypes.length,1);
+  assert.equal(templateProject(p).roomTypes,undefined);
+  const db=new DatabaseSync(':memory:');
+  const date=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+  const arrival=date(5),departure=date(6),base={arrival,departure,guests:2};
+  const stay={...base,guests:4,roomType:suite.id};
+  try{
+    db.exec(`CREATE TABLE requests(id TEXT PRIMARY KEY,status TEXT);
+      INSERT INTO requests VALUES('a','new'),('b','new');
+      CREATE TABLE room_stays(ref TEXT PRIMARY KEY,arrival TEXT,departure TEXT,guests INTEGER);
+      INSERT INTO room_stays VALUES('a','${arrival}','${departure}',2);
+      CREATE TABLE room_maintenance(night TEXT PRIMARY KEY,units INTEGER NOT NULL,revision INTEGER NOT NULL);
+      INSERT INTO room_maintenance VALUES('${arrival}',1,3)`);
+    const rooms=roomCalendar(db,p);
+    assert.equal(rooms.check(base).remaining,0);
+    assert.equal(rooms.check(stay).remaining,2);
+    assert.ok(rooms.check({...base,guests:4}).error);
+    assert.ok(rooms.check({...stay,roomType:'yok'}).error);
+    assert.equal(rooms.calendar().nights[0].revision,3);
+    rooms.save('b',stay);
+    assert.equal(rooms.check(stay).remaining,1);
+    assert.equal(rooms.maintain({id:arrival,revision:0,units:1,roomType:suite.id}),undefined);
+    p.roomTypes[0].name='Yeni ad';
+    const reopened=roomCalendar(db,p);
+    assert.equal(reopened.get('b').roomName,suite.name);
+    assert.equal(reopened.check(stay).remaining,0);
+    assert.equal(reopened.calendar().extra[0].nights[0].revision,1);
+    assert.equal(reopened.check(base).remaining,0);
+  }finally{db.close();}
+});

@@ -386,3 +386,7 @@ Panelde oluşturulan koleksiyon kartları için isteğe bağlı ayrıntı sayfas
 ## P4 · Oda bakım takvimi
 
 Konaklama panelinde bakım için oda kapatma, yeniden açma ve ziyaretçinin müsaitlik sorgusuna yansıtma eklendi.
+
+## P4 · Oda tipleri
+
+Konaklama siteleri artık standart odaya ek olarak dokuz farklı oda tipi sunabilir. Her tipin müsaitliği, konuk sınırı ve bakımı ayrıdır.

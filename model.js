@@ -817,12 +817,28 @@ function scheduleError(s){
   }
   return '';
 }
+function roomTypes(p){
+  const result=[],keys=new Set(),labels=new Set(['standart oda']);
+  for(const room of Array.isArray(p.roomTypes)?p.roomTypes:[]){
+    if(typeof room?.id!=='string'||!/^r[a-z0-9]{8,36}$/.test(room.id)||keys.has(room.id))continue;
+    keys.add(room.id);
+    let name=typeof room.name==='string'?room.name.trim().normalize('NFC').slice(0,60):'';
+    if(!name||labels.has(name.toLocaleLowerCase('tr'))){
+      let n=result.length+2;
+      do{name='Oda tipi '+n++;}while(labels.has(name.toLocaleLowerCase('tr')));
+    }
+    labels.add(name.toLocaleLowerCase('tr'));
+    result.push({id:room.id,name,rooms:bound(room.rooms,1,100,1),roomSize:bound(room.roomSize,1,20,2)});
+    if(result.length===9)break;
+  }
+  return result;
+}
 function studioOptions(p){
   const capacity=bound(p.capacity,1,100,1);
   const tables=p.book===true&&p.tables===true&&p.sector==='Restoran & kafe';
   const partyLimit=tables?bound(p.partyLimit,0,capacity,0):0;
   return {...(p.siteBreaks?{siteBreaks:cardBreaks(p.siteBreaks)}:{}),shell:shellName(p),footer:Object.hasOwn(footers,p.footer)?p.footer:'auto',book:p.book===true,tables,...(partyLimit?{partyLimit}:{}),inbox:p.inbox===true,orders:p.orders===true,customers:p.orders===true&&p.customers===true,paytr:p.orders===true&&p.paytr===true,
-    ...(p.sector==='Konaklama'&&p.lodging===true?{lodging:true,rooms:bound(p.rooms,1,100,1),roomSize:bound(p.roomSize,1,20,2)}:{}),
+    ...(p.sector==='Konaklama'&&p.lodging===true?{lodging:true,rooms:bound(p.rooms,1,100,1),roomSize:bound(p.roomSize,1,20,2),...(p.roomTypes?.length?{roomTypes:roomTypes(p)}:{})}:{}),
     duration:durations.includes(p.duration)?p.duration:60,
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
@@ -1251,7 +1267,7 @@ function templateProject(source){
     'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])project[key]='';
   project.phase=phases[0];
   project.tables=project.book=project.inbox=project.orders=project.customers=project.paytr=false;
-  for(const key of ['lodging','rooms','roomSize','partyLimit'])delete project[key];
+  for(const key of ['lodging','rooms','roomSize','roomTypes','partyLimit'])delete project[key];
   for(const page of project.pages)for(const block of page.blocks)stripPrivateRecords(block);
   return project;
 }

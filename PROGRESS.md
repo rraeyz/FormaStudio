@@ -564,3 +564,7 @@ export.js ve service.js içinde aynı ayrıntı şablonu yeniden kullanıldı. t
 ## P4 · Oda bakım takvimi
 
 service.js, tests/commerce.mjs ve tests/lodging.py güncellendi. 477 Node testi ve üç tarayıcı geçti. İki paket yenilendi. Şu an tek oda havuzu var. Sırada model.js ve editor.js ile oda tipi tanımlama, ardından service.js içinde her tipin müsaitlik ve bakımını ayırma var.
+
+## P4 · Oda tipleri
+
+model.js, editor.js, service.js, tests/commerce.mjs ve tests/lodging.py güncellendi. 478 test ve üç tarayıcı geçti. Taşınabilir ve AVIF paketleri yenilendi. Kapasite oda tipi düzeyindedir. Sonraki adım P2 kapsamında eylem düğmelerinde işaretçi ve klavye renklerini ayrı düzenleyip aktarımlarda doğrulamak.

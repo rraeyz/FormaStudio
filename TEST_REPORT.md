@@ -612,3 +612,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P4 · Oda bakım takvimi
 
 `node --test test.mjs tests/*.mjs` 477/477 geçti. Eşzamanlı bakım ve rezervasyon, yetki, hatalı tarih, çıkış gecesi ve eski sürüm sınandı. `tests/lodging.py` Chromium, Firefox ve WebKit’te dokuz genişlikte geçti. [390 piksel](docs/bakim-390.png) ve [1024 piksel](docs/bakim-1024.png) incelendi.
+
+## P4 · Oda tipleri
+
+`node --test test.mjs tests/*.mjs` 478/478 geçti. Eski konaklama ve bakım tabloları iki kez açıldı. `tests/lodging.py` Chromium, Firefox ve WebKit’te geçti. Süit doluyken standart odada müsaitlik sürdü. [Ziyaretçi](docs/oda-tipi-390.png) ve [yönetim](docs/oda-bakim-390.png) görünümleri incelendi.

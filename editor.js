@@ -1577,8 +1577,38 @@ function serviceControls(p){
     el('p','Mağaza anahtarlarını yalnızca sunucu ortamına gir. Her ürün için benzersiz kod ve TL fiyatı gerekir.'));
   if(p.sector==='Konaklama'){
     panel.append(enabled('lodging','Oda rezervasyonu'));
-    if(s.lodging)panel.append(numeric('rooms','Aynı tip oda sayısı',1,100),numeric('roomSize','Oda başına en fazla konuk',1,20),
+    if(s.lodging){
+      panel.append(el('h3','Standart oda'),numeric('rooms','Aynı tip oda sayısı',1,100),numeric('roomSize','Oda başına en fazla konuk',1,20),
       el('p','Her talep bir oda ayırır. Bekleyen talepler iptal edilene kadar kapasiteden düşer. Statik sitede oda takibi yapılmaz.'));
+      const types=s.roomTypes||[];
+      types.forEach((type,i)=>{
+        const update=(key,value)=>change(n=>{n.roomTypes=roomTypes(n);n.roomTypes[i][key]=value;});
+        const name=field('Oda tipi adı',type.name,value=>{
+          const title=value.trim().normalize('NFC');
+          const other=['Standart oda',...roomTypes(current()).filter(t=>t.id!==type.id).map(t=>t.name)];
+          const valid=title&&!other.some(v=>v.toLocaleLowerCase('tr')===title.toLocaleLowerCase('tr'));
+          input.setCustomValidity(valid?'':'Her oda tipi için farklı ve boş olmayan bir ad kullan.');
+          if(valid)change(n=>{n.roomTypes=roomTypes(n);n.roomTypes[i].name=title;},'room-name-'+type.id);
+          else input.reportValidity();
+        });
+        const input=name.querySelector('input');
+        input.maxLength=60;
+        input.onblur=()=>{
+          input.value=roomTypes(current())[i]?.name||type.name;
+          input.setCustomValidity('');
+        };
+        const amount=(label,key,max)=>select(label,type[key],Object.fromEntries(Array.from({length:max},(_,j)=>[j+1,j+1])),v=>update(key,Number(v)));
+        panel.append(el('hr'),name,amount('Oda sayısı','rooms',100),amount('Konuk sınırı','roomSize',20),
+          button('Oda tipini kaldır',()=>{
+            if(confirm(input.value+' yeni paketlerden kaldırılsın mı? Mevcut sunucu kayıtları silinmez.'))
+              change(n=>n.roomTypes=roomTypes(n).filter(t=>t.id!==type.id));
+          }));
+      });
+      if(types.length<9)panel.append(button('+ Oda tipi ekle',()=>change(n=>{
+        const id='r'+Array.from(crypto.getRandomValues(new Uint32Array(3)),x=>x.toString(16).padStart(8,'0')).join('');
+        n.roomTypes=roomTypes({roomTypes:[...roomTypes(n),{id}]});
+      }),'wide'));
+    }
   }
   if(s.book){
     if(p.sector==='Restoran & kafe')panel.append(enabled('tables','Masa rezervasyonu'),

@@ -328,3 +328,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Oda bakım takvimi
 
 - [x] Bakım, müsaitlik, rezervasyon ve iptal akışlarını bağla.
+
+## P4 · Oda tipleri
+
+- [x] Farklı oda tiplerinde bağımsız müsaitlik, yönetim, talep takibi ve bakım.

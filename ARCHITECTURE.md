@@ -413,3 +413,7 @@ site_cards.recordBody boş metin varsayımıyla açılışta eklenir. kart.dN.ht
 ## P4 · Oda bakım takvimi
 
 room_maintenance tablosu gece başına kapalı oda sayısını ve sürümü saklar. Sıfırlama sürümü silmez. Bakım ve oda talebi aynı SQLite yazma kilidi altında diğerinin kapasitesini kontrol eder. Çıkış gecesi hariçtir.
+
+## P4 · Oda tipleri
+
+Standart oda eski kapasite alanlarını korur. model.js ek oda tiplerini kimliğe göre doğrular. SQLite geçişi eski konaklama ve bakım kayıtlarını standard kimliğine bağlar. Oda tipi ile gece bakım anahtarını oluşturur. Geçmiş kayıtlarda talep anındaki ad saklanır.
