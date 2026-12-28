@@ -294,3 +294,7 @@ Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve ipta
 ## P0 · Özel koleksiyon alanları
 
 Kopya gizliliği doğrulandı. Yetkili tam proje sürümleri ve yedeklerde özgün içerik korunur.
+
+## P1 · Ekip proje merkezi
+
+Doğrulandı · Ekip anahtarı, okuyucu ve editör görünümü, proje arama, filtre, sıralama, geçmiş, yedek odağı ve sürüm çakışması. Çevrimdışı sürümde ekip bağlantısı gösterilmez.

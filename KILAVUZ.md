@@ -820,3 +820,7 @@ Yaka ve Kat şablonlarında Bölümler üzerinden Satılık daireler veya Boş o
 ## P0 · Özel koleksiyon alanları
 
 Müşteri paylaşımı ve tasarımcı görünümü yalnızca görünen koleksiyon alanlarını içerir. Tam proje ve çalışma alanı yedekleri özel değerleri de saklar. Önceden dışarıya verilmiş kopyalar değişmez. Hassas veri paylaştıysanız alıcılarla eski kopyaları ayrıca gözden geçirin.
+
+## P1 · Ekip proje merkezi
+
+Ekip ekranında **Bu sekme** ile yerel kopyalara, **Ekip alanı** ile sunucu kayıtlarına geç. Tam proje özel müşteri notlarını içerir. Kaydetmeden önce doğru ekibi seç. Çakışma görürsen **Yedeklere git** ile çalışmanı indir ve güncel sürümü aç. Sekmeyi yenilemek kaydedilmemiş çalışmayı siler.

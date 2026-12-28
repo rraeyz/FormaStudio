@@ -48,22 +48,30 @@ function backupPanel(){
   return box;
 }
 
-function projectsDialog(){
+function projectsDialog(initialView){
+  const shared=teamEnabled&&initialView==='shared';
   const root=el('div','','dashboard'),rail=el('div','','dash-rail'),content=el('div','','dash-content');
   const list=el('div','','library'),search=el('input'),summary=el('p','','dash-summary');
   search.type='search';search.placeholder='Marka, proje veya müşteri ara';search.ariaLabel=search.placeholder;
   summary.setAttribute('role','status');
-  let view='all',sort='recent',folder='',phase='',limit=9;
+  let view=['stars','archive'].includes(initialView)?initialView:'all',sort='recent',folder='',phase='',limit=9;
   const filters=el('div','','filters'),title=el('h3');
   const entries=()=>state.projects.map((p,i)=>({p,i,m:state.meta[i]??=projectMeta()}));
   const views={
-    all:['Tüm projeler',m=>!m.archived,'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+    all:[teamEnabled?'Bu sekme':'Tüm projeler',m=>!m.archived,'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
     stars:['Favoriler',m=>!m.archived&&m.starred,'M12 3l3 6 6 1-4.5 4.5 1 6L12 18l-5.5 2.5 1-6L3 10l6-1z'],
     archive:['Arşiv',m=>m.archived,'M3 4h18v4H3z M5 8v12h14V8 M10 12h4']
   };
   const reset=()=>{limit=9;display();};
   function changeView(key){
+    if(shared)return projectsDialog(key);
     view=key;search.value=folder=phase='';updateFilters();reset();
+  }
+  if(teamEnabled){
+    const link=button('Ekip alanı',teamDialog,'dash-link');
+    link.setAttribute('aria-pressed',String(shared));
+    link.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 3 6"/></svg>');
+    rail.append(link);
   }
   const links=Object.entries(views).map(([key,[name,,path]])=>{
     const link=button(name,()=>changeView(key),'dash-link',name);
@@ -129,6 +137,10 @@ function projectsDialog(){
     info.append(el('b',(unsaved.has(i)?'● ':'')+name),
       el('span',[p.client||p.sector,p.phase,p.pages.length+' sayfa'].filter(Boolean).join(' · '),'small'),
       el('span',m.edited?new Date(m.edited).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}):'Henüz düzenlenmedi','small'));
+    if(teamEnabled){
+      const ref=teamRefs.get(i);
+      info.append(el('span',(ref?'Ekip sürümü v'+ref.rev:'Sekme kopyası')+(unsaved.has(i)?' · Kaydedilmedi':''),'small'));
+    }
     if(i===state.active)info.prepend(el('span','Açık proje','dash-current'));
     open.append(info);
     if(m.archived){
@@ -184,20 +196,33 @@ function projectsDialog(){
     for(const row of matches.slice(0,limit))list.append(cardFor(row,canArchive));
     if(matches.length>limit)list.append(button('Daha fazla göster',()=>{limit+=9;display();}));
   }
-  search.oninput=reset;updateFilters();display();
+  if(shared){
+    const rows=entries();
+    for(const {key,link,count} of links){
+      link.setAttribute('aria-pressed','false');
+      count.textContent=String(rows.filter(({m})=>views[key][1](m)).length);
+    }
+  }else{
+    search.oninput=reset;updateFilters();display();
+  }
   const top=el('div','','dash-top'),head=el('div');
   head.append(title,summary);top.append(head,button('+ Yeni proje',wizard,'primary'));
-  const note=teamEnabled?'Bu sekmedeki çalışmalar. Ekip ekranında ayrıca kaydet.':
+  const note=teamEnabled?'Bu sekmede elle kayıt yapılır. Yenilemeden önce çalışmalarını kaydet veya yedekle.':
     temporary?'Geçici oturum. Çıkmadan önce yedek al.':'Bu tarayıcıdaki çalışmalar';
   if(!teamEnabled)rail.append(button('Medya',()=>mediaDialog()),button('Etkinlik geçmişi',activityDialog));
   rail.append(button('Şablonlar',templatesDialog),button('Müşteriler',clientsDialog),
-    button('Yedeklere git',()=>content.querySelector('.backup-panel button').focus()),
+    button('Yedeklere git',()=>{
+      if(shared)projectsDialog();
+      $('dialog').querySelector('.backup-panel button').focus();
+    }),
     button('Tercihler',()=>$('workspace').click()),el('p',note));
   const warning=el('p',saveWarning,'dash-warning');
   warning.id='save-warning';warning.hidden=!saveWarning;warning.setAttribute('role','alert');
   const retry=button('Kaydı tekrar dene',()=>save(false));
   retry.id='save-retry';retry.hidden=!saveWarning||temporary;
-  content.append(top,warning,retry,filters,list,backupPanel());root.append(rail,content);
+  if(shared)teamPanel(content);
+  else content.append(top,warning,retry,filters,list,backupPanel());
+  root.append(rail,content);
   showDialog('Proje merkezi',root);
   $('dialog').scrollTop=0;
 }

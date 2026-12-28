@@ -600,3 +600,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P0 · Özel koleksiyon alanları
 
 474 Node testi geçti. tests/team.mjs tasarımcı görünümünü ve tam sürümdeki özgün değeri, tests/workspace.mjs şablon temizliğini denetledi. Chromium tests/accounts.py müşteri paylaşımı, davet, rol değişikliği, oturum ve geri yükleme testlerini geçti.
+
+## P1 · Ekip proje merkezi
+
+`node --test test.mjs tests/*.mjs` 474/474 geçti. `tests/team_center.py` dokuz genişlikte ve `tests/accounts.py` Chromium, Firefox ve WebKit’te geçti. `tests/dashboard.py` ve `tests/browser.py` Chromium’da geçti. [Telefon](docs/ekip-390.png) ve [masaüstü](docs/ekip-1440.png) görünümleri incelendi.

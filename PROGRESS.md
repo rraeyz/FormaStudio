@@ -552,3 +552,7 @@ art.js, model.js, presets.js, tests/catalog.py, tests/commerce.mjs ve dağıtım
 ## P0 · Özel koleksiyon alanları
 
 model.js, team.mjs, tests/accounts.py, tests/team.mjs, tests/workspace.mjs ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (474 geçti), Chromium tests/accounts.py başarılı. Daha önce teslim edilmiş dosyalar değişmez. Sonraki adım ekip panelini proje merkezine bağlamak.
+
+## P1 · Ekip proje merkezi
+
+dashboard.js, team.js, studio.css ve CI güncellendi. tests/team_center.py ve accounts.py üç tarayıcıda, dashboard.py ve browser.py Chromium’da geçti. 474 Node testi geçti. Tek dosya ve AVIF paketi yenilendi. Ekipte kayıt elle yapılır. Sırada service.js ve export.js ile panel kartları için yayıma bağlı ayrıntı adresleri ve site haritası var.

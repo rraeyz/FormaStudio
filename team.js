@@ -7,8 +7,8 @@ function teamStatus(){
   dirty=unsaved.size>0;
   $('status').textContent=dirty?'Bekleyen proje · '+unsaved.size:'Ekip alanı';
 }
-async function teamApi(path='',body){
-  const headers=teamSpace?{'X-Forma-Space':teamSpace}:{Authorization:'Bearer '+teamKey};
+async function teamApi(path='',body,key=teamKey){
+  const headers=teamSpace?{'X-Forma-Space':teamSpace}:{Authorization:'Bearer '+key};
   const options={headers,cache:'no-store'};
   if(body){
     headers['Content-Type']='application/json';
@@ -20,20 +20,27 @@ async function teamApi(path='',body){
   return data;
 }
 function teamDialog(){
+  projectsDialog('shared');
+}
+function teamPanel(container){
   const login=el('input');login.type='password';login.autocomplete='off';
   login.placeholder='Kişisel ekip anahtarı';login.ariaLabel=login.placeholder;
-  const message=el('p'),list=el('div');
+  const message=el('p','','team-message'),list=el('div','','team-list');
+  message.setAttribute('role','status');
+  let busy=false;
   const run=fn=>async()=>{
-    message.textContent='İşleniyor…';
+    if(busy)return;
+    busy=true;list.inert=true;message.textContent='İşleniyor…';
     try{await fn();message.textContent='';}
     catch(err){
       message.textContent=err.message;
       if(teamSpace&&!list.children.length)list.append(button('Hesaptan çık',run(accountLogout),'wide'));
-    }
+    }finally{busy=false;list.inert=false;}
   };
   function load(id,path='',copy=false){
     return run(async()=>{
       const data=await teamApi('/'+id+path);
+      if(!list.isConnected||!$('dialog').open)return;
       add(verifyProject(data.project));
       if(!copy){
         teamRefs.set(state.active,{id,rev:data.rev});
@@ -54,27 +61,59 @@ function teamDialog(){
     if(state.projects[index]===p)unsaved.delete(index);
     teamStatus();await refreshList();
   }
-  async function refreshList(){
-    const data=await teamApi();
+  async function refreshList(key=teamKey){
+    const data=await teamApi('',null,key);
+    if(!list.isConnected||!$('dialog').open)return;
+    teamKey=key;
+    list.classList.remove('team-login');
     const ref=teamRefs.get(state.active);
-    list.replaceChildren(el('h3',data.space+' / '+data.name+' · '+teamRoleNames[data.role]));
+    const header=el('div','','dash-top'),heading=el('div');
+    heading.append(el('h3',data.space),el('p',data.name+' · '+teamRoleNames[data.role],'dash-summary'));
+    header.append(heading,button('Ortak projeleri yenile',run(refreshList)));
+    list.replaceChildren(header);
     if(data.role==='admin'&&teamSpace)list.append(button('Üyeleri yönet',membersDialog,'wide'));
     const assigned=Array.isArray(data.scope)?data.scope:[data.scope];
     if(data.scope)list.append(el('p','Erişimin '+assigned.length+' projeyle sınırlı. Yeni sürüm kaydetmek için önce atanmış bir projeyi aç.'));
     const activeRole=data.projects.find(p=>p.id===ref?.id)?.role||data.role;
     if(['editor','admin'].includes(activeRole)&&(!data.scope||assigned.includes(ref?.id))){
-      list.append(el('p','Paylaşılan projeye özel müşteri notları da dahildir. Yalnızca bu alandaki kişilerle paylaşmak istediğin projeyi kaydet.'),
-        button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary wide'));
-      if(ref&&!data.scope)list.append(button('Ayrı proje olarak kaydet',run(()=>publish(true)),'wide'));
+      const publishBox=el('div','','team-publish');
+      const remote=data.projects.find(p=>p.id===ref?.id);
+      const conflict=ref&&remote&&remote.rev!==ref.rev;
+      publishBox.append(el('b',projectTitle(current())),el('p','Tam proje müşteri notlarını da içerir. Yalnız bu ekiple paylaşmak istediğin projeyi kaydet.'));
+      if(conflict)publishBox.append(el('p','Sunucuda daha yeni bir sürüm var. Bu sekmedeki değişiklikleri korumak için önce yedek al.','dash-warning'));
+      else publishBox.append(button(ref?'Yeni sürüm kaydet · v'+(ref.rev+1):'Aktif projeyi ekibe kaydet',run(()=>publish(false)),'primary'));
+      if(ref&&!data.scope)publishBox.append(button('Ayrı proje olarak kaydet',run(()=>publish(true))));
+      list.append(publishBox);
     }
     if(data.role==='client')list.append(el('p','Yalnızca paylaşılan sürümü görüyorsun. Değişikliklerin ekip projesine kaydedilmez.'));
     if(data.role==='author'&&!data.projects.some(p=>p.role))list.append(el('p','Kişisel metin taslaklarını kaydedebilirsin. Ekip sürümünü değiştiremezsin.'));
     if(data.role==='content'&&!data.projects.some(p=>p.role))list.append(el('p','Kapak ve bölüm metinlerini düzenleyebilirsin. Her kayıt ekipte yeni bir sürüm oluşturur.'));
-    list.append(el('h3','Ortak projeler'));
+    const tools=el('div','','team-filters'),search=el('input'),roleFilter=el('select'),sort=el('select');
+    const cards=el('div','','team-cards'),summary=el('p','','dash-summary'),rows=[];
+    summary.setAttribute('role','status');
+    search.type='search';search.placeholder='Proje veya yazar ara';search.ariaLabel=search.placeholder;
+    roleFilter.ariaLabel='Projedeki rolüm';
+    roleFilter.add(new Option('Tüm roller',''));
+    for(const role of new Set(data.projects.map(p=>p.role||data.role)))roleFilter.add(new Option(teamRoleNames[role],role));
+    sort.ariaLabel='Ortak proje sırası';
+    sort.add(new Option('Son güncellenen','recent'));sort.add(new Option('Proje adı','name'));
+    tools.append(search,roleFilter,sort);
+    list.append(el('h3','Ortak projeler'),tools,summary,cards);
+    function display(){
+      const query=search.value.trim().toLocaleLowerCase('tr');
+      const matches=rows.filter(({project,role})=>(!roleFilter.value||role===roleFilter.value)&&
+        [project.title,project.author].join(' ').toLocaleLowerCase('tr').includes(query));
+      matches.sort(({project:a},{project:b})=>sort.value==='name'?a.title.localeCompare(b.title,'tr'):new Date(b.updated)-new Date(a.updated));
+      cards.replaceChildren(...matches.map(row=>row.box));
+      summary.textContent=matches.length+' / '+rows.length+' proje';
+      if(!matches.length)cards.append(el('p',rows.length?'Bu filtrelerle eşleşen ortak proje yok.':'Bu alanda henüz erişebildiğin bir proje yok.','dash-empty'));
+    }
+    search.oninput=roleFilter.onchange=sort.onchange=display;
     for(const p of data.projects){
       const box=el('div','','tile');box.append(el('h3',p.title),el('p','v'+p.rev+(p.author?' · '+p.author:'')+' · '+new Date(p.updated).toLocaleString('tr-TR')));
       const role=p.role||data.role;
-      if(p.role)box.append(el('p','Bu projedeki rolün · '+teamRoleNames[role]));
+      box.prepend(el('span',teamRoleNames[role],'dash-current'));
+      if(ref?.id===p.id)box.append(el('p','Bu sekmede açık · v'+ref.rev+(unsaved.has(state.active)?' · Değişiklik var':'')));
       if(role==='client')box.append(button('Kopyayı aç',load(p.id,'',true),'wide'));
       else if(role==='designer')box.append(button('Görünümü düzenle',run(async()=>{
         const snapshot=await teamApi('/'+p.id+'/design');
@@ -86,8 +125,9 @@ function teamDialog(){
         if(list.isConnected&&$('dialog').open)teamTexts(p.title,snapshot);
       }),'wide'));
       if(data.role==='client')clientReview(box,p,refreshList);
-      list.append(box);
+      rows.push({project:p,role,box});
     }
+    display();
     if(teamSpace){
       list.append(button('Alan seçim ekranına dön',()=>{
         if(dirty&&!confirm('Kaydedilmemiş değişiklikler var. Sekme yenilensin mi?'))return;
@@ -100,14 +140,16 @@ function teamDialog(){
       teamKey='';dirty=false;location.reload();
     },'wide'));
   }
-  showDialog('Ekip alanı',el('p','Bu oturumda kayıt elle yapılır. Sayfayı yenilemeden önce bekleyen projeleri kaydet.'),button('Sekmedeki projeler ve JSON aktarımı',projectsDialog,'wide'),message,list);
+  container.append(message,list);
+  container.classList.add('team-content');
   if(teamKey||teamSpace)run(refreshList)();
   else{
+    list.classList.add('team-login');
+    list.append(el('h3','Ekip alanına bağlan'),el('p','Sekmedeki projeler kendiliğinden paylaşılmaz. Ortak çalışmalara erişmek için bağlan.'));
     if(document.documentElement.dataset.accounts==='yes')
       list.append(button('Ekip hesabı',accountsDialog,'primary wide'),el('p','Veya mevcut ekip anahtarınla bağlan.'));
     list.append(login,button('Bağlan',run(async()=>{
-      teamKey=login.value.trim();
-      try{await refreshList();}catch(err){teamKey='';throw err;}
+      await refreshList(login.value.trim());
     }),'wide primary'));
   }
 }

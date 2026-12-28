@@ -222,7 +222,7 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .dashboard .project:disabled{opacity:1}
 .dashboard .dash-info{padding:4px;line-height:1.55}
 .dash-info b{font-size:17px;letter-spacing:-.025em}
-.project .dash-current{float:right;font-size:11px;font-weight:650;background:var(--tint);color:var(--mark);padding:2px 7px;border-radius:4px;margin-left:6px}
+.team-cards .dash-current,.project .dash-current{float:right;font-size:11px;font-weight:650;background:var(--tint);color:var(--mark);padding:2px 7px;border-radius:4px;margin-left:6px}
 .dashboard .project-card .group{padding:4px 12px;margin:0;border-top:1px solid var(--line);flex-wrap:nowrap}
 #dialog .dashboard .group button{color:var(--mark);background:transparent;min-height:40px;overflow-wrap:anywhere}
 .dashboard .group .dash-star{font-size:21px;flex:0 0 42px}
@@ -433,3 +433,32 @@ dialog.layer-actions::backdrop{background:#11182712}
 .element-inspector .color-pair{grid-column:1/-1}
 .element-inspector .card-fields{margin-block:12px}
 .element-inspector .card-fields :invalid{outline:2px solid #b13931}
+
+/* Ekip sunucusunda ortak projeler ve yalnızca açık sekmede tutulan kopyalar */
+.team-content{overflow-wrap:anywhere}
+.team-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.team-list h3,.team-list p{margin:0}
+.team-message{font-weight:600;color:var(--mark)}
+.team-message:empty{display:none}
+.team-login,.team-publish,.team-cards .tile{padding:20px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.team-login{max-width:520px;margin:7vh auto}
+.team-login h3{font-size:24px;letter-spacing:-.03em}
+.team-publish{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.team-publish :is(b,p){width:100%}
+.team-publish b{font-size:18px}
+.team-filters{display:grid;grid-template-columns:minmax(210px,2fr) repeat(2,minmax(145px,1fr));gap:10px}
+.team-filters :is(input,select){margin:0;min-width:0;min-height:44px}
+.team-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:16px;align-items:start}
+.team-cards .tile{display:flex;flex-direction:column;align-items:stretch;min-width:0;margin:0;gap:12px}
+.team-cards .tile .dash-current{align-self:flex-start;margin:0}
+.team-cards .tile h3{font-size:20px;letter-spacing:-.02em}
+.team-cards .tile .group{margin:0}
+.team-cards .tile .group button{flex:1}
+.team-content button{min-height:42px;white-space:normal}
+@media(max-width:900px){
+  .team-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .team-filters input{grid-column:1/-1}
+  .team-content .dash-top{flex-wrap:wrap}
+  .team-login{margin:0 auto}
+  .team-publish,.team-cards .tile{padding:14px}
+}

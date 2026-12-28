@@ -316,3 +316,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P0 · Özel koleksiyon alanları
 
 - [x] Gizli koleksiyon alanlarının sınırlı kopyalara geçmesini engelle.
+
+## P1 · Ekip proje merkezi
+
+- [x] Ekip ve sekme projelerini tek merkezde göster. Gecikmiş anahtar yanıtını ve çakışan sürümü denetle.

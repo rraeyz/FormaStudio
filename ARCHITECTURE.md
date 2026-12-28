@@ -401,3 +401,7 @@ industryCatalog içindeki listings yardımcısı, ilanları standart koleksiyon 
 ## P0 · Özel koleksiyon alanları
 
 model.js içindeki stripPrivateRecords doğrulanmış kopyanın gizli satırlarını ve alanlarını çıkarır. team.mjs aynı yordamı müşteri ve tasarımcı yanıtlarında kullanır. Sunucudaki proje doğrulayıcısı 3B dosya başlıkları için atob ve TextDecoder kullanır.
+
+## P1 · Ekip proje merkezi
+
+Sunuculu Studio, projectsDialog içinden teamPanel açar. Anahtar yalnız başarılı yanıt geldiğinde hâlâ açık olan panelde etkinleşir. Sekme kopyaları açık kaydetme işlemiyle sunucuya gider. Sürüm denetiminde sunucu belirleyicidir.
