@@ -1173,3 +1173,69 @@ test('Emlak başlangıcında fiyat ve alan bilgileri bağlı ilan adresine yans�
     }
   }
 });
+
+test('Panel kartının ayrıntı adresi, görünür alanları ve site haritası yayın durumunu izler',async t=>{
+  const p=verifyProject({...fresh(3),url:'https://ornek.test/ofis/',inbox:true});
+  const b=p.pages[0].blocks[1];
+  b.recordFields=[{id:'f1',type:'text',label:'İlçe',visible:true}];
+  const {admin,url}=await launch(t,p);
+  const {createdRecord:id}=await (await admin({command:'record-create',id:b.layerId,title:'Kat'})).json();
+  const path='kart.'+id+'.html';
+  const get=()=>fetch(url+'/'+path);
+  const edit={command:'record',id,title:'Kat <1>',tag:'Satılık',body:'Ofis',values:{f1:'Beyoğlu'},published:true};
+  async function check(live){
+    const res=await get();
+    assert.equal(res.status,live?200:404);
+    const index=await (await fetch(url+'/')).text();
+    assert.equal(index.includes('href="'+path+'"'),live);
+    const map=await (await fetch(url+'/sitemap.xml')).text();
+    assert.equal(map.includes('<loc>'+p.url+path+'</loc>'),live);
+    if(!live)return;
+    assert.equal(res.headers.get('cache-control'),'no-store');
+    const html=await res.text();
+    assert.ok(html.includes('<link rel="canonical" href="'+p.url+path+'">'));
+    assert.match(html,/<h1>Kat &lt;1&gt;<\/h1>/);
+    assert.match(html,/<dd>Beyoğlu<\/dd>/);
+    assert.match(html,/<p>Kat planı<\/p><p>&lt;özel&gt;<\/p>/);
+    assert.doesNotMatch(html,/<özel>/);
+  }
+  for(const recordBody of [false,null,'x'.repeat(20001)])
+    assert.equal((await admin({...edit,revision:0,recordBody})).status,422);
+  const save=async(revision,fields)=>assert.equal((await admin({...edit,revision,...fields})).status,200);
+  await save(0,{});
+  await check(false);
+  await save(1,{recordBody:'Kat planı\n\n<özel>',published:false});
+  await check(false);
+  await save(2,{});
+  await check(true);
+  await save(3,{published:false});
+  await check(false);
+  await save(4,{});
+  await check(true);
+  await save(5,{recordBody:'  '});
+  await check(false);
+});
+
+test('Eski panel kartları ayrıntı alanı eklenirken aynı kimlik, metin ve sürümle korunur',async()=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const db=new DatabaseSync(':memory:');
+  const init=runInNewContext(source+'\n;siteRecords',{URL,TextEncoder,Blob,atob,structuredClone});
+  const rows=[{id:'l1',collection:'l2',kind:'features',section:'Ofisler',back:'index.html#part-1',fields:[]}];
+  try{
+    db.exec(`CREATE TABLE site_cards(id INTEGER PRIMARY KEY,collection TEXT NOT NULL,title TEXT NOT NULL,tag TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',published INTEGER NOT NULL DEFAULT 0);
+      INSERT INTO site_cards VALUES(42,'l2','Çatı','Yeni','Teras',1);
+      CREATE TABLE site_records(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,changes TEXT NOT NULL);
+      INSERT INTO site_records VALUES('d42',7,'{}')`);
+    for(let i=0;i<2;i++){
+      const records=init(db,rows,{brand:'Örnek',url:'',color:'#222222'});
+      const card=records.list()[1];
+      assert.equal(card.id,'d42');
+      assert.equal(card.revision,7);
+      assert.equal(card.title,'Çatı');
+      assert.equal(card.body,'Teras');
+      assert.equal(card.recordBody,'');
+      assert.equal(card.published,1);
+      assert.equal(records.page('kart.d42.html'),null);
+    }
+  }finally{db.close();}
+});

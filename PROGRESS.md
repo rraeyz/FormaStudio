@@ -556,3 +556,7 @@ model.js, team.mjs, tests/accounts.py, tests/team.mjs, tests/workspace.mjs ve da
 ## P1 · Ekip proje merkezi
 
 dashboard.js, team.js, studio.css ve CI güncellendi. tests/team_center.py ve accounts.py üç tarayıcıda, dashboard.py ve browser.py Chromium’da geçti. 474 Node testi geçti. Tek dosya ve AVIF paketi yenilendi. Ekipte kayıt elle yapılır. Sırada service.js ve export.js ile panel kartları için yayıma bağlı ayrıntı adresleri ve site haritası var.
+
+## P4 · Panelden ayrıntı sayfası
+
+export.js ve service.js içinde aynı ayrıntı şablonu yeniden kullanıldı. tests/commerce.mjs ve tests/site_records.py güncellendi. 476 Node testi ve üç tarayıcı geçti. Standart ve AVIF sürümleri üretildi. Sunucudaki metinler site veritabanındadır. Sırada oda takviminde gecelik bakım kapasitesi ve mevcut rezervasyonların korunması var.

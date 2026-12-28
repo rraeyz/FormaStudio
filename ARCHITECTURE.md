@@ -405,3 +405,7 @@ model.js içindeki stripPrivateRecords doğrulanmış kopyanın gizli satırlar�
 ## P1 · Ekip proje merkezi
 
 Sunuculu Studio, projectsDialog içinden teamPanel açar. Anahtar yalnız başarılı yanıt geldiğinde hâlâ açık olan panelde etkinleşir. Sekme kopyaları açık kaydetme işlemiyle sunucuya gider. Sürüm denetiminde sunucu belirleyicidir.
+
+## P4 · Panelden ayrıntı sayfası
+
+site_cards.recordBody boş metin varsayımıyla açılışta eklenir. kart.dN.html yalnız yayın açık, kaynak koleksiyon mevcut ve metin doluysa articleDocument ile oluşturulur. Liste, site haritası ve ayrıntı aynı veriyi okur. Ayrıntılar önbelleğe alınmaz.

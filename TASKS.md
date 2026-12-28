@@ -320,3 +320,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P1 · Ekip proje merkezi
 
 - [x] Ekip ve sekme projelerini tek merkezde göster. Gecikmiş anahtar yanıtını ve çakışan sürümü denetle.
+
+## P4 · Panelden ayrıntı sayfası
+
+- [x] Paneldeki yeni kart için isteğe bağlı sayfa ve arama motoru bağlantılarını yayınla eşleştir.

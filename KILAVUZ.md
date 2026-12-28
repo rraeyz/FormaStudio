@@ -824,3 +824,7 @@ Müşteri paylaşımı ve tasarımcı görünümü yalnızca görünen koleksiyo
 ## P1 · Ekip proje merkezi
 
 Ekip ekranında **Bu sekme** ile yerel kopyalara, **Ekip alanı** ile sunucu kayıtlarına geç. Tam proje özel müşteri notlarını içerir. Kaydetmeden önce doğru ekibi seç. Çakışma görürsen **Yedeklere git** ile çalışmanı indir ve güncel sürümü aç. Sekmeyi yenilemek kaydedilmemiş çalışmayı siler.
+
+## P4 · Panelden ayrıntı sayfası
+
+Sunuculu site panelinde **Koleksiyon kayıtları** altında panelden eklediğin kartı seç. **Ayrıntı metni** alanını doldurup **Kartı yayımla** düğmesine bas. Boş satır yeni paragraf oluşturur. **Ayrıntı sayfasını aç** ile incele. Metni silip yayımlarsan kart listede kalır ve ayrıntı adresi kapanır. Yayından kaldırdığında ikisi de gizlenir.

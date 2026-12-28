@@ -604,3 +604,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P1 · Ekip proje merkezi
 
 `node --test test.mjs tests/*.mjs` 474/474 geçti. `tests/team_center.py` dokuz genişlikte ve `tests/accounts.py` Chromium, Firefox ve WebKit’te geçti. `tests/dashboard.py` ve `tests/browser.py` Chromium’da geçti. [Telefon](docs/ekip-390.png) ve [masaüstü](docs/ekip-1440.png) görünümleri incelendi.
+
+## P4 · Panelden ayrıntı sayfası
+
+`node --test test.mjs tests/*.mjs` 476/476 geçti. Eski tablo üzerinde iki açılış, alan doğrulama, HTML kaçışı, 404 ve site haritası sınandı. `tests/site_records.py` Chromium, Firefox ve WebKit’te dokuz genişlikte geçti. [390 piksel](docs/ayrinti-390.png) ve [1024 piksel](docs/ayrinti-1024.png) incelendi. Önceki ekip merkezi sürümünde Chromium `tests/layouts.py` 792 kontrolde sıfır hata verdi.

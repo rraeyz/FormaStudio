@@ -107,6 +107,8 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
         expect(panel.locator("#cardTitle")).to_have_value("Çatı ofisi")
         panel.locator("#cardTag").fill("Yeni")
         panel.locator("#cardBody").fill("Ayrı giriş ve teras.")
+        detail="Vapur iskelesine yürüyerek altı dakika.\n\nTeras yalnızca bu kata ait."
+        panel.locator("#cardDetail").fill(detail)
         panel.get_by_label("Mahalle",exact=True).fill("Osmanağa")
         panel.get_by_label("Toplantı odası",exact=True).fill("3")
         panel.locator("#recordDraft").click()
@@ -125,11 +127,27 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
                 assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
             if os.getenv("FORMA_CAPTURE") and width in (390,1024):
                 public.locator("#part-1").screenshot(path=f"/tmp/kart-{width}.png")
+        expect(panel.locator("#cardLink")).to_be_visible()
+        public.get_by_role("link",name="Çatı ofisi ayrıntıları").click()
+        target=public.url
+        expect(public.locator("h1")).to_have_text("Çatı ofisi")
+        expect(public.locator("article")).to_contain_text("Vapur iskelesine")
+        expect(public.locator("dl")).to_contain_text("Osmanağa")
+        for width in (320,360,390,430,768,1024,1280,1440,1920):
+            public.set_viewport_size({"width":width,"height":900})
+            assert public.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+            if os.getenv("FORMA_CAPTURE") and width in (390,1024):
+                public.screenshot(path=f"/tmp/ayrinti-{width}.png",full_page=True)
+        public.get_by_text("Listeye dön",exact=True).click()
+        expect(public.locator("#part-1")).to_be_visible()
+        assert public.url.endswith("index.html#part-1")
         page.once("dialog",lambda d:d.accept())
         panel.locator("#recordDraft").click()
         expect(panel.get_by_role("status")).to_have_text("Taslak kaydedildi.")
         public.reload()
         expect(public.locator("#part-1")).not_to_contain_text("Çatı ofisi")
+        expect(panel.locator("#cardLink")).to_be_hidden()
+        assert public.request.get(target).status==404
         proc.terminate()
         proc.wait(timeout=8)
         proc=subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
@@ -143,6 +161,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
         panel.locator("#recordPicker").select_option(index=2)
         expect(panel.locator("#cardTitle")).to_have_value("Çatı ofisi")
         expect(panel.get_by_label("Toplantı odası",exact=True)).to_have_value("3")
+        expect(panel.locator("#cardDetail")).to_have_value(detail)
         assert not errors,errors
     finally:
         proc.terminate()

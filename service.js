@@ -478,24 +478,26 @@ function roomCalendar(db,config){
   return {check,get:ref=>read.get(ref),save:(ref,data)=>add.run(ref,data.arrival,data.departure,data.guests)};
 }
 
-function siteRecords(db,rows){
+function siteRecords(db,rows,style){
   db.exec('CREATE TABLE IF NOT EXISTS site_records(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,changes TEXT NOT NULL)');
   const base=new Map(rows.map(row=>[row.id,row]));
   const read=db.prepare('SELECT revision,changes FROM site_records WHERE id=?');
   const write=db.prepare('INSERT INTO site_records VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,changes=excluded.changes');
   db.exec('CREATE TABLE IF NOT EXISTS site_schemas(collection TEXT PRIMARY KEY,revision INTEGER NOT NULL,fields TEXT NOT NULL)');
   db.exec("CREATE TABLE IF NOT EXISTS site_cards(id INTEGER PRIMARY KEY,collection TEXT NOT NULL,title TEXT NOT NULL,tag TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',published INTEGER NOT NULL DEFAULT 0)");
+  if(!db.prepare('PRAGMA table_info(site_cards)').all().some(col=>col.name==='recordBody'))
+    db.exec("ALTER TABLE site_cards ADD COLUMN recordBody TEXT NOT NULL DEFAULT ''");
   const hosts=new Map(rows.map(row=>[row.collection,row]));
   const cards=db.prepare('SELECT * FROM site_cards ORDER BY id');
   const find=db.prepare('SELECT * FROM site_cards WHERE id=?');
   const insert=db.prepare('INSERT INTO site_cards(collection,title) VALUES(?,?)');
-  const edit=db.prepare('UPDATE site_cards SET title=?,tag=?,body=?,published=? WHERE id=?');
+  const edit=db.prepare('UPDATE site_cards SET title=?,tag=?,body=?,recordBody=?,published=? WHERE id=?');
   const supported=row=>!['tabs','modal','drawer','newsletter'].includes(row.kind);
   function asRow(card){
     const host=hosts.get(card?.collection);
     if(!host||!supported(host))return null;
-    const {collection,kind,section}=host;
-    return {...card,id:'d'+card.id,created:true,collection,kind,section,fields:host.fields.map(f=>({...f,value:''}))};
+    const {collection,kind,section,back}=host;
+    return {...card,id:'d'+card.id,created:true,collection,kind,section,back,detail:card.recordBody?'kart.d'+card.id+'.html':'',fields:host.fields.map(f=>({...f,value:''}))};
   }
   function create({id,title}){
     const host=hosts.get(id);
@@ -560,17 +562,33 @@ function siteRecords(db,rows){
       }
     }
     if(row.created){
-      const {title,tag,body,published}=payload;
+      const {title,tag,body,published,recordBody=row.recordBody}=payload;
       if(reset||typeof title!=='string'||!title.trim()||title.length>160||typeof tag!=='string'||tag.length>120||
-        typeof body!=='string'||body.length>2000||typeof published!=='boolean')return [422,{error:'Başlığı ve kart bilgilerini kontrol et.'}];
-      edit.run(title.trim(),tag.trim(),body.trim(),Number(published),id.slice(1));
+        typeof recordBody!=='string'||recordBody.length>20000||typeof body!=='string'||body.length>2000||typeof published!=='boolean')return [422,{error:'Başlığı ve kart bilgilerini kontrol et.'}];
+      edit.run(title.trim(),tag.trim(),body.trim(),recordBody.trim(),Number(published),id.slice(1));
     }
     write.run(id,revision+1,JSON.stringify(changes));
   }
   const details=new Map(rows.filter(row=>row.detail).map(row=>[row.detail,row]));
-  const facts=row=>recordFacts(current(row).fields.filter(field=>!field.hidden&&field.value.trim()));
+  const visibleFields=row=>current(row).fields.filter(field=>!field.hidden&&field.value.trim());
+  const facts=row=>recordFacts(visibleFields(row));
+  function page(path){
+    const match=/^kart\.d([1-9]\d{0,9})\.html$/.exec(path);
+    if(!match)return null;
+    const row=asRow(find.get(match[1]));
+    if(!row?.published||row.detail!==path)return null;
+    return articleDocument(style,{row,path,section:row.section,back:row.back,record:true,facts:visibleFields(row)});
+  }
+  const links=db.prepare("SELECT id,collection FROM site_cards WHERE published=1 AND recordBody<>'' ORDER BY id");
+  function sitemap(content){
+    const base=baseURL(style);
+    if(!base)return content;
+    const urls=links.all().filter(asRow).map(({id})=>'<url><loc>'+esc(base)+'kart.d'+id+'.html</loc></url>');
+    return urls.length?content.toString().replace('</urlset>',()=>urls.join('\n')+'\n</urlset>'):content;
+  }
   function cardHTML(row){
-    const title=esc(row.title),tag=esc(row.tag),body=esc(row.body),data=facts(row);
+    const title=esc(row.title),tag=esc(row.tag),body=esc(row.body);
+    const data=facts(row)+(row.detail?'<a class="record-more" href="'+row.detail+'" aria-label="'+title+' ayrıntıları">Ayrıntıları incele →</a>':'');
     const head='<h3>'+title+'</h3><p>'+body+'</p>'+data;
     const small='<small>'+tag+'</small>';
     switch(row.kind){
@@ -598,7 +616,7 @@ function siteRecords(db,rows){
     }).replace(/<template data-collection="(l\d+)"><\/template>/g,(_,id)=>
       published.all(id).map(asRow).filter(Boolean).map(cardHTML).join(''));
   }
-  return {list:()=>rows.concat(cards.all().map(asRow).filter(Boolean)).map(current),create,update,render,details};
+  return {list:()=>rows.concat(cards.all().map(asRow).filter(Boolean)).map(current),create,update,render,details,page,sitemap};
 }
 
 const recordsHTML=`<details id="collectionPanel" hidden><summary>Koleksiyon kayıtları</summary>
@@ -607,7 +625,10 @@ const recordsHTML=`<details id="collectionPanel" hidden><summary>Koleksiyon kay�
 <form id="editRecord">
 <div id="recordMeta" hidden><label>Kart başlığı<input id="cardTitle" maxlength="160"></label>
 <label>Kart etiketi<input id="cardTag" maxlength="120"></label>
-<label>Kart açıklaması<textarea id="cardBody" maxlength="2000"></textarea></label></div>
+<label>Kart açıklaması<textarea id="cardBody" maxlength="2000"></textarea></label>
+<label>Ayrıntı metni (isteğe bağlı)<textarea id="cardDetail" maxlength="20000" rows="6" aria-describedby="detailHint"></textarea></label>
+<p id="detailHint">Metin girip kartı yayımladığında ayrı bir sayfa açılır. Metni silip yeniden yayımlarsan adres kapanır.</p>
+<a id="cardLink" target="_blank" rel="noopener" hidden>Ayrıntı sayfasını aç ↗</a></div>
 <div id="recordFields"></div><button id="recordSubmit">Alanları yayımla</button>
 <button id="recordDraft" type="button" hidden>Taslağı kaydet</button>
 <button type="button" id="recordReload">Güncel değerleri yükle</button>
@@ -665,6 +686,10 @@ function collectionPanelUI(rows,posted,refresh){
     $('cardTitle').value=row.created?row.title:'';
     $('cardTag').value=row.tag||'';
     $('cardBody').value=row.body||'';
+    $('cardDetail').value=row.recordBody||'';
+    $('cardLink').hidden=!(row.created&&row.published&&row.detail);
+    if($('cardLink').hidden)$('cardLink').removeAttribute('href');
+    else $('cardLink').href=row.detail;
     $('recordSubmit').textContent=row.created?'Kartı yayımla':'Alanları yayımla';
     $('recordDraft').textContent=row.published?'Yayından kaldır ve kaydet':'Taslağı kaydet';
     $('recordFields').replaceChildren(...row.fields.map(field=>{
@@ -703,7 +728,7 @@ function collectionPanelUI(rows,posted,refresh){
   };
   function submit(published){
     if(!form.reportValidity())return;
-    const meta=selected().created?{published,title:$('cardTitle').value,tag:$('cardTag').value,body:$('cardBody').value}:{};
+    const meta=selected().created?{published,title:$('cardTitle').value,tag:$('cardTag').value,body:$('cardBody').value,recordBody:$('cardDetail').value}:{};
     refresh({...command(),...meta,values:Object.fromEntries(new FormData(form))});
   }
   form.onsubmit=e=>{e.preventDefault();submit(true);};
@@ -1473,7 +1498,7 @@ async function runService(){
   const library=mediaStore(db,await import('node:zlib'),(await import('node:crypto')).createHash,config.media||[]);
   const descriptions=config.descriptions?.length?productDescriptions(db,config.descriptions,library,config,products,campaignSkus):null;
   const stays=config.lodging?roomCalendar(db,config):null;
-  const collections=config.records?.length?siteRecords(db,config.records):null;
+  const collections=config.records?.length?siteRecords(db,config.records,config.blogStyle):null;
   const sitePages=publishedPages(db,config.sitePages||[],config.mediaBase,library);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
   const [, ,command,id]=process.argv;
@@ -1853,6 +1878,11 @@ async function runService(){
           res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-cache'});
           return res.end(bytes);
         }
+        const detail=collections?.page(path);
+        if(detail){
+          res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+          return res.end(detail);
+        }
         const standalone=sitePages.extra(path);
         if(standalone?!sitePages.live(path):!allowed.has(path)&&!blog?.posts.has(path))return json(404,{error:'Bulunamadı.'});
         const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',avif:'image/avif',xml:'application/xml',txt:'text/plain'};
@@ -1878,7 +1908,10 @@ async function runService(){
           res.setHeader('Cache-Control','no-store');
           content=descriptions.visitorScript(content);
         }
-        if(path==='sitemap.xml')content=sitePages.sitemap(content);
+        if(path==='sitemap.xml'){
+          content=sitePages.sitemap(content);
+          if(collections)content=collections.sitemap(content);
+        }
         if(dynamic||sitePages.has(path)||path==='sitemap.xml')res.setHeader('Cache-Control','no-store');
         res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(content);
       }
@@ -5032,6 +5065,7 @@ function serverEntries(project){
   const output=settings.lodging?{...p,effects:{...p.effects,stay:false}}:p;
   const posts=[],records=[],assets=new Map(),site=siteEntries(output,posts,assets,records);
   if(records.length)config.records=records;
+  if(records.length||posts.length)config.blogStyle={brand:p.brand,font:p.font,color:p.color,url:p.url};
   config.mediaBase=baseURL(p);
   config.media=[...assets.values()].map(path=>({path,bytes:site.get(path).length}));
   config.sitePages=p.pages.map((q,i)=>({
@@ -5142,12 +5176,11 @@ function serverEntries(project){
   if(posts.length){
     config.posts=posts;
     config.blogPages=[...new Set(posts.map(item=>item.back.split('#')[0]))];
-    config.blogStyle={brand:p.brand,font:p.font,color:p.color,url:p.url};
     entries.set('config.json',JSON.stringify(config,null,2));
     blogSource=[allocateFile,articleFields,postDetails,baseURL,recordFacts,recordText,articleDocument,publishedCard,blogService].map(f=>f.toString()).join('\n')+'\n';
   }
   const descriptionSource=config.descriptions?productDetailsHTML.toString()+'\n'+productDescriptions.toString()+'\n':'';
-  const recordsSource=records.length?[...(posts.length?[]:[recordFacts]),recordData,siteRecords].map(f=>f.toString()).join('\n')+'\n':'';
+  const recordsSource=records.length?[...(posts.length?[]:[baseURL,recordFacts,recordText,articleDocument]),recordData,siteRecords].map(f=>f.toString()).join('\n')+'\n':'';
   entries.set('server.mjs',(settings.lodging?roomCalendar.toString()+'\n':'')+recordsSource+descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app

@@ -298,3 +298,7 @@ Kopya gizliliği doğrulandı. Yetkili tam proje sürümleri ve yedeklerde özg�
 ## P1 · Ekip proje merkezi
 
 Doğrulandı · Ekip anahtarı, okuyucu ve editör görünümü, proje arama, filtre, sıralama, geçmiş, yedek odağı ve sürüm çakışması. Çevrimdışı sürümde ekip bağlantısı gösterilmez.
+
+## P4 · Panelden ayrıntı sayfası
+
+Doğrulandı · Panelde yeni kartlara ayrıntı metni ekleme, sabit adres, taslağa alma, tekrar yayımlama, adresi kapatma ve SQLite geçişi. HTTPS site adresi varsa kanonik adres ve site haritası üretilir.

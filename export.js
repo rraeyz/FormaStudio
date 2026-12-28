@@ -85,7 +85,7 @@ function siteEntries(project,posts,assets=new Map(),records){
   const articles=articleFiles(p,files,true);
   if(records){
     articles.recordKeys=new Map();
-    for(const page of p.pages)for(const block of page.blocks){
+    for(const [i,page] of p.pages.entries())for(const [j,block] of page.blocks.entries()){
       if(!supportsRecordPage(block.kind)||block.recordSource)continue;
       const schema=recordSchema(block).filter(field=>field.visible);
       if(!schema.length)continue;
@@ -96,7 +96,7 @@ function siteEntries(project,posts,assets=new Map(),records){
         const detail=articles.get(row);
         if(detail)detail.recordId=id;
         const fields=schema.map(({id,label,type})=>({id,label,type,value:row.recordValues?.[id]||''}));
-        records.push({id,collection:block.layerId,kind:block.kind,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
+        records.push({id,back:files[i]+'#part-'+j,collection:block.layerId,kind:block.kind,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
       }
     }
   }

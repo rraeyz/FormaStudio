@@ -378,3 +378,7 @@ Müşteri, tasarımcı ve şablon kopyalarından gizli alan adları ve değerler
 ## P1 · Ekip proje merkezi
 
 Sekme çalışmaları ve ekip sürümleri aynı merkezde. Kaydedilmemiş değişiklikler ve sunucudaki yeni sürüm görünür. Ortak projeler başlığa, yazara ve role göre bulunabilir.
+
+## P4 · Panelden ayrıntı sayfası
+
+Panelde oluşturulan koleksiyon kartları için isteğe bağlı ayrıntı sayfası, listeye dönüş ve site haritası bağlantısı eklendi.
