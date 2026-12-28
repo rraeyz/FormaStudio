@@ -823,3 +823,18 @@ test('Pencere ve çekmece betiği yalnızca görünür kartlı çıktılara kat�
   assert.ok(!siteEntries(p).has('panels.js'));
   assert.ok(!render(p).includes('Tornada ilk gün'));
 });
+
+test('Geniş menü açık tercih gerektirir ve diğer sayfalardaki bölüm hedeflerini taşır',()=>{
+  const p=fresh(7);
+  p.pages.push(newPage('Çizimler','features'));
+  p.pages[1].blocks[1].title='Soru & yanıt <kaynak>';
+  assert.equal(verifyProject({...p,megaMenu:'true'}).megaMenu,undefined);
+  assert.equal(verifyProject({...p,menuLimit:600,megaMenu:true}).megaMenu,undefined);
+  const q=verifyProject({...p,megaMenu:true});
+  assert.equal(q.megaMenu,true);
+  const entries=siteEntries(q);
+  assert.match(entries.get('index.html'),/class="jump-menu mega-menu"/);
+  assert.match(entries.get('index.html'),/Soru &amp; yanıt &lt;kaynak&gt;/);
+  assert.doesNotMatch(render(q,0,true),/Soru &amp; yanıt/);
+  assert.match(entries.get('experience.js'),/menu-column/);
+});

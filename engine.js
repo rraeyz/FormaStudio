@@ -275,8 +275,11 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
-  const links=`<nav${opts.menuLimit?' id="site-navigation" aria-label="Ana menü"':''}>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
-  const navigation=opts.menuLimit?`<button hidden type="button" class="nav-trigger" aria-controls="site-navigation" aria-expanded="false" data-menu-limit="${opts.menuLimit}"><span aria-hidden="true"></span>Menü</button>${links}`:flags.menu?`<details class="jump-menu"><summary>Menü</summary>${links}</details>`:links;
+  const outline=opts.megaMenu&&multi?p.pages.map((page,i)=>[files[i],page.blocks.flatMap((block,j)=>
+    ['intro','contact'].includes(block.kind)||!block.title.trim()?[]:[['part-'+j,block.title]])]):[];
+  const mega=opts.megaMenu?' aria-label="Ana menü" data-outline="'+esc(JSON.stringify(outline))+'"':'';
+  const links=`<nav${mega}${opts.menuLimit?' id="site-navigation" aria-label="Ana menü"':''}>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
+  const navigation=opts.menuLimit?`<button hidden type="button" class="nav-trigger" aria-controls="site-navigation" aria-expanded="false" data-menu-limit="${opts.menuLimit}"><span aria-hidden="true"></span>Menü</button>${links}`:flags.menu?`<details class="jump-menu${opts.megaMenu?' mega-menu':''}"><summary>Menü</summary>${links}</details>`:links;
   const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
   const inquiry=flags.stay&&validEmail(p.contact)&&runtime!=='off'?`<form class="stay" data-email="${esc(p.contact)}">
     <h3>Konaklama talebi</h3>
@@ -629,6 +632,17 @@ ${q.blocks.map((b,i)=>{
   return pad(`min-width:${phone+1}px) and (max-width:${tablet}px`,tabletPad)+pad(`max-width:${phone}px`,phonePad)
     +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+section+copy+links+action+tag+visual+css;
 }).join('')}
+${opts.megaMenu?`
+header .mega-menu{min-width:0;max-width:100%;margin-inline-start:auto}
+header .mega-menu summary{display:list-item;width:fit-content;margin-inline-start:auto;min-height:44px;padding:11px 18px;border:1px solid currentColor;border-radius:6px;font:600 15px/1.4 system-ui}
+header .mega-menu[open]{flex-basis:100%;width:100%}
+header .mega-menu[open] nav{display:grid;width:100%;max-height:65vh;overflow:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:start;gap:18px 28px;padding-block:12px}
+header .mega-menu .menu-column{display:grid;min-width:0;border-top:1px solid currentColor;padding-top:8px}
+header .mega-menu nav a{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;line-height:1.4;letter-spacing:normal;padding:10px 6px;min-height:42px;border:none;border-radius:0}
+header .mega-menu nav a:first-child{font-size:18px;font-weight:700}
+header .mega-menu nav a[aria-current]{text-decoration:underline;text-underline-offset:5px}
+header .mega-menu :is(summary,a):focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+`:''}
 ${opts.menuLimit?`
 header .nav-trigger[hidden],header #site-navigation[hidden]{display:none!important}
 header .nav-trigger{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:9px 14px;border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px;font:600 15px/1.3 system-ui;cursor:pointer}

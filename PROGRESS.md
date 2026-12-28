@@ -508,3 +508,7 @@ model.js, engine.js, editor.js, studio.css, tests/site.mjs, tests/section_styles
 ## P3 · Ayrıntı penceresi ve yan çekmece
 
 model.js, editor.js, engine.js, experience.js, export.js, tests/site.mjs, tests/commerce.mjs, tests/panels.py, iş akışı, belgeler, ekran görüntüleri ve paketler güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (461 geçti) ve tests/panels.py üç tarayıcıda başarılı. Betik yalnız görünür kartlar için paketlenir. Bazı eski tarayıcılarda korumalı önizleme metni doğrudan gösterir. Sonraki adım çok sayfalı sitelerde bölümlere ayrılmış, klavyeyle gezilebilir geniş menü seçeneği.
+
+## P3 · Geniş menü
+
+model.js, editor.js, engine.js, experience.js, tests/navigation.py, tests/site.mjs, tests/commerce.mjs, belgeler, görüntüler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (463 geçti), tests/navigation.py üç tarayıcıda başarılı. Tek sayfada ilk beş uygun karta kısayol verilir. Sonraki adım bülten kayıt ve ayrılma talebi bileşenini çevrimdışı e-posta taslağı ve sunuculu mesaj kutusuyla bağlamak.

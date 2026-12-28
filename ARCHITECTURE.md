@@ -353,3 +353,7 @@ model.js içinde styling, kapak üst yazısı için tagStyle, görsel için visu
 ## Ayrıntı pencereleri
 
 modal ve drawer mevcut satır modelini kullanır. Metin önce normal makale içinde oluşturulur. mountPanels yalnız desteklenen tarayıcılarda düğme ve yerleşik dialog ekler. Korumalı önizleme çerçevesinde olay dinleyicileri çalışmadığında yerleşik commandfor komutları kullanılır. Bu komutlar yoksa metin açık kalır. Görünür kartı olan sayfalarda tek HTML içine kod gömülür, diğer yayın paketlerine panels.js eklenir.
+
+## Geniş menü
+
+megaMenu seçeneği visualOptions ile doğrulanır. Aynı anda bir mobil menü sınırı verilirse sınır önceliklidir. Ana bağlantılar HTML olarak sunulur. mountNavigation görünür bağlantıları gruplar ve çok sayfalı çıktıda bölüm adreslerini data-outline alanından okur. Sunucu paneli sayfa sırası ve başlığını güncelleyebilir.

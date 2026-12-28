@@ -977,3 +977,17 @@ test('Sunuculu site ayrıntı pencerelerini bağımsız betikle sunar',async t=>
   assert.match(script.headers.get('content-type'),/javascript/);
   assert.match(await script.text(),/showModal/);
 });
+
+test('Geniş menü sunucu panelindeki görünürlük ve sayfa adı değişikliklerini izler',async t=>{
+  const p=shop();
+  p.megaMenu=true;
+  p.pages.push({...fresh(1).pages[0],slug:'atolye',name:'Atölye'});
+  const {admin,url}=await launch(t,p);
+  const [,page]=(await (await admin()).json()).sitePages;
+  const nav=async()=> (await (await fetch(url)).text()).match(/<nav[^>]*data-outline="[^"]*"[^>]*>(.*?)<\/nav>/s)[1];
+  assert.equal((await admin({...page,command:'page',name:'Ziyaret'})).status,200);
+  assert.ok((await nav()).includes('>Ziyaret</a>'));
+  assert.equal((await admin({...page,command:'page',revision:1,visible:false})).status,200);
+  assert.ok(!(await nav()).includes('href="atolye.html"'));
+  assert.ok((await nav()).includes('id="cart-count"'));
+});

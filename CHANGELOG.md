@@ -334,3 +334,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Kapak üst yazısı, görseli, açıklaması, adres ve iletişim bağlantıları için ekran aralığına göre bağımsız biçim ayarları eklendi.
 
 - Bileşen kütüphanesine klavye destekli ayrıntı penceresi ve yan çekmece eklendi.
+
+- Geniş menü ile sayfa ve bölüm başlıkları gruplandırılabilir. Tek sayfalı sitelerde uygun kartlara kısayollar eklenir.

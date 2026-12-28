@@ -544,3 +544,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ## Ayrıntı penceresi ve yan çekmece
 
 `node --test test.mjs tests/*.mjs` ile 461 test geçti. tests/panels.py Chromium, Firefox ve WebKit üzerinde geçti. Kütüphane, önizleme, geri alma, yineleme, kaydetme, yenileme, Enter, Esc, kapat düğmesi, odak dönüşü, dokuz genişlik ve JavaScript kapalıyken içeriğin okunması denetlendi. WebKit korumalı tuvalinde yerleşik açma ve kapatma komutlarıyla sorun giderildi. 1280 ve 390 piksel görüntüleri incelendi.
+
+## Geniş menü
+
+`node --test test.mjs tests/*.mjs` ile 463 test geçti. tests/navigation.py Chromium, Firefox ve WebKit üzerinde geçti. İlk örnek yalnız kapak ve iletişim içerdiği için testte hedef bölüm yoktu. Hizmetler bölümü eklenen örnekte ZIP ve kaynak paketinden ikinci sayfanın bölümüne geçiş doğrulandı. Tek HTML, JavaScript kapalı ana bağlantılar, klavye, dokuz genişlik ve 390 ile 1280 piksel görüntüleri kontrol edildi. Sunucu testinde sayfa etiketi ve görünürlüğü güncellenirken sepet bağlantısı korundu.

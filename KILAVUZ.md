@@ -413,6 +413,12 @@ Menü düğmesinde Enter veya boşluk tuşuyla bağlantıları aç. Tab ile bağ
 
 [Telefonda açık menü ve klavye odağı](docs/mobil-menu.png)
 
+### Geniş menü
+
+**Tasarım → Menü davranışı → Geniş menü** seçildiğinde her sayfanın altında bölüm başlıkları listelenir. Tek sayfalı çıktıda bölümün ilk beş uygun kartına kısayol eklenir. Arama, varyant ve sekmelerde gizlenebilen kartlara doğrudan bağlantı verilmez. JavaScript kapalıysa ana bağlantılar kullanılabilir.
+
+[Bilgisayar görünümü](docs/genis-menu-1280.png) · [Telefon görünümü](docs/genis-menu-390.png)
+
 ### Siteye yönetici davet etme
 
 Parolalı site sahibi olarak `/panel.html` sayfasında **Yönetici hesapları** bölümünü aç. Önce **Hesap rolü** alanından gereken en dar yetkiyi seç. Adı ve e-posta adresini girip **Davet bağlantısı oluştur** düğmesine bas. Bağlantıyı güvenli bir kanaldan yalnızca ilgili kişiye ilet ve gizle. Sistem e-posta göndermez. Yerel kurulum bağlantısı aynı bilgisayarda açılır. Davet edilen kişi 15 dakika içinde bağlantıyı bir kez kullanarak kendi parolasını belirler ve giriş yapar.

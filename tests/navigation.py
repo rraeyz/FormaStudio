@@ -91,6 +91,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
     click("+ Sayfa ekle")
     name = page.get_by_role("textbox",name="Sayfa adı",exact=True)
     name.fill("Program")
+    page.get_by_role("combobox",name="Başlangıç içeriği").select_option("features")
     name.press("Enter")
     click("Dışa aktar ↓")
     for action in ["Tüm site · ZIP indir","Kaynak paketi · ZIP indir"]:
@@ -165,5 +166,48 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
         finally:
             server.terminate()
             server.wait()
+    page.keyboard.press("Escape")
+    click("Tasarım")
+    behavior.select_option("mega")
+    page.wait_for_function("!dirty && !saving")
+    page.reload()
+    click("Tasarım")
+    expect(behavior).to_have_value("mega")
+    frame.locator(".mega-menu summary").click()
+    expect(frame.locator(".mega-menu .menu-column").first).to_be_visible()
+    click("Dışa aktar ↓")
+    for action in ("Bu sayfa · HTML indir","Tüm site · ZIP indir","Kaynak paketi · ZIP indir"):
+        with page.expect_download() as package:
+            click(action)
+        if "HTML" in action:
+            package.value.save_as(Path(tmp)/"mega.html")
+            output.goto(site+"mega.html")
+        else:
+            with ZipFile(package.value.path()) as archive:
+                archive.extractall(tmp)
+            output.goto(site+"index.html")
+        summary=output.locator(".mega-menu summary")
+        summary.press("Enter")
+        menu=output.locator(".mega-menu nav")
+        expect(menu.locator(".menu-column").first).to_be_visible()
+        for width in [320,360,390,430,768,1024,1280,1440,1920]:
+            output.set_viewport_size({"width":width,"height":850})
+            assert menu.evaluate("n=>n.scrollWidth<=n.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1"),width
+            if os.getenv("FORMA_CAPTURE") and width in (390,1280) and action.startswith("Tüm"):
+                output.screenshot(path=f"/tmp/genis-menu-{width}.png")
+        menu.locator("a").first.press("Escape")
+        expect(menu).to_be_hidden()
+        expect(summary).to_be_focused()
+        summary.press("Space")
+        if "HTML" in action:
+            menu.locator("a").first.press("Enter")
+            expect(output.locator("#part-1")).to_be_focused()
+        else:
+            menu.locator('a[href="program.html#part-1"]').press("Enter")
+            expect(output).to_have_url(site+"program.html#part-1")
+            expect(output.locator("#part-1")).to_be_visible()
+    plain.goto(site+"index.html")
+    plain.locator(".mega-menu summary").click()
+    expect(plain.locator('.mega-menu a[href="program.html"]')).to_be_visible()
     assert not errors,errors
     browser.close()

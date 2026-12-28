@@ -259,8 +259,12 @@ function refresh(sync=true,reset=false){
           const href=link.getAttribute('href');
           if(href.startsWith('#'))doc.getElementById(href.slice(1))?.scrollIntoView();
           else{
-            const target=fileNames(p).indexOf(href);
-            if(target>=0)openPage(target);
+            const [path,anchor]=href.split('#');
+            const target=fileNames(p).indexOf(path);
+            if(target>=0){
+              openPage(target);
+              if(anchor)frame.addEventListener('load',()=>frame.contentDocument?.getElementById(anchor)?.scrollIntoView(),{once:true});
+            }
           }
         }else{
           if(e.target.closest('dialog'))return;
@@ -865,20 +869,25 @@ function designLockPanel(p){
   return group;
 }
 function menuSettings(p,opts){
-  const mode=opts.menuLimit?'mobile':opts.flags.menu?'always':'inline';
+  const mode=opts.megaMenu?'mega':opts.menuLimit?'mobile':opts.flags.menu?'always':'inline';
   const box=el('div','','menu-settings');
-  const behavior=select('Menü davranışı',mode,{inline:'Bağlantıları göster',mobile:'Dar ekranda açılır',always:'Her zaman açılır'},value=>{
+  const behavior=select('Menü davranışı',mode,{inline:'Bağlantıları göster',mobile:'Dar ekranda açılır',always:'Her zaman açılır',mega:'Geniş menü'},value=>{
     change(n=>{
       n.effects={...n.effects};
       delete n.menuLimit;
+      delete n.megaMenu;
       if(value==='mobile'){
         n.menuLimit=768;
+        delete n.effects.menu;
+      }else if(value==='mega'){
+        n.megaMenu=true;
         delete n.effects.menu;
       }else n.effects.menu=value==='always';
     });
     panel.querySelector('.menu-settings select')?.focus({preventScroll:true});
   });
   box.append(behavior);
+  if(mode==='mega')box.append(el('p','Çok sayfalı sitede sayfaları ve bölümlerini, tek sayfada ise bölüm ve kart başlıklarını gruplar.'));
   if(mode==='mobile'){
     const form=el('form');
     const limit=field('Menü üst sınırı (px)',opts.menuLimit,()=>{},'number');

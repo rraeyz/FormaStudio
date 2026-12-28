@@ -671,6 +671,31 @@ function mountNavigation(doc){
   const toggle=button||details?.querySelector('summary');
   const nav=header?.querySelector('nav');
   if(!toggle||!nav)return;
+  if(nav.hasAttribute('data-outline')&&!nav.querySelector('.menu-column')){
+    const outline=new Map(JSON.parse(nav.dataset.outline));
+    for(const link of [...nav.children]){
+      const href=link.getAttribute('href');
+      const column=doc.createElement('div');
+      column.className='menu-column';
+      link.replaceWith(column);
+      column.append(link);
+      const add=(url,title)=>{
+        const child=doc.createElement('a');
+        child.href=url;child.textContent=title;
+        column.append(child);
+      };
+      for(const [anchor,title] of outline.get(href)||[])add(href+'#'+anchor,title);
+      if(!href?.startsWith('#part-'))continue;
+      const section=doc.getElementById(href.slice(1));
+      if(!section||section.matches('.tabs,[data-record-search]')||section.querySelector('[data-variant]'))continue;
+      for(const card of [...section.querySelectorAll('article[data-row]')].slice(0,5)){
+        const title=card.querySelector('h3')?.textContent;
+        if(!title)continue;
+        if(!card.id)card.id=section.id+'-card-'+card.dataset.row;
+        add('#'+card.id,title);
+      }
+    }
+  }
   const compact=()=>!button||header.hasAttribute('data-compact');
   const expanded=()=>details?details.open:button.getAttribute('aria-expanded')==='true';
   function setOpen(value){
