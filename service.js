@@ -452,7 +452,8 @@ function provinceOptions(){
   return provinces.map((name,i)=>({name,id:i+1})).sort((a,b)=>a.name.localeCompare(b.name,'tr'))
     .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
 }
-function publishedPages(db,source){
+function publishedPages(db,source,media,baseURL){
+  const paths=new Set(media.map(item=>item.path));
   db.exec('CREATE TABLE IF NOT EXISTS site_pages(path TEXT PRIMARY KEY, revision INTEGER NOT NULL, changes TEXT NOT NULL)');
   const defaults=new Map(source.map(page=>[page.id,page]));
   const records=db.prepare('SELECT path,revision,changes FROM site_pages');
@@ -463,7 +464,12 @@ function publishedPages(db,source){
     return source.map(page=>{
       const row=edits.get(page.id);
       const changes=row?JSON.parse(row.changes):{};
-      return {...page,...changes,revision:row?.revision??0,custom:Object.keys(changes).length>0};
+      const custom=Object.keys(changes).length>0;
+      const missing=['cover','mobile'].some(key=>changes[key]&&!paths.has(changes[key]));
+      if(missing){
+        delete changes.cover;delete changes.mobile;delete changes.alt;
+      }
+      return {...page,...changes,originalCover:!!page.cover,revision:row?.revision??0,custom,missing};
     });
   }
   function update(data){
@@ -480,6 +486,11 @@ function publishedPages(db,source){
           return [422,{error:'Menü adını, başlıkları ve açıklama uzunluğunu kontrol et.'}];
         if(raw.trim()!==base[key])changes[key]=raw.trim();
       }
+      if(typeof data.cover!=='string'||(data.cover?!paths.has(data.cover):!!base.cover)||
+         typeof data.mobile!=='string'||(data.mobile&&(!data.cover||!paths.has(data.mobile)))||
+         typeof data.alt!=='string'||(data.alt!==base.alt&&data.alt.length>300))
+        return [422,{error:'Paket görsellerini ve alternatif metni kontrol et.'}];
+      for(const key of ['cover','mobile','alt'])if(data[key]!==base[key])changes[key]=data[key];
       if(typeof data.visible!=='boolean'||!Number.isInteger(data.rank)||data.rank<1||data.rank>999)
         return [422,{error:'Menü sırası 1 ile 999 arasında olmalı.'}];
       if(data.visible!==base.visible)changes.visible=data.visible;
@@ -493,7 +504,20 @@ function publishedPages(db,source){
     const page=pages.find(item=>item.id===path);
     let html=file.toString();
     if(page.custom){
-      const {title,description}=page;
+      const {title,description,cover,mobile,alt}=page;
+      if(cover){
+        const phone=mobile?'<source media="(max-width:680px)" srcset="'+esc(mobile)+'">':'';
+        const picture='<picture style="--focus:'+page.focus+';--phone:'+page.phoneFocus+'">'+phone+
+          '<img src="'+esc(cover)+'" alt="'+esc(alt)+'" fetchpriority="high"></picture>';
+        html=html.replace(/(<section id="intro"><div class="visual">)[\s\S]*?(<\/div><div class="copy">)/,
+          (_,start,end)=>start+picture+end);
+        if(baseURL){
+          const url=esc(baseURL+cover);
+          html=html.replace(/<meta (?:property="og:image(?::alt)?"|name="twitter:(?:card|image)") content="[^"]*">/g,'')
+            .replace('</head>',()=>'<meta property="og:image" content="'+url+'"><meta property="og:image:alt" content="'+
+              esc(alt)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+url+'"></head>');
+        }
+      }
       html=html.replace(/(<div class="copy"><small>[^<]*<\/small>)<h1>[^<]*<\/h1><p>[^<]*<\/p>/,
           (_,start)=>start+'<h1>'+esc(page.heading)+'</h1><p>'+esc(page.intro)+'</p>')
         .replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(title)+'</title>')
@@ -900,7 +924,7 @@ async function runService(){
     }
     throw Error('list | stock [SKU ADET] | confirm ID | cancel ID | complete ID');
   }
-  const sitePages=publishedPages(db,config.sitePages||[]);
+  const sitePages=publishedPages(db,config.sitePages||[],config.media||[],config.mediaBase);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
   const [, ,command,id]=process.argv;
   if(command==='owner-reset'&&!process.env.FORMA_OWNER_SECRET)throw Error('Parolalı site sahibi tanımlanmamış.');
@@ -1124,7 +1148,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,sitePages:manager?sitePages.list():undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,sitePages:manager?sitePages.list():undefined,media:manager?config.media:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -2250,7 +2274,7 @@ function operatorUI(mountBlog){
     shipped:'Kargoda',paid:'Ödendi',pending:'Ödeme bekleniyor',test:'Test',failed:'Başarısız',review:'İncele',expired:'Süre doldu'};
   function control(label,fn){const b=el('button',label);b.onclick=fn;return b;}
   const roles={owner:'Site sahibi',admin:'Yönetici',operations:'İşletme görevlisi',inventory:'Stok görevlisi',publisher:'Yayıncı',content:'İçerik görevlisi'};
-  function pagePanel(pages,saved){
+  function pagePanel(pages,saved,media=[]){
     $('sitePages').hidden=!pages?.length;
     if(!pages?.length)return;
     const form=$('pageSettings'),picker=$('pagePath'),notice=$('pageNotice');
@@ -2263,6 +2287,24 @@ function operatorUI(mountBlog){
       form.dataset.path=row.id;
       form.dataset.version=row.revision;
       form.dataset.dirty='';
+      $('coverSettings').hidden=!media.length;
+      const cover=$('pageCover'),mobile=$('pageMobile'),alt=$('pageAlt');
+      const options=()=>media.map(({path,bytes},i)=>new Option('Görsel '+(i+1)+' · '+path.split('.').pop().toUpperCase()+' · '+Math.ceil(bytes/1024)+' KB',path));
+      cover.replaceChildren(...(row.originalCover?[]:[new Option('Paket çizimi','')]),...options());
+      mobile.replaceChildren(new Option('Ana görseli kullan',''),...options());
+      cover.value=row.cover;mobile.value=row.mobile;alt.value=row.alt;
+      function previews(){
+        mobile.disabled=alt.disabled=!cover.value;
+        if(!cover.value)mobile.value='';
+        for(const [id,path] of [['mainPreview',cover.value],['mobilePreview',mobile.value||cover.value]]){
+          const preview=$(id);
+          preview.hidden=!path;
+          if(path)preview.src='/'+path;
+          else preview.removeAttribute('src');
+        }
+      }
+      cover.onchange=mobile.onchange=previews;
+      previews();
       $('pageHeading').value=row.heading;
       $('pageIntro').value=row.intro;
       $('pageTitle').value=row.title;
@@ -2272,7 +2314,7 @@ function operatorUI(mountBlog){
       $('menuVisible').checked=row.visible;
       $('pageLink').href='/'+row.id;
       $('pageReset').disabled=!row.custom;
-      notice.textContent=row.custom?'Panelde düzenlendi.':'Studio paketindeki değerler kullanılıyor.';
+      notice.textContent=row.missing?'Önceki kapak pakette bulunamadı. Paket varsayılanı kullanılıyor.':row.custom?'Panelde düzenlendi.':'Studio paketindeki değerler kullanılıyor.';
     }
     const previous=form.dataset.path;
     picker.replaceChildren(...pages.map(row=>new Option(row.name+' · /'+row.id,row.id)));
@@ -2290,7 +2332,7 @@ function operatorUI(mountBlog){
     const command=()=>({command:'page',id:form.dataset.path,revision:Number(form.dataset.version)});
     form.onsubmit=e=>{
       e.preventDefault();
-      refresh({...command(),heading:$('pageHeading').value,intro:$('pageIntro').value,title:$('pageTitle').value,description:$('pageDescription').value,
+      refresh({...command(),cover:$('pageCover').value,mobile:$('pageMobile').value,alt:$('pageAlt').value,heading:$('pageHeading').value,intro:$('pageIntro').value,title:$('pageTitle').value,description:$('pageDescription').value,
         name:$('menuLabel').value,rank:$('menuRank').valueAsNumber,visible:$('menuVisible').checked});
     };
     $('pageReset').onclick=()=>{
@@ -2621,7 +2663,7 @@ function operatorUI(mountBlog){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
-      pagePanel(data.sitePages,body?.command==='page'?body:null);
+      pagePanel(data.sitePages,body?.command==='page'?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
       if(data.vat){
         const form=$('vatForm'),status=$('vatStatus');
@@ -3130,6 +3172,9 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #sitePages .page-tools button{width:auto;margin:0}
 #sitePages #menuVisible{width:20px;height:20px;vertical-align:middle;margin:0 6px 0 0;accent-color:#07594e}
 #sitePages small{display:block}
+#coverSettings img{display:block;width:100%;height:160px;object-fit:contain;background:#f3f6f5;margin-top:10px;border-radius:6px}
+#coverSettings #altField{grid-column:1/-1}
+#coverSettings small{margin-top:6px;font-weight:400}
 @media(min-width:760px){
   #sitePages #menuSettings{display:grid;grid-template-columns:minmax(0,1fr) 100px auto;gap:0 20px;align-items:center}
   #menuSettings small{grid-column:1/-1}
@@ -3204,6 +3249,11 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <form id="pageSettings">
 <label>Kapak başlığı<input id="pageHeading" maxlength="180"></label>
 <label>Kapak açıklaması<textarea rows="3" id="pageIntro" maxlength="1200"></textarea></label>
+<fieldset id="coverSettings" hidden><legend>Paket görselleri</legend>
+<label>Ana kapak<select id="pageCover"></select><img hidden id="mainPreview" alt="Ana kapak önizlemesi"></label>
+<label>Telefon kapağı<select id="pageMobile"></select><img hidden id="mobilePreview" alt="Telefon kapağı önizlemesi"></label>
+<label id="altField">Alternatif metin<input id="pageAlt" maxlength="300"><small>İki kapak için ortak açıklama. Dekoratif görsellerde boş bırak.</small></label>
+</fieldset>
 <fieldset><legend>Arama ve paylaşım</legend>
 <label>Sekme ve paylaşım başlığı<input id="pageTitle" maxlength="180" required></label>
 <label>Arama ve paylaşım açıklaması<textarea rows="3" id="pageDescription" maxlength="500"></textarea></label></fieldset>
@@ -3878,9 +3928,15 @@ function serverEntries(project){
   const entries=new Map(),config={...settings,brand:p.brand,holidays:holidays(settings),products:[],files:[]};
   delete config.exceptions;
   const files=fileNames(p);
-  config.sitePages=p.pages.map((q,i)=>({id:files[i],name:q.name,...metadata(p,q),heading:q.title,intro:q.description,visible:true,rank:i+1}));
-  const posts=[];
-  for(let [path,data] of siteEntries(p,posts)){
+  const posts=[],assets=new Map(),site=siteEntries(p,posts,assets);
+  config.mediaBase=baseURL(p);
+  config.media=[...assets.values()].map(path=>({path,bytes:site.get(path).length}));
+  config.sitePages=p.pages.map((q,i)=>({
+    id:files[i],name:q.name,...metadata(p,q),heading:q.title,intro:q.description,visible:true,rank:i+1,
+    cover:assets.get(q.image)||'',mobile:assets.get(q.mobileImage)||'',alt:q.alt||'',
+    focus:pageOptions(q).focus,phoneFocus:pageOptions(q).mobileFocus
+  }));
+  for(let [path,data] of site){
     if(files.includes(path)){
       if(!p.logo)data=data.replace('</head>','<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTUiIGZpbGw9IiMyMjI1MzgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI3IiBmaWxsPSIjZmJmYWY1Ii8+PC9zdmc+"></head>');
       const idx=files.indexOf(path),page=p.pages[idx];

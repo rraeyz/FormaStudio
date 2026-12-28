@@ -489,3 +489,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ### Sayfalar ve menü
 
 447 Node testi geçti. tests/commerce.mjs yetki, geçersiz girişler, sürüm çakışması, menü sıralaması, görünürlük, özel karakterler, JSON-LD ve geçmişi sınadı. tests/page_settings.py Chromium, Firefox ve WebKit üzerinde 320–1920 piksel arası dokuz genişlikte panel ve ziyaretçi sayfasını kontrol etti. Farklı menü adına sahip ikinci paket aynı SQLite ile yeniden başlatıldı. Önce kayıtlı menü adı, sıfırlamadan sonra yeni paketteki ad görüldü.
+
+### Panelde kapak seçimi
+
+448 Node testi geçti. tests/page_settings.py Chromium, Firefox ve WebKit ile 390 ve 1280 pikselde farklı görsellerin yüklendiğini currentSrc, complete ve naturalWidth ile doğruladı. Ayarlar yeniden paketleme ve sunucu yeniden başlatılmasından sonra korundu. Paket dışı yollar, görsel meta etiketleri ve alternatif metin tests/commerce.mjs ile denetlendi.

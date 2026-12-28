@@ -308,3 +308,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Ekip projesi, sipariş ve panel stoğu için gerçekten dolu dosya sisteminde veri bütünlüğü testi eklendi.
 
 - Sunuculu sitede sayfa metinleri, arama ve paylaşım bilgileri, menü adı, sırası ve görünürlüğü yönetim panelinden değiştirilebilir.
+
+- Site panelinde paket içindeki görselleri ana ve mobil kapak olarak kullanma, önizleme ve alternatif metin düzenleme eklendi.

@@ -456,3 +456,7 @@ tests/capacity.sh, tests/fixtures/capacity.mjs, tests/commerce.mjs, tests/team.m
 ## P1 · Sunuculu site sayfaları
 
 service.js, tests/commerce.mjs, tests/store_fixture.py, tests/page_settings.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (447 geçti), tests/page_settings.py üç tarayıcıda, python3 avif/package.py ve ZIP kontrolü geçti. Ayarlar yayımlanmış dosya adresine bağlıdır. Yeni sayfa ekleme henüz Studio içinde. Sonraki adım sayfa panelinde kapak görseli seçimi ve alternatif metin yönetimi.
+
+## P1 · Paket görsellerinden kapak seçimi
+
+service.js, export.js, tests/commerce.mjs, tests/page_settings.py, tests/store_fixture.py, dağıtımlar ve belgeler değişti. node avif/build.mjs, node --test test.mjs tests/*.mjs (448 geçti), tests/page_settings.py üç tarayıcıda, python3 avif/package.py ve ZIP denetimi geçti. Sonraki adım paket dışında yeni medya yükleme ve silme işlemlerini site sahibi ile yönetici için SQLite üzerinde uygulamak.

@@ -240,3 +240,5 @@ Dosya sistemi doluluğu Docker tmpfs üzerinde doğrulandı. Fiziksel telefon de
 ### Sunuculu sayfalar · Kısmen çalışıyor
 
 Mevcut sayfada kapak metni, SEO, paylaşım ve çok sayfalı menü ayarları doğrulandı. Yeni sayfa oluşturma ve sayfa adresi değişikliği Studio üzerinden yapılır.
+
+Sunuculu panelde paketteki görsellerden ana ve telefon kapağı belirleme, alternatif metin ve sosyal paylaşım görselleri doğrulandı.

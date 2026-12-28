@@ -255,3 +255,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Yalıtılmış dosya sisteminde sıfır boş blokla kayıt reddi, bütünlük denetimi ve yeniden deneme.
 
 - [x] Sunuculu sitede mevcut sayfalar için sürümlü kapak, üst veri ve menü yönetimi.
+
+- [x] Sunuculu sayfalarda paket görsellerinden kapak seçimi ve paylaşım güncellemesi.

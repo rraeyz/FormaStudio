@@ -80,8 +80,8 @@ ${facts?.length?`.record-fields{max-width:720px;margin:32px auto;display:grid;gr
 ${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" alt="${esc(r.alt)}">`:''}
 ${recordFacts(facts)}${content}${tags}</article></main><footer><a href="${back}">${record?'Listeye dön':'Yazılara dön'}</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
-function siteEntries(project,posts){
-  const p=verifyProject(project),entries=new Map(),assets=new Map(),files=fileNames(p);
+function siteEntries(project,posts,assets=new Map()){
+  const p=verifyProject(project),entries=new Map(),files=fileNames(p);
   const articles=articleFiles(p,files,true);
   if(posts)for(const post of articles.values())if(!post.record)post.hosted=true;
   files.forEach((file,i)=>{

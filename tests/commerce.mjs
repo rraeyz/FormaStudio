@@ -698,3 +698,23 @@ test('Panel sayfa ayarları yetki, sıralama, sürüm ve güvenli üst veri ile 
   assert.equal((await admin(patch)).status,409);
   assert.equal((await (await admin()).json()).activity[0].action,'page');
 });
+
+test('Panel yalnız paketteki görselleri kapak ve paylaşım için kullanır',async t=>{
+  const p=shop();
+  p.url='https://shop.example/';
+  Object.assign(p.pages[0],{image:'data:image/png;base64,YQ==',mobileImage:'data:image/webp;base64,Yg==',alt:'Kapak'});
+  const {admin,url}=await launch(t,p);
+  const {sitePages:[base],media}=await (await admin()).json();
+  assert.equal(media.length,2);
+  assert.ok(media.every(image=>image.bytes===1));
+  const update={...base,command:'page',cover:base.mobile,mobile:base.cover,alt:'Yeni "kapak" & tabak'};
+  for(const bad of [{cover:'https://example.test/logo.png'},{mobile:'panel.html'},{cover:''},{alt:'x'.repeat(301)}])
+    assert.equal((await admin({...update,...bad})).status,422);
+  assert.equal((await admin(update)).status,200);
+  const html=await (await fetch(url+'/')).text();
+  assert.ok(html.includes('srcset="'+base.cover+'"'));
+  assert.ok(html.includes('src="'+base.mobile+'" alt="Yeni &quot;kapak&quot; &amp; tabak"'));
+  assert.equal(html.match(/property="og:image"/g).length,1);
+  assert.ok(html.includes('name="twitter:image" content="'+p.url+base.mobile+'"'));
+  assert.ok(html.includes('property="og:image:alt" content="Yeni &quot;kapak&quot; &amp; tabak"'));
+});

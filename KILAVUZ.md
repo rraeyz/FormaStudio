@@ -681,3 +681,5 @@ Site sahibi veya yönetici olarak **panel.html → Sayfalar ve menü** bölümü
 Aynı adresi kullanarak paketi yenilediğinde panel değişiklikleri korunur. Bu nedenle farklı bir sayfa için eski adresi kullanmadan önce ayarlarını kontrol et. **Paket ayarlarına dön** seçili sayfanın panel değişikliklerini kaldırır. Başka bir yönetici aynı sayfayı değiştirmişse kendi metnini kopyalayıp **Güncel ayarları yükle** ile yeni sürümü incele.
 
 ![Sayfalar ve menü](docs/sayfa-ayarlari.png)
+
+Paket içinde görsel varsa **Paket görselleri** bölümünden ana kapağı ve isteğe bağlı telefon kapağını önizleyebilirsin. Telefon kapağı 680 piksel ve altında kullanılır. İki görselin anlamını anlatan ortak bir alternatif metin gir. Sitenin adresi tanımlıysa ana kapak sosyal paylaşımlara da yansır. Yeni paket eski seçimi içermiyorsa paket varsayılanı gösterilir.

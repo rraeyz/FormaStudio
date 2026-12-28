@@ -311,3 +311,5 @@ Kapak bloğuna özgü actionStyle, bölümden bağımsız izin listesi ile clean
 service.js içindeki publishedPages, config.json dosyasındaki yayımlanmış sayfaları temel alır. SQLite site_pages tablosunda dosya yolu, artan sürüm ve paketten ayrılan alanlar saklanır. Sıfırlamada sürüm ilerler. Panel komutu ve geçmiş kaydı aynı işlemde yazılır. Yalnız site sahibi ve yönetici okuyup değiştirebilir. Statik site paketi etkilenmez.
 
 Sunucu, istek sırasında blog işlemesinden sonra engine.js tarafından üretilen kapak, başlık, meta, JSON-LD ve ana menü işaretlemesini günceller. Bu işaretleme değiştiğinde tests/commerce.mjs ve tests/page_settings.py tekrar çalıştırılmalıdır. Menü görünürlüğü erişim yetkisi değildir.
+
+export.js içindeki siteEntries, yayımlanan görsellerin eşlemesini isteğe bağlı olarak çağırana verir. service.js panelde yalnız bu dosyaların yolunu ve byte sayısını listeler. Görsel alanları yayımlanan dosyalarla karşılaştırılır. Kaynak resim verisi panel yanıtına eklenmez.

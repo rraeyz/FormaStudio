@@ -14,6 +14,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Firefox ile doğrudan dosya açılışı ve yeni Docker birimlerinde Studio ile sunuculu site doğrulaması.
 
 ## P1 · Platform
+- [x] Paket görselleriyle ana ve mobil kapak, alternatif metin ve paylaşım görseli yönetimi.
 - [x] Sunuculu panelde mevcut sayfaların kapak metinleri, arama, paylaşım ve çok sayfalı ana menü ayarları.
 - [x] Site sahibinin diğer oturumları görmesi ve tek tek sonlandırması.
 - [x] İşletme panelinde site sahibine özel işlem geçmişi.
