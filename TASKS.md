@@ -289,3 +289,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Sunuculu koleksiyon kayıtları
 
 - [x] Yönetici kart alanlarını güncelleyebilsin ve bağlı sayfalarda aynı değerleri görebilsin.
+
+## P4 · Panelden alan yönetimi
+
+- [x] Koleksiyonun ortak alanları panelden değiştirilebilsin ve saklı değerler korunabilsin.

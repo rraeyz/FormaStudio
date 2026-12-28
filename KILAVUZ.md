@@ -783,3 +783,7 @@ Yayımlanan sitede **Ayrıntıları aç** düğmesiyle içeriği görüntüleyeb
 ## P4 · Sunuculu koleksiyon kayıtları
 
 Studio’da kartlara görünür alan ekleyip sunuculu ZIP oluşturun. Yönetim panelinde Koleksiyon kayıtları bölümünden kartı seçin. Alanları yayımla ile değişiklikleri ziyaretçilere açın. Güncel değerleri yükle kaydedilmemiş düzenlemeyi bırakır. Paket değerlerine dön seçili kaydın alanlarını ilk değerlerine çevirir. Statik dosyalar ve Studio projesi değişmez.
+
+## P4 · Panelden alan yönetimi
+
+Koleksiyon kayıtları altında Koleksiyon alanlarını yönet bölümüne girin. Yeni alan için ad ve tür seçin. Toplam 24 alan sınırı vardır. Eklenen alan tüm kartlarda boş başlar. Kartı seçip değerini yayımlayın. Alanı gizle tüm kartlardaki değerleri yayından kaldırır ve sunucuda korur. Alanı göster ile tekrar yayımlayabilirsiniz. Gizlemeyi hassas bilgi saklamak için kullanmayın.

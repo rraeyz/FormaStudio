@@ -1049,3 +1049,38 @@ test('Sunuculu koleksiyon yalnız yayımlanan alanları kart, bağlantılı böl
   assert.equal((await admin({...command,revision:1,reset:true})).status,200);
   assert.ok(!(await (await fetch(url+'/')).text()).includes('29.02.2028'));
 });
+
+test('Panel şeması koleksiyona özgü, sürümlü ve geri açılabilir',async t=>{
+  const p=verifyProject({...fresh(3),inbox:true});
+  const b=p.pages[0].blocks[1];
+  b.recordFields=[{id:'f1',type:'text',label:'Şehir',visible:true}];
+  b.rows[0].recordSlug='bina';b.rows[0].recordBody='Bina bilgileri';
+  const other=block(b.kind);
+  other.recordFields=b.recordFields;
+  p.pages[0].blocks.push(other);
+  const {admin,url}=await launch(t,p);
+  const {issued}=await (await admin({command:'grant',name:'Görevli',role:'operations'})).json();
+  const get=async()=> (await (await admin()).json()).records;
+  const [first]=await get();
+  const add={command:'record-schema',action:'add',id:first.id,schemaRevision:0,label:'Kat',type:'number'};
+  assert.equal((await admin(add,issued)).status,403);
+  for(const bad of [{label:' ŞEHİR '},{label:' '},{type:'html'},{label:'a'.repeat(81)},{action:'hide',fieldId:'f1'}])
+    assert.equal((await admin({...add,...bad})).status,422);
+  assert.equal((await admin(add)).status,200);
+  assert.equal((await admin(add)).status,409);
+  const rows=await get();
+  assert.ok(rows.some(r=>r.collection!==first.collection));
+  for(const row of rows)assert.equal(row.fields.length,row.collection===first.collection?2:1);
+  const edit={command:'record',id:first.id,revision:0,values:{f1:'',c1:'43'}};
+  assert.equal((await admin(edit)).status,409);
+  assert.equal((await admin({...edit,schemaRevision:1})).status,200);
+  for(const [action,schemaRevision] of [['rename',1],['hide',2],['show',3]]){
+    assert.equal((await admin({...add,fieldId:'c1',label:'<Kat>',action,schemaRevision})).status,200);
+    for(const path of ['/','/kayit-bina.html']){
+      const html=await (await fetch(url+path)).text();
+      assert.equal(html.includes('&lt;Kat&gt;</dt><dd>43'),action!=='hide',path);
+    }
+  }
+  assert.equal((await admin({...edit,schemaRevision:4,revision:1,values:{f1:'',c1:''}})).status,200);
+  assert.ok(!(await (await fetch(url+'/kayit-bina.html')).text()).includes('<dl class="record-fields">'));
+});

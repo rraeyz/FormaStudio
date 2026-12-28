@@ -556,3 +556,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ## P4 · Sunuculu koleksiyon kayıtları
 
 node --test test.mjs tests/*.mjs ile 466 test geçti. tests/site_records.py Chromium, Firefox ve WebKit ile 320–1920 piksel arasında dokuz genişlikte geçti. Rol sınırı, özel alanların paket dışında kalması, sürüm çakışması, bağlı sayfa ve sıfırlama denetlendi. Chromium ile browser.py, layouts.py (792 kontrol), records.py, shared_records.py ve record_pages.py geçti. [Mobil](docs/koleksiyon-390.png) ve [masaüstü](docs/koleksiyon-1024.png) görüntüleri incelendi.
+
+## P4 · Panelden alan yönetimi
+
+467 Node testi geçti. tests/site_records.py Chromium, Firefox ve WebKit ile dokuz genişlikte geçti. Alan ekleme, başlık değiştirme, gizleme ve geri açma, diğer kartın boş başlaması, yetki ve sürüm denetlendi. [390 piksel](docs/sema-390.png) ve [1024 piksel](docs/sema-1024.png) görüntüleri incelendi.

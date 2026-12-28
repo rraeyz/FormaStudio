@@ -365,3 +365,7 @@ newsletter bileşeninde yayımlanan her kart bir konu tanımlar. Statik çıktı
 ## P4 · Sunuculu koleksiyon kayıtları
 
 export.js yalnızca görünür alanları ve kartları sunucuya aktarır. service.js her kartın farklarını SQLite site_records içinde katman kimliği ve sürümüyle tutar. Etiket ve tür eşleşmesi eski değerlerin başka alanlarda kullanılmasını önler. Sunucu yanıtında kart ve ayrıntı sayfaları aynı kaynaktan oluşturulur. Her site için ayrı veritabanı kullanın.
+
+## P4 · Panelden alan yönetimi
+
+site_schemas tablosu kaynak bölüm kimliğiyle tutulur. Sunucudaki alanların c öneki paket alanlarıyla çakışmayı önler. Değer ve şema sürümleri bağımsızdır. Eski şemayla gönderilen değerler 409 alır. Şema değişikliği ve işlem günlüğü aynı veritabanı işlemindedir.

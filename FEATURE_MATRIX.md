@@ -268,3 +268,7 @@ Panelden SQLite yedeği alma yerel başlatıcı ve site sahibiyle doğrulandı. 
 ## P4 · Sunuculu koleksiyon kayıtları
 
 Yayımlanan metin, sayı ve tarih değerlerini panelden düzenleme ve paket değerlerine geri dönme doğrulandı. Bağlı sayfalar aynı veriyi kullanır.
+
+## P4 · Panelden alan yönetimi
+
+Panelde ortak alan ekleme, yeniden adlandırma, gizleme ve geri açma doğrulandı. Paket alanlarının tanımları Studio’da yönetilir.

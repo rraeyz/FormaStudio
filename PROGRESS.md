@@ -520,3 +520,7 @@ model.js, engine.js, editor.js, experience.js, export.js, service.js, tests/news
 ## P4 · Sunuculu koleksiyon kayıtları
 
 model.js, engine.js, editor.js, export.js, service.js, tests/commerce.mjs, tests/site_records.py, CI ve dağıtımlar güncellendi. node avif/build.mjs ve 466 Node testi ile üç tarayıcıdaki kayıt akışı geçti. Sırada panelden koleksiyona alan eklemek ve şema değişirken eski formların üzerine yazmasını engellemek var.
+
+## P4 · Panelden alan yönetimi
+
+service.js, export.js, tests/commerce.mjs, tests/site_records.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (467 geçti), üç tarayıcıda tests/site_records.py başarılı. Sırada mevcut koleksiyona panelden yeni kart ekleme, taslak ve yayın durumu var.
