@@ -242,7 +242,9 @@ function renderBlock(b,id,p,articles){
     }).join('');
   }
   const feed=kind==='articles'&&b.rows.some(row=>articles?.get(row)?.hosted)?`<!--feed:${id}-->`:'';
-  const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
+  const source=b.recordSource||b.layerId;
+  const insert=articles?.recordKeys&&b.rows.some(row=>articles.recordKeys.has(row))?'<template data-collection="'+source+'"></template>':'';
+  const body=(b.groups?.length?groupMarkup(layoutTree(b)):cards.join(''))+insert;
   return `<section id="${id}"${hasRecordSearch(b)?' data-record-search':''} class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${feed}${body}</div></section>`;
 }
 function render(project,index=0,standalone=false,runtime="inline",articles){

@@ -101,6 +101,48 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
             if os.getenv("FORMA_CAPTURE") and width in (390,1024):
                 panel.locator("#recordSchema").screenshot(path=f"/tmp/sema-{width}.png")
+        panel.locator("#addCard summary").click()
+        panel.locator("#newCardTitle").fill("Çatı ofisi")
+        panel.get_by_role("button",name="Taslak oluştur").click()
+        expect(panel.locator("#cardTitle")).to_have_value("Çatı ofisi")
+        panel.locator("#cardTag").fill("Yeni")
+        panel.locator("#cardBody").fill("Ayrı giriş ve teras.")
+        panel.get_by_label("Mahalle",exact=True).fill("Osmanağa")
+        panel.get_by_label("Toplantı odası",exact=True).fill("3")
+        panel.locator("#recordDraft").click()
+        expect(panel.get_by_role("status")).to_have_text("Taslak kaydedildi.")
+        public.goto(url)
+        expect(public.locator("#part-1")).not_to_contain_text("Çatı ofisi")
+        panel.locator("#recordSubmit").click()
+        expect(panel.get_by_role("status")).to_have_text("Kart yayımlandı.")
+        public.reload()
+        public.get_by_label("Mahalle filtresi").select_option(label="Osmanağa")
+        expect(public.locator("#part-1 article:visible")).to_have_count(1)
+        expect(public.locator("#part-1 article:visible")).to_contain_text("Çatı ofisi")
+        for width in (320,360,390,430,768,1024,1280,1440,1920):
+            for tab in (page,public):
+                tab.set_viewport_size({"width":width,"height":900})
+                assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+            if os.getenv("FORMA_CAPTURE") and width in (390,1024):
+                public.locator("#part-1").screenshot(path=f"/tmp/kart-{width}.png")
+        page.once("dialog",lambda d:d.accept())
+        panel.locator("#recordDraft").click()
+        expect(panel.get_by_role("status")).to_have_text("Taslak kaydedildi.")
+        public.reload()
+        expect(public.locator("#part-1")).not_to_contain_text("Çatı ofisi")
+        proc.terminate()
+        proc.wait(timeout=8)
+        proc=subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
+        url=proc.stdout.readline().strip()
+        public.goto(url)
+        expect(public.locator("#part-1")).not_to_contain_text("Çatı ofisi")
+        page.goto(url+"/panel.html")
+        page.get_by_label("Yönetim anahtarı").fill(key)
+        page.get_by_text("Giriş yap",exact=True).click()
+        panel.get_by_text("Koleksiyon kayıtları",exact=True).click()
+        panel.locator("#recordPicker").select_option(index=2)
+        expect(panel.locator("#cardTitle")).to_have_value("Çatı ofisi")
+        expect(panel.get_by_label("Toplantı odası",exact=True)).to_have_value("3")
         assert not errors,errors
     finally:
         proc.terminate()

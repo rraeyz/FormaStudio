@@ -1084,3 +1084,40 @@ test('Panel şeması koleksiyona özgü, sürümlü ve geri açılabilir',async 
   assert.equal((await admin({...edit,schemaRevision:4,revision:1,values:{f1:'',c1:''}})).status,200);
   assert.ok(!(await (await fetch(url+'/kayit-bina.html')).text()).includes('<dl class="record-fields">'));
 });
+
+test('Panel kartı taslaktan yayına ve tekrar taslağa bağlı sayfalarda birlikte geçer',async t=>{
+  const p=verifyProject({...fresh(3),inbox:true});
+  const b=p.pages[0].blocks[1];
+  b.recordFields=[{id:'f1',type:'text',label:'İlçe',visible:true}];
+  b.rows[0].recordValues={f1:'Kadıköy'};
+  const linked=fresh(3).pages[0];
+  linked.name='Ofisler';linked.slug='ofisler';
+  linked.blocks[1]={...block(b.kind),rows:[],recordSource:b.layerId};
+  p.pages.push(linked);
+  const {admin,url}=await launch(t,p);
+  const {issued}=await (await admin({command:'grant',name:'Görevli',role:'operations'})).json();
+  const request={command:'record-create',id:b.layerId,title:'Teras <Ofis>'};
+  assert.equal((await admin(request,issued)).status,403);
+  assert.equal((await admin({...request,id:'yok'})).status,404);
+  assert.equal((await admin({...request,title:' '})).status,422);
+  const {createdRecord:id,records}=await (await admin(request)).json();
+  assert.ok(id);
+  assert.equal(records.find(r=>r.id===id).fields[0].value,'');
+  const command={command:'record',id,revision:0,title:request.title,tag:'<Yeni>',body:'Manzara & teras',published:true,values:{f1:'Beyoğlu'}};
+  async function visible(expected){
+    for(const path of ['/','/ofisler.html']){
+      const html=await (await fetch(url+path)).text();
+      assert.equal(html.includes('Teras &lt;Ofis&gt;'),expected,path);
+      assert.equal(html.includes('Beyoğlu'),expected,path);
+      assert.doesNotMatch(html,/<template data-collection=|<Yeni>/);
+    }
+  }
+  await visible(false);
+  assert.equal((await admin(command,issued)).status,403);
+  assert.equal((await admin({...command,published:'true'})).status,422);
+  assert.equal((await admin(command)).status,200);
+  await visible(true);
+  assert.equal((await admin(command)).status,409);
+  assert.equal((await admin({...command,revision:1,published:false})).status,200);
+  await visible(false);
+});

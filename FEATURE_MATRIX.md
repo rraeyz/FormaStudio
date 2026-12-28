@@ -272,3 +272,7 @@ Yayımlanan metin, sayı ve tarih değerlerini panelden düzenleme ve paket değ
 ## P4 · Panelden alan yönetimi
 
 Panelde ortak alan ekleme, yeniden adlandırma, gizleme ve geri açma doğrulandı. Paket alanlarının tanımları Studio’da yönetilir.
+
+## P4 · Koleksiyon kartı oluşturma
+
+Yönetici mevcut koleksiyona taslak kart ekleyebilir, içeriğini ve ortak alanlarını kaydedebilir, yayımlayabilir ve tekrar taslağa çevirebilir. Bağlı bölümler ve kayıt filtresi doğrulandı.

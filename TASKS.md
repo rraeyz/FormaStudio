@@ -293,3 +293,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Panelden alan yönetimi
 
 - [x] Koleksiyonun ortak alanları panelden değiştirilebilsin ve saklı değerler korunabilsin.
+
+## P4 · Koleksiyon kartı oluşturma
+
+- [x] Panelde oluşturulan kartlar bağlı sayfalarda birlikte yayımlansın ve taslaklara geri alınabilsin.

@@ -787,3 +787,7 @@ Studio’da kartlara görünür alan ekleyip sunuculu ZIP oluşturun. Yönetim p
 ## P4 · Panelden alan yönetimi
 
 Koleksiyon kayıtları altında Koleksiyon alanlarını yönet bölümüne girin. Yeni alan için ad ve tür seçin. Toplam 24 alan sınırı vardır. Eklenen alan tüm kartlarda boş başlar. Kartı seçip değerini yayımlayın. Alanı gizle tüm kartlardaki değerleri yayından kaldırır ve sunucuda korur. Alanı göster ile tekrar yayımlayabilirsiniz. Gizlemeyi hassas bilgi saklamak için kullanmayın.
+
+## P4 · Koleksiyon kartı oluşturma
+
+Koleksiyon kayıtları içinde Yeni kart oluştur bölümünden hedefi seçip başlık girin. Taslak oluştur ile açılan kartta etiket, açıklama ve diğer değerleri doldurun. Taslağı kaydet ziyaretçilere göstermez. Kartı yayımla kartı listenin sonuna ekler. Yayından kaldır ve kaydet değerleri saklar. Her koleksiyona en fazla 100 kart eklenir. Sekmeler, pencere, çekmece ve bülten türlerinde yeni kart oluşturulamaz. Yeni kartlara özel ayrıntı adresi verilmez.

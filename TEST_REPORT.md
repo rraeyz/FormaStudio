@@ -560,3 +560,7 @@ node --test test.mjs tests/*.mjs ile 466 test geçti. tests/site_records.py Chro
 ## P4 · Panelden alan yönetimi
 
 467 Node testi geçti. tests/site_records.py Chromium, Firefox ve WebKit ile dokuz genişlikte geçti. Alan ekleme, başlık değiştirme, gizleme ve geri açma, diğer kartın boş başlaması, yetki ve sürüm denetlendi. [390 piksel](docs/sema-390.png) ve [1024 piksel](docs/sema-1024.png) görüntüleri incelendi.
+
+## P4 · Koleksiyon kartı oluşturma
+
+468 Node testi geçti. tests/site_records.py Chromium, Firefox ve WebKit ile taslak, yayın, filtreleme, yayından kaldırma ve SQLite ile yeniden başlatmayı doğruladı. [390 piksel](docs/kart-390.png) ve [1024 piksel](docs/kart-1024.png) görüntüleri incelendi.

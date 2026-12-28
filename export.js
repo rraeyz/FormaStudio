@@ -96,7 +96,7 @@ function siteEntries(project,posts,assets=new Map(),records){
         const detail=articles.get(row);
         if(detail)detail.recordId=id;
         const fields=schema.map(({id,label,type})=>({id,label,type,value:row.recordValues?.[id]||''}));
-        records.push({id,collection:block.layerId,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
+        records.push({id,collection:block.layerId,kind:block.kind,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
       }
     }
   }

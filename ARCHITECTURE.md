@@ -369,3 +369,7 @@ export.js yalnızca görünür alanları ve kartları sunucuya aktarır. service
 ## P4 · Panelden alan yönetimi
 
 site_schemas tablosu kaynak bölüm kimliğiyle tutulur. Sunucudaki alanların c öneki paket alanlarıyla çakışmayı önler. Değer ve şema sürümleri bağımsızdır. Eski şemayla gönderilen değerler 409 alır. Şema değişikliği ve işlem günlüğü aynı veritabanı işlemindedir.
+
+## P4 · Koleksiyon kartı oluşturma
+
+site_cards tablosu panel kartlarının metin ve yayın durumunu saklar. d önekli kimlikler Studio katmanlarından ayrıdır. site_records ve site_schemas aynı kayıt ve sürüm kurallarını uygular. Sunucu, kaynak bölüm kimliğini taşıyan işaretlere sadece yayımlanan kartları ekler.

@@ -524,3 +524,7 @@ model.js, engine.js, editor.js, export.js, service.js, tests/commerce.mjs, tests
 ## P4 · Panelden alan yönetimi
 
 service.js, export.js, tests/commerce.mjs, tests/site_records.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (467 geçti), üç tarayıcıda tests/site_records.py başarılı. Sırada mevcut koleksiyona panelden yeni kart ekleme, taslak ve yayın durumu var.
+
+## P4 · Koleksiyon kartı oluşturma
+
+engine.js, export.js, service.js, tests/commerce.mjs, tests/site_records.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs başarılı (468 test). Üç tarayıcıda kart akışı geçti. Yeni kartlarda ayrı ayrıntı adresi henüz yok. Sonraki adım restoranlarda rezervasyon başına kişi sınırı eklemek.

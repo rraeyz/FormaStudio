@@ -3619,7 +3619,9 @@ function renderBlock(b,id,p,articles){
     }).join('');
   }
   const feed=kind==='articles'&&b.rows.some(row=>articles?.get(row)?.hosted)?`<!--feed:${id}-->`:'';
-  const body=b.groups?.length?groupMarkup(layoutTree(b)):cards.join('');
+  const source=b.recordSource||b.layerId;
+  const insert=articles?.recordKeys&&b.rows.some(row=>articles.recordKeys.has(row))?'<template data-collection="'+source+'"></template>':'';
+  const body=(b.groups?.length?groupMarkup(layoutTree(b)):cards.join(''))+insert;
   return `<section id="${id}"${hasRecordSearch(b)?' data-record-search':''} class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${feed}${body}</div></section>`;
 }
 function render(project,index=0,standalone=false,runtime="inline",articles){
@@ -4178,7 +4180,7 @@ function siteEntries(project,posts,assets=new Map(),records){
         const detail=articles.get(row);
         if(detail)detail.recordId=id;
         const fields=schema.map(({id,label,type})=>({id,label,type,value:row.recordValues?.[id]||''}));
-        records.push({id,collection:block.layerId,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
+        records.push({id,collection:block.layerId,kind:block.kind,detail:detail?.path,title:row.title,section:page.name+' / '+block.title,fields});
       }
     }
   }
@@ -4817,12 +4819,33 @@ function siteRecords(db,rows){
   const read=db.prepare('SELECT revision,changes FROM site_records WHERE id=?');
   const write=db.prepare('INSERT INTO site_records VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,changes=excluded.changes');
   db.exec('CREATE TABLE IF NOT EXISTS site_schemas(collection TEXT PRIMARY KEY,revision INTEGER NOT NULL,fields TEXT NOT NULL)');
+  db.exec("CREATE TABLE IF NOT EXISTS site_cards(id INTEGER PRIMARY KEY,collection TEXT NOT NULL,title TEXT NOT NULL,tag TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',published INTEGER NOT NULL DEFAULT 0)");
+  const hosts=new Map(rows.map(row=>[row.collection,row]));
+  const cards=db.prepare('SELECT * FROM site_cards ORDER BY id');
+  const find=db.prepare('SELECT * FROM site_cards WHERE id=?');
+  const insert=db.prepare('INSERT INTO site_cards(collection,title) VALUES(?,?)');
+  const edit=db.prepare('UPDATE site_cards SET title=?,tag=?,body=?,published=? WHERE id=?');
+  const supported=row=>!['tabs','modal','drawer','newsletter'].includes(row.kind);
+  function asRow(card){
+    const host=hosts.get(card?.collection);
+    if(!host||!supported(host))return null;
+    const {collection,kind,section}=host;
+    return {...card,id:'d'+card.id,created:true,collection,kind,section,fields:host.fields.map(f=>({...f,value:''}))};
+  }
+  function create({id,title}){
+    const host=hosts.get(id);
+    if(!host||!supported(host))return [404,{error:'Koleksiyon bulunamadı.'}];
+    if(typeof title!=='string'||!title.trim()||title.length>160)return [422,{error:'En fazla 160 karakterlik bir başlık gir.'}];
+    if(db.prepare('SELECT count(*) AS n FROM site_cards WHERE collection=?').get(id).n>=100)
+      return [422,{error:'Bir koleksiyona en fazla 100 panel kartı eklenebilir.'}];
+    return {createdRecord:'d'+insert.run(id,title.trim()).lastInsertRowid};
+  }
   const load=db.prepare('SELECT revision,fields FROM site_schemas WHERE collection=?');
   const save=db.prepare('INSERT INTO site_schemas VALUES(?,?,?) ON CONFLICT(collection) DO UPDATE SET revision=excluded.revision,fields=excluded.fields');
   function schema(row){
     const saved=load.get(row.collection);
     const extra=saved?JSON.parse(saved.fields):[];
-    return {...row,schemaRevision:saved?.revision||0,fields:row.fields.concat(extra)};
+    return {...row,canCreate:supported(row),schemaRevision:saved?.revision||0,fields:row.fields.concat(extra)};
   }
   function changeSchema(row,{action,label,type,fieldId}){
     const extra=row.fields.filter(field=>field.id.startsWith('c'));
@@ -4855,7 +4878,7 @@ function siteRecords(db,rows){
   }
   function update(payload){
     const {id,revision,values,reset}=payload;
-    const source=base.get(id);
+    const source=base.get(id)||(/^d[1-9]\d{0,9}$/.test(id)&&asRow(find.get(id.slice(1))));
     if(!source)return [404,{error:'Kayıt bulunamadı.'}];
     const row=schema(source);
     if((payload.schemaRevision??0)!==row.schemaRevision)return [409,{error:'Alan listesi değişti. Güncel değerleri yükle.'}];
@@ -4871,10 +4894,30 @@ function siteRecords(db,rows){
         if(values[id]!==value)changes[id]={label,type,value:values[id]};
       }
     }
+    if(row.created){
+      const {title,tag,body,published}=payload;
+      if(reset||typeof title!=='string'||!title.trim()||title.length>160||typeof tag!=='string'||tag.length>120||
+        typeof body!=='string'||body.length>2000||typeof published!=='boolean')return [422,{error:'Başlığı ve kart bilgilerini kontrol et.'}];
+      edit.run(title.trim(),tag.trim(),body.trim(),Number(published),id.slice(1));
+    }
     write.run(id,revision+1,JSON.stringify(changes));
   }
   const details=new Map(rows.filter(row=>row.detail).map(row=>[row.detail,row]));
   const facts=row=>recordFacts(current(row).fields.filter(field=>!field.hidden&&field.value.trim()));
+  function cardHTML(row){
+    const title=esc(row.title),tag=esc(row.tag),body=esc(row.body),data=facts(row);
+    const head='<h3>'+title+'</h3><p>'+body+'</p>'+data;
+    const small='<small>'+tag+'</small>';
+    switch(row.kind){
+      case 'faq':case 'courses':return '<details><summary>'+small+' '+title+'</summary><p>'+body+'</p>'+data+'</details>';
+      case 'menu':return '<article><div>'+head+'</div><b>'+tag+'</b></article>';
+      case 'story':return '<article><div>'+small+head+'</div></article>';
+      case 'schedule':return '<article><strong>'+tag+'</strong><div>'+head+'</div></article>';
+      case 'quotes':return '<figure><blockquote>“'+body+'”</blockquote><figcaption>'+title+' · '+tag+'</figcaption>'+data+'</figure>';
+      default:return '<article>'+small+head+'</article>';
+    }
+  }
+  const published=db.prepare('SELECT * FROM site_cards WHERE collection=? AND published=1 ORDER BY id');
   function render(path,file){
     const html=file.toString(),detail=details.get(path);
     if(detail){
@@ -4887,17 +4930,27 @@ function siteRecords(db,rows){
     return html.replace(/<template data-facts="(l\d+)"><\/template>(?:<dl class="record-fields">[\s\S]*?<\/dl>)?/g,(_,id)=>{
       const row=base.get(id);
       return row?facts(row):'';
-    });
+    }).replace(/<template data-collection="(l\d+)"><\/template>/g,(_,id)=>
+      published.all(id).map(asRow).filter(Boolean).map(cardHTML).join(''));
   }
-  return {list:()=>rows.map(current),update,render,details};
+  return {list:()=>rows.concat(cards.all().map(asRow).filter(Boolean)).map(current),create,update,render,details};
 }
 
 const recordsHTML=`<details id="collectionPanel" hidden><summary>Koleksiyon kayıtları</summary>
 <p>Yayımlanan alanları değiştir. Aynı kaydı kullanan kartlar ve ayrıntı sayfası birlikte güncellenir.</p>
 <label>Kayıt seç<select id="recordPicker"></select></label>
-<form id="editRecord"><div id="recordFields"></div><button>Alanları yayımla</button>
+<form id="editRecord">
+<div id="recordMeta" hidden><label>Kart başlığı<input id="cardTitle" maxlength="160"></label>
+<label>Kart etiketi<input id="cardTag" maxlength="120"></label>
+<label>Kart açıklaması<textarea id="cardBody" maxlength="2000"></textarea></label></div>
+<div id="recordFields"></div><button id="recordSubmit">Alanları yayımla</button>
+<button id="recordDraft" type="button" hidden>Taslağı kaydet</button>
 <button type="button" id="recordReload">Güncel değerleri yükle</button>
 <button type="button" id="recordReset">Paket değerlerine dön</button></form>
+<details id="addCard"><summary>Yeni kart oluştur</summary>
+<form id="createCard"><label>Koleksiyon<select id="cardCollection"></select></label>
+<label>Yeni kart başlığı<input id="newCardTitle" maxlength="160" required></label>
+<button>Taslak oluştur</button></form></details>
 <details id="recordSchema"><summary>Koleksiyon alanlarını yönet</summary>
 <p>Buradaki değişiklikler seçili koleksiyondaki tüm kartlara uygulanır. Gizli alanların değerleri sunucuda saklanır.</p>
 <form id="schemaForm"><label>Panel alanı<select id="schemaField"></select></label>
@@ -4922,8 +4975,14 @@ function collectionPanelUI(rows,posted,refresh){
     $('schemaSubmit').textContent=field?'Alan adını değiştir':'Alan ekle';
   }
   picker.onchange=editField;
-  const previous=form.dataset.id;
-  select.replaceChildren(...rows.map(row=>new Option(row.section+' · '+row.title,row.id)));
+  const destination=$('cardCollection'),old=destination.value;
+  const targets=rows.filter(row=>row.canCreate);
+  $('addCard').hidden=!targets.length;
+  destination.replaceChildren(...Array.from(new Map(targets.map(r=>[r.collection,r.section])),([id,name])=>new Option(name,id)));
+  if(targets.some(row=>row.collection===old))destination.value=old;
+  const previous=posted?.createdRecord||form.dataset.id;
+  if(posted?.createdRecord){$('newCardTitle').value='';$('addCard').open=false;}
+  select.replaceChildren(...rows.map(row=>new Option(row.section+' · '+row.title+(row.created&&!row.published?' (taslak)':''),row.id)));
   if(rows.some(row=>row.id===previous))select.value=previous;
   const selected=()=>rows.find(row=>row.id===select.value);
   function show(){
@@ -4934,7 +4993,15 @@ function collectionPanelUI(rows,posted,refresh){
     editField();
     form.dataset.revision=row.revision;
     form.dataset.dirty='';
+    $('recordMeta').hidden=$('recordDraft').hidden=!row.created;
+    $('recordReset').hidden=!!row.created;
     $('recordReset').disabled=!row.custom;
+    $('cardTitle').required=!!row.created;
+    $('cardTitle').value=row.created?row.title:'';
+    $('cardTag').value=row.tag||'';
+    $('cardBody').value=row.body||'';
+    $('recordSubmit').textContent=row.created?'Kartı yayımla':'Alanları yayımla';
+    $('recordDraft').textContent=row.published?'Yayından kaldır ve kaydet':'Taslağı kaydet';
     $('recordFields').replaceChildren(...row.fields.map(field=>{
       const label=document.createElement('label');
       label.textContent=field.label+(field.hidden?' (gizli)':'');
@@ -4947,11 +5014,11 @@ function collectionPanelUI(rows,posted,refresh){
       label.append(input);
       return label;
     }));
-    status.textContent=row.custom?'Panelde düzenlendi.':'Paket değerleri kullanılıyor.';
+    status.textContent=row.created?(row.published?'Kart yayında.':'Kart taslak olarak saklanıyor.'):row.custom?'Panelde düzenlendi.':'Paket değerleri kullanılıyor.';
   }
   if(posted||!form.dataset.dirty)show();
   else if(Number(form.dataset.revision)!==selected().revision||Number(form.dataset.schema)!==selected().schemaRevision)status.textContent='Kayıt değişti. Güncel değerleri yükle.';
-  if(posted)status.textContent=posted.command==='record-schema'?'Koleksiyon alanları güncellendi.':posted.reset?'Paket değerlerine dönüldü.':'Koleksiyon alanları yayımlandı.';
+  if(posted)status.textContent=posted.createdRecord?'Kart taslağı oluşturuldu.':posted.published===false?'Taslak kaydedildi.':posted.published===true?'Kart yayımlandı.':posted.command==='record-schema'?'Koleksiyon alanları güncellendi.':posted.reset?'Paket değerlerine dönüldü.':'Koleksiyon alanları yayımlandı.';
   const discard=()=>!form.dataset.dirty||confirm('Yayımlanmamış kayıt değişiklikleri bırakılsın mı?');
   select.onchange=()=>{if(discard())show();else select.value=form.dataset.id;};
   form.oninput=()=>{form.dataset.dirty='yes';status.textContent='Henüz yayımlanmadı.';};
@@ -4965,7 +5032,17 @@ function collectionPanelUI(rows,posted,refresh){
     const field=selected().fields.find(f=>f.id===picker.value);
     if(field&&confirm(field.hidden?'Bu alan tüm kartlarda yayımlansın mı?':'Bu alan tüm kartlarda gizlensin mi?'))sendSchema(field.hidden?'show':'hide');
   };
-  form.onsubmit=e=>{e.preventDefault();refresh({...command(),values:Object.fromEntries(new FormData(form))});};
+  $('createCard').onsubmit=e=>{
+    e.preventDefault();
+    if(discard())refresh({command:'record-create',id:destination.value,title:$('newCardTitle').value});
+  };
+  function submit(published){
+    if(!form.reportValidity())return;
+    const meta=selected().created?{published,title:$('cardTitle').value,tag:$('cardTag').value,body:$('cardBody').value}:{};
+    refresh({...command(),...meta,values:Object.fromEntries(new FormData(form))});
+  }
+  form.onsubmit=e=>{e.preventDefault();submit(true);};
+  $('recordDraft').onclick=()=>{if(!selected().published||confirm('Kart yayından kaldırılıp taslak olarak kaydedilsin mi?'))submit(false);};
   $('recordReload').onclick=()=>{if(discard()){form.dataset.dirty='';refresh();}};
   $('recordReset').onclick=()=>{if(confirm('Bu kaydın paket değerleri yayımlansın mı?'))refresh({...command(),reset:true});};
 }
@@ -5866,7 +5943,7 @@ async function runService(){
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(['description','product-create','product-archive','product-restore'].includes(payload?.command)&&(!manager||!descriptions))return denied();
-      if(['record','record-schema'].includes(payload?.command)&&(!manager||!collections))return denied();
+      if(['record','record-schema','record-create'].includes(payload?.command)&&(!manager||!collections))return denied();
       if(['page-create','page','upload','remove-media'].includes(payload?.command)&&!manager)return denied();
       const image=upload?library.prepare(payload):null;
       if(payload?.command==='upload'){
@@ -5876,7 +5953,7 @@ async function runService(){
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['record','record-schema','product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['record','record-schema','record-create','product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -5889,6 +5966,9 @@ async function runService(){
           }else if(payload.command==='upload'||payload.command==='remove-media'){
             const error=image?library.save(image):library.remove(payload.id);
             if(error)return error;
+          }else if(payload.command==='record-create'){
+            changeResult=collections.create(payload);
+            if(Array.isArray(changeResult))return changeResult;
           }else if(['record','record-schema'].includes(payload.command)){
             const error=collections.update(payload);
             if(error)return error;
@@ -7491,7 +7571,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'record-schema':'Koleksiyon alanlarını yapılandırdı',record:'Koleksiyon alanlarını güncelledi','product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={'record-create':'Koleksiyon taslağı ekledi','record-schema':'Koleksiyon alanlarını yapılandırdı',record:'Koleksiyon alanlarını güncelledi','product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -7813,7 +7893,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
       $('backupPanel').hidden=!data.localBackup;
       showDescriptions?.(data.descriptions,['description','product-create','product-archive','product-restore'].includes(body?.command)?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
-      showRecords?.(data.records,['record','record-schema'].includes(body?.command)?body:null,refresh);
+      showRecords?.(data.records,['record','record-schema','record-create'].includes(body?.command)?{...body,createdRecord:data.createdRecord}:null,refresh);
       pagePanel(data.sitePages,['page','page-create'].includes(body?.command)?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
       if(data.vat){
@@ -8042,7 +8122,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords){
         $('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;
         if(['upload','remove-media'].includes(body?.command))$('mediaNotice').textContent=$('status').textContent;
         if(['description','product-create','product-archive','product-restore'].includes(body?.command))$('descriptionStatus').textContent=$('status').textContent;
-        if(['record','record-schema'].includes(body?.command))$('recordNotice').textContent=$('status').textContent;
+        if(['record','record-schema','record-create'].includes(body?.command))$('recordNotice').textContent=$('status').textContent;
         if(['page','page-create'].includes(body?.command))$('pageNotice').textContent=$('status').textContent;
       }
     }
