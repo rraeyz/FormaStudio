@@ -269,3 +269,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Yerel kurulum yardımcısında dosya seçimi, bozuk yedek reddi ve yeni dizine geri yükleme.
 
 - [x] Yerel site sahibi için panelden yedek alma ve sihirbazdan geri yükleme.
+
+- [x] Sunuculu paketlerde panelden eklenen içerik sayfalarının yayın durumunu, yetkileri, menüleri ve site haritasını doğrula.

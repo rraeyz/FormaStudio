@@ -331,3 +331,7 @@ product_copy içinde TL tutarı tam sayı kuruş olarak saklanır. Fiyat değiş
 Yerel kurulumda kur.mjs tarayıcıdan gelen ayarları en fazla 4096 baytlık JSON öneki ile alır. Yedek akışı rastgele geçici dizine 0600 izniyle yazılır, tür ve bütünlük doğrulanır. Mevcut restore işlemi ayrı bir kuruluma kopyalar. İstek sonunda geçici dizin temizlenir. Dosya seçimi isteğe bağlıdır.
 
 Yerel başlatıcı FORMA_LOCAL_BACKUP seçeneğini etkinleştirir. Panel isteğinde sahip rolü, yerel uçlar, Host ve köken denetlenir. Aynı süreçte tek bir yedek alınır. backup.js açık veritabanını ayrı dosyaya kopyalayıp doğrular. Panel kopyayı indirmez. Kayıt geçmişi yedek tamamlandıktan sonra yazılır.
+
+## Panelden eklenen sayfalar
+
+Sunucuda site_pages tablosunun sayfa.<kısa-ad>.html yolları bağımsız sayfalara ayrılır. Oluşturma ve düzenleme yönetici işlemi içinde kaydedilir. Düzenleme sırasında sürüm karşılaştırılır. Ziyaretçi yanıtı ana sayfanın kabuğunu kullanır. İçerik düz metin olarak kaçışlanır. Yalnızca yayımlanmış ek sayfalar yönlendirme, menüler ve yapılandırılmış site haritasına katılır. Studio proje dosyası ve statik çıktılar değişmez. Bu içerik için site veritabanını yedekleyin.

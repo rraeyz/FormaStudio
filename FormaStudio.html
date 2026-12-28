@@ -4697,11 +4697,24 @@ function publishedPages(db,source,baseURL,library){
   db.exec('CREATE TABLE IF NOT EXISTS site_pages(path TEXT PRIMARY KEY, revision INTEGER NOT NULL, changes TEXT NOT NULL)');
   const defaults=new Map(source.map(page=>[page.id,page]));
   const records=db.prepare('SELECT path,revision,changes FROM site_pages');
-  const read=db.prepare('SELECT revision FROM site_pages WHERE path=?');
+  const read=db.prepare('SELECT revision,changes FROM site_pages WHERE path=?');
+  const extra=path=>/^sayfa\.[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(path);
+  const empty=id=>({id,extra:true,name:'',heading:'',intro:'',body:'',title:'',description:'',
+    visible:true,rank:Math.min(999,source.length+1),cover:'',mobile:'',alt:'',focus:'center center',phoneFocus:'center center',published:false});
+  function create(data){
+    if(typeof data.name!=='string'||!data.name.trim()||data.name.length>80||data.id.length>71||!extra(data.id))
+      return [422,{error:'Sayfa adı ve adresini kontrol et.'}];
+    if(read.get(data.id)||defaults.has(data.id))return [409,{error:'Bu sayfa adresi kullanılıyor.'}];
+    if(db.prepare("SELECT count(*) AS n FROM site_pages WHERE path LIKE 'sayfa.%'").get().n>=100)
+      return [409,{error:'Panelde en fazla 100 sayfa oluşturulabilir.'}];
+    const name=data.name.trim();
+    put.run(data.id,1,JSON.stringify({name,heading:name,title:name,published:false}));
+  }
   const put=db.prepare('INSERT INTO site_pages VALUES(?,?,?) ON CONFLICT(path) DO UPDATE SET revision=excluded.revision,changes=excluded.changes');
   function list(){
     const edits=new Map(records.all().map(row=>[row.path,row]));
-    return source.map(page=>{
+    const extras=[...edits.keys()].filter(extra).map(empty);
+    return [...source,...extras].map(page=>{
       const row=edits.get(page.id);
       const changes=row?JSON.parse(row.changes):{};
       const custom=Object.keys(changes).length>0;
@@ -4713,11 +4726,18 @@ function publishedPages(db,source,baseURL,library){
     });
   }
   function update(data){
-    const base=defaults.get(data.id);
+    const base=extra(data.id)&&read.get(data.id)?empty(data.id):defaults.get(data.id);
     if(!base)return [404,{error:'Sayfa bulunamadı.'}];
     const revision=read.get(data.id)?.revision??0;
     if(data.revision!==revision)return [409,{error:'Sayfa başka bir oturumda değişti. Güncel ayarları yükle.'}];
     const changes={};
+    if(base.extra){
+      if(data.reset||typeof data.published!=='boolean'||typeof data.body!=='string'||data.body.length>4000||
+         ![data.name,data.title,data.heading].every(value=>typeof value==='string'&&value.trim()))
+        return [422,{error:'Sayfa adı, kapak başlığı ve sekme başlığı gerekli. İçerik en fazla 4000 karakter olabilir.'}];
+      changes.published=data.published;
+      changes.body=data.body.trim();
+    }
     if(data.reset!==true){
       for(const [key,max] of Object.entries({name:80,title:180,description:500,heading:180,intro:1200})){
         const raw=data[key];
@@ -4739,10 +4759,23 @@ function publishedPages(db,source,baseURL,library){
     put.run(data.id,revision+1,JSON.stringify(changes));
   }
   function render(path,file){
-    const pages=list();
+    const pages=list().filter(page=>!page.extra||page.published);
     if(!pages.some(page=>page.custom))return file;
     const page=pages.find(item=>item.id===path);
     let html=file.toString();
+    if(page.extra){
+      const contact=html.match(/<section id="contact">[\s\S]*?<\/section>/)?.[0]||'';
+      const requests=html.match(/<section class="requests" id="requests">[\s\S]*?(?=<\/main>)/)?.[0]||'';
+      const body=page.body.split(/\n\s*\n/).filter(Boolean).map(text=>'<p>'+esc(text)+'</p>').join('');
+      const cover='<section id="intro"><div class="visual"></div><div class="copy"><small></small><h1></h1><p></p></div></section>';
+      html=html.replace(/(<main id="content"[^>]*>)[\s\S]*?<\/main>/,
+          (_,start)=>start+cover+'<div class="page-text">'+body+'</div>'+contact+requests+'</main>')
+        .replace('<header><a href="#top"','<header><a href="index.html"')
+        .replace(/<meta (?:property="og:image(?::alt)?"|name="twitter:(?:card|image)") content="[^"]*">/g,'')
+        .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*"/g,
+          (_,start)=>start+esc(baseURL+path)+'"')
+        .replace('</style>','body #content>#intro:has(.visual:empty){display:block;min-height:0;padding:6%}#content>#intro .visual:empty{display:none}#content>#intro:has(.visual:empty) .copy{width:auto;max-width:75ch;padding:0;margin:auto}#content .page-text{max-width:75ch;margin:auto;padding:5% 6%;font-size:clamp(17px,1.35vw,21px)}#content .page-text p{margin-bottom:1.2em;max-width:none;opacity:1}</style>');
+    }
     if(page.custom){
       const {title,description,cover,mobile,alt}=page;
       if(cover){
@@ -4767,17 +4800,26 @@ function publishedPages(db,source,baseURL,library){
           const schema=JSON.parse(data);
           if(schema['@type']!=='WebPage')return tag;
           schema.name=title;schema.description=description;
+          if(page.extra)schema.url=baseURL+path;
           return '<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'<\/script>';
         });
     }
     if(pages.length>1){
       const links=pages.filter(p=>p.visible).sort((a,b)=>a.rank-b.rank).map(p=>
         '<a href="'+esc(p.id)+'"'+(p.id===path?' aria-current="page"':'')+'>'+esc(p.name)+'</a>').join('');
-      html=html.replace(/(<nav(?: [^>]*)?>)(?:<a [^>]+>[^<]*<\/a>)+(?=<a href="#contact">)/,(_,nav)=>nav+links);
+      const keepSections=source.length===1&&!page.extra;
+      const navigation=(_tag,start,previous)=>start+(keepSections?previous:'')+links;
+      html=html.replace(/(<nav(?: [^>]*)?>)((?:<a [^>]+>[^<]*<\/a>)*)(?=<a href="#contact">)/,navigation)
+        .replace(/(<div role="navigation" aria-label="Alt bilgi" class="foot-links">)((?:<a [^>]+>[^<]*<\/a>)*)(?=<\/div>)/,navigation);
     }
     return html;
   }
-  return {list,update,render,has:path=>defaults.has(path)};
+  function sitemap(content){
+    const urls=list().filter(page=>page.extra&&page.published).map(page=>'<url><loc>'+esc(baseURL+page.id)+'</loc></url>');
+    return urls.length?content.toString().replace('</urlset>',()=>urls.join('\n')+'\n</urlset>'):content;
+  }
+  return {list,create,update,render,extra,sitemap,has:path=>defaults.has(path)||extra(path),
+    live:path=>!!JSON.parse(read.get(path)?.changes||'{}').published};
 }
 
 async function runService(){
@@ -5277,12 +5319,13 @@ async function runService(){
       const upload=manager&&post===null&&query.has('upload');
       const chunks=[];let n=0;
       for await(const data of req){
-        if((n+=data.length)>(upload?8600000:post?400000:manager?16384:2048))return json(413,{error:'İstek çok büyük.'});
+        if((n+=data.length)>(upload?8600000:post?400000:manager?32768:2048))return json(413,{error:'İstek çok büyük.'});
         chunks.push(data);
       }
       let payload;
       try{payload=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       if(upload&&payload?.command!=='upload')return json(422,{error:'Görsel yüklemesi bekleniyor.'});
+      if(!upload&&!post&&n>16384&&payload?.command!=='page')return json(413,{error:'İstek çok büyük.'});
       if(!upload&&!post&&n>2048&&!['shipping','coupon','vat','page','description'].includes(payload?.command))return json(413,{error:'İstek çok büyük.'});
       // Reading the body may have yielded to a revocation request.
       if(stockOnly&&!['stock','threshold'].includes(payload?.command))return denied();
@@ -5301,7 +5344,7 @@ async function runService(){
       }
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(payload?.command==='description'&&(!manager||!descriptions))return denied();
-      if(['page','upload','remove-media'].includes(payload?.command)&&!manager)return denied();
+      if(['page-create','page','upload','remove-media'].includes(payload?.command)&&!manager)return denied();
       const image=upload?library.prepare(payload):null;
       if(payload?.command==='upload'){
         if(!image)return json(422,{error:'Görsel boyutunu ve adını kontrol et.'});
@@ -5310,7 +5353,7 @@ async function runService(){
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -5325,6 +5368,9 @@ async function runService(){
             if(error)return error;
           }else if(payload.command==='description'){
             const error=descriptions.update(payload);
+            if(error)return error;
+          }else if(payload.command==='page-create'){
+            const error=sitePages.create(payload);
             if(error)return error;
           }else if(payload.command==='page'){
             const error=sitePages.update(payload);
@@ -5520,10 +5566,11 @@ async function runService(){
           res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-cache'});
           return res.end(bytes);
         }
-        if(!allowed.has(path)&&!blog?.posts.has(path))return json(404,{error:'Bulunamadı.'});
+        const standalone=sitePages.extra(path);
+        if(standalone?!sitePages.live(path):!allowed.has(path)&&!blog?.posts.has(path))return json(404,{error:'Bulunamadı.'});
         const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',avif:'image/avif',xml:'application/xml',txt:'text/plain'};
         if(path==='hesabim.html'||path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
-        const file=blog?.posts.has(path)?null:readFileSync(new URL('public/'+path,root));
+        const file=blog?.posts.has(path)?null:readFileSync(new URL('public/'+(standalone?'index.html':path),root));
         const dynamic=blog&&(blog.posts.has(path)||config.blogPages.includes(path)||path==='sitemap.xml');
         let content=dynamic?blog.render(path,file):file;
         if(content===null)return json(404,{error:'Bulunamadı.'});
@@ -5531,7 +5578,8 @@ async function runService(){
           content=sitePages.render(path,content);
           if(descriptions)content=descriptions.render(path,content);
         }
-        if(dynamic||sitePages.has(path))res.setHeader('Cache-Control','no-store');
+        if(path==='sitemap.xml')content=sitePages.sitemap(content);
+        if(dynamic||sitePages.has(path)||path==='sitemap.xml')res.setHeader('Cache-Control','no-store');
         res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(content);
       }
       if(req.method!=='POST'||!['/api/requests','/api/track'].includes(url.pathname))return json(404,{error:'Bulunamadı.'});
@@ -6761,6 +6809,12 @@ function operatorUI(mountBlog,showDescriptions){
     $('sitePages').hidden=!pages?.length;
     if(!pages?.length)return;
     const form=$('pageSettings'),picker=$('pagePath'),notice=$('pageNotice');
+    const create=$('createPage');
+    create.onsubmit=event=>{
+      event.preventDefault();
+      if(form.dataset.dirty&&!confirm('Kaydedilmemiş sayfa değişiklikleri bırakılsın mı?'))return;
+      refresh({command:'page-create',name:$('newPageName').value,id:'sayfa.'+$('newPageSlug').value+'.html'});
+    };
     const multi=pages.length>1;
     $('menuSettings').hidden=!multi;
     $('menuSettings').disabled=!multi;
@@ -6780,15 +6834,24 @@ function operatorUI(mountBlog,showDescriptions){
       $('menuRank').value=row.rank;
       $('menuVisible').checked=row.visible;
       $('pageLink').href='/'+row.id;
+      $('pageLink').hidden=!!row.extra&&!row.published;
+      $('pageReset').hidden=!!row.extra;
       $('pageReset').disabled=!row.custom;
+      $('extraBody').hidden=$('draftPage').hidden=!row.extra;
+      $('pageBody').value=row.body||'';
+      $('draftPage').textContent=row.published?'Yayından kaldır':'Taslağı kaydet';
+      $('pageHeading').required=!!row.extra;
       notice.textContent=row.missing?'Önceki kapak pakette bulunamadı. Paket varsayılanı kullanılıyor.':row.custom?'Panelde düzenlendi.':'Studio paketindeki değerler kullanılıyor.';
     }
-    const previous=form.dataset.path;
-    picker.replaceChildren(...pages.map(row=>new Option(row.name+' · /'+row.id,row.id)));
+    const creating=saved?.command==='page-create';
+    const previous=creating?saved.id:form.dataset.path;
+    if(creating){create.reset();$('newPage').open=false;}
+    picker.replaceChildren(...pages.map(row=>new Option((row.extra&&!row.published?'Taslak · ':'')+row.name+' · /'+row.id,row.id)));
     if(previous&&pages.some(row=>row.id===previous))picker.value=previous;
     if(saved||!form.dataset.dirty){
       show();
-      if(saved)notice.textContent=saved.reset?'Paket ayarlarına dönüldü.':'Değişiklikler yayımlandı.';
+      if(selected().extra&&!selected().published)notice.textContent=creating?'Taslak oluşturuldu.':'Taslak kaydedildi. Sayfa yayında değil.';
+      else if(saved)notice.textContent=saved.reset?'Paket ayarlarına dönüldü.':'Değişiklikler yayımlandı.';
     }else if(Number(form.dataset.version)!==selected().revision)
       notice.textContent='Sayfa başka bir oturumda değişti. Güncel ayarları yükle.';
     picker.onchange=()=>{
@@ -6799,7 +6862,9 @@ function operatorUI(mountBlog,showDescriptions){
     const command=()=>({command:'page',id:form.dataset.path,revision:Number(form.dataset.version)});
     form.onsubmit=e=>{
       e.preventDefault();
-      refresh({...command(),cover:$('pageCover').value,mobile:$('pageMobile').value,alt:$('pageAlt').value,heading:$('pageHeading').value,intro:$('pageIntro').value,title:$('pageTitle').value,description:$('pageDescription').value,
+      const published=e.submitter!==$('draftPage');
+      if(!published&&selected().published&&!confirm('Sayfa yayından kalkacak ve mevcut metin taslak olarak kaydedilecek. Devam edilsin mi?'))return;
+      refresh({...command(),...(selected().extra?{published,body:$('pageBody').value}:{}),cover:$('pageCover').value,mobile:$('pageMobile').value,alt:$('pageAlt').value,heading:$('pageHeading').value,intro:$('pageIntro').value,title:$('pageTitle').value,description:$('pageDescription').value,
         name:$('menuLabel').value,rank:$('menuRank').valueAsNumber,visible:$('menuVisible').checked});
     };
     $('pageReset').onclick=()=>{
@@ -6814,7 +6879,7 @@ function operatorUI(mountBlog,showDescriptions){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={'local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={'page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -7134,7 +7199,7 @@ function operatorUI(mountBlog,showDescriptions){
       $('backupPanel').hidden=!data.localBackup;
       showDescriptions?.(data.descriptions,body?.command==='description'?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
-      pagePanel(data.sitePages,body?.command==='page'?body:null,data.media);
+      pagePanel(data.sitePages,['page','page-create'].includes(body?.command)?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
       if(data.vat){
         const form=$('vatForm'),status=$('vatStatus');
@@ -7362,7 +7427,7 @@ function operatorUI(mountBlog,showDescriptions){
         $('status').textContent=err instanceof TypeError?'Bağlantı kurulamadı. Yeniden dene.':err.message;
         if(['upload','remove-media'].includes(body?.command))$('mediaNotice').textContent=$('status').textContent;
         if(body?.command==='description')$('descriptionStatus').textContent=$('status').textContent;
-        if(body?.command==='page')$('pageNotice').textContent=$('status').textContent;
+        if(['page','page-create'].includes(body?.command))$('pageNotice').textContent=$('status').textContent;
       }
     }
     finally{if(id===revision)$('panel').inert=$('login').inert=false;}
@@ -7678,6 +7743,9 @@ header>strong{color:#106458;font-size:14px;letter-spacing:.04em}
 #descriptionForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px}
 #backupPanel,#descriptionPanel,#mediaPanel,#sitePages{background:#fff;border:1px solid #c8d6d3;border-radius:10px;padding:18px;margin:18px 0}
 #sitePages summary,#pageLink,#pageNotice{color:#07594e;font-weight:600}
+#newPage{padding:14px 0;border-bottom:1px solid #c8d6d3}
+#sitePages #extraBody{grid-column:1/-1}
+#sitePages #draftPage{color:#07594e;background:#edf4f2}
 #sitePages label{display:block;font-weight:600;margin:14px 0}
 #sitePages :is(input:not([type=checkbox]),textarea,select){width:100%;display:block;margin-top:6px;font:inherit;font-weight:400}
 #sitePages textarea{padding:12px;border:1px solid #859b97;border-radius:6px;resize:vertical}
@@ -7776,11 +7844,18 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <label>Yüklemelerde ara<input id="mediaSearch" type="search"></label>
 <ul id="mediaList"></ul></details>
 <details id="sitePages" hidden><summary>Sayfalar ve menü</summary>
+<details id="newPage"><summary>Yeni sayfa ekle</summary>
+<form id="createPage"><label>Yeni sayfanın adı<input id="newPageName" maxlength="80" required></label>
+<label>Sabit adres<input id="newPageSlug" maxlength="60" placeholder="teslimat" required pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+<small>Örnek adres /sayfa.teslimat.html. Küçük Latin harfi, rakam ve kısa çizgi kullan. Adres sonradan değişmez.</small>
+<button type="submit">Taslak oluştur</button></form></details>
 <label>Sayfa seç<select id="pagePath"></select></label>
 <a id="pageLink" target="_blank" rel="noopener">Yayındaki sayfayı aç (yeni sekme)</a>
 <form id="pageSettings">
 <label>Kapak başlığı<input id="pageHeading" maxlength="180"></label>
 <label>Kapak açıklaması<textarea rows="3" id="pageIntro" maxlength="1200"></textarea></label>
+<label hidden id="extraBody">Sayfa içeriği<textarea id="pageBody" rows="7" maxlength="4000"></textarea>
+<small>Paragrafları boş satırla ayır. En fazla 4000 karakter.</small></label>
 <fieldset id="coverSettings" hidden><legend>Kapak görselleri</legend>
 <label>Ana kapak<select id="pageCover"></select><img hidden id="pagePreview" alt="Ana kapak önizlemesi"></label>
 <label>Telefon kapağı<select id="pageMobile"></select><img hidden id="pageMobilePreview" alt="Telefon kapağı önizlemesi"></label>
@@ -7796,6 +7871,7 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <small>Gizlenen sayfa bağlantıyla açılabilir. Eşit sıralarda paket sırası korunur.</small>
 </fieldset>
 <div class="page-tools"><button type="submit">Değişiklikleri yayımla</button>
+<button id="draftPage" hidden type="submit">Taslağı kaydet</button>
 <button type="button" id="pageReload">Güncel ayarları yükle</button>
 <button type="button" id="pageReset">Paket ayarlarına dön</button></div>
 <p id="pageNotice" role="status"></p></form></details>

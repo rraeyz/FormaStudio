@@ -322,3 +322,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - İlk kurulumda SQLite yedeği dosya seçiciden yüklenebilir. Mevcut klasör yöntemi korundu.
 
 - Yerel site sahibi panelden benzersiz dosya adıyla doğrulanmış SQLite yedeği alabilir.
+
+- Sunuculu site panelinde bağımsız metin sayfaları taslak olarak oluşturulabilir ve yayımlanabilir. Menü sırası ile görünürlüğü alt bilgi bağlantılarına da yansır.

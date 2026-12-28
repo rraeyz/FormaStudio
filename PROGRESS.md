@@ -484,3 +484,7 @@ service.js, tests/setup.py, kılavuzlar ve dağıtımlar güncellendi. node avif
 ## P0 · Site sahibi panelinden yedek
 
 backup.js, service.js, tests/commerce.mjs, tests/setup.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/setup.py üç tarayıcıda ve FORMA_SETUP_CUSTOMERS=1 ile Chromium üzerinde geçti. Panel yalnız yerel başlatıcıdaki site sahibine açılır. Ayrı yönetici veritabanı bu kopyaya dahil değildir. Sonraki adım panelde menü değiştiğinde alt bilgi bağlantılarını da eşitlemek ve bağımsız sayfa eklemek.
+
+## P1 · Bağımsız içerik sayfaları
+
+service.js, tests/commerce.mjs, tests/page_settings.py, tests/site_media.py, docs/yeni-sayfa görselleri, belgeler ve dağıtımlar güncellendi. SQLite üzerinde taslak, yayın, yayından kaldırma ve alt bilgi eşitlemesi eklendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs (453 başarılı) tamamlandı. İki Python senaryosu Chromium, Firefox ve WebKit üzerinde geçti. Ek sayfalar sabit adresli, düz metinli ve sunucuya özgü. Sonraki adım panelden yeni ürün oluşturabilmek için paket dışı SKU kayıtlarını stok ve katalogla birleştirmek.

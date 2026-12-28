@@ -28,7 +28,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         admin.get_by_label("Yönetim anahtarı").fill(key)
         admin.get_by_text("Giriş yap",exact=True).click()
         panel=admin.locator("#sitePages")
-        panel.locator("summary").click()
+        panel.locator(":scope > summary").click()
         panel.get_by_role("combobox",name="Sayfa seç").select_option("atolye.html")
         panel.get_by_label("Kapak başlığı").fill("Karaköy’de buluşalım")
         panel.get_by_label("Kapak açıklaması").fill("Vapur iskelesinden beş dakika yürüyün.")
@@ -71,7 +71,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         admin.goto(url+"/panel.html")
         admin.get_by_label("Yönetim anahtarı").fill(key)
         admin.get_by_text("Giriş yap",exact=True).click()
-        panel.locator("summary").click()
+        panel.locator(":scope > summary").click()
         panel.get_by_role("combobox",name="Sayfa seç").select_option("atolye.html")
         expect(panel.get_by_label("Menü adı")).to_have_value("Bize ulaşın")
         expect(desktop).to_have_value(main_path)
@@ -91,6 +91,37 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         expect(panel.get_by_role("status")).to_have_text("Paket ayarlarına dönüldü.")
         shop.reload()
         expect(shop.locator('nav a[href="atolye.html"]')).to_have_text("Yeni atölye")
+        panel.locator("#newPage summary").click()
+        panel.get_by_label("Yeni sayfanın adı").fill("Atölye ziyaretleri")
+        panel.get_by_label("Sabit adres").fill("ziyaret")
+        panel.get_by_role("button",name="Taslak oluştur").click()
+        expect(panel.get_by_role("status")).to_contain_text("Taslak oluşturuldu")
+        address=url+"/sayfa.ziyaret.html"
+        assert shop.request.get(address).status==404
+        panel.get_by_label("Kapak başlığı").fill("Atölyemizi ziyaret edin")
+        panel.get_by_label("Kapak açıklaması").fill("Karaköy’de bir cumartesi.")
+        panel.get_by_label("Sayfa içeriği").fill("Her cumartesi 11.00’de kapılarımızı açıyoruz.\n\nVapur iskelesinden beş dakika yürüyün.")
+        panel.locator("#pageCover").select_option(index=1)
+        panel.locator("#pageAlt").fill("Atölyenin seramik koleksiyonu")
+        panel.get_by_role("button",name="Taslağı kaydet").click()
+        expect(panel.get_by_role("status")).to_contain_text("Taslak kaydedildi")
+        assert shop.request.get(address).status==404
+        publish_button=panel.get_by_role("button",name="Değişiklikleri yayımla")
+        publish_button.click()
+        expect(panel.get_by_role("status")).to_have_text("Değişiklikler yayımlandı.")
+        shop.goto(address)
+        expect(shop.locator("h1")).to_have_text("Atölyemizi ziyaret edin")
+        expect(shop.locator(".page-text p")).to_have_count(2)
+        expect(shop.locator("nav [aria-current=page]")).to_have_text("Atölye ziyaretleri")
+        for width in (320,360,390,430,768,1024,1280,1440,1920):
+            shop.set_viewport_size({"width":width,"height":900})
+            assert shop.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+            if width in (390,1280) and os.getenv("FORMA_CAPTURE"):
+                shop.screenshot(path=f"/tmp/yeni-sayfa-{width}.png",animations="disabled")
+        admin.once("dialog",lambda d:d.accept())
+        panel.get_by_role("button",name="Yayından kaldır").click()
+        expect(panel.get_by_role("status")).to_contain_text("Sayfa yayında değil")
+        assert shop.request.get(address).status==404
         assert not errors,errors
     finally:
         proc.terminate()

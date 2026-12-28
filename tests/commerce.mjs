@@ -839,3 +839,39 @@ test('Panel fiyatı sepet sürümünü, ilgili ürünleri ve tahsilat anındaki 
   assert.equal(requests[0].pricing.total,73525);
   assert.equal(requests[0].payment,'test');
 });
+
+test('Panelde taslak sayfa yayına girince menü, alt bilgi ve site haritası birlikte değişir',async t=>{
+  const p=shop();
+  p.footer='directory';p.url='https://shop.example/';
+  const {admin,url}=await launch(t,p);
+  const id='sayfa.teslimat.html',create={command:'page-create',name:'Teslimat',id};
+  const {issued}=await (await admin({command:'grant',name:'Deneme',role:'operations'})).json();
+  assert.equal((await admin(create,issued)).status,403);
+  for(const invalid of ['index.html','sayfa..html','sayfa.X.html','sayfa.abc/def.html'])
+    assert.equal((await admin({...create,id:invalid})).status,422);
+  const result=await (await admin(create)).json();
+  const draft=result.sitePages.find(page=>page.id===id);
+  assert.equal(draft.published,false);
+  assert.equal((await admin(create)).status,409);
+  const get=path=>fetch(url+'/'+path);
+  const text=async path=>(await get(path)).text();
+  assert.equal((await get(id)).status,404);
+  assert.ok(!(await text('')).includes(id));
+  assert.ok(!(await text('sitemap.xml')).includes(id));
+  const edit={...draft,command:'page',body:'Hafta içi\n\n<a> & <b>',heading:'Gönderim',published:true};
+  assert.equal((await admin(edit,issued)).status,403);
+  assert.equal((await admin(edit)).status,200);
+  assert.equal((await admin(edit)).status,409);
+  const home=await text('');
+  assert.equal(home.split('href="'+id+'"').length-1,2);
+  const html=await text(id);
+  assert.ok(html.includes('<p>Hafta içi</p><p>&lt;a&gt; &amp; &lt;b&gt;</p>'));
+  assert.ok(html.includes('rel="canonical" href="'+p.url+id+'"'));
+  assert.ok(html.includes('href="'+id+'" aria-current="page"'));
+  assert.ok(!html.includes('data-buy="item0"'));
+  assert.ok((await text('sitemap.xml')).includes(p.url+id));
+  assert.equal((await admin({...edit,revision:2,published:false})).status,200);
+  assert.equal((await get(id)).status,404);
+  assert.ok(!(await text('sitemap.xml')).includes(id));
+  assert.ok(!(await text('')).includes(id));
+});

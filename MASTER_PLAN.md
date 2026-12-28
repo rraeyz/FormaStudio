@@ -16,6 +16,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Firefox ile doğrudan dosya açılışı ve yeni Docker birimlerinde Studio ile sunuculu site doğrulaması.
 
 ## P1 · Platform
+- [x] Site panelinde taslak içerik sayfası oluşturma, yayımlama, yayından kaldırma ve menü eşitleme.
 - [x] Panelde ürün başına ana ve mobil görsel, açıklama ve paket görünümüne dönüş.
 - [x] Kalıcı ürün kodlu mağazada TL satış fiyatı ve eski sepet denetimi.
 - [x] Site panelinde ürün koduyla bağımsız açıklama, özellik, bakım ve teslimat bilgisi yönetimi.
@@ -152,7 +153,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Kapak düğmesi dışındaki alt öğe biçim kontrolleri |
 | 9 · Tasarım | 24 sektör, üçer başlangıç ve tasarım favorileri | Her sektörün kompozisyonları için görsel inceleme, bağımsız gezinme ve alt bilgi çeşitleri |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler ve zaman çizelgesi | Mega menü, bülten, modal ve çekmece için klavye, mobil ve bağımsız çıktı testi |
-| 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, kapak medyası ve ürün metinleri | Yeni sayfa oluşturma, yeni ürün yönetimi, uzak sunucuda yedek yönetimi |
+| 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası ve ürün metinleri | Yeni ürün yönetimi, uzak sunucuda yedek yönetimi |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
 | 14 · CMS | Özel alan, bölüm kaynağı, ayrıntı sayfası ve zamanlanmış blog | Panelden dinamik koleksiyon ve şema değişikliği, oda müsaitliği ve sektöre özgü kapasite sınırları |
 | 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler | Yerel GLB ve GLTF gösterimi, yalnızca kullanılan bağımlılıkların eklenmesi, hareket azaltma denetimi |

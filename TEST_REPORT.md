@@ -517,3 +517,8 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ### Yerel panelden yedek alma
 
 452 Node testi geçti. tests/setup.py Chromium, Firefox ve WebKit ile geçici mağazada iki farklı yedek oluşturdu. Dosya izinleri, önceki kopyanın korunması, web erişiminin reddi, stok görevlisi yetki reddi, dosya doğrulama, kayıtların yeni kurulumda açılması ve eski anahtarların reddi geçti. FORMA_SETUP_CUSTOMERS=1 ile Chromium ayrıca hesap modülü açık mağazada aynı panelden yedek alma ve dosyadan geri yükleme döngüsünü geçti.
+
+## Panelde bağımsız sayfa yayını
+
+- `node --test test.mjs tests/*.mjs` ile 453 test geçti. Yetki, adres çakışması, eski revizyon, düz metin, alt bilgi, canonical adres ve site haritası denetlendi.
+- `tests/page_settings.py` ve `tests/site_media.py` Chromium, Firefox ve WebKit üzerinde geçti. Taslak ve yayından kaldırılmış sayfa 404 döndü. Yayımlanmış sayfa dokuz genişlikte kontrol edildi. 390 ve 1280 piksel Chromium görüntüleri incelendi. Fiziksel telefon kullanılmadı.

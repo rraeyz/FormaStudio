@@ -725,3 +725,11 @@ Seçtiğin dosya yalnız bu bilgisayarda işlenir. Kurulum eski oturumları ve g
 Bu yedek site veritabanını içerir. Site paketini, yapılandırmanı ve ayrı yönetici hesap veritabanını ayrıca güvenli yerde sakla. Kopyada kişisel veriler bulunabilir. Yeni bir yerel kurulumda **Yedek dosyası seç** ile bu SQLite dosyasını açabilirsin.
 
 ![Panelde yerel yedek sonucu](docs/panel-yedek.png)
+
+## Sunuculu siteye içerik sayfası ekleme
+
+Site sahibi veya yönetici olarak sayfa ayarlarını açın. Yeni sayfa formuna menü adını ve adresin kısa kısmını yazın. Örneğin `ziyaret` ile `sayfa.ziyaret.html` oluşturulur. Adres daha sonra değiştirilemez. Panelde taslaklar dahil en fazla 100 ek sayfa saklanır.
+
+Başlığı, kapak metnini, görseli ve sekme başlığını düzenleyin. İçeriğe en fazla 4000 karakter düz metin yazın. Paragrafları boş satırla ayırın. **Taslağı kaydet** ile devam edebilir veya sayfayı yayımlayabilirsiniz. Menüden gizlenen yayımlanmış sayfaya bağlantıyla erişilebilir. **Yayından kaldır** işlemi metni taslakta saklar ve herkese açık adresi kapatır.
+
+[Bilgisayarda örnek](docs/yeni-sayfa-1280.png) · [Telefonda örnek](docs/yeni-sayfa-390.png)
