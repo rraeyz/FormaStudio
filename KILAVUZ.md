@@ -682,4 +682,14 @@ Aynı adresi kullanarak paketi yenilediğinde panel değişiklikleri korunur. Bu
 
 ![Sayfalar ve menü](docs/sayfa-ayarlari.png)
 
-Paket içinde görsel varsa **Paket görselleri** bölümünden ana kapağı ve isteğe bağlı telefon kapağını önizleyebilirsin. Telefon kapağı 680 piksel ve altında kullanılır. İki görselin anlamını anlatan ortak bir alternatif metin gir. Sitenin adresi tanımlıysa ana kapak sosyal paylaşımlara da yansır. Yeni paket eski seçimi içermiyorsa paket varsayılanı gösterilir.
+Paket içinde görsel varsa **Kapak görselleri** bölümünden ana kapağı ve isteğe bağlı telefon kapağını önizleyebilirsin. Telefon kapağı 680 piksel ve altında kullanılır. İki görselin anlamını anlatan ortak bir alternatif metin gir. Sitenin adresi tanımlıysa ana kapak sosyal paylaşımlara da yansır. Yeni paket eski seçimi içermiyorsa paket varsayılanı gösterilir.
+
+### Site panelinde medya kütüphanesi
+
+Site sahibi veya yönetici olarak **Medya kütüphanesi** bölümüne gir. Görsele bir ad ver, dosyayı seç ve **Görseli yükle** düğmesine bas. Yükleme tamamlandığında görsel bağlantısını bilen herkes görüntüleyebilir. Özel belge yükleme. Dosyayı kapakta kullanmak için **Sayfalar ve menü → Kapak görselleri** alanından adıyla seçip alternatif metni gir ve değişiklikleri yayımla.
+
+Tarayıcı en fazla 12 MiB boyutundaki JPEG, PNG, WebP ve destekliyorsa AVIF dosyalarını okur. Görsel en fazla 1600 piksel kenar ve 1,6 milyon piksele ölçeklenir. Sunucu pikselleri PNG olarak saklar. Fotoğraflar kaynak dosyadan daha büyük olabilir. Hareketli görseller tek kareye dönüşür.
+
+Yüklemeler adla aranabilir. Aynı piksel verisi iki kez saklanmaz. En fazla 100 yükleme ve 100 MiB toplam görsel verisi tutulur. Bir görseli silmeden önce onu kullanan sayfaların kapağını değiştir. Silme kalıcıdır. Paket dosyaları bu listeden silinmez. Yüklemeler sunucunun site veritabanı yedeğine dahildir.
+
+![Panelde medya kütüphanesi](docs/site-medya.png)

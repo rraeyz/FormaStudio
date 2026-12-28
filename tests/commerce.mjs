@@ -718,3 +718,36 @@ test('Panel yalnız paketteki görselleri kapak ve paylaşım için kullanır',a
   assert.ok(html.includes('name="twitter:image" content="'+p.url+base.mobile+'"'));
   assert.ok(html.includes('property="og:image:alt" content="Yeni &quot;kapak&quot; &amp; tabak"'));
 });
+
+test('Panel yüklemeleri yetki ve boyut denetiminden geçer, yedek görseli ve kapak bağını korur',async t=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const {dir,cli,admin,url}=await launch(t,shop());
+  const upload=(patch={},key='only-for-fixtures-'.repeat(3))=>fetch(url+'/api/admin?upload=1',{
+    method:'POST',headers:{origin:'https://shop.example',authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify({command:'upload',name:'Deneme',width:1,height:1,pixels:'AAAB/w==',...patch})
+  });
+  const {issued}=await (await admin({command:'grant',name:'Depo',role:'inventory'})).json();
+  assert.equal((await upload({},issued)).status,403);
+  for(const invalid of [{name:' '},{width:1601},{height:0},{pixels:'1234'},{command:'page'}])
+    assert.equal((await upload(invalid)).status,422);
+  const result=await upload();
+  assert.equal(result.status,200);
+  const {sitePages:[page],media}=await result.json();
+  const {path}=media.find(item=>item.name==='Deneme');
+  assert.match(path,/^media\/[0-9a-f]{64}\.png$/);
+  assert.equal((await upload()).status,409);
+  assert.equal((await admin({...page,command:'page',cover:path})).status,200);
+  assert.equal((await admin({command:'remove-media',id:path})).status,409);
+  const file=await fetch(url+'/'+path);
+  assert.equal(file.headers.get('content-type'),'image/png');
+  const original=Buffer.from(await file.arrayBuffer());
+  const copy=join(dir,'media.sqlite'),restored=join(dir,'recovered.sqlite');
+  cli('backup',copy);
+  execFileSync(process.execPath,['server.mjs','restore',copy],{cwd:dir,env:{...process.env,FORMA_DB:restored},stdio:'pipe'});
+  const db=new DatabaseSync(restored,{readOnly:true});
+  try{
+    const binary=db.prepare('SELECT image FROM site_media WHERE path=?').get(path).image;
+    assert.deepEqual(Buffer.from(binary),original);
+    assert.equal(JSON.parse(db.prepare('SELECT changes FROM site_pages WHERE path=?').get(page.id).changes).cover,path);
+  }finally{db.close();}
+});

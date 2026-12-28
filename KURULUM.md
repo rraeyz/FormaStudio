@@ -348,3 +348,5 @@ Tasarımcı rolü için örnek davet komutu `node team.mjs invite atolye ayse de
 ### Depolama doluluğu testi
 
 Depo kökünde Docker ve Bash ile `bash tests/capacity.sh` çalıştır. Test yalnız gerekli kaynakları ağ erişimi kapalı, geçici bir Node 24 konteynerine aktarır. Üç işlem için ayrı ayrı 8 MiB tmpfs alanını doldurur. Proje veya veri dizini bağlanmaz. Normal Node testleri ise SQLite sayfa sınırını kullanır.
+
+Görsel yüklemesi için ters vekil kullanıyorsan /api/admin isteklerindeki gövde sınırının en az 8.600.000 bayt olduğundan emin ol. Uygulama bu sınırı yalnızca yetkili medya yüklemesine açar. Görsel verileri SQLite yedeğinin boyutunu artırır.

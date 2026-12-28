@@ -460,3 +460,7 @@ service.js, tests/commerce.mjs, tests/store_fixture.py, tests/page_settings.py, 
 ## P1 · Paket görsellerinden kapak seçimi
 
 service.js, export.js, tests/commerce.mjs, tests/page_settings.py, tests/store_fixture.py, dağıtımlar ve belgeler değişti. node avif/build.mjs, node --test test.mjs tests/*.mjs (448 geçti), tests/page_settings.py üç tarayıcıda, python3 avif/package.py ve ZIP denetimi geçti. Sonraki adım paket dışında yeni medya yükleme ve silme işlemlerini site sahibi ile yönetici için SQLite üzerinde uygulamak.
+
+## P1 · Site medya kütüphanesi
+
+service.js, tests/commerce.mjs, tests/site_media.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (449 geçti), tests/site_media.py üç tarayıcıda, python3 avif/package.py ve ZIP kontrolü geçti. PNG depolaması kayıpsızdır ancak fotoğraf boyutunu artırabilir. Sonraki adım mevcut SKU ürünlerinin metinlerini yönetim panelinden kalıcı olarak güncellemek ve mağaza çıktılarındaki tutarlılığı doğrulamak.

@@ -313,3 +313,7 @@ service.js içindeki publishedPages, config.json dosyasındaki yayımlanmış sa
 Sunucu, istek sırasında blog işlemesinden sonra engine.js tarafından üretilen kapak, başlık, meta, JSON-LD ve ana menü işaretlemesini günceller. Bu işaretleme değiştiğinde tests/commerce.mjs ve tests/page_settings.py tekrar çalıştırılmalıdır. Menü görünürlüğü erişim yetkisi değildir.
 
 export.js içindeki siteEntries, yayımlanan görsellerin eşlemesini isteğe bağlı olarak çağırana verir. service.js panelde yalnız bu dosyaların yolunu ve byte sayısını listeler. Görsel alanları yayımlanan dosyalarla karşılaştırılır. Kaynak resim verisi panel yanıtına eklenmez.
+
+### Site medyası
+
+Site paneli tarayıcıda açılmış görselin boyutlarını ve RGBA piksellerini gönderir. Ayrı yükleme sorgusu için gövde sınırı 8.600.000 bayttır. Sunucu boyutu ve veri uzunluğunu doğrular. Node 24 zlib ile PNG oluşturur. Kullanıcının dosya yolu, dosya başlığı ve EXIF verisi taşınmaz. Ad bilgisi yalnızca yetkili panel yanıtına girer. Görselin içerik özetinden türetilen yol herkese açıktır. site_media tablosu aynı veritabanında yedeklenir. Kota, yinelenen kayıt ve kapak bağlantısı denetimleri geçmiş kaydıyla aynı SQLite işleminde çalışır.
