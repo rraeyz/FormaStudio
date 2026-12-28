@@ -476,3 +476,7 @@ service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, belge
 ## P1 · Ürün görselleri
 
 service.js, tests/commerce.mjs, tests/descriptions.py, tests/store_fixture.py, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/descriptions.py üç tarayıcıda geçti. Sonraki adım yerel kurulum yardımcısında yedek dosyasını seçerek güvenli, yeni bir kuruluma aktarma.
+
+## P0 · Sihirbazdan geri yükleme
+
+service.js, tests/setup.py, kılavuzlar ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (452 geçti), tests/setup.py üç tarayıcıda ve FORMA_SETUP_CUSTOMERS=1 ile Chromium üzerinde geçti. Sonraki adım yalnızca yerel başlatıcıyla çalışan sitede sahibin doğrulanmış yedek oluşturabilmesi.

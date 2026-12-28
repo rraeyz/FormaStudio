@@ -318,3 +318,5 @@ Kalıcı kodu olan ürünlerde genel orandan farklı KDV oranı tanımlanabilir.
 - Mağaza panelinde ürün fiyatı güncelleme ve açık sepette eski fiyatla siparişin önlenmesi eklendi.
 
 - Site panelinde ürünlere ana ve mobil görsel seçimi, önizleme, alternatif metin ve kullanımda silme koruması eklendi.
+
+- İlk kurulumda SQLite yedeği dosya seçiciden yüklenebilir. Mevcut klasör yöntemi korundu.

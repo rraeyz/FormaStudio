@@ -279,9 +279,9 @@ Görevli anahtarları Studio üyeliklerinden ve mağaza müşterilerinin hesapla
 ### Sunuculu siteyi yerel sihirbazla açma
 
 1. Sunuculu site ZIP dosyasını bilgisayarında boş bir klasöre çıkar. Node.js 24 kullan. Müşteri hesaplarını seçtiysen bu klasörde önce `npm install --omit=dev --ignore-scripts` çalıştır.
-2. Aynı sitenin yedeğinden devam edeceksen kendi güvenilir SQLite yedeğinin bir kopyasını `yedek.sqlite` adıyla bu klasöre koy. Önceki paketi ve veritabanını sakla.
+2. Aynı siteye ait güvenilir SQLite yedeğini hazırla. 256 MiB üzerindeki yedekleri `yedek.sqlite` adıyla bu klasöre koy. Önceki paketi ve veritabanını sakla.
 3. Klasörde `node kur.mjs` çalıştır. Terminalin gösterdiği tek kullanımlık bağlantıyı aynı bilgisayarda 10 dakika içinde aç. Bağlantıyı paylaşma.
-4. Boş bir bağlantı noktası seç. Yedek yüklemek istiyorsan ilgili kutuyu işaretle. Oluşturulan site sahibi anahtarını güvenli bir yere kaydet. Eski görevli erişimleri ve oturumlar yedekten açılmaz.
+4. Boş bir bağlantı noktası seç. Yedekten başlamak için **Yedek dosyası seç** ile SQLite dosyanı aç veya paket klasöründeki yedeğin kutusunu işaretle. Bir dosya seçtiğinde klasör seçimi devre dışı kalır. Oluşturulan site sahibi anahtarını güvenli bir yere kaydet. Eski görevli erişimleri ve oturumlar yedekten açılmaz.
 5. `node baslat.mjs` çalıştır. Terminaldeki adresten siteye, sonuna `/panel.html` ekleyerek yönetim paneline ulaş. Durdurmak için Ctrl+C kullan. Sonraki açılışlarda yalnızca `node baslat.mjs` gerekir.
 
 `yerel-veri/ayarlar.env` yönetim anahtarı ve varsa müşteri hesabı sırrını, `yerel-veri/site.sqlite` işletme kayıtlarını tutar. Bu dosyaları ve yedekleri yayımlama. Yedekleme komutu paket dizininde `node --env-file=yerel-veri/ayarlar.env server.mjs backup kopya.sqlite` şeklindedir. Hedef dosya mevcut olmamalıdır.

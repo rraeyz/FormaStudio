@@ -509,3 +509,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 ### Ürün görselleri
 
 452 Node testi geçti. tests/commerce.mjs izinli görsel yolları, özel karakterler, kullanılan ürün görselinin silinememesi ve sıfırlamadan sonra silinmesini doğruladı. tests/descriptions.py Chromium, Firefox ve WebKit üzerinde dokuz genişlikte ürünün etkin görselini, açıklamasını ve paket görünümüne dönüşünü kontrol etti.
+
+### Kurulumda dosyadan dönüş
+
+452 Node testi geçti. tests/setup.py üç motorda temiz kurulum, klasör yedeği ve seçilen dosyadan geri yükleme ile eski anahtar reddi, kayıtların görünmesi, bozuk yedek sonrası tekrar deneme, kaynak baytlarının korunması ve dokuz ekran genişliğini doğruladı. Chromium ayrıca FORMA_SETUP_CUSTOMERS=1 ile geçti. 256 MiB sınırında yük testi yapılmadı.

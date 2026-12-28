@@ -13,7 +13,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     browser=driver.launch(**options)
     backup=Path(tmp)/"copy.sqlite"
     previous=None
-    cases=[("shop",False),("shop",True)]
+    cases=[("shop",False),("shop",True),("shop","upload")]
     if os.getenv("FORMA_SETUP_CUSTOMERS"):
         cases.append(("customers",False))
     for mode,restore in cases:
@@ -23,7 +23,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         if mode=="customers":
             modules=Path(os.getenv("FORMA_TEST_MODULES","accounts/node_modules")).resolve()
             (root/"node_modules").symlink_to(modules,target_is_directory=True)
-        if restore:
+        if restore is True:
             (root/"yedek.sqlite").write_bytes(backup.read_bytes())
         page=browser.new_page(viewport={"width":390,"height":880})
         page.set_default_timeout(6500)
@@ -39,14 +39,31 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             assert page.request.post(base+"/kur",headers={"Origin":base,"Authorization":"Bearer "+token},
                                      data={"port":80,"restore":False}).status==422
             page.goto(link)
-            expect(page.locator("#restore")).to_be_visible(visible=restore)
+            expect(page.locator("#restore")).to_be_visible(visible=restore is True)
             assert "#" not in page.url
             page.locator("#port").fill(base.split(":")[-1])
             page.locator("#save").click()
             expect(page.locator("#notice")).to_contain_text("kullanımda")
             assert not (root/"yerel-veri").exists()
             page.locator("#port").fill(str(port))
-            if restore:
+            if restore=="upload":
+                before=backup.read_bytes()
+                picker=page.locator("#backupFile")
+                picker.set_input_files(backup)
+                page.locator("#clearBackup").click()
+                expect(picker).to_have_value("")
+                picker.set_input_files({"name":"bozuk.sqlite","mimeType":"application/octet-stream","buffer":b"bad file"})
+                page.locator("#save").click()
+                expect(page.locator("#notice")).to_contain_text("Yedek doğrulanamadı")
+                assert not (root/"yerel-veri").exists()
+                picker.set_input_files(backup)
+                for width in [320,360,390,430,768,1024,1280,1440,1920]:
+                    page.set_viewport_size({"width":width,"height":940})
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+                if os.getenv("FORMA_CAPTURE"):
+                    page.set_viewport_size({"width":768,"height":1050})
+                    page.screenshot(path="/tmp/yedek-sec.png",full_page=True)
+            elif restore:
                 page.locator("#restore").check()
             if os.getenv("FORMA_CAPTURE") and restore:
                 page.screenshot(path="/tmp/kurulum.png")
@@ -57,6 +74,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             page.locator("#hide").click()
             expect(page.locator("#key")).to_have_value("")
             assert wizard.wait(timeout=8)==0
+            if restore=="upload":
+                assert backup.read_bytes()==before and not (root/"yedek.sqlite").exists()
         finally:
             if wizard.poll() is None:
                 wizard.terminate()

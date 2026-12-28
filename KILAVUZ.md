@@ -709,3 +709,11 @@ Her varyant kendi ürün kodunu kullanır. Aynı kodla yeni bir paket yüklediğ
 Sepetteki ürünün fiyatı sonradan değişirse eski fiyatla gönderilen sipariş reddedilir. Alıcı güncel tutarı kontrol edip siparişi tekrar gönderebilir. Varsa indirim kodu yeniden uygulanır. Önceden verilen siparişler kendi kayıtlı tutarlarını korur.
 
 **Ürün bilgileri ve fiyatlar → Ürün görselleri** bölümünde paket ve kütüphane görsellerini seçebilirsin. Telefon için isteğe bağlı ikinci bir görsel ve her iki boyutta kullanılacak açıklamayı gir. **Paket görünümü** seçimi ürünün paket görseline veya çizimine döner. Ürün fiyatını ve metinlerini korumak için yalnız görseli değiştirmek istediğinde bu seçeneği kullan.
+
+### Kurulumda SQLite yedeğini seçme
+
+Aynı sitenin sunuculu paketini boş bir klasöre aç. Node.js 24 ile `node kur.mjs` çalıştırıp verilen yerel bağlantıyı aç. **Yedek dosyası seç** düğmesinden kendi sitene ait güvendiğin SQLite yedeğini seç. Dosya yanlışsa **Seçimi kaldır** düğmesini kullan. 256 MiB üzerindeki yedekler için KURULUM.md dosyasındaki klasör yöntemini kullan.
+
+Seçtiğin dosya yalnız bu bilgisayarda işlenir. Kurulum eski oturumları ve görevli anahtarlarını geri açmaz. Yeni erişim bilgilerini sakla, siteyi başlat ve kayıtlarını kontrol et. Projeler menüsündeki JSON yedeği Studio içindir.
+
+![Yerel kurulumda yedek seçimi](docs/yedek-sec.png)

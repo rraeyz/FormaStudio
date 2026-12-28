@@ -4086,6 +4086,8 @@ async function localInstaller(){
   const {execFileSync}=await import('node:child_process');
   const {readFileSync,writeFileSync,mkdirSync,existsSync,rmSync}=await import('node:fs');
   const {dirname,resolve}=await import('node:path');
+  const {open,mkdtemp,rm}=await import('node:fs/promises');
+  const {tmpdir}=await import('node:os');
   const root=dirname(resolve(process.argv[1]));
   process.chdir(root);
   if(Number(process.versions.node.split('.')[0])<24)throw Error('Kurulum için Node.js 24 veya üstü gerekli.');
@@ -4126,7 +4128,7 @@ async function localInstaller(){
         input:owner&&args[0]==='init'?JSON.stringify(owner):''});
     mkdirSync(folder,{mode:0o700});
     try{
-      if(useBackup)run('restore','yedek.sqlite');
+      if(useBackup)run('restore',useBackup);
       run('init');
       writeFileSync(resolve(folder,'ayarlar.env'),Object.entries(vars).map(([k,v])=>k+'='+v).join('\n')+'\n',
         {flag:'wx',mode:0o600});
@@ -4147,17 +4149,37 @@ async function localInstaller(){
     get('useOwner').onchange=()=>{
       get('account').disabled=get('account').hidden=!get('useOwner').checked;
     };
+    const upload=get('backupFile');
+    upload.onchange=()=>{
+      const file=upload.files[0];
+      get('backupName').textContent=file?file.name:'Yedek dosyası seç';
+      get('restore').disabled=!!file;
+      if(file)get('restore').checked=false;
+      get('clearBackup').hidden=!file;
+      get('notice').textContent=file?'Seçilen yedek yeni kuruluma aktarılacak.':'';
+    };
+    get('clearBackup').onclick=()=>{upload.value='';upload.onchange();upload.focus();};
     get('form').onsubmit=async e=>{
       e.preventDefault();
       const owner=get('useOwner').checked?{email:get('email').value.trim(),password:get('password').value}:null;
       if(owner&&owner.password!==get('confirm').value){
         get('notice').textContent='Parolalar uyuşmuyor.';get('confirm').focus();return;
       }
+      const file=upload.files[0];
+      if(file&&(!file.size||file.size>256*1024*1024)){
+        get('notice').textContent='Boş dosya seçilemez. 256 MiB üzerindeki yedekler için klasör yöntemini kullan.';return;
+      }
       get('save').disabled=true;
+      get('form').inert=true;
       get('notice').textContent='Veritabanı hazırlanıyor…';
       try{
-        const response=await fetch('/kur',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-          body:JSON.stringify({owner,port:get('port').valueAsNumber,restore:get('restore').checked})});
+        const settings=JSON.stringify({owner,port:get('port').valueAsNumber,restore:!!file||get('restore').checked});
+        const headers={Authorization:'Bearer '+token,'Content-Type':file?'application/octet-stream':'application/json'};
+        if(file)headers['X-Forma-Settings']=String(new TextEncoder().encode(settings).length);
+        const response=await fetch('/kur',{method:'POST',headers,body:file?new Blob([settings,file]):settings});
+        if(response.status===422&&file){
+          get('notice').textContent='Yedek doğrulanamadı. Bu siteye ait geçerli bir SQLite yedeği seç.';return;
+        }
         if(response.status===409){
           get('notice').textContent='Bağlantı noktası kullanımda. Başka bir numara seç.';
           get('save').disabled=false;
@@ -4176,6 +4198,8 @@ async function localInstaller(){
         if(!owner)get('key').focus();
       }catch{
         get('notice').textContent='Kurulum tamamlanamadı. Bağlantının süresini, yedeği ve klasör izinlerini kontrol et.';
+      }finally{
+        get('form').inert=false;
         get('save').disabled=false;
       }
     };
@@ -4189,6 +4213,10 @@ main{max-width:620px;margin:auto;padding:clamp(18px,4vw,44px);background:white;b
 h1{font-size:clamp(24px,5vw,36px);line-height:1.15;letter-spacing:-.04em;margin:12px 0}
 strong,#notice{color:#075d50}fieldset{min-width:0;margin:14px 0;border:1px solid #859b97}input,button{font:inherit;border:1px solid #859b97;padding:10px 14px;border-radius:6px}
 input:not([type=checkbox]){width:100%;display:block;margin:5px 0 16px}
+#filePicker{display:block;position:relative;overflow:hidden;background:#eef4f3;border:1px dashed #075d50;color:#075d50;padding:12px;border-radius:6px;font-weight:600}
+#filePicker:focus-within{outline:3px solid #ab5100;outline-offset:3px}
+#filePicker #backupFile{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}
+#clearBackup{margin-top:8px;background:white;color:#075d50}
 button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:disabled{opacity:.65}
 :focus-visible{outline:3px solid #ab5100;outline-offset:3px}code{display:block;background:#eef4f3;padding:10px}
 </style><main><strong>FormaStudio · Yerel kurulum</strong><h1>Siteyi bu bilgisayarda hazırla</h1>
@@ -4202,8 +4230,14 @@ button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:dis
 <label>Parolayı yinele<input id="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
 <p>Yönetim anahtarıyla sahip girişi kapanır. Parolayı güvenli bir yerde sakla. E-posta ile kurtarma yok.</p></fieldset>
 <p ${canCreateOwner?'hidden':''}>Parolalı giriş seçeneği için paket klasöründe npm install --no-save --ignore-scripts better-auth@1.7.32 çalıştırıp sihirbazı yeniden aç.</p>
-<label ${restore?'':'hidden'}><input id="restore" type="checkbox"> yedek.sqlite dosyasını geri yükle. Eski görevli erişimleri ve oturumlar silinir.</label>
-<p>${restore?'Yedek seçilmezse boş veritabanı oluşturulur.':'Yedekten dönmek için yedek.sqlite dosyasını paket klasörüne koyup kurulumu yeniden başlat.'}</p>
+<fieldset><legend>Yedekten başla (isteğe bağlı)</legend>
+<label id="filePicker"><span id="backupName">Yedek dosyası seç</span>
+<input type="file" id="backupFile" aria-label="SQLite yedeği" accept=".sqlite,.sqlite3,.db"></label>
+<button type="button" id="clearBackup" hidden>Seçimi kaldır</button>
+<p>Yalnız kendi sitenin güvenilir SQLite yedeğini kullan. Eski görevli erişimleri ve oturumlar silinir. Dosya bu bilgisayarda işlenir.</p>
+<label ${restore?'':'hidden'}><input id="restore" type="checkbox"> Klasördeki yedek.sqlite dosyasını kullan</label>
+<small>Yedek seçmezsen boş veritabanı açılır. 256 MiB üzerindeki yedekleri yedek.sqlite adıyla paket klasörüne koyup kurulumu yeniden başlat.</small>
+</fieldset>
 <button id="save">Yerel siteyi hazırla</button></form><p role="status" id="notice"></p>
 <section id="result" hidden><p id="ownerDone" hidden>Site sahibi hesabı oluşturuldu. Panelde e-posta ve parolanı kullan.</p><div id="credentials"><label>Site sahibinin yönetim anahtarı<input id="key" readonly autocomplete="off"></label>
 <p>Anahtarı özel olarak sakla. yerel-veri klasörünü paylaşma.</p><button id="hide">Anahtarı gizle</button></div>
@@ -4220,31 +4254,55 @@ button{cursor:pointer;background:#075d50;color:white;font-weight:bold}button:dis
     if(req.method==='GET'&&req.url==='/')return send(200,'text/html; charset=utf-8',page);
     if(req.method==='GET'&&req.url==='/kur.js')return send(200,'text/javascript; charset=utf-8','('+ui.toString()+')()');
     if(req.method!=='POST'||req.url!=='/kur')return send(404);
+    const binary=req.headers['content-type']==='application/octet-stream';
     if(req.headers.origin!==base||req.headers.authorization!=='Bearer '+ticket||
-      req.headers['content-type']!=='application/json')return send(403);
+      (!binary&&req.headers['content-type']!=='application/json'))return send(403);
+    if(Date.now()>=expires)return send(410);
+    if(busy)return send(423);
+    const length=binary?Number(req.headers['x-forma-settings']):0;
+    if(binary&&(!Number.isInteger(length)||length<1||length>4096))return send(400);
+    busy=true;
+    let temp,backup;
     try{
-      let raw='';
-      req.setEncoding('utf8');
-      for await(const part of req){
-        raw+=part;
-        if(raw.length>4096)return send(413);
+      let raw=Buffer.alloc(0),total=0;
+      if(binary){
+        temp=await mkdtemp(resolve(tmpdir(),'forma-restore-'));
+        backup=resolve(temp,'input.sqlite');
       }
+      const handle=binary?await open(backup,'wx',0o600):null;
+      try{
+        for await(const part of req){
+          total+=part.length;
+          if(total>(binary?length+256*1024*1024:4096))return send(413);
+          const count=binary?Math.min(part.length,length-raw.length):part.length;
+          if(count)raw=Buffer.concat([raw,part.subarray(0,count)]);
+          if(count<part.length)await handle.writeFile(part.subarray(count));
+        }
+      }finally{await handle?.close();}
+      if(binary&&total<=length)return send(422);
       let data;
-      try{data=JSON.parse(raw);}catch{return send(400);}
+      try{data=JSON.parse(raw.toString('utf8'));}catch{return send(400);}
       if(!Number.isInteger(data?.port)||data.port<1024||data.port>65535||typeof data.restore!=='boolean'||
-        data.restore&&!restore)return send(422);
+        (binary?!data.restore:data.restore&&!restore))return send(422);
       const account=data.owner;
       if(account!=null&&(!canCreateOwner||typeof account.email!=='string'||account.email.length>254||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account.email)||typeof account.password!=='string'||
         account.password.length<12||account.password.length>128))return send(422);
       if(Date.now()>=expires)return send(410);
-      if(busy)return send(423);
-      busy=true;
-      if(!await portAvailable(data.port)){busy=false;return send(409);}
-      const result=initialize(data.port,data.restore,account);
+      if(!await portAvailable(data.port))return send(409);
+      if(binary){
+        try{
+          execFileSync(process.execPath,['server.mjs','verify',backup],{env:{FORMA_DB:target},stdio:'pipe',timeout:30000});
+        }catch{return send(422);}
+      }
+      const result=initialize(data.port,data.restore?(backup||'yedek.sqlite'):null,account);
       send(201,'application/json',JSON.stringify(result));
       server.close();
-    }catch{busy=false;send(400);}
+    }catch{send(400);}
+    finally{
+      if(temp)await rm(temp,{recursive:true,force:true});
+      busy=false;
+    }
   });
   server.listen(0,'127.0.0.1',()=>{
     base='http://127.0.0.1:'+server.address().port;
@@ -4486,7 +4544,7 @@ volumes:
 `);
 
   entries.set('KURULUM.txt',`Yerel kurulum için Node.js 24 ile node kur.mjs çalıştır. Yazılan özel bağlantıyı bu bilgisayarda 10 dakika içinde aç.
-Yedekten başlamak için önce kendi site yedeğini yedek.sqlite adıyla paket klasörüne koy. Mevcut kurulumu değiştirme.
+Yedekten başlamak için yardımcının dosya seçicisini kullan. 256 MiB üzerindeki yedeği önce yedek.sqlite adıyla paket klasörüne koy. Mevcut kurulumu değiştirme.
 Parolalı site sahibi için Better Auth 1.7.32 (MIT) gerekir. Müşteri hesabı olmayan paketlerde kurulumdan önce
 npm install --no-save --ignore-scripts better-auth@1.7.32 çalıştır. Sihirbazda parolalı girişi seç.
 Bu seçimde site sahibi için anahtar girişi kapanır. Görevli anahtarları kullanılabilir.

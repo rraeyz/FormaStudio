@@ -327,3 +327,5 @@ Siparişli sitede görünür ve kalıcı kodlu ürünlerin açıklama alanları 
 product_copy içinde TL tutarı tam sayı kuruş olarak saklanır. Fiyat değişikliği veya paket fiyatına geri dönüş priceRevision değerini ilerletir. Salt metin düzenlemesi fiyat sürümünü korur. Tarayıcı her satırın son gördüğü sürümü gönderir. Sunucu fiyatı kendi kayıtlarından hesaplar, sürümü istek sırasında ve stok işleminde yeniden denetler. Eski siparişlerde tutar ve indirim sipariş anındaki veriden okunur.
 
 Ürün ve kapak seçimleri mediaStore.known ile doğrulanır. product_copy içindeki image ve phoneImage bağlantıları kullanımdaki yüklemelerin silinmesini engeller. Mobil görsel kartın etkin telefon sınırına göre picture içinde sunulur.
+
+Yerel kurulumda kur.mjs tarayıcıdan gelen ayarları en fazla 4096 baytlık JSON öneki ile alır. Yedek akışı rastgele geçici dizine 0600 izniyle yazılır, tür ve bütünlük doğrulanır. Mevcut restore işlemi ayrı bir kuruluma kopyalar. İstek sonunda geçici dizin temizlenir. Dosya seçimi isteğe bağlıdır.

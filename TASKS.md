@@ -265,3 +265,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] SKU fiyat güncellemesi, sepet sürümü ve geçmiş sipariş tutarının korunması.
 
 - [x] Mağazada ürün ve varyant görseli yönetimi.
+
+- [x] Yerel kurulum yardımcısında dosya seçimi, bozuk yedek reddi ve yeni dizine geri yükleme.
