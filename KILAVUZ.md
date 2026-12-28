@@ -799,3 +799,12 @@ Site bölümünde Randevu takvimi ve Masa rezervasyonu açıkken önce salon kap
 ## P4 · Gecelik oda rezervasyonu
 
 Site bölümünde Oda rezervasyonu seçeneğini açın. Aynı tip oda sayısını ve oda başına konuk sınırını belirleyip sunuculu ZIP indirin. Ziyaretçi 365 gün içinde giriş ve 1–30 gece seçebilir. Sorgu oda ayırmaz. Talep kabul edildiğinde oda kapasiteden düşer. Panelin Konaklama filtresinden onaylayın veya iptal edin. İptal odayı serbest bırakır. Çıkış günü yeni giriş yapılabilir. Tarihler Türkiye saatine göredir. Ödeme ve oda numarası ataması yoktur. Statik sitede isteğe bağlı e-posta taslağı kullanılabilir.
+
+## Yerel 3B ürün modeli
+
+1. Bölümler içinde ürün vitrinini açın. Ürün kartındaki **3B ürün modeli** alanından en fazla 2 MiB boyutunda bir GLB veya glTF 2.0 dosyası seçin. Tamponları ve dokuları dosyaya gömün. Harici adresler, Draco, Meshopt ve KTX2 sıkıştırması desteklenmiyor.
+2. Yayımlama hakkınız olan dosyaları kullanın. Modelin tamamı, içindeki adlar ve açıklamalarla birlikte ziyaretçiye gider. Yüklemeden önce özel bilgileri çıkarın. Erişilebilir bir alternatif için ürün fotoğrafını, açıklamasını ve teknik özellikleri de ekleyin.
+3. **3B incele** ile pencereyi açın. Modeli sürükleyin veya Döndür, Eğim ve Yakınlık denetimlerini ok tuşlarıyla değiştirin. Başa dön ilk bakış açısını getirir. Escape pencereyi kapatır.
+4. Dosyayı değiştirmek için yeniden seçin veya **3B modeli kaldır** düğmesini kullanın. Yedekler model dosyasını da içerir. Çok sayıda model yerel depolama alanını doldurabilir.
+
+WebGL 2 kullanılamıyorsa en fazla 24 bin üçgenlik modellerin dokusuz görünümü açılır. WebKit’in korumalı editör önizlemesinde kaydırıcıları kullanın. Animasyon oynatılmaz. Görüntüleyici modeli pencere açılınca işler.

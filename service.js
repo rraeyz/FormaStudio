@@ -1869,6 +1869,11 @@ async function runService(){
           content=collections.render(path,content);
           res.setHeader('Cache-Control','no-store');
         }
+        if(path.endsWith('.html')&&config.files.includes('product-view.js')&&content.includes('src="product-view.js"')){
+          const policy=res.getHeader('Content-Security-Policy');
+          res.setHeader('Content-Security-Policy',policy.replace("img-src 'self' data:","img-src 'self' data: blob:")
+            .replace("connect-src 'self';","connect-src 'self' data: blob:;"));
+        }
         if(path==='visitor.js'&&descriptions){
           res.setHeader('Cache-Control','no-store');
           content=descriptions.visitorScript(content);

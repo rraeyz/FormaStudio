@@ -536,3 +536,7 @@ model.js, editor.js, service.js, tests/service.mjs, tests/clinics.py ve paketler
 ## P4 · Gecelik oda rezervasyonu
 
 model.js, editor.js, service.js, tests/commerce.mjs, tests/lodging.py, CI, belgeler ve dağıtımlar güncellendi. node avif/build.mjs, node --test test.mjs tests/*.mjs (469 geçti), üç tarayıcıda tests/lodging.py başarılı. Tek tip oda destekleniyor. Sırada yerel GLB ve GLTF ürün gösterimi için çevrimdışı görüntüleyici, model doğrulama ve koşullu dışa aktarma var.
+
+## P5 · 3B ürün modeli
+
+viewer, modelviewer.js, index.html, editor.js, model.js, engine.js, experience.js, export.js, service.js, tests/product_models.mjs, tests/product_models.py, CI, lisanslar ve dağıtımlar güncellendi. node viewer/build.mjs, node avif/build.mjs, node --test test.mjs tests/*.mjs (471 geçti), üç tarayıcıda model testi ve Firefox dosya modu başarılı. Chromium dosya modu ortam ilkesiyle kapalı. Otomatik örnek dokusuz vazo kullanıyor. Sonraki adım ortak experience.js paketinde kullanılmayan mağaza ve hareket kodunu ayırmak, azaltılmış hareket tercihini ve çıktı boyutunu sınamak.

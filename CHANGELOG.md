@@ -358,3 +358,7 @@ Restoranlarda salon kapasitesini değiştirmeden tek rezervasyonda alınabilecek
 ## P4 · Gecelik oda rezervasyonu
 
 Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve iptal doğrulandı. Tek tip oda kapasitesi kullanılır. Bir talep bir oda ayırır.
+
+## P5 · 3B ürün görüntüleyicisi
+
+Ürün kartlarına yerel GLB ve glTF 2.0 modelleri eklenebilir. Döndürme, eğim, yakınlaştırma ve klavye desteği dört çıktıda çalışır. Görünür model içermeyen paketlere Three.js eklenmez.

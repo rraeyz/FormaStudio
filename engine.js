@@ -170,6 +170,7 @@ function renderBlock(b,id,p,articles){
     const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
+    const model=kind==='shop'&&r.model3d?'<template data-model>'+esc(r.model3d)+'</template>':'';
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
     const group=variants.get(variantGroup(r));
     const destination=linked.has(i)?` id="${anchor(i)}" tabindex="-1"`:'';
@@ -228,7 +229,7 @@ function renderBlock(b,id,p,articles){
     };
     const cls=style.tone==='line'?'lined':style.tone;
     const rendered=card().replace(/^<(article|figure|details)>/,(_,tagName)=>`<${tagName} class="${cls}" data-row="${i}"${attributes} data-sku="${id}-${i}" style="--x:${offset+1};--w:${span}">`)
-      .replace(/<\/(article|figure|details)>$/,end=>(['menu','schedule','story'].includes(kind)?'':details+more)+direct+spin+end);
+      .replace(/<\/(article|figure|details)>$/,end=>(['menu','schedule','story'].includes(kind)?'':details+more)+direct+spin+model+end);
     const post=kind==='articles'&&articles?.get(r);
     return post?.hosted?`<!--entry:${post.path}-->${rendered}<!--end-entry-->`:rendered;
   });
@@ -257,6 +258,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const models=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.model3d));
+  const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-view.js" defer></script>':
+    '<script>'+productViewerSource()+'</script>';
   const newsletter=q.blocks.some(b=>b.kind==='newsletter'&&b.rows.some(r=>!r.hidden));
   const newsScript=!newsletter||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="newsletter.js" defer></script>':
     '<script type="module">('+mountNewsletters.toString()+')(document);</script>';
@@ -621,6 +625,19 @@ ${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&relatedCodes(r).le
 .shop [id^="related-"]{scroll-margin-block:110px}
 .shop [id^="related-"]:focus{outline:3px solid currentColor;outline-offset:3px}`:''}
 ${flags.lightbox?viewerCSS:''}
+${models?`
+.view-model,.product-model button{display:block;width:fit-content;padding:.7em 1em;min-height:44px;margin-top:12px;background:var(--ink);color:var(--a);border:0;border-radius:6px;font:inherit;cursor:pointer}
+.product-model{width:min(94vw,580px);max-width:100%;max-height:94dvh;border:0;padding:20px;background:#fcfcfa;color:#18222c;border-radius:12px;overflow:auto}
+.product-model::backdrop{background:#10151caa}
+.product-model>button{float:right;margin:0 0 12px 10px}
+.product-model h2{font-size:1.3rem;line-height:1.3;margin:.4em 0;overflow-wrap:anywhere}
+.product-model canvas{clear:both;display:block;width:min(100%,52dvh);height:auto;margin:0 auto;background:#e4e8ed;cursor:grab;touch-action:none;border-radius:8px}
+.product-model canvas:active{cursor:grabbing}
+.product-model [hidden]{display:none}
+.product-model p{font-size:.875rem;margin:8px 0}
+.product-model label{display:grid;grid-template-columns:6em minmax(0,1fr);align-items:center;min-height:36px}
+.product-model input{width:100%;accent-color:currentColor}
+.product-model :focus-visible,.view-model:focus-visible{outline:3px solid currentColor;outline-offset:3px}`:''}
 ${inquiry?stayCSS:''}
 ${q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&Object.keys(productFields(r)).some(key=>key!=='variantGroup'&&key!=='related')))?`
 :is(.shop,.product-dialog) .product-info{margin-block:14px;border-block:1px solid currentColor;font:normal 15px/1.55 system-ui;text-align:start;overflow-wrap:anywhere}
@@ -701,5 +718,5 @@ header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outlin
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}</body></html>`;
+<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }

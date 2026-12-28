@@ -247,6 +247,7 @@ function refresh(sync=true,reset=false){
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.bulletin'))mountNewsletters(doc,true);
+      if(doc.querySelector('template[data-model]'))mountModels(doc,frame.hasAttribute('data-parent-input'));
       if(doc.querySelector('form.stay'))mountStay(doc);
       if(doc.querySelector('body[class*="fx-"],.player,.announcement time,template[data-spin],[data-variant]'))mountExperience(doc,(card,reveal)=>variantActions.set(card,reveal));
       paintLayers(doc);
@@ -360,6 +361,30 @@ function mobilePhotoControl(index=null){
   },'wide');
   group.append(create,status);
   return group;
+}
+function modelPicker(value,save){
+  const box=el('details'),file=el('input'),note=el('p');
+  file.type='file';file.accept='.glb,.gltf';
+  file.setAttribute('aria-label','Yerel 3B model');
+  note.setAttribute('role','status');
+  box.append(el('summary','3B ürün modeli'+(value?' · yüklendi':'')),
+    el('p','GLB veya glTF 2.0 · en fazla 2 MiB. Dosyaları ve dokuları modelin içine göm. Modelin tamamı yayımlanır.'),file,note);
+  file.onchange=async()=>{
+    const old=current(),oldPage=page,oldBlock=selected,asset=file.files[0];
+    if(!asset)return;
+    file.disabled=true;
+    try{
+      if(asset.size>2097152)throw Error();
+      const input=new Uint8Array(await asset.arrayBuffer());
+      const chunks=[];
+      for(let i=0;i<input.length;i+=16384)chunks.push(String.fromCharCode(...input.subarray(i,i+16384)));
+      const data=validateModel(btoa(chunks.join('')));
+      if(current()===old&&oldPage===page&&oldBlock===selected&&file.isConnected)save(data);
+    }catch{note.textContent='Model yüklenemedi. Boyut, sürüm ve gömülü kaynakları kontrol et.';}
+    finally{file.value='';file.disabled=false;}
+  };
+  if(value)box.append(button('3B modeli kaldır',()=>save(''),'wide'));
+  return box;
 }
 function spinPicker(frames,save){
   const box=el('details'),file=el('input');
@@ -769,7 +794,7 @@ function blockPanel(p,q){
         rowField('dispatch','Hazırlık ve teslimat','area'));
       const variants=rowField('variantGroup','Varyant grubu');
       variants.firstElementChild.maxLength=60;
-      card.append(info,relatedPicker(i,edit),spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
+      card.append(info,relatedPicker(i,edit),modelPicker(r.model3d,data=>edit(item=>item.rows[i].model3d=data)),spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),variants,rowField('shade','Renk'),rowField('size','Beden veya boyut'),
       button('Varyant kopyası ekle',()=>edit(item=>{
         const source=item.rows[i];

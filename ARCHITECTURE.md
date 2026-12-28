@@ -381,3 +381,11 @@ model.js yalnız masa rezervasyonu açık restoranlarda partyLimit değerini iş
 ## P4 · Gecelik oda rezervasyonu
 
 room_stays tablosu requests kaydına bağlıdır. roomCalendar giriş dahil, çıkış hariç her geceyi sayar. Sorgu yalnızca gece sayısı ve minimum boş oda sayısını verir. Talep yazılırken SQLite yazma işlemi içinde yeniden kontrol edilir. roomCalendar ve roomAvailability yalnız etkin sunucu çıktısına eklenir.
+
+## Ürün modelleri
+
+model.js, ürünün model3d alanında en fazla 2 MiB boyutunda dosyanın Base64 içeriğini tutar. Proje doğrulaması dosya biçimi, kaynak adresleri, sahne derinliği, düğüm ve veri sınırlarını denetler. Biçim kontrolleri tam glTF uygunluk denetimi sağlamaz. Three.js yükleyicisi yalnızca data ve blob kaynaklarını kabul eder. Sunucuda bu kaynaklar için görüntü ve bağlantı izinleri sadece ilgili sayfalarda genişler.
+
+Three.js 0.188.0 ve GLTFLoader birlikte seçildi. Kendi WebGL çizicisini yazma maliyeti, OGL yükleyicisinde malzemeleri ayrıca yorumlama ihtiyacı ve model-viewer bileşeninin ek özellikleri değerlendirildi. viewer/view.js içinde isteğe bağlı WebGL 2 çizimi ve sınırlı yazılımsal görünüm bulunur. Dosya aktarımı ve çalışma anında CDN gerekmez. WebGL kaynakları pencere kapanınca bırakılır.
+
+Görüntüleyici kaynaklarını değiştirirseniz önce viewer dizininde npm ci ve npm run build çalıştırın. modelviewer.js depoda derlenmiş olarak bulunur. Ardından kökte node avif/build.mjs ve python3 avif/package.py çalıştırın. Taşınabilir editör 640.735 baytlık görüntüleyiciyi çevrimdışı kullanım için taşır. HTML çıktısı sadece görünür modeli olan sayfada betiği içerir. ZIP ve sunucu paketleri aynı product-view.js dosyasını paylaşır. Kaynak paketinde dosya js klasöründedir.

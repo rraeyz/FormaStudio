@@ -305,3 +305,6 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Gecelik oda rezervasyonu
 
 - [x] Konaklama talebinde gecelik kapasite aşılamasın ve iptal odayı tekrar açsın.
+
+- [x] Ürün modelleri için GLB ve glTF yükleme, yedek, erişilebilir denetimler ve koşullu çıktı.
+- [ ] Dokulu büyük modellerin gerçek cihazlarda bellek kullanımını ölç.

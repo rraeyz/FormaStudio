@@ -572,3 +572,9 @@ node --test test.mjs tests/*.mjs ile 466 test geçti. tests/site_records.py Chro
 ## P4 · Gecelik oda rezervasyonu
 
 469 Node testi geçti. Eşzamanlı son oda talebi, art arda konaklama, geçersiz tarih ve kişi, CLI listeleme, onay ve iptal sınandı. tests/lodging.py üç tarayıcıda dokuz genişlikte geçti. Statik tests/stays.py Chromium’da geçti. [390 piksel](docs/oda-390.png) ve [1024 piksel](docs/oda-1024.png) görüntüleri incelendi.
+
+## P5 · 3B ürün modeli
+
+- node --test test.mjs tests/*.mjs ile 471 test geçti. Geçersiz kaynak, döngü, boyut, gizli kart ve betik ayrımı denetlendi.
+- tests/product_models.py ile GLB önizlemesi ve glTF yedekten dönüşü, tek HTML, statik ZIP, kaynak ZIP ve bağımsız Node sitesi üç tarayıcıda geçti. Chromium ve WebKit WebGL 2, Firefox dokusuz görünüm kullandı. Klavye, sürükleme, odak dönüşü ve 320–1920 piksel arasında dokuz genişlik kontrol edildi. [390 piksel](docs/model-390.png) ve [1024 piksel](docs/model-1024.png) görüntüleri incelendi.
+- Chromium tests/browser.py geçti. Doğrudan dosya açma Chromium’da ERR_BLOCKED_BY_ADMINISTRATOR ile engellendi. FORMA_TEST_FILES=1 FORMA_BROWSER=firefox .venv/bin/python tests/product_models.py geçti.

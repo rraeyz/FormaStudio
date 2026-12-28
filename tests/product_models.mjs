@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const source=['presets','art','model','modelviewer','experience','engine','export'].map(name=>readFileSync(name+'.js','utf8')).join('\n;');
+const {verifyProject,fresh,render,siteEntries,sourceEntries,validateModel}=runInNewContext(
+  source+'\n;({verifyProject,fresh,render,siteEntries,sourceEntries,validateModel})',
+  {URL,TextEncoder,TextDecoder,Blob,atob,structuredClone});
+const data=Buffer.from(new Float32Array([0,0,0,1,0,0,0,1,0]).buffer).toString('base64');
+const sample={asset:{version:'2.0'},scenes:[{nodes:[0]}],nodes:[{mesh:0}],
+  meshes:[{primitives:[{attributes:{POSITION:0}}]}],buffers:[{byteLength:36,uri:'data:application/octet-stream;base64,'+data}],
+  bufferViews:[{buffer:0,byteLength:36}],accessors:[{bufferView:0,count:3,componentType:5126,type:'VEC3',min:[0,0,0],max:[1,1,0]}]};
+const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64');
+test('3B paket yalnız görünür model kullanan sayfa ve çıktıda yer alır',()=>{
+  const p=fresh(7),row=p.pages[0].blocks[1].rows[0];
+  assert.equal(siteEntries(p).has('product-view.js'),false);
+  row.model3d=encode(sample);
+  let saved=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.equal(saved.pages[0].blocks[1].rows[0].model3d,row.model3d);
+  assert.match(render(saved),/function createProductView/);
+  assert.match(siteEntries(saved).get('product-view.js'),/Copyright © 2010-2026 three.js authors/);
+  assert.ok(sourceEntries(saved).has('js/product-view.js'));
+  row.hidden=true;
+  saved=verifyProject(p);
+  const entries=siteEntries(saved);
+  assert.equal(entries.has('product-view.js'),false);
+  assert.ok(!entries.get('index.html').includes(row.model3d));
+  assert.doesNotMatch(render(saved),/function createProductView/);
+});
+test('3B modellerde dış kaynaklar, döngüler ve boyut taşması reddedilir',()=>{
+  for(const fields of [{asset:{version:'1.0'}},{nodes:[{children:[0]}]},{buffers:[{uri:'https://example.org/model.bin',byteLength:36}]},
+    {images:[{uri:'../dosya.png'}]},{images:[{uri:'data:image/svg+xml;base64,AA=='}]},{accessors:[{count:99999999}]},
+    {extensionsUsed:['KHR_draco_mesh_compression']}]){
+    assert.throws(()=>validateModel(encode({...sample,...fields})));
+  }
+  assert.throws(()=>validateModel('x'.repeat(2800000)));
+  assert.throws(()=>validateModel('eski'));
+});

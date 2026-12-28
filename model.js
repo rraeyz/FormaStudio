@@ -419,7 +419,7 @@ function verifyProject(value){
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
       const schema=recordSchema(b);
       if(b.recordSource!==undefined)requireValue(typeof b.recordSource==='string'&&/^l[1-9]\d{0,11}$/.test(b.recordSource)&&!b.rows.length&&!schema.length&&!b.reusable);
-      return {layerId:b.layerId,...(b.recordSource?{recordSource:b.recordSource}:{}),...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...(validCardPresetId(r.cardPresetId)?{cardPresetId:r.cardPresetId}:{}),...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
+      return {layerId:b.layerId,...(b.recordSource?{recordSource:b.recordSource}:{}),...(hasRecordSearch(b)?{recordSearch:true}:{}),...(schema.length?{recordFields:schema}:{}),...(Array.isArray(b.groups)?{groups:b.groups}:{}),...fields(b,'kind title'),...styling(b),rows:b.rows.map(r=>({layerId:r.layerId,...(validCardPresetId(r.cardPresetId)?{cardPresetId:r.cardPresetId}:{}),...recordData(schema,r),...fields(r,'tag title body image alt'),...itemOptions(r),...(b.kind==='articles'?articleFields(r):b.kind==='shop'?productFields(r,true):supportsRecordPage(b.kind)?recordPageFields(r):{})}))};
     })};
   })};
   const variants=cardPresets(p.cardPresets);
@@ -468,9 +468,60 @@ function relatedTargets(rows){
   for(const [code,index] of targets)if(index===null)targets.delete(code);
   return targets;
 }
-function productFields(row){
+// Dosya başlığına ve içeriğe bak. Gömülü tamponlar dışında ağ isteğine izin verme.
+function modelBytes(data){
+  if(typeof data!=='string'||!data||data.length>2796204||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))
+    throw Error('Model boyutunu ve biçimini kontrol et.');
+  const raw=atob(data);
+  if(raw.length>2097152||raw.length<12)throw Error('En fazla 2 MiB boyutunda bir model seç.');
+  const bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return bytes.buffer;
+}
+function validateModel(data){
+  const bytes=modelBytes(data),view=new DataView(bytes);
+  const word=i=>view.getUint32(i,true);
+  const glb=word(0)===0x46546c67;
+  const require=ok=>{if(!ok)throw Error('Gömülü kaynaklı, sıkıştırılmamış bir GLB veya glTF 2.0 modeli seç.');};
+  if(glb)require(word(4)===2&&word(8)===bytes.byteLength&&word(16)===0x4e4f534a&&word(12)<=bytes.byteLength-20);
+  const json=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(glb?bytes.slice(20,20+word(12)):bytes));
+  require(json.asset?.version==='2.0'&&json.scenes?.length&&json.meshes?.length&&json.buffers?.length);
+  require(!json.extensionsUsed?.some(name=>['KHR_draco_mesh_compression','EXT_meshopt_compression','KHR_texture_basisu','EXT_mesh_gpu_instancing'].includes(name)));
+  let size=0,points=0;
+  for(const [i,b] of json.buffers.entries()){
+    require(Number.isSafeInteger(b.byteLength)&&b.byteLength>0&&(size+=b.byteLength)<=2097152);
+    require((glb&&!i&&b.uri===undefined)||typeof b.uri==='string'&&/^data:application\/(?:octet-stream|gltf-buffer);base64,[A-Za-z0-9+/]+=*$/.test(b.uri));
+  }
+  require((json.images?.length||0)<=16);
+  for(const image of json.images||[]){
+    require(image.uri===undefined?Number.isInteger(image.bufferView)&&['image/jpeg','image/png','image/webp'].includes(image.mimeType):
+      typeof image.uri==='string'&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(image.uri));
+  }
+  for(const accessor of json.accessors||[])require(Number.isSafeInteger(accessor.count)&&accessor.count>0&&(points+=accessor.count)<=1500000);
+  const visited=new Set();
+  let totalNodes=0;
+  function visit(index,depth){
+    const node=json.nodes?.[index];
+    require(node&&Number.isInteger(index)&&depth<64&&++totalNodes<=2048&&!visited.has(index));
+    visited.add(index);
+    if(node.mesh!==undefined){
+      for(const primitive of json.meshes[node.mesh].primitives){
+        const count=json.accessors[primitive.indices??primitive.attributes.POSITION].count;
+        require((points+=count)<=2400000);
+      }
+    }
+    for(const child of node.children||[])visit(child,depth+1);
+  }
+  for(const scene of json.scenes){
+    visited.clear();
+    for(const index of scene.nodes||[])visit(index,0);
+  }
+  return data;
+}
+function productFields(row,includeModel=false){
   const group=variantGroup(row);
   const result=group?{variantGroup:group}:{};
+  if(includeModel&&row.model3d)result.model3d=validateModel(row.model3d);
   const related=relatedCodes(row);
   if(related.length)result.related=related;
   for(const key of ['specs','care','dispatch']){

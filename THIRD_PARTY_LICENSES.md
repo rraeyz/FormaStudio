@@ -88,3 +88,55 @@ SOFTWARE.
 - [libavif 1.0.1](https://github.com/AOMediaCodec/libavif/blob/v1.0.1/LICENSE) ve içerdiği bileşenler için [lisanslar](avif/notices/libavif.txt), AOM için [BSD lisansı](avif/notices/libaom.txt) ve [patent koşulları](avif/notices/libaom-patents.txt) pakete eklenir.
 - wasm-feature-detect 1.10.1 (Apache-2.0) npm bağımlılığıdır. Çıktıya eklenmez.
 - Standart FormaStudio.html ve dışa aktarılan siteler bu kodlayıcıyı içermez. avif/package-lock.json sürüm ve bütünlük değerlerini sabitler.
+
+## Yerel 3B ürün görüntüleyicisi
+
+[Three.js 0.188.0](https://www.npmjs.com/package/three/v/0.188.0) ve aynı paketteki GLTFLoader MIT lisansıyla dağıtılır. Bildirim, modelviewer.js ve 3B model kullanan ziyaretçi paketlerinde bulunur. Doğrulanan kaynak viewer/node_modules/three/LICENSE dosyasıdır. [esbuild 0.28.2](https://www.npmjs.com/package/esbuild/v/0.28.2) sadece görüntüleyiciyi derler. Sürümler ve bütünlük değerleri viewer/package-lock.json dosyasındadır. Test vazosunun geometrisini tests/product_models.py oluşturur.
+
+### Three.js
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+### esbuild
+
+MIT License
+
+Copyright (c) 2020 Evan Wallace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

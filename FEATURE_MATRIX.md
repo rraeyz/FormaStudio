@@ -284,3 +284,5 @@ Restoranlarda salon kapasitesini değiştirmeden tek rezervasyonda alınabilecek
 ## P4 · Gecelik oda rezervasyonu
 
 Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve iptal doğrulandı. Tek tip oda kapasitesi kullanılır. Bir talep bir oda ayırır.
+
+**Yerel 3B ürün gösterimi — kısmen doğrulandı.** Gömülü GLB ve glTF, yedekleme, yeniden açma, WebGL 2 ve basit görünüm denendi. Harici kaynaklar desteklenmez. Dokular, iskelet animasyonları ve fiziksel telefonun GPU davranışı doğrulanmadı.

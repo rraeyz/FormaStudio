@@ -987,3 +987,105 @@ function mountNewsletters(doc,preview=false){
     form.nextElementSibling.hidden=true;
   }
 }
+
+function mountModels(doc,native=false){
+  let serial=0;
+  const element=(tag,label='')=>{
+    const node=doc.createElement(tag);
+    node.textContent=label;
+    return node;
+  };
+  for(const template of doc.querySelectorAll('template[data-model]')){
+    const button=element('button','3B incele');
+    button.type='button';button.className='view-model';
+    button.setAttribute('aria-haspopup','dialog');
+    template.after(button);
+    const shell=element('dialog');
+    shell.className='product-model';
+    doc.body.append(shell);
+    if(native){
+      shell.id='model-panel-'+(++serial);
+      button.setAttribute('commandfor',shell.id);
+      button.setAttribute('command','show-modal');
+      new MutationObserver(()=>{
+        if(shell.open)open();
+        else shell.onclose?.();
+      }).observe(shell,{attributes:true,attributeFilter:['open']});
+    }else button.onclick=()=>{shell.showModal();open();};
+    async function open(){
+      const title=template.closest('article').querySelector('h3').textContent;
+      const dialog=shell,close=element('button','Kapat'),home=element('button','Başa dön');
+      const canvas=element('canvas'),status=element('p','Model yükleniyor…'),controls=element('form');
+      dialog.setAttribute('aria-label',title+' · 3B görünüm');
+      canvas.width=canvas.height=840;
+      canvas.setAttribute('aria-label',title+' · sürükleyerek döndür');
+      status.setAttribute('role','status');
+      close.type=home.type='button';
+      controls.hidden=true;
+      dialog.append(close,element('h2',title),canvas,status,controls);
+      let view,frame=0,drag,poll=0,disposed=false;
+      const draw=()=>{
+        if(frame||!view)return;
+        frame=requestAnimationFrame(()=>{
+          frame=0;
+          view?.draw(Number(pitch.value)*Math.PI/180,Number(yaw.value)*Math.PI/180,zoom.value/100);
+        });
+      };
+      function range(name,min,max,value){
+        const label=element('label',name),input=element('input');
+        input.type='range';input.min=min;input.max=max;input.defaultValue=value;input.oninput=draw;
+        label.append(input);controls.append(label);return input;
+      }
+      const yaw=range('Döndür',-180,180,0),pitch=range('Eğim',-90,90,0),zoom=range('Yakınlık',55,220,100);
+      home.onclick=()=>{pitch.value=yaw.value=0;zoom.value=100;draw();};
+      controls.append(home);
+      canvas.onpointerdown=e=>{
+        if(!view)return;
+        canvas.setPointerCapture(e.pointerId);
+        drag={x:e.clientX,y:e.clientY,a:Number(yaw.value),b:Number(pitch.value),id:e.pointerId};
+      };
+      canvas.onlostpointercapture=()=>{drag=null;};
+      canvas.onpointermove=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        const k=240/canvas.clientWidth;
+        yaw.value=((drag.a+(e.clientX-drag.x)*k)%360+540)%360-180;
+        pitch.value=drag.b+(e.clientY-drag.y)*k;draw();
+      };
+      close.onclick=()=>dialog.close();
+      const cleanup=()=>{
+        if(disposed)return;
+        disposed=true;
+        cancelAnimationFrame(poll);cancelAnimationFrame(frame);
+        view?.dispose();dialog.replaceChildren();dialog.onclose=null;button.focus();
+      };
+      dialog.onclose=cleanup;
+      if(native){
+        close.setAttribute('commandfor',dialog.id);
+        close.setAttribute('command','close');
+        home.type='reset';
+        canvas.style.cursor='default';canvas.style.touchAction='auto';
+        canvas.setAttribute('aria-label',title);
+        let prev='';
+        function sync(){
+          if(!doc.defaultView||!dialog.open){cleanup();return;}
+          const state=[pitch.value,yaw.value,zoom.value].join('/');
+          if(prev!==state){prev=state;draw();}
+          poll=requestAnimationFrame(sync);
+        }
+        sync();
+      }
+      try{
+        view=await createProductView(canvas,modelBytes(template.content.textContent));
+        if(disposed||!dialog.open){view.dispose();return;}
+        status.textContent=view.mode;
+        controls.hidden=false;draw();
+      }catch{
+        canvas.hidden=true;
+        status.textContent='Bu model açılamadı. Dosyayı ve tarayıcının WebGL 2 desteğini kontrol edin.';
+      }
+    };
+  }
+}
+function productViewerSource(){
+  return [modelBytes,createProductView,mountModels].map(fn=>fn.toString()).join('\n')+'\nmountModels(document);';
+}
