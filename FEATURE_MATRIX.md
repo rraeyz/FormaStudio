@@ -249,7 +249,7 @@ Görsel yükleme, arama, yinelenen kayıt ve kullanılan kapak denetimi, silme, 
 
 ### Ürün metinleri · Doğrulandı
 
-Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. TL fiyatı panelden değiştirilebilir. Ürün görselleri panelden değiştirilebilir. Paneldeki yeni ürünler ilk kalıcı kodlu ürünün yanına eklenir. Ad ve kod sabittir. Vitrin seçimi, varyant ve kategori oluşturma Studio üzerinden yapılır.
+Siparişli sitelerde kalıcı kodlu ürünlerin metinleri yönetilebilir. TL fiyatı panelden değiştirilebilir. Ürün görselleri panelden değiştirilebilir. Panelde yeni ürünün vitrini ve önceki kartı seçilebilir. Ad ve kod sabittir. Varyant ve kategori oluşturma Studio üzerinden yapılır.
 
 Sunuculu site ilk kurulumunda dosyadan ve paket klasöründen SQLite yedeğine dönüş doğrulandı. Bozuk dosya ile kurulum yapılmaz.
 

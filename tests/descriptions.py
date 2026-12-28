@@ -89,6 +89,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         expect(product.locator("strong").first).to_have_text(original)
         panel.locator("#openProduct").click()
         create=panel.locator("#createProduct")
+        create.locator("[name=host]").select_option("urun1")
         for field,value in dict(name="Sırlı fincan",id="Kupa-04",price="425,25",units="1",body="Çömlekçi çarkında şekillendirildi.").items():
             create.locator('[name="'+field+'"]').fill(value)
         for width in [320,360,390,430,768,1024,1280,1440,1920]:
@@ -106,6 +107,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         expect(panel.locator("#descriptionStatus")).to_have_text("Ürün bilgileri yayımlandı.")
         shop.reload()
         new=shop.locator('[data-product-key="Kupa-04"]')
+        assert new.evaluate("el=>el.previousElementSibling.dataset.productKey")=="urun1"
         expect(new.locator("h3")).to_have_text("Sırlı fincan")
         expect(new.locator("img")).to_have_attribute("alt","Sırlı fincan")
         for width in [320,360,390,430,768,1024,1280,1440,1920]:

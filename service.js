@@ -453,16 +453,22 @@ function provinceOptions(){
     .map(({name,id})=>'<option value="'+id+'">'+name+'</option>').join('');
 }
 function productDescriptions(db,items,library,config,products,campaignSkus){
-  const host=items[0];
+  const hosts=new Map(items.map(item=>[item.id,item]));
   db.exec('CREATE TABLE IF NOT EXISTS site_products(sku TEXT PRIMARY KEY, name TEXT NOT NULL, minor INTEGER NOT NULL, body TEXT NOT NULL)');
+  if(!db.prepare('PRAGMA table_info(site_products)').all().some(field=>field.name==='host'))
+    db.exec('ALTER TABLE site_products ADD COLUMN host TEXT');
+  const placements=new Map();
   const added=[];
   let lastProduct=0;
-  function register({sku:id,name,minor,body}){
+  function register({sku:id,name,minor,body,host:target}){
+    const host=hosts.get(target)||items[0];
     if(products.has(id))throw Error('Paneldeki ürün kodu paketle çakışıyor · '+id);
     const price=(minor/100).toFixed(2).replace('.',',')+' ₺';
     const product={id,name,minor,price,stock:0};
     const item={id,sku:id,name,path:host.path,price,minor,body,specs:'',care:'',dispatch:'',
-      focus:'center center',phoneWidth:host.phoneWidth,created:true};
+      focus:'center center',phoneWidth:host.phoneWidth,created:true,host:host.id,showcase:host.showcase};
+    if(!placements.has(host.id))placements.set(host.id,[]);
+    placements.get(host.id).push(item);
     added.push(item);
     items.push(item);
     base.set(id,item);
@@ -471,14 +477,15 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
     campaignSkus.add(id);
     if(config.customers)config.favorites.push({id,name,price,path:'/'+host.path+'#favori-'+id});
   }
-  function create({id,name,minor,units,body}){
+  function create({id,name,minor,units,body,host=items[0].id}){
+    if(!hosts.has(host))return [422,{error:'Vitrindeki mevcut bir ürünü seç.'}];
     if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(id)||typeof name!=='string'||!name.trim()||name.length>100||
        typeof body!=='string'||body.length>1000||!Number.isInteger(minor)||minor<1||minor>999999999||
        !Number.isInteger(units)||units<0||units>9999999)return [422,{error:'Ürün kodunu, adını, TL fiyatını, açıklamayı ve stok miktarını kontrol et.'}];
     if(products.has(id)||db.prepare('SELECT 1 FROM inventory WHERE sku=?').get(id)||get.get(id))
       return [409,{error:'Bu ürün kodu kullanılıyor.'}];
     if(added.length>=500)return [409,{error:'Panelde en fazla 500 ürün oluşturulabilir.'}];
-    db.prepare('INSERT INTO site_products VALUES(?,?,?,?)').run(id,name.trim(),minor,body.trim());
+    db.prepare('INSERT INTO site_products(sku,name,minor,body,host) VALUES(?,?,?,?,?)').run(id,name.trim(),minor,body.trim(),host);
     db.prepare('INSERT INTO inventory VALUES(?,?)').run(id,units);
   }
   function load(){
@@ -487,8 +494,8 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
       lastProduct=row.rowid;
     }
   }
-  function cards(tone){
-    return added.map(({id,name,minor,price,body})=>{
+  function cards(rows,tone){
+    return rows.map(({id,name,minor,price,body})=>{
       const favorite=config.customers?'<button type="button" data-favorite="'+id+'" hidden>Favorilere ekle</button><span id="favorite-status-'+id+'" role="status"></span>':'';
       return '<article class="'+tone+'" data-row="site-'+id+'" data-sku="site-'+id+'" data-product-key="'+id+
         '" data-minor="'+minor+'" data-category="" data-subcategory="" data-shade="" data-size="" style="--x:1;--w:1">'+
@@ -570,15 +577,12 @@ function productDescriptions(db,items,library,config,products,campaignSkus){
       const item=base.get(sku);
       if(item?.path===path&&changes!=='{}')edits.set(sku,{...item,...selection(JSON.parse(changes))});
     }
-    if(added.length&&path===host.path){
-      const source=content.toString();
+    if(added.some(item=>item.path===path)){
       const anchor=/<article class="([^"]*)" [^>]*data-product-key="([^"]+)"[^>]*>[\s\S]*?<\/article>/g;
-      for(const match of source.matchAll(anchor)){
-        if(match[2].trim()!==host.id)continue;
-        const end=match.index+match[0].length;
-        content=source.slice(0,end)+cards(match[1])+source.slice(end);
-        break;
-      }
+      content=content.toString().replace(anchor,(card,tone,key)=>{
+        const rows=placements.get(key.trim());
+        return rows?card+cards(rows,tone):card;
+      });
     }
     if(!edits.size)return content;
     const anchors=new Map();
@@ -2628,7 +2632,8 @@ const descriptionHTML=`<details id="descriptionPanel" hidden><summary>Ürün bil
 <p>Kalıcı ürün kodu olan ürünleri düzenleyebilirsin. Her seçenek kendi metinlerini kullanır.</p>
 <button type="button" id="openProduct" aria-expanded="false" aria-controls="createProduct">Yeni ürün ekle</button>
 <form id="createProduct" hidden>
-<p>Yeni ürün ilk kalıcı kodlu ürünün yanında yayımlanır. Ad ve kod sabit kalır. Satışa daha sonra açmak için başlangıç stokunu sıfır gir.</p>
+<p>Yeni ürün seçtiğin karttan sonra yayımlanır. Ad ve kod sabit kalır. Satışa daha sonra açmak için başlangıç stokunu sıfır gir.</p>
+<label>Vitrin ve önceki ürün<select name="host" required></select></label>
 <label>Yeni ürün adı<input name="name" maxlength="100" required></label>
 <label>Ürün kodu (SKU)<input name="id" maxlength="48" pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{0,47}" required><small>Harf veya rakamla başla. Latin harfleri, rakam, kısa çizgi ve alt çizgi kullan.</small></label>
 <label>İlk fiyat (TL)<input name="price" inputmode="decimal" maxlength="10" required></label>
@@ -2687,6 +2692,11 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
   }
   const discard=()=>!form.dataset.dirty||confirm('Yayımlanmayan ürün metinleri bırakılsın mı?');
   const create=$('createProduct'),toggle=$('openProduct');
+  const host=create.elements.namedItem('host');
+  const previous=host.value;
+  const anchors=items.filter(item=>!item.created);
+  host.replaceChildren(...anchors.map(item=>new Option(item.showcase+' · '+item.name+' ('+item.id+')',item.id)));
+  if(anchors.some(item=>item.id===previous))host.value=previous;
   function open(value){
     create.hidden=!value;
     toggle.setAttribute('aria-expanded',String(value));
@@ -2695,14 +2705,14 @@ function descriptionPanel(items,posted,refresh,media,mediaFields){
   toggle.onclick=()=>open(create.hidden);
   create.onsubmit=e=>{
     e.preventDefault();
-    const {id,name,body,price,units}=Object.fromEntries(new FormData(create));
+    const {id,name,body,price,units,host}=Object.fromEntries(new FormData(create));
     const minor=Math.round(Number(price.replace(',','.'))*100);
     if(!/^\d{1,7}([.,]\d{1,2})?$/.test(price)||minor<1){
       status.textContent='Pozitif bir TL fiyatı gir. En fazla iki ondalık basamak kullan.';
       create.elements.namedItem('price').focus();return;
     }
     if(discard()&&confirm(name+' ürünü '+price+' TL fiyatla yayımlansın mı?'))
-      refresh({command:'product-create',id,name,body,minor,units:Number(units)});
+      refresh({command:'product-create',id,name,body,minor,host,units:Number(units)});
   };
   if(posted?.command==='product-create'){
     create.reset();open(false);
@@ -4678,7 +4688,7 @@ function serverEntries(project){
             if(r.sku?.trim()){
               const {shade,size}=itemOptions(r);
               const {specs='',care='',dispatch=''}=productFields(r);
-              (config.descriptions??=[]).push({id,sku:id,path,name:productInfo.name,minor:productInfo.minor,price:productInfo.price,focus:imageFocus(r.focus),phoneWidth:cardBreaks(r.cardBreaks||p.siteBreaks).phone,anchor:'related-part-'+j+'-'+k,shade,size,body:r.body,specs,care,dispatch});
+              (config.descriptions??=[]).push({id,sku:id,path,showcase:page.name+' / '+b.title,name:productInfo.name,minor:productInfo.minor,price:productInfo.price,focus:imageFocus(r.focus),phoneWidth:cardBreaks(r.cardBreaks||p.siteBreaks).phone,anchor:'related-part-'+j+'-'+k,shade,size,body:r.body,specs,care,dispatch});
             }
             config.products.push(productInfo);
           });

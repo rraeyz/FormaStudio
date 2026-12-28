@@ -528,3 +528,7 @@ bash tests/capacity.sh yerel Docker içinde üç testi geçti. Her işlemden ön
 - `node --test test.mjs tests/*.mjs` ile 454 test geçti. Yetki, yinelenen kod, geçersiz fiyat ve stok, fiyat güncelleme, metin kaçışları, satış ve stok sınırı kontrol edildi.
 - `tests/descriptions.py` Chromium, Firefox ve WebKit üzerinde geçti. Form ve vitrin 320–1920 piksel aralığında dokuz genişlikte kontrol edildi. İlk görüntüdeki fiyat tipi farkı giderildi. Ekleme, görsel düzenleme, sayfa yenilendiğinde sepet ve son stoktan sonra satışın kapanması doğrulandı.
 - `tests/customers.py` Chromium üzerinde geçti. İkinci favori eklenince ilk sıranın sabit olduğunu varsayan test güncellendi. SQLite yedeğinden ürün kartı, stok ve müşteri favorisi geri geldi. Gerçek ödeme yapılmadı.
+
+## Hedef vitrin
+
+`node --test test.mjs tests/*.mjs` ile 456 test geçti. İkinci mağaza sayfasına yerleştirme, hatalı hedef ve eski tablonun iki açılışta korunması doğrulandı. tests/descriptions.py Chromium, Firefox ve WebKit üzerinde, tests/customers.py Chromium üzerinde geçti. Yedekten dönüşte seçilen iki kart arasındaki konum korundu. Chromium ekran görüntüleri incelendi.

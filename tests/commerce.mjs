@@ -900,3 +900,40 @@ test('Panel ürünü yalnız yönetici tarafından eklenir ve kalıcı stokla sa
   assert.equal((await sku()).units,0);
   assert.equal(JSON.parse(cli('stock')).find(p=>p.sku===id).units,0);
 });
+
+test('Panel ürünü seçilen sayfa ve vitrin kartından sonra görünür',async t=>{
+  const p=shop(),q=shop().pages[0];
+  q.name='İkinci mağaza';q.slug='ikinci';
+  q.blocks[1].rows.forEach((row,i)=>row.sku='ikinci'+i);
+  p.pages.push(q);
+  const {admin,url}=await launch(t,p);
+  const command={command:'product-create',id:'set4',name:'Fincan seti',minor:120000,units:2,body:'',host:'ikinci1'};
+  assert.equal((await admin({...command,host:'bilinmeyen'})).status,422);
+  const response=await (await admin(command)).json();
+  const row=response.descriptions.find(item=>item.id==='set4');
+  assert.equal(row.path,'ikinci.html');
+  assert.equal((await admin({...command,id:'set5',host:'set4'})).status,422);
+  const get=async path=>(await fetch(url+'/'+path)).text();
+  assert.ok(!(await get('')).includes('data-buy="set4"'));
+  const html=await get(row.path);
+  assert.ok(html.indexOf('data-buy="ikinci1"')<html.indexOf('data-buy="set4"'));
+  assert.ok(html.indexOf('data-buy="set4"')<html.indexOf('data-buy="ikinci2"'));
+});
+
+test('Vitrin tercihi olmayan eski panel ürününün verileri taşınır',async t=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  db.exec("CREATE TABLE site_products(sku TEXT PRIMARY KEY, name TEXT NOT NULL, minor INTEGER NOT NULL, body TEXT NOT NULL)");
+  db.prepare('INSERT INTO site_products VALUES(?,?,?,?)').run('eski','Önceki fincan',38000,'Porselen');
+  const descriptions=runInNewContext(source+'\n;productDescriptions',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(let i=0;i<2;i++){
+    const initial=[{id:'paket',path:'dukkan.html',name:'Kupa',phoneWidth:680}];
+    const catalog=descriptions(db,initial,{}, {products:[]},new Map(),new Set());
+    const item=catalog.list().find(row=>row.id==='eski');
+    assert.equal(item.host,'paket');
+    assert.equal(item.path,'dukkan.html');
+    assert.equal(item.minor,38000);
+    assert.equal(item.body,'Porselen');
+  }
+});

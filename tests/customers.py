@@ -416,7 +416,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(device.locator("#basket")).not_to_contain_text("Kum kupa")
         device.close()
         assert admin.request.post(url+"/api/admin",headers=headers,data={
-            "command":"product-create","id":"Ek-1","name":"Kahve seti","minor":159900,"body":"İki kişilik","units":3}).ok
+            "command":"product-create","id":"Ek-1","host":"urun1","name":"Kahve seti","minor":159900,"body":"İki kişilik","units":3}).ok
         a.goto(url)
         extra=a.locator('[data-favorite="Ek-1"]')
         extra.click()
@@ -428,7 +428,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert b.request.get(url+"/api/customer?page=1").json()=={"customer":None}
         restored=admin.request.get(url+"/api/admin",headers=headers).json()["stock"]
         assert next(r["units"] for r in restored if r["sku"]=="Ek-1")==3
-        assert 'data-buy="Ek-1"' in admin.request.get(url+"/").text()
+        html=admin.request.get(url+"/").text()
+        assert html.index('data-buy="urun1"')<html.index('data-buy="Ek-1"')<html.index('data-buy="urun2"')
         admin.close()
         assert next(r["threshold"] for r in restored if r["sku"]=="urun0")==current_units
         account(a,first,False)

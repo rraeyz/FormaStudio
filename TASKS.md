@@ -273,3 +273,5 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 - [x] Sunuculu paketlerde panelden eklenen içerik sayfalarının yayın durumunu, yetkileri, menüleri ve site haritasını doğrula.
 
 - [x] Panelden oluşturulan ürünlerin fiyat, görsel, stok ve sipariş akışlarını bağımsız mağaza paketinde doğrula.
+
+- [x] Vitrin seçimini birden çok sayfada, eski veritabanıyla ve yedekten dönüşte doğrula.

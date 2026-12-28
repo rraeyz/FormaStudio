@@ -492,3 +492,7 @@ service.js, tests/commerce.mjs, tests/page_settings.py, tests/site_media.py, doc
 ## P1 · Panelden ürün ekleme
 
 service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, docs/yeni-urun görselleri, belgeler ve dağıtımlar güncellendi. Kalıcı kodlu mağazada sunucunun SQLite kataloğu stok ve müşteri hesaplarıyla birlikte çalışır. node avif/build.mjs ve node --test test.mjs tests/*.mjs (454 başarılı) tamamlandı. tests/descriptions.py üç tarayıcıda, tests/customers.py Chromium üzerinde geçti. Ürün ilk kalıcı kodlu kartın yanına girer, ad ve kod sabittir. Sonraki adım çok vitrinli mağazalarda hedef vitrini panelden seçmek, seçimi yeniden başlatma ve yedekten dönüşte doğrulamak.
+
+## P1 · Vitrin seçimi
+
+service.js, tests/commerce.mjs, tests/descriptions.py, tests/customers.py, iki vitrin görseli, kılavuz ve paketler güncellendi. node avif/build.mjs ve node --test test.mjs tests/*.mjs (456 geçti), tests/descriptions.py üç tarayıcıda ve tests/customers.py Chromium üzerinde başarılı. site_products.host paket ürününün kodunu saklar. Konum oluştururken seçilir. Sonraki adım panel ürünlerini stok ve sipariş geçmişini koruyarak arşivleme ve geri yükleme.

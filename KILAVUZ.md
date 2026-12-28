@@ -736,7 +736,7 @@ Başlığı, kapak metnini, görseli ve sekme başlığını düzenleyin. İçer
 
 ## Site panelinden ürün ekleme
 
-Siparişe açık mağazada en az bir ürüne Studio üzerinden kalıcı kod verin. Sunuculu pakette site sahibi veya yönetici olarak **Ürün bilgileri ve fiyatlar → Yeni ürün ekle** bölümünü açın. Ürün adını, benzersiz kodu, TL fiyatını, başlangıç stokunu ve açıklamayı girip yayını onaylayın. İlk kalıcı kodlu ürünün yanında yeni bir kart görünür. **Sıfır stoklu kart da görünür**, ancak satın alınamaz.
+Siparişe açık mağazada en az bir ürüne Studio üzerinden kalıcı kod verin. Sunuculu pakette site sahibi veya yönetici olarak **Ürün bilgileri ve fiyatlar → Yeni ürün ekle** bölümünü açın. Ürün adını, benzersiz kodu, TL fiyatını, başlangıç stokunu ve açıklamayı girip yayını onaylayın. **Vitrin ve önceki ürün** listesinden sayfayı, bölümü ve örnek kartı seçin. Yeni kart bu kartın ardından görünür. Aynı konuma eklenen ürünler oluşturma sırasına göre dizilir. **Sıfır stoklu kart da görünür**, ancak satın alınamaz.
 
 Yeni ürün otomatik seçilir. Görselleri ve teknik özellikleri düzenleyip yayımlayın. Stok değişiklikleri stok bölümünden yapılır. İlk değerlere dönmek stok hareketlerini geri almaz. Ürün adı ve kodu sabittir. Panelden en fazla 500 ürün eklenebilir. Yeni paket hazırlarken paneldeki kodları başka ürünlere vermeyin. Sunucudaki ürünler için site veritabanını yedekleyin.
 
