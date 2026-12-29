@@ -314,3 +314,7 @@ Doğrulandı · Oda tipini düzenleme, sunuculu siteye aktarma, farklı kapasite
 ## P2 · İşaretçi ve klavye renkleri
 
 Doğrulandı · Odak ve işaretçi renkleri, telefon geçersiz kılması, varyant, yedek dönüşü ve dört çıktı. Kontrast uyarısı açıkça belirlenmiş düz renk çiftlerini denetler. Otomatik WCAG uygunluk kararı vermez.
+
+## P3 · Hazır şablonların kapakları ve alt bilgileri
+
+Doğrulandı · 24 sektörün 72 başlangıcında ana başlık, iç bağlantı hedefleri, yatay taşma ve alt bilgi çeşitliliği. İlk ekranlar iki genişlikte küçük önizlemelerle incelendi. Alt bölümlerin ayrıntılı tasarım incelemesi sürüyor.

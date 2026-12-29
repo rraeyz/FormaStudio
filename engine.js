@@ -343,6 +343,7 @@ section{padding:6%}#intro{position:relative;isolation:isolate;display:flex;align
 .visual{position:absolute;inset:0 0 0 29%;z-index:-1}.visual>*{display:block;width:100%;height:100%;object-fit:cover}
 .wide header,.wide #intro{background:#0a0d19;color:white}.wide header>a:before,.wide .copy small{color:var(--a)}
 .wide .visual{mask-image:linear-gradient(to right,transparent,black 35%)}.wide .copy{width:47%;text-shadow:0 1px 10px #000}
+${mode==='wide'&&p.font==='mono'?'.wide h1{font-size:clamp(44px,7.25vw,140px)}':''}
 .wide .visual:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0a0d19 0%,transparent 55%)}
 small{font:600 clamp(11px,1.22vw,15px) Arial;letter-spacing:.13em;text-transform:uppercase}
 h1,h2,h3,p{margin:0}h1{margin:.24em 0;font-size:clamp(52px,9.4vw,160px);line-height:.96;letter-spacing:-.066em;text-wrap:balance}
@@ -463,6 +464,11 @@ body[class] #intro{display:flex;flex-direction:column-reverse;align-items:stretc
 
 .shell-dark header,footer.foot-dark{background:#0d1019;color:white}
 .shell-dark header>a:before{color:${ink(color)==='#000'?color:'#fff'}}
+${footerName(p)==='signature'?`
+footer.foot-signature{display:flex;align-items:center;justify-content:flex-start;gap:1.5rem;padding-block:clamp(24px,5vw,74px);border-top:4px double currentColor}
+.foot-signature .signature{flex:1 1 100%;font:400 clamp(42px,9vw,160px)/1 ${font||'Georgia,serif'};letter-spacing:-.055em;overflow-wrap:anywhere;border-bottom:1px solid currentColor;padding-bottom:.22em}
+.foot-signature a:last-child{margin-left:auto}
+`:''}
 footer.foot-center{flex-direction:column;text-align:center;gap:14px;padding-block:42px;border-top:1px solid #8886}
 footer.foot-directory{border-top:2px solid;align-items:baseline;gap:24px;padding-block:40px}
 .foot-directory .foot-links{flex:1 1 280px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:14px}
@@ -498,7 +504,7 @@ footer.foot-directory{border-top:2px solid;align-items:baseline;gap:24px;padding
 .table #intro{flex-direction:row-reverse;justify-content:space-between;padding-block:4.5%;min-height:0}
 .table #intro .copy{width:46%}
 .table .copy small{font-size:12px;letter-spacing:.18em}
-.table h1{font-size:clamp(56px,9vw,150px);line-height:.94;font-style:italic;margin:.22em 0}
+.table h1{font-size:${mode==='table'&&/\S{10}/u.test(q.title)?'clamp(42px,7.2vw,126px)':'clamp(56px,9vw,150px)'};line-height:.94;font-style:italic;margin:.22em 0}
 .table .copy p{max-width:37ch;font-size:clamp(16px,1.3vw,22px)}
 .table .visual{position:relative;inset:auto;width:48%;height:min(42vw,750px);border-radius:50%;padding:10px;border:1px solid}
 .table .visual>*{border-radius:50%}
@@ -727,5 +733,5 @@ header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outlin
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
-<footer class="foot-${footerName(p)}">© ${name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
+<footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }

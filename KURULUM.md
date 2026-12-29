@@ -121,8 +121,11 @@ python -m venv .venv
 .venv/bin/python -m playwright install chromium --only-shell
 .venv/bin/python tests/browser.py
 .venv/bin/python tests/layouts.py
+FORMA_CAPTURE=1 .venv/bin/python tests/catalog_layouts.py
 docker compose config --quiet
 ```
+
+`tests/catalog_layouts.py` hazır 72 tasarımda ana başlığın sözcüklerini, yatay taşmayı, sayfa içi menü hedeflerini ve sektör başına üç ayrı alt bilgi seçimini denetler. `FORMA_CAPTURE=1` ile 390 ve 1440 piksel görünümleri `test-output/catalog` dizinine kaydedilir.
 
 Tarayıcı testleri geçici profiller ve yerel test sunucuları kullanır. Görseller test-output dizinindedir. Gerçek ödeme yapılmaz. Yerel denemelerde müşteri verilerini kullanma.
 
@@ -136,6 +139,8 @@ FORMA_BROWSER=firefox .venv/bin/python tests/browser.py
 FORMA_BROWSER=webkit .venv/bin/python tests/browser.py
 FORMA_BROWSER=firefox .venv/bin/python tests/layouts.py
 FORMA_BROWSER=webkit .venv/bin/python tests/layouts.py
+FORMA_BROWSER=firefox .venv/bin/python tests/catalog_layouts.py
+FORMA_BROWSER=webkit .venv/bin/python tests/catalog_layouts.py
 FORMA_TEST_FILES=1 .venv/bin/python tests/browser.py
 FORMA_TEST_FILES=1 .venv/bin/python tests/layouts.py
 ```

@@ -576,3 +576,7 @@ model.js, editor.js, engine.js, tests/site.mjs ve tests/section_styles.py günce
 ## İlerlemeyi yeniden sayma
 
 `node ilerleme.mjs 63cb01d` 129/135, `node ilerleme.mjs 58aeca8` 135/141 verdi. Açık madde sayısı iki kayıtta da altı. Ana listenin paydasındaki değişiklikten iş gücü yüzdesi çıkarılamaz. ilerleme.mjs, tests/ilerleme.mjs ve MASTER_PLAN.md güncellendi. `node --test tests/ilerleme.mjs` geçti. Sıradaki kontrol hazır tasarımların 72 × 9 yerleşim taraması ve kelime bölünmelerinin giderilmesi.
+
+## P3 · Hazır şablonların kapakları ve alt bilgileri
+
+model.js, engine.js, tests/site.mjs, tests/catalog_layouts.py, CI ve KURULUM.md güncellendi. 480 Node ve üç motorda toplam 1.944 yerleşim kontrolü geçti. İki paket yenilendi. Sonraki işlem kullanılmayan düzen CSS kurallarını çıktılardan ayırıp boyut ve görünüm karşılaştırması yapmak.

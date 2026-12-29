@@ -336,3 +336,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P2 · İşaretçi ve klavye renkleri
 
 - [x] Eylem renklerini klavye ve işaretçi durumlarına göre düzenle, dışa aktarımda doğrula.
+
+## P3 · Hazır şablonların kapakları ve alt bilgileri
+
+- [x] 72 hazır tasarımda başlık sözcüklerini ve gezinme hedeflerini kontrol et. Her sektörün üç başlangıcına farklı alt bilgi ata.

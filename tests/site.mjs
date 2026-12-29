@@ -458,7 +458,7 @@ test('Industry catalog exports independent, editable designs with distinct secti
       }
       return p;
     });
-    for(const key of ['layout','shell'])assert.equal(new Set(projects.map(p=>p[key])).size,3,sector);
+    for(const key of ['layout','shell','footer'])assert.equal(new Set(projects.map(p=>p[key])).size,3,sector);
     assert.equal(new Set(projects.map(p=>p.pages[0].blocks.map(b=>b.kind).join(','))).size,3,sector);
   }
 });
@@ -505,7 +505,7 @@ test('Section alternatives respect locks, groups, invisible cards and manual gri
 test('Kapak düzeni ve alt bilgi üretim, hazır stil ve yedek dönüşünde bağımsız kalır',()=>{
   const {variants,seededDirections,applyCollection}=runInNewContext(source+'\n;({variants,seededDirections,applyCollection})',
     {URL,TextEncoder,Blob,atob,structuredClone});
-  for(const footer of ['auto','directory','center']){
+  for(const footer of ['auto','directory','center','signature']){
     const p=verifyProject({...fresh(7),composition:'atelier',shell:'dark',footer,designLocks:['cover','footer']});
     const preset=structuredClone(p);
     applyCollection(preset,'hotel');

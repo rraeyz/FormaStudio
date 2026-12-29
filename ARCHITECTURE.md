@@ -421,3 +421,7 @@ Standart oda eski kapasite alanlarını korur. model.js ek oda tiplerini kimliğ
 ## P2 · İşaretçi ve klavye renkleri
 
 cleanActionStyle, kapak düğmesi ve iletişim bağlantılarının dört durum rengini altı haneli onaltılık değerlerle sınırlar. :focus-visible seçicisi fareyle üzerine gelme renginden önceliklidir. Ortak değerler cihaz aralıklarında devralınır.
+
+## P3 · Hazır şablonların kapakları ve alt bilgileri
+
+starterFooter yalnız yeni başlangıç oluştururken alt bilgiyi seçer. Sonradan menü ve alt bilgi birbirinden bağımsız değiştirilebilir. Eski projelerin auto davranışı korunur.

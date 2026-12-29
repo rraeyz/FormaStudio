@@ -394,3 +394,7 @@ Konaklama siteleri artık standart odaya ek olarak dokuz farklı oda tipi sunabi
 ## P2 · İşaretçi ve klavye renkleri
 
 Kapak ve iletişim eylemlerine işaretçi ve klavye durumlarında ayrı yazı ve zemin renkleri ile düşük kontrast uyarısı eklendi.
+
+## P3 · Hazır şablonların kapakları ve alt bilgileri
+
+Marka imzası alt bilgisi eklendi. Her sektörde üç ayrı alt bilgi düzeni kullanılıyor. Panorama ve Sofra başlıklarındaki kelime bölünmeleri düzeltildi.

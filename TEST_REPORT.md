@@ -620,3 +620,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P2 · İşaretçi ve klavye renkleri
 
 `node --test test.mjs tests/*.mjs` 479/479 geçti. `tests/section_styles.py` Chromium, Firefox ve WebKit’te yedek dönüşü, HTML, statik ZIP, kaynak ZIP ve sunuculu ZIP ile geçti. [Klavye odağı](docs/odak-renk.png) ve [işaretçi](docs/isaretci-renk.png) görselleri incelendi.
+
+## P3 · Hazır şablonların kapakları ve alt bilgileri
+
+`node --test test.mjs tests/*.mjs` 480/480 geçti. `tests/catalog_layouts.py` Chromium, Firefox ve WebKit’te ayrı ayrı 648 kontrolde sıfır hata verdi. Chromium’da 390 ve 1440 piksel kapakları küçük görsellerle incelendi. [Düzeltilen dört başlık](docs/kapak-kontrol.jpg) ve [marka imzası](docs/marka-imzasi.png). Gerçek cihaz ve tüm sayfaların ayrıntılı görsel incelemesi ayrı işlerdir.

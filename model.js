@@ -97,7 +97,7 @@ function newPage(name,kind){
   return {name,title:name,tag:'',description:'',cta:kind==='contact'?'İletişime geç':'İncele',image:'',alt:'',
     blocks:kind==='contact'?[block('intro'),block('contact')]:[block('intro'),block(kind),block('contact')]};
 }
-const footers={auto:'Menüyle uyumlu',plain:'Sade',dark:'Koyu şerit',tech:'Teknik',center:'Ortalanmış',directory:'Bağlantı dizini'};
+const footers={auto:'Menüyle uyumlu',plain:'Sade',dark:'Koyu şerit',tech:'Teknik',center:'Ortalanmış',directory:'Bağlantı dizini',signature:'Marka imzası'};
 function footerName(p){
   if(Object.hasOwn(footers,p.footer)&&p.footer!=='auto')return p.footer;
   return ['dark','tech'].includes(shellName(p))?shellName(p):'plain';
@@ -1122,7 +1122,10 @@ function experience(p){
 // Each starter is a new editable project. Assets are copied into normal image
 // fields so the export never needs the studio's example library.
 const compositions={standard:'Seçili düzen',atelier:'Atölye · ürün vitrini',feast:'Sofra · fotoğraflı menü'};
-// Photography starters use embedded originals and normal editable blocks.
+function starterFooter(shell){
+  return ({dark:'dark',index:'directory',center:'center',tech:'tech',print:'signature',float:'plain'})[shell]||'plain';
+}
+// Fotoğraf şablonları gömülü görselleri ve düzenlenebilir bölümleri kullanır.
 function photographyStarter(key){
   const project=fresh(briefs.findIndex(b=>b[0]==='Fotoğrafçılık'));
   const page=project.pages[0],intro=page.blocks[0],contact=page.blocks.at(-1);
@@ -1160,6 +1163,7 @@ function photographyStarter(key){
       print('torna',0,'Hazırlık','Tabak seçimi','Çekime yemek pişmeden başlıyorum. Açık renk sırların pencere ışığını nasıl taşıdığına bakıp her tarif için ayrı bir zemin seçiyorum.','El yapımı seramikler ve zeytin dalı')
     ]),contact];
   }
+  project.footer=starterFooter(project.shell);
   return project;
 }
 function photoProject(key){
@@ -1431,6 +1435,7 @@ function stayProject(key){
       ['02','Kırmızı ışık','Gece görüşünü korumak için kırmızı filtreli bir el feneri kullan.']
     ],'pair'),contact];
   }else throw Error('Bilinmeyen konaklama örneği');
+  project.footer=starterFooter(project.shell);
   return project;
 }
 
@@ -1474,6 +1479,7 @@ function clinicProject(key){
       ['Devam','Takip görüşmesi','Önceki görüşmeden bu yana değişen ihtiyaçlarınızı birlikte değerlendirin.']
     ]),contact];
   }
+  project.footer=starterFooter(project.shell);
   return project;
 }
 
@@ -1520,6 +1526,7 @@ function diningProject(key){
       ['17.00','İlk sofra','Gün batımından önce.'],['19.00','Akşam sofrası','Ana servis.'],['21.00','Son sofra','Servis 23.00’te sona erer.']
     ]),contact];
   }
+  p.footer=starterFooter(p.shell);
   return p;
 }
 
@@ -1782,7 +1789,7 @@ function industryProject(sector,index){
   if(!entry||!Number.isInteger(index))throw Error('Bilinmeyen sektör şablonu');
   const {brand,tag,layout,shell,font,color,art,title,description,cta,sections}=entry;
   const p=fresh(briefs.findIndex(b=>b[0]===sector)),q=p.pages[0],[intro,products,contact]=q.blocks;
-  Object.assign(p,{brand,layout,shell,font,color,art});
+  Object.assign(p,{brand,layout,shell,font,color,art,footer:starterFooter(shell)});
   Object.assign(q,{title,tag,description,cta});
   q.blocks=[intro,...sections.map(({kind,title,placement,rows,recordFields,recordSearch})=>{
     if(kind==='shop'){

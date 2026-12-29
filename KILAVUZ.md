@@ -840,3 +840,7 @@ Konaklama sitesinde **Oda bakım takvimi** bölümünde geceyi seç ve o gece ku
 ## P2 · İşaretçi ve klavye renkleri
 
 **Kapak düğmesi** veya **İletişim bağlantıları** biçimlerinde üzerine gelince ve odakta yazı ile zemin renklerini belirle. Alanı temizlemek ortak ayarı devralır. Açıkça seçilmiş düz renklerde 4,5:1 altındaki kontrast uyarı verir. Fotoğraf, degrade ve tema üzerinde görünürlüğü ayrıca kontrol et.
+
+## P3 · Hazır şablonların kapakları ve alt bilgileri
+
+**Site → Alt bilgi biçimi → Marka imzası** seçeneği marka adını büyük puntoda gösterir. **Bağlantı dizini** sayfalara veya tek sayfa içindeki bölümlere ulaşmayı sağlar. Menü biçimini bağımsız değiştirebilirsin.
