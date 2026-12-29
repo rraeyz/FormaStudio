@@ -45,14 +45,27 @@ function unpackWorkspace(value){
   return restored;
 }
 
+function downloadWorkspace(){
+  try{
+    download('forma-workspace.local.json',JSON.stringify(workspaceBackup(state)),'application/json');
+  }catch{
+    alert('Çalışma alanı yedeği hazırlanamadı. Aktif projenin JSON yedeğini indir veya kompakt yedeği dene.');
+  }
+}
 function backupPanel(){
   const file=el('input');file.type='file';file.accept='.json';
   file.onchange=async()=>{
     const [backup]=file.files;
     if(!backup)return;
     file.value='';
+    let text;
+    try{text=await backup.text();}
+    catch{
+      alert('Dosyaya erişilemedi. Yedeği bu cihaza kaydet ve yeniden seç.');
+      return;
+    }
     try{
-      const value=unpackWorkspace(JSON.parse(await backup.text()));
+      const value=unpackWorkspace(JSON.parse(text));
       if(value?.type!=='forma-workspace-1')return add(verifyProject(value),'imported');
       const {projects,meta,templates,media}=verifyWorkspace(value);
       if(!confirm(projects.length+' proje, '+templates.length+' şablon ve '+media.length+' medya kaydı içe aktarılacak. Devam edilsin mi?'))return;
@@ -69,7 +82,7 @@ function backupPanel(){
   };
   const l=el('label','JSON yedeği içe aktar','dash-import');l.append(file);
   const box=el('div','','backup-panel');
-  const size=el('p'),result=el('p');
+  const result=el('p');
   result.setAttribute('role','status');
   const compact=button('Kompakt yedek indir',()=>{
     try{
@@ -81,10 +94,9 @@ function backupPanel(){
   },'wide compact-download');
   box.append(el('h3','Yedekler'),
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
-    button('Tüm projeleri yedekle',()=>download('forma-workspace.local.json',
-      JSON.stringify(workspaceBackup(state)),'application/json'),'wide'),
+    button('Tüm projeleri yedekle',downloadWorkspace,'wide'),
     compact,el('p','Kompakt yedek aynı görseli veya 3B modeli yalnız bir kez saklar. Eski sürümler için Tüm projeleri yedekle seçeneğini kullan.'),result,
-    l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi, medyayı, şablonları ve sürümleri de kapsar.'),size);
+    l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi, medyayı, şablonları ve sürümleri de kapsar.'));
   if(damagedRecord!=null){
     box.append(button('Özgün kaydı indir',()=>{
       try{
@@ -93,14 +105,75 @@ function backupPanel(){
       }catch{alert('Özgün kayıt JSON biçimine dönüştürülemedi.');}
     }));
   }
-  if(!teamEnabled&&typeof navigator!=='undefined'&&navigator.storage?.estimate){
-    navigator.storage.estimate().then(({usage,quota})=>{
-      if(!Number.isFinite(usage)||!quota)return;
-      const mb=n=>(n/1048576).toLocaleString('tr-TR',{maximumFractionDigits:2})+' MB';
-      size.textContent='Bu adresin tarayıcı kullanımı (yaklaşık) · '+mb(usage)+' / '+mb(quota);
-    }).catch(()=>{});
-  }
+  if(!teamEnabled)storagePanel(box);
   return box;
+}
+
+// Kalıcılık tüm kaynağa aittir. Tarayıcı izni yalnız düğmeye basıldığında istenir.
+function storagePanel(box){
+  const heading=el('h3','Bu cihazda saklama');
+  const size=el('p'),status=el('p'),warning=el('p','','dash-warning');
+  warning.hidden=true;
+  status.setAttribute('role','status');
+  const meter=el('meter');
+  meter.setAttribute('aria-label','Bu adresin tahmini depolama kullanımı');
+  meter.hidden=true;
+  const request=button('Kalıcı depolama iste',async()=>{
+    request.disabled=true;
+    status.textContent='Tarayıcının yanıtı bekleniyor…';
+    try{
+      const granted=await manager.persist();
+      showProtection(granted);
+      if(!granted)status.textContent='Tarayıcı isteği kabul etmedi. '+status.textContent;
+    }catch{
+      status.textContent='İzin alınamadı. Projelerini JSON dosyasına yedekle.';
+    }finally{request.disabled=false;}
+  },'wide');
+  request.hidden=true;
+  const block=el('div','','storage-panel');
+  block.append(heading,size,meter,warning,status,request,el('p','Tarayıcı verilerini elle silersen projeler de silinir. Ayrı bir JSON yedeği sakla.'));
+  box.append(block);
+  let manager;
+  try{manager=navigator.storage;}catch{}
+  const unknown='Tarayıcı bu adresin depolama sınırını bildirmiyor.';
+  size.textContent=unknown;
+  async function estimate(){
+    if(!manager?.estimate)return;
+    try{
+      const {usage,quota}=await manager.estimate();
+      if(!Number.isFinite(usage)||usage<0||!Number.isFinite(quota)||quota<=0)return;
+      const mib=n=>(n/1048576).toLocaleString('tr-TR',{maximumFractionDigits:2})+' MiB';
+      size.textContent='Bu adresin tahmini kullanımı · '+mib(usage)+' / '+mib(quota);
+      meter.max=quota;
+      meter.low=.75*quota;
+      meter.high=.9*quota;
+      meter.optimum=0;
+      meter.value=Math.min(usage,quota);
+      meter.setAttribute('aria-valuetext',size.textContent);
+      meter.hidden=false;
+      if(usage>=.9*quota){
+        warning.textContent='Alan azalıyor. Yedek al ve kullanılmayan medyayı gözden geçir.';
+        warning.hidden=false;
+        meter.classList.add('low-space');
+      }
+    }catch{size.textContent=unknown;}
+  }
+  function showProtection(granted){
+    request.hidden=granted||!manager?.persist;
+    status.textContent=granted?'Kalıcı depolama açık. Alan daraldığında tarayıcı bu adresin verilerini otomatik temizlemeye karşı korur.':
+      'Kalıcı depolama kapalı. Alan daraldığında tarayıcı bu adresin verilerini silebilir.';
+  }
+  async function protection(){
+    try{
+      if(manager?.persisted){
+        showProtection(await manager.persisted());
+        return;
+      }
+    }catch{}
+    status.textContent='Bu tarayıcıda kalıcı depolama durumu doğrulanamadı.';
+  }
+  estimate();
+  protection();
 }
 
 function projectsDialog(initialView){
@@ -276,8 +349,11 @@ function projectsDialog(initialView){
   warning.id='save-warning';warning.hidden=!saveWarning;warning.setAttribute('role','alert');
   const retry=button('Kaydı tekrar dene',()=>save(false));
   retry.id='save-retry';retry.hidden=!saveWarning||temporary;
+  const rescue=button('Tüm projeleri indir · JSON',downloadWorkspace,'primary');
+  rescue.id='save-rescue';rescue.hidden=!saveWarning;
+  rescue.setAttribute('aria-describedby','save-warning');
   if(shared)teamPanel(content);
-  else content.append(top,warning,retry,filters,list,backupPanel());
+  else content.append(top,warning,rescue,retry,filters,list,backupPanel());
   root.append(rail,content);
   showDialog('Proje merkezi',root);
   $('dialog').scrollTop=0;

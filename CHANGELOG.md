@@ -450,3 +450,9 @@ WebGL 2 bulunmadığında küçük ürün modelleri gömülü temel renk dokusun
 ## Korumalı WebKit önizlemesi
 
 WebKit korumalı önizlemesinde kütüphaneden bölüm bırakma ve menüdeki başka bir proje sayfasını açma düzeltildi.
+
+## Sekmeler arası kayıt ve kurtarma
+
+- Yerel depolama yolunda başka bir sekmenin kaydını değiştirmeden önce son çalışma alanı karşılaştırılır.
+- Kayıt uyarısından güncel çalışma alanının JSON yedeği doğrudan indirilebilir.
+- Yedekler panelinde yaklaşık alan kullanımı, düşük alan uyarısı ve desteklenen tarayıcılarda kalıcılık isteği bulunur.

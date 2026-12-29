@@ -19,7 +19,7 @@ Tarayıcı API'leri ve mevcut derleyici korunur. Yeni çalışma zamanı bağım
 
 ## Yerel kayıt tutarlılığı
 
-IndexedDB çalışma alanında v2 kaydıyla aynı işlem içinde ayrı bir revision sayacı tutulur. Eski kayıtlarda sayaç sıfır kabul edilir. Yazma işlemi okunan sayacı en son açılış veya başarılı yazma değeriyle karşılaştırır. Çakışmada sekme geçici çalışmaya geçer. Başarı yalnız işlem tamamlandığında gösterilir. localStorage yedek yolunda bu atomik karşılaştırma yoktur.
+IndexedDB çalışma alanında v2 kaydıyla aynı işlem içinde ayrı bir revision sayacı tutulur. Eski kayıtlarda sayaç sıfır kabul edilir. Yazma işlemi okunan sayacı en son açılış veya başarılı yazma değeriyle karşılaştırır. Çakışmada sekme geçici çalışmaya geçer. Başarı yalnız işlem tamamlandığında gösterilir. localStorage yolunda son okunan veya başarıyla yazılan kayıt karşılaştırılır. Tarayıcı Web Locks destekliyorsa karşılaştırma ve yazma aynı adlandırılmış kilit altında çalışır. Kilit desteği yoksa aynı anda yazan iki süreç için atomiklik garantisi yoktur.
 
 Normal içe aktarma bir bozuk proje varsa tüm dosyayı reddeder. Açılışta kurtarma ayrı bir akıştır. Sağlam projeler ve onlara ait üst veriler özgün sıra ilişkisiyle alınır, geçici oturum otomatik kayıt yapmaz.
 
@@ -477,3 +477,7 @@ Basit görünüm temel renk dokusunu 128 × 128 piksellik geçici bir tuvale ind
 ## Korumalı WebKit önizlemesi
 
 Alt belgedeki dinleyiciler çalışmadığında `layerInput` önizleme ile sahne koordinatlarını eşler. Kütüphane sürüklemesi süresince olayları sahne karşılar. Sayfa bağlantıları önizlemeye özel `about:srcdoc` hedefine gider. `ResizeObserver` etkin hedefi algılar ve Studio ilgili sayfayı açar. Çerçeve değişince gözlemci ayrılır. Çıktıdaki bağlantılar değişmez.
+
+## Tarayıcı depolama izni
+
+Çevrimdışı Studio, Yedekler bölümünde destekleniyorsa StorageManager üzerinden adresin tahmini kullanımı ve kalıcılığını sorgular. İzin yalnızca kullanıcı eylemiyle istenir. Eksik API, ret veya hata normal saklama akışını değiştirmez. Ekip modunda bu seçenek yoktur. Kurtarma düğmesi diskteki eski kopyayı okumaz. Bellekteki çalışma alanını normal JSON yedekleyiciye verir.

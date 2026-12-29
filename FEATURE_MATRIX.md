@@ -20,7 +20,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | WCAG ve performans hedefleri | Kısmen çalışıyor | Altı yerel statik sitede Lighthouse mobil 93–100. WCAG elle incelemesi açık |
 | Docker | Çalışıyor ve doğrulandı | Studio ve üretilen mağaza yeni birimlerle başlatıldı. İki hizmet de HTTP yanıtı verdi |
 | Yerel kurtarma | Çalışıyor ve doğrulandı | Üç motorda geçici oturum, ham veri ve sağlam kopya |
-| Çakışma önleme | Kısmen çalışıyor | IndexedDB sekmeleri korunuyor. localStorage için atomik garanti yok |
+| Çakışma önleme | Kısmen çalışıyor | IndexedDB sekmeleri korunuyor. localStorage üzerinde Web Locks ile sıra kontrolü var. Kilitsiz tarayıcılarda tam eşzamanlı yazma garantisi yok. |
 | Yerel şablonlar | Çalışıyor ve doğrulandı | Üç motorda arama, kopya oluşturma, adlandırma ve silme |
 | Müşteri dizini | Kısmen çalışıyor | Proje bilgileri ada göre gruplanıyor. Studio müşteri dizini mağaza üyeliklerinden ayrıdır |
 | Yerel medya | Çalışıyor ve doğrulandı | Üç motorda yükleme, arama, açıklama, aynı içeriği ayırma ve yedek |
@@ -370,3 +370,7 @@ Klavye kısayolları üç motorda geçti. Chromium erişim taraması 18 görün�
 ## Korumalı WebKit önizlemesi
 
 Kütüphaneden bölüm ekleme ve menüden proje sayfası açma WebKit üzerinde doğrulandı. Test sürükleme olaylarını programla gönderir. Gerçek dokunmatik denemesi açık.
+
+## Cihazda saklama
+
+Yerel saklama izni ve iki sekme çakışması üç motorda doğrulandı. İzin sonuçları ve düşük alan uyarısı benzetildi. Kayıt reddinden sonra bellekten kurtarma ve farklı profilde yeniden açma dokunma benzetimiyle geçti. Cihaz kotası, kullanıcının tarayıcıyı kapatması ve fiziksel ekran okuyucu davranışı açık.

@@ -632,3 +632,9 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## Korumalı WebKit önizlemesi
 
 `layers.js`, `editor.js`, `studio.css` ve `tests/browser.py` güncellendi. WebKit'te `tests/browser.py` yeniden geçti. 494 Node testi başarılı. Standart ve AVIF paketleri yenilendi. Genel testler sürüyor. Sonraki adım Yedekler bölümüne isteğe bağlı kalıcı tarayıcı depolaması ve kullanım uyarısı eklemek.
+
+## Yerel kayıt ve dokunmatik kurtarma
+
+- `editor.js`, `dashboard.js`, `studio.css` ile localStorage çakışma denetimi, izin ve kota paneli, uyarıdan doğrudan yedek alma eklendi. Okunamayan dosya ve geçersiz JSON ayrı bildirilir. Proje şeması değişmedi.
+- `tests/storage.py`, `tests/touch_recovery.py` ve `tests/local_conflict.py` otomasyona eklendi. Üç motorda denendi. WebKit ağ engelleme yönteminin ayrıntısı TEST_REPORT içinde. `node --test test.mjs tests/*.mjs` 494/494 geçti. Taşınabilir sürümler `node avif/build.mjs` ve `python3 avif/package.py` ile yenilendi.
+- Sıradaki iş genel tarayıcı matrisini tamamlamak. Chromium katalog denetimi geçti. Firefox ve WebKit için altı dakikalık yerel süreç süresi doldu. `FORMA_BROWSER=firefox python tests/catalog.py` ve WebKit karşılığını süre sınırı olmadan yeniden çalıştır. Geçici ortamda /tmp/qa-{ch,ff,wk}/results ve /tmp/regress-{ff,wk}catalog/results dosyalarını kontrol et. Yerel koşucu dosyaları yoksa .github/workflows/test.yml adımlarını temel al. Fiziksel denemeler CIHAZ_KONTROLU.md içinde açık.

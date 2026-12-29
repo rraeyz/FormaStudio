@@ -27,6 +27,10 @@ function connect(){
   });
 }
 let revision=0,saveWarning='',damagedRecord=null;
+let localSnapshot=null;
+function localRecord(){
+  return localStorage.getItem('formastudio.v2')??localStorage.getItem('formastudio.v1')??null;
+}
 function read(){
   return new Promise((resolve,reject)=>{
     const tx=storage.transaction('workspace'),store=tx.objectStore('workspace');
@@ -46,6 +50,8 @@ function saveStatus(text,warning=''){
     notice.hidden=!warning;
     notice.textContent=warning;
   }
+  const rescue=$('save-rescue');
+  if(rescue)rescue.hidden=!warning;
   const retry=$('save-retry');
   if(retry)retry.hidden=!warning||temporary;
 }
@@ -71,12 +77,29 @@ function save(changed=true){
     if(notify)alert(reason);
   };
   try{
-    if(!storage){
-      localStorage.setItem('formastudio.v2',JSON.stringify(state));done();return;
-    }
-    // Read and advance the stamp inside the same serialized write transaction.
     saving=true;
     $('status').textContent='Kaydediliyor…';
+    if(!storage){
+      const write=()=>{
+        if(id!==version)return;
+        if(localRecord()!==localSnapshot){
+          temporary=true;
+          fail();
+          return;
+        }
+        const text=JSON.stringify(state);
+        localStorage.setItem('formastudio.v2',text);
+        localSnapshot=text;
+        done();
+      };
+      // Destekleyen tarayıcılarda karşılaştırma ve yazma tek kilit altında gerçekleşir.
+      let locks;
+      try{locks=navigator.locks;}catch{}
+      if(locks?.request)locks.request('formastudio.v2',write).catch(fail);
+      else write();
+      return;
+    }
+    // Read and advance the stamp inside the same serialized write transaction.
     const tx=storage.transaction('workspace','readwrite'),store=tx.objectStore('workspace');
     const stamp=store.get('revision');
     let next,writeError;
@@ -1137,7 +1160,8 @@ async function start(){
     try{storage=await connect();}catch{storage=null;}
     if(storage)saved=await read();
     if(saved===undefined){
-      raw=localStorage.getItem('formastudio.v2')??localStorage.getItem('formastudio.v1');
+      raw=localRecord();
+      if(!storage)localSnapshot=raw;
       if(raw!=null)saved=JSON.parse(raw);
     }
     if(saved!==undefined)state={...verifyWorkspace(saved),preferences:saved.preferences||{}};

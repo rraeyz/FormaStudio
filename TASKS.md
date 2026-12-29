@@ -392,3 +392,7 @@ Dokulu ürünlerin dört çıktıdaki testleri geçti. Fiziksel telefon denemesi
 ## Korumalı WebKit önizlemesi
 
 WebKit önizlemesinde bölüm ekleme ve sayfa geçişi düzeltildi. Genel tarayıcı taraması devam ediyor.
+
+## Yerel veri koruması
+
+Yerel depolamada çakışma uyarısı, uyarıdan doğrudan yedek indirme ve tarayıcı saklama izni eklendi. Fiziksel telefon, sınırlı depolama ve ekran okuyucu kabul adımları [cihaz kontrolünde](CIHAZ_KONTROLU.md) açık.

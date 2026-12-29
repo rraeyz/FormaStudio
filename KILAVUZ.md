@@ -892,3 +892,11 @@ Ekipte müşteri olarak paylaşılan sürümü inceleyip onayla. **Onaylı sür�
 ## Korumalı WebKit önizlemesi
 
 WebKit’te bölüm adını kütüphaneden önizlemeye sürükle. Çizgi belirdiğinde bırak. Yeni bölüm çizginin olduğu yere eklenir. Fare kullanmıyorsan aynı düğmeyi klavyeyle etkinleştirip bölüm sırasını panelden değiştir.
+
+## Cihazda saklama ve kurtarma
+
+**Projeler → Yedeklere git** bölümünden bu adresin tarayıcıdaki tahmini alan kullanımına bak. Bu değer aynı adresteki başka verileri de içerebilir. Alanın en az %90’ı kullanılıyorsa uyarı görünür.
+
+Tarayıcı destekliyorsa **Kalıcı depolama iste** seçeneğini kullanabilirsin. Kararı tarayıcı verir. İzin, alan daraldığında otomatik temizlemeye karşı koruma sağlar. Elle silmeye veya cihaz kaybına karşı düzenli olarak ayrı bir JSON yedeği sakla.
+
+Kayıt başarısız olduysa sekmeyi kapatmadan **Projeler → Tüm projeleri indir · JSON** düğmesine dokun. Dosya kaydedilemeyen güncel çalışmayı ve özel notlarını da içerir. İndirmeyi doğrula. Yer açtıktan sonra **Kaydı tekrar dene** düğmesini kullan. Başka sekmeyle çakışma varsa önce yedek al, güncel sürümü yeniden aç ve gerekirse yedeği içe aktar.

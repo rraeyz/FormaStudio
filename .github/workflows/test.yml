@@ -70,6 +70,9 @@ jobs:
       - run: python tests/sections.py
       - run: python tests/marquee.py
       - run: python tests/recovery.py
+      - run: python tests/storage.py
+      - run: python tests/local_conflict.py
+      - run: python tests/touch_recovery.py
       - run: python tests/quota.py
       - run: python tests/media.py
       - run: npm ci --prefix avif --ignore-scripts --no-audit --no-fund
