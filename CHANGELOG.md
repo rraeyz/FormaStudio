@@ -442,3 +442,7 @@ Ayar paneline ve önizleme araçlarına klavyeyle doğrudan geçiş eklendi. Tam
 ## Onaylı sürüm teslimi ve eski projeler
 
 Müşteri onaylı sürümünü doğrudan statik ZIP olarak indirebilir. İlk iki sürümün proje kayıtları ve tüm kataloğun alt bölümleri regresyon testlerine eklendi.
+
+## WebGL 2 olmadan ürün desenleri
+
+WebGL 2 bulunmadığında küçük ürün modelleri gömülü temel renk dokusunun yaklaşık desenini gösterir.

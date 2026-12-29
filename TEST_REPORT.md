@@ -682,3 +682,7 @@ Lighthouse 13.9.1, yerel Node sitelerinde birer mobil benzetim. Erişilebilirlik
 `node --test test.mjs tests/*.mjs` 494/494 geçti. Chromium, Firefox ve WebKit üzerinde `tests/accounts.py` onay, düzeltme, yanlış sürüm, farklı rol, ZIP bütünlüğü ve gizlilik kontrollerini geçti. `tests/legacy.py` üçünde de `c941632` ve `1f3772b` sürümlerinden sekizer yerleşik projeyi eski yerel kayıttan taşıdı. Özgün kayıt korundu, düzenlenen çalışma alanı IndexedDB üzerinden yeniden açıldı.
 
 `tests/catalog_layouts.py` üç motorda 72 × 9 × 3 kontrolü geçti. `FORMA_FULL_CATALOG=1 FORMA_CAPTURE=1` ile Chromium üzerinde 390 ve 1440 pikselde alınan 144 tam sayfa küçük görseller üzerinden incelendi. Chromium üzerinde browser, accounts, administrators, owner (iki yapılandırma), business, customers, cart_payment, return_limit, products, related, variants, coupons, regions ve vat çalıştırmaları geçti. Gerçek ödeme yapılmadı.
+
+## WebGL 2 olmadan ürün desenleri
+
+`tests/product_models.py` Chromium, Firefox ve WebKit üzerinde geçti. Gömülü PNG ile üretilen GLB ve glTF için 320 × 320 çizim alanında iki renk ayrı ayrı sayıldı. Chromium WebGL 2 ile 7.738 mavi ve 11.094 turuncu, Firefox basit görünümde 10.601 mavi ve 9.341 turuncu piksel verdi. WebKit ve Chromium için ayrıca WebGL kapalı yol sınandı. Dört çıktı türünde indirme ve model açma geçti. [Chromium ekranı](docs/dokulu-vazo.png). `node --test test.mjs tests/*.mjs` 494/494, `bash tests/capacity.sh` 3/3, `docker compose config --quiet` ve Chromium `tests/layouts.py` 792/792 geçti.

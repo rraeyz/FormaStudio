@@ -1,5 +1,6 @@
 """Yerel ürün modeli, taşınabilir Studio ve dört çıktı türü."""
 from model_fixture import vessel
+from base64 import b64encode
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -22,6 +23,36 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     def click(label):
         page.get_by_role("button",name=label,exact=True).click()
     page.goto(origin+"FormaStudio.html")
+    # Okumayı çizimle aynı karede yap. WebGL tamponu sonraki karede temizlenebilir.
+    for binary in (True, False):
+        encoded=b64encode(vessel(binary,32,textured=True)).decode()
+        for simple in (False, True):
+            report=page.evaluate("""async ([data,simple])=>{
+                const canvas=document.createElement('canvas');
+                canvas.width=canvas.height=320;
+                const get=canvas.getContext.bind(canvas);
+                if(simple)canvas.getContext=(type,opts)=>type==='webgl2'?null:get(type,opts);
+                const view=await createProductView(canvas,modelBytes(data));
+                try{
+                    view.draw(0,0,1);
+                    const gl=canvas.getContext('webgl2');
+                    let pixels;
+                    if(gl){
+                        pixels=new Uint8Array(320*320*4);
+                        gl.readPixels(0,0,320,320,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+                    }else pixels=get('2d').getImageData(0,0,320,320).data;
+                    let blue=0,orange=0;
+                    for(let i=0;i<pixels.length;i+=4){
+                      if(pixels[i+2]>pixels[i]+45)blue++;
+                      if(pixels[i]>pixels[i+2]+45)orange++;
+                    }
+                    return {mode:view.mode,blue,orange};
+                }finally{view.dispose()}
+            }""",[encoded,simple])
+            print("GLB" if binary else "glTF",report,flush=True)
+            assert report["blue"]>1000 and report["orange"]>1000,report
+            if simple:
+                assert "örneklenmiş" in report["mode"]
     click("+ Yeni site oluştur")
     click("Torna · Mağaza")
     page.evaluate("()=>change(p=>{p.orders=true;p.pages[0].blocks.find(b=>b.kind==='shop').rows[0].title='Kiremit vazo'})")
@@ -32,7 +63,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
         tile.locator("summary").filter(has_text="3B ürün modeli").click()
         tile.get_by_label("Yerel 3B model").set_input_files({"name":name,"mimeType":"application/octet-stream","buffer":data})
     page.bring_to_front()
-    upload("vazo.glb",vessel(True))
+    upload("vazo.glb",vessel(True,32,textured=True))
     frame=page.frame_locator("#preview")
     expect(frame.locator(".view-model")).to_have_count(1)
     def view(target,index=0):
@@ -41,7 +72,8 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
         target.locator(".view-model").nth(index).click()
         dialog=target.locator(".product-model[open]")
         expect(dialog.locator("input").first).to_be_visible()
-        print(dialog.locator("p").inner_text(),flush=True)
+        mode=dialog.locator("p").inner_text()
+        print(mode,flush=True)
         control=dialog.get_by_label("Döndür",exact=True)
         control.press("ArrowRight")
         expect(control).to_have_value("1")
@@ -49,7 +81,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
         expect(control).to_have_value("0")
         return dialog
     view(frame).get_by_text("Kapat",exact=True).click()
-    upload("vazo.gltf",vessel(False))
+    upload("vazo.gltf",vessel(False,32,textured=True))
     expect(tile.locator("summary").filter(has_text="3B ürün modeli")).to_contain_text("yüklendi")
     page.wait_for_function("()=>sheet().blocks.find(b=>b.kind==='shop').rows[0].model3d.startsWith('ey')")
     page.wait_for_function("!saving&&!dirty")

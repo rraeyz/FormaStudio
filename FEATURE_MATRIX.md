@@ -285,7 +285,7 @@ Restoranlarda salon kapasitesini değiştirmeden tek rezervasyonda alınabilecek
 
 Konaklama sitelerinde tarih aralığı sorgusu, talep, onay, kodla takip ve iptal doğrulandı. Tek tip oda kapasitesi kullanılır. Bir talep bir oda ayırır.
 
-**Yerel 3B ürün gösterimi — kısmen doğrulandı.** Gömülü GLB ve glTF, yedekleme, yeniden açma, WebGL 2 ve basit görünüm denendi. Harici kaynaklar desteklenmez. Dokular, iskelet animasyonları ve fiziksel telefonun GPU davranışı doğrulanmadı.
+**Yerel 3B ürün gösterimi — kısmen doğrulandı.** Gömülü GLB ve glTF, yedekleme, yeniden açma, WebGL 2 ve basit görünüm denendi. Harici kaynaklar desteklenmez. Gömülü PNG doku test edildi. İskelet animasyonları ve fiziksel telefonun GPU davranışı doğrulanmadı.
 
 **Etkileşim modülleri ve hareket tercihi — çalışıyor ve doğrulandı.** Menü, tema, hareket, galeri ve mağaza gereksinime göre seçilir. Mağazanın kendi içindeki araçlar aynı modüldedir.
 

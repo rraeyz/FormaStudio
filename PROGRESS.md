@@ -624,3 +624,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## Onaylı sürüm teslimi ve eski projeler
 
 `team.mjs`, `team.js` ve `tests/accounts.py` ile sunucudan tekrar doğrulanan onaylı statik ZIP teslimi eklendi. `tests/legacy.py`, tarihî örnekler, CI ve `tests/catalog_layouts.py` güncellendi. Node 494/494, üç motorda müşteri teslimi, 16 eski proje ve 1.944 yerleşim kontrolü geçti. Komutlar TEST_REPORT içinde. Standart ve AVIF paketleri yenilendi. Sonraki adım `tests/model_fixture.py` ile gömülü doku üretip WebGL ve basit görünümü ayrı sınamak. Fiziksel cihaz bağlı değil.
+
+## WebGL 2 olmadan ürün desenleri
+
+`viewer/view.js`, `modelviewer.js`, `tests/model_fixture.py` ve `tests/product_models.py` güncellendi. `node viewer/build.mjs`, `node avif/build.mjs` ile derlendi. Doku rengi sayımı üç motorda geçti, iki paket yenilendi. Genel tarayıcı taraması başladı. Sonraki adım WebKit üzerinde `tests/browser.py` içinde kütüphaneden bölüme sürükleme hatasını ayırmak ve düzeltmek. Fiziksel telefonda deneme yapılmadı.

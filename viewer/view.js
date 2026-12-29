@@ -1,22 +1,64 @@
-import {Box3,DirectionalLight,HemisphereLight,LoadingManager,PerspectiveCamera,Scene,Vector3,WebGLRenderer} from 'three';
+import {Color,Vector2,SRGBColorSpace,Box3,DirectionalLight,HemisphereLight,LoadingManager,PerspectiveCamera,Scene,Vector3,WebGLRenderer} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+// Basit görünümde her yüzün merkezinden tek renk al. Büyük görselleri tam boy okumayız.
+function sampleTexture(map,uv,index,color){
+  if(!map?.image||!uv)return;
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=128;
+  const ctx=tile.getContext('2d');
+  ctx.drawImage(map.image,0,0,128,128);
+  const pixels=ctx.getImageData(0,0,128,128).data;
+  map.updateMatrix();
+  const point=new Vector2(),corner=new Vector2();
+  return start=>{
+    point.set(0,0);
+    for(let i=start;i<start+3;i++)
+      point.add(corner.fromBufferAttribute(uv,index?index.getX(i):i));
+    map.transformUv(point.multiplyScalar(1/3));
+    const cell=x=>Math.max(0,Math.min(127,Math.floor(x*128)));
+    const k=4*(cell(point.x)+128*cell(point.y));
+    return new Color().setRGB(pixels[k]/255,pixels[k+1]/255,pixels[k+2]/255,SRGBColorSpace).multiply(color);
+  };
+}
+
+function release(root){
+  const seen=new Set();
+  root.traverse(obj=>{
+    obj.geometry?.dispose();
+    if(!obj.material||seen.has(obj.material))return;
+    seen.add(obj.material);
+    for(const item of Object.values(obj.material)){
+      if(!item?.isTexture||seen.has(item))continue;
+      seen.add(item);
+      item.image?.close?.();
+      item.dispose();
+    }
+    obj.material.dispose();
+  });
+}
 
 // WebGL kapalıysa küçük modellerin üçgenlerini derinliğe göre sırala.
 function software(canvas,root){
   const ctx=canvas.getContext('2d'),triangles=[];
+  let textured=false;
   root.traverse(mesh=>{
     if(!mesh.isMesh)return;
     const {index,attributes:{position}}=mesh.geometry;
     const n=index?.count??position.count;
     if(triangles.length+n/3>24000)throw Error('Bu ayrıntı düzeyi için WebGL 2 gerekli.');
     const color=mesh.material.color?.clone();
+    const map=mesh.material.map;
+    const uv=mesh.geometry.attributes[map?.channel?'uv'+map.channel:'uv'];
+    const sample=sampleTexture(map,uv,index,color);
+    if(sample)textured=true;
     const vertex=i=>new Vector3().fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld);
-    for(let i=0;i+2<n;i+=3)triangles.push({vertices:[vertex(i),vertex(i+1),vertex(i+2)],color});
+    for(let i=0;i+2<n;i+=3)triangles.push({vertices:[vertex(i),vertex(i+1),vertex(i+2)],color:sample?sample(i):color});
   });
   if(!triangles.length)throw Error('Üçgen yüzey bulunamadı.');
   const light=new Vector3(-1,2,3).normalize(),size=canvas.width;
   return {
-    mode:'Basit görünüm · dokular gösterilmiyor',
+    mode:textured?'Basit görünüm · örneklenmiş doku renkleri':'Basit görünüm',
     draw(x,y,zoom){
       ctx.clearRect(0,0,size,size);
       const cos=Math.cos(y),sin=Math.sin(y),cy=Math.cos(x),sy=Math.sin(x);
@@ -54,7 +96,10 @@ export async function open(canvas,bytes){
   root.scale.multiplyScalar(scale);
   root.updateMatrixWorld(true);
   const context=canvas.getContext('webgl2',{antialias:true,alpha:true});
-  if(!context)return software(canvas,root);
+  if(!context){
+    try{return software(canvas,root);}
+    finally{release(root);}
+  }
   const renderer=new WebGLRenderer({canvas,context,alpha:true,antialias:true});
   const scene=new Scene(),camera=new PerspectiveCamera(36,1,.01,30);
   const key=new DirectionalLight(0xfff5e4,2.5),fill=new DirectionalLight(0xe6f4ff,1.5);
@@ -70,14 +115,7 @@ export async function open(canvas,bytes){
       renderer.render(scene,camera);
     },
     dispose(){
-      root.traverse(obj=>{
-        obj.geometry?.dispose();
-        if(!obj.material)return;
-        for(const item of Object.values(obj.material)){
-          if(item?.isTexture){item.image?.close?.();item.dispose();}
-        }
-        obj.material.dispose();
-      });
+      release(root);
       renderer.dispose();
       renderer.forceContextLoss();
     }

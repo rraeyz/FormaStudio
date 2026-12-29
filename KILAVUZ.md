@@ -807,7 +807,7 @@ Site bölümünde Oda rezervasyonu seçeneğini açın. Aynı tip oda sayısın�
 3. **3B incele** ile pencereyi açın. Modeli sürükleyin veya Döndür, Eğim ve Yakınlık denetimlerini ok tuşlarıyla değiştirin. Başa dön ilk bakış açısını getirir. Escape pencereyi kapatır.
 4. Dosyayı değiştirmek için yeniden seçin veya **3B modeli kaldır** düğmesini kullanın. Yedekler model dosyasını da içerir. Çok sayıda model yerel depolama alanını doldurabilir.
 
-WebGL 2 kullanılamıyorsa en fazla 24 bin üçgenlik modellerin dokusuz görünümü açılır. WebKit’in korumalı editör önizlemesinde kaydırıcıları kullanın. Animasyon oynatılmaz. Görüntüleyici modeli pencere açılınca işler.
+WebGL 2 kullanılamıyorsa en fazla 24 bin üçgenlik modellerin basit görünümü açılır. Gömülü ana renk dokusu varsa her üçgenin ortasından renk alınır. Küçük yazılar ve ince desenler kaybolabilir. WebKit’in korumalı editör önizlemesinde kaydırıcıları kullanın. Animasyon oynatılmaz. Görüntüleyici modeli pencere açılınca işler.
 
 ### Hareketi azaltma
 

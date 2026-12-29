@@ -388,7 +388,7 @@ model.js, ürünün model3d alanında en fazla 2 MiB boyutunda dosyanın Base64 
 
 Three.js 0.188.0 ve GLTFLoader birlikte seçildi. Kendi WebGL çizicisini yazma maliyeti, OGL yükleyicisinde malzemeleri ayrıca yorumlama ihtiyacı ve model-viewer bileşeninin ek özellikleri değerlendirildi. viewer/view.js içinde isteğe bağlı WebGL 2 çizimi ve sınırlı yazılımsal görünüm bulunur. Dosya aktarımı ve çalışma anında CDN gerekmez. WebGL kaynakları pencere kapanınca bırakılır.
 
-Görüntüleyici kaynaklarını değiştirirseniz önce viewer dizininde npm ci ve npm run build çalıştırın. modelviewer.js depoda derlenmiş olarak bulunur. Ardından kökte node avif/build.mjs ve python3 avif/package.py çalıştırın. Taşınabilir editör 640.735 baytlık görüntüleyiciyi çevrimdışı kullanım için taşır. HTML çıktısı sadece görünür modeli olan sayfada betiği içerir. ZIP ve sunucu paketleri aynı product-view.js dosyasını paylaşır. Kaynak paketinde dosya js klasöründedir.
+Görüntüleyici kaynaklarını değiştirirseniz önce viewer dizininde npm ci ve npm run build çalıştırın. modelviewer.js depoda derlenmiş olarak bulunur. Ardından kökte node avif/build.mjs ve python3 avif/package.py çalıştırın. Taşınabilir editör 641.512 baytlık görüntüleyiciyi çevrimdışı kullanım için taşır. HTML çıktısı sadece görünür modeli olan sayfada betiği içerir. ZIP ve sunucu paketleri aynı product-view.js dosyasını paylaşır. Kaynak paketinde dosya js klasöründedir.
 
 ## Etkileşim betiği
 
@@ -469,3 +469,7 @@ Sunucu yedekleme varsayılan olarak kapalıdır. Etkinleştirildiğinde panel me
 ## Onaylı sürüm teslimi ve eski projeler
 
 `GET /team/projects/{id}/delivery?rev=N` müşteri oturumundaki üyelik ile sabit paylaşımı ve aynı sürümün onayını eşler. Diğer roller 403, eski veya onaysız sürüm 409 alır. Normal inceleme kopyası onaydan önce de açıktır. Tarayıcı `clientCopy` çıktısını tekrar doğrular ve `siteEntries` ile arşivler. Teslim düğmesi yerel düzenlemeleri kullanmaz.
+
+## WebGL 2 olmadan ürün desenleri
+
+Basit görünüm temel renk dokusunu 128 × 128 piksellik geçici bir tuvale indirir. Üçgen merkezindeki UV koordinatını doku dönüşümüyle eşleyip malzeme rengiyle çarpar. Çizim sırasında tekrar piksel okumaz. Geometri ve dokular yazılım yolunda örneklemenin ardından, WebGL yolunda pencere kapatılınca bırakılır.

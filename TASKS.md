@@ -384,3 +384,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## Onaylı sürüm teslimi ve eski projeler
 
 Onaylı ZIP, eski kayıtların yeniden açılması ve alt bölüm kontrolleri tamamlandı. Fiziksel cihazdaki depolama, erişilebilirlik ve dokulu ürün modeli kontrolleri açık.
+
+## WebGL 2 olmadan ürün desenleri
+
+Dokulu ürünlerin dört çıktıdaki testleri geçti. Fiziksel telefon denemesi açık.
