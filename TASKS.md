@@ -380,3 +380,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P5 · Klavye erişimi ve sunuculu ölçümler
 
 - [x] Beş bağımsız sunuculu sitede mobil Lighthouse ve erişilebilirlik taramasını çalıştır. Editörde tam ekran klavye odağını koru.
+
+## Onaylı sürüm teslimi ve eski projeler
+
+Onaylı ZIP, eski kayıtların yeniden açılması ve alt bölüm kontrolleri tamamlandı. Fiziksel cihazdaki depolama, erişilebilirlik ve dokulu ürün modeli kontrolleri açık.

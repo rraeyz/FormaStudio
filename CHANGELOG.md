@@ -438,3 +438,7 @@ Site sahibi artık sunucuda yedek oluşturup son kopyaları listeleyebilir ve b�
 ## P5 · Klavye erişimi ve sunuculu ölçümler
 
 Ayar paneline ve önizleme araçlarına klavyeyle doğrudan geçiş eklendi. Tam ekran arkasındaki araçların odağı alması önlendi. Proje sayıları, etkin görünüm ve bağlantı adları ekran okuyuculara aktarılıyor. Yönetim paneli başlıklarının dokunma alanı genişletildi.
+
+## Onaylı sürüm teslimi ve eski projeler
+
+Müşteri onaylı sürümünü doğrudan statik ZIP olarak indirebilir. İlk iki sürümün proje kayıtları ve tüm kataloğun alt bölümleri regresyon testlerine eklendi.

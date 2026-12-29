@@ -620,3 +620,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## P5 · Klavye erişimi ve sunuculu ölçümler
 
 `index.html`, `studio.css`, `editor.js`, `dashboard.js`, `engine.js`, `service.js`, tarayıcı testleri, CI ve paketler güncellendi. Komutlar KURULUM.md içinde. Node 494/494, klavye üç motor, Lighthouse performans 96–100. Tam WCAG denetimi açık. Sırada rol, hesap ve ticaret kontrollerinin topluca yeniden çalıştırılması ve şablonların alt bölümleri var.
+
+## Onaylı sürüm teslimi ve eski projeler
+
+`team.mjs`, `team.js` ve `tests/accounts.py` ile sunucudan tekrar doğrulanan onaylı statik ZIP teslimi eklendi. `tests/legacy.py`, tarihî örnekler, CI ve `tests/catalog_layouts.py` güncellendi. Node 494/494, üç motorda müşteri teslimi, 16 eski proje ve 1.944 yerleşim kontrolü geçti. Komutlar TEST_REPORT içinde. Standart ve AVIF paketleri yenilendi. Sonraki adım `tests/model_fixture.py` ile gömülü doku üretip WebGL ve basit görünümü ayrı sınamak. Fiziksel cihaz bağlı değil.

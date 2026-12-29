@@ -170,14 +170,14 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 | Bölüm | Mevcut dayanak | Açık kabul kontrolleri |
 |---|---|---|
-| 1–5 · Temel ve mimari | Yerel proje, SQLite, klasik ve kompakt çalışma alanı yedeği, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
-| 6 · Studio merkezi | Proje işlemleri, yerel arşiv, ortak ekip merkezi, şablon, müşteri, medya ve etkinlik | Müşteri teslimi ve yetki akışlarının bütünleşik testi |
-| 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Son sürümde rol geçişlerinin toplu regresyonu |
+| 1–5 · Temel ve mimari | Yerel proje, SQLite, klasik ve kompakt çalışma alanı yedeği, ekip ve bağımsız çıktı testleri | İki tarihî sürümün 16 örnek kaydı güncel üç motorda açıldı. Eski tarayıcılar ve fiziksel cihazda depolama sınırı açık. |
+| 6 · Studio merkezi | Proje işlemleri, yerel arşiv, ortak ekip merkezi, şablon, müşteri, medya ve etkinlik | Onaylı statik ZIP teslimi, yetki ve sürüm kontrolleri üç motorda geçti. |
+| 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Rol geçişleri, davet, oturum ve geri yükleme üç motorda geçti. |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Alt öğe biçimleri ve iç içe düzen dört çıktıda doğrulandı. Sunucu işlevleri yalnız sunuculu pakette çalışır. |
-| 9 · Tasarım | 24 sektör, üçer başlangıç, kapak incelemesi, tasarım favorileri, üçer menü ve alt bilgi biçimi | Her şablonun alt bölümlerinde içerik ve görsel uyumunun incelenmesi |
+| 9 · Tasarım | 24 sektör, üçer başlangıç, kapak incelemesi, tasarım favorileri, üçer menü ve alt bilgi biçimi | 72 tam sayfa mobil ve masaüstünde küçük görseller üzerinden incelendi. Başlık, açıklama ve alt bağlantı taşma kontrolleri üç motorda geçti. |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler, zaman çizelgesi, pencere, çekmece, geniş menü ve bülten formu, çift onay ve yetkili liste yönetimi | Gerçek posta altyapısı denenmedi |
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri ve sunucuda site sahibine özel yedek yönetimi | Yerel HTTPS ters vekiliyle doğrulandı. Canlı sunucuya dağıtım yapılmadı. |
-| 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
+| 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Chromium mağaza testleri geçti. Üç motorlu son genel tekrar kalite maddesinde izleniyor. |
 | 14 · CMS | Panelde yeni kart ve ayrıntı adresi, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası, zamanlanmış blog, rezervasyon başına kişi sınırı, oda tipi bazında gecelik takip ve bakım, görselli kartlar | Dört sektörde yayın ve rezervasyon regresyonu geçti. Emlak ve portfolyo ayrıca sınandı. |
 | 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler, GLB ve glTF ürün modelleri, ilk tıklamada görüntüleyici yükleme ve sayfalar arasında isteğe bağlı 3B veri paylaşımı | Dokulu modellerin cihaz denemeleri |
 | 16 · SEO ve erişim | Site haritası, sayfa üst verileri, düzene göre CSS seçimi, örnek Lighthouse ölçümleri | Beş sunuculu örnek ölçüldü. Ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi açık. |

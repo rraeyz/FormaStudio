@@ -465,3 +465,7 @@ Sunucu yedekleme varsayılan olarak kapalıdır. Etkinleştirildiğinde panel me
 ## P5 · Klavye erişimi ve sunuculu ölçümler
 
 `tests/hosted_fixture.py` her ölçüm için ayrı yerel Node sunucusu ve geçici SQLite oluşturur. `tests/accessibility.py` ve `tests/metrics.py --server` aynı beş örneği kullanır. axe-core yalnız test ortamında yüklenir.
+
+## Onaylı sürüm teslimi ve eski projeler
+
+`GET /team/projects/{id}/delivery?rev=N` müşteri oturumundaki üyelik ile sabit paylaşımı ve aynı sürümün onayını eşler. Diğer roller 403, eski veya onaysız sürüm 409 alır. Normal inceleme kopyası onaydan önce de açıktır. Tarayıcı `clientCopy` çıktısını tekrar doğrular ve `siteEntries` ile arşivler. Teslim düğmesi yerel düzenlemeleri kullanmaz.

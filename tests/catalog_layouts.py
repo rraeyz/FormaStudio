@@ -49,7 +49,13 @@ with sync_playwright() as pw,site_root() as origin:
               if(document.documentElement.scrollWidth>innerWidth+1)return ['yatay taşma'];
               if(!h?.innerText.trim())return ['başlık yok'];
               const words=[],range=document.createRange(),text=h.firstChild;
-              if(text?.nodeType!==3)return [];
+              for(const item of document.querySelectorAll('main h2,main h3,main summary,main figcaption,footer a')){
+                if(!item.getClientRects().length)continue;
+                if(!item.textContent.trim())words.push('Boş başlık veya bağlantı');
+                if(item.clientWidth&&item.scrollWidth>item.clientWidth+2)
+                  words.push('Taşma · '+item.textContent.trim().slice(0,80));
+              }
+              if(text?.nodeType!==3)return words;
               for(const match of text.data.matchAll(/\S+/gu)){
                 range.setStart(text,match.index);
                 range.setEnd(text,match.index+match[0].length);
@@ -61,7 +67,14 @@ with sync_playwright() as pw,site_root() as origin:
                 errors.append((i,brand,w,broken))
                 print(errors[-1],flush=True)
             if os.getenv('FORMA_CAPTURE') and w in (390,1440):
-                page.screenshot(path=str(folder/f'{w}-{i:02}.jpg'),type='jpeg',quality=83)
+                if os.getenv('FORMA_FULL_CATALOG'):
+                    page.evaluate('''async()=>{
+                      for(const img of document.images)img.loading='eager';
+                      await Promise.all([...document.images].filter(img=>img.getAttribute('src')||img.getAttribute('srcset')).map(img=>img.decode().catch(()=>{throw Error(img.outerHTML.slice(0,135))})));
+                    }''')
+                    page.screenshot(path=str(folder/f'full-{w}-{i:02}.jpg'),full_page=True,type='jpeg',quality=82,animations='disabled')
+                else:
+                    page.screenshot(path=str(folder/f'{w}-{i:02}.jpg'),type='jpeg',quality=83)
                 if i in (1,2,4,5,6,9):
                     page.locator('footer').screenshot(path=str(folder/f'footer-{w}-{i:02}.png'))
                     page.evaluate("window.scrollTo({top:0,behavior:'instant'})")

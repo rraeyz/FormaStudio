@@ -884,3 +884,7 @@ Site sahibi olarak Sunucu yedekleri bölümünü aç. Yedek oluştur ile yeni bi
 ## P5 · Klavye erişimi ve sunuculu ölçümler
 
 Editörü açtığında Tab tuşuyla Ayar paneline geç, bir kez daha Tab ile Önizleme araçlarına geç seçeneklerine ulaşabilirsin. Enter ile seç. F ile tam ekranı aç, Esc ile geri dön. Klavye odağı önceki denetime döner.
+
+## Onaylı sürüm teslimi ve eski projeler
+
+Ekipte müşteri olarak paylaşılan sürümü inceleyip onayla. **Onaylı sürümü indir · ZIP** düğmesi o sürümün statik dosyalarını indirir. Arşivi aç ve `index.html` dosyasını görüntüle. Sunucu, sipariş kayıtları ve veritabanı bu pakete girmez. Yeni sürüm paylaşıldığında listeyi yenile ve yeni sürümü ayrıca incele. Kopyayı açarak yaptığın yerel değişiklikler teslimi etkilemez.

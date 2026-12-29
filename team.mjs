@@ -144,13 +144,15 @@ const server=createServer(async(req,res)=>{
     }
     if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js','/team/members','/team/review'].includes(url.pathname)))
       return await accounts.route(req,res,url.pathname,json);
-    const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(texts|design|history|[0-9]+))?)?$/);
+    const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(texts|design|delivery|history|[0-9]+))?)?$/);
     if(!match)return json(404,{error:'Bulunamadı.'});
     const viaAccount=accounts&&!req.headers.authorization&&req.headers['x-forma-space'];
     const member=()=>viaAccount?accounts.member(req):db.prepare('SELECT space,name,role,digest FROM enabled_members WHERE digest=? AND expires>?').get(hash((req.headers.authorization||'').replace(/^Bearer /,'')),Date.now());
     const user=await member();
     if(!user)return json(401,{error:viaAccount?'Oturum veya ekip üyeliği sona erdi.':'Anahtar geçersiz veya süresi doldu.'});
     const [,id,version]=match;
+    const delivery=version==='delivery';
+    if(delivery&&user.role!=='client')return json(403,{error:'Teslim yalnızca müşteri hesabına açıktır.'});
     const scope=scopeOf(user.digest);
     if(scope.length&&!scope.includes(id)&&(id||req.method!=='GET'))
       return json(403,{error:'Yalnızca atanmış projelere erişebilirsin.'});
@@ -163,15 +165,17 @@ const server=createServer(async(req,res)=>{
     if(restricted(role)&&!texts&&(id||req.method!=='GET'))
       return json(403,{error:'Yalnızca güncel sürümün metinlerini düzenleyebilirsin.'});
     if(user.role==='client'){
-      if(req.method!=='GET'||version)return json(403,{error:'Yalnızca paylaşılan sürümü açabilirsin.'});
+      if(req.method!=='GET'||(version&&!delivery))return json(403,{error:'Yalnızca paylaşılan sürümü açabilirsin.'});
       const shared=db.prepare(`SELECT r.id,r.rev,r.updated,r.data FROM client_shares c
         JOIN revisions r ON r.space=? AND r.id=c.project_id AND r.rev=c.rev
         WHERE c.member_digest=?`).get(user.space,user.digest);
       if(!shared||id&&id!==shared.id)return json(404,{error:'Proje bulunamadı.'});
       const project=clientCopy(JSON.parse(shared.data));
-      if(id)return json(200,{id,rev:shared.rev,project});
       const review=db.prepare('SELECT decision,note,reviewed FROM client_reviews WHERE member_digest=? AND rev=?')
         .get(user.digest,shared.rev);
+      if(delivery&&(review?.decision!=='approve'||url.searchParams.get('rev')!==String(shared.rev)))
+        return json(409,{error:'Bu sürüm teslim için onaylı değil. Listeyi yenile.'});
+      if(id)return json(200,{id,rev:shared.rev,project});
       return json(200,{space:user.space,name:user.name,role:user.role,
         projects:[{review,id:shared.id,rev:shared.rev,title:project.brand,updated:shared.updated}]});
     }

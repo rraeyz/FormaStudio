@@ -10930,7 +10930,16 @@ function teamPanel(container){
         const snapshot=await teamApi('/'+p.id+'/texts');
         if(list.isConnected&&$('dialog').open)teamTexts(p.title,snapshot);
       }),'wide'));
-      if(data.role==='client')clientReview(box,p,refreshList);
+      if(data.role==='client'){
+        clientReview(box,p,refreshList);
+        if(p.review?.decision==='approve'){
+          box.append(button('Onaylı sürümü indir · ZIP',run(async()=>{
+            const snapshot=await teamApi('/'+p.id+'/delivery?rev='+p.rev);
+            if(!list.isConnected||!$('dialog').open)return;
+            download('forma-site-v'+p.rev+'.zip',zip(siteEntries(verifyProject(snapshot.project))));
+          }),'wide'),el('p','Statik site paketi sunucu ve veritabanı içermez.'));
+        }
+      }
       rows.push({project:p,role,box});
     }
     display();

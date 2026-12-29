@@ -358,3 +358,11 @@ Doğrulandı. Yerel başlatıcı ve HTTPS ters vekilinde site sahibine özel olu
 ## P5 · Klavye erişimi ve sunuculu ölçümler
 
 Klavye kısayolları üç motorda geçti. Chromium erişim taraması 18 görünümde sıfır otomatik ihlal bildirdi. Proje merkezi, mağaza ve emlak sayfalarında kontrast veya etiket uyumu için elle inceleme uyarıları bulunuyor. Ekran okuyucu ve fiziksel cihaz kontrolleri açık.
+
+## Onaylı sürüm teslimi ve eski projeler
+
+| İşlev | Durum | Kanıt |
+|---|---|---|
+| Onaylı statik ZIP | Çalışıyor ve doğrulandı | Üç motorda `tests/accounts.py` |
+| Eski çalışma alanı | Çalışıyor ve doğrulandı | İki sürüm, 16 örnek, üç motor |
+| Katalog alt bölümleri | Kısmen doğrulandı | 1.944 otomatik kontrol, [örnek sayfalar](docs/katalog-tam-sayfa.jpg), fiziksel ekran incelemesi açık |

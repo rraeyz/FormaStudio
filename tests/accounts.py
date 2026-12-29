@@ -2,6 +2,7 @@
 import os
 import re
 from pathlib import Path
+from zipfile import ZipFile
 import secrets
 import socket
 import subprocess
@@ -283,12 +284,17 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         view=guest.request.get(projects_url+"/"+shared,headers=headers).json()
         assert view["rev"]==1 and not any(x in str(view) for x in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","sonraki sürüm","Gizli etiket","Özel değer"])
         assert "İki hafta" in str(view)
+        delivery=projects_url+"/"+shared+"/delivery?rev="
+        expect(guest.get_by_text("Onaylı sürümü indir · ZIP")).to_have_count(0)
+        assert guest.request.get(delivery+"1",headers=headers).status==409
+        assert writer.request.get(delivery+"1",headers=headers).status==403
         click(guest,"Düzeltme iste")
         expect(guest.locator("#modal")).to_contain_text("İstediğin düzeltmeyi yaz.")
         guest.get_by_label("Değerlendirme notu").fill("Kapak başlığını kısaltalım.")
         guest.once("dialog",lambda d:d.accept())
         click(guest,"Düzeltme iste")
         expect(guest.locator(".client-review")).to_contain_text("v1 · Düzeltme istendi")
+        assert guest.request.get(delivery+"1",headers=headers).status==409
         decision={"projectId":shared,"rev":1,"decision":"approve","note":""}
         assert guest.request.post(origin+"/team/review",headers=headers,data=decision).status==409
         assert writer.request.post(origin+"/team/review",headers=headers,data=decision).status==403
@@ -311,6 +317,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         click(admin,"Listeyi yenile")
         expect(reviewer).to_contain_text("v2 · Onaylandı")
         expect(reviewer.locator(".client-review")).to_have_count(2)
+        assert guest.request.get(delivery+"1",headers=headers).status==409
+        with guest.expect_download() as ready:
+            click(guest,"Onaylı sürümü indir · ZIP")
+        assert ready.value.suggested_filename=="forma-site-v2.zip"
+        with ZipFile(ready.value.path()) as archive:
+            assert archive.testzip() is None
+            assert "sonraki sürüm" in archive.read("index.html").decode()
+            payload=b"".join(archive.read(name) for name in archive.namelist())
+            for secret in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","Özel değer","Kapak başlığını kısaltalım."]:
+                assert secret.encode() not in payload
         guest.close()
         design_key=cli("add","studio","visual","designer",shared)
         design=browser.new_page(viewport={"width":1440,"height":950})

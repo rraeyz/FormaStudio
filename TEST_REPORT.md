@@ -676,3 +676,9 @@ Lighthouse 13.9.1, yerel Node sitelerinde birer mobil benzetim. Erişilebilirlik
 | Konaklama | 100 | 1,1 | 40 | 0 |
 | Restoran | 99 | 1,3 | 90 | 0 |
 | Emlak | 98 | 1,1 | 170 | 0,025 |
+
+## Onaylı sürüm teslimi ve eski projeler
+
+`node --test test.mjs tests/*.mjs` 494/494 geçti. Chromium, Firefox ve WebKit üzerinde `tests/accounts.py` onay, düzeltme, yanlış sürüm, farklı rol, ZIP bütünlüğü ve gizlilik kontrollerini geçti. `tests/legacy.py` üçünde de `c941632` ve `1f3772b` sürümlerinden sekizer yerleşik projeyi eski yerel kayıttan taşıdı. Özgün kayıt korundu, düzenlenen çalışma alanı IndexedDB üzerinden yeniden açıldı.
+
+`tests/catalog_layouts.py` üç motorda 72 × 9 × 3 kontrolü geçti. `FORMA_FULL_CATALOG=1 FORMA_CAPTURE=1` ile Chromium üzerinde 390 ve 1440 pikselde alınan 144 tam sayfa küçük görseller üzerinden incelendi. Chromium üzerinde browser, accounts, administrators, owner (iki yapılandırma), business, customers, cart_payment, return_limit, products, related, variants, coupons, regions ve vat çalıştırmaları geçti. Gerçek ödeme yapılmadı.

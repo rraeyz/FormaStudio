@@ -95,6 +95,7 @@ jobs:
       - run: FORMA_OWNER_ONLY=1 python tests/owner.py
       - run: python tests/layouts.py
       - run: python tests/catalog_layouts.py
+      - run: python tests/legacy.py
       - run: FORMA_TEST_FILES=1 python tests/browser.py
       - run: FORMA_TEST_FILES=1 python tests/layouts.py
       - uses: actions/upload-artifact@v4
