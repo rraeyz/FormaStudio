@@ -344,3 +344,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P5 · Düzene göre stil çıktısı
 
 - [x] On düzenin CSS çıktısını karşılaştır ve ortak yerleşimi koru.
+
+## P5 · 3B görüntüleyicinin açılış maliyeti
+
+- [x] Klasörlü paketlerde Three.js betiğini ilk açılışa ertele, tekrar deneme ve çevrimdışı dosya erişimini doğrula.

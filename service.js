@@ -1945,7 +1945,7 @@ async function runService(){
           content=collections.render(path,content);
           res.setHeader('Cache-Control','no-store');
         }
-        if(path.endsWith('.html')&&config.files.includes('product-view.js')&&content.includes('src="product-view.js"')){
+        if(path.endsWith('.html')&&config.files.includes('product-view.js')&&content.includes('src="product-loader.js"')){
           const policy=res.getHeader('Content-Security-Policy');
           res.setHeader('Content-Security-Policy',policy.replace("img-src 'self' data:","img-src 'self' data: blob:")
             .replace("connect-src 'self';","connect-src 'self' data: blob:;"));

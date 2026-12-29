@@ -40,6 +40,8 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     browser=driver.launch(**opts)
     page=browser.new_page(viewport={"width":1440,"height":900})
     output=browser.new_page(viewport={"width":390,"height":840})
+    requests=[]
+    output.on("request",lambda r:requests.append(r.url) if r.url.endswith("/product-view.js") else None)
     errors=[]
     for tab in (page,output):
         tab.set_default_timeout(25000)
@@ -95,6 +97,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     for action in ["Bu sayfa · HTML indir","Tüm site · ZIP indir","Kaynak paketi · ZIP indir","Sunuculu site · ZIP indir"]:
         with page.expect_download() as download:
             click(action)
+        requests.clear()
         proc=None
         try:
             if "HTML" in action:
@@ -110,7 +113,18 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
                     output.goto(proc.stdout.readline().strip())
                 else:
                     output.goto(site+"index.html")
+            expect(output.locator(".view-model")).to_have_count(1)
+            assert not requests,requests
+            if action.startswith("Tüm site") and site.startswith("http"):
+                output.route("**/product-view.js",lambda route:route.abort(),times=1)
+                output.locator(".view-model").click()
+                expect(output.locator(".product-model [role=status]")).to_contain_text("Görüntüleyici yüklenemedi")
+                output.keyboard.press("Escape")
+                expect(output.locator(".product-model[open]")).to_have_count(0)
+                requests.clear()
             dialog=view(output)
+            if output.url.startswith("http"):
+                assert len(requests)==(0 if "HTML" in action else 1),requests
             expect(dialog.locator("h2")).to_have_text("Kiremit vazo")
             canvas=dialog.locator("canvas")
             bounds=canvas.bounding_box()
@@ -128,6 +142,9 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
             output.keyboard.press("Escape")
             expect(dialog).to_have_count(0)
             expect(output.locator(".view-model")).to_be_focused()
+            requests.clear()
+            view(output).get_by_text("Kapat",exact=True).click()
+            assert not requests,requests
         finally:
             if proc:
                 proc.terminate()

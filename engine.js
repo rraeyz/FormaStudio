@@ -267,7 +267,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
   const models=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.model3d));
-  const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-view.js" defer></script>':
+  const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-loader.js" defer></script>':
     '<script>'+productViewerSource()+'</script>';
   const newsletter=q.blocks.some(b=>b.kind==='newsletter'&&b.rows.some(r=>!r.hidden));
   const newsScript=!newsletter||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="newsletter.js" defer></script>':

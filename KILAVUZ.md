@@ -848,3 +848,7 @@ Konaklama sitesinde **Oda bakım takvimi** bölümünde geceyi seç ve o gece ku
 ## P5 · Düzene göre stil çıktısı
 
 Düzen değiştirildiğinde stil kuralları otomatik seçilir. Mevcut siteni yeni boyutla yeniden almak için projeyi aç ve tekrar dışa aktar.
+
+## P5 · 3B görüntüleyicinin açılış maliyeti
+
+3B ürün içeren klasörlü siteyi kopyalarken product-loader.js ve product-view.js dosyalarını birlikte taşı. Görüntüleyici yüklenemezse dosyaları kontrol et ve pencereyi kapatıp yeniden aç.

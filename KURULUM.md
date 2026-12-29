@@ -143,6 +143,7 @@ FORMA_BROWSER=firefox .venv/bin/python tests/catalog_layouts.py
 FORMA_BROWSER=webkit .venv/bin/python tests/catalog_layouts.py
 FORMA_TEST_FILES=1 .venv/bin/python tests/browser.py
 FORMA_TEST_FILES=1 .venv/bin/python tests/layouts.py
+FORMA_TEST_FILES=1 FORMA_BROWSER=firefox .venv/bin/python tests/product_models.py
 ```
 
 Chromium sürükleme testinde fare kullanılır. Diğer iki motorda sürükleme olayları programla gönderilir. Bu kontrol fiziksel sürükleme deneyimini doğrulamaz. Yönetilen tarayıcılarda dosya açma engellenirse HTTP sonucu çevrimdışı test olarak sayılmaz.

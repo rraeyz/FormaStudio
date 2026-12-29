@@ -3685,7 +3685,7 @@ function mountNewsletters(doc,preview=false){
   }
 }
 
-function mountModels(doc,native=false){
+function mountModels(doc,native=false,loadViewer){
   let serial=0;
   const element=(tag,label='')=>{
     const node=doc.createElement(tag);
@@ -3772,19 +3772,43 @@ function mountModels(doc,native=false){
         sync();
       }
       try{
-        view=await createProductView(canvas,modelBytes(template.content.textContent));
+        const openView=loadViewer?await loadViewer():createProductView;
+        if(disposed||!dialog.open)return;
+        view=await openView(canvas,modelBytes(template.content.textContent));
         if(disposed||!dialog.open){view.dispose();return;}
         status.textContent=view.mode;
         controls.hidden=false;draw();
       }catch{
         canvas.hidden=true;
-        status.textContent='Bu model açılamadı. Dosyayı ve tarayıcının WebGL 2 desteğini kontrol edin.';
+        status.textContent=loadViewer&&typeof createProductView!=='function'?'Görüntüleyici yüklenemedi. Pencereyi kapatıp tekrar deneyin.':'Bu model açılamadı. Dosyayı ve tarayıcının WebGL 2 desteğini kontrol edin.';
       }
     };
   }
 }
 function productViewerSource(){
   return [modelBytes,createProductView,mountModels].map(fn=>fn.toString()).join('\n')+'\nmountModels(document);';
+}
+
+// Klasörlü çıktılar ilk açılışta yalnızca düğme ve pencere kodunu yükler.
+function startModelLoader(){
+  const url=new URL('product-view.js',document.currentScript.src).href;
+  let request;
+  function load(){
+    if(!request){
+      request=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.onload=()=>typeof createProductView==='function'?resolve(createProductView):reject(Error());
+        script.onerror=()=>reject(Error());
+        script.src=url;
+        document.head.append(script);
+      }).catch(error=>{request=null;throw error;});
+    }
+    return request;
+  }
+  mountModels(document,false,load);
+}
+function productLoaderSource(){
+  return [modelBytes,mountModels,startModelLoader].map(fn=>fn.toString()).join('\n')+'\nstartModelLoader();';
 }
 
 ;
@@ -4057,7 +4081,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
   const models=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.model3d));
-  const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-view.js" defer><\/script>':
+  const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-loader.js" defer><\/script>':
     '<script>'+productViewerSource()+'<\/script>';
   const newsletter=q.blocks.some(b=>b.kind==='newsletter'&&b.rows.some(r=>!r.hidden));
   const newsScript=!newsletter||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="newsletter.js" defer><\/script>':
@@ -4654,7 +4678,10 @@ function siteEntries(project,posts,assets=new Map(),records){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
-    if(html.includes('<script src="product-view.js" defer>'))entries.set('product-view.js',productViewerSource());
+    if(html.includes('<script src="product-loader.js" defer>')){
+      entries.set('product-loader.js',productLoaderSource());
+      entries.set('product-view.js',createProductView.toString());
+    }
     if(html.includes('<script src="newsletter.js" defer>'))entries.set('newsletter.js','('+mountNewsletters.toString()+')(document);');
     if(html.includes('<script src="panels.js" defer>'))entries.set('panels.js','('+mountPanels.toString()+')(document);');
     if(html.includes('<script src="tabs.js" defer>'))entries.set('tabs.js','('+mountTabs.toString()+')(document);');
@@ -4694,9 +4721,9 @@ function sourceEntries(project){
       }
       return '<link href="'+styles.get(css)+'" rel="stylesheet">';
     });
-    entries.set(name,html.replace(/<script src="(experience|tabs|panels|newsletter|product-view)\.js" defer>/g,'<script src="js/$1.js" defer>'));
+    entries.set(name,html.replace(/<script src="(experience|tabs|panels|newsletter|product-loader)\.js" defer>/g,'<script src="js/$1.js" defer>'));
   }
-  for(const path of ['experience.js','tabs.js','panels.js','newsletter.js','product-view.js'])if(entries.has(path)){
+  for(const path of ['experience.js','tabs.js','panels.js','newsletter.js','product-loader.js','product-view.js'])if(entries.has(path)){
     entries.set('js/'+path,entries.get(path));entries.delete(path);
   }
   if(!entries.has('404.html')){
@@ -6760,7 +6787,7 @@ async function runService(){
           content=collections.render(path,content);
           res.setHeader('Cache-Control','no-store');
         }
-        if(path.endsWith('.html')&&config.files.includes('product-view.js')&&content.includes('src="product-view.js"')){
+        if(path.endsWith('.html')&&config.files.includes('product-view.js')&&content.includes('src="product-loader.js"')){
           const policy=res.getHeader('Content-Security-Policy');
           res.setHeader('Content-Security-Policy',policy.replace("img-src 'self' data:","img-src 'self' data: blob:")
             .replace("connect-src 'self';","connect-src 'self' data: blob:;"));

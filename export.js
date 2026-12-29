@@ -119,7 +119,10 @@ function siteEntries(project,posts,assets=new Map(),records){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
     }
-    if(html.includes('<script src="product-view.js" defer>'))entries.set('product-view.js',productViewerSource());
+    if(html.includes('<script src="product-loader.js" defer>')){
+      entries.set('product-loader.js',productLoaderSource());
+      entries.set('product-view.js',createProductView.toString());
+    }
     if(html.includes('<script src="newsletter.js" defer>'))entries.set('newsletter.js','('+mountNewsletters.toString()+')(document);');
     if(html.includes('<script src="panels.js" defer>'))entries.set('panels.js','('+mountPanels.toString()+')(document);');
     if(html.includes('<script src="tabs.js" defer>'))entries.set('tabs.js','('+mountTabs.toString()+')(document);');
@@ -159,9 +162,9 @@ function sourceEntries(project){
       }
       return '<link href="'+styles.get(css)+'" rel="stylesheet">';
     });
-    entries.set(name,html.replace(/<script src="(experience|tabs|panels|newsletter|product-view)\.js" defer>/g,'<script src="js/$1.js" defer>'));
+    entries.set(name,html.replace(/<script src="(experience|tabs|panels|newsletter|product-loader)\.js" defer>/g,'<script src="js/$1.js" defer>'));
   }
-  for(const path of ['experience.js','tabs.js','panels.js','newsletter.js','product-view.js'])if(entries.has(path)){
+  for(const path of ['experience.js','tabs.js','panels.js','newsletter.js','product-loader.js','product-view.js'])if(entries.has(path)){
     entries.set('js/'+path,entries.get(path));entries.delete(path);
   }
   if(!entries.has('404.html')){

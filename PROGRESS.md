@@ -584,3 +584,7 @@ model.js, engine.js, tests/site.mjs, tests/catalog_layouts.py, CI ve KURULUM.md 
 ## P5 · Düzene göre stil çıktısı
 
 engine.js ile tests/site.mjs güncellendi, standart ve AVIF paketleri yenilendi. 481 Node testi ve 1.440 Chromium genişlik kontrolü geçti. Sırada klasörlü paketlerde 3B görüntüleyiciyi ilk tıklamada yüklemek, başarısız indirme ve yeniden denemeyi doğrulamak var.
+
+## P5 · 3B görüntüleyicinin açılış maliyeti
+
+experience.js, engine.js, export.js, service.js, tests/product_models.mjs, tests/product_models.py ve kurulum belgesi güncellendi. 481 Node testi, üç tarayıcı ve Firefox yerel dosya denemesi geçti. İki paket yenilendi. Kalan P5 işi büyük görseller ve aynı modelin farklı kartlarda tekrar kullanımı. Sıradaki adım yinelenen model verisinin çıktıda bir kez saklandığını denetlemek ve boyutunu ölçmek.

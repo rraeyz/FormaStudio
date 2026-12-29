@@ -322,3 +322,7 @@ Doğrulandı · 24 sektörün 72 başlangıcında ana başlık, iç bağlantı h
 ## P5 · Düzene göre stil çıktısı
 
 Doğrulandı · On düzenin tek HTML ve site klasöründe ana stil seçimi. Ortak CSS kuralları ve özelliklere özgü stiller ayrıca kullanılır.
+
+## P5 · 3B görüntüleyicinin açılış maliyeti
+
+Doğrulandı · İlk isteği erteleme, yeniden açma ve hata sonrası tekrar deneme. Modelin kendi baytları hâlâ sayfaya gömülüdür. Firefox bu ortamda dokusuz basit görünümü kullanır.

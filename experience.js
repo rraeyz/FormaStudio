@@ -1044,7 +1044,7 @@ function mountNewsletters(doc,preview=false){
   }
 }
 
-function mountModels(doc,native=false){
+function mountModels(doc,native=false,loadViewer){
   let serial=0;
   const element=(tag,label='')=>{
     const node=doc.createElement(tag);
@@ -1131,17 +1131,41 @@ function mountModels(doc,native=false){
         sync();
       }
       try{
-        view=await createProductView(canvas,modelBytes(template.content.textContent));
+        const openView=loadViewer?await loadViewer():createProductView;
+        if(disposed||!dialog.open)return;
+        view=await openView(canvas,modelBytes(template.content.textContent));
         if(disposed||!dialog.open){view.dispose();return;}
         status.textContent=view.mode;
         controls.hidden=false;draw();
       }catch{
         canvas.hidden=true;
-        status.textContent='Bu model açılamadı. Dosyayı ve tarayıcının WebGL 2 desteğini kontrol edin.';
+        status.textContent=loadViewer&&typeof createProductView!=='function'?'Görüntüleyici yüklenemedi. Pencereyi kapatıp tekrar deneyin.':'Bu model açılamadı. Dosyayı ve tarayıcının WebGL 2 desteğini kontrol edin.';
       }
     };
   }
 }
 function productViewerSource(){
   return [modelBytes,createProductView,mountModels].map(fn=>fn.toString()).join('\n')+'\nmountModels(document);';
+}
+
+// Klasörlü çıktılar ilk açılışta yalnızca düğme ve pencere kodunu yükler.
+function startModelLoader(){
+  const url=new URL('product-view.js',document.currentScript.src).href;
+  let request;
+  function load(){
+    if(!request){
+      request=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.onload=()=>typeof createProductView==='function'?resolve(createProductView):reject(Error());
+        script.onerror=()=>reject(Error());
+        script.src=url;
+        document.head.append(script);
+      }).catch(error=>{request=null;throw error;});
+    }
+    return request;
+  }
+  mountModels(document,false,load);
+}
+function productLoaderSource(){
+  return [modelBytes,mountModels,startModelLoader].map(fn=>fn.toString()).join('\n')+'\nstartModelLoader();';
 }

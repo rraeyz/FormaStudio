@@ -628,3 +628,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P5 · Düzene göre stil çıktısı
 
 481 Node testi geçti. Chromium üzerinde tests/layouts.py 792 ve tests/catalog_layouts.py 648 kontrolde hata vermedi. 1d1b604 ile aynı fresh(7) projesinin on düzeninde sıkıştırılmamış style içeriği 17.031 bayttan 11.297–12.644 bayta indi. Chromium’da 390, 768 ve 1440 pikselde 30 karşılaştırmada öğe dikdörtgenleri ve seçilen hesaplanmış stiller eşleşti. 0,5 ölçekli PNG görüntülerinin 19’u birebir eşleşti. Diğer 11 görüntüde farklı piksel oranı en fazla %0,0862 oldu. [Önce, sonra ve fark](docs/duzen-karsilastirma.jpg).
+
+## P5 · 3B görüntüleyicinin açılış maliyeti
+
+`node --test test.mjs tests/*.mjs` 481/481 geçti. `tests/product_models.py` HTTP üzerinden Chromium, Firefox ve WebKit’te dört çıktı türünde geçti. Statik ZIP isteği kesilip tekrar açıldı. Firefox yerel dosya denemesi de geçti. Chromium ve WebKit WebGL 2, Firefox basit görünüm kullandı. Chromium 390 ve 1024 piksel görüntüleri docs/model-390.png ve docs/model-1024.png ile birebir eşleşti. Klasörlü pakette ilk 3B betiği 5.428 bayt, ilk açılışa bırakılan betik 640.734 bayt. Boyutlar sıkıştırılmamış UTF-8 değerleridir.

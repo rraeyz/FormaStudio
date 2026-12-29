@@ -429,3 +429,7 @@ starterFooter yalnız yeni başlangıç oluştururken alt bilgiyi seçer. Sonrad
 ## P5 · Düzene göre stil çıktısı
 
 engine.js oluşturma sırasında etkin kapak düzenini çözüp yalnız gerektiğinde Sofra, Raf ve diğer yerleşimlerin ana stil bloklarını ekler. Ortak kurallar kalır. Özel kompozisyonlar seçilen düzenin önüne geçer.
+
+## P5 · 3B görüntüleyicinin açılış maliyeti
+
+Klasörlü çıktıda product-loader.js, product-view.js adresini kendi yerel betik adresine göre çözer. İlk açılışta ortak bir Promise oluşturur. Başarısız isteğin ardından yeniden denemeye izin verir. Açılış sırasında pencere kapatılmışsa çizim başlatılmaz. Model verisi HTML içinde, Three.js lisansı görüntüleyicide kalır.

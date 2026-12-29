@@ -402,3 +402,7 @@ Marka imzası alt bilgisi eklendi. Her sektörde üç ayrı alt bilgi düzeni ku
 ## P5 · Düzene göre stil çıktısı
 
 Etkin olmayan kapak düzenlerine ait ana stil blokları çıktıdan çıkarıldı.
+
+## P5 · 3B görüntüleyicinin açılış maliyeti
+
+Statik, kaynak ve sunuculu ZIP paketlerinde 3B çizim betiği ziyaretçi modeli ilk kez açtığında yüklenir. Tek HTML ve çevrimdışı editörde gömülü gösterim korunur.
