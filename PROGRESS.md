@@ -580,3 +580,7 @@ model.js, editor.js, engine.js, tests/site.mjs ve tests/section_styles.py günce
 ## P3 · Hazır şablonların kapakları ve alt bilgileri
 
 model.js, engine.js, tests/site.mjs, tests/catalog_layouts.py, CI ve KURULUM.md güncellendi. 480 Node ve üç motorda toplam 1.944 yerleşim kontrolü geçti. İki paket yenilendi. Sonraki işlem kullanılmayan düzen CSS kurallarını çıktılardan ayırıp boyut ve görünüm karşılaştırması yapmak.
+
+## P5 · Düzene göre stil çıktısı
+
+engine.js ile tests/site.mjs güncellendi, standart ve AVIF paketleri yenilendi. 481 Node testi ve 1.440 Chromium genişlik kontrolü geçti. Sırada klasörlü paketlerde 3B görüntüleyiciyi ilk tıklamada yüklemek, başarısız indirme ve yeniden denemeyi doğrulamak var.

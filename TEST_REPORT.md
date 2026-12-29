@@ -624,3 +624,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P3 · Hazır şablonların kapakları ve alt bilgileri
 
 `node --test test.mjs tests/*.mjs` 480/480 geçti. `tests/catalog_layouts.py` Chromium, Firefox ve WebKit’te ayrı ayrı 648 kontrolde sıfır hata verdi. Chromium’da 390 ve 1440 piksel kapakları küçük görsellerle incelendi. [Düzeltilen dört başlık](docs/kapak-kontrol.jpg) ve [marka imzası](docs/marka-imzasi.png). Gerçek cihaz ve tüm sayfaların ayrıntılı görsel incelemesi ayrı işlerdir.
+
+## P5 · Düzene göre stil çıktısı
+
+481 Node testi geçti. Chromium üzerinde tests/layouts.py 792 ve tests/catalog_layouts.py 648 kontrolde hata vermedi. 1d1b604 ile aynı fresh(7) projesinin on düzeninde sıkıştırılmamış style içeriği 17.031 bayttan 11.297–12.644 bayta indi. Chromium’da 390, 768 ve 1440 pikselde 30 karşılaştırmada öğe dikdörtgenleri ve seçilen hesaplanmış stiller eşleşti. 0,5 ölçekli PNG görüntülerinin 19’u birebir eşleşti. Diğer 11 görüntüde farklı piksel oranı en fazla %0,0862 oldu. [Önce, sonra ve fark](docs/duzen-karsilastirma.jpg).

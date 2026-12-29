@@ -398,3 +398,7 @@ Kapak ve iletişim eylemlerine işaretçi ve klavye durumlarında ayrı yazı ve
 ## P3 · Hazır şablonların kapakları ve alt bilgileri
 
 Marka imzası alt bilgisi eklendi. Her sektörde üç ayrı alt bilgi düzeni kullanılıyor. Panorama ve Sofra başlıklarındaki kelime bölünmeleri düzeltildi.
+
+## P5 · Düzene göre stil çıktısı
+
+Etkin olmayan kapak düzenlerine ait ana stil blokları çıktıdan çıkarıldı.

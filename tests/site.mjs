@@ -890,3 +890,21 @@ test('Düğme durumlarında yalnız geçerli renkler aktarılır ve düşük kon
   assert.ok(html.includes('.action:hover:not(:focus-visible){color:#ffffff;background:#fafafa}'));
   assert.ok(!html.includes('url(x)'));
 });
+
+test('Dışa aktarılan stil yalnız seçili kapak düzeninin ana kurallarını içerir',()=>{
+  const {layouts}=runInNewContext(source+'\n;({layouts})',{URL,TextEncoder,Blob,atob,structuredClone});
+  const marks=['.wide header,.wide #intro','.cinema{background:', '.catalog{background:',
+    '.canvas{background:', '.studio{--r:0', '.table{background:', '.shelf{background:'];
+  const selected=[0,-1,-1,-1,1,2,3,4,5,6];
+  for(const [i,layout] of layouts.entries()){
+    const p=verifyProject({...fresh(7),layout});
+    for(const html of [render(p,0,true),siteEntries(p).get('index.html')]){
+      for(const [key,style] of marks.entries())assert.equal(html.includes(style),key===selected[i],layout+' '+style);
+    }
+  }
+  for(const [composition,mode] of [['atelier','shelf'],['feast','table']]){
+    const html=render({...fresh(7),layout:'Sinema',composition});
+    assert.ok(html.includes('.'+mode+'{background:'));
+    assert.ok(!html.includes('.cinema{background:'));
+  }
+});

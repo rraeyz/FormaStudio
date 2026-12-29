@@ -844,3 +844,7 @@ Konaklama sitesinde **Oda bakım takvimi** bölümünde geceyi seç ve o gece ku
 ## P3 · Hazır şablonların kapakları ve alt bilgileri
 
 **Site → Alt bilgi biçimi → Marka imzası** seçeneği marka adını büyük puntoda gösterir. **Bağlantı dizini** sayfalara veya tek sayfa içindeki bölümlere ulaşmayı sağlar. Menü biçimini bağımsız değiştirebilirsin.
+
+## P5 · Düzene göre stil çıktısı
+
+Düzen değiştirildiğinde stil kuralları otomatik seçilir. Mevcut siteni yeni boyutla yeniden almak için projeyi aç ve tekrar dışa aktar.

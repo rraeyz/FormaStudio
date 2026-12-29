@@ -318,3 +318,7 @@ Doğrulandı · Odak ve işaretçi renkleri, telefon geçersiz kılması, varyan
 ## P3 · Hazır şablonların kapakları ve alt bilgileri
 
 Doğrulandı · 24 sektörün 72 başlangıcında ana başlık, iç bağlantı hedefleri, yatay taşma ve alt bilgi çeşitliliği. İlk ekranlar iki genişlikte küçük önizlemelerle incelendi. Alt bölümlerin ayrıntılı tasarım incelemesi sürüyor.
+
+## P5 · Düzene göre stil çıktısı
+
+Doğrulandı · On düzenin tek HTML ve site klasöründe ana stil seçimi. Ortak CSS kuralları ve özelliklere özgü stiller ayrıca kullanılır.

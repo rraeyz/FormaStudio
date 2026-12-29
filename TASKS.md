@@ -340,3 +340,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P3 · Hazır şablonların kapakları ve alt bilgileri
 
 - [x] 72 hazır tasarımda başlık sözcüklerini ve gezinme hedeflerini kontrol et. Her sektörün üç başlangıcına farklı alt bilgi ata.
+
+## P5 · Düzene göre stil çıktısı
+
+- [x] On düzenin CSS çıktısını karşılaştır ve ortak yerleşimi koru.

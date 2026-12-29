@@ -425,3 +425,7 @@ cleanActionStyle, kapak düğmesi ve iletişim bağlantılarının dört durum r
 ## P3 · Hazır şablonların kapakları ve alt bilgileri
 
 starterFooter yalnız yeni başlangıç oluştururken alt bilgiyi seçer. Sonradan menü ve alt bilgi birbirinden bağımsız değiştirilebilir. Eski projelerin auto davranışı korunur.
+
+## P5 · Düzene göre stil çıktısı
+
+engine.js oluşturma sırasında etkin kapak düzenini çözüp yalnız gerektiğinde Sofra, Raf ve diğer yerleşimlerin ana stil bloklarını ekler. Ortak kurallar kalır. Özel kompozisyonlar seçilen düzenin önüne geçer.
