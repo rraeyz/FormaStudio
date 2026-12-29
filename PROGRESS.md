@@ -592,3 +592,7 @@ experience.js, engine.js, export.js, service.js, tests/product_models.mjs, tests
 ## P5 · Aynı sayfadaki ortak 3B veri
 
 engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py güncellendi. 482 Node testi, üç motor ve Firefox dosya modu geçti. Standart ve AVIF paketleri yenilendi. `node ilerleme.mjs HEAD` ile ana listeyi say. Açık kabul kontrolleri MASTER_PLAN.md sonunda. Sırada büyük görseller içeren sayfalarda yinelenen verinin HTML ve yedek boyutlarına etkisini ölçmek, ardından görsel değişimi ve eski yedek uyumluluğunu sınamak var.
+
+## P0 · Kompakt çalışma alanı yedeği
+
+`dashboard.js`, `studio.css`, `tests/compact.{mjs,py}` ve CI güncellendi. Standart ve AVIF paketleri üretildi. Node 485/485 ve üç tarayıcıda kompakt geri yükleme geçti. Komut ve sınırlar TEST_REPORT.md ve KILAVUZ.md içinde. Sırada sunucu çıktısında ayrı e-posta onaylı bülten listesi ve yetkili panel işlemleri var.

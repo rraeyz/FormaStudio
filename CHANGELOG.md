@@ -410,3 +410,7 @@ Statik, kaynak ve sunuculu ZIP paketlerinde 3B çizim betiği ziyaretçi modeli 
 ## P5 · Aynı sayfadaki ortak 3B veri
 
 Aynı sayfada tekrarlanan 3B dosyaları çıktıda tek kopyaya indirildi.
+
+## P0 · Kompakt çalışma alanı yedeği
+
+Projeler, arşiv, şablonlar, sürümler ve medya arasında tekrarlanan görselleri ve 3B modelleri tek kopyada saklayan ikinci bir JSON indirme seçeneği eklendi.

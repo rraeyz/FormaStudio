@@ -330,3 +330,7 @@ Doğrulandı · İlk isteği erteleme, yeniden açma ve hata sonrası tekrar den
 ## P5 · Aynı sayfadaki ortak 3B veri
 
 Doğrulandı · Tek sayfada ortak model verisi. Farklı modellerin ayrılması ve gizli kartların elenmesi sınandı. Sayfalar arası veya yedek içinde tekilleştirme yok.
+
+## P0 · Kompakt çalışma alanı yedeği
+
+Çalışıyor ve doğrulandı. Klasik ve kompakt yedeğin başka profilde açılması, bozuk dosyanın reddi ve yeniden yüklemeden sonra geçmiş ile medyanın korunması üç tarayıcıda geçti.

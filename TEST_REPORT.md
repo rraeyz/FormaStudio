@@ -636,3 +636,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P5 · Aynı sayfadaki ortak 3B veri
 
 `node --test test.mjs tests/*.mjs` 482/482 geçti. `tests/product_models.py` üç tarayıcıda dört çıktı türüyle ve ayrıca Firefox yerel dosya denemesinde geçti. İki ürün için tek veri düğümü ve farklı pencere başlıkları doğrulandı. [Mobil görünüm](docs/ortak-model.png). 4265ac7 ile karşılaştırmada fresh(7) projesinin üç ürününe aynı glTF örneği verildi. JSON sonuna boşluk eklenerek 1 MiB yapıldı. Sıkıştırılmamış tek HTML 4.866.667 → 2.070.606 bayt, statik index.html 4.221.119 → 1.424.995 bayt. Bu deney indirme süresini ölçmez.
+
+## P0 · Kompakt çalışma alanı yedeği
+
+`node --test test.mjs tests/*.mjs` tekrarında 485/485 geçti. İlk paralel koşuda yerel ödeme benzetiminde bağlantı kapandı, ayrı tekrar geçti. `tests/compact.py` Chromium, Firefox ve WebKit üzerinde dokuz genişlikte geçti. Aynı örnekte 488.419 → 46.972 bayt ölçüldü. [390 px](docs/compact-390.png) ve [1280 px](docs/compact-1280.png) incelendi. Chromium üzerinde `tests/browser.py`, `tests/layouts.py` (792 kontrol), `tests/dashboard.py`, `tests/recovery.py`, `tests/media_volume.py` (13.598.578 bayt) geçti.

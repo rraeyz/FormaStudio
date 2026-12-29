@@ -462,3 +462,5 @@ dialog.layer-actions::backdrop{background:#11182712}
   .team-login{margin:0 auto}
   .team-publish,.team-cards .tile{padding:14px}
 }
+.backup-panel .compact-download{grid-column:1/-1}
+.backup-panel [role=status]:empty{display:none}

@@ -470,6 +470,8 @@ dialog.layer-actions::backdrop{background:#11182712}
   .team-login{margin:0 auto}
   .team-publish,.team-cards .tile{padding:14px}
 }
+.backup-panel .compact-download{grid-column:1/-1}
+.backup-panel [role=status]:empty{display:none}
 </style>
 </head>
 <body>
@@ -10918,6 +10920,51 @@ function cropDialog(src,apply,back,copy=false){
 ;
 'use strict';
 
+// Yedeklere sekme anahtarları ve oturum tercihleri girmez.
+function workspaceBackup({active,projects,meta,templates,media}){
+  return {type:'forma-workspace-1',active,projects,meta,templates,media};
+}
+const compactMediaLimit=256*1024*1024;
+function compactWorkspace(state){
+  const ids=new Map(),assets=[];
+  let total=0,copies=0;
+  const manifest=JSON.stringify(workspaceBackup(state),(key,value)=>{
+    if(typeof value!=='string'||!value||!(value.startsWith('data:image/')||key==='model3d'))return value;
+    total+=value.length;
+    if(total>compactMediaLimit)throw Error('Medya toplamı 256 MiB sınırını aşıyor. Tüm projeleri yedekle seçeneğini kullan.');
+    if(!ids.has(value)){
+      ids.set(value,assets.length);
+      assets.push({data:value,crc:crc32(utf8.encode(value))});
+    }else copies++;
+    const id=ids.get(value);
+    return {$formaAsset:id,crc:assets[id].crc};
+  });
+  const crc=crc32(utf8.encode(manifest));
+  return {copies,text:JSON.stringify({type:'forma-workspace-2',manifest,crc,assets})};
+}
+function unpackWorkspace(value){
+  if(value?.type!=='forma-workspace-2')return value;
+  const {manifest,assets,crc}=value;
+  const invalid=()=>{throw Error('Eksik veya bozuk çalışma alanı yedeği.');};
+  if(typeof manifest!=='string'||!Array.isArray(assets)||crc!==crc32(utf8.encode(manifest)))invalid();
+  const checked=new Set();
+  let total=0;
+  const restored=JSON.parse(manifest,(_,item)=>{
+    if(!item||typeof item!=='object'||!Object.hasOwn(item,'$formaAsset'))return item;
+    const id=item.$formaAsset;
+    if(Object.keys(item).length!==2||!Number.isSafeInteger(id)||id<0||id>=assets.length)invalid();
+    const asset=assets[id];
+    if(item.crc!==asset?.crc||typeof asset?.data!=='string'||!asset.data||(total+=asset.data.length)>compactMediaLimit)invalid();
+    if(!checked.has(id)){
+      if(id!==checked.size||asset.crc!==crc32(utf8.encode(asset.data)))invalid();
+      checked.add(id);
+    }
+    return asset.data;
+  });
+  if(checked.size!==assets.length||restored?.type!=='forma-workspace-1')invalid();
+  return restored;
+}
+
 function backupPanel(){
   const file=el('input');file.type='file';file.accept='.json';
   file.onchange=async()=>{
@@ -10925,7 +10972,7 @@ function backupPanel(){
     if(!backup)return;
     file.value='';
     try{
-      const value=JSON.parse(await backup.text());
+      const value=unpackWorkspace(JSON.parse(await backup.text()));
       if(value?.type!=='forma-workspace-1')return add(verifyProject(value),'imported');
       const {projects,meta,templates,media}=verifyWorkspace(value);
       if(!confirm(projects.length+' proje, '+templates.length+' şablon ve '+media.length+' medya kaydı içe aktarılacak. Devam edilsin mi?'))return;
@@ -10942,11 +10989,21 @@ function backupPanel(){
   };
   const l=el('label','JSON yedeği içe aktar','dash-import');l.append(file);
   const box=el('div','','backup-panel');
-  const size=el('p');
+  const size=el('p'),result=el('p');
+  result.setAttribute('role','status');
+  const compact=button('Kompakt yedek indir',()=>{
+    try{
+      const {text,copies}=compactWorkspace(state);
+      const file=new Blob([text],{type:'application/json'});
+      download('forma-kompakt.local.json',file);
+      result.textContent='Kompakt JSON · '+(file.size/1048576).toLocaleString('tr-TR',{maximumFractionDigits:2})+' MiB · '+copies+' tekrarlı kopya çıkarıldı.';
+    }catch(error){result.textContent=error.message||'Yedek hazırlanamadı. Tüm projeleri yedekle seçeneğini kullan.';}
+  },'wide compact-download');
   box.append(el('h3','Yedekler'),
     button('Aktif projenin JSON yedeğini indir',()=>download('forma.local.json',JSON.stringify(current(),null,2),'application/json'),'wide'),
     button('Tüm projeleri yedekle',()=>download('forma-workspace.local.json',
-      JSON.stringify({type:'forma-workspace-1',active:state.active,projects:state.projects,meta:state.meta,templates:state.templates,media:state.media}),'application/json'),'wide'),
+      JSON.stringify(workspaceBackup(state)),'application/json'),'wide'),
+    compact,el('p','Kompakt yedek aynı görseli veya 3B modeli yalnız bir kez saklar. Eski sürümler için Tüm projeleri yedekle seçeneğini kullan.'),result,
     l,el('p','Yedekler özel notları ve görselleri içerir. Tüm projeler seçeneği arşivi, medyayı, şablonları ve sürümleri de kapsar.'),size);
   if(damagedRecord!=null){
     box.append(button('Özgün kaydı indir',()=>{

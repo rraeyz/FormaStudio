@@ -170,7 +170,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 | Bölüm | Mevcut dayanak | Açık kabul kontrolleri |
 |---|---|---|
-| 1–5 · Temel ve mimari | Yerel proje, SQLite, yedek, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
+| 1–5 · Temel ve mimari | Yerel proje, SQLite, klasik ve kompakt çalışma alanı yedeği, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, ortak ekip merkezi, şablon, müşteri, medya ve etkinlik | Müşteri teslimi ve yetki akışlarının bütünleşik testi |
 | 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Son sürümde rol geçişlerinin toplu regresyonu |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Yeni bileşenlerde alt öğe denetimleri ve tüm çıktı türlerinde eşdeğerlik |

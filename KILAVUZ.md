@@ -856,3 +856,7 @@ Düzen değiştirildiğinde stil kuralları otomatik seçilir. Mevcut siteni yen
 ## P5 · Aynı sayfadaki ortak 3B veri
 
 Aynı modeli farklı ürünlere eklersen her ürün kendi ismiyle açılır. Aynı sayfadaki dosya verisi dışa aktarılırken paylaşılır. Ayrı sayfalar ve düzenlenebilir proje yedekleri kendi kopyalarını saklar.
+
+## P0 · Kompakt çalışma alanı yedeği
+
+Projeler → Yedekler → Kompakt yedek indir. Aynı içeriği sık kullanıyorsan dosya küçülebilir. Tekil medya ağırlıklı yedeklerde boyut artabilir. Açılmış medya toplamı 256 MiB sınırını aşarsa veya eski sürüm kullanacaksan Tüm projeleri yedekle seçeneğini kullan. Her iki dosya da özel notları içerir. JSON yedeği içe aktar ile mevcut projelerin yanına ekleyebilirsin.

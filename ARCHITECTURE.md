@@ -437,3 +437,7 @@ Klasörlü çıktıda product-loader.js, product-view.js adresini kendi yerel be
 ## P5 · Aynı sayfadaki ortak 3B veri
 
 engine.js her sayfada görünür ürün modellerini Base64 metnine göre eşler. Her benzersiz model için main içinde bir template üretilir. Kartlar aynı veri kimliğini kullanabilir. Başlık ve pencere denetimleri karta özeldir. Proje şeması ve yedek biçimi değişmedi.
+
+## P0 · Kompakt çalışma alanı yedeği
+
+`forma-workspace-2` içinde klasik çalışma alanının JSON metni, kaynak tablosu ve CRC32 denetim değerleri bulunur. CRC32 kazara bozulmayı saptar, kimlik doğrulamaz. Kaynaklar açılırken toplam uzunluk kontrol edilir. Mevcut proje doğrulaması ve ekleyerek geri yükleme akışı korunur.

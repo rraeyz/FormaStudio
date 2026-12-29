@@ -352,3 +352,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P5 · Aynı sayfadaki ortak 3B veri
 
 - [x] Aynı sayfadaki birden fazla üründe ortak 3B dosyasını tek kez sakla.
+
+## P0 · Kompakt çalışma alanı yedeği
+
+- [x] Klasik JSON uyumunu koruyarak kompakt çalışma alanı yedeğini ve hasar testlerini ekle.
