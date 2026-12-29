@@ -588,3 +588,7 @@ engine.js ile tests/site.mjs güncellendi, standart ve AVIF paketleri yenilendi.
 ## P5 · 3B görüntüleyicinin açılış maliyeti
 
 experience.js, engine.js, export.js, service.js, tests/product_models.mjs, tests/product_models.py ve kurulum belgesi güncellendi. 481 Node testi, üç tarayıcı ve Firefox yerel dosya denemesi geçti. İki paket yenilendi. Kalan P5 işi büyük görseller ve aynı modelin farklı kartlarda tekrar kullanımı. Sıradaki adım yinelenen model verisinin çıktıda bir kez saklandığını denetlemek ve boyutunu ölçmek.
+
+## P5 · Aynı sayfadaki ortak 3B veri
+
+engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py güncellendi. 482 Node testi, üç motor ve Firefox dosya modu geçti. Standart ve AVIF paketleri yenilendi. `node ilerleme.mjs HEAD` ile ana listeyi say. Açık kabul kontrolleri MASTER_PLAN.md sonunda. Sırada büyük görseller içeren sayfalarda yinelenen verinin HTML ve yedek boyutlarına etkisini ölçmek, ardından görsel değişimi ve eski yedek uyumluluğunu sınamak var.

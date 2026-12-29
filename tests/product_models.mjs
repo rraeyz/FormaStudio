@@ -43,3 +43,22 @@ test('3B modellerde dış kaynaklar, döngüler ve boyut taşması reddedilir',(
   assert.throws(()=>validateModel('x'.repeat(2800000)));
   assert.throws(()=>validateModel('eski'));
 });
+
+test('Aynı model sayfa başına tek kopya taşır, farklı ve gizli modeller birbirine karışmaz',()=>{
+  const p=fresh(7),rows=p.pages[0].blocks[1].rows;
+  const a=encode(sample),b=encode({...sample,extras:{name:'b'}});
+  rows[0].model3d=rows[1].model3d=a;
+  rows[2].model3d=b;
+  const copy=verifyProject(JSON.parse(JSON.stringify(p)));
+  for(const html of [render(copy,0,true),siteEntries(copy).get('index.html'),sourceEntries(copy).get('index.html')]){
+    assert.equal(html.split(a).length,2);
+    assert.equal(html.split(b).length,2);
+    assert.equal(html.split('data-model="model-data-0"').length,3);
+    assert.equal(html.split('data-model="model-data-1"').length,2);
+  }
+  rows[0].hidden=rows[2].hidden=true;
+  const html=render(p);
+  assert.ok(html.includes(a));
+  assert.ok(!html.includes(b));
+  assert.equal(html.split('data-model="model-data-0"').length,2);
+});

@@ -852,3 +852,7 @@ Düzen değiştirildiğinde stil kuralları otomatik seçilir. Mevcut siteni yen
 ## P5 · 3B görüntüleyicinin açılış maliyeti
 
 3B ürün içeren klasörlü siteyi kopyalarken product-loader.js ve product-view.js dosyalarını birlikte taşı. Görüntüleyici yüklenemezse dosyaları kontrol et ve pencereyi kapatıp yeniden aç.
+
+## P5 · Aynı sayfadaki ortak 3B veri
+
+Aynı modeli farklı ürünlere eklersen her ürün kendi ismiyle açılır. Aynı sayfadaki dosya verisi dışa aktarılırken paylaşılır. Ayrı sayfalar ve düzenlenebilir proje yedekleri kendi kopyalarını saklar.

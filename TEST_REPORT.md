@@ -632,3 +632,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P5 · 3B görüntüleyicinin açılış maliyeti
 
 `node --test test.mjs tests/*.mjs` 481/481 geçti. `tests/product_models.py` HTTP üzerinden Chromium, Firefox ve WebKit’te dört çıktı türünde geçti. Statik ZIP isteği kesilip tekrar açıldı. Firefox yerel dosya denemesi de geçti. Chromium ve WebKit WebGL 2, Firefox basit görünüm kullandı. Chromium 390 ve 1024 piksel görüntüleri docs/model-390.png ve docs/model-1024.png ile birebir eşleşti. Klasörlü pakette ilk 3B betiği 5.428 bayt, ilk açılışa bırakılan betik 640.734 bayt. Boyutlar sıkıştırılmamış UTF-8 değerleridir.
+
+## P5 · Aynı sayfadaki ortak 3B veri
+
+`node --test test.mjs tests/*.mjs` 482/482 geçti. `tests/product_models.py` üç tarayıcıda dört çıktı türüyle ve ayrıca Firefox yerel dosya denemesinde geçti. İki ürün için tek veri düğümü ve farklı pencere başlıkları doğrulandı. [Mobil görünüm](docs/ortak-model.png). 4265ac7 ile karşılaştırmada fresh(7) projesinin üç ürününe aynı glTF örneği verildi. JSON sonuna boşluk eklenerek 1 MiB yapıldı. Sıkıştırılmamış tek HTML 4.866.667 → 2.070.606 bayt, statik index.html 4.221.119 → 1.424.995 bayt. Bu deney indirme süresini ölçmez.

@@ -348,3 +348,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P5 · 3B görüntüleyicinin açılış maliyeti
 
 - [x] Klasörlü paketlerde Three.js betiğini ilk açılışa ertele, tekrar deneme ve çevrimdışı dosya erişimini doğrula.
+
+## P5 · Aynı sayfadaki ortak 3B veri
+
+- [x] Aynı sayfadaki birden fazla üründe ortak 3B dosyasını tek kez sakla.

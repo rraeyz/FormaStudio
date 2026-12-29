@@ -62,10 +62,10 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     upload("vazo.glb",vessel(True))
     frame=page.frame_locator("#preview")
     expect(frame.locator(".view-model")).to_have_count(1)
-    def view(target):
-        target.locator(".view-model").evaluate("button=>button.scrollIntoView({behavior:\"instant\",block:\"center\"})")
+    def view(target,index=0):
+        target.locator(".view-model").nth(index).evaluate("button=>button.scrollIntoView({behavior:\"instant\",block:\"center\"})")
         page.wait_for_timeout(650)
-        target.locator(".view-model").click()
+        target.locator(".view-model").nth(index).click()
         dialog=target.locator(".product-model[open]")
         expect(dialog.locator("input").first).to_be_visible()
         print(dialog.locator("p").inner_text(),flush=True)
@@ -92,6 +92,12 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     page.once("dialog",lambda d:d.accept())
     page.locator(".dash-import input").set_input_files(backup.value.path())
     expect(frame.locator(".view-model")).to_have_count(1)
+    page.evaluate("""()=>change(p=>{
+        const rows=p.pages[0].blocks.find(b=>b.kind==='shop').rows;
+        rows[1].model3d=rows[0].model3d;
+        rows[1].title='İkinci vazo';
+    })""")
+    expect(frame.locator(".view-model")).to_have_count(2)
     click("Dışa aktar ↓")
     root=Path(tmp)
     for action in ["Bu sayfa · HTML indir","Tüm site · ZIP indir","Kaynak paketi · ZIP indir","Sunuculu site · ZIP indir"]:
@@ -113,11 +119,12 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
                     output.goto(proc.stdout.readline().strip())
                 else:
                     output.goto(site+"index.html")
-            expect(output.locator(".view-model")).to_have_count(1)
+            expect(output.locator(".view-model")).to_have_count(2)
+            expect(output.locator('template[id^="model-data-"]')).to_have_count(1)
             assert not requests,requests
             if action.startswith("Tüm site") and site.startswith("http"):
                 output.route("**/product-view.js",lambda route:route.abort(),times=1)
-                output.locator(".view-model").click()
+                output.locator(".view-model").first.click()
                 expect(output.locator(".product-model [role=status]")).to_contain_text("Görüntüleyici yüklenemedi")
                 output.keyboard.press("Escape")
                 expect(output.locator(".product-model[open]")).to_have_count(0)
@@ -141,9 +148,11 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
                     dialog.screenshot(path=f"/tmp/model-{width}.png")
             output.keyboard.press("Escape")
             expect(dialog).to_have_count(0)
-            expect(output.locator(".view-model")).to_be_focused()
+            expect(output.locator(".view-model").first).to_be_focused()
             requests.clear()
-            view(output).get_by_text("Kapat",exact=True).click()
+            second=view(output,1)
+            expect(second.locator("h2")).to_have_text("İkinci vazo")
+            second.get_by_text("Kapat",exact=True).click()
             assert not requests,requests
         finally:
             if proc:

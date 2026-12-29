@@ -179,7 +179,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri | uzak sunucuda yedek yönetimi |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
 | 14 · CMS | Panelde yeni kart ve ayrıntı adresi, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası, zamanlanmış blog, rezervasyon başına kişi sınırı, oda tipi bazında gecelik takip ve bakım | Sektör modüllerinin birlikte regresyonu |
-| 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler, GLB ve glTF ürün modelleri, ilk tıklamada görüntüleyici yükleme | Dokulu modellerin cihaz denemeleri |
+| 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler, GLB ve glTF ürün modelleri, ilk tıklamada görüntüleyici yükleme ve sayfa içinde 3B veri paylaşımı | Dokulu modellerin cihaz denemeleri |
 | 16 · SEO ve erişim | Site haritası, sayfa üst verileri, düzene göre CSS seçimi, örnek Lighthouse ölçümleri | Temsili sunuculu siteler, ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi |
 | 17 · Teslim | HTML, ZIP, Node, Docker ve kurulum yardımcısı | Güncel sürümle temiz kurulumdan kurtarmaya tam deneme, YunoHost ileri aşamada |
 | 18–22 · Kalite ve süreklilik | Otomatik testler, ekran görüntüleri, sürüm kayıtları | Son sürümde tüm tarayıcı ve cihaz matrisinin yeniden çalıştırılması, açık sorunların kapatılması |

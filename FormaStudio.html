@@ -3774,7 +3774,8 @@ function mountModels(doc,native=false,loadViewer){
       try{
         const openView=loadViewer?await loadViewer():createProductView;
         if(disposed||!dialog.open)return;
-        view=await openView(canvas,modelBytes(template.content.textContent));
+        const source=doc.getElementById(template.dataset.model);
+        view=await openView(canvas,modelBytes(source.content.textContent));
         if(disposed||!dialog.open){view.dispose();return;}
         status.textContent=view.mode;
         controls.hidden=false;draw();
@@ -3972,7 +3973,7 @@ function productDetailsHTML(values){
   const rows=list.filter(([,v])=>v).map(([label,v])=>`<dt>${label}</dt><dd>${esc(v)}</dd>`).join('');
   return `<details class="product-info"><summary>Ürün ayrıntıları</summary><dl>${rows}</dl></details>`;
 }
-function renderBlock(b,id,p,articles){
+function renderBlock(b,id,p,articles,modelIds){
   const kind=b.kind,style=styling(b);
   const variants=variantGroups(b);
   const targets=kind==='shop'?relatedTargets(b.rows):new Map();
@@ -3992,7 +3993,11 @@ function renderBlock(b,id,p,articles){
     const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
-    const model=kind==='shop'&&r.model3d?'<template data-model>'+esc(r.model3d)+'</template>':'';
+    let model='';
+    if(kind==='shop'&&r.model3d){
+      if(!modelIds.has(r.model3d))modelIds.set(r.model3d,'model-data-'+modelIds.size);
+      model='<template data-model="'+modelIds.get(r.model3d)+'"></template>';
+    }
     const spin=kind==='shop'&&frames.length?'<template data-spin>'+frames.map(src=>`<img src="${src}" alt="">`).join('')+'</template>':'';
     const group=variants.get(variantGroup(r));
     const destination=linked.has(i)?` id="${anchor(i)}" tabindex="-1"`:'';
@@ -4080,6 +4085,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const edition=opts.composition!=='standard';
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
+  const modelIds=new Map();
   const models=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.model3d));
   const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-loader.js" defer><\/script>':
     '<script>'+productViewerSource()+'<\/script>';
@@ -4552,7 +4558,7 @@ header[data-compact] #site-navigation a:focus-visible{outline:2px solid currentC
 header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
-<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles)).join('')}</main>
+<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,([data,id])=>`<template id="${id}">${esc(data)}</template>`).join('')}</main>
 <footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }
 

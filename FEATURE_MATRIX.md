@@ -326,3 +326,7 @@ Doğrulandı · On düzenin tek HTML ve site klasöründe ana stil seçimi. Orta
 ## P5 · 3B görüntüleyicinin açılış maliyeti
 
 Doğrulandı · İlk isteği erteleme, yeniden açma ve hata sonrası tekrar deneme. Modelin kendi baytları hâlâ sayfaya gömülüdür. Firefox bu ortamda dokusuz basit görünümü kullanır.
+
+## P5 · Aynı sayfadaki ortak 3B veri
+
+Doğrulandı · Tek sayfada ortak model verisi. Farklı modellerin ayrılması ve gizli kartların elenmesi sınandı. Sayfalar arası veya yedek içinde tekilleştirme yok.

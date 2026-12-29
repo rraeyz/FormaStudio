@@ -406,3 +406,7 @@ Etkin olmayan kapak düzenlerine ait ana stil blokları çıktıdan çıkarıld�
 ## P5 · 3B görüntüleyicinin açılış maliyeti
 
 Statik, kaynak ve sunuculu ZIP paketlerinde 3B çizim betiği ziyaretçi modeli ilk kez açtığında yüklenir. Tek HTML ve çevrimdışı editörde gömülü gösterim korunur.
+
+## P5 · Aynı sayfadaki ortak 3B veri
+
+Aynı sayfada tekrarlanan 3B dosyaları çıktıda tek kopyaya indirildi.

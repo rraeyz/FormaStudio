@@ -1133,7 +1133,8 @@ function mountModels(doc,native=false,loadViewer){
       try{
         const openView=loadViewer?await loadViewer():createProductView;
         if(disposed||!dialog.open)return;
-        view=await openView(canvas,modelBytes(template.content.textContent));
+        const source=doc.getElementById(template.dataset.model);
+        view=await openView(canvas,modelBytes(source.content.textContent));
         if(disposed||!dialog.open){view.dispose();return;}
         status.textContent=view.mode;
         controls.hidden=false;draw();

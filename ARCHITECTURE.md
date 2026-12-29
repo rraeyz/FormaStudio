@@ -433,3 +433,7 @@ engine.js oluşturma sırasında etkin kapak düzenini çözüp yalnız gerekti�
 ## P5 · 3B görüntüleyicinin açılış maliyeti
 
 Klasörlü çıktıda product-loader.js, product-view.js adresini kendi yerel betik adresine göre çözer. İlk açılışta ortak bir Promise oluşturur. Başarısız isteğin ardından yeniden denemeye izin verir. Açılış sırasında pencere kapatılmışsa çizim başlatılmaz. Model verisi HTML içinde, Three.js lisansı görüntüleyicide kalır.
+
+## P5 · Aynı sayfadaki ortak 3B veri
+
+engine.js her sayfada görünür ürün modellerini Base64 metnine göre eşler. Her benzersiz model için main içinde bir template üretilir. Kartlar aynı veri kimliğini kullanabilir. Başlık ve pencere denetimleri karta özeldir. Proje şeması ve yedek biçimi değişmedi.
