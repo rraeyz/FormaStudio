@@ -456,3 +456,7 @@ WebKit korumalı önizlemesinde kütüphaneden bölüm bırakma ve menüdeki ba�
 - Yerel depolama yolunda başka bir sekmenin kaydını değiştirmeden önce son çalışma alanı karşılaştırılır.
 - Kayıt uyarısından güncel çalışma alanının JSON yedeği doğrudan indirilebilir.
 - Yedekler panelinde yaklaşık alan kullanımı, düşük alan uyarısı ve desteklenen tarayıcılarda kalıcılık isteği bulunur.
+
+## Seçili kartları birlikte taşıma
+
+Serbest ızgarada seçili kartlar aynı sütun farkıyla taşınabilir. Klavye düğmeleri, kenar yakalama, Esc ile iptal ve tek adımda geri alma desteklenir.

@@ -481,3 +481,7 @@ Alt belgedeki dinleyiciler çalışmadığında `layerInput` önizleme ile sahne
 ## Tarayıcı depolama izni
 
 Çevrimdışı Studio, Yedekler bölümünde destekleniyorsa StorageManager üzerinden adresin tahmini kullanımı ve kalıcılığını sorgular. İzin yalnızca kullanıcı eylemiyle istenir. Eksik API, ret veya hata normal saklama akışını değiştirmez. Ekip modunda bu seçenek yoktur. Kurtarma düğmesi diskteki eski kopyayı okumaz. Bellekteki çalışma alanını normal JSON yedekleyiciye verir.
+
+## Çoklu kart taşıma
+
+Katman seçimi geçicidir. Aynı serbest ızgaradaki doğrudan kartların dış kenarları 12 sütun üzerinde tek kutu gibi hesaplanır. Yakalama hesabına yalnız seçili olmayan kartların sınırları girer. Hareket sırasında yalnızca önizleme stilleri güncellenir. Bırakıldığında her kartın mevcut konumuna aynı fark eklenir ve tek geçmiş kaydı oluşur. Gruplar, farklı bölümler ve kilitli yerleşimler bu taşımanın dışındadır.

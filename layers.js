@@ -9,6 +9,15 @@ function clearLayerState(){
   layerSelection.clear();foldedLayers.clear();layerPage=null;updateLayerView=null;
   paintLayers();
 }
+// Seçimin dış kenarları aynı 12 sütun kuralına uyar. Kart genişlikleri değişmez.
+function selectionBox(items){
+  const boxes=items.map(box);
+  const offset=Math.min(...boxes.map(item=>item.offset));
+  return {offset,span:Math.max(...boxes.map(item=>item.offset+item.span))-offset};
+}
+function shiftCards(block,ids,step){
+  for(const row of block.rows)if(ids.has(row.layerId))row.offset=box(row).offset+step;
+}
 function paintLayers(doc=frame.contentDocument){
   if(!doc)return;
   doc.documentElement.toggleAttribute('data-guides',tab==='layers'&&showGridGuides);
@@ -17,13 +26,20 @@ function paintLayers(doc=frame.contentDocument){
   if(tab!=='layers'||!layerSelection.size)return;
   doc.querySelectorAll('main section').forEach((section,i)=>{
     const block=sheet().blocks[i];
+    const multi=layerSelection.size>1;
+    const selected=multi?[...section.querySelectorAll('.free>.rows>[data-row]')]
+      .filter(node=>layerSelection.has(block?.rows[Number(node.dataset.row)]?.layerId)):[];
+    const movable=multi&&selected.length===layerSelection.size&&
+      selectionBox(selected.map(node=>block.rows[Number(node.dataset.row)])).span<12;
     section.querySelectorAll('[data-row]').forEach(node=>{
       const id=block?.rows[Number(node.dataset.row)]?.layerId;
       if(!layerSelection.has(id))return;
       if(layerSelection.size===1&&(node.hidden||node.closest('.module.tabs')))variantActions.get(node)?.();
       node.setAttribute('data-selected','');
-      if(layerSelection.size!==1||block.placement!=='free'||block.locked||!node.matches('.free>.rows>[data-row]'))return;
-      for(const [mode,title] of [['move','Kartı taşı'],['resize','Genişliği değiştir'],['rotate','Döndür · Shift ile 15° adım']]){
+      if((multi&&!movable)||block.placement!=='free'||block.locked||!node.matches('.free>.rows>[data-row]'))return;
+      const handles=multi?[['move','Seçili kartları birlikte taşı']]:
+        [['move','Kartı taşı'],['resize','Genişliği değiştir'],['rotate','Döndür · Shift ile 15° adım']];
+      for(const [mode,title] of handles){
         const grip=doc.createElement('span');
         grip.dataset.gridGrip=mode;
         grip.title=title;
@@ -583,6 +599,10 @@ function layerInput(doc){
     insertSection(item,index);
   });
   function active(){return !panning&&tab==='layers'&&getComputedStyle(frame).pointerEvents==='none';}
+  listen(stage,'touchstart',event=>{
+    if(active()&&event.touches.length===1&&point(event.touches[0]).target?.closest('[data-grid-grip]'))
+      event.preventDefault();
+  });
   listen(stage,'wheel',event=>{
     if(!active()||event.ctrlKey||!point(event).target)return;
     const unit=event.deltaMode===1?16:event.deltaMode===2?win.innerHeight:1;
@@ -654,12 +674,15 @@ function canvasGridDrag(doc,event){
       }
     };
   }
-  const start=box(row),edges=new Set();
+  const ids=new Set(layerSelection),items=[],edges=new Set();
   for(const sibling of grid.children){
-    if(sibling===card||!sibling.hasAttribute('data-row'))continue;
-    const pos=box(block.rows[Number(sibling.dataset.row)]);
-    edges.add(pos.offset);edges.add(pos.offset+pos.span);
+    if(!sibling.hasAttribute('data-row'))continue;
+    const item=block.rows[Number(sibling.dataset.row)],pos=box(item);
+    if(ids.has(item.layerId))items.push({node:sibling,...pos});
+    else{edges.add(pos.offset);edges.add(pos.offset+pos.span);}
   }
+  if(items.length!==ids.size)return;
+  const start=selectionBox(items);
   const bounds=grid.getBoundingClientRect();
   const gap=bounds.width*.015,unit=(bounds.width+gap)/12;
   const resizing=grip.dataset.gridGrip==='resize';
@@ -670,12 +693,14 @@ function canvasGridDrag(doc,event){
   doc.body.append(marker);
   let result=start;
   function paint({offset,span}){
-    card.style.setProperty('--x',offset+1);
-    card.style.setProperty('--w',span);
+    for(const item of items){
+      item.node.style.setProperty('--x',item.offset+offset-start.offset+1);
+      item.node.style.setProperty('--w',resizing?span:item.span);
+    }
   }
   return {
     move(e){
-      result=snapGridBox(row,(e.pageX-event.pageX)/unit,resizing,e.altKey?[]:edges);
+      result=snapGridBox(start,(e.pageX-event.pageX)/unit,resizing,e.altKey?[]:edges);
       paint(result);
       marker.hidden=result.guide===null;
       if(!marker.hidden){
@@ -688,8 +713,8 @@ function canvasGridDrag(doc,event){
       marker.remove();paint(start);
       if(!commit||result.offset===start.offset&&result.span===start.span||sheet().blocks[index]!==block)return;
       change((p,q)=>{
-        const item=q.blocks[index].rows.find(r=>r.layerId===row.layerId);
-        item.offset=result.offset;item.span=result.span;
+        shiftCards(q.blocks[index],ids,result.offset-start.offset);
+        if(resizing)q.blocks[index].rows.find(r=>r.layerId===row.layerId).span=result.span;
       });
     }
   };
@@ -721,7 +746,7 @@ function attachLayerMarquee(doc){
     skipClick=false;
     const target=event.target;
     if(event.capture&&event.button===2)return openActions(event);
-    if(drag||tab!=='layers'||event.button!==0||!event.isPrimary||event.pointerType==='touch')return;
+    if(drag||tab!=='layers'||event.button!==0||!event.isPrimary)return;
     if(target.closest('[data-grid-grip]')){
       const grid=canvasGridDrag(doc,event);
       if(!grid)return;
@@ -732,7 +757,7 @@ function attachLayerMarquee(doc){
       drag={pointerId:event.pointerId,target:capture,grid};
       return;
     }
-    if(!target.closest('main .module')||target.closest('[data-row],[data-edit],a,button,input,textarea,select,summary,[contenteditable],dialog'))return;
+    if(event.pointerType==='touch'||!target.closest('main .module')||target.closest('[data-row],[data-edit],a,button,input,textarea,select,summary,[contenteditable],dialog'))return;
     const items=[];
     doc.querySelectorAll('main section').forEach((section,i)=>{
       const block=sheet().blocks[i];
@@ -837,6 +862,24 @@ function gridInspector(page){
       }
     }
     if(block.placement==='free'){
+      if(rows.length>1&&!block.locked){
+        const area=selectionBox(rows);
+        const arrows=group();
+        for(const step of [-1,1]){
+          const label=step<0?'Seçimi sola taşı':'Seçimi sağa taşı';
+          const action=button(label,()=>{
+            change((p,q)=>shiftCards(q.blocks.find(b=>b.layerId===block.layerId),layerSelection,step));
+            const next=panel.querySelector('.grid-tools details');
+            next.open=true;
+            (next.querySelector('[data-step="'+step+'"]:enabled')||next.querySelector('[data-step]:enabled'))?.focus({preventScroll:true});
+          });
+          action.dataset.step=step;
+          action.disabled=area.offset+step<0||area.offset+area.span+step>12;
+          arrows.append(action);
+        }
+        settings.append(el('p',area.span===12?'Seçim 12 sütunun tamamına yayılıyor. Hareket için seçimi daralt.':
+          'Seçili kartları sol üst tutamaçtan birlikte taşı veya düğmelerle bir sütun kaydır. Aralıkları korunur.'),arrows);
+      }
       if(rows.length===1&&!block.locked)settings.append(
         el('p','Geniş ekranda kartın sol üstünden taşı, sağ üstünden genişlet. Alt ile yakalamayı kapat, Esc ile vazgeç.'),
         positionBoard(rows[0],block.rows.indexOf(rows[0]),patch=>{

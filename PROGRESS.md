@@ -638,3 +638,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 - `editor.js`, `dashboard.js`, `studio.css` ile localStorage çakışma denetimi, izin ve kota paneli, uyarıdan doğrudan yedek alma eklendi. Okunamayan dosya ve geçersiz JSON ayrı bildirilir. Proje şeması değişmedi.
 - `tests/storage.py`, `tests/touch_recovery.py` ve `tests/local_conflict.py` otomasyona eklendi. Üç motorda denendi. WebKit ağ engelleme yönteminin ayrıntısı TEST_REPORT içinde. `node --test test.mjs tests/*.mjs` 494/494 geçti. Taşınabilir sürümler `node avif/build.mjs` ve `python3 avif/package.py` ile yenilendi.
 - Sıradaki iş genel tarayıcı matrisini tamamlamak. Chromium katalog denetimi geçti. Firefox ve WebKit için altı dakikalık yerel süreç süresi doldu. `FORMA_BROWSER=firefox python tests/catalog.py` ve WebKit karşılığını süre sınırı olmadan yeniden çalıştır. Geçici ortamda /tmp/qa-{ch,ff,wk}/results ve /tmp/regress-{ff,wk}catalog/results dosyalarını kontrol et. Yerel koşucu dosyaları yoksa .github/workflows/test.yml adımlarını temel al. Fiziksel denemeler CIHAZ_KONTROLU.md içinde açık.
+
+## Seçili kartları birlikte taşıma
+
+`layers.js`, `editor.js`, `tests/canvas.py` ve `tests/editor.mjs` ile çoklu kart hareketi tamamlandı. Mevcut konum alanları kullanılıyor. Yeni şema gerekmedi. İki paket yenilendi. Sonraki adım proje yıldızı, kapatma, galeri okları ve vitrin favori simgeleri için otomatik erişilebilirlik taramasının inceleme istediği öğeleri düzeltmek. Genel tarama devam ediyor.

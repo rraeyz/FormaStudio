@@ -900,3 +900,11 @@ WebKit’te bölüm adını kütüphaneden önizlemeye sürükle. Çizgi belirdi
 Tarayıcı destekliyorsa **Kalıcı depolama iste** seçeneğini kullanabilirsin. Kararı tarayıcı verir. İzin, alan daraldığında otomatik temizlemeye karşı koruma sağlar. Elle silmeye veya cihaz kaybına karşı düzenli olarak ayrı bir JSON yedeği sakla.
 
 Kayıt başarısız olduysa sekmeyi kapatmadan **Projeler → Tüm projeleri indir · JSON** düğmesine dokun. Dosya kaydedilemeyen güncel çalışmayı ve özel notlarını da içerir. İndirmeyi doğrula. Yer açtıktan sonra **Kaydı tekrar dene** düğmesini kullan. Başka sekmeyle çakışma varsa önce yedek al, güncel sürümü yeniden aç ve gerekirse yedeği içe aktar.
+
+## Kartları aralıklarını koruyarak taşıma
+
+**Bölümler → Katmanları aç** ekranında aynı serbest ızgaranın iki veya daha fazla kartını seç. **Izgarada hizala** altında **Seçimi sola taşı** veya **Seçimi sağa taşı** düğmesiyle kartları birer sütun kaydır. Seçim 12 sütunun tamamını kapsıyorsa önce bir kartı seçimden çıkar.
+
+680 pikselden geniş önizlemede seçili kartın sol üst tutamacını sürükleyebilirsin. Komşu kenarlara yakalama seçimin dış sınırlarını kullanır. Alt tuşuyla yakalamayı kapatabilir, Esc ile hareketi iptal edebilirsin. Tek bir geri alma tüm seçimi eski konumuna getirir. Dar ekranda görünüm tek sütun kalır.
+
+İç içe gruplar kendi yerleşimini kullanır. Bu hareket serbest ızgaranın doğrudan altındaki kartlar içindir.

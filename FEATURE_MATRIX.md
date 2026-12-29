@@ -8,15 +8,15 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | JSON yedeği | Çalışıyor ve doğrulandı | Çalışma alanı mevcut projelere eklenir. Tarih ve arşiv korunur |
 | Sürüm geçmişi ve geri alma | Çalışıyor ve doğrulandı | Adlandırılmış sürümü geri yükleme ve geri alma Node testinde |
 | Taşınabilir HTML | Kısmen çalışıyor | Firefox doğrudan dosya açılışı geçti. Yönetilen Chromium doğrudan dosyayı engelliyor |
-| Görsel düzenleme | Kısmen çalışıyor | Serbest kartlar üç motorda fareyle taşındı. Bölüm sürükleme WebKit üzerinde doğrulanmadı |
-| İç içe yerleşim ve çoklu seçim | Kısmen çalışıyor | Grid ve Flexbox grupları ve kart seçimi geçti. Tuvalde grup taşıma eksik |
-| Tasarım alternatifleri | Kısmen çalışıyor | 24 × 3 çıktı genişlik kontrolünde. Sektör bazında görsel çeşitlilik onayı yok |
+| Görsel düzenleme | Kısmen çalışıyor | Serbest kartlar üç motorda fareyle taşındı. Bölüm bırakma WebKit ve Firefox üzerinde sentetik sürükleme ile geçti |
+| İç içe yerleşim ve çoklu seçim | Kısmen çalışıyor | Grid ve Flexbox grupları ve kart seçimi geçti. Serbest ızgarada çoklu taşıma var. İç içe yerleşim grupları ayrı düzenlenir |
+| Tasarım alternatifleri | Kısmen çalışıyor | 24 × 3 çıktı genişlik kontrolünde. 72 tam sayfa iki genişlikte küçük görsellerle incelendi |
 | HTML, ZIP, kaynak ve sunucu çıktısı | Çalışıyor ve doğrulandı | Chromium ve Firefox HTTP akışı, Node sunucusunda örnek sipariş ve mesaj |
-| Ekip erişimi | Kısmen çalışıyor | Yönetici, editör ve okuyucu, alan ayrımı ve revizyon testleri geçiyor. Daha ayrıntılı roller eksik |
+| Ekip erişimi | Kısmen çalışıyor | Yönetici, tasarımcı, editör, taslak yazarı, içerik yöneticisi, müşteri ve okuyucu rolleri ile proje bazlı yetki testleri geçti |
 | İşletme yönetimi ve ticaret | Kısmen çalışıyor | Hizmete bağlı panel, sayfalama, SQLite durum geçmişi, stok ve talep işlemleri doğrulandı. Tam CMS eksik |
 | Gerçek ödeme | Test edilmedi | Yalnızca yerel simülasyon |
 | Müşteri oturumu ve hesap kurtarma | Çalışıyor ve doğrulandı | Sunuculu mağazada yerel posta ile doğrulama ve kurtarma üç motorda geçti |
-| Bağımsız medya arşivi ve yayın takvimi | Kısmen çalışıyor | Yerel arşiv doğrulandı. Zamanlı yayın eksik |
+| Bağımsız medya arşivi ve yayın takvimi | Kısmen çalışıyor | Yerel arşiv ve kurulu blogda zamanlı yayın doğrulandı. Tüm sayfa türlerinde zamanlama yok |
 | WCAG ve performans hedefleri | Kısmen çalışıyor | Altı yerel statik sitede Lighthouse mobil 93–100. WCAG elle incelemesi açık |
 | Docker | Çalışıyor ve doğrulandı | Studio ve üretilen mağaza yeni birimlerle başlatıldı. İki hizmet de HTTP yanıtı verdi |
 | Yerel kurtarma | Çalışıyor ve doğrulandı | Üç motorda geçici oturum, ham veri ve sağlam kopya |
@@ -33,7 +33,7 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Katman panosu | Çalışıyor | Aynı sayfadaki uyumlu bölümlerde kesme, kopyalama, yapıştırma ve geri alma üç motorda geçti |
 | Kart biçimi | Çalışıyor ve doğrulandı | Ortak, tablet ve telefon değerleri, çoklu düzenleme, geri alma ve bağımsız HTML ölçümü |
 | İç içe düzen | Çalışıyor ve doğrulandı | Mağaza dışındaki içerik kartlarında Grid ve Flexbox, bağımsız HTML, üç motor |
-| Seçim dikdörtgeni | Kısmen çalışıyor | Chromium ve Firefox geçti. WebKit'te panel kullanılıyor |
+| Seçim dikdörtgeni | Çalışıyor ve doğrulandı | Üç motorda Shift ile ekleme, Escape ile iptal ve önizleme. WebKit’te sahne üzerinden seçim |
 | Serbest ızgara | Çalışıyor ve doğrulandı | Yatay hizalama, aralıkları dağıtma ve editöre özel kılavuzlar |
 | Üyelik duraklatma | Çalışıyor ve doğrulandı | Hesap ve ekip anahtarları için alan bazında erişim kesme ve açma |
 | Studio müşterisi | Çalışıyor ve doğrulandı | Tek sürüm, yerel kopya, özel alanların çıkarılması ve yöneticinin sürüm değiştirmesi |
@@ -43,13 +43,13 @@ Durumlar yalnızca belirtilen kapsam için geçerlidir. Bir kontrolün geçmesi 
 | Kayıtlı biçimler | Çalışıyor ve doğrulandı | Üç motorda kaydetme, çoklu uygulama, silme ve geri alma |
 | Kenar yakalama | Çalışıyor ve doğrulandı | Bölüm panelindeki serbest ızgara çubuğunda fareyle taşıma ve genişlik ayarı |
 | Fotoğrafçılık | Çalışıyor ve doğrulandı | Üç farklı sayfa yapısı ve klavyeli galeri üç motorda bağımsız HTML ile geçti |
-| Konaklama | Kısmen çalışıyor | Üç başlangıç, tarih ve konuk sayısıyla taslak oluşturma geçti. Canlı müsaitlik ve oda ayırma eksik |
+| Konaklama | Kısmen çalışıyor | Üç başlangıç, tarih ve konuk sayısıyla taslak oluşturma geçti. Sunuculu pakette oda tipine göre gecelik kapasite, onay, iptal ve bakım engeli doğrulandı. Harici kanal bağlantısı yok |
 | Klinik başlangıçları | Çalışıyor ve doğrulandı | Üç sunuculu ZIP, uygun saat, talep, onay, takip, takvim ve iptal |
 | Randevu taşıma | Çalışıyor ve doğrulandı | Kapasite, önceki süre, eşzamanlı güncelleme, takip ve takvim |
 
 - Restoran rezervasyonu çalışıyor ve doğrulandı. Toplam koltuk kontrolü var. Masa yerleşimi ve numara ataması yok.
 
-- Altı ek sektörde 18 başlangıç ve bağımsız HTML çıktısı doğrulandı. Emlak ilanları statik, SaaS içerikleri örnek ürün tanıtımıdır.
+- Altı ek sektörde 18 başlangıç ve bağımsız HTML çıktısı doğrulandı. Sunuculu emlak ilanları panelde düzenlenebilir. SaaS içerikleri örnek ürün tanıtımıdır.
 
 - Bileşen arama, filtreleme, eklemeden önce statik önizleme, ekleme ve geri alma üç motorda doğrulandı.
 
@@ -374,3 +374,7 @@ Kütüphaneden bölüm ekleme ve menüden proje sayfası açma WebKit üzerinde 
 ## Cihazda saklama
 
 Yerel saklama izni ve iki sekme çakışması üç motorda doğrulandı. İzin sonuçları ve düşük alan uyarısı benzetildi. Kayıt reddinden sonra bellekten kurtarma ve farklı profilde yeniden açma dokunma benzetimiyle geçti. Cihaz kotası, kullanıcının tarayıcıyı kapatması ve fiziksel ekran okuyucu davranışı açık.
+
+## Seçili kartları birlikte taşıma
+
+Serbest ızgaradaki aynı bölüme ait doğrudan kartlar birlikte taşınır. Fare ve klavye üç motorda, dokunma benzetimi Chromium’da doğrulandı. İç içe kapsayıcının kendisini sürükleme bu kapsamda değil.

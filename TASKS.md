@@ -396,3 +396,7 @@ WebKit önizlemesinde bölüm ekleme ve sayfa geçişi düzeltildi. Genel taray�
 ## Yerel veri koruması
 
 Yerel depolamada çakışma uyarısı, uyarıdan doğrudan yedek indirme ve tarayıcı saklama izni eklendi. Fiziksel telefon, sınırlı depolama ve ekran okuyucu kabul adımları [cihaz kontrolünde](CIHAZ_KONTROLU.md) açık.
+
+## Seçili kartları birlikte taşıma
+
+Birden fazla kartı yatay kaydırma ve dışa aktarma geçti. Dokunmatik donanım testi açık.

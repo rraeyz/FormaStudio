@@ -697,3 +697,7 @@ WebKit `tests/browser.py` ilk denemede hizmet kartlarını hedef bölüme bırak
 - `tests/storage.py` üç motorda tarayıcı bilgisini ve benzetilmiş izin, ret, hata, API yokluğu ve %95 kullanım durumlarını sınadı. Arayüz 320, 390, 768 ve 1440 pikselde taşmadı. [Örnek uyarı](docs/depolama-uyarisi.png) test verisiyle oluşturuldu.
 - `tests/touch_recovery.py` dokunma olayları ve benzetilmiş kota hatasıyla 390 pikselden 320 piksellik ayrı bir profile geri yüklemeyi sınar. [Kurtarma ekranı](docs/dokunmatik-kurtarma.png). Chromium ve Firefox çevrimdışı tarayıcı modunda geçti. WebKit’in çevrimdışı modu yerel Blob okumalarını da engelledi. HTTP ve HTTPS istekleri engellenerek tekrarlandığında WebKit’te de geçti. Ayrı telefonda doğrulama yapılmadı.
 - `tests/browser.py` son sürükleme düzeltmesinden sonra üç motorda geçti. WebKit ve Firefox için sürükleme olayları programla gönderildi. Fiziksel cihaz kabul ölçütleri [CIHAZ_KONTROLU.md](CIHAZ_KONTROLU.md) içinde.
+
+## Seçili kartları birlikte taşıma
+
+`tests/canvas.py` Chromium, Firefox ve WebKit üzerinde iki kartı birlikte taşıma, sınır, kenar yakalama, Esc, klavye odağı, geri alma, kalıcı kayıt ve HTML dışa aktarımını geçti. [Önizleme](docs/kart-secimi.png). Chromium dokunma olayı benzetimi de geçti. `node --test test.mjs tests/*.mjs` 494/494 geçti. Ardından 63 hareketi sınayan ek birim testiyle `node --test tests/editor.mjs` 7/7 geçti.

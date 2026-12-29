@@ -163,3 +163,27 @@ test('Custom pages preserve free names, reserved paths, and distinct addresses',
   assert.equal(pages[1].title,pages[1].name);
   assert.deepEqual(pages[1].blocks.map(b=>b.kind),['intro','contact']);
 });
+
+test('Birlikte taşınan kartların aralıkları, genişlikleri ve ızgara sınırları korunur',()=>{
+  const {selectionBox,shiftCards,snapGridBox}=runInNewContext(
+    ['presets','model','layers'].map(name=>readFileSync(name+'.js','utf8')).join('\n;')+
+    '\n;({selectionBox,shiftCards,snapGridBox})',{URL,atob,TextDecoder});
+  for(let offset=0;offset<9;offset++){
+    const selected=[{layerId:'a',offset,span:1},{layerId:'b',offset:offset+2,span:2}];
+    const area=selectionBox(selected);
+    assert.equal(area.offset,offset);
+    assert.equal(area.span,4);
+    for(const delta of [-14,-2.4,-1,0,1,3.3,15]){
+      const result=snapGridBox(area,delta,false,new Set([0,4,7,12]));
+      const untouched={layerId:'c',offset:4,span:2};
+      const block={rows:structuredClone([...selected,untouched])};
+      shiftCards(block,new Set(['a','b']),result.offset-area.offset);
+      const [a,b,c]=block.rows;
+      assert.ok(a.offset>=0&&b.offset+b.span<=12);
+      assert.equal(b.offset-a.offset,2);
+      assert.equal(a.span,1);
+      assert.equal(b.span,2);
+      assert.deepEqual(c,untouched);
+    }
+  }
+});

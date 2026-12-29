@@ -1619,7 +1619,7 @@ function attachPreviewEditor(doc){
       .free>.rows>[data-selected]{position:relative}
       [data-grid-grip]{display:grid;place-items:center;position:absolute;top:2px;z-index:20;
         width:26px;height:26px;background:#065e52;color:white;border:1px solid white;
-        border-radius:5px;font:600 17px/1 system-ui;cursor:ew-resize;user-select:none}
+        border-radius:5px;font:600 17px/1 system-ui;cursor:ew-resize;user-select:none;touch-action:none}
       [data-grid-grip=move]{left:2px;cursor:grab}
       [data-grid-grip=resize]{right:2px}
       [data-grid-grip=rotate]{left:50%;transform:translateX(-50%);cursor:crosshair;border-radius:50%}
