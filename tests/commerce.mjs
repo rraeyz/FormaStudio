@@ -1306,3 +1306,86 @@ test('Oda tipi kimliği proje ve SQLite geçişinde kapasiteyi ayırır, geçmi�
     assert.equal(reopened.check(base).remaining,0);
   }finally{db.close();}
 });
+
+test('Koleksiyon yayını oda, masa ve klinik kapasitesini değiştirmez, takvim ve özel alanlar ayrılır',async t=>{
+  const {stayProject,clinicProject,diningProject}=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
+    '\n;({stayProject,clinicProject,diningProject})',{URL,TextEncoder,Blob,atob,structuredClone});
+  const date=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+  const day=date(4),origin='https://shop.example';
+  for(const [project,kind,title] of [
+    [{...stayProject('coast'),lodging:true,rooms:1,roomSize:2},'story','Kıyı odası'],
+    [clinicProject('dental'),'features','İlk muayene'],
+    [diningProject('garden'),'menu','Fesleğenli börek'],
+    [{...fresh(0),book:true},'schedule','Yıldız atölyesi']
+  ])await t.test(project.sector,async t=>{
+    const p=verifyProject({...project,url:origin+'/',closed:[],capacity:2,partyLimit:2});
+    const b=p.pages[0].blocks.find(section=>section.kind===kind);
+    b.recordFields=[{id:'f1',type:'date',label:'Tarih',visible:true},{id:'f2',type:'text',label:'İç not',visible:false}];
+    b.rows[0].recordValues={f2:'Sadece işletme'};
+    const {admin,url}=await launch(t,p);
+    const get=path=>fetch(url+path);
+    const post=(path,data)=>fetch(url+path,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const slots=async()=> (await get('/api/slots?day='+day+'&guests=2')).json();
+    const rooms=async()=> (await (await get('/api/rooms?arrival='+day+'&departure='+date(6)+'&guests=2')).json()).remaining;
+    const slot=p.lodging?null:(await slots())[0];
+    if(p.lodging)assert.equal(await rooms(),1);
+    else assert.ok(slot);
+    const email='konuk@example.test';
+    const booking=p.lodging?{kind:'lodging',arrival:day,departure:date(6),guests:2}:{kind:'book',slot,...(p.tables?{guests:2}:{})};
+    const reserve=()=>post('/api/requests',{...booking,email,name:'Ekin'});
+    const {createdRecord:id}=await (await admin({command:'record-create',id:b.layerId,title})).json();
+    assert.ok(id);
+    const publish=revision=>admin({command:'record',id,title,tag:'Yeni',body:'Açıklama',recordBody:'Ayrıntı metni',values:{f1:day},published:revision===0,revision});
+    const [saved,request]=await Promise.all([publish(0),reserve()]);
+    assert.equal(saved.status,200);
+    assert.equal(request.status,201);
+    const {ref}=await request.json();
+    const detail='/kart.'+id+'.html';
+    for(const path of ['/',detail]){
+      const html=await (await get(path)).text();
+      assert.ok(html.includes(title)&&html.includes(day),path);
+      assert.doesNotMatch(html,/Sadece işletme|konuk@example/);
+    }
+    assert.equal((await admin({command:'confirm',id:ref})).status,200);
+    const track=await (await post('/api/track',{ref,email})).json();
+    if(!p.lodging)assert.match(track.calendar,/BEGIN:VCALENDAR/);
+    if(p.tables||p.lodging)assert.equal((await reserve()).status,409);
+    assert.equal((await publish(1)).status,200);
+    assert.equal((await get(detail)).status,404);
+    if(p.lodging)assert.equal(await rooms(),0);
+    if(p.tables)assert.ok(!(await slots()).includes(slot));
+    assert.equal((await admin({command:'cancel',id:ref})).status,200);
+    if(p.lodging)assert.equal(await rooms(),1);
+    else assert.ok((await slots()).includes(slot));
+  });
+});
+
+test('Portfolyo görseli kart ve ayrıntıda korunur, bağlı görsel taslakta da silinemez',async t=>{
+  const p=verifyProject({...fresh(3),url:'https://shop.example/',inbox:true});
+  const b=p.pages[0].blocks[1];
+  assert.equal(b.kind,'portfolio');
+  b.recordFields=[{id:'f1',type:'text',label:'Proje',visible:true}];
+  const {admin,url}=await launch(t,p);
+  const upload=await fetch(url+'/api/admin?upload=1',{method:'POST',
+    headers:{origin:p.url.slice(0,-1),authorization:'Bearer '+'only-for-fixtures-'.repeat(3),'Content-Type':'application/json'},
+    body:JSON.stringify({command:'upload',name:'Kıyı',width:1,height:1,pixels:'AAAB/w=='})});
+  const {path:image}=(await upload.json()).media.find(item=>item.name==='Kıyı');
+  const {createdRecord:id}=await (await admin({command:'record-create',id:b.layerId,title:'İskele'})).json();
+  const edit={command:'record',id,revision:0,title:'İskele',tag:'Yaz',body:'Sahil',recordBody:'Gezi',
+    values:{f1:'Kıyı'},published:true,image,alt:'Vapur ve <iskele>'};
+  for(const patch of [{image:'yok.png'},{alt:' '},{alt:'a'.repeat(301)}])
+    assert.equal((await admin({...edit,...patch})).status,422);
+  assert.equal((await admin(edit)).status,200);
+  for(const path of ['/','/kart.'+id+'.html']){
+    const html=await (await fetch(url+path)).text();
+    assert.ok(html.includes('src="'+image+'" alt="Vapur ve &lt;iskele&gt;"'));
+    if(path==='/')assert.ok(html.includes('data-row="'+id+'"'));
+    else assert.ok(html.includes('property="og:image" content="'+p.url+image+'"'));
+  }
+  const remove=()=>admin({command:'remove-media',id:image});
+  assert.equal((await remove()).status,409);
+  assert.equal((await admin({...edit,published:false,revision:1})).status,200);
+  assert.equal((await remove()).status,409);
+  assert.equal((await admin({...edit,image:'',revision:2})).status,200);
+  assert.equal((await remove()).status,200);
+});

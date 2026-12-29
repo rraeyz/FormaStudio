@@ -418,3 +418,7 @@ Projeler, arşiv, şablonlar, sürümler ve medya arasında tekrarlanan görsell
 ## P4 · E-posta onaylı bülten
 
 Sunuculu sitelere isteğe bağlı bülten onayı, listede arama, JSON indirme ve abonelik kaldırma eklendi. Mevcut mesaj talepleri korunur.
+
+## P4 · Görselli koleksiyonlar ve sektör testleri
+
+Site panelindeki yeni koleksiyon kartlarına medya seçimi ve alternatif metin eklendi. Kart görseli ayrıntı sayfasında ve paylaşım önizlemesinde de kullanılıyor.

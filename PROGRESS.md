@@ -600,3 +600,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## P4 · E-posta onaylı bülten
 
 `service.js`, `mail.js`, `experience.js`, `tests/newsletter.py`, `tests/subscribers.mjs` ve iki paket güncellendi. 486 Node testi ve üç tarayıcıda dokuz genişlik geçti. Posta isteğe bağlıdır. Liste 50 satırlık gruplarla çizilir, veri sunucudan topluca gelir. Sonraki adım sektör sitelerinde koleksiyon yayını sırasında rezervasyon ve kapasite regresyonu.
+
+## P4 · Görselli koleksiyonlar ve sektör testleri
+
+`service.js`, `tests/commerce.mjs`, `tests/site_records.py` ve iki paket güncellendi. Node 492/492, üç motorda kart yayını ve yeniden açma geçti. Sunucu tabanlı koleksiyonlar ve sektör modülleri maddesi kapatıldı. Görsel seçimi panelde oluşturulan kartlar için geçerli. Sırada sekme, bülten ve ayrıntı düğmelerini duyarlı biçim denetçisine bağlama var.

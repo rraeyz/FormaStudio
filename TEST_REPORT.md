@@ -644,3 +644,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P4 · E-posta onaylı bülten
 
 `node --test test.mjs tests/*.mjs` 486/486 geçti. `tests/newsletter.py` Chromium, Firefox ve WebKit üzerinde geçti. 52 kayıtla sayfalama ve kapalı konuyu dışarıda bırakma, işletme görevlisi için 403, onaydan sonra sunucuyu yeniden başlatma ve tek kullanımlık bağlantı kontrol edildi. Firefox için testte URL bekleme yöntemi düzeltildi. [390 px](docs/aboneler-390.png) ve [1280 px](docs/aboneler-1280.png) incelendi. Yalnız yerel posta kullanıldı.
+
+## P4 · Görselli koleksiyonlar ve sektör testleri
+
+`node --test test.mjs tests/*.mjs` 492/492 geçti. `tests/commerce.mjs` dört sektörde eşzamanlı yayın ve rezervasyon, portfolyoda yükleme, taslak, silme ve paylaşım görselini kapsıyor. `tests/site_records.py` Chromium, Firefox ve WebKit üzerinde dokuz genişlikte geçti. [Kart](docs/koleksiyon-gorsel.png) ve [ayrıntı](docs/koleksiyon-ayrinti.png) incelendi.

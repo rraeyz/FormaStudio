@@ -5376,26 +5376,28 @@ function roomCalendar(db,config){
   return {check,calendar,maintain,get,save};
 }
 
-function siteRecords(db,rows,style){
+function siteRecords(db,rows,style,library){
   db.exec('CREATE TABLE IF NOT EXISTS site_records(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,changes TEXT NOT NULL)');
   const base=new Map(rows.map(row=>[row.id,row]));
   const read=db.prepare('SELECT revision,changes FROM site_records WHERE id=?');
   const write=db.prepare('INSERT INTO site_records VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,changes=excluded.changes');
   db.exec('CREATE TABLE IF NOT EXISTS site_schemas(collection TEXT PRIMARY KEY,revision INTEGER NOT NULL,fields TEXT NOT NULL)');
   db.exec("CREATE TABLE IF NOT EXISTS site_cards(id INTEGER PRIMARY KEY,collection TEXT NOT NULL,title TEXT NOT NULL,tag TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',published INTEGER NOT NULL DEFAULT 0)");
-  if(!db.prepare('PRAGMA table_info(site_cards)').all().some(col=>col.name==='recordBody'))
-    db.exec("ALTER TABLE site_cards ADD COLUMN recordBody TEXT NOT NULL DEFAULT ''");
+  const columns=new Set(db.prepare('PRAGMA table_info(site_cards)').all().map(col=>col.name));
+  for(const name of ['recordBody','image','alt'])if(!columns.has(name))
+    db.exec("ALTER TABLE site_cards ADD COLUMN "+name+" TEXT NOT NULL DEFAULT ''");
   const hosts=new Map(rows.map(row=>[row.collection,row]));
   const cards=db.prepare('SELECT * FROM site_cards ORDER BY id');
   const find=db.prepare('SELECT * FROM site_cards WHERE id=?');
   const insert=db.prepare('INSERT INTO site_cards(collection,title) VALUES(?,?)');
-  const edit=db.prepare('UPDATE site_cards SET title=?,tag=?,body=?,recordBody=?,published=? WHERE id=?');
+  const edit=db.prepare('UPDATE site_cards SET title=?,tag=?,body=?,recordBody=?,image=?,alt=?,published=? WHERE id=?');
   const supported=row=>!['tabs','modal','drawer','newsletter'].includes(row.kind);
   function asRow(card){
     const host=hosts.get(card?.collection);
     if(!host||!supported(host))return null;
     const {collection,kind,section,back}=host;
-    return {...card,id:'d'+card.id,created:true,collection,kind,section,back,detail:card.recordBody?'kart.d'+card.id+'.html':'',fields:host.fields.map(f=>({...f,value:''}))};
+    const image=card.image&&library?.known(card.image)?card.image:'';
+    return {...card,image,id:'d'+card.id,created:true,collection,kind,section,back,detail:card.recordBody?'kart.d'+card.id+'.html':'',fields:host.fields.map(f=>({...f,value:''}))};
   }
   function create({id,title}){
     const host=hosts.get(id);
@@ -5463,7 +5465,10 @@ function siteRecords(db,rows,style){
       const {title,tag,body,published,recordBody=row.recordBody}=payload;
       if(reset||typeof title!=='string'||!title.trim()||title.length>160||typeof tag!=='string'||tag.length>120||
         typeof recordBody!=='string'||recordBody.length>20000||typeof body!=='string'||body.length>2000||typeof published!=='boolean')return [422,{error:'Başlığı ve kart bilgilerini kontrol et.'}];
-      edit.run(title.trim(),tag.trim(),body.trim(),recordBody.trim(),Number(published),id.slice(1));
+      const {image=row.image,alt=row.alt}=payload;
+      if(typeof image!=='string'||typeof alt!=='string'||alt.length>300||image&&(!library.known(image)||!alt.trim()))
+        return [422,{error:'Kütüphaneden bir görsel seç ve alternatif metin gir.'}];
+      edit.run(title.trim(),tag.trim(),body.trim(),recordBody.trim(),image,image?alt.trim():'',Number(published),id.slice(1));
     }
     write.run(id,revision+1,JSON.stringify(changes));
   }
@@ -5475,7 +5480,7 @@ function siteRecords(db,rows,style){
     if(!match)return null;
     const row=asRow(find.get(match[1]));
     if(!row?.published||row.detail!==path)return null;
-    return articleDocument(style,{row,path,section:row.section,back:row.back,record:true,facts:visibleFields(row)});
+    return articleDocument(style,{row,path,section:row.section,back:row.back,record:true,facts:visibleFields(row)},row.image);
   }
   const links=db.prepare("SELECT id,collection FROM site_cards WHERE published=1 AND recordBody<>'' ORDER BY id");
   function sitemap(content){
@@ -5486,17 +5491,21 @@ function siteRecords(db,rows,style){
   }
   function cardHTML(row){
     const title=esc(row.title),tag=esc(row.tag),body=esc(row.body);
+    const image=row.image?'<img src="'+esc(row.image)+'" alt="'+esc(row.alt)+'" loading="lazy" decoding="async">':'';
     const data=facts(row)+(row.detail?'<a class="record-more" href="'+row.detail+'" aria-label="'+title+' ayrıntıları">Ayrıntıları incele →</a>':'');
     const head='<h3>'+title+'</h3><p>'+body+'</p>'+data;
     const small='<small>'+tag+'</small>';
-    switch(row.kind){
-      case 'faq':case 'courses':return '<details><summary>'+small+' '+title+'</summary><p>'+body+'</p>'+data+'</details>';
-      case 'menu':return '<article><div>'+head+'</div><b>'+tag+'</b></article>';
-      case 'story':return '<article><div>'+small+head+'</div></article>';
-      case 'schedule':return '<article><strong>'+tag+'</strong><div>'+head+'</div></article>';
-      case 'quotes':return '<figure><blockquote>“'+body+'”</blockquote><figcaption>'+title+' · '+tag+'</figcaption>'+data+'</figure>';
-      default:return '<article>'+small+head+'</article>';
+    function markup(){
+      switch(row.kind){
+      case 'faq':case 'courses':return '<details><summary>'+small+' '+title+'</summary>'+image+'<p>'+body+'</p>'+data+'</details>';
+      case 'menu':return '<article>'+image+'<div>'+head+'</div><b>'+tag+'</b></article>';
+      case 'story':return '<article>'+image+'<div>'+small+head+'</div></article>';
+      case 'schedule':return '<article><strong>'+tag+'</strong><div>'+image+head+'</div></article>';
+      case 'quotes':return '<figure>'+image+'<blockquote>“'+body+'”</blockquote><figcaption>'+title+' · '+tag+'</figcaption>'+data+'</figure>';
+      default:return '<article>'+image+small+head+'</article>';
+      }
     }
+    return markup().replace(/^<(article|details|figure)>/,(_,tag)=>'<'+tag+' data-row="'+row.id+'">');
   }
   const published=db.prepare('SELECT * FROM site_cards WHERE collection=? AND published=1 ORDER BY id');
   function render(path,file){
@@ -5523,6 +5532,9 @@ const recordsHTML=`<details id="collectionPanel" hidden><summary>Koleksiyon kay�
 <form id="editRecord">
 <div id="recordMeta" hidden><label>Kart başlığı<input id="cardTitle" maxlength="160"></label>
 <label>Kart etiketi<input id="cardTag" maxlength="120"></label>
+<label>Kart görseli<select id="cardImage"></select></label>
+<img id="cardPreview" hidden alt="Kart görseli önizlemesi">
+<label id="cardAltLabel">Alternatif metin<input id="cardAlt" maxlength="300"></label>
 <label>Kart açıklaması<textarea id="cardBody" maxlength="2000"></textarea></label>
 <label>Ayrıntı metni (isteğe bağlı)<textarea id="cardDetail" maxlength="20000" rows="6" aria-describedby="detailHint"></textarea></label>
 <p id="detailHint">Metin girip kartı yayımladığında ayrı bir sayfa açılır. Metni silip yeniden yayımlarsan adres kapanır.</p>
@@ -5543,7 +5555,7 @@ const recordsHTML=`<details id="collectionPanel" hidden><summary>Koleksiyon kay�
 <button id="schemaSubmit">Alan ekle</button><button type="button" id="schemaToggle">Alanı gizle</button></form></details>
 <p role="status" id="recordNotice"></p></details>`;
 
-function collectionPanelUI(rows,posted,refresh){
+function collectionPanelUI(rows,posted,refresh,media=[]){
   const $=id=>document.getElementById(id);
   const panel=$('collectionPanel'),select=$('recordPicker'),form=$('editRecord'),status=$('recordNotice');
   panel.hidden=!rows?.length;
@@ -5568,6 +5580,20 @@ function collectionPanelUI(rows,posted,refresh){
   if(posted?.createdRecord){$('newCardTitle').value='';$('addCard').open=false;}
   select.replaceChildren(...rows.map(row=>new Option(row.section+' · '+row.title+(row.created&&!row.published?' (taslak)':''),row.id)));
   if(rows.some(row=>row.id===previous))select.value=previous;
+  const image=$('cardImage'),alt=$('cardAlt'),preview=$('cardPreview');
+  const previousImage=image.value;
+  image.replaceChildren(new Option('Görsel yok',''),...media.map(({path,name},index)=>new Option(name||'Görsel '+(index+1),path)));
+  image.value=previousImage;
+  function previewImage(){
+    const visible=!!image.value;
+    $('cardAltLabel').hidden=preview.hidden=!visible;
+    alt.disabled=!visible;
+    alt.required=visible;
+    if(visible)preview.src='/'+image.value;
+    else preview.removeAttribute('src');
+  }
+  image.onchange=previewImage;
+  previewImage();
   const selected=()=>rows.find(row=>row.id===select.value);
   function show(){
     const row=selected();
@@ -5583,6 +5609,9 @@ function collectionPanelUI(rows,posted,refresh){
     $('cardTitle').required=!!row.created;
     $('cardTitle').value=row.created?row.title:'';
     $('cardTag').value=row.tag||'';
+    image.value=row.image||'';
+    alt.value=row.alt||'';
+    previewImage();
     $('cardBody').value=row.body||'';
     $('cardDetail').value=row.recordBody||'';
     $('cardLink').hidden=!(row.created&&row.published&&row.detail);
@@ -5626,7 +5655,7 @@ function collectionPanelUI(rows,posted,refresh){
   };
   function submit(published){
     if(!form.reportValidity())return;
-    const meta=selected().created?{published,title:$('cardTitle').value,tag:$('cardTag').value,body:$('cardBody').value,recordBody:$('cardDetail').value}:{};
+    const meta=selected().created?{published,image:image.value,alt:alt.value,title:$('cardTitle').value,tag:$('cardTag').value,body:$('cardBody').value,recordBody:$('cardDetail').value}:{};
     refresh({...command(),...meta,values:Object.fromEntries(new FormData(form))});
   }
   form.onsubmit=e=>{e.preventDefault();submit(true);};
@@ -5861,6 +5890,9 @@ function mediaStore(db,zlib,hash,media){
   }
   function remove(path){
     if(!find.get(path))return [404,{error:'Yüklenen görsel bulunamadı.'}];
+    if(db.prepare("SELECT 1 FROM pragma_table_info('site_cards') WHERE name='image'").get()&&
+       db.prepare('SELECT 1 FROM site_cards WHERE image=?').get(path))
+      return [409,{error:'Önce bu görseli kullanan koleksiyon kartını güncelle.'}];
     for(const row of db.prepare('SELECT changes FROM site_pages').iterate()){
       const {cover,mobile}=JSON.parse(row.changes);
       if([cover,mobile].includes(path))return [409,{error:'Önce bu görseli kullanan sayfanın kapağını değiştir.'}];
@@ -6542,7 +6574,7 @@ async function runService(){
   const library=mediaStore(db,await import('node:zlib'),(await import('node:crypto')).createHash,config.media||[]);
   const descriptions=config.descriptions?.length?productDescriptions(db,config.descriptions,library,config,products,campaignSkus):null;
   const stays=config.lodging?transaction(()=>roomCalendar(db,config)):null;
-  const collections=config.records?.length?siteRecords(db,config.records,config.blogStyle):null;
+  const collections=config.records?.length?transaction(()=>siteRecords(db,config.records,config.blogStyle,library)):null;
   const sitePages=publishedPages(db,config.sitePages||[],config.mediaBase,library);
   const blog=config.posts?.length?blogService(db,config,transaction):null;
   const [, ,command,id]=process.argv;
@@ -8719,7 +8751,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance,showN
       showDescriptions?.(data.descriptions,['description','product-create','product-archive','product-restore'].includes(body?.command)?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
       showMaintenance?.(data.maintenance,body?.command==='maintenance'?body:null,refresh);
-      showRecords?.(data.records,['record','record-schema','record-create'].includes(body?.command)?{...body,createdRecord:data.createdRecord}:null,refresh);
+      showRecords?.(data.records,['record','record-schema','record-create'].includes(body?.command)?{...body,createdRecord:data.createdRecord}:null,refresh,data.media);
       pagePanel(data.sitePages,['page','page-create'].includes(body?.command)?body:null,data.media);
       $('vatSettings').hidden=!data.vat;
       if(data.vat){
@@ -10257,6 +10289,7 @@ function serverEntries(project){
       #collectionPanel summary,#recordNotice{font-weight:600;color:#07594e}
       #collectionPanel label{display:block;font-weight:600;margin:14px 0}
       #collectionPanel :is(textarea,select,input){display:block;margin-top:6px;padding:10px;width:100%;border:1px solid #859b97;border-radius:6px;font:inherit;font-weight:400}
+      #cardPreview{max-width:100%;max-height:200px;object-fit:contain;border-radius:6px}
       #collectionPanel [type=button]{background:#edf4f2;color:#07594e}</style>`):operator;
   const withCare=settings.lodging?recordPanel.replace('<details id="sitePages"',maintenanceHTML+'<details id="sitePages"')
     .replace('</style>',`#roomCare{padding:18px;margin:18px 0;border:1px solid #c8d6d3;background:white;border-radius:10px}

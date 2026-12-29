@@ -360,3 +360,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · E-posta onaylı bülten
 
 - [x] Bülten kaydı ve ayrılma için adresi doğrula, yetkili liste yönetimi ve yerel posta testleri ekle.
+
+## P4 · Görselli koleksiyonlar ve sektör testleri
+
+- [x] Site panelinden görsel ekleme, alternatif metin zorunluluğu ve kullanımda silme koruması. Sektör modülleriyle birlikte koleksiyon yayınını doğrula.

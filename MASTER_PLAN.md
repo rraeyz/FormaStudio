@@ -141,7 +141,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Kart araması ve yayımlanan özel alanlara göre süzme.
 - [x] Kartlardan ayrıntı sayfaları, benzersiz adresler ve site haritası üretme.
 - [x] Aynı proje içindeki kart bölümleri için ortak kaynak, bağlantıyı ayırma ve tek ayrıntı adresi.
-- [ ] Sunucu tabanlı dinamik koleksiyonlar ve sektör modülleri.
+- [x] Sunucu tabanlı dinamik koleksiyonlar ve sektör modülleri. Panelde yayın ve rezervasyon eşzamanlı sınandı.
 - [x] Hesaba bağlı sepet, cihazlar arası sürüm kontrolü, misafir ayrımı ve ödeme kesintisinden dönüş.
 - [x] Ürün ayrıntıları, tek kartta varyant seçimi ve SKU bazında stok.
 - [x] Yüzdelik indirim kodları, yönetim yetkileri ve sipariş fiyat geçmişi.
@@ -178,7 +178,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler, zaman çizelgesi, pencere, çekmece, geniş menü ve bülten formu, çift onay ve yetkili liste yönetimi | Gerçek posta altyapısı denenmedi |
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri | uzak sunucuda yedek yönetimi |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
-| 14 · CMS | Panelde yeni kart ve ayrıntı adresi, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası, zamanlanmış blog, rezervasyon başına kişi sınırı, oda tipi bazında gecelik takip ve bakım | Sektör modüllerinin birlikte regresyonu |
+| 14 · CMS | Panelde yeni kart ve ayrıntı adresi, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası, zamanlanmış blog, rezervasyon başına kişi sınırı, oda tipi bazında gecelik takip ve bakım, görselli kartlar | Dört sektörde yayın ve rezervasyon regresyonu geçti. Emlak ve portfolyo ayrıca sınandı. |
 | 15 · Medya ve hareket | Görsel kopyalama, kırpma, AVIF, mevcut efektler, GLB ve glTF ürün modelleri, ilk tıklamada görüntüleyici yükleme ve sayfa içinde 3B veri paylaşımı | Dokulu modellerin cihaz denemeleri |
 | 16 · SEO ve erişim | Site haritası, sayfa üst verileri, düzene göre CSS seçimi, örnek Lighthouse ölçümleri | Temsili sunuculu siteler, ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi |
 | 17 · Teslim | HTML, ZIP, Node, Docker ve kurulum yardımcısı | Güncel sürümle temiz kurulumdan kurtarmaya tam deneme, YunoHost ileri aşamada |

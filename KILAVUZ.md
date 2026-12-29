@@ -864,3 +864,7 @@ Projeler → Yedekler → Kompakt yedek indir. Aynı içeriği sık kullanıyors
 ## P4 · E-posta onaylı bülten
 
 Bülten formu ve mesaj kutusu olan bir sunucu paketi oluştur. Ayar yapmazsan talepler mesaj kutusuna gelir. Doğrulanmış abonelik için `PUBLIC_ORIGIN` ile `FORMA_NEWSLETTER_MODE` tanımla. Yerelde `local` ve yalnız sana açık mutlak `FORMA_MAIL_DIR` dizini, HTTPS üzerinde `smtp` ve paketin KURULUM.txt dosyasındaki posta ayarları kullanılır. Ziyaretçi kaydı ve ayrılmayı e-posta bağlantısındaki düğmeyle onaylar. Panel → Onaylı bülten aboneleri altında etkin listeyi indirebilirsin. Arama yalnız görünümü süzer. İndirilen dosya kişisel veri içerir. Toplu gönderim yoktur.
+
+## P4 · Görselli koleksiyonlar ve sektör testleri
+
+Site panelinde Koleksiyon kayıtları bölümünden bir kart oluştur. Kart görseli listesinden seçim yaptığında alternatif metin gir. Ayrıntı metnini doldurup kartı yayımla. Görseli kütüphaneden kaldırmadan önce kullanan kartlarda Görsel yok seçeneğini kaydet.

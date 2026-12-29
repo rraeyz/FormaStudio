@@ -19,9 +19,10 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
         tab.on("pageerror",lambda e:errors.append(str(e)))
     page.goto(origin+"FormaStudio.html")
     page.evaluate("""()=>change(p=>{
-      p.inbox=p.orders=p.book=false;
+      p.brand='İskele Atölyeleri';p.inbox=p.orders=p.book=false;
+      p.pages[0].image=photoSets.torna[0];
       const b=block('features');
-      b.title='Kiralık ofisler';
+      b.title='Kiralık atölyeler';
       b.recordFields=[{id:'f1',label:'Mahalle',type:'text',visible:true},
         {id:'f2',label:'Alan (m²)',type:'number',visible:true},
         {id:'f3',label:'Teslim tarihi',type:'date',visible:true},
@@ -102,11 +103,15 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
             if os.getenv("FORMA_CAPTURE") and width in (390,1024):
                 panel.locator("#recordSchema").screenshot(path=f"/tmp/sema-{width}.png")
         panel.locator("#addCard summary").click()
-        panel.locator("#newCardTitle").fill("Çatı ofisi")
+        panel.locator("#newCardTitle").fill("Seramik atölyesi")
         panel.get_by_role("button",name="Taslak oluştur").click()
-        expect(panel.locator("#cardTitle")).to_have_value("Çatı ofisi")
+        expect(panel.locator("#cardTitle")).to_have_value("Seramik atölyesi")
+        panel.locator("#cardImage").select_option(index=1)
+        expect(panel.locator("#cardPreview")).to_be_visible()
+        assert not panel.locator("#editRecord").evaluate('f=>f.checkValidity()')
+        panel.locator("#cardAlt").fill("Toprak vazo ve seramik kaseler")
         panel.locator("#cardTag").fill("Yeni")
-        panel.locator("#cardBody").fill("Ayrı giriş ve teras.")
+        panel.locator("#cardBody").fill("Teraslı atölyede iki çömlekçi çarkı ve bir fırın var.")
         detail="Vapur iskelesine yürüyerek altı dakika.\n\nTeras yalnızca bu kata ait."
         panel.locator("#cardDetail").fill(detail)
         panel.get_by_label("Mahalle",exact=True).fill("Osmanağa")
@@ -114,13 +119,14 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
         panel.locator("#recordDraft").click()
         expect(panel.get_by_role("status")).to_have_text("Taslak kaydedildi.")
         public.goto(url)
-        expect(public.locator("#part-1")).not_to_contain_text("Çatı ofisi")
+        expect(public.locator("#part-1")).not_to_contain_text("Seramik atölyesi")
         panel.locator("#recordSubmit").click()
         expect(panel.get_by_role("status")).to_have_text("Kart yayımlandı.")
         public.reload()
+        expect(public.locator('#part-1 img[alt="Toprak vazo ve seramik kaseler"]')).to_have_count(1)
         public.get_by_label("Mahalle filtresi").select_option(label="Osmanağa")
         expect(public.locator("#part-1 article:visible")).to_have_count(1)
-        expect(public.locator("#part-1 article:visible")).to_contain_text("Çatı ofisi")
+        expect(public.locator("#part-1 article:visible")).to_contain_text("Seramik atölyesi")
         for width in (320,360,390,430,768,1024,1280,1440,1920):
             for tab in (page,public):
                 tab.set_viewport_size({"width":width,"height":900})
@@ -128,10 +134,11 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
             if os.getenv("FORMA_CAPTURE") and width in (390,1024):
                 public.locator("#part-1").screenshot(path=f"/tmp/kart-{width}.png")
         expect(panel.locator("#cardLink")).to_be_visible()
-        public.get_by_role("link",name="Çatı ofisi ayrıntıları").click()
+        public.get_by_role("link",name="Seramik atölyesi ayrıntıları").click()
         target=public.url
-        expect(public.locator("h1")).to_have_text("Çatı ofisi")
+        expect(public.locator("h1")).to_have_text("Seramik atölyesi")
         expect(public.locator("article")).to_contain_text("Vapur iskelesine")
+        expect(public.get_by_alt_text("Toprak vazo ve seramik kaseler")).to_be_visible()
         expect(public.locator("dl")).to_contain_text("Osmanağa")
         for width in (320,360,390,430,768,1024,1280,1440,1920):
             public.set_viewport_size({"width":width,"height":900})
@@ -145,7 +152,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
         panel.locator("#recordDraft").click()
         expect(panel.get_by_role("status")).to_have_text("Taslak kaydedildi.")
         public.reload()
-        expect(public.locator("#part-1")).not_to_contain_text("Çatı ofisi")
+        expect(public.locator("#part-1")).not_to_contain_text("Seramik atölyesi")
         expect(panel.locator("#cardLink")).to_be_hidden()
         assert public.request.get(target).status==404
         proc.terminate()
@@ -153,14 +160,16 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
         proc=subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE,text=True)
         url=proc.stdout.readline().strip()
         public.goto(url)
-        expect(public.locator("#part-1")).not_to_contain_text("Çatı ofisi")
+        expect(public.locator("#part-1")).not_to_contain_text("Seramik atölyesi")
         page.goto(url+"/panel.html")
         page.get_by_label("Yönetim anahtarı").fill(key)
         page.get_by_text("Giriş yap",exact=True).click()
         panel.get_by_text("Koleksiyon kayıtları",exact=True).click()
         panel.locator("#recordPicker").select_option(index=2)
-        expect(panel.locator("#cardTitle")).to_have_value("Çatı ofisi")
+        expect(panel.locator("#cardTitle")).to_have_value("Seramik atölyesi")
         expect(panel.get_by_label("Toplantı odası",exact=True)).to_have_value("3")
+        expect(panel.locator("#cardAlt")).to_have_value("Toprak vazo ve seramik kaseler")
+        expect(panel.locator("#cardPreview")).to_be_visible()
         expect(panel.locator("#cardDetail")).to_have_value(detail)
         assert not errors,errors
     finally:

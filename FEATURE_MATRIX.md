@@ -338,3 +338,7 @@ Doğrulandı · Tek sayfada ortak model verisi. Farklı modellerin ayrılması v
 ## P4 · E-posta onaylı bülten
 
 Bülten adresi doğrulama, vazgeçme, arama, etkin listeyi indirme ve yetkili kaldırma yerel posta ile doğrulandı. Gerçek SMTP ve Docker üzerinden posta denenmedi.
+
+## P4 · Görselli koleksiyonlar ve sektör testleri
+
+Doğrulandı. Konaklama, klinik, restoran ve etkinlikte koleksiyon yayınıyla eşzamanlı talep, onay ve iptal çalıştı. Emlak alan güncellemesi ile portfolyo görseli ayrı sınandı. Panelde oluşturulan kart bir ana görsel destekler.

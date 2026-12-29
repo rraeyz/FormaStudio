@@ -445,3 +445,7 @@ engine.js her sayfada görünür ürün modellerini Base64 metnine göre eşler.
 ## P4 · E-posta onaylı bülten
 
 SQLite bekleme ve üye tabloları müşteri hesaplarından ayrıdır. 30 dakika geçerli rastgele belirtecin özeti saklanır. Bağlantının parçası adres çubuğundan temizlenir. Aynı kökenden açık onay geldiğinde kayıt ve karşıt bekleyen işlemlerin iptali tek işlemde yapılır. Konu anahtarı veya başlığı değişen liste etkin dışa aktarıma katılmaz.
+
+## P4 · Görselli koleksiyonlar ve sektör testleri
+
+`site_cards` tablosu eksik `image` ve `alt` sütunlarını açılışta işlem içinde ekler. Mevcut kimlikler ve sürümler korunur. Kütüphanedeki yol saklanır. Taslaklar dahil karta bağlı görsellerin silinmesi engellenir.
