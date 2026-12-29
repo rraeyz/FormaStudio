@@ -642,3 +642,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## Seçili kartları birlikte taşıma
 
 `layers.js`, `editor.js`, `tests/canvas.py` ve `tests/editor.mjs` ile çoklu kart hareketi tamamlandı. Mevcut konum alanları kullanılıyor. Yeni şema gerekmedi. İki paket yenilendi. Sonraki adım proje yıldızı, kapatma, galeri okları ve vitrin favori simgeleri için otomatik erişilebilirlik taramasının inceleme istediği öğeleri düzeltmek. Genel tarama devam ediyor.
+
+## Proje ve vitrin simgeleri
+
+`index.html`, `studio.css`, `dashboard.js`, `engine.js`, `experience.js`, `tests/browser.py` ve `tests/accessibility.py` değişti. SVG düğmeler ve bağımsız mağaza filtresi Chromium klavye testinden geçti. Firefox katalog tekrarında 60 tasarım geçti. İki paket güncellendi. Sonraki adım Firefox üzerinde WebGL olmadan `tests/model_volume.py` testindeki 38.400 üçgenli ürünü sadeleştirilmiş görünümle açmak.

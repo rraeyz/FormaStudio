@@ -274,7 +274,10 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
                 expect(p.locator("dialog[open] img")).to_be_visible()
                 click("Kapat ×")
                 p.locator(".store-actions button[aria-label]").first.click()
-                click("♡ Favoriler")
+                favorite=p.locator(".store-actions button[aria-label]").first
+                expect(favorite).to_have_attribute("aria-pressed","true")
+                expect(favorite.locator("svg")).to_have_attribute("aria-hidden","true")
+                click("Favoriler")
                 expect(p.locator(".shop article:visible")).to_have_count(1)
         # Use a separate persistent profile and a real generated Node package.
         profile=Path(tmp)/"profile"

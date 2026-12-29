@@ -276,12 +276,14 @@ function projectsDialog(initialView){
       open.disabled=true;card.append(open,button('Arşivden çıkar',()=>archive(i,m),'wide'));
       return card;
     }
-    const favorite=button(m.starred?'★':'☆',()=>{
+    const favorite=button('',()=>{
       m.starred=!m.starred;recordActivity(m.starred?'starred':'unstarred',i);
       save(false);display();
       (list.querySelector('[data-star="'+i+'"]')||links[1].link).focus();
     },'dash-star',m.starred?'Favorilerden çıkar':'Favorilere ekle');
+    favorite.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.5 7 .9-5.1 5 .9 7.1-5.9-3.3-5.9 3.3.9-7.1-5.1-5 7-.9Z"/></svg>');
     favorite.dataset.star=i;
+    favorite.classList.toggle('starred',m.starred);
     const move=button(m.folder||'Klasöre taşı',()=>{
       const name=prompt('Klasör adı · Klasörden çıkarmak için boş bırak',m.folder);
       if(name===null)return;

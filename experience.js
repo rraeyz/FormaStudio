@@ -138,6 +138,8 @@ ${shop?`.shop-tools{margin-top:24px}
 .shop-tools .categories{width:100%;margin-top:6px}
 .shop-tools output{display:block;width:100%;font-size:13px}
 .store-actions{margin-top:14px}
+.store-actions button svg,.slidebar button svg{display:block;margin:auto;pointer-events:none}
+.store-actions button[aria-pressed=true] svg{fill:currentColor}
 .store-actions button{padding:8px 12px;font-size:13px}
 [data-tools] button[aria-pressed=true],.store-actions button[aria-pressed=true]{background:var(--a);color:var(--ink);border-color:transparent}
 .shop .variant-picker{display:block;margin:14px 0;font:600 14px/1.4 system-ui;letter-spacing:normal;text-transform:none;text-align:start}
@@ -410,7 +412,7 @@ function mountStore(doc,{node,copyMedia,onVariant}){
     }
     let only;
     if(use('favorites')){
-      only=button('♡ Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
+      only=button('Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
       only.setAttribute('aria-pressed','false');tools.append(only);
     }
     const compare=button('Karşılaştır',()=>show([...compared]));
@@ -455,12 +457,13 @@ function mountStore(doc,{node,copyMedia,onVariant}){
       if(use('favorites')){
         const key=favoriteKey(card);
         try{if(win.localStorage.getItem(key)==='1')liked.add(card);}catch{}
-        const draw=()=>{like.textContent=liked.has(card)?'♥':'♡';like.setAttribute('aria-pressed',String(liked.has(card)));};
+        const draw=()=>like.setAttribute('aria-pressed',String(liked.has(card)));
         const like=button('',()=>{
           if(liked.has(card))liked.delete(card);else liked.add(card);
           try{if(liked.has(card))win.localStorage.setItem(key,'1');else win.localStorage.removeItem(key);}catch{}
           draw();filter();
         });
+        like.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3.6 12.5A5.8 5.8 0 0 1 12 4.6a5.8 5.8 0 0 1 8.4 7.9Z"/></svg>');
         like.setAttribute('aria-label',title+' favori');draw();actions.append(like);
       }
       if(use('compare')){

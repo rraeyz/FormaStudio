@@ -378,3 +378,7 @@ Yerel saklama izni ve iki sekme çakışması üç motorda doğrulandı. İzin s
 ## Seçili kartları birlikte taşıma
 
 Serbest ızgaradaki aynı bölüme ait doğrudan kartlar birlikte taşınır. Fare ve klavye üç motorda, dokunma benzetimi Chromium’da doğrulandı. İç içe kapsayıcının kendisini sürükleme bu kapsamda değil.
+
+## Proje ve vitrin simgeleri
+
+[Mobil simgeler](docs/simgeler-mobil.jpg) Chromium ile incelendi. Favori ekleme, çıkarma, ürün filtresi ve galeri geçişi klavyeyle doğrulandı.

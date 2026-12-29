@@ -485,3 +485,7 @@ Alt belgedeki dinleyiciler çalışmadığında `layerInput` önizleme ile sahne
 ## Çoklu kart taşıma
 
 Katman seçimi geçicidir. Aynı serbest ızgaradaki doğrudan kartların dış kenarları 12 sütun üzerinde tek kutu gibi hesaplanır. Yakalama hesabına yalnız seçili olmayan kartların sınırları girer. Hareket sırasında yalnızca önizleme stilleri güncellenir. Bırakıldığında her kartın mevcut konumuna aynı fark eklenir ve tek geçmiş kaydı oluşur. Gruplar, farklı bölümler ve kilitli yerleşimler bu taşımanın dışındadır.
+
+## Düğme simgeleri
+
+Proje yıldızı, kapatma düğmesi, galeri okları ve ürün kalbi sabit SVG yolları kullanır. Çizim erişilebilirlik ağacından gizlenir. İsim ve durum kapsayan düğmede kalır. SVG içinde proje içeriği işlenmez ve harici simge paketi yüklenmez.

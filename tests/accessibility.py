@@ -36,11 +36,26 @@ with sync_playwright() as pw,site_root(http=True) as studio:
     check('studio')
     page.locator('#files').click()
     check('projects')
+    star=page.locator('.dash-star').first
+    expect(star).to_have_accessible_name('Favorilere ekle')
+    star.press('Enter')
+    expect(star).to_have_accessible_name('Favorilerden çıkar')
+    star.press('Enter')
+    expect(star).to_have_accessible_name('Favorilere ekle')
     for name in samples:
         with hosted_site(name) as (origin,key):
             page.goto(origin)
             check(name)
             if name=='shop':
+                next_slide=page.get_by_role('button',name='Sonraki görsel',exact=True)
+                next_slide.press('Enter')
+                expect(page.locator('.slidebar [aria-live]')).to_contain_text('2 /')
+                heart=page.locator('.store-actions button[aria-pressed][aria-label]').first
+                expect(heart).to_have_accessible_name('Kum kupa favori')
+                heart.press('Space')
+                expect(heart).to_have_attribute('aria-pressed','true')
+                page.get_by_role('button',name='Favoriler',exact=True).press('Enter')
+                expect(page.locator('.shop article:visible')).to_have_count(1)
                 page.goto(origin+'/panel.html')
                 check('login')
                 page.get_by_label('Yönetim anahtarı').fill(key)

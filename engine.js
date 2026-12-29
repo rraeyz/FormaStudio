@@ -312,7 +312,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     isPartOf:{'@type':'WebSite',url:baseURL(p),name:p.brand}}).replaceAll('<','\\u003c'):'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
   const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
-  const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
+  const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button aria-label="Sonraki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
   const outline=opts.megaMenu&&multi?p.pages.map((page,i)=>[files[i],page.blocks.flatMap((block,j)=>

@@ -701,3 +701,7 @@ WebKit `tests/browser.py` ilk denemede hizmet kartlarını hedef bölüme bırak
 ## Seçili kartları birlikte taşıma
 
 `tests/canvas.py` Chromium, Firefox ve WebKit üzerinde iki kartı birlikte taşıma, sınır, kenar yakalama, Esc, klavye odağı, geri alma, kalıcı kayıt ve HTML dışa aktarımını geçti. [Önizleme](docs/kart-secimi.png). Chromium dokunma olayı benzetimi de geçti. `node --test test.mjs tests/*.mjs` 494/494 geçti. Ardından 63 hareketi sınayan ek birim testiyle `node --test tests/editor.mjs` 7/7 geçti.
+
+## Proje ve vitrin simgeleri
+
+Chromium `tests/accessibility.py` ile 18 görünümde axe-core otomatik ihlali bulunmadı. Proje merkezi ve mağazadaki simgeler için ek inceleme uyarısı kalmadı. Emlak menüsünde 1440 pikselde renk karşıtlığının elle ölçülmesi gerekiyor. Proje yıldızı Enter, ürün kalbi Boşluk, galeri ve filtre Enter ile sınandı.

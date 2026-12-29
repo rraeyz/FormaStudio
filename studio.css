@@ -478,3 +478,5 @@ dialog.layer-actions::backdrop{background:#11182712}
 .storage-panel meter.low-space::-moz-meter-bar{background:#b45309}
 #save-rescue:not([hidden]){margin:0 8px 8px 0}
 #save-rescue[hidden],#save-retry[hidden]{display:none!important}
+.dash-star svg,dialog>form[method=dialog] button svg{display:block;margin:auto;pointer-events:none}
+.dash-star.starred svg{fill:currentColor}

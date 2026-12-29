@@ -460,3 +460,7 @@ WebKit korumalı önizlemesinde kütüphaneden bölüm bırakma ve menüdeki ba�
 ## Seçili kartları birlikte taşıma
 
 Serbest ızgarada seçili kartlar aynı sütun farkıyla taşınabilir. Klavye düğmeleri, kenar yakalama, Esc ile iptal ve tek adımda geri alma desteklenir.
+
+## Proje ve vitrin simgeleri
+
+Proje yıldızı, kapatma, galeri okları ve ürün kalbi özgün SVG simgelerine geçti. Favori filtresinin adı sadeleştirildi.

@@ -486,6 +486,8 @@ dialog.layer-actions::backdrop{background:#11182712}
 .storage-panel meter.low-space::-moz-meter-bar{background:#b45309}
 #save-rescue:not([hidden]){margin:0 8px 8px 0}
 #save-rescue[hidden],#save-retry[hidden]{display:none!important}
+.dash-star svg,dialog>form[method=dialog] button svg{display:block;margin:auto;pointer-events:none}
+.dash-star.starred svg{fill:currentColor}
 </style>
 </head>
 <body>
@@ -521,7 +523,7 @@ dialog.layer-actions::backdrop{background:#11182712}
     </section>
   </main>
   <dialog id="dialog">
-    <form method="dialog"><button aria-label="Kapat">✕</button></form>
+    <form method="dialog"><button aria-label="Kapat"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
     <div id="modal"></div>
   </dialog>
   <noscript>FormaStudio için JavaScript’i aç.</noscript>
@@ -2825,6 +2827,8 @@ ${shop?`.shop-tools{margin-top:24px}
 .shop-tools .categories{width:100%;margin-top:6px}
 .shop-tools output{display:block;width:100%;font-size:13px}
 .store-actions{margin-top:14px}
+.store-actions button svg,.slidebar button svg{display:block;margin:auto;pointer-events:none}
+.store-actions button[aria-pressed=true] svg{fill:currentColor}
 .store-actions button{padding:8px 12px;font-size:13px}
 [data-tools] button[aria-pressed=true],.store-actions button[aria-pressed=true]{background:var(--a);color:var(--ink);border-color:transparent}
 .shop .variant-picker{display:block;margin:14px 0;font:600 14px/1.4 system-ui;letter-spacing:normal;text-transform:none;text-align:start}
@@ -3097,7 +3101,7 @@ function mountStore(doc,{node,copyMedia,onVariant}){
     }
     let only;
     if(use('favorites')){
-      only=button('♡ Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
+      only=button('Favoriler',()=>{favorites=!favorites;only.setAttribute('aria-pressed',String(favorites));filter();});
       only.setAttribute('aria-pressed','false');tools.append(only);
     }
     const compare=button('Karşılaştır',()=>show([...compared]));
@@ -3142,12 +3146,13 @@ function mountStore(doc,{node,copyMedia,onVariant}){
       if(use('favorites')){
         const key=favoriteKey(card);
         try{if(win.localStorage.getItem(key)==='1')liked.add(card);}catch{}
-        const draw=()=>{like.textContent=liked.has(card)?'♥':'♡';like.setAttribute('aria-pressed',String(liked.has(card)));};
+        const draw=()=>like.setAttribute('aria-pressed',String(liked.has(card)));
         const like=button('',()=>{
           if(liked.has(card))liked.delete(card);else liked.add(card);
           try{if(liked.has(card))win.localStorage.setItem(key,'1');else win.localStorage.removeItem(key);}catch{}
           draw();filter();
         });
+        like.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3.6 12.5A5.8 5.8 0 0 1 12 4.6a5.8 5.8 0 0 1 8.4 7.9Z"/></svg>');
         like.setAttribute('aria-label',title+' favori');draw();actions.append(like);
       }
       if(use('compare')){
@@ -4199,7 +4204,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     isPartOf:{'@type':'WebSite',url:baseURL(p),name:p.brand}}).replaceAll('<','\\u003c'):'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
   const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
-  const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel">←</button><button aria-label="Sonraki görsel">→</button><span aria-live="polite"></span></div>`:'';
+  const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button aria-label="Sonraki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
   const outline=opts.megaMenu&&multi?p.pages.map((page,i)=>[files[i],page.blocks.flatMap((block,j)=>
@@ -11579,12 +11584,14 @@ function projectsDialog(initialView){
       open.disabled=true;card.append(open,button('Arşivden çıkar',()=>archive(i,m),'wide'));
       return card;
     }
-    const favorite=button(m.starred?'★':'☆',()=>{
+    const favorite=button('',()=>{
       m.starred=!m.starred;recordActivity(m.starred?'starred':'unstarred',i);
       save(false);display();
       (list.querySelector('[data-star="'+i+'"]')||links[1].link).focus();
     },'dash-star',m.starred?'Favorilerden çıkar':'Favorilere ekle');
+    favorite.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.5 7 .9-5.1 5 .9 7.1-5.9-3.3-5.9 3.3.9-7.1-5.1-5 7-.9Z"/></svg>');
     favorite.dataset.star=i;
+    favorite.classList.toggle('starred',m.starred);
     const move=button(m.folder||'Klasöre taşı',()=>{
       const name=prompt('Klasör adı · Klasörden çıkarmak için boş bırak',m.folder);
       if(name===null)return;

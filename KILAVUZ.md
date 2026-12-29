@@ -908,3 +908,7 @@ Kayıt başarısız olduysa sekmeyi kapatmadan **Projeler → Tüm projeleri ind
 680 pikselden geniş önizlemede seçili kartın sol üst tutamacını sürükleyebilirsin. Komşu kenarlara yakalama seçimin dış sınırlarını kullanır. Alt tuşuyla yakalamayı kapatabilir, Esc ile hareketi iptal edebilirsin. Tek bir geri alma tüm seçimi eski konumuna getirir. Dar ekranda görünüm tek sütun kalır.
 
 İç içe gruplar kendi yerleşimini kullanır. Bu hareket serbest ızgaranın doğrudan altındaki kartlar içindir.
+
+## Favori düğmeleri
+
+Proje kartının altındaki yıldız projeyi favorilere ekler veya çıkarır. Vitrindeki kalp yalnızca ilgili ürünün seçimini değiştirir. **Favoriler** düğmesi seçili ürünleri süzer. Galerinin önceki ve sonraki düğmeleri görsel sırasını da bildirir.

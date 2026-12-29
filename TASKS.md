@@ -400,3 +400,7 @@ Yerel depolamada çakışma uyarısı, uyarıdan doğrudan yedek indirme ve tara
 ## Seçili kartları birlikte taşıma
 
 Birden fazla kartı yatay kaydırma ve dışa aktarma geçti. Dokunmatik donanım testi açık.
+
+## Proje ve vitrin simgeleri
+
+Proje ve ürün simgelerinin klavye ve durum denetimleri eklendi. Emlak masaüstü menü kontrastı ayrıca incelenecek.
