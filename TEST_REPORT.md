@@ -652,3 +652,9 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P2 · Etkileşimli bileşenlerin biçimleri
 
 `node --test test.mjs tests/*.mjs` 493/493 geçti. `tests/control_styles.py` Chromium, Firefox ve WebKit üzerinde dört çıktı türünü 16 genişlikte kontrol etti. Flex içindeki ızgara 560/561 pikselde, kartlar 560/960 ve 680/1024 sınırlarında doğrulandı. Chromium `tests/section_styles.py` geçti. [Editör](docs/control-editor.png), [390 px](docs/control-390.png) ve [1280 px](docs/control-1280.png) incelendi.
+
+## P5 · İlk incelemede model verisi
+
+`node --test test.mjs tests/*.mjs` 493/493 geçti. `tests/product_models.py` Chromium, Firefox, WebKit ve `FORMA_TEST_FILES=1 FORMA_BROWSER=firefox` ile geçti. Yükleyici ve model dosyası için ayrı kesinti ve tekrar deneme kontrol edildi. Chromium ve WebKit WebGL 2, Firefox basit görünüm kullandı. 390 ve 1024 pikseldeki model penceresi incelendi.
+
+`tests/model_volume.py` yerel HTTP üzerinde Torna mağazası, 1.382.980 baytlık parametrik GLB ve 1.487.448 baytlık üretilmiş JPEG ile çalıştı. Önceki sürüm için `FORMA_BUILD_DIR` değişkeni 4030016 sürümündeki FormaStudio.html dosyasının klasörüne ayarlandı. HTML 1.879.182 → 35.243 bayt. İlk istenen dosyaların sıkıştırılmamış toplamı 3.431.803 → 1.588.697 bayt. Model açıldıktan sonra 4.072.537 → 4.073.443 bayt. Tek Chromium ölçümünde loadEventEnd 390 pikselde 259 → 218 ms, 1440 pikselde 166 → 242 ms. Süreler genellenemez. Müşteri dosyası veya gerçek mobil ağ kullanılmadı.

@@ -50,9 +50,23 @@ test('Aynı model sayfa başına tek kopya taşır, farklı ve gizli modeller bi
   rows[0].model3d=rows[1].model3d=a;
   rows[2].model3d=b;
   const copy=verifyProject(JSON.parse(JSON.stringify(p)));
-  for(const html of [render(copy,0,true),siteEntries(copy).get('index.html'),sourceEntries(copy).get('index.html')]){
-    assert.equal(html.split(a).length,2);
-    assert.equal(html.split(b).length,2);
+  const standalone=render(copy,0,true);
+  for(const data of [a,b])assert.equal(standalone.split(data).length,2);
+  const other=structuredClone(copy.pages[0]);
+  other.name='Kopya';other.slug='kopya';
+  copy.pages.push(other);
+  for(const entries of [siteEntries(copy),sourceEntries(copy)]){
+    const html=entries.get('index.html');
+    const assets=[...entries.keys()].filter(file=>file.startsWith('assets/model-'));
+    assert.equal(assets.length,2);
+    for(const [i,path] of assets.entries()){
+      const data=[a,b][i];
+      assert.equal(entries.get(path),'document.currentScript.modelData='+JSON.stringify(data)+';');
+      for(const name of ['index.html','kopya.html']){
+        assert.ok(!entries.get(name).includes(data));
+        assert.ok(entries.get(name).includes('data-file="'+path+'"'));
+      }
+    }
     assert.equal(html.split('data-model="model-data-0"').length,3);
     assert.equal(html.split('data-model="model-data-1"').length,2);
   }

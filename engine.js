@@ -271,6 +271,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
   const modelIds=new Map();
+  const modelTemplate=([data,id])=>runtime==='file'&&articles?.modelAsset
+    ?`<template id="${id}" data-file="${articles.modelAsset(data)}"></template>`
+    :`<template id="${id}">${esc(data)}</template>`;
   const models=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.model3d));
   const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-loader.js" defer></script>':
     '<script>'+productViewerSource()+'</script>';
@@ -747,6 +750,6 @@ header[data-compact] #site-navigation a:focus-visible{outline:2px solid currentC
 header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
-<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,([data,id])=>`<template id="${id}">${esc(data)}</template>`).join('')}</main>
+<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,modelTemplate).join('')}</main>
 <footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }

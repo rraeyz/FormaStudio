@@ -872,3 +872,7 @@ Site panelinde Koleksiyon kayıtları bölümünden bir kart oluştur. Kart gör
 ## P2 · Etkileşimli bileşenlerin biçimleri
 
 Bölümler içinden Sekmeler, Bülten, Ayrıntı penceresi veya Yan çekmece bölümünü seç. Alt öğenin biçimi altında Ortak, Tablet veya Telefon aralığını değiştir. Seçili sekme ve diğer sekmeler bağımsızdır. Görünümü Bölüm varyantları ile saklayıp aynı türdeki başka bir bölümde kullanabilirsin.
+
+## P5 · İlk incelemede model verisi
+
+Klasörlü siteyi taşırken `assets/model-*.js` dosyalarını da kopyala. Modeli açmak için 3B incele düğmesini kullan. Ağ hatası olursa pencereyi kapatıp tekrar aç. Tek dosyalı site model ve görüntüleyiciyi içinde taşır.

@@ -1049,7 +1049,7 @@ function mountNewsletters(doc,preview=false){
   }
 }
 
-function mountModels(doc,native=false,loadViewer){
+function mountModels(doc,native=false,loadViewer,loadModel){
   let serial=0;
   const element=(tag,label='')=>{
     const node=doc.createElement(tag);
@@ -1139,7 +1139,9 @@ function mountModels(doc,native=false,loadViewer){
         const openView=loadViewer?await loadViewer():createProductView;
         if(disposed||!dialog.open)return;
         const source=doc.getElementById(template.dataset.model);
-        view=await openView(canvas,modelBytes(source.content.textContent));
+        const data=source.dataset.file?await loadModel(source.dataset.file):source.content.textContent;
+        if(disposed||!dialog.open)return;
+        view=await openView(canvas,modelBytes(data));
         if(disposed||!dialog.open){view.dispose();return;}
         status.textContent=view.mode;
         controls.hidden=false;draw();
@@ -1170,7 +1172,26 @@ function startModelLoader(){
     }
     return request;
   }
-  mountModels(document,false,load);
+  const files=new Map();
+  function loadModel(path){
+    if(!/^assets\/model-[0-9a-f]{8}(?:-\d+)?\.js$/.test(path))throw Error();
+    if(!files.has(path)){
+      const request=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.onload=()=>{
+          script.remove();
+          if(typeof script.modelData==='string')resolve(script.modelData);
+          else reject(Error());
+        };
+        script.onerror=()=>{script.remove();reject(Error());};
+        script.src=path;
+        document.head.append(script);
+      }).catch(error=>{files.delete(path);throw error;});
+      files.set(path,request);
+    }
+    return files.get(path);
+  }
+  mountModels(document,false,load,loadModel);
 }
 function productLoaderSource(){
   return [modelBytes,mountModels,startModelLoader].map(fn=>fn.toString()).join('\n')+'\nstartModelLoader();';

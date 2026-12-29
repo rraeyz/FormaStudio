@@ -1,39 +1,12 @@
 """Yerel ürün modeli, taşınabilir Studio ve dört çıktı türü."""
-from base64 import b64encode
-from math import cos, sin, tau
+from model_fixture import vessel
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
-import json
 import os
-import struct
 import subprocess
 from playwright.sync_api import sync_playwright, expect
 from runtime import engine,site_root
-
-def vessel(binary):
-    coords=[]
-    sides=16
-    profile=[(0,-1),(.6,-1),(.85,-.25),(.76,.3),(.38,.76),(.38,1),(.3,1),(.3,.7),(0,.6)]
-    def point(i,j):
-        radius,y=profile[i]
-        return [radius*cos(tau*j/sides),y,radius*sin(tau*j/sides)]
-    for i in range(len(profile)-1):
-        for j in range(sides):
-            a,b,c,d=point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)
-            coords.extend(a+b+c+a+c+d)
-    buf=struct.pack('<'+'f'*len(coords),*coords)
-    model={"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],
-        "meshes":[{"primitives":[{"attributes":{"POSITION":0},"material":0}]}],
-        "materials":[{"doubleSided":True,"pbrMetallicRoughness":{"baseColorFactor":[.58,.14,.055,1],"metallicFactor":0}}],
-        "accessors":[{"bufferView":0,"componentType":5126,"count":len(coords)//3,"type":"VEC3","min":[-.85,-1,-.85],"max":[.85,1,.85]}],
-        "bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":len(buf)}],"buffers":[{"byteLength":len(buf)}]}
-    if not binary:
-        model["buffers"][0]["uri"]="data:application/octet-stream;base64,"+b64encode(buf).decode()
-        return json.dumps(model).encode()
-    data=json.dumps(model).encode()
-    data+=b' '*(-len(data)%4)
-    return struct.pack('<4sIII4s',b'glTF',2,28+len(data)+len(buf),len(data),b'JSON')+data+struct.pack('<I4s',len(buf),b'BIN\0')+buf
 
 with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,site_root(tmp) as site:
     driver,opts=engine(pw)
@@ -41,7 +14,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     page=browser.new_page(viewport={"width":1440,"height":900})
     output=browser.new_page(viewport={"width":390,"height":840})
     requests=[]
-    output.on("request",lambda r:requests.append(r.url) if r.url.endswith("/product-view.js") else None)
+    output.on("request",lambda r:requests.append(r.url) if r.url.endswith("/product-view.js") or "/assets/model-" in r.url else None)
     errors=[]
     for tab in (page,output):
         tab.set_default_timeout(25000)
@@ -129,9 +102,17 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
                 output.keyboard.press("Escape")
                 expect(output.locator(".product-model[open]")).to_have_count(0)
                 requests.clear()
+            if action.startswith("Kaynak") and site.startswith("http"):
+                output.route("**/assets/model-*.js",lambda route:route.abort(),times=1)
+                output.locator(".view-model").first.click()
+                expect(output.locator(".product-model [role=status]")).to_contain_text("Bu model açılamadı")
+                output.keyboard.press("Escape")
+                expect(output.locator(".product-model[open]")).to_have_count(0)
+                requests.clear()
             dialog=view(output)
             if output.url.startswith("http"):
-                assert len(requests)==(0 if "HTML" in action else 1),requests
+                assert sum("/assets/model-" in path for path in requests)==(0 if "HTML" in action else 1),requests
+                assert sum(path.endswith("/product-view.js") for path in requests)==(0 if "HTML" in action or action.startswith("Kaynak") and site.startswith("http") else 1),requests
             expect(dialog.locator("h2")).to_have_text("Kiremit vazo")
             canvas=dialog.locator("canvas")
             bounds=canvas.bounding_box()

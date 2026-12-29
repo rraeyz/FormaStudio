@@ -346,3 +346,7 @@ Doğrulandı. Konaklama, klinik, restoran ve etkinlikte koleksiyon yayınıyla e
 ## P2 · Etkileşimli bileşenlerin biçimleri
 
 Doğrulandı. Alt öğe biçimleri, sekme klavye geçişi, geri alma ve yineleme, varyant, ayrı profilde JSON içe aktarma, bağımsız site ve kart ekran sınırları. HTML, statik ZIP, kaynak ZIP ve Node çıktılarında temsilî bileşenler karşılaştırıldı. Bu kontrol tüm olası proje birleşimlerini kapsamaz.
+
+## P5 · İlk incelemede model verisi
+
+İlk yükten 3B geometriyi ayırma ve tekrar kullanım üç tarayıcıda doğrulandı. Firefox yerel dosyada basit görünüm kullandı. Gerçek telefonda dokulu model kontrolü açık.

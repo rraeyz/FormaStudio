@@ -453,3 +453,7 @@ SQLite bekleme ve üye tabloları müşteri hesaplarından ayrıdır. 30 dakika 
 ## P2 · Etkileşimli bileşenlerin biçimleri
 
 `model.js` içindeki `controlTargets` bölüm türünü izin verilen alt öğelerle eşleştirir. CSS seçicileri proje verisinden alınmaz. `controlStyle`, `entryStyle` ve `activeTabStyle` mevcut renk ve sayı doğrulamasını, cihaz aralıklarını ve varyant mekanizmasını kullanır. Önizleme ve yayında aynı kurallar üretilir.
+
+## P5 · İlk incelemede model verisi
+
+`siteEntries` doğrulanmış model dizelerini tekilleştirir. Çakışan CRC32 dosya adlarına sıra numarası eklenir. Yerel dosya erişimi için üretilen klasik betik doğrulanmış Base64 verisini yalnız kendi betik düğümüne atar. Yükleyici sabit dosya biçimini denetler, devam eden isteği paylaşır ve hata sonrası tekrar denemeye izin verir.

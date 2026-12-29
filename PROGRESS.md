@@ -608,3 +608,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## P2 · Etkileşimli bileşenlerin biçimleri
 
 `editor.js`, `engine.js`, `model.js`, `tests/site.mjs`, `tests/control_styles.py`, CI ve paketler güncellendi. 493 Node testi ile dört çıktıda üç tarayıcı kontrolü geçti. Yalnız ölçülen bileşenler için biçim eşdeğerliği doğrulandı. Sonraki adım büyük 3B dosyaların sayfa açılış maliyetini ölçmek ve klasörlü yayınlarda yüklemeyi ilk incelemeye ertelemek.
+
+## P5 · İlk incelemede model verisi
+
+`engine.js`, `experience.js`, `export.js`, `tests/product_models.*`, `tests/model_fixture.py`, `tests/model_volume.py` ve paketler güncellendi. 68 tarayıcı komutu olan CI işinin süre sınırı 45 dakikaya çıkarıldı. 493 Node testi, üç motor ve Firefox yerel dosya kontrolü geçti. İlk dosya toplamı yaklaşık %54 azaldı. Toplam paket boyutu azalmadı. Sırada ayrı kabul tablosundaki sunucu yedeğini site sahibine açma ve geri yüklemede geçici onayları iptal etme var.

@@ -426,3 +426,7 @@ Site panelindeki yeni koleksiyon kartlarına medya seçimi ve alternatif metin e
 ## P2 · Etkileşimli bileşenlerin biçimleri
 
 Sekme başlıkları, pencere ve çekmece düğmeleri, bülten düğmesi ve form alanları için ayrı biçim ayarları eklendi. İç içe ızgaralar artık projenin telefon sınırını kullanıyor.
+
+## P5 · İlk incelemede model verisi
+
+Statik, kaynak ve sunuculu ZIP dosyalarında model verisi yalnızca ilk 3B incelemede yüklenir. Aynı model farklı ürünlerde ve sayfalarda ortak dosyadan açılır. Tek HTML çevrimdışı kullanıma uygun şekilde veriyi gömülü taşır.

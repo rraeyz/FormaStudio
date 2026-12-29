@@ -3720,7 +3720,7 @@ function mountNewsletters(doc,preview=false){
   }
 }
 
-function mountModels(doc,native=false,loadViewer){
+function mountModels(doc,native=false,loadViewer,loadModel){
   let serial=0;
   const element=(tag,label='')=>{
     const node=doc.createElement(tag);
@@ -3810,7 +3810,9 @@ function mountModels(doc,native=false,loadViewer){
         const openView=loadViewer?await loadViewer():createProductView;
         if(disposed||!dialog.open)return;
         const source=doc.getElementById(template.dataset.model);
-        view=await openView(canvas,modelBytes(source.content.textContent));
+        const data=source.dataset.file?await loadModel(source.dataset.file):source.content.textContent;
+        if(disposed||!dialog.open)return;
+        view=await openView(canvas,modelBytes(data));
         if(disposed||!dialog.open){view.dispose();return;}
         status.textContent=view.mode;
         controls.hidden=false;draw();
@@ -3841,7 +3843,26 @@ function startModelLoader(){
     }
     return request;
   }
-  mountModels(document,false,load);
+  const files=new Map();
+  function loadModel(path){
+    if(!/^assets\/model-[0-9a-f]{8}(?:-\d+)?\.js$/.test(path))throw Error();
+    if(!files.has(path)){
+      const request=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.onload=()=>{
+          script.remove();
+          if(typeof script.modelData==='string')resolve(script.modelData);
+          else reject(Error());
+        };
+        script.onerror=()=>{script.remove();reject(Error());};
+        script.src=path;
+        document.head.append(script);
+      }).catch(error=>{files.delete(path);throw error;});
+      files.set(path,request);
+    }
+    return files.get(path);
+  }
+  mountModels(document,false,load,loadModel);
 }
 function productLoaderSource(){
   return [modelBytes,mountModels,startModelLoader].map(fn=>fn.toString()).join('\n')+'\nstartModelLoader();';
@@ -4121,6 +4142,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
   const modelIds=new Map();
+  const modelTemplate=([data,id])=>runtime==='file'&&articles?.modelAsset
+    ?`<template id="${id}" data-file="${articles.modelAsset(data)}"></template>`
+    :`<template id="${id}">${esc(data)}</template>`;
   const models=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.model3d));
   const viewer=!models||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="product-loader.js" defer><\/script>':
     '<script>'+productViewerSource()+'<\/script>';
@@ -4597,7 +4621,7 @@ header[data-compact] #site-navigation a:focus-visible{outline:2px solid currentC
 header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 `:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
-<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,([data,id])=>`<template id="${id}">${esc(data)}</template>`).join('')}</main>
+<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,modelTemplate).join('')}</main>
 <footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }
 
@@ -4687,6 +4711,19 @@ ${recordFacts(facts)}${content}${tags}</article></main><footer><a href="${back}"
 function siteEntries(project,posts,assets=new Map(),records){
   const p=verifyProject(project),entries=new Map(),files=fileNames(p);
   const articles=articleFiles(p,files,true);
+  // Model verisini ZIP içinde sayfalar arasında paylaş. Yerel dosyalarda da
+  // çalışması için doğrulanmış Base64 metnini ayrı bir klasik betikte tut.
+  const models=new Map();
+  articles.modelAsset=data=>{
+    if(!models.has(data)){
+      const stem='assets/model-'+crc32(utf8.encode(data)).toString(16).padStart(8,'0');
+      let path=stem+'.js';
+      for(let n=2;entries.has(path);n++)path=stem+'-'+n+'.js';
+      entries.set(path,'document.currentScript.modelData='+JSON.stringify(data)+';');
+      models.set(data,path);
+    }
+    return models.get(data);
+  };
   if(records){
     articles.recordKeys=new Map();
     for(const [i,page] of p.pages.entries())for(const [j,block] of page.blocks.entries()){

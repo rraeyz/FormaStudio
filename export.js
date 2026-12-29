@@ -83,6 +83,19 @@ ${recordFacts(facts)}${content}${tags}</article></main><footer><a href="${back}"
 function siteEntries(project,posts,assets=new Map(),records){
   const p=verifyProject(project),entries=new Map(),files=fileNames(p);
   const articles=articleFiles(p,files,true);
+  // Model verisini ZIP içinde sayfalar arasında paylaş. Yerel dosyalarda da
+  // çalışması için doğrulanmış Base64 metnini ayrı bir klasik betikte tut.
+  const models=new Map();
+  articles.modelAsset=data=>{
+    if(!models.has(data)){
+      const stem='assets/model-'+crc32(utf8.encode(data)).toString(16).padStart(8,'0');
+      let path=stem+'.js';
+      for(let n=2;entries.has(path);n++)path=stem+'-'+n+'.js';
+      entries.set(path,'document.currentScript.modelData='+JSON.stringify(data)+';');
+      models.set(data,path);
+    }
+    return models.get(data);
+  };
   if(records){
     articles.recordKeys=new Map();
     for(const [i,page] of p.pages.entries())for(const [j,block] of page.blocks.entries()){

@@ -5,7 +5,7 @@ permissions:
 jobs:
   editor:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,6 +51,7 @@ jobs:
       - run: python tests/related.py
       - run: python tests/variants.py
       - run: python tests/product_models.py
+      - run: python tests/model_volume.py
       - run: python tests/coupons.py
       - run: python tests/regions.py
       - run: python tests/vat.py

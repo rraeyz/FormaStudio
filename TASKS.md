@@ -368,3 +368,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P2 · Etkileşimli bileşenlerin biçimleri
 
 - [x] Bileşen biçimlerini varyantlara bağla, önizlemeyi seçime kaydır ve iç içe düzenin sabit telefon eşiğini kaldır.
+
+## P5 · İlk incelemede model verisi
+
+- [x] Çok sayfalı model paylaşımı, yükleme hatasından dönüş ve büyük medya ile bağımsız mağaza açılış ölçümü.
