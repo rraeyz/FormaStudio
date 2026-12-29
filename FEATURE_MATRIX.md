@@ -334,3 +334,7 @@ Doğrulandı · Tek sayfada ortak model verisi. Farklı modellerin ayrılması v
 ## P0 · Kompakt çalışma alanı yedeği
 
 Çalışıyor ve doğrulandı. Klasik ve kompakt yedeğin başka profilde açılması, bozuk dosyanın reddi ve yeniden yüklemeden sonra geçmiş ile medyanın korunması üç tarayıcıda geçti.
+
+## P4 · E-posta onaylı bülten
+
+Bülten adresi doğrulama, vazgeçme, arama, etkin listeyi indirme ve yetkili kaldırma yerel posta ile doğrulandı. Gerçek SMTP ve Docker üzerinden posta denenmedi.

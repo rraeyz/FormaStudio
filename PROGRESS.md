@@ -596,3 +596,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## P0 · Kompakt çalışma alanı yedeği
 
 `dashboard.js`, `studio.css`, `tests/compact.{mjs,py}` ve CI güncellendi. Standart ve AVIF paketleri üretildi. Node 485/485 ve üç tarayıcıda kompakt geri yükleme geçti. Komut ve sınırlar TEST_REPORT.md ve KILAVUZ.md içinde. Sırada sunucu çıktısında ayrı e-posta onaylı bülten listesi ve yetkili panel işlemleri var.
+
+## P4 · E-posta onaylı bülten
+
+`service.js`, `mail.js`, `experience.js`, `tests/newsletter.py`, `tests/subscribers.mjs` ve iki paket güncellendi. 486 Node testi ve üç tarayıcıda dokuz genişlik geçti. Posta isteğe bağlıdır. Liste 50 satırlık gruplarla çizilir, veri sunucudan topluca gelir. Sonraki adım sektör sitelerinde koleksiyon yayını sırasında rezervasyon ve kapasite regresyonu.

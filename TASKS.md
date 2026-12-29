@@ -356,3 +356,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P0 · Kompakt çalışma alanı yedeği
 
 - [x] Klasik JSON uyumunu koruyarak kompakt çalışma alanı yedeğini ve hasar testlerini ekle.
+
+## P4 · E-posta onaylı bülten
+
+- [x] Bülten kaydı ve ayrılma için adresi doğrula, yetkili liste yönetimi ve yerel posta testleri ekle.

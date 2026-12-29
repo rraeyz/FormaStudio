@@ -175,7 +175,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Son sürümde rol geçişlerinin toplu regresyonu |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Yeni bileşenlerde alt öğe denetimleri ve tüm çıktı türlerinde eşdeğerlik |
 | 9 · Tasarım | 24 sektör, üçer başlangıç, kapak incelemesi, tasarım favorileri, üçer menü ve alt bilgi biçimi | Her şablonun alt bölümlerinde içerik ve görsel uyumunun incelenmesi |
-| 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler, zaman çizelgesi, pencere, çekmece, geniş menü ve bülten formu | Bülten adresi doğrulama ve liste yönetimi |
+| 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler, zaman çizelgesi, pencere, çekmece, geniş menü ve bülten formu, çift onay ve yetkili liste yönetimi | Gerçek posta altyapısı denenmedi |
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri | uzak sunucuda yedek yönetimi |
 | 12–13 · Hesap ve mağaza | Hesap, sepet, sipariş, iade, indirim, kargo, ilgili ürünler, hesap içi bildirim tercihleri ve onaylı ürün yorumları | Son sürümde tüm mağaza akışlarının birlikte regresyon kontrolü |
 | 14 · CMS | Panelde yeni kart ve ayrıntı adresi, şema ve alan değerleri, bölüm kaynağı, ayrıntı sayfası, zamanlanmış blog, rezervasyon başına kişi sınırı, oda tipi bazında gecelik takip ve bakım | Sektör modüllerinin birlikte regresyonu |

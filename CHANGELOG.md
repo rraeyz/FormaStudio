@@ -414,3 +414,7 @@ Aynı sayfada tekrarlanan 3B dosyaları çıktıda tek kopyaya indirildi.
 ## P0 · Kompakt çalışma alanı yedeği
 
 Projeler, arşiv, şablonlar, sürümler ve medya arasında tekrarlanan görselleri ve 3B modelleri tek kopyada saklayan ikinci bir JSON indirme seçeneği eklendi.
+
+## P4 · E-posta onaylı bülten
+
+Sunuculu sitelere isteğe bağlı bülten onayı, listede arama, JSON indirme ve abonelik kaldırma eklendi. Mevcut mesaj talepleri korunur.

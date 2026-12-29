@@ -640,3 +640,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P0 · Kompakt çalışma alanı yedeği
 
 `node --test test.mjs tests/*.mjs` tekrarında 485/485 geçti. İlk paralel koşuda yerel ödeme benzetiminde bağlantı kapandı, ayrı tekrar geçti. `tests/compact.py` Chromium, Firefox ve WebKit üzerinde dokuz genişlikte geçti. Aynı örnekte 488.419 → 46.972 bayt ölçüldü. [390 px](docs/compact-390.png) ve [1280 px](docs/compact-1280.png) incelendi. Chromium üzerinde `tests/browser.py`, `tests/layouts.py` (792 kontrol), `tests/dashboard.py`, `tests/recovery.py`, `tests/media_volume.py` (13.598.578 bayt) geçti.
+
+## P4 · E-posta onaylı bülten
+
+`node --test test.mjs tests/*.mjs` 486/486 geçti. `tests/newsletter.py` Chromium, Firefox ve WebKit üzerinde geçti. 52 kayıtla sayfalama ve kapalı konuyu dışarıda bırakma, işletme görevlisi için 403, onaydan sonra sunucuyu yeniden başlatma ve tek kullanımlık bağlantı kontrol edildi. Firefox için testte URL bekleme yöntemi düzeltildi. [390 px](docs/aboneler-390.png) ve [1280 px](docs/aboneler-1280.png) incelendi. Yalnız yerel posta kullanıldı.

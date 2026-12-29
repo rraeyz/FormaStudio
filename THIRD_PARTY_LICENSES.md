@@ -63,6 +63,8 @@ DEALINGS IN THE SOFTWARE.
 
 ## Nodemailer 11.1.0 · MIT-0
 
+Bülten formu ve mesaj kutusu bulunan sunuculu çıktılarda SMTP doğrulaması aynı sürümü kullanır. Yerel posta denemesi Node.js dosya sistemini kullanır.
+
 İsteğe bağlı Studio ve müşteri hesabı sunucularında SMTP teslimatı için kullanılır.
 
 Copyright (c) 2011-2023 Andris Reinman

@@ -1,11 +1,11 @@
 // Shared by the optional Studio account server and opt-in shop exports.
-async function setupMail(origin,path='/',loadMailer=()=>import('nodemailer')){
+async function setupMail(origin,path='/',loadMailer=()=>import('nodemailer'),deliveryMode){
   const {randomUUID}=await import('node:crypto');
   const {lstat,writeFile}=await import('node:fs/promises');
   const {isAbsolute,join}=await import('node:path');
   const brand=path==='/'?'FormaStudio':'Mağaza';
-  const mode=process.env.FORMA_MAIL_MODE||'off';
-  const verify=process.env.FORMA_VERIFY_EMAIL==='1';
+  const mode=deliveryMode||process.env.FORMA_MAIL_MODE||'off';
+  const verify=!deliveryMode&&process.env.FORMA_VERIFY_EMAIL==='1';
   if(mode==='off'){
     if(verify)throw Error('Doğrulama için önce e-posta yöntemini yapılandır.');
     return null;
@@ -30,7 +30,8 @@ async function setupMail(origin,path='/',loadMailer=()=>import('nodemailer')){
       disableFileAccess:true,disableUrlAccess:true,connectionTimeout:10000
     });
     deliver=message=>transport.sendMail({from,...message});
-  }else throw Error('FORMA_MAIL_MODE için off, local veya smtp kullan.');
+  }else throw Error((deliveryMode?'FORMA_NEWSLETTER_MODE':'FORMA_MAIL_MODE')+' için off, local veya smtp kullan.');
+  if(deliveryMode)return deliver;
   function send(kind,subject,minutes){
     return async ({user,token})=>{
       const link=origin+path+'#'+kind+'='+encodeURIComponent(token);

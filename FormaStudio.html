@@ -3671,6 +3671,11 @@ function mountNewsletters(doc,preview=false){
       try{
         const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
         const result=await response.json();
+        if(response.status===202&&result.pending){
+          form.reset();reset();
+          status.textContent='İşlemi tamamlamak için e-postanızdaki bağlantıyı 30 dakika içinde açıp onaylayın.';
+          return;
+        }
         if(response.status!==201||!result.ref){status.textContent=result.error||'Talep kaydedilemedi.';return;}
         form.reset();reset();
         status.textContent='Talebiniz işletmeye iletildi. Takip kodu · '+result.ref;
@@ -4795,13 +4800,13 @@ if(typeof module!=='undefined')module.exports=databaseTool;
 
 ;
 // Shared by the optional Studio account server and opt-in shop exports.
-async function setupMail(origin,path='/',loadMailer=()=>import('nodemailer')){
+async function setupMail(origin,path='/',loadMailer=()=>import('nodemailer'),deliveryMode){
   const {randomUUID}=await import('node:crypto');
   const {lstat,writeFile}=await import('node:fs/promises');
   const {isAbsolute,join}=await import('node:path');
   const brand=path==='/'?'FormaStudio':'Mağaza';
-  const mode=process.env.FORMA_MAIL_MODE||'off';
-  const verify=process.env.FORMA_VERIFY_EMAIL==='1';
+  const mode=deliveryMode||process.env.FORMA_MAIL_MODE||'off';
+  const verify=!deliveryMode&&process.env.FORMA_VERIFY_EMAIL==='1';
   if(mode==='off'){
     if(verify)throw Error('Doğrulama için önce e-posta yöntemini yapılandır.');
     return null;
@@ -4826,7 +4831,8 @@ async function setupMail(origin,path='/',loadMailer=()=>import('nodemailer')){
       disableFileAccess:true,disableUrlAccess:true,connectionTimeout:10000
     });
     deliver=message=>transport.sendMail({from,...message});
-  }else throw Error('FORMA_MAIL_MODE için off, local veya smtp kullan.');
+  }else throw Error((deliveryMode?'FORMA_NEWSLETTER_MODE':'FORMA_MAIL_MODE')+' için off, local veya smtp kullan.');
+  if(deliveryMode)return deliver;
   function send(kind,subject,minutes){
     return async ({user,token})=>{
       const link=origin+path+'#'+kind+'='+encodeURIComponent(token);
@@ -6000,6 +6006,152 @@ function publishedPages(db,source,baseURL,library){
     live:path=>!!JSON.parse(read.get(path)?.changes||'{}').published};
 }
 
+async function newsletterStore(db,topics,origin,transaction){
+  const mode=process.env.FORMA_NEWSLETTER_MODE;
+  if(!mode||mode==='off')return null;
+  if(!origin||new URL(origin).origin!==origin)throw Error('Bülten için PUBLIC_ORIGIN gerekli.');
+  const mail=await setupMail(origin,'/bulten.onay.html',undefined,mode);
+  const {randomBytes,createHash}=await import('node:crypto');
+  const digest=value=>createHash('sha256').update(value).digest('hex');
+  const valid=topic=>Object.hasOwn(topics,topic);
+  db.exec(`CREATE TABLE IF NOT EXISTS bulletin_pending(
+    digest TEXT PRIMARY KEY,topic TEXT NOT NULL,title TEXT NOT NULL,email TEXT NOT NULL,
+    choice TEXT NOT NULL,created INTEGER NOT NULL,UNIQUE(topic,title,email,choice));
+    CREATE INDEX IF NOT EXISTS bulletin_expiry ON bulletin_pending(created);
+    CREATE TABLE IF NOT EXISTS bulletin_members(
+      id TEXT PRIMARY KEY,topic TEXT NOT NULL,title TEXT NOT NULL,email TEXT NOT NULL,
+      confirmed INTEGER NOT NULL,UNIQUE(topic,title,email));`);
+  const clear=db.prepare('DELETE FROM bulletin_pending WHERE topic=? AND title=? AND email=?');
+  const prune=db.prepare('DELETE FROM bulletin_pending WHERE created<=?');
+  const ttl=30*60*1000;
+  prune.run(Date.now()-ttl);
+  setInterval(()=>{
+    try{prune.run(Date.now()-ttl);}
+    catch{console.error('Süresi dolan bülten bağlantıları temizlenemedi.');}
+  },ttl).unref();
+  return {
+    async request({topic,email,choice},json){
+      if(typeof email!=='string'||email.length>254||!/^([a-z0-9_+-]+\.)*[a-z0-9_+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(email))
+        return json(422,{error:'E-posta adresini kontrol edin.'});
+      const address=email.toLowerCase(),now=Date.now(),title=topics[topic];
+      prune.run(now-ttl);
+      if(db.prepare('SELECT 1 FROM bulletin_pending WHERE email=? AND choice=? AND created>?').get(address,choice,now-60000))
+        return json(429,{error:'Yeni bağlantı için bir dakika bekleyin.'});
+      const token=randomBytes(32).toString('hex'),hash=digest(token);
+      db.prepare('INSERT OR REPLACE INTO bulletin_pending VALUES(?,?,?,?,?,?)').run(hash,topic,title,address,choice,now);
+      const subject=choice==='join'?'Bülten aboneliğini onayla':'Bültenden ayrılmayı onayla';
+      const link=origin+'/bulten.onay.html#choice='+choice+'&token='+token;
+      try{
+        await mail({to:address,subject,text:[subject,title,link,'Bağlantı 30 dakika geçerlidir. Bu işlemi siz başlatmadıysanız iletiyi yok sayın.'].join('\n\n')});
+      }
+      catch{
+        db.prepare('DELETE FROM bulletin_pending WHERE digest=?').run(hash);
+        return json(503,{error:'Doğrulama e-postası gönderilemedi. Daha sonra tekrar deneyin.'});
+      }
+      return json(202,{pending:true});
+    },
+    confirm(token,choice){
+      if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return false;
+      return transaction(()=>{
+        prune.run(Date.now()-ttl);
+        const row=db.prepare('SELECT * FROM bulletin_pending WHERE digest=?').get(digest(token));
+        if(!row||row.choice!==choice||!valid(row.topic)||topics[row.topic]!==row.title)return false;
+        const fields=[row.topic,row.title,row.email];
+        clear.run(...fields);
+        if(choice==='leave')db.prepare('DELETE FROM bulletin_members WHERE topic=? AND title=? AND email=?').run(...fields);
+        else db.prepare('INSERT OR IGNORE INTO bulletin_members VALUES(?,?,?,?,?)').run(randomBytes(16).toString('hex'),...fields,Date.now());
+        return true;
+      });
+    },
+    list(){
+      return db.prepare('SELECT * FROM bulletin_members ORDER BY confirmed DESC').all()
+        .map(row=>({...row,inactive:!valid(row.topic)||topics[row.topic]!==row.title}));
+    },
+    remove(id){
+      const member=db.prepare('DELETE FROM bulletin_members WHERE id=? RETURNING *').get(id);
+      if(!member)return false;
+      clear.run(member.topic,member.title,member.email);
+      return true;
+    }
+  };
+}
+
+function confirmNewsletter(){
+  window.onhashchange=()=>location.reload();
+  const params=new URLSearchParams(location.hash.slice(1));
+  const token=params.get('token'),choice=params.get('choice');
+  history.replaceState(null,'',location.pathname);
+  const action=document.querySelector('button'),status=document.querySelector('p');
+  if(!token||!['join','leave'].includes(choice)){
+    status.textContent='E-postanızdaki doğrulama bağlantısını yeniden açın.';
+    return;
+  }
+  action.hidden=false;
+  action.textContent=choice==='join'?'Aboneliğimi onayla':'Bültenden ayrıl';
+  action.onclick=async()=>{
+    action.disabled=true;
+    try{
+      const result=await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,choice})});
+      if(result.status===422)status.textContent='Bağlantı geçersiz veya süresi dolmuş. Formdan yeni bir bağlantı isteyin.';
+      else if(!result.ok)throw Error();
+      else status.textContent=choice==='join'?'Aboneliğiniz onaylandı.':'Bu bültenden ayrıldınız.';
+      action.hidden=true;
+    }catch{status.textContent='İşlem doğrulanamadı. Lütfen tekrar deneyin.';action.disabled=false;}
+  };
+}
+
+function newsletterPanel(members,$,el,control,refresh){
+  const panel=$('newsletterPanel');
+  if(!panel)return;
+  panel.hidden=!members;
+  const rows=$('subscriberList'),field=$('subscriberSearch');
+  $('subscriberMore')?.remove();
+  if(!members){
+    rows.replaceChildren();
+    field.value='';
+    field.oninput=$('subscriberExport').onclick=null;
+    return;
+  }
+  const active=members.filter(row=>!row.inactive);
+  $('subscriberCount').textContent=active.length+' etkin abonelik';
+  $('subscriberExport').disabled=!active.length;
+  $('subscriberExport').onclick=()=>{
+    const link=el('a','');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(active.map(({title,email,confirmed})=>({title,email,confirmed:new Date(confirmed).toISOString()})),null,2)],{type:'application/json'}));
+    link.download='onayli-aboneler.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  };
+  field.oninput=()=>{
+    const query=field.value.trim().toLocaleLowerCase('tr');
+    rows.replaceChildren();
+    $('subscriberMore')?.remove();
+    const matches=members.filter(row=>[row.email,row.title].some(s=>s.toLocaleLowerCase('tr').includes(query)));
+    let offset=0;
+    const more=control('Daha fazla göster',()=>appendPage(true));
+    more.id='subscriberMore';
+    function appendPage(focus=false){
+      more.remove();
+      const start=offset;
+      for(const row of matches.slice(start,start+50)){
+        offset++;
+        const item=el('li',''),address=el('strong',row.email);
+        const remove=control('Aboneliği kaldır',()=>{
+          if(confirm(row.email+' adresinin “'+row.title+'” aboneliği kaldırılsın mı?'))refresh({command:'unsubscribe',id:row.id});
+        });
+        remove.setAttribute('aria-label',row.email+' · '+row.title+' aboneliğini kaldır');
+        item.append(address,el('span',row.title+(row.inactive?' · Yayında değil':'')+' · '+new Date(row.confirmed).toLocaleDateString('tr-TR')),remove);
+        rows.append(item);
+      }
+      if(offset<matches.length)rows.after(more);
+      if(focus)rows.children[start]?.querySelector('button')?.focus();
+    }
+    appendPage();
+    if(!rows.children.length)rows.append(el('li',query?'Eşleşen abonelik yok.':'Henüz onaylanmış abonelik yok.'));
+  };
+  field.oninput();
+}
+
 async function runService(){
   const {createServer}=await import('node:http');
   const {readFileSync,existsSync}=await import('node:fs');
@@ -6527,6 +6679,7 @@ async function runService(){
         if(!mayBackup(req,user))return denied();
         return json(...await localBackup(user));
       }
+      if(payload?.command==='unsubscribe'&&(!manager||!subscriptions))return denied();
       if(payload?.command==='maintenance'&&(!manager||!stays))return denied();
       const staffAction=['grant','revoke'].includes(payload?.command);
       if(['description','product-create','product-archive','product-restore'].includes(payload?.command)&&(!manager||!descriptions))return denied();
@@ -6540,7 +6693,7 @@ async function runService(){
       if(payload?.command==='rating'&&(!manager||!customers))return denied();
       if(staffAction&&user.role!=='owner')return denied();
       if(['vat','shipping','coupon','retire'].includes(payload?.command)&&(!manager||!config.orders))return denied();
-      if(!staffAction&&(!['maintenance','record','record-schema','record-create','product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
+      if(!staffAction&&(!['unsubscribe','maintenance','record','record-schema','record-create','product-archive','product-restore','product-create','page-create','description','upload','remove-media','page','vat','shipping','coupon','retire','stock','threshold','confirm','cancel','complete','ship','reschedule','return','rating'].includes(payload?.command)||typeof payload.id!=='string'||!payload.id))
         return json(422,{error:'İşlemi kontrol et.'});
       try{
         const failure=transaction(()=>{
@@ -6553,6 +6706,8 @@ async function runService(){
           }else if(payload.command==='upload'||payload.command==='remove-media'){
             const error=image?library.save(image):library.remove(payload.id);
             if(error)return error;
+          }else if(payload.command==='unsubscribe'){
+            if(!subscriptions.remove(payload.id))return [409,{error:'Abonelik bulunamadı. Listeyi yenile.'}];
           }else if(payload.command==='maintenance'){
             const error=stays.maintain(payload);
             if(error)return error;
@@ -6685,7 +6840,7 @@ async function runService(){
     const couponProducts=coupons?config.products.filter(p=>campaignSkus.has(p.id)).map(({id,name})=>({id,name})):undefined;
     const shipping=coupons?shippingSettings():undefined;
     const vat=coupons?{...vatPolicy.get(),rates:productRates()}:undefined;
-    return json(200,{brand,user,localBackup:mayBackup(req,user)||undefined,maintenance:manager?stays?.calendar():undefined,records:manager?collections?.list():undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.lodging?{lodging:true}:{}),...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
+    return json(200,{brand,user,subscribers:manager?subscriptions?.list():undefined,localBackup:mayBackup(req,user)||undefined,maintenance:manager?stays?.calendar():undefined,records:manager?collections?.list():undefined,sitePages:manager?sitePages.list():undefined,descriptions:manager?descriptions?.list():undefined,media:manager?[...(config.media||[]),...library.list()]:undefined,vat,shipping,coupons,couponProducts,posts,reviews:posts?blog.reviews():undefined,activity,modules:{orders,book,inbox,paytr,...(config.lodging?{lodging:true}:{}),...(config.tables?{tables:true}:{})},staff,...changeResult,...result,stock});
   }
   if(config.paytr)setInterval(expire,60000).unref();
   const bookings=db.prepare(`SELECT r.id,slot,(SELECT guests FROM parties WHERE ref=r.id) AS guests,coalesce(d.minutes,60) AS minutes
@@ -6716,6 +6871,7 @@ async function runService(){
     }
     return slots;
   }
+  const subscriptions=config.newsletters?await newsletterStore(db,config.newsletters,origin,transaction):null;
   const allowed=new Set(config.files);
   const limits=new Map();
   const server=createServer(async(req,res)=>{
@@ -6811,7 +6967,7 @@ async function runService(){
         if(dynamic||sitePages.has(path)||path==='sitemap.xml')res.setHeader('Cache-Control','no-store');
         res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(content);
       }
-      if(req.method!=='POST'||!['/api/requests','/api/track'].includes(url.pathname))return json(404,{error:'Bulunamadı.'});
+      if(req.method!=='POST'||!['/api/requests','/api/track',...(subscriptions?['/api/newsletter']:[])].includes(url.pathname))return json(404,{error:'Bulunamadı.'});
       const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+server.address().port;
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{error:'Site adresi doğrulanamadı.'});
       const ip=process.env.TRUST_PROXY==='1'?req.headers['x-real-ip']:req.socket.remoteAddress;
@@ -6831,10 +6987,12 @@ async function runService(){
       let data;
       try{data=JSON.parse(Buffer.concat(chunks).toString());}catch{return json(400,{error:'Geçersiz istek.'});}
       const fail=()=>json(422,{error:'Bilgileri kontrol et.'});
+      if(url.pathname==='/api/newsletter')return subscriptions.confirm(data?.token,data?.choice)?json(200,{confirmed:true}):fail();
       if(url.pathname==='/api/requests'&&data?.kind==='newsletter'){
         const {topic,choice,email,permission}=data;
         if(!config.inbox||typeof topic!=='string'||!Object.hasOwn(config.newsletters||{},topic)||
            !['join','leave'].includes(choice)||choice==='join'&&permission!==true)return fail();
+        if(subscriptions)return await subscriptions.request(data,json);
         const label=choice==='join'?'Bülten kayıt talebi':'Bültenden ayrılma talebi';
         const note=choice==='join'?'Bu adrese bülten gönderilmesini istiyorum.':'Bu adrese bülten gönderilmesini durdurun.';
         data={kind:'inbox',email,name:label,message:config.newsletters[topic]+' · '+note};
@@ -8066,7 +8224,7 @@ function maintenancePanel(data,posted,refresh){
   if(!list.children.length)list.textContent='Planlanmış bakım yok.';
 }
 
-function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance){
+function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance,showNewsletter){
   const $=id=>document.getElementById(id);
   let key='',page=1,timer,revision=0,stockSnapshot,updateReviews;
   const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
@@ -8236,7 +8394,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance){
     $('identity').textContent=[data.user.name,roles[data.user.role]].filter(Boolean).join(' · ');
     $('access').hidden=$('activity').hidden=!data.staff;
     $('events').replaceChildren();
-    const verbs={maintenance:'Bakım kapasitesini değiştirdi','record-create':'Koleksiyon taslağı ekledi','record-schema':'Koleksiyon alanlarını yapılandırdı',record:'Koleksiyon alanlarını güncelledi','product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
+    const verbs={unsubscribe:'Bülten aboneliğini kaldırdı',maintenance:'Bakım kapasitesini değiştirdi','record-create':'Koleksiyon taslağı ekledi','record-schema':'Koleksiyon alanlarını yapılandırdı',record:'Koleksiyon alanlarını güncelledi','product-archive':'Ürünü arşivledi','product-restore':'Ürünü yeniden yayımladı','product-create':'Ürün ekledi','page-create':'Sayfa taslağı oluşturdu','local-backup':'Yerel yedek aldı',description:'Ürün bilgilerini değiştirdi',upload:'Görsel yükledi','remove-media':'Görsel sildi',page:'Sayfa ayarlarını değiştirdi',scope:'Yazı erişimini belirledi','content-pending':'İçerik görevlisini davet için hazırladı','content-activate':'Davetle parola belirledi',
       'content-disable':'İçerik erişimini kapattı','admin-pending':'Yönetici hesabını davet için hazırladı','admin-activate':'Davetle parola belirledi',
       'admin-disable':'Yönetici erişimini kapattı','blog-create':'Yeni yazı oluşturdu','blog-revise':'Yazı için düzeltme istedi','blog-draft':'Yazı taslağını kaydetti','blog-publish':'Yazıyı yayımladı',
       'blog-unpublish':'Yazıyı yayından kaldırdı','blog-schedule':'Yayın planladı','blog-cancel':'Yayın planını kaldırdı',grant:'Anahtar oluşturdu',revoke:'Erişimi kaldırdı',stock:'Stok miktarını değiştirdi',vat:'KDV dökümünü güncelledi',shipping:'Kargo ücretini güncelledi',coupon:'İndirim kodu ekledi',retire:'İndirim kodunu kapattı',
@@ -8556,6 +8714,7 @@ function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance){
       $('sessions').hidden=$('security').hidden=!!key;
       $('administrators').hidden=!!key||data.user.role!=='owner';
       accessPanel(data);
+      showNewsletter?.(data.subscribers,$,el,control,refresh);
       $('backupPanel').hidden=!data.localBackup;
       showDescriptions?.(data.descriptions,['description','product-create','product-archive','product-restore'].includes(body?.command)?body:null,refresh,data.media,mediaFields);
       mediaPanel(data.media,body?.command);
@@ -10119,7 +10278,7 @@ function serverEntries(project){
     .replace('<details id="access"',blogPanel+'<details id="access"')
     .replace('<option id="operationsRole"','<option value="content">İçerik görevlisi</option><option id="operationsRole"')
     .replace('Anahtarlar 30 gün','İçerik görevlisi tüm yazıları ve sürümlerini görür, taslak kaydedebilir. Yayını yayıncı, site sahibi veya yönetici yönetir. Anahtarlar 30 gün'):panel);
-  const modules=[posts.length&&blogUI,config.descriptions&&descriptionPanel,records.length&&collectionPanelUI,settings.lodging&&maintenancePanel];
+  const modules=[posts.length&&blogUI,config.descriptions&&descriptionPanel,records.length&&collectionPanelUI,settings.lodging&&maintenancePanel,config.newsletters&&newsletterPanel];
   while(modules.length>1&&!modules.at(-1))modules.pop();
   entries.set('public/operator.js','('+operatorUI.toString()+')('+modules.map(fn=>fn?fn.toString():'null').join(',')+');');
   if(settings.orders)config.provinces=provinces;
@@ -10139,7 +10298,8 @@ function serverEntries(project){
   }
   const descriptionSource=config.descriptions?productDetailsHTML.toString()+'\n'+productDescriptions.toString()+'\n':'';
   const recordsSource=records.length?[...(posts.length?[]:[baseURL,recordFacts,recordText,articleDocument]),recordData,siteRecords].map(f=>f.toString()).join('\n')+'\n':'';
-  entries.set('server.mjs',(settings.lodging?roomCalendar.toString()+'\n':'')+recordsSource+descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
+  const bulletinSource=config.newsletters?[setupMail,newsletterStore].map(f=>f.toString()).join('\n')+'\n':'';
+  entries.set('server.mjs',bulletinSource+(settings.lodging?roomCalendar.toString()+'\n':'')+recordsSource+descriptionSource+'const esc='+esc.toString()+';\n'+mediaStore.toString()+'\n'+publishedPages.toString()+'\n'+includedVat.toString()+'\n'+blogSource+panelRoles.toString()+'\n'+ownerService.toString()+'\n'+databaseTool.toString()+'\nawait ('+runService.toString()+')();');
   entries.set('Dockerfile',`FROM node:24-bookworm-slim
 WORKDIR /app
 RUN mkdir -p /data && chown node:node /data
@@ -10271,6 +10431,45 @@ Yedekler müşteri bilgilerini içerir. Nodemailer 11.1.0 (MIT-0) · https://nod
 Better Auth 1.7.32 (MIT) · https://github.com/better-auth/better-auth
 
 `+entries.get('KURULUM.txt'));
+  }
+  if(config.newsletters){
+    config.files.push('bulten.onay.html','bulten.js');
+    entries.set('config.json',JSON.stringify(config,null,2));
+    entries.set('public/bulten.js','('+confirmNewsletter.toString()+')();');
+    entries.set('public/bulten.onay.html',`<!doctype html><html lang="tr"><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+      <title>Bülten tercihi</title><style>
+      body{font:18px/1.5 system-ui;color:#173932;background:#f3f7f6;margin:0 auto;padding:10vh 6vw;max-width:32em}
+      button{background:#07594e;color:white;padding:14px 20px;border:0;border-radius:6px;font:inherit;cursor:pointer}
+      a{display:block;color:#07594e;margin-top:2rem}:focus-visible{outline:3px solid #1358aa;outline-offset:4px}
+      </style><main><h1>Bülten tercihi</h1><p role="status">Tercihinizi kaydetmek için işlemi onaylayın.</p>
+      <button hidden></button><a href="/">Ana sayfaya dön</a></main><script src="/bulten.js"><\/script></html>`);
+    entries.set('public/panel.html',entries.get('public/panel.html').replace('</style>',`
+      #newsletterPanel{background:white;padding:18px;margin:18px 0;border:1px solid #c8d6d3;border-radius:10px}
+      #newsletterPanel summary{font-weight:600;color:#07594e}#subscriberSearch{width:100%;margin:6px 0 14px}
+      #subscriberList{padding:0;list-style:none;max-height:55vh;overflow:auto}
+      #subscriberList li{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 4px;border-top:1px solid #cadbd8;overflow-wrap:anywhere}
+      #subscriberList span{flex:1 1 15em}#subscriberList button{background:#f9eeee;color:#8c2828}
+      </style>`).replace('<details id="backupPanel"',`<details id="newsletterPanel" hidden>
+      <summary>Onaylı bülten aboneleri</summary><p id="subscriberCount"></p>
+      <label>Adres veya bülten ara<input type="search" id="subscriberSearch"></label>
+      <button id="subscriberExport">Etkin listeyi indir · JSON</button>
+      <ul id="subscriberList"></ul></details><details id="backupPanel"`));
+    if(!settings.customers){
+      entries.set('package.json',JSON.stringify({private:true,type:'module',dependencies:{nodemailer:'11.1.0'}},null,2));
+      entries.set('.dockerignore',entries.get('.dockerignore')+'!package.json\n');
+      entries.set('Dockerfile',entries.get('Dockerfile').replace('USER node',
+        'COPY --chown=node:node package.json ./\nRUN npm install --omit=dev --ignore-scripts\nUSER node'));
+    }
+    entries.set('compose.yaml',entries.get('compose.yaml').replace('      - PUBLIC_ORIGIN',
+      '      - PUBLIC_ORIGIN\n      - FORMA_NEWSLETTER_MODE'+(settings.customers?'':'\n      - SMTP_HOST\n      - SMTP_PORT\n      - SMTP_FROM\n      - SMTP_USER\n      - SMTP_PASS')));
+    entries.set('KURULUM.txt',entries.get('KURULUM.txt')+`
+Bülten talepleri varsayılan olarak mesaj kutusuna düşer. Onaylı liste için PUBLIC_ORIGIN ayarla.
+Yerel denemede FORMA_NEWSLETTER_MODE=local, 127.0.0.1 ve yalnız sana açık mutlak FORMA_MAIL_DIR kullan.
+HTTPS ile FORMA_NEWSLETTER_MODE=smtp için npm install --omit=dev --ignore-scripts çalıştır.
+SMTP_HOST, SMTP_PORT, SMTP_FROM, SMTP_USER, SMTP_PASS ayarla. Nodemailer 11.1.0 (MIT-0) https://nodemailer.com
+Onay bağlantıları 30 dakika geçerlidir. Eski talepler abone sayılmaz. Toplu gönderim yapılmaz.
+`);
   }
   return entries;
 }

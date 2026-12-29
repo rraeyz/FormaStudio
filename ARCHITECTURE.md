@@ -441,3 +441,7 @@ engine.js her sayfada görünür ürün modellerini Base64 metnine göre eşler.
 ## P0 · Kompakt çalışma alanı yedeği
 
 `forma-workspace-2` içinde klasik çalışma alanının JSON metni, kaynak tablosu ve CRC32 denetim değerleri bulunur. CRC32 kazara bozulmayı saptar, kimlik doğrulamaz. Kaynaklar açılırken toplam uzunluk kontrol edilir. Mevcut proje doğrulaması ve ekleyerek geri yükleme akışı korunur.
+
+## P4 · E-posta onaylı bülten
+
+SQLite bekleme ve üye tabloları müşteri hesaplarından ayrıdır. 30 dakika geçerli rastgele belirtecin özeti saklanır. Bağlantının parçası adres çubuğundan temizlenir. Aynı kökenden açık onay geldiğinde kayıt ve karşıt bekleyen işlemlerin iptali tek işlemde yapılır. Konu anahtarı veya başlığı değişen liste etkin dışa aktarıma katılmaz.

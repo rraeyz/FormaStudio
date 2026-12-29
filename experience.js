@@ -1028,6 +1028,11 @@ function mountNewsletters(doc,preview=false){
       try{
         const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
         const result=await response.json();
+        if(response.status===202&&result.pending){
+          form.reset();reset();
+          status.textContent='İşlemi tamamlamak için e-postanızdaki bağlantıyı 30 dakika içinde açıp onaylayın.';
+          return;
+        }
         if(response.status!==201||!result.ref){status.textContent=result.error||'Talep kaydedilemedi.';return;}
         form.reset();reset();
         status.textContent='Talebiniz işletmeye iletildi. Takip kodu · '+result.ref;

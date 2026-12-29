@@ -860,3 +860,7 @@ Aynı modeli farklı ürünlere eklersen her ürün kendi ismiyle açılır. Ayn
 ## P0 · Kompakt çalışma alanı yedeği
 
 Projeler → Yedekler → Kompakt yedek indir. Aynı içeriği sık kullanıyorsan dosya küçülebilir. Tekil medya ağırlıklı yedeklerde boyut artabilir. Açılmış medya toplamı 256 MiB sınırını aşarsa veya eski sürüm kullanacaksan Tüm projeleri yedekle seçeneğini kullan. Her iki dosya da özel notları içerir. JSON yedeği içe aktar ile mevcut projelerin yanına ekleyebilirsin.
+
+## P4 · E-posta onaylı bülten
+
+Bülten formu ve mesaj kutusu olan bir sunucu paketi oluştur. Ayar yapmazsan talepler mesaj kutusuna gelir. Doğrulanmış abonelik için `PUBLIC_ORIGIN` ile `FORMA_NEWSLETTER_MODE` tanımla. Yerelde `local` ve yalnız sana açık mutlak `FORMA_MAIL_DIR` dizini, HTTPS üzerinde `smtp` ve paketin KURULUM.txt dosyasındaki posta ayarları kullanılır. Ziyaretçi kaydı ve ayrılmayı e-posta bağlantısındaki düğmeyle onaylar. Panel → Onaylı bülten aboneleri altında etkin listeyi indirebilirsin. Arama yalnız görünümü süzer. İndirilen dosya kişisel veri içerir. Toplu gönderim yoktur.
