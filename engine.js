@@ -96,7 +96,7 @@ function elementRules(selector,styles,limits,section=false){
   }
   return css;
 }
-const rowGroupCSS=`
+const rowGroupCSS=phone=>`
 #content .module>.rows>.row-group{grid-column:1/-1;grid-row:auto}
 #content .module .rows.row-group{margin:0;padding:0;gap:var(--gap);min-width:0;max-width:100%;overflow-wrap:anywhere}
 #content .module .row-group>*{grid-column:auto;grid-row:auto;min-width:0}
@@ -105,7 +105,7 @@ const rowGroupCSS=`
 #content .module .group-flex>*{flex:1 1 min(220px,100%)}
 #content .module .row-group article{display:block}
 #content .module .row-group article img{width:100%}
-@media(max-width:680px){
+@media(max-width:${phone}px){
   #content .module .group-grid{grid-template-columns:1fr}
   #content .module .group-flex>*{flex-basis:100%}
 }
@@ -693,7 +693,7 @@ ${q.blocks.some(b=>b.recordFields?.some(field=>field.visible))?`
 .module .record-fields>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;border-top:1px solid currentColor;padding:8px 0}
 @media(min-width:761px){.module.articles article>.record-fields{margin-inline-start:auto;flex:0 1 320px}}
 .module .record-fields dt{font-weight:600}.module .record-fields dd{margin:0}`:''}
-${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
+${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const {phone,tablet}=cardBreaks(p.siteBreaks);
@@ -710,11 +710,15 @@ ${q.blocks.map((b,i)=>{
     ?elementRules(selector+'>.copy>small',cleanCopyStyle(b.tagStyle),p.siteBreaks,'copy'):'';
   const visual=b.kind==='intro'&&b.visualStyle
     ?elementRules(selector+'>.visual',cleanVisualStyle(b.visualStyle),p.siteBreaks,'visual'):'';
+  const controls=Object.entries(componentControls(b.kind)).map(([key,[,target]])=>{
+    const style=b[key+'Style'];
+    return style?elementRules(selector+target,cleanActionStyle(style),p.siteBreaks,'action'):'';
+  }).join('');
   const cards=cardRules(b,ids[i],p.siteBreaks);
   const css=runtime==='preview'&&b.rows.length
     ?'</style><style data-card-rules="'+i+'">'+cards+'</style><style>':cards;
   return pad(`min-width:${phone+1}px) and (max-width:${tablet}px`,tabletPad)+pad(`max-width:${phone}px`,phonePad)
-    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+section+copy+links+action+tag+visual+css;
+    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+section+copy+links+action+tag+visual+css+controls;
 }).join('')}
 ${opts.megaMenu?`
 header .mega-menu{min-width:0;max-width:100%;margin-inline-start:auto}

@@ -342,3 +342,7 @@ Bülten adresi doğrulama, vazgeçme, arama, etkin listeyi indirme ve yetkili ka
 ## P4 · Görselli koleksiyonlar ve sektör testleri
 
 Doğrulandı. Konaklama, klinik, restoran ve etkinlikte koleksiyon yayınıyla eşzamanlı talep, onay ve iptal çalıştı. Emlak alan güncellemesi ile portfolyo görseli ayrı sınandı. Panelde oluşturulan kart bir ana görsel destekler.
+
+## P2 · Etkileşimli bileşenlerin biçimleri
+
+Doğrulandı. Alt öğe biçimleri, sekme klavye geçişi, geri alma ve yineleme, varyant, ayrı profilde JSON içe aktarma, bağımsız site ve kart ekran sınırları. HTML, statik ZIP, kaynak ZIP ve Node çıktılarında temsilî bileşenler karşılaştırıldı. Bu kontrol tüm olası proje birleşimlerini kapsamaz.

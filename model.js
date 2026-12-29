@@ -605,16 +605,18 @@ function audit(p){
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
     for(const block of q.blocks){
       const b=resolveSection(p,block);
-      if(['intro','contact'].includes(b.kind)){
-        const styles=cleanActionStyle(b.kind==='intro'?b.actionStyle:b.linkStyle);
+      const primary=['intro','contact'].includes(b.kind);
+      const controls=primary?{'':cleanActionStyle(b.kind==='intro'?b.actionStyle:b.linkStyle)}:componentStyles(b);
+      for(const [property,styles] of Object.entries(controls)){
+        const label=primary?kinds[b.kind]:componentControls(b.kind)[property.slice(0,-5)][0];
         for(const [device,scope] of Object.entries(styles)){
           const base=actionWarnings(styles.base||{});
           for(const warning of actionWarnings({...styles.base,...scope})){
-            if(device==='base'||!base.includes(warning))warn(kinds[b.kind]+' · '+cardDevices[device]+' · '+warning);
+            if(device==='base'||!base.includes(warning))warn(label+' · '+cardDevices[device]+' · '+warning);
           }
         }
-        continue;
       }
+      if(primary)continue;
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
       if(p.orders&&b.kind==='shop')for(const [k,r] of b.rows.entries()){
         if(r.hidden)continue;
@@ -711,6 +713,31 @@ function box(r){
   const width=bound(r.span,1,12,6);
   return {span:width,offset:bound(r.offset,0,12-width,0)};
 }
+// Yalnız burada tanımlı alt öğeler için CSS üret. Projeden seçici alınmaz.
+const controlTargets={
+  tabs:{
+    control:['Diğer sekmeler',' .tab-strip>:is([role=tab][aria-selected=false],label:has(input:not(:checked)))'],
+    activeTab:['Seçili sekme',' .tab-strip>:is([role=tab][aria-selected=true],label:has(input:checked))']
+  },
+  modal:{control:['Pencere açma düğmesi',' .read-more']},
+  drawer:{control:['Çekmece açma düğmesi',' .read-more']},
+  newsletter:{
+    control:['Bülten düğmesi',' .bulletin button[type=submit]'],
+    entry:['Bülten alanları',' .bulletin :is(input[type=email],select)']
+  }
+};
+function componentControls(kind){
+  return Object.hasOwn(controlTargets,kind)?controlTargets[kind]:{};
+}
+function componentStyles(block){
+  const result={};
+  for(const key of Object.keys(componentControls(block.kind))){
+    const property=key+'Style';
+    const value=cleanActionStyle(block[property]);
+    if(Object.keys(value).length)result[property]=value;
+  }
+  return result;
+}
 function styling(b){
   const sectionStyle=cleanSectionStyle(b.sectionStyle);
   const visualStyle=b.kind==='intro'?cleanVisualStyle(b.visualStyle):{};
@@ -718,7 +745,7 @@ function styling(b){
   const actionStyle=b.kind==='intro'?cleanActionStyle(b.actionStyle):{};
   const linkStyle=b.kind==='contact'?cleanActionStyle(b.linkStyle):{};
   const copyStyle=['intro','contact'].includes(b.kind)?cleanCopyStyle(b.copyStyle):{};
-  return {...(Object.keys(visualStyle).length?{visualStyle}:{}),...(Object.keys(tagStyle).length?{tagStyle}:{}),
+  return {...componentStyles(b),...(Object.keys(visualStyle).length?{visualStyle}:{}),...(Object.keys(tagStyle).length?{tagStyle}:{}),
     ...(Object.keys(copyStyle).length?{copyStyle}:{}),...(Object.keys(linkStyle).length?{linkStyle}:{}),
     ...(Object.keys(actionStyle).length?{actionStyle}:{}),...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
@@ -909,6 +936,7 @@ function applySectionVariant(block,variant){
   if(block.locked||block.placement==='free'||block.kind!==variant.kind)return false;
   const [saved]=sectionVariants([variant]);
   if(!saved)return false;
+  for(const key of Object.keys(componentControls(block.kind)))delete block[key+'Style'];
   delete block.sectionStyle;
   delete block.actionStyle;
   delete block.tagStyle;

@@ -364,3 +364,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P4 · Görselli koleksiyonlar ve sektör testleri
 
 - [x] Site panelinden görsel ekleme, alternatif metin zorunluluğu ve kullanımda silme koruması. Sektör modülleriyle birlikte koleksiyon yayınını doğrula.
+
+## P2 · Etkileşimli bileşenlerin biçimleri
+
+- [x] Bileşen biçimlerini varyantlara bağla, önizlemeyi seçime kaydır ve iç içe düzenin sabit telefon eşiğini kaldır.

@@ -908,3 +908,27 @@ test('Dışa aktarılan stil yalnız seçili kapak düzeninin ana kurallarını 
     assert.ok(!html.includes('.cinema{background:'));
   }
 });
+
+test('Alt öğe biçimleri yalnız ilgili bölümde geçerli, önizleme ve yayın aynı eşikleri kullanır',()=>{
+  const p=fresh(0);
+  const controls=['tabs','modal','drawer','newsletter','features'].map(kind=>block(kind));
+  for(const b of controls)for(const key of ['entryStyle','activeTabStyle','controlStyle'])
+    b[key]={base:{color:'#555555',background:'#555555',title:19,selector:'gecersizSecici'},
+      tablet:{title:17},phone:{title:16,focusBackground:'gizliRenk'}};
+  p.siteBreaks={phone:580,tablet:970};
+  p.contact='ders@example.test';
+  p.pages[0].blocks.splice(1,1,...controls);
+  const clean=verifyProject(p);
+  const [tabs,modal,drawer,newsletter,features]=clean.pages[0].blocks.slice(1);
+  assert.ok(tabs.activeTabStyle&&tabs.controlStyle&&!tabs.entryStyle);
+  assert.ok(modal.controlStyle&&drawer.controlStyle&&!drawer.activeTabStyle&&!modal.entryStyle);
+  assert.ok(newsletter.entryStyle&&newsletter.controlStyle&&!newsletter.activeTabStyle);
+  assert.ok(!features.entryStyle&&!features.activeTabStyle&&!features.controlStyle);
+  assert.doesNotMatch(JSON.stringify(clean),/gecersizSecici|gizliRenk/);
+  assert.ok(audit(clean).some(w=>w.includes('Seçili sekme')&&w.includes('kontrast')));
+  for(const html of [render(clean,0,false,'preview'),siteEntries(clean).get('index.html')]){
+    assert.ok(html.includes('#part-4 .bulletin button[type=submit]'));
+    assert.ok(html.includes('max-width:580px'));
+    assert.ok(!html.includes('#part-5 .read-more'));
+  }
+});

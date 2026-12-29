@@ -88,8 +88,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Proje genelinde bağlı kart biçimleri, ayırma ve toplu güncelleme.
 - [x] Kart dış boşlukları, katman sırası, iki renkli degrade ve geçiş süresi.
 - [x] İçerik bölümlerinde proje çapında adlandırılmış görünüm varyantları.
-- [ ] Özellik denetçisi ve bileşen varyantları.
-- [ ] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik.
+- [x] Özellik denetçisi ve bileşen varyantları. Sekme, açma düğmeleri ve bülten alt öğeleri dahil.
+- [x] Geri alma, içe aktarma ve tüm çıktı türlerinde eşdeğerlik. Dört türde iç içe düzen, cihaz sınırları ve alt öğe biçimleri doğrulandı.
 
 ## P3 · Tasarım
 - [x] İlanlarda filtreler, sabit adresler, panel fiyat güncellemeleri ve sektöre özgü kapaklar.
@@ -173,7 +173,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 1–5 · Temel ve mimari | Yerel proje, SQLite, klasik ve kompakt çalışma alanı yedeği, ekip ve bağımsız çıktı testleri | Önceki sürümlerden örnek gerçek projeleri güncel ve eski tarayıcılarda yeniden açma, fiziksel cihazda depolama sınırı |
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, ortak ekip merkezi, şablon, müşteri, medya ve etkinlik | Müşteri teslimi ve yetki akışlarının bütünleşik testi |
 | 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Son sürümde rol geçişlerinin toplu regresyonu |
-| 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Yeni bileşenlerde alt öğe denetimleri ve tüm çıktı türlerinde eşdeğerlik |
+| 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | Alt öğe biçimleri ve iç içe düzen dört çıktıda doğrulandı. Sunucu işlevleri yalnız sunuculu pakette çalışır. |
 | 9 · Tasarım | 24 sektör, üçer başlangıç, kapak incelemesi, tasarım favorileri, üçer menü ve alt bilgi biçimi | Her şablonun alt bölümlerinde içerik ve görsel uyumunun incelenmesi |
 | 10 · Kütüphane | Arama, kategori, önizleme, sürükleme, sekmeler, zaman çizelgesi, pencere, çekmece, geniş menü ve bülten formu, çift onay ve yetkili liste yönetimi | Gerçek posta altyapısı denenmedi |
 | 11 · Site paneli | Talepler, stok, blog, hesap, kampanya, sayfa metni, ana menü, bağımsız içerik sayfaları, kapak medyası, yeni ürün, arşiv ve ürün metinleri | uzak sunucuda yedek yönetimi |

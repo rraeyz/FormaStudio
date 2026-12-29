@@ -1400,16 +1400,18 @@ function audit(p){
     if(q.image&&!q.alt.trim())warn('Kapak görselini kısaca tarif et.');
     for(const block of q.blocks){
       const b=resolveSection(p,block);
-      if(['intro','contact'].includes(b.kind)){
-        const styles=cleanActionStyle(b.kind==='intro'?b.actionStyle:b.linkStyle);
+      const primary=['intro','contact'].includes(b.kind);
+      const controls=primary?{'':cleanActionStyle(b.kind==='intro'?b.actionStyle:b.linkStyle)}:componentStyles(b);
+      for(const [property,styles] of Object.entries(controls)){
+        const label=primary?kinds[b.kind]:componentControls(b.kind)[property.slice(0,-5)][0];
         for(const [device,scope] of Object.entries(styles)){
           const base=actionWarnings(styles.base||{});
           for(const warning of actionWarnings({...styles.base,...scope})){
-            if(device==='base'||!base.includes(warning))warn(kinds[b.kind]+' · '+cardDevices[device]+' · '+warning);
+            if(device==='base'||!base.includes(warning))warn(label+' · '+cardDevices[device]+' · '+warning);
           }
         }
-        continue;
       }
+      if(primary)continue;
       if(!b.title.trim()||!b.rows.some(r=>!r.hidden)||b.rows.some(r=>!r.hidden&&!r.title.trim()))warn(kinds[b.kind]+' içeriğini tamamla.');
       if(p.orders&&b.kind==='shop')for(const [k,r] of b.rows.entries()){
         if(r.hidden)continue;
@@ -1506,6 +1508,31 @@ function box(r){
   const width=bound(r.span,1,12,6);
   return {span:width,offset:bound(r.offset,0,12-width,0)};
 }
+// Yalnız burada tanımlı alt öğeler için CSS üret. Projeden seçici alınmaz.
+const controlTargets={
+  tabs:{
+    control:['Diğer sekmeler',' .tab-strip>:is([role=tab][aria-selected=false],label:has(input:not(:checked)))'],
+    activeTab:['Seçili sekme',' .tab-strip>:is([role=tab][aria-selected=true],label:has(input:checked))']
+  },
+  modal:{control:['Pencere açma düğmesi',' .read-more']},
+  drawer:{control:['Çekmece açma düğmesi',' .read-more']},
+  newsletter:{
+    control:['Bülten düğmesi',' .bulletin button[type=submit]'],
+    entry:['Bülten alanları',' .bulletin :is(input[type=email],select)']
+  }
+};
+function componentControls(kind){
+  return Object.hasOwn(controlTargets,kind)?controlTargets[kind]:{};
+}
+function componentStyles(block){
+  const result={};
+  for(const key of Object.keys(componentControls(block.kind))){
+    const property=key+'Style';
+    const value=cleanActionStyle(block[property]);
+    if(Object.keys(value).length)result[property]=value;
+  }
+  return result;
+}
 function styling(b){
   const sectionStyle=cleanSectionStyle(b.sectionStyle);
   const visualStyle=b.kind==='intro'?cleanVisualStyle(b.visualStyle):{};
@@ -1513,7 +1540,7 @@ function styling(b){
   const actionStyle=b.kind==='intro'?cleanActionStyle(b.actionStyle):{};
   const linkStyle=b.kind==='contact'?cleanActionStyle(b.linkStyle):{};
   const copyStyle=['intro','contact'].includes(b.kind)?cleanCopyStyle(b.copyStyle):{};
-  return {...(Object.keys(visualStyle).length?{visualStyle}:{}),...(Object.keys(tagStyle).length?{tagStyle}:{}),
+  return {...componentStyles(b),...(Object.keys(visualStyle).length?{visualStyle}:{}),...(Object.keys(tagStyle).length?{tagStyle}:{}),
     ...(Object.keys(copyStyle).length?{copyStyle}:{}),...(Object.keys(linkStyle).length?{linkStyle}:{}),
     ...(Object.keys(actionStyle).length?{actionStyle}:{}),...(Object.keys(sectionStyle).length?{sectionStyle}:{}),reusable:b.reusable===true,tabletPad:bound(b.tabletPad,-1,14,-1),phonePad:bound(b.phonePad,-1,14,-1),radius:bound(b.radius,-1,48,-1),locked:b.locked===true,tone:Object.hasOwn(treatments,b.tone)?b.tone:'plain',
     placement:Object.hasOwn(placements,b.placement)?b.placement:'auto',
@@ -1704,6 +1731,7 @@ function applySectionVariant(block,variant){
   if(block.locked||block.placement==='free'||block.kind!==variant.kind)return false;
   const [saved]=sectionVariants([variant]);
   if(!saved)return false;
+  for(const key of Object.keys(componentControls(block.kind)))delete block[key+'Style'];
   delete block.sectionStyle;
   delete block.actionStyle;
   delete block.tagStyle;
@@ -3918,7 +3946,7 @@ function elementRules(selector,styles,limits,section=false){
   }
   return css;
 }
-const rowGroupCSS=`
+const rowGroupCSS=phone=>`
 #content .module>.rows>.row-group{grid-column:1/-1;grid-row:auto}
 #content .module .rows.row-group{margin:0;padding:0;gap:var(--gap);min-width:0;max-width:100%;overflow-wrap:anywhere}
 #content .module .row-group>*{grid-column:auto;grid-row:auto;min-width:0}
@@ -3927,7 +3955,7 @@ const rowGroupCSS=`
 #content .module .group-flex>*{flex:1 1 min(220px,100%)}
 #content .module .row-group article{display:block}
 #content .module .row-group article img{width:100%}
-@media(max-width:680px){
+@media(max-width:${phone}px){
   #content .module .group-grid{grid-template-columns:1fr}
   #content .module .group-flex>*{flex-basis:100%}
 }
@@ -4515,7 +4543,7 @@ ${q.blocks.some(b=>b.recordFields?.some(field=>field.visible))?`
 .module .record-fields>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;border-top:1px solid currentColor;padding:8px 0}
 @media(min-width:761px){.module.articles article>.record-fields{margin-inline-start:auto;flex:0 1 320px}}
 .module .record-fields dt{font-weight:600}.module .record-fields dd{margin:0}`:''}
-${q.blocks.some(b=>b.groups?.length)?rowGroupCSS:''}
+${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
   const {phone,tablet}=cardBreaks(p.siteBreaks);
@@ -4532,11 +4560,15 @@ ${q.blocks.map((b,i)=>{
     ?elementRules(selector+'>.copy>small',cleanCopyStyle(b.tagStyle),p.siteBreaks,'copy'):'';
   const visual=b.kind==='intro'&&b.visualStyle
     ?elementRules(selector+'>.visual',cleanVisualStyle(b.visualStyle),p.siteBreaks,'visual'):'';
+  const controls=Object.entries(componentControls(b.kind)).map(([key,[,target]])=>{
+    const style=b[key+'Style'];
+    return style?elementRules(selector+target,cleanActionStyle(style),p.siteBreaks,'action'):'';
+  }).join('');
   const cards=cardRules(b,ids[i],p.siteBreaks);
   const css=runtime==='preview'&&b.rows.length
     ?'</style><style data-card-rules="'+i+'">'+cards+'</style><style>':cards;
   return pad(`min-width:${phone+1}px) and (max-width:${tablet}px`,tabletPad)+pad(`max-width:${phone}px`,phonePad)
-    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+section+copy+links+action+tag+visual+css;
+    +(radius<0?'':'#'+ids[i]+' .rows>[data-row]{border-radius:'+radius+'px}')+section+copy+links+action+tag+visual+css+controls;
 }).join('')}
 ${opts.megaMenu?`
 header .mega-menu{min-width:0;max-width:100%;margin-inline-start:auto}
@@ -13438,9 +13470,11 @@ function blockPanel(p,q){
     else panel.append(sectionInspector(edit,'link'),...contactFields());
     return;
   }
-  if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
+  const subInspectors=()=>Object.keys(componentControls(b.kind)).map(type=>sectionInspector(edit,type));
+  if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit),...subInspectors());return;}
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
+  panel.append(...subInspectors());
   const labels={
     newsletter:['Gönderim sıklığı','Bülten adı','Bülten açıklaması'],
     modal:['Üst bilgi','Pencere başlığı','Pencere metni'],drawer:['Üst bilgi','Çekmece başlığı','Çekmece metni'],
@@ -13451,7 +13485,7 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
-  if(b.kind==='newsletter')panel.append(el('p','İletişim formu açık sunuculu sitede talepler mesaj kutusuna gelir. Diğer çıktılarda ziyaretçi e-posta taslağını kendisi gönderir. Bülten dağıtımı otomatik değildir.'));
+  if(b.kind==='newsletter')panel.append(el('p','Sunuculu sitede mesaj kutusu açıksa talepler buraya gelir. Bülten doğrulaması ayarlıysa ziyaretçiye onay bağlantısı gönderilir. Diğer çıktılarda ziyaretçi e-posta taslağını kendisi gönderir. Bülten dağıtımı otomatik değildir.'));
   panel.append(collectionPanel(b,edit));
   const bounds=[];
   function markSiblings(nodes){
@@ -14054,7 +14088,7 @@ function variantDialog(block,edit){
     active=options[Number(value)-1];
     const item={...resolveSection(project,block)};
     delete item.recordSource;
-    if(active)Object.assign(item,{sectionStyle:undefined,actionStyle:undefined,copyStyle:undefined,linkStyle:undefined,visualStyle:undefined,tagStyle:undefined},active.look);
+    if(active)applySectionVariant(Object.assign(item,{locked:false}),active);
     preview.replaceChildren(sectionFrame(active?.name||block.title,item));
     use.disabled=!active||block.locked;
     replace.disabled=remove.disabled=!active;
@@ -14090,9 +14124,20 @@ function compareSection(b,edit){
 }
 function sectionInspector(edit,type='section'){
   const property=type+'Style';
+  const target=componentControls(sheet().blocks[selected].kind)[type];
+  function revealControl(){
+    if(!target||!box.isConnected||!box.open)return;
+    const doc=frame.contentDocument;
+    const section=doc?.querySelectorAll('main>section')[selected];
+    const node=section?.querySelector(target[1]);
+    if(!node)return;
+    const rect=node.getBoundingClientRect(),view=doc.defaultView;
+    if(rect.top<50||rect.bottom>view.innerHeight-15)
+      view.scrollBy({top:rect.top-(view.innerHeight-rect.height)/2,behavior:'instant'});
+  }
   const copy=type==='copy'||type==='tag';
   const title={section:'Bölüm',action:'Kapak düğmesi',link:'İletişim bağlantıları',tag:'Kapak üst yazısı',visual:'Kapak görseli',
-    copy:sheet().blocks[selected].kind==='intro'?'Kapak açıklaması':'Adres metni'}[type];
+    copy:sheet().blocks[selected].kind==='intro'?'Kapak açıklaması':'Adres metni'}[type]||target[0];
   const [clean,choicesByKey,numbers,colors=sectionColors]=type==='visual'
     ?[cleanVisualStyle,visualChoices,visualNumbers,visualColors]
     :copy?[cleanCopyStyle,copyChoices,copyNumbers]
@@ -14118,6 +14163,7 @@ function sectionInspector(edit,type='section'){
       frame.style.width=frame.dataset.device;
     }
     populate();
+    if(target)requestAnimationFrame(revealControl);
   });
   function write(scope,key){
     const next=clean({...styles(),[device]:scope});
@@ -14125,6 +14171,7 @@ function sectionInspector(edit,type='section'){
       if(Object.keys(next).length)block[property]=next;
       else delete block[property];
     },property+'-'+selected+'-'+device+'-'+(key||'reset'));
+    if(target)frame.addEventListener('load',revealControl,{once:true});
     reset.disabled=!next[device];
     checkColors({...next.base,...next[device]});
   }
@@ -14176,7 +14223,7 @@ function sectionInspector(edit,type='section'){
     }
   }
   box.append(el('summary',title+' biçimi'),picker,el('p','Boş alanlar ortak görünümü izler. Ölçüler aksi belirtilmedikçe piksel cinsindendir.'),fields,status,reset);
-  box.ontoggle=()=>{if(box.open&&box.isConnected)populate();};
+  box.ontoggle=()=>{if(box.open&&box.isConnected){populate();revealControl();}};
   return box;
 }
 

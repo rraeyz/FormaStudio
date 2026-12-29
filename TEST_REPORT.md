@@ -648,3 +648,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## P4 · Görselli koleksiyonlar ve sektör testleri
 
 `node --test test.mjs tests/*.mjs` 492/492 geçti. `tests/commerce.mjs` dört sektörde eşzamanlı yayın ve rezervasyon, portfolyoda yükleme, taslak, silme ve paylaşım görselini kapsıyor. `tests/site_records.py` Chromium, Firefox ve WebKit üzerinde dokuz genişlikte geçti. [Kart](docs/koleksiyon-gorsel.png) ve [ayrıntı](docs/koleksiyon-ayrinti.png) incelendi.
+
+## P2 · Etkileşimli bileşenlerin biçimleri
+
+`node --test test.mjs tests/*.mjs` 493/493 geçti. `tests/control_styles.py` Chromium, Firefox ve WebKit üzerinde dört çıktı türünü 16 genişlikte kontrol etti. Flex içindeki ızgara 560/561 pikselde, kartlar 560/960 ve 680/1024 sınırlarında doğrulandı. Chromium `tests/section_styles.py` geçti. [Editör](docs/control-editor.png), [390 px](docs/control-390.png) ve [1280 px](docs/control-1280.png) incelendi.

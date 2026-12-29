@@ -449,3 +449,7 @@ SQLite bekleme ve üye tabloları müşteri hesaplarından ayrıdır. 30 dakika 
 ## P4 · Görselli koleksiyonlar ve sektör testleri
 
 `site_cards` tablosu eksik `image` ve `alt` sütunlarını açılışta işlem içinde ekler. Mevcut kimlikler ve sürümler korunur. Kütüphanedeki yol saklanır. Taslaklar dahil karta bağlı görsellerin silinmesi engellenir.
+
+## P2 · Etkileşimli bileşenlerin biçimleri
+
+`model.js` içindeki `controlTargets` bölüm türünü izin verilen alt öğelerle eşleştirir. CSS seçicileri proje verisinden alınmaz. `controlStyle`, `entryStyle` ve `activeTabStyle` mevcut renk ve sayı doğrulamasını, cihaz aralıklarını ve varyant mekanizmasını kullanır. Önizleme ve yayında aynı kurallar üretilir.

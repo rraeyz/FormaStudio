@@ -422,3 +422,7 @@ Sunuculu sitelere isteğe bağlı bülten onayı, listede arama, JSON indirme ve
 ## P4 · Görselli koleksiyonlar ve sektör testleri
 
 Site panelindeki yeni koleksiyon kartlarına medya seçimi ve alternatif metin eklendi. Kart görseli ayrıntı sayfasında ve paylaşım önizlemesinde de kullanılıyor.
+
+## P2 · Etkileşimli bileşenlerin biçimleri
+
+Sekme başlıkları, pencere ve çekmece düğmeleri, bülten düğmesi ve form alanları için ayrı biçim ayarları eklendi. İç içe ızgaralar artık projenin telefon sınırını kullanıyor.

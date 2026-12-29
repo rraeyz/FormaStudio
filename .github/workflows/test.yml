@@ -26,6 +26,7 @@ jobs:
       - run: python tests/measures.py
       - run: python tests/inspector.py
       - run: python tests/section_styles.py
+      - run: python tests/control_styles.py
       - run: python tests/linked_styles.py
       - run: python tests/groups.py
       - run: python tests/grid.py

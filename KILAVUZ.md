@@ -868,3 +868,7 @@ Bülten formu ve mesaj kutusu olan bir sunucu paketi oluştur. Ayar yapmazsan ta
 ## P4 · Görselli koleksiyonlar ve sektör testleri
 
 Site panelinde Koleksiyon kayıtları bölümünden bir kart oluştur. Kart görseli listesinden seçim yaptığında alternatif metin gir. Ayrıntı metnini doldurup kartı yayımla. Görseli kütüphaneden kaldırmadan önce kullanan kartlarda Görsel yok seçeneğini kaydet.
+
+## P2 · Etkileşimli bileşenlerin biçimleri
+
+Bölümler içinden Sekmeler, Bülten, Ayrıntı penceresi veya Yan çekmece bölümünü seç. Alt öğenin biçimi altında Ortak, Tablet veya Telefon aralığını değiştir. Seçili sekme ve diğer sekmeler bağımsızdır. Görünümü Bölüm varyantları ile saklayıp aynı türdeki başka bir bölümde kullanabilirsin.

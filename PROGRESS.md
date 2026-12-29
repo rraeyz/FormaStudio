@@ -604,3 +604,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## P4 · Görselli koleksiyonlar ve sektör testleri
 
 `service.js`, `tests/commerce.mjs`, `tests/site_records.py` ve iki paket güncellendi. Node 492/492, üç motorda kart yayını ve yeniden açma geçti. Sunucu tabanlı koleksiyonlar ve sektör modülleri maddesi kapatıldı. Görsel seçimi panelde oluşturulan kartlar için geçerli. Sırada sekme, bülten ve ayrıntı düğmelerini duyarlı biçim denetçisine bağlama var.
+
+## P2 · Etkileşimli bileşenlerin biçimleri
+
+`editor.js`, `engine.js`, `model.js`, `tests/site.mjs`, `tests/control_styles.py`, CI ve paketler güncellendi. 493 Node testi ile dört çıktıda üç tarayıcı kontrolü geçti. Yalnız ölçülen bileşenler için biçim eşdeğerliği doğrulandı. Sonraki adım büyük 3B dosyaların sayfa açılış maliyetini ölçmek ve klasörlü yayınlarda yüklemeyi ilk incelemeye ertelemek.

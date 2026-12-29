@@ -727,9 +727,11 @@ function blockPanel(p,q){
     else panel.append(sectionInspector(edit,'link'),...contactFields());
     return;
   }
-  if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit));return;}
+  const subInspectors=()=>Object.keys(componentControls(b.kind)).map(type=>sectionInspector(edit,type));
+  if(b.recordSource){linkedControls(p,b,edit);panel.append(sectionInspector(edit),...subInspectors());return;}
   if(supportsRecordPage(b.kind))sharedRecords(p,b);
   sectionSettings(b,edit);
+  panel.append(...subInspectors());
   const labels={
     newsletter:['Gönderim sıklığı','Bülten adı','Bülten açıklaması'],
     modal:['Üst bilgi','Pencere başlığı','Pencere metni'],drawer:['Üst bilgi','Çekmece başlığı','Çekmece metni'],
@@ -740,7 +742,7 @@ function blockPanel(p,q){
     portfolio:['Yıl','Proje'],articles:['Kategori','Başlık','Yazı']
   }[b.kind]||[];
   panel.append(field('Bölüm başlığı',b.title,v=>edit(item=>item.title=v,'section'+selected)));
-  if(b.kind==='newsletter')panel.append(el('p','İletişim formu açık sunuculu sitede talepler mesaj kutusuna gelir. Diğer çıktılarda ziyaretçi e-posta taslağını kendisi gönderir. Bülten dağıtımı otomatik değildir.'));
+  if(b.kind==='newsletter')panel.append(el('p','Sunuculu sitede mesaj kutusu açıksa talepler buraya gelir. Bülten doğrulaması ayarlıysa ziyaretçiye onay bağlantısı gönderilir. Diğer çıktılarda ziyaretçi e-posta taslağını kendisi gönderir. Bülten dağıtımı otomatik değildir.'));
   panel.append(collectionPanel(b,edit));
   const bounds=[];
   function markSiblings(nodes){
@@ -1343,7 +1345,7 @@ function variantDialog(block,edit){
     active=options[Number(value)-1];
     const item={...resolveSection(project,block)};
     delete item.recordSource;
-    if(active)Object.assign(item,{sectionStyle:undefined,actionStyle:undefined,copyStyle:undefined,linkStyle:undefined,visualStyle:undefined,tagStyle:undefined},active.look);
+    if(active)applySectionVariant(Object.assign(item,{locked:false}),active);
     preview.replaceChildren(sectionFrame(active?.name||block.title,item));
     use.disabled=!active||block.locked;
     replace.disabled=remove.disabled=!active;
@@ -1379,9 +1381,20 @@ function compareSection(b,edit){
 }
 function sectionInspector(edit,type='section'){
   const property=type+'Style';
+  const target=componentControls(sheet().blocks[selected].kind)[type];
+  function revealControl(){
+    if(!target||!box.isConnected||!box.open)return;
+    const doc=frame.contentDocument;
+    const section=doc?.querySelectorAll('main>section')[selected];
+    const node=section?.querySelector(target[1]);
+    if(!node)return;
+    const rect=node.getBoundingClientRect(),view=doc.defaultView;
+    if(rect.top<50||rect.bottom>view.innerHeight-15)
+      view.scrollBy({top:rect.top-(view.innerHeight-rect.height)/2,behavior:'instant'});
+  }
   const copy=type==='copy'||type==='tag';
   const title={section:'Bölüm',action:'Kapak düğmesi',link:'İletişim bağlantıları',tag:'Kapak üst yazısı',visual:'Kapak görseli',
-    copy:sheet().blocks[selected].kind==='intro'?'Kapak açıklaması':'Adres metni'}[type];
+    copy:sheet().blocks[selected].kind==='intro'?'Kapak açıklaması':'Adres metni'}[type]||target[0];
   const [clean,choicesByKey,numbers,colors=sectionColors]=type==='visual'
     ?[cleanVisualStyle,visualChoices,visualNumbers,visualColors]
     :copy?[cleanCopyStyle,copyChoices,copyNumbers]
@@ -1407,6 +1420,7 @@ function sectionInspector(edit,type='section'){
       frame.style.width=frame.dataset.device;
     }
     populate();
+    if(target)requestAnimationFrame(revealControl);
   });
   function write(scope,key){
     const next=clean({...styles(),[device]:scope});
@@ -1414,6 +1428,7 @@ function sectionInspector(edit,type='section'){
       if(Object.keys(next).length)block[property]=next;
       else delete block[property];
     },property+'-'+selected+'-'+device+'-'+(key||'reset'));
+    if(target)frame.addEventListener('load',revealControl,{once:true});
     reset.disabled=!next[device];
     checkColors({...next.base,...next[device]});
   }
@@ -1465,7 +1480,7 @@ function sectionInspector(edit,type='section'){
     }
   }
   box.append(el('summary',title+' biçimi'),picker,el('p','Boş alanlar ortak görünümü izler. Ölçüler aksi belirtilmedikçe piksel cinsindendir.'),fields,status,reset);
-  box.ontoggle=()=>{if(box.open&&box.isConnected)populate();};
+  box.ontoggle=()=>{if(box.open&&box.isConnected){populate();revealControl();}};
   return box;
 }
 
