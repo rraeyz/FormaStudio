@@ -888,3 +888,7 @@ Editörü açtığında Tab tuşuyla Ayar paneline geç, bir kez daha Tab ile Ö
 ## Onaylı sürüm teslimi ve eski projeler
 
 Ekipte müşteri olarak paylaşılan sürümü inceleyip onayla. **Onaylı sürümü indir · ZIP** düğmesi o sürümün statik dosyalarını indirir. Arşivi aç ve `index.html` dosyasını görüntüle. Sunucu, sipariş kayıtları ve veritabanı bu pakete girmez. Yeni sürüm paylaşıldığında listeyi yenile ve yeni sürümü ayrıca incele. Kopyayı açarak yaptığın yerel değişiklikler teslimi etkilemez.
+
+## Korumalı WebKit önizlemesi
+
+WebKit’te bölüm adını kütüphaneden önizlemeye sürükle. Çizgi belirdiğinde bırak. Yeni bölüm çizginin olduğu yere eklenir. Fare kullanmıyorsan aynı düğmeyi klavyeyle etkinleştirip bölüm sırasını panelden değiştir.

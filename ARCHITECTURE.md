@@ -473,3 +473,7 @@ Sunucu yedekleme varsayılan olarak kapalıdır. Etkinleştirildiğinde panel me
 ## WebGL 2 olmadan ürün desenleri
 
 Basit görünüm temel renk dokusunu 128 × 128 piksellik geçici bir tuvale indirir. Üçgen merkezindeki UV koordinatını doku dönüşümüyle eşleyip malzeme rengiyle çarpar. Çizim sırasında tekrar piksel okumaz. Geometri ve dokular yazılım yolunda örneklemenin ardından, WebGL yolunda pencere kapatılınca bırakılır.
+
+## Korumalı WebKit önizlemesi
+
+Alt belgedeki dinleyiciler çalışmadığında `layerInput` önizleme ile sahne koordinatlarını eşler. Kütüphane sürüklemesi süresince olayları sahne karşılar. Sayfa bağlantıları önizlemeye özel `about:srcdoc` hedefine gider. `ResizeObserver` etkin hedefi algılar ve Studio ilgili sayfayı açar. Çerçeve değişince gözlemci ayrılır. Çıktıdaki bağlantılar değişmez.

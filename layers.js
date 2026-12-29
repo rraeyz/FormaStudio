@@ -549,6 +549,39 @@ function layerInput(doc){
     const y=(event.clientY-rect.top)*frame.offsetHeight/rect.height-frame.clientTop;
     return {target:doc.elementFromPoint(x,y),pageX:x+win.scrollX,pageY:y+win.scrollY};
   }
+  // Sürükleme boyunca çerçeve yerine sahne olayları alır.
+  function dropIndex(event){
+    const section=point(event).target?.closest('main section');
+    return section?[...doc.querySelectorAll('main section')].indexOf(section):-1;
+  }
+  let marked;
+  function unmark(){
+    marked?.removeAttribute('data-drop-before');
+    marked=null;
+  }
+  listen(stage,'dragover',event=>{
+    unmark();
+    if(!inserting)return;
+    const index=dropIndex(event);
+    if(index<0)return;
+    marked=doc.querySelectorAll('main section')[index];
+    marked.setAttribute('data-drop-before','');
+    event.preventDefault();
+    event.dataTransfer.dropEffect='copy';
+  });
+  listen(stage,'dragleave',unmark);
+  listen(document,'dragend',unmark);
+  listen(stage,'drop',event=>{
+    unmark();
+    if(!inserting)return;
+    const index=dropIndex(event);
+    if(index<0)return;
+    event.preventDefault();
+    const item=inserting;
+    inserting=null;
+    delete frame.dataset.inserting;
+    insertSection(item,index);
+  });
   function active(){return !panning&&tab==='layers'&&getComputedStyle(frame).pointerEvents==='none';}
   listen(stage,'wheel',event=>{
     if(!active()||event.ctrlKey||!point(event).target)return;

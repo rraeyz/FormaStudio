@@ -395,7 +395,7 @@ dialog.layer-actions::backdrop{background:#11182712}
 
 .stage.pan-ready{cursor:grab;touch-action:none;user-select:none}
 .stage.pan-ready.panning{cursor:grabbing}
-.stage.pan-ready>iframe{pointer-events:none}
+.stage.pan-ready>iframe,.stage>iframe[data-parent-input][data-inserting]{pointer-events:none}
 .canvas-tools button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
 .canvas-guides:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .canvas-guides .guide-column{display:grid;gap:6px;align-content:start;min-width:0;font-size:12px}

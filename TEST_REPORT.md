@@ -686,3 +686,7 @@ Lighthouse 13.9.1, yerel Node sitelerinde birer mobil benzetim. Erişilebilirlik
 ## WebGL 2 olmadan ürün desenleri
 
 `tests/product_models.py` Chromium, Firefox ve WebKit üzerinde geçti. Gömülü PNG ile üretilen GLB ve glTF için 320 × 320 çizim alanında iki renk ayrı ayrı sayıldı. Chromium WebGL 2 ile 7.738 mavi ve 11.094 turuncu, Firefox basit görünümde 10.601 mavi ve 9.341 turuncu piksel verdi. WebKit ve Chromium için ayrıca WebGL kapalı yol sınandı. Dört çıktı türünde indirme ve model açma geçti. [Chromium ekranı](docs/dokulu-vazo.png). `node --test test.mjs tests/*.mjs` 494/494, `bash tests/capacity.sh` 3/3, `docker compose config --quiet` ve Chromium `tests/layouts.py` 792/792 geçti.
+
+## Korumalı WebKit önizlemesi
+
+WebKit `tests/browser.py` ilk denemede hizmet kartlarını hedef bölüme bırakamadı. Düzeltmeden sonra düzenleme, kayıt, yedek, sayfa geçişi ve çıktı senaryosu geçti. `tests/browser.py` WebKit için yalnızca korumalı alt belgede dinleyici yürütülmesinin engellendiğini bildiren tam konsol iletisini ayırır. Çerçevede betik çalıştırma izni açılmadı. `node --test test.mjs tests/*.mjs` 494/494 geçti.

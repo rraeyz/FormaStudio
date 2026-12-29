@@ -366,3 +366,7 @@ Klavye kısayolları üç motorda geçti. Chromium erişim taraması 18 görün�
 | Onaylı statik ZIP | Çalışıyor ve doğrulandı | Üç motorda `tests/accounts.py` |
 | Eski çalışma alanı | Çalışıyor ve doğrulandı | İki sürüm, 16 örnek, üç motor |
 | Katalog alt bölümleri | Kısmen doğrulandı | 1.944 otomatik kontrol, [örnek sayfalar](docs/katalog-tam-sayfa.jpg), fiziksel ekran incelemesi açık |
+
+## Korumalı WebKit önizlemesi
+
+Kütüphaneden bölüm ekleme ve menüden proje sayfası açma WebKit üzerinde doğrulandı. Test sürükleme olaylarını programla gönderir. Gerçek dokunmatik denemesi açık.

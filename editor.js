@@ -144,6 +144,43 @@ function switchTab(name,index=-1){
 }
 // WebKit does not always dispatch media query changes inside a sandboxed preview.
 // Native popovers keep keyboard and pointer access when the sandbox blocks listeners.
+function previewPageLinks(doc,project){
+  const names=fileNames(project),targets=[];
+  for(const link of doc.querySelectorAll('a[href]')){
+    const [path,anchor]=link.getAttribute('href').split('#');
+    if(!path){
+      if(anchor)link.href='about:srcdoc#'+anchor;
+      continue;
+    }
+    const index=names.indexOf(path);
+    if(index<0){link.removeAttribute('href');continue;}
+    targets.push({index,anchor});
+    link.href='about:srcdoc#forma-preview-'+targets.length;
+  }
+  if(!targets.length)return;
+  // Korumalı belgede hashchange engellense bile :target boyut değişimini üst sayfa görebilir.
+  const style=doc.createElement('style');
+  style.textContent='.preview-route{display:none}.preview-route:target{display:block;position:fixed;inset:0 auto auto 0;width:1px;height:1px;pointer-events:none}';
+  doc.head.append(style);
+  const observer=new ResizeObserver(entries=>{
+    if(frame.contentDocument!==doc){observer.disconnect();return;}
+    const active=entries.find(item=>item.contentRect.width&&item.target.matches(':target'));
+    if(!active)return;
+    observer.disconnect();
+    const target=targets[Number(active.target.dataset.route)];
+    openPage(target.index);
+    if(target.anchor)frame.addEventListener('load',()=>frame.contentDocument?.getElementById(target.anchor)?.scrollIntoView(),{once:true});
+  });
+  targets.forEach((_,index)=>{
+    const marker=doc.createElement('span');
+    marker.className='preview-route';
+    marker.id='forma-preview-'+(index+1);
+    marker.dataset.route=index;
+    doc.body.append(marker);
+    observer.observe(marker);
+  });
+  stageInput.signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+}
 function previewNavigation(doc){
   const button=doc.querySelector('.nav-trigger');
   const nav=doc.getElementById('site-navigation');
@@ -242,6 +279,7 @@ function refresh(sync=true,reset=false){
       drawMeasures(doc);
       renderCardDraft?.();
       resizeNavigation=previewNavigation(doc);
+      if(frame.hasAttribute('data-parent-input'))previewPageLinks(doc,p);
       if(doc.querySelector('.module.tabs'))previewTabs(doc);
       if(doc.querySelector('.module:is(.modal,.drawer)'))mountPanels(doc,frame.hasAttribute('data-parent-input'));
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
@@ -1549,7 +1587,7 @@ function compareDesigns(){
 function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
-  css.textContent='[data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
+  css.textContent='[data-drop-before]{box-shadow:inset 0 4px #087468} [data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
   css.textContent+='@media(min-width:681px){[data-guides] .module.free>.rows{position:relative}[data-guides] .module.free>.rows::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to right,#6545ff22 0 6.958333%,#6545ff77 6.958333% calc(6.958333% + 1px),transparent calc(6.958333% + 1px) 8.458333%)}}';
   css.textContent+=`
     [data-grid-grip]{display:none}
@@ -1884,10 +1922,11 @@ function sectionLibrary(q){
     preview.setAttribute('aria-label',label+' önizle');
     b.draggable=true;
     b.ondragstart=e=>{
+      if(frame.hasAttribute('data-parent-input'))frame.dataset.inserting='';
       inserting=item;e.dataTransfer.setData('text/plain',label);
       e.dataTransfer.effectAllowed='copy';
     };
-    b.ondragend=()=>{inserting=null;};
+    b.ondragend=()=>{inserting=null;delete frame.dataset.inserting;};
     line.append(b,preview);list.append(line);
     entries.push({line,category,text:(label+' '+kinds[item.kind]+' '+keywords).toLocaleLowerCase('tr-TR')});
   };

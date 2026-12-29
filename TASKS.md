@@ -388,3 +388,7 @@ Onaylı ZIP, eski kayıtların yeniden açılması ve alt bölüm kontrolleri ta
 ## WebGL 2 olmadan ürün desenleri
 
 Dokulu ürünlerin dört çıktıdaki testleri geçti. Fiziksel telefon denemesi açık.
+
+## Korumalı WebKit önizlemesi
+
+WebKit önizlemesinde bölüm ekleme ve sayfa geçişi düzeltildi. Genel tarayıcı taraması devam ediyor.

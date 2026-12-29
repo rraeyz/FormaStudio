@@ -18,7 +18,14 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
     p = browser.new_page(viewport={"width": 1440, "height": 920})
     errors = []
     p.on("pageerror", lambda exc: errors.append(str(exc)))
-    p.on("console", lambda msg: errors.append(msg.text) if msg.type=="error" else None)
+    def console_error(msg):
+        if msg.type!="error":
+            return
+        # WebKit ayrıca üst sayfanın korumalı alt belgeye bağladığı dinleyicileri bildirir.
+        if browser_type.name=="webkit" and msg.text=="Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set.":
+            return
+        errors.append(msg.text)
+    p.on("console", console_error)
     p.set_default_timeout(6000)
     def button(name):
         return p.get_by_role("button", name=name, exact=True)
@@ -32,6 +39,8 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
     try:
         p.goto(origin)
         frame = p.frame_locator("#preview")
+        expect(p.locator("#preview")).to_have_attribute("sandbox","allow-same-origin")
+        expect(frame.locator("script:not([type='application/ld+json'])")).to_have_count(0)
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
         fits()
         capture("studio")
@@ -42,12 +51,17 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
                 # Headless Firefox and WebKit may not initiate native cross-frame drags.
                 print("Sürükleme olayları sentetik olarak sınanıyor")
                 source.evaluate("""source => {
-                    const target = document.querySelector('#preview').contentDocument.querySelector('h1');
+                    const frame=document.querySelector('#preview');
+                    const heading=frame.contentDocument.querySelector('h1');
+                    const rect=heading.getBoundingClientRect(),box=frame.getBoundingClientRect();
+                    const clientX=box.left+frame.clientLeft+rect.left+15;
+                    const clientY=box.top+frame.clientTop+rect.top+12;
                     const dataTransfer = new DataTransfer();
                     const send = (el, type) => el.dispatchEvent(new DragEvent(type, {
-                        bubbles:true, cancelable:true, dataTransfer
+                        bubbles:true, cancelable:true, dataTransfer, clientX, clientY
                     }));
                     send(source, 'dragstart');
+                    const target=frame.hasAttribute('data-parent-input')?document.elementFromPoint(clientX,clientY):heading;
                     if (!send(target, 'dragover')) send(target, 'drop');
                     send(source, 'dragend');
                 }""")
@@ -63,6 +77,8 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
             p.mouse.up()
         drag(button("Hizmet kartları"),frame.locator("h1"))
         expect(frame.locator("main section").first).to_have_class(re.compile("features"))
+        expect(p.locator("#preview[data-inserting]")).to_have_count(0)
+        expect(frame.locator("[data-drop-before]")).to_have_count(0)
         click("Kütüphaneye ekle")
         click("Yerleşimi kilitle")
         p.get_by_text("Cihaza göre boşluk ve köşeler",exact=True).click()

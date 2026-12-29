@@ -628,3 +628,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## WebGL 2 olmadan ürün desenleri
 
 `viewer/view.js`, `modelviewer.js`, `tests/model_fixture.py` ve `tests/product_models.py` güncellendi. `node viewer/build.mjs`, `node avif/build.mjs` ile derlendi. Doku rengi sayımı üç motorda geçti, iki paket yenilendi. Genel tarayıcı taraması başladı. Sonraki adım WebKit üzerinde `tests/browser.py` içinde kütüphaneden bölüme sürükleme hatasını ayırmak ve düzeltmek. Fiziksel telefonda deneme yapılmadı.
+
+## Korumalı WebKit önizlemesi
+
+`layers.js`, `editor.js`, `studio.css` ve `tests/browser.py` güncellendi. WebKit'te `tests/browser.py` yeniden geçti. 494 Node testi başarılı. Standart ve AVIF paketleri yenilendi. Genel testler sürüyor. Sonraki adım Yedekler bölümüne isteğe bağlı kalıcı tarayıcı depolaması ve kullanım uyarısı eklemek.

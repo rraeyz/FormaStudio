@@ -446,3 +446,7 @@ Müşteri onaylı sürümünü doğrudan statik ZIP olarak indirebilir. İlk iki
 ## WebGL 2 olmadan ürün desenleri
 
 WebGL 2 bulunmadığında küçük ürün modelleri gömülü temel renk dokusunun yaklaşık desenini gösterir.
+
+## Korumalı WebKit önizlemesi
+
+WebKit korumalı önizlemesinde kütüphaneden bölüm bırakma ve menüdeki başka bir proje sayfasını açma düzeltildi.
