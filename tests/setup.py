@@ -122,6 +122,16 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
                 assert backup.stat().st_mode&0o077==0
                 assert page.request.get(url+"/yerel-veri/yedekler/"+backup.name).status==404
                 expect(page.locator("#events")).to_contain_text(backup.name)
+                panel.locator('#listBackups').click()
+                expect(panel.locator('#backupFiles')).to_contain_text(backup.name)
+                panel.locator('#backupFiles button').click()
+                expect(panel.locator('#backupStatus')).to_contain_text('Bütünlük doğrulandı')
+                for width in [320,360,390,430,768,1024,1280,1440,1920]:
+                    page.set_viewport_size({'width':width,'height':900})
+                    assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),width
+                    if os.getenv('FORMA_CAPTURE') and width in (390,1280):
+                        panel.screenshot(path=f'/tmp/backup-{width}.png')
+                page.set_viewport_size({'width':390,'height':880})
                 if os.getenv("FORMA_CAPTURE"):
                     panel.screenshot(path="/tmp/panel-yedek.png")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")

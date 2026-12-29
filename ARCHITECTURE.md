@@ -457,3 +457,7 @@ SQLite bekleme ve üye tabloları müşteri hesaplarından ayrıdır. 30 dakika 
 ## P5 · İlk incelemede model verisi
 
 `siteEntries` doğrulanmış model dizelerini tekilleştirir. Çakışan CRC32 dosya adlarına sıra numarası eklenir. Yerel dosya erişimi için üretilen klasik betik doğrulanmış Base64 verisini yalnız kendi betik düğümüne atar. Yükleyici sabit dosya biçimini denetler, devam eden isteği paylaşır ve hata sonrası tekrar denemeye izin verir.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+Sunucu yedekleme varsayılan olarak kapalıdır. Etkinleştirildiğinde panel mevcut sahip kimliği ve köken denetimlerini kullanır. Yalnız uygulamanın ad biçimiyle eşleşen özel dosyalar listelenir. SQLite bütünlüğü ve beklenen tablo adları kontrol edilir. Tarayıcıya dosya içeriği veya mutlak yol gönderilmez. Sunucuda 30 kopyaya ulaşılınca eski kopyalar silinmeden yeni işlem reddedilir.

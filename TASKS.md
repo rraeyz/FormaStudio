@@ -372,3 +372,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## P5 · İlk incelemede model verisi
 
 - [x] Çok sayfalı model paylaşımı, yükleme hatasından dönüş ve büyük medya ile bağımsız mağaza açılış ölçümü.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+- [x] Site sahibine özel sunucu yedekleri ile kurtarma ve yeniden doğrulama kontrollerini ekle.

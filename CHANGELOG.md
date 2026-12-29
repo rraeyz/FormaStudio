@@ -430,3 +430,7 @@ Sekme başlıkları, pencere ve çekmece düğmeleri, bülten düğmesi ve form 
 ## P5 · İlk incelemede model verisi
 
 Statik, kaynak ve sunuculu ZIP dosyalarında model verisi yalnızca ilk 3B incelemede yüklenir. Aynı model farklı ürünlerde ve sayfalarda ortak dosyadan açılır. Tek HTML çevrimdışı kullanıma uygun şekilde veriyi gömülü taşır.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+Site sahibi artık sunucuda yedek oluşturup son kopyaları listeleyebilir ve bütünlüğünü kontrol edebilir. Geri yüklemede bekleyen bülten onayları iptal edilir.

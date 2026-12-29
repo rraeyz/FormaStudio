@@ -357,4 +357,8 @@ Depo kökünde Docker ve Bash ile `bash tests/capacity.sh` çalıştır. Test ya
 
 Görsel yüklemesi için ters vekil kullanıyorsan /api/admin isteklerindeki gövde sınırının en az 8.600.000 bayt olduğundan emin ol. Uygulama bu sınırı yalnızca yetkili medya yüklemesine açar. Görsel verileri SQLite yedeğinin boyutunu artırır.
 
-Yalnızca yerel başlatıcının etkinleştirdiği site sahibi yedekleme işlemi SQLite kopyasını yerel-veri/yedekler dizininde oluşturur. Panel yalnız dosya adı ve boyutu alır. Genel sunucu, Docker ve ekip veritabanı için komut satırı yedekleme adımları geçerlidir.
+Yerel başlatıcı, site sahibi için yerel-veri/yedekler dizininde SQLite kopyası oluşturmayı etkinleştirir. Ekip veritabanı için komut satırı yedekleme adımları geçerlidir.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+HTTPS ters vekili arkasındaki sunucuda `PUBLIC_ORIGIN=https://site.example`, `FORMA_DB=/data/site.sqlite` ve `FORMA_SERVER_BACKUP=1` ayarla. Node bağlantısını yalnız güvenilir vekile aç. Bu örnekte kopyalar `/data/site.sqlite.yedekler/` dizinindedir. Dizin hizmet kullanıcısına ait ve yalnız ona açık olmalıdır. 30 kopyaya ulaşmadan önce güvenli arşive taşı. Panelde indirme, silme ve çalışan veritabanının üstüne geri yükleme yoktur. Kurtarma için `node server.mjs verify DOSYA` sonrasında yeni bir veritabanı yoluna geri yükle. Eski oturumlar, personel anahtarları ve bekleyen bülten bağlantıları taşınmaz.

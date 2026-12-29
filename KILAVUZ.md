@@ -876,3 +876,7 @@ Bölümler içinden Sekmeler, Bülten, Ayrıntı penceresi veya Yan çekmece bö
 ## P5 · İlk incelemede model verisi
 
 Klasörlü siteyi taşırken `assets/model-*.js` dosyalarını da kopyala. Modeli açmak için 3B incele düğmesini kullan. Ağ hatası olursa pencereyi kapatıp tekrar aç. Tek dosyalı site model ve görüntüleyiciyi içinde taşır.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+Site sahibi olarak Sunucu yedekleri bölümünü aç. Yedek oluştur ile yeni bir kopya al. Son 30 yedeği listele ile dosya adını ve boyutunu gör. Doğrula ile seçili kopyanın bütünlüğünü tekrar kontrol et. Aynı diskteki kopya disk kaybına karşı koruma sağlamaz. Kurulum ayarlarını, site paketini ve kopyaları ayrı bir güvenli ortamda da sakla.

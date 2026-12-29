@@ -612,3 +612,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## P5 · İlk incelemede model verisi
 
 `engine.js`, `experience.js`, `export.js`, `tests/product_models.*`, `tests/model_fixture.py`, `tests/model_volume.py` ve paketler güncellendi. 68 tarayıcı komutu olan CI işinin süre sınırı 45 dakikaya çıkarıldı. 493 Node testi, üç motor ve Firefox yerel dosya kontrolü geçti. İlk dosya toplamı yaklaşık %54 azaldı. Toplam paket boyutu azalmadı. Sırada ayrı kabul tablosundaki sunucu yedeğini site sahibine açma ve geri yüklemede geçici onayları iptal etme var.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+`backup.js`, `service.js`, `tests/commerce.mjs`, `tests/setup.py`, `tests/server_backup.py`, CI ve paketler güncellendi. 494 Node testi, üç motorda geçici HTTPS ve kurulum denemesi geçti. Kopyalar sunucuda saklanır. Gerçek ortama dağıtım yapılmadı. Sırada Studio, panel ve sektör siteleri için erişilebilirlik denetimi ve bulguların düzeltilmesi var.

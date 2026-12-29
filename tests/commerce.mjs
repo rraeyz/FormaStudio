@@ -16,11 +16,13 @@ function shop(paytr=false){
   p.pages[0].blocks[1].rows.forEach((r,i)=>Object.assign(r,{sku:'item'+i,stock:'1'}));
   return p;
 }
-async function launch(t,p,simulatePaid=false,expected=65000,limit=false){
+async function launch(t,p,simulatePaid=false,expected=65000,limit=false,backups=false){
   const dir=mkdtempSync(join(tmpdir(),'forma-order-'));
   const origin='https://shop.example';
   const env={...process.env,PORT:'0',PUBLIC_ORIGIN:origin,PAYTR_KEY:'fake',PAYTR_ID:'99',PAYTR_SALT:'salt',PAYTR_MODE:simulatePaid?'live':'test',FORMA_ADMIN_KEY:'only-for-fixtures-'.repeat(3)};
   delete env.FORMA_DB;
+  delete env.FORMA_SERVER_BACKUP;
+  if(backups)Object.assign(env,{FORMA_DB:join(dir,'requests.sqlite'),FORMA_SERVER_BACKUP:'1'});
   for(const [name,value] of serverEntries(p)){
     const f=join(dir,name);mkdirSync(dirname(f),{recursive:true});writeFileSync(f,value);
   }
@@ -1388,4 +1390,43 @@ test('Portfolyo görseli kart ve ayrıntıda korunur, bağlı görsel taslakta d
   assert.equal((await remove()).status,409);
   assert.equal((await admin({...edit,image:'',revision:2})).status,200);
   assert.equal((await remove()).status,200);
+});
+
+test('Sunucuda site sahibi yedek oluşturur ve doğrular, dosya web üzerinden sunulmaz',async t=>{
+  const {dir,url,admin,send,cli}=await launch(t,shop(),false,65000,false,true);
+  const {DatabaseSync}=await import('node:sqlite');
+  const db=new DatabaseSync(join(dir,'requests.sqlite'));
+  db.exec("CREATE TABLE bulletin_pending(id TEXT); INSERT INTO bulletin_pending VALUES('deneme')");
+  db.close();
+  const {issued}=await (await admin({command:'grant',role:'operations',name:'Ekip'})).json();
+  assert.equal((await (await admin()).json()).serverBackup,true);
+  assert.equal((await (await admin(null,issued)).json()).serverBackup,undefined);
+  for(const command of ['server-backup','backup-list','backup-check'])
+    assert.equal((await admin({command},issued)).status,403);
+  assert.equal((await admin({command:'local-backup'})).status,403);
+  const list=async()=> (await (await admin({command:'backup-list'})).json()).snapshots;
+  assert.deepEqual(await list(),[]);
+  const {ref}=await (await send()).json();
+  const result=await admin({command:'server-backup'});
+  assert.equal(result.status,201);
+  const {filename,bytes,logged}=await result.json();
+  assert.ok(logged&&bytes>0);
+  const [item]=await list();
+  assert.equal(item.filename,filename);
+  assert.equal(item.bytes,bytes);
+  assert.equal((await fetch(url+'/requests.sqlite.yedekler/'+filename)).status,404);
+  const verify=id=>admin({command:'backup-check',id});
+  assert.equal((await verify('yok.sqlite')).status,404);
+  assert.equal((await (await verify(filename)).json()).verified,true);
+  const file=join(dir,'requests.sqlite.yedekler',filename);
+  cli('verify',file);
+  const target=join(dir,'restore.sqlite');
+  execFileSync(process.execPath,['server.mjs','restore',file],{cwd:dir,env:{...process.env,FORMA_DB:target},stdio:'pipe'});
+  const restored=new DatabaseSync(target);
+  assert.equal(restored.prepare('SELECT id FROM requests').get().id,ref);
+  for(const table of ['staff_keys','bulletin_pending'])assert.equal(restored.prepare('SELECT count(*) AS n FROM '+table).get().n,0);
+  restored.close();
+  writeFileSync(file,'bozuk deneme kopyası');
+  assert.equal((await verify(filename)).status,422);
+  assert.equal((await admin()).status,200);
 });

@@ -658,3 +658,7 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 `node --test test.mjs tests/*.mjs` 493/493 geçti. `tests/product_models.py` Chromium, Firefox, WebKit ve `FORMA_TEST_FILES=1 FORMA_BROWSER=firefox` ile geçti. Yükleyici ve model dosyası için ayrı kesinti ve tekrar deneme kontrol edildi. Chromium ve WebKit WebGL 2, Firefox basit görünüm kullandı. 390 ve 1024 pikseldeki model penceresi incelendi.
 
 `tests/model_volume.py` yerel HTTP üzerinde Torna mağazası, 1.382.980 baytlık parametrik GLB ve 1.487.448 baytlık üretilmiş JPEG ile çalıştı. Önceki sürüm için `FORMA_BUILD_DIR` değişkeni 4030016 sürümündeki FormaStudio.html dosyasının klasörüne ayarlandı. HTML 1.879.182 → 35.243 bayt. İlk istenen dosyaların sıkıştırılmamış toplamı 3.431.803 → 1.588.697 bayt. Model açıldıktan sonra 4.072.537 → 4.073.443 bayt. Tek Chromium ölçümünde loadEventEnd 390 pikselde 259 → 218 ms, 1440 pikselde 166 → 242 ms. Süreler genellenemez. Müşteri dosyası veya gerçek mobil ağ kullanılmadı.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+494/494 Node testi geçti. `tests/server_backup.py` geçici yerel HTTPS ters vekilinde, `tests/setup.py` yerel kurulumda Chromium, Firefox ve WebKit ile geçti. `FORMA_SETUP_CUSTOMERS=1` ile kurulum ve kurtarma Chromium üzerinde de geçti. `tests/commerce.mjs` içinde bozuk kopya, görevli erişimi, HTTP üzerinden dosyaya erişilememe, farklı hedefe geri açma ve bekleyen belirteçlerin iptali sınandı. [Sunucu paneli](docs/sunucu-yedek.png).

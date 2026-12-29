@@ -350,3 +350,7 @@ Doğrulandı. Alt öğe biçimleri, sekme klavye geçişi, geri alma ve yineleme
 ## P5 · İlk incelemede model verisi
 
 İlk yükten 3B geometriyi ayırma ve tekrar kullanım üç tarayıcıda doğrulandı. Firefox yerel dosyada basit görünüm kullandı. Gerçek telefonda dokulu model kontrolü açık.
+
+## Site paneli · Sunucuda yedek yönetimi
+
+Doğrulandı. Yerel başlatıcı ve HTTPS ters vekilinde site sahibine özel oluşturma, listeleme, yeniden doğrulama. Yönetim anahtarı olmayan veya görevli yetkili istekler kopyalara erişemez. Uzak canlı sunucu ve Docker denemesi yapılmadı.
