@@ -382,3 +382,7 @@ Serbest ızgaradaki aynı bölüme ait doğrudan kartlar birlikte taşınır. Fa
 ## Proje ve vitrin simgeleri
 
 [Mobil simgeler](docs/simgeler-mobil.jpg) Chromium ile incelendi. Favori ekleme, çıkarma, ürün filtresi ve galeri geçişi klavyeyle doğrulandı.
+
+## Yoğun 3B yüzeylerin basit görünümü
+
+Firefox ve Chromium üzerinde WebGL kapalıyken 38.400 üçgenli vazo iki genişlikte açıldı. Her modelin aynı sınırlar içine sığması garanti edilmez. [Firefox görünümü](docs/buyuk-model.png).

@@ -38,27 +38,64 @@ function release(root){
   });
 }
 
-// WebGL kapalıysa küçük modellerin üçgenlerini derinliğe göre sırala.
-function software(canvas,root){
-  const ctx=canvas.getContext('2d'),triangles=[];
-  let textured=false;
+// WebGL olmayan cihazlarda yoğun yüzeylerde yakın köşeleri birleştir.
+// Her hücre için gerçek bir model köşesi kullan. Özgün veriyi değiştirme.
+function simpleFaces(root){
+  const meshes=[];
+  let count=0;
   root.traverse(mesh=>{
     if(!mesh.isMesh)return;
     const {index,attributes:{position}}=mesh.geometry;
     const n=index?.count??position.count;
-    if(triangles.length+n/3>24000)throw Error('Bu ayrıntı düzeyi için WebGL 2 gerekli.');
-    const color=mesh.material.color?.clone();
-    const map=mesh.material.map;
-    const uv=mesh.geometry.attributes[map?.channel?'uv'+map.channel:'uv'];
-    const sample=sampleTexture(map,uv,index,color);
-    if(sample)textured=true;
-    const vertex=i=>new Vector3().fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld);
-    for(let i=0;i+2<n;i+=3)triangles.push({vertices:[vertex(i),vertex(i+1),vertex(i+2)],color:sample?sample(i):color});
+    count+=Math.floor(n/3);
+    meshes.push({mesh,n,index,position});
   });
-  if(!triangles.length)throw Error('Üçgen yüzey bulunamadı.');
+  const limit=24000,levels=count>limit?[128,64,32,16]:[0];
+  for(const scale of levels){
+    const faces=[];
+    for(const {mesh,n,index,position} of meshes){
+      const cells=new Map();
+      function vertex(i){
+        const point=new Vector3().fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld);
+        if(!scale)return point;
+        const key=[point.x,point.y,point.z].map(v=>Math.round(v*scale)).join(',');
+        const found=cells.get(key);
+        if(found)return found;
+        cells.set(key,point);
+        return point;
+      }
+      for(let i=0;i+2<n;i+=3){
+        const a=vertex(i),b=vertex(i+1),c=vertex(i+2);
+        if(a===b||b===c||c===a)continue;
+        faces.push({mesh,i,vertices:[a,b,c]});
+        if(faces.length>limit)break;
+      }
+      if(faces.length>limit)break;
+    }
+    if(faces.length&&faces.length<=limit)return {faces,simplified:scale>0};
+  }
+  throw Error('Bu ayrıntı düzeyi için WebGL 2 gerekli.');
+}
+
+// Yazılımsal görünümde üçgenleri derinliğe göre sırala.
+function software(canvas,root){
+  const ctx=canvas.getContext('2d');
+  const {faces,simplified}=simpleFaces(root);
+  let textured=false,current,sample,color;
+  const triangles=faces.map(({mesh,i,vertices})=>{
+    if(current!==mesh){
+      current=mesh;
+      const map=mesh.material.map;
+      const uv=mesh.geometry.attributes[map?.channel?'uv'+map.channel:'uv'];
+      color=mesh.material.color?.clone();
+      sample=sampleTexture(map,uv,mesh.geometry.index,color);
+      if(sample)textured=true;
+    }
+    return {vertices,color:sample?sample(i):color};
+  });
   const light=new Vector3(-1,2,3).normalize(),size=canvas.width;
   return {
-    mode:textured?'Basit görünüm · örneklenmiş doku renkleri':'Basit görünüm',
+    mode:'Basit görünüm'+(simplified?' · sadeleştirilmiş yüzey':'')+(textured?' · örneklenmiş doku renkleri':''),
     draw(x,y,zoom){
       ctx.clearRect(0,0,size,size);
       const cos=Math.cos(y),sin=Math.sin(y),cy=Math.cos(x),sy=Math.sin(x);

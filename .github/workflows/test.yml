@@ -55,6 +55,7 @@ jobs:
       - run: python tests/variants.py
       - run: python tests/product_models.py
       - run: python tests/model_volume.py
+      - run: FORMA_SOFTWARE_VIEW=1 python tests/model_volume.py
       - run: python tests/coupons.py
       - run: python tests/regions.py
       - run: python tests/vat.py

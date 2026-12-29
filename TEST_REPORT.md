@@ -705,3 +705,9 @@ WebKit `tests/browser.py` ilk denemede hizmet kartlarını hedef bölüme bırak
 ## Proje ve vitrin simgeleri
 
 Chromium `tests/accessibility.py` ile 18 görünümde axe-core otomatik ihlali bulunmadı. Proje merkezi ve mağazadaki simgeler için ek inceleme uyarısı kalmadı. Emlak menüsünde 1440 pikselde renk karşıtlığının elle ölçülmesi gerekiyor. Proje yıldızı Enter, ürün kalbi Boşluk, galeri ve filtre Enter ile sınandı.
+
+## Yoğun 3B yüzeylerin basit görünümü
+
+Firefox `tests/model_volume.py` ilk denemede 38.400 üçgenli modeli açamadı. `node viewer/build.mjs` sonrasında 390 ve 1440 genişlikte geçti. `FORMA_SOFTWARE_VIEW=1` ile Chromium ve Firefox yeniden sınandı. Çizim alanında dolu piksel sayısı doğrulandı. 1.382.980 bayt GLB içeren son Firefox örneğinde başlangıç 390 pikselde 1.654.769, inceleme açıldıktan sonra toplam 4.150.147 bayt oldu. Değerler sıkıştırılmamış dosya boyutlarıdır.
+
+Simge testleri üç motorda geçti. Emlak örneğinde Chromium ekran görüntüsünün 1440 × 88 başlık bölgesinin beyaz zemini ile #181921 metin rengi arasındaki oran 17,50’ye 1. Bu ölçüm tüm durumları kapsamaz. Genel Node testinde bir ekip senaryosu eşzamanlı yük altında 20 saniyeyi aştı. Seri tekrar başlatıldı.

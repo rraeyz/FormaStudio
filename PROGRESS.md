@@ -646,3 +646,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## Proje ve vitrin simgeleri
 
 `index.html`, `studio.css`, `dashboard.js`, `engine.js`, `experience.js`, `tests/browser.py` ve `tests/accessibility.py` değişti. SVG düğmeler ve bağımsız mağaza filtresi Chromium klavye testinden geçti. Firefox katalog tekrarında 60 tasarım geçti. İki paket güncellendi. Sonraki adım Firefox üzerinde WebGL olmadan `tests/model_volume.py` testindeki 38.400 üçgenli ürünü sadeleştirilmiş görünümle açmak.
+
+## Yoğun 3B yüzeylerin basit görünümü
+
+`viewer/view.js`, `modelviewer.js`, `tests/model_volume.py` ve CI güncellendi. Sadeleştirilmiş önizleme testi Firefox ve Chromium üzerinde geçti. İki paket yenilendi. Sonraki adım seri Node testini ve üç motorlu genel taramayı sonuçlandırmak. /tmp/view-node, /tmp/qa-{ch,ff,wk}/results ve /tmp/regress-wkcatalog/results izleniyor. Fiziksel cihaz ölçümü açık.

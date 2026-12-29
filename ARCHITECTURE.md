@@ -388,7 +388,7 @@ model.js, ürünün model3d alanında en fazla 2 MiB boyutunda dosyanın Base64 
 
 Three.js 0.188.0 ve GLTFLoader birlikte seçildi. Kendi WebGL çizicisini yazma maliyeti, OGL yükleyicisinde malzemeleri ayrıca yorumlama ihtiyacı ve model-viewer bileşeninin ek özellikleri değerlendirildi. viewer/view.js içinde isteğe bağlı WebGL 2 çizimi ve sınırlı yazılımsal görünüm bulunur. Dosya aktarımı ve çalışma anında CDN gerekmez. WebGL kaynakları pencere kapanınca bırakılır.
 
-Görüntüleyici kaynaklarını değiştirirseniz önce viewer dizininde npm ci ve npm run build çalıştırın. modelviewer.js depoda derlenmiş olarak bulunur. Ardından kökte node avif/build.mjs ve python3 avif/package.py çalıştırın. Taşınabilir editör 641.512 baytlık görüntüleyiciyi çevrimdışı kullanım için taşır. HTML çıktısı sadece görünür modeli olan sayfada betiği içerir. ZIP ve sunucu paketleri aynı product-view.js dosyasını paylaşır. Kaynak paketinde dosya js klasöründedir.
+Görüntüleyici kaynaklarını değiştirirseniz önce viewer dizininde npm ci ve npm run build çalıştırın. modelviewer.js depoda derlenmiş olarak bulunur. Ardından kökte node avif/build.mjs ve python3 avif/package.py çalıştırın. Taşınabilir editör 642.043 baytlık görüntüleyiciyi çevrimdışı kullanım için taşır. HTML çıktısı sadece görünür modeli olan sayfada betiği içerir. ZIP ve sunucu paketleri aynı product-view.js dosyasını paylaşır. Kaynak paketinde dosya js klasöründedir.
 
 ## Etkileşim betiği
 
@@ -489,3 +489,7 @@ Katman seçimi geçicidir. Aynı serbest ızgaradaki doğrudan kartların dış 
 ## Düğme simgeleri
 
 Proje yıldızı, kapatma düğmesi, galeri okları ve ürün kalbi sabit SVG yolları kullanır. Çizim erişilebilirlik ağacından gizlenir. İsim ve durum kapsayan düğmede kalır. SVG içinde proje içeriği işlenmez ve harici simge paketi yüklenmez.
+
+## Yoğun 3B yüzeylerin basit görünümü
+
+WebGL 2 kapalı olduğunda 24.000 üçgen sınırını aşan modeller için normalize edilmiş koordinatlarda her ağın yakın köşeleri birleştirilir. Ayrıntı seviyesi kademeli düşer. Birleşme sonucu çöken üçgenler atılır. Uygun sonuç alınamazsa çizim durur. Proje, GLB ve glTF verisi değişmez. Bu işlem yalnız basit görünümde yapılır.

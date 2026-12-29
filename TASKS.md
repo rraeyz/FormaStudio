@@ -404,3 +404,7 @@ Birden fazla kartı yatay kaydırma ve dışa aktarma geçti. Dokunmatik donanı
 ## Proje ve vitrin simgeleri
 
 Proje ve ürün simgelerinin klavye ve durum denetimleri eklendi. Emlak masaüstü menü kontrastı ayrıca incelenecek.
+
+## Yoğun 3B yüzeylerin basit görünümü
+
+Firefox büyük model açılışı düzeltildi. Otomasyonda WebGL 2 kapalı ek test var. Emlak örneğinin masaüstü başlığında açık zemin ve koyu metnin kontrastı ayrıca ölçüldü.

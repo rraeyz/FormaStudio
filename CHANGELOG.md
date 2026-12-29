@@ -464,3 +464,7 @@ Serbest ızgarada seçili kartlar aynı sütun farkıyla taşınabilir. Klavye d
 ## Proje ve vitrin simgeleri
 
 Proje yıldızı, kapatma, galeri okları ve ürün kalbi özgün SVG simgelerine geçti. Favori filtresinin adı sadeleştirildi.
+
+## Yoğun 3B yüzeylerin basit görünümü
+
+WebGL 2 olmadan açılabilen modellerin kapsamı genişledi. Önizlemede sadeleştirilmiş yüzey kullanıldığı belirtilir.
