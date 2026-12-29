@@ -2,6 +2,8 @@
 
 Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski projeler ve bağımsız çıktı kontrol edilir. Doğrulanmış sonuçlar TEST_REPORT.md içine işlenir.
 
+İlerlemeyi görmek için Node.js 24 ile `node ilerleme.mjs` çalıştır. `node ilerleme.mjs HEAD` son kaydı, `node ilerleme.mjs 58aeca8` belirtilen geçmiş kaydı sayar. P0–P5 içindeki her kutu eşit ağırlıktadır. Yeni maddeler eklendikçe payda değişebilir. İşin tamamlanması için aşağıdaki kapsam tablosunun açık kabul kontrolleri de ayrıca doğrulanmalıdır.
+
 ## P0 · Temel
 - [x] Müşteri, tasarımcı ve yeniden kullanılabilir şablon kopyalarında gizli alanların ayrılması.
 - [x] Yerel site sahibi panelinden yedek oluşturma ve yeni kurulumda açma.

@@ -572,3 +572,7 @@ model.js, editor.js, service.js, tests/commerce.mjs ve tests/lodging.py güncell
 ## P2 · İşaretçi ve klavye renkleri
 
 model.js, editor.js, engine.js, tests/site.mjs ve tests/section_styles.py güncellendi. 479 test ve üç tarayıcı geçti. İki paket yenilendi. Degrade kontrastı elle incelenmeli. Sırada 72 hazır şablonun dokuz genişlikte taranması ve masaüstü ile telefon kapaklarının görsel incelemesi var.
+
+## İlerlemeyi yeniden sayma
+
+`node ilerleme.mjs 63cb01d` 129/135, `node ilerleme.mjs 58aeca8` 135/141 verdi. Açık madde sayısı iki kayıtta da altı. Ana listenin paydasındaki değişiklikten iş gücü yüzdesi çıkarılamaz. ilerleme.mjs, tests/ilerleme.mjs ve MASTER_PLAN.md güncellendi. `node --test tests/ilerleme.mjs` geçti. Sıradaki kontrol hazır tasarımların 72 × 9 yerleşim taraması ve kelime bölünmelerinin giderilmesi.
