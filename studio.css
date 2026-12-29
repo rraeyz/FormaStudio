@@ -464,3 +464,7 @@ dialog.layer-actions::backdrop{background:#11182712}
 }
 .backup-panel .compact-download{grid-column:1/-1}
 .backup-panel [role=status]:empty{display:none}
+
+.studio-skip{position:fixed;inset:8px auto auto 8px;z-index:1000;transform:translateY(-180%)}
+.studio-skip:focus{transform:none;background:#172c32;color:#fff;outline:3px solid #fff;box-shadow:0 0 0 6px #172c32}
+#panel:focus-visible{outline-offset:-3px}

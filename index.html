@@ -26,6 +26,8 @@
 </head>
 <body>
   <header>
+    <button class="studio-skip" id="toSettings">Ayar paneline geç</button>
+    <button class="studio-skip" id="toPreview">Önizleme araçlarına geç</button>
     <strong><svg width="27" height="27" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H13L7 29H2Z"/></svg>FormaStudio</strong>
     <button id="files">Projeler</button>
     <span role="status" id="status">Açılıyor…</span>
@@ -39,15 +41,15 @@
   <main>
     <nav aria-label="Editör" id="tabs"></nav>
     <aside>
-      <div id="panel"></div>
+      <div id="panel" role="region" aria-label="Ayar paneli" tabindex="-1"></div>
     </aside>
     <section>
       <div class="toolbar">
         <select id="jump" aria-label="Sayfa seç"></select>
-        <div class="devices">
-          <button class="active" data-width="100%">Masaüstü</button>
-          <button data-width="768px">Tablet</button>
-          <button data-width="390px">Telefon</button>
+        <div class="devices" role="group" aria-label="Önizleme genişliği">
+          <button class="active" data-width="100%" aria-pressed="true">Masaüstü</button>
+          <button data-width="768px" aria-pressed="false">Tablet</button>
+          <button data-width="390px" aria-pressed="false">Telefon</button>
         </div>
         <button id="expand">Tam ekran ⤢</button>
       </div>

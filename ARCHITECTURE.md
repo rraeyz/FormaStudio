@@ -461,3 +461,7 @@ SQLite bekleme ve üye tabloları müşteri hesaplarından ayrıdır. 30 dakika 
 ## Site paneli · Sunucuda yedek yönetimi
 
 Sunucu yedekleme varsayılan olarak kapalıdır. Etkinleştirildiğinde panel mevcut sahip kimliği ve köken denetimlerini kullanır. Yalnız uygulamanın ad biçimiyle eşleşen özel dosyalar listelenir. SQLite bütünlüğü ve beklenen tablo adları kontrol edilir. Tarayıcıya dosya içeriği veya mutlak yol gönderilmez. Sunucuda 30 kopyaya ulaşılınca eski kopyalar silinmeden yeni işlem reddedilir.
+
+## P5 · Klavye erişimi ve sunuculu ölçümler
+
+`tests/hosted_fixture.py` her ölçüm için ayrı yerel Node sunucusu ve geçici SQLite oluşturur. `tests/accessibility.py` ve `tests/metrics.py --server` aynı beş örneği kullanır. axe-core yalnız test ortamında yüklenir.

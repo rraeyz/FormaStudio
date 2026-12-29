@@ -124,7 +124,7 @@ function postDetails(row){
 }
 function publishedCard(row,path){
   const title=esc(row.title);
-  return `<small>${esc(row.tag)}</small><h3>${title}</h3><p>${esc(row.body)}</p>${postDetails(row).meta}<a class="post-link" href="${path}" aria-label="${title} yazısını oku">Yazıyı oku →</a>`;
+  return `<small>${esc(row.tag)}</small><h3>${title}</h3><p>${esc(row.body)}</p>${postDetails(row).meta}<a class="post-link" href="${path}" aria-label="Yazıyı oku · ${title}">Yazıyı oku →</a>`;
 }
 function recordText(body){
   return body.trim().split(/\r?\n\s*\n/).map(text=>'<p>'+esc(text).replace(/\r?\n/g,'<br>')+'</p>').join('');
@@ -199,7 +199,7 @@ function renderBlock(b,id,p,articles,modelIds){
     let more='';
     if(supportsRecordPage(kind)&&r.recordBody?.trim()){
       const file=articles?.get(r);
-      more=file?`<a class="record-more" href="${file.path}" aria-label="${title} ayrıntıları">Ayrıntıları incele →</a>`:
+      more=file?`<a class="record-more" href="${file.path}" aria-label="Ayrıntıları incele · ${title}">Ayrıntıları incele →</a>`:
         `<details class="record-more"><summary>Ayrıntıları incele</summary>${recordText(r.recordBody)}</details>`;
     }
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;

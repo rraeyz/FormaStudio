@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         page.get_by_label('Kişisel ekip anahtarı').fill(editor)
         with page.expect_request("**/team/projects"):
             click('Bağlan')
-        click('Bu sekme')
+        click('Bu sekme 1')
         with page.expect_event('requestfinished',predicate=lambda req:req.url.endswith('/team/projects')):
             pending[0].continue_()
         click('Ekip alanı')
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         page.keyboard.press('Escape')
         login(editor)
         expect(page.locator('.team-cards')).to_contain_text('henüz')
-        click('Bu sekme')
+        click('Bu sekme 1')
         expect(page.locator('.library')).to_contain_text('Kadıköy konutları')
         expect(page.locator('.library')).to_contain_text('Kaydedilmedi')
         click('Ekip alanı')

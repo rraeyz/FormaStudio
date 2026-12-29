@@ -616,3 +616,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## Site paneli · Sunucuda yedek yönetimi
 
 `backup.js`, `service.js`, `tests/commerce.mjs`, `tests/setup.py`, `tests/server_backup.py`, CI ve paketler güncellendi. 494 Node testi, üç motorda geçici HTTPS ve kurulum denemesi geçti. Kopyalar sunucuda saklanır. Gerçek ortama dağıtım yapılmadı. Sırada Studio, panel ve sektör siteleri için erişilebilirlik denetimi ve bulguların düzeltilmesi var.
+
+## P5 · Klavye erişimi ve sunuculu ölçümler
+
+`index.html`, `studio.css`, `editor.js`, `dashboard.js`, `engine.js`, `service.js`, tarayıcı testleri, CI ve paketler güncellendi. Komutlar KURULUM.md içinde. Node 494/494, klavye üç motor, Lighthouse performans 96–100. Tam WCAG denetimi açık. Sırada rol, hesap ve ticaret kontrollerinin topluca yeniden çalıştırılması ve şablonların alt bölümleri var.

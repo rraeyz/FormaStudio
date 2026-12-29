@@ -662,3 +662,17 @@ Sıkıştırılmamış experience.js baytları, fresh(0) ve hızlı görünüm i
 ## Site paneli · Sunucuda yedek yönetimi
 
 494/494 Node testi geçti. `tests/server_backup.py` geçici yerel HTTPS ters vekilinde, `tests/setup.py` yerel kurulumda Chromium, Firefox ve WebKit ile geçti. `FORMA_SETUP_CUSTOMERS=1` ile kurulum ve kurtarma Chromium üzerinde de geçti. `tests/commerce.mjs` içinde bozuk kopya, görevli erişimi, HTTP üzerinden dosyaya erişilememe, farklı hedefe geri açma ve bekleyen belirteçlerin iptali sınandı. [Sunucu paneli](docs/sunucu-yedek.png).
+
+## P5 · Klavye erişimi ve sunuculu ölçümler
+
+`node --test test.mjs tests/*.mjs` 494/494 geçti. Chromium `browser.py`, `dashboard.py`, `team_center.py`, `site_records.py` geçti. `tests/keyboard.py` üç motorda geçti. [Telefon genişliğinde klavye geçişi](docs/klavye-390.png). axe-core 4.14.1 ilk koşuda proje filtrelerinde, panel hedef boyutlarında ve ilan bağlantılarında ihlal bildirdi. Düzeltmelerden sonra 390 ve 1440 pikselde Studio, proje merkezi, beş sunucu ana sayfası, panel girişi ve açık panelde otomatik ihlal bildirmedi. Elle doğrulama gerektiren bulgular sürüyor.
+
+Lighthouse 13.9.1, yerel Node sitelerinde birer mobil benzetim. Erişilebilirlik, iyi uygulamalar ve SEO beş örnekte de 100. Canlı site ve fiziksel cihaz performansı ölçülmedi.
+
+| Örnek | Performans | LCP (sn) | TBT (ms) | CLS |
+|---|---:|---:|---:|---:|
+| Torna | 96 | 1,5 | 240 | 0,004 |
+| Diş kliniği | 100 | 1,2 | 40 | 0 |
+| Konaklama | 100 | 1,1 | 40 | 0 |
+| Restoran | 99 | 1,3 | 90 | 0 |
+| Emlak | 98 | 1,1 | 170 | 0,025 |

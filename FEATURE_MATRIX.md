@@ -354,3 +354,7 @@ Doğrulandı. Alt öğe biçimleri, sekme klavye geçişi, geri alma ve yineleme
 ## Site paneli · Sunucuda yedek yönetimi
 
 Doğrulandı. Yerel başlatıcı ve HTTPS ters vekilinde site sahibine özel oluşturma, listeleme, yeniden doğrulama. Yönetim anahtarı olmayan veya görevli yetkili istekler kopyalara erişemez. Uzak canlı sunucu ve Docker denemesi yapılmadı.
+
+## P5 · Klavye erişimi ve sunuculu ölçümler
+
+Klavye kısayolları üç motorda geçti. Chromium erişim taraması 18 görünümde sıfır otomatik ihlal bildirdi. Proje merkezi, mağaza ve emlak sayfalarında kontrast veya etiket uyumu için elle inceleme uyarıları bulunuyor. Ekran okuyucu ve fiziksel cihaz kontrolleri açık.

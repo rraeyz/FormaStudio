@@ -129,9 +129,10 @@ function projectsDialog(initialView){
     rail.append(link);
   }
   const links=Object.entries(views).map(([key,[name,,path]])=>{
-    const link=button(name,()=>changeView(key),'dash-link',name);
+    const link=button(name,()=>changeView(key),'dash-link');
     link.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>');
-    const count=el('span');link.append(count);rail.append(link);
+    const count=el('span');
+    link.append(count);rail.append(link);
     return {key,link,count};
   });
   function updateFilters(){
@@ -232,7 +233,7 @@ function projectsDialog(initialView){
     const query=search.value.trim().toLocaleLowerCase('tr'),rows=entries();
     for(const {key,link,count} of links){
       link.setAttribute('aria-pressed',String(view===key));
-      count.textContent=String(rows.filter(({m})=>views[key][1](m)).length);
+      count.textContent=' '+rows.filter(({m})=>views[key][1](m)).length;
     }
     const matches=rows.filter(({p,m})=>views[view][1](m)&&(!folder||folder===m.folder)&&(!phase||phase===p.phase)
       &&[projectTitle(p),p.client,p.brand,m.folder,p.sector].join(' ').toLocaleLowerCase('tr').includes(query))
@@ -255,7 +256,7 @@ function projectsDialog(initialView){
     const rows=entries();
     for(const {key,link,count} of links){
       link.setAttribute('aria-pressed','false');
-      count.textContent=String(rows.filter(({m})=>views[key][1](m)).length);
+      count.textContent=' '+rows.filter(({m})=>views[key][1](m)).length;
     }
   }else{
     search.oninput=reset;updateFilters();display();

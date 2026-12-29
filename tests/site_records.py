@@ -134,7 +134,7 @@ with TemporaryDirectory() as root,sync_playwright() as pw,site_root() as origin:
             if os.getenv("FORMA_CAPTURE") and width in (390,1024):
                 public.locator("#part-1").screenshot(path=f"/tmp/kart-{width}.png")
         expect(panel.locator("#cardLink")).to_be_visible()
-        public.get_by_role("link",name="Seramik atölyesi ayrıntıları").click()
+        public.get_by_role("link",name="Ayrıntıları incele · Seramik atölyesi").click()
         target=public.url
         expect(public.locator("h1")).to_have_text("Seramik atölyesi")
         expect(public.locator("article")).to_contain_text("Vapur iskelesine")

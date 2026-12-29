@@ -1056,7 +1056,11 @@ function controls(){
   clearCardDraft();
   frame.dataset.layers=String(tab==='layers');
   const scroll=document.querySelector('aside').scrollTop;
-  for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===(tab==='layers'?'blocks':tab));
+  for(const b of $('tabs').children){
+    const active=b.dataset.tab===(tab==='layers'?'blocks':tab);
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  }
   if(tab!=='layers')clearLayerState();
   panel.replaceChildren();
   ({site:sitePanel,pages:pagePanel,blocks:blockPanel,layers:layerPanel,design:designPanel,client:clientPanel,audit:auditPanel})[tab](current(),sheet());
@@ -1114,18 +1118,31 @@ async function start(){
     b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`);
     $('tabs').append(b);
   });
+  $('toSettings').onclick=()=>{
+    document.querySelector('aside').scrollTop=0;
+    panel.focus({preventScroll:true});
+  };
+  $('toPreview').onclick=()=>$('jump').focus();
   $('undo').onclick=()=>travel(before,after);
   $('redo').onclick=()=>travel(after,before);
   $('files').onclick=projectsDialog;$('export').onclick=exportDialog;
   $('jump').onchange=e=>openPage(Number(e.target.value));
   document.querySelectorAll('[data-width]').forEach(b=>b.onclick=()=>{
-    document.querySelectorAll('[data-width]').forEach(t=>t.classList.toggle('active',t===b));
+    document.querySelectorAll('[data-width]').forEach(t=>{
+      t.classList.toggle('active',t===b);
+      t.setAttribute('aria-pressed',String(t===b));
+    });
     frame.dataset.device=b.dataset.width==='100%'?'':b.dataset.width;
     frame.style.width=frame.dataset.device||10000/state.preferences.zoom+'%';
   });
+  let returnFocus;
   $('expand').onclick=()=>{
     const full=document.querySelector('section').classList.toggle('full');
+    if(full)returnFocus=document.activeElement;
+    for(const target of [document.querySelector('header'),$('tabs'),document.querySelector('aside')])target.inert=full;
     $('expand').textContent=full?'Editöre dön ↙':'Tam ekran ⤢';
+    const target=full||!returnFocus?.isConnected||returnFocus===document.body?$('expand'):returnFocus;
+    target.focus({preventScroll:true});
   };
   const prefs=state.preferences;
   state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};

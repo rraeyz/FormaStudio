@@ -362,3 +362,17 @@ Yerel başlatıcı, site sahibi için yerel-veri/yedekler dizininde SQLite kopya
 ## Site paneli · Sunucuda yedek yönetimi
 
 HTTPS ters vekili arkasındaki sunucuda `PUBLIC_ORIGIN=https://site.example`, `FORMA_DB=/data/site.sqlite` ve `FORMA_SERVER_BACKUP=1` ayarla. Node bağlantısını yalnız güvenilir vekile aç. Bu örnekte kopyalar `/data/site.sqlite.yedekler/` dizinindedir. Dizin hizmet kullanıcısına ait ve yalnız ona açık olmalıdır. 30 kopyaya ulaşmadan önce güvenli arşive taşı. Panelde indirme, silme ve çalışan veritabanının üstüne geri yükleme yoktur. Kurtarma için `node server.mjs verify DOSYA` sonrasında yeni bir veritabanı yoluna geri yükle. Eski oturumlar, personel anahtarları ve bekleyen bülten bağlantıları taşınmaz.
+
+## Erişim ve sunucu performansı
+
+Node.js 24 ile geçici ölçüm dizininde kur. Playwright ve Chromium kurulumu yukarıdaki tarayıcı testleriyle aynıdır.
+
+```sh
+olcum=$(mktemp -d)
+npm install --prefix "$olcum" --ignore-scripts --no-audit --no-fund axe-core@4.14.1 lighthouse@13.9.1
+FORMA_AXE="$olcum/node_modules/axe-core/axe.min.js" python tests/accessibility.py
+python tests/keyboard.py
+LIGHTHOUSE="$olcum/node_modules/.bin/lighthouse" python tests/metrics.py --server
+```
+
+Sunuculu ölçümde yalnız seçilmiş siteleri çalıştırmak için `--server` sonuna `shop clinic hotel dining listings` adlarından istediklerini ekle. Her örnek kendi geçici SQLite dosyasıyla yerel adreste çalışır. Lighthouse raporları `test-output/` içine yazılır. axe-core çıktısındaki elle kontrol satırlarını ekran okuyucu ve klavye ile incele. Otomatik sonuçlar tek başına WCAG uygunluk kararı vermez.

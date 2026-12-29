@@ -472,10 +472,16 @@ dialog.layer-actions::backdrop{background:#11182712}
 }
 .backup-panel .compact-download{grid-column:1/-1}
 .backup-panel [role=status]:empty{display:none}
+
+.studio-skip{position:fixed;inset:8px auto auto 8px;z-index:1000;transform:translateY(-180%)}
+.studio-skip:focus{transform:none;background:#172c32;color:#fff;outline:3px solid #fff;box-shadow:0 0 0 6px #172c32}
+#panel:focus-visible{outline-offset:-3px}
 </style>
 </head>
 <body>
   <header>
+    <button class="studio-skip" id="toSettings">Ayar paneline geç</button>
+    <button class="studio-skip" id="toPreview">Önizleme araçlarına geç</button>
     <strong><svg width="27" height="27" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H13L7 29H2Z"/></svg>FormaStudio</strong>
     <button id="files">Projeler</button>
     <span role="status" id="status">Açılıyor…</span>
@@ -489,15 +495,15 @@ dialog.layer-actions::backdrop{background:#11182712}
   <main>
     <nav aria-label="Editör" id="tabs"></nav>
     <aside>
-      <div id="panel"></div>
+      <div id="panel" role="region" aria-label="Ayar paneli" tabindex="-1"></div>
     </aside>
     <section>
       <div class="toolbar">
         <select id="jump" aria-label="Sayfa seç"></select>
-        <div class="devices">
-          <button class="active" data-width="100%">Masaüstü</button>
-          <button data-width="768px">Tablet</button>
-          <button data-width="390px">Telefon</button>
+        <div class="devices" role="group" aria-label="Önizleme genişliği">
+          <button class="active" data-width="100%" aria-pressed="true">Masaüstü</button>
+          <button data-width="768px" aria-pressed="false">Tablet</button>
+          <button data-width="390px" aria-pressed="false">Telefon</button>
         </div>
         <button id="expand">Tam ekran ⤢</button>
       </div>
@@ -3995,7 +4001,7 @@ function postDetails(row){
 }
 function publishedCard(row,path){
   const title=esc(row.title);
-  return `<small>${esc(row.tag)}</small><h3>${title}</h3><p>${esc(row.body)}</p>${postDetails(row).meta}<a class="post-link" href="${path}" aria-label="${title} yazısını oku">Yazıyı oku →</a>`;
+  return `<small>${esc(row.tag)}</small><h3>${title}</h3><p>${esc(row.body)}</p>${postDetails(row).meta}<a class="post-link" href="${path}" aria-label="Yazıyı oku · ${title}">Yazıyı oku →</a>`;
 }
 function recordText(body){
   return body.trim().split(/\r?\n\s*\n/).map(text=>'<p>'+esc(text).replace(/\r?\n/g,'<br>')+'</p>').join('');
@@ -4070,7 +4076,7 @@ function renderBlock(b,id,p,articles,modelIds){
     let more='';
     if(supportsRecordPage(kind)&&r.recordBody?.trim()){
       const file=articles?.get(r);
-      more=file?`<a class="record-more" href="${file.path}" aria-label="${title} ayrıntıları">Ayrıntıları incele →</a>`:
+      more=file?`<a class="record-more" href="${file.path}" aria-label="Ayrıntıları incele · ${title}">Ayrıntıları incele →</a>`:
         `<details class="record-more"><summary>Ayrıntıları incele</summary>${recordText(r.recordBody)}</details>`;
     }
     const about=`<small>${tag}</small><h3>${title}</h3><p>${copy}</p>`;
@@ -5561,7 +5567,7 @@ function siteRecords(db,rows,style,library){
   function cardHTML(row){
     const title=esc(row.title),tag=esc(row.tag),body=esc(row.body);
     const image=row.image?'<img src="'+esc(row.image)+'" alt="'+esc(row.alt)+'" loading="lazy" decoding="async">':'';
-    const data=facts(row)+(row.detail?'<a class="record-more" href="'+row.detail+'" aria-label="'+title+' ayrıntıları">Ayrıntıları incele →</a>':'');
+    const data=facts(row)+(row.detail?'<a class="record-more" href="'+row.detail+'" aria-label="Ayrıntıları incele · '+title+'">Ayrıntıları incele →</a>':'');
     const head='<h3>'+title+'</h3><p>'+body+'</p>'+data;
     const small='<small>'+tag+'</small>';
     function markup(){
@@ -9323,6 +9329,8 @@ const operatorHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta n
 body{margin:auto;max-width:1232px;padding:clamp(16px,4vw,48px);color:#162c32;background:#f2f5f4;font:15px/1.55 system-ui;overflow-wrap:anywhere}
 button,input,select{font:inherit;color:inherit;background:white;border:1px solid #b6c5c5;border-radius:7px;padding:10px 14px;max-width:100%;min-width:0}
 button,summary{cursor:pointer;font-weight:600}
+#panel>details>summary{min-height:44px;padding-block:10px;overflow-wrap:anywhere}
+#panel summary:focus-visible{outline:3px solid #07594e;outline-offset:3px}
 button:hover{background:#e2f4ee}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #007d73;outline-offset:3px}
 form button,article button:first-of-type{background:#106458;color:white;border-color:transparent}
 form button:hover,article button:first-of-type:hover{background:#08463f}
@@ -11405,9 +11413,10 @@ function projectsDialog(initialView){
     rail.append(link);
   }
   const links=Object.entries(views).map(([key,[name,,path]])=>{
-    const link=button(name,()=>changeView(key),'dash-link',name);
+    const link=button(name,()=>changeView(key),'dash-link');
     link.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>');
-    const count=el('span');link.append(count);rail.append(link);
+    const count=el('span');
+    link.append(count);rail.append(link);
     return {key,link,count};
   });
   function updateFilters(){
@@ -11508,7 +11517,7 @@ function projectsDialog(initialView){
     const query=search.value.trim().toLocaleLowerCase('tr'),rows=entries();
     for(const {key,link,count} of links){
       link.setAttribute('aria-pressed',String(view===key));
-      count.textContent=String(rows.filter(({m})=>views[key][1](m)).length);
+      count.textContent=' '+rows.filter(({m})=>views[key][1](m)).length;
     }
     const matches=rows.filter(({p,m})=>views[view][1](m)&&(!folder||folder===m.folder)&&(!phase||phase===p.phase)
       &&[projectTitle(p),p.client,p.brand,m.folder,p.sector].join(' ').toLocaleLowerCase('tr').includes(query))
@@ -11531,7 +11540,7 @@ function projectsDialog(initialView){
     const rows=entries();
     for(const {key,link,count} of links){
       link.setAttribute('aria-pressed','false');
-      count.textContent=String(rows.filter(({m})=>views[key][1](m)).length);
+      count.textContent=' '+rows.filter(({m})=>views[key][1](m)).length;
     }
   }else{
     search.oninput=reset;updateFilters();display();
@@ -13891,7 +13900,11 @@ function controls(){
   clearCardDraft();
   frame.dataset.layers=String(tab==='layers');
   const scroll=document.querySelector('aside').scrollTop;
-  for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.tab===(tab==='layers'?'blocks':tab));
+  for(const b of $('tabs').children){
+    const active=b.dataset.tab===(tab==='layers'?'blocks':tab);
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  }
   if(tab!=='layers')clearLayerState();
   panel.replaceChildren();
   ({site:sitePanel,pages:pagePanel,blocks:blockPanel,layers:layerPanel,design:designPanel,client:clientPanel,audit:auditPanel})[tab](current(),sheet());
@@ -13949,18 +13962,31 @@ async function start(){
     b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`);
     $('tabs').append(b);
   });
+  $('toSettings').onclick=()=>{
+    document.querySelector('aside').scrollTop=0;
+    panel.focus({preventScroll:true});
+  };
+  $('toPreview').onclick=()=>$('jump').focus();
   $('undo').onclick=()=>travel(before,after);
   $('redo').onclick=()=>travel(after,before);
   $('files').onclick=projectsDialog;$('export').onclick=exportDialog;
   $('jump').onchange=e=>openPage(Number(e.target.value));
   document.querySelectorAll('[data-width]').forEach(b=>b.onclick=()=>{
-    document.querySelectorAll('[data-width]').forEach(t=>t.classList.toggle('active',t===b));
+    document.querySelectorAll('[data-width]').forEach(t=>{
+      t.classList.toggle('active',t===b);
+      t.setAttribute('aria-pressed',String(t===b));
+    });
     frame.dataset.device=b.dataset.width==='100%'?'':b.dataset.width;
     frame.style.width=frame.dataset.device||10000/state.preferences.zoom+'%';
   });
+  let returnFocus;
   $('expand').onclick=()=>{
     const full=document.querySelector('section').classList.toggle('full');
+    if(full)returnFocus=document.activeElement;
+    for(const target of [document.querySelector('header'),$('tabs'),document.querySelector('aside')])target.inert=full;
     $('expand').textContent=full?'Editöre dön ↙':'Tam ekran ⤢';
+    const target=full||!returnFocus?.isConnected||returnFocus===document.body?$('expand'):returnFocus;
+    target.focus({preventScroll:true});
   };
   const prefs=state.preferences;
   state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};

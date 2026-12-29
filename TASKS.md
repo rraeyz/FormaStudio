@@ -376,3 +376,7 @@ Site sahibi için terminalden tek kullanımlık bağlantı üretme ve yenileme s
 ## Site paneli · Sunucuda yedek yönetimi
 
 - [x] Site sahibine özel sunucu yedekleri ile kurtarma ve yeniden doğrulama kontrollerini ekle.
+
+## P5 · Klavye erişimi ve sunuculu ölçümler
+
+- [x] Beş bağımsız sunuculu sitede mobil Lighthouse ve erişilebilirlik taramasını çalıştır. Editörde tam ekran klavye odağını koru.

@@ -880,3 +880,7 @@ Klasörlü siteyi taşırken `assets/model-*.js` dosyalarını da kopyala. Model
 ## Site paneli · Sunucuda yedek yönetimi
 
 Site sahibi olarak Sunucu yedekleri bölümünü aç. Yedek oluştur ile yeni bir kopya al. Son 30 yedeği listele ile dosya adını ve boyutunu gör. Doğrula ile seçili kopyanın bütünlüğünü tekrar kontrol et. Aynı diskteki kopya disk kaybına karşı koruma sağlamaz. Kurulum ayarlarını, site paketini ve kopyaları ayrı bir güvenli ortamda da sakla.
+
+## P5 · Klavye erişimi ve sunuculu ölçümler
+
+Editörü açtığında Tab tuşuyla Ayar paneline geç, bir kez daha Tab ile Önizleme araçlarına geç seçeneklerine ulaşabilirsin. Enter ile seç. F ile tam ekranı aç, Esc ile geri dön. Klavye odağı önceki denetime döner.

@@ -636,7 +636,7 @@ function siteRecords(db,rows,style,library){
   function cardHTML(row){
     const title=esc(row.title),tag=esc(row.tag),body=esc(row.body);
     const image=row.image?'<img src="'+esc(row.image)+'" alt="'+esc(row.alt)+'" loading="lazy" decoding="async">':'';
-    const data=facts(row)+(row.detail?'<a class="record-more" href="'+row.detail+'" aria-label="'+title+' ayrıntıları">Ayrıntıları incele →</a>':'');
+    const data=facts(row)+(row.detail?'<a class="record-more" href="'+row.detail+'" aria-label="Ayrıntıları incele · '+title+'">Ayrıntıları incele →</a>':'');
     const head='<h3>'+title+'</h3><p>'+body+'</p>'+data;
     const small='<small>'+tag+'</small>';
     function markup(){
@@ -4398,6 +4398,8 @@ const operatorHTML=`<!doctype html><html lang="tr"><meta charset="utf-8"><meta n
 body{margin:auto;max-width:1232px;padding:clamp(16px,4vw,48px);color:#162c32;background:#f2f5f4;font:15px/1.55 system-ui;overflow-wrap:anywhere}
 button,input,select{font:inherit;color:inherit;background:white;border:1px solid #b6c5c5;border-radius:7px;padding:10px 14px;max-width:100%;min-width:0}
 button,summary{cursor:pointer;font-weight:600}
+#panel>details>summary{min-height:44px;padding-block:10px;overflow-wrap:anywhere}
+#panel summary:focus-visible{outline:3px solid #07594e;outline-offset:3px}
 button:hover{background:#e2f4ee}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #007d73;outline-offset:3px}
 form button,article button:first-of-type{background:#106458;color:white;border-color:transparent}
 form button:hover,article button:first-of-type:hover{background:#08463f}
