@@ -650,3 +650,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## Yoğun 3B yüzeylerin basit görünümü
 
 `viewer/view.js`, `modelviewer.js`, `tests/model_volume.py` ve CI güncellendi. Sadeleştirilmiş önizleme testi Firefox ve Chromium üzerinde geçti. İki paket yenilendi. Sonraki adım seri Node testini ve üç motorlu genel taramayı sonuçlandırmak. /tmp/view-node, /tmp/qa-{ch,ff,wk}/results ve /tmp/regress-wkcatalog/results izleniyor. Fiziksel cihaz ölçümü açık.
+
+## Mobil kayıt durumu ve yatay düzen
+
+editor.js, team.js, index.html, studio.css, tests/{touch_recovery,local_conflict,team_center}.py, iki görsel ve iki paket güncellendi. Durum için tek canlı bölge korundu. Dört tarayıcı senaryosu üç motorda geçti. Seri Node testi 495/495. Komut ve kanıtlar TEST_REPORT.md içinde. Sırada WebKit korumalı önizlemede doğrudan metin düzenleme, iptal ve geri alma denetimi var. Fiziksel telefon ve elle WCAG doğrulaması açık.

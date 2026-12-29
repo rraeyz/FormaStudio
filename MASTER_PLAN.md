@@ -170,7 +170,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 | Bölüm | Mevcut dayanak | Açık kabul kontrolleri |
 |---|---|---|
-| 1–5 · Temel ve mimari | Yerel proje, SQLite, klasik ve kompakt çalışma alanı yedeği, ekip ve bağımsız çıktı testleri | İki tarihî sürümün 16 örnek kaydı güncel üç motorda açıldı. Yerel depolama çakışmaları ve izin durumları üç motorda sınandı. Eski tarayıcılar ve fiziksel cihazda depolama sınırı açık. |
+| 1–5 · Temel ve mimari | Yerel proje, SQLite, klasik ve kompakt çalışma alanı yedeği, ekip ve bağımsız çıktı testleri | İki tarihî sürümün 16 örnek kaydı güncel üç motorda açıldı. Yerel depolama çakışmaları, izin durumları, mobil kayıt uyarısı ve yatay ekranda kurtarma üç motorda sınandı. Eski tarayıcılar ve fiziksel cihazda depolama sınırı açık. |
 | 6 · Studio merkezi | Proje işlemleri, yerel arşiv, ortak ekip merkezi, şablon, müşteri, medya ve etkinlik | Onaylı statik ZIP teslimi, yetki ve sürüm kontrolleri üç motorda geçti. |
 | 7 · Kimlik | Davet, oturum, roller, içerik kısıtlamaları, proje başına farklı roller, Studio tasarımcısı ve site yayıncısı | Rol geçişleri, davet, oturum ve geri yükleme üç motorda geçti. |
 | 8 · Editör | Katmanlar, seçim, ızgara, cetvel, çoklu kılavuzlar, kaydırma, kart döndürme, bağlam menüsü, kart, kapak ve iletişim biçimleri, bölüm varyantları ve ayrık ekran değerleri | WebKit önizlemesinde bölüm ekleme ve sayfa geçişi düzeltildi. Alt öğe biçimleri ve iç içe düzen dört çıktıda doğrulandı. Sunucu işlevleri yalnız sunuculu pakette çalışır. |

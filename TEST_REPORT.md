@@ -711,3 +711,7 @@ Chromium `tests/accessibility.py` ile 18 görünümde axe-core otomatik ihlali b
 Firefox `tests/model_volume.py` ilk denemede 38.400 üçgenli modeli açamadı. `node viewer/build.mjs` sonrasında 390 ve 1440 genişlikte geçti. `FORMA_SOFTWARE_VIEW=1` ile Chromium ve Firefox yeniden sınandı. Çizim alanında dolu piksel sayısı doğrulandı. 1.382.980 bayt GLB içeren son Firefox örneğinde başlangıç 390 pikselde 1.654.769, inceleme açıldıktan sonra toplam 4.150.147 bayt oldu. Değerler sıkıştırılmamış dosya boyutlarıdır.
 
 Simge testleri üç motorda geçti. Emlak örneğinde Chromium ekran görüntüsünün 1440 × 88 başlık bölgesinin beyaz zemini ile #181921 metin rengi arasındaki oran 17,50’ye 1. Bu ölçüm tüm durumları kapsamaz. Genel Node testinde bir ekip senaryosu eşzamanlı yük altında 20 saniyeyi aştı. Seri tekrar başlatıldı.
+
+## Mobil kayıt durumu ve yatay düzen
+
+`node --test --test-concurrency=1 test.mjs tests/*.mjs` önceki sürümde ve bu değişiklikle 495/495 geçti. Chromium, Firefox ve WebKit üzerinde `tests/touch_recovery.py`, `tests/local_conflict.py`, `tests/team_center.py` ve `tests/recovery.py` geçti. Chromium `tests/accessibility.py` 18 görünümde ihlal bildirmedi. Emlak masaüstünde kontrast için elle inceleme uyarısı sürüyor. 320–768 aralığında yedi genişlik, 568×320, 768×250 ve 844×390 yatay görünüm, tam ekran ve geri dönüş sınandı. Chromium ekran görüntüleri [kayıt hatası](docs/mobil-kayit.png) ve [yatay düzen](docs/yatay-editor.png). Fiziksel telefon kullanılmadı.

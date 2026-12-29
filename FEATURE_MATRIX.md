@@ -386,3 +386,7 @@ Serbest ızgaradaki aynı bölüme ait doğrudan kartlar birlikte taşınır. Fa
 ## Yoğun 3B yüzeylerin basit görünümü
 
 Firefox ve Chromium üzerinde WebGL kapalıyken 38.400 üçgenli vazo iki genişlikte açıldı. Her modelin aynı sınırlar içine sığması garanti edilmez. [Firefox görünümü](docs/buyuk-model.png).
+
+## Mobil kayıt durumu ve yatay düzen
+
+Mobil kayıt ve hata göstergesi, ekipte bekleyen kayıt, çakışma ve yatay düzen üç motorda doğrulandı. Fiziksel klavye ve ekran okuyucu denetimi açık.

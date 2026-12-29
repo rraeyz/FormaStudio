@@ -76,7 +76,13 @@ main{grid-template-columns:68px 282px minmax(0,1fr)}
   header{height:56px;gap:5px;padding:0 9px}
   strong{font-size:16px;gap:4px;margin:0}strong svg{width:19px}
   header button,header .primary{font-size:11px;padding:9px 6px}.actions button{font-size:18px;padding:5px}
-  #status{display:none}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  header #files{min-width:76px;padding:5px;line-height:1.35}
+  #files[data-record]::after{content:attr(data-record);display:block;color:#116558;font-size:11px;font-weight:500}
+  body[data-theme=dark] #files[data-record]::after{color:#90dfcd}
+  header #files.record-warning{border-color:#ad5213}
+  header #files.record-warning::after{color:#983900;font-weight:700}
+  body[data-theme=dark] header #files.record-warning::after{color:#ffc093}
   main{display:flex;flex-direction:column;height:calc(100dvh - 56px)}
   section{order:-1;flex:0 0 41%;max-height:41%}section.full{max-height:none;height:100dvh}
   .toolbar{display:flex;justify-content:space-between;padding:6px;gap:4px}
@@ -88,6 +94,12 @@ main{grid-template-columns:68px 282px minmax(0,1fr)}
   aside{flex:1;padding:16px}
   input,textarea,select{font-size:16px}
   .grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+}
+@media(min-width:568px) and (max-width:850px) and (max-height:500px){
+  main{display:grid;grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  main>nav{grid-column:1/-1}
+  main>aside{padding:12px;scroll-padding:8px}
+  main>section{order:0;max-height:none}
 }
 @media(max-width:355px){strong{font-size:14px}strong svg{display:none}.devices button{padding:5px 2px}}
 
@@ -182,7 +194,7 @@ dialog:has(.library){width:min(1100px,96%);background:#f6f7fb}
   dialog:has(.library){padding:14px}
 }
 @media(min-width:851px){body.compact main{grid-template-columns:66px 260px minmax(0,1fr)}body.compact aside{padding:14px}}
-@media(max-width:390px){header strong{font-size:0;gap:0}header strong svg{display:block;width:22px}}
+@media(max-width:460px){header strong{font-size:0;gap:0}header strong svg{display:block;width:22px}}
 body[data-theme=dark]{color-scheme:dark;--line:#393b4e;--ink:#f3f4fc;--accent:#b4a8ff;--wash:#363051;--sub:#c0c3d6;background:#13141f}
 body[data-theme=dark] :is(header,nav,aside,dialog,.project-card,.full,.toolbar,.options,.stage,#status,.devices,.line){background:#1d1f2e;color:var(--ink);border-color:var(--line)}
 body[data-theme=dark] :is(input,textarea,button,select,#panel input[type=file],.devices button){background:#292c40;color:var(--ink);border-color:#494c64}

@@ -493,3 +493,7 @@ Proje yıldızı, kapatma düğmesi, galeri okları ve ürün kalbi sabit SVG yo
 ## Yoğun 3B yüzeylerin basit görünümü
 
 WebGL 2 kapalı olduğunda 24.000 üçgen sınırını aşan modeller için normalize edilmiş koordinatlarda her ağın yakın köşeleri birleştirilir. Ayrıntı seviyesi kademeli düşer. Birleşme sonucu çöken üçgenler atılır. Uygun sonuç alınamazsa çizim durur. Proje, GLB ve glTF verisi değişmez. Bu işlem yalnız basit görünümde yapılır.
+
+## Mobil kayıt durumu ve yatay düzen
+
+recordStatus, canlı durum bölgesini ve Projeler ya da Ekip düğmesinin kısa metnini birlikte günceller. Dar görünümde durum erişilebilirlik ağacında kalır. 568–850 piksel genişlik ve en fazla 500 piksel yükseklikte düzen iki sütuna geçer.

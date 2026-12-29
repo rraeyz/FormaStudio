@@ -38,6 +38,9 @@ with sync_playwright() as pw, site_root(http=True) as origin:
         first.wait_for_function("!dirty && !saving")
         second.wait_for_function("temporary && dirty && !saving")
         assert any("Başka bir sekme" in text for text in messages), messages
+        expect(first.locator("#files")).to_have_attribute("data-record","Kayıtlı")
+        expect(second.locator("#files")).to_have_attribute("data-record","Çakışma")
+        expect(second.locator("#files")).to_have_accessible_description("Kayıt çakışması")
         second.locator("#files").click()
         expect(second.locator("#save-warning")).to_be_visible()
         with second.expect_download() as ready:

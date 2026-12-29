@@ -912,3 +912,7 @@ Kayıt başarısız olduysa sekmeyi kapatmadan **Projeler → Tüm projeleri ind
 ## Favori düğmeleri
 
 Proje kartının altındaki yıldız projeyi favorilere ekler veya çıkarır. Vitrindeki kalp yalnızca ilgili ürünün seçimini değiştirir. **Favoriler** düğmesi seçili ürünleri süzer. Galerinin önceki ve sonraki düğmeleri görsel sırasını da bildirir.
+
+## Mobil kayıt durumu ve yatay düzen
+
+Telefonda Projeler altında Kayıt hatası veya Çakışma görürsen sayfayı kapatmadan Projeler’e dokun ve yedeğini indir. Ekip altında Bekliyor yazısı sunucuya kaydetmen gereken değişiklik olduğunu gösterir. Telefonu yatay çevirdiğinde ayar ve önizlemeyi yan yana kullanabilirsin.

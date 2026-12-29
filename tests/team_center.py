@@ -30,6 +30,9 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
             expect(page.get_by_label('Proje veya yazar ara')).to_be_visible()
         page.goto(url)
         page.evaluate("()=>change(p=>{p.projectName='Kadıköy konutları';p.notes='Özel görüşme'})")
+        files=page.get_by_role('button',name='Ekip',exact=True)
+        expect(files).to_have_attribute('data-record','Bekliyor')
+        expect(files).to_have_accessible_description('Bekleyen proje · 1')
         pending=[]
         page.route("**/team/projects",lambda route:pending.append(route),times=1)
         click('Ekip')

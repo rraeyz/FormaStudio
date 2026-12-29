@@ -408,3 +408,7 @@ Proje ve ürün simgelerinin klavye ve durum denetimleri eklendi. Emlak masaüst
 ## Yoğun 3B yüzeylerin basit görünümü
 
 Firefox büyük model açılışı düzeltildi. Otomasyonda WebGL 2 kapalı ek test var. Emlak örneğinin masaüstü başlığında açık zemin ve koyu metnin kontrastı ayrıca ölçüldü.
+
+## Mobil kayıt durumu ve yatay düzen
+
+Kayıt hatası, çakışma ve kaydedilmemiş ekip değişikliği için kısa metin ve erişilebilir açıklama doğrulandı.

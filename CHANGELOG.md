@@ -468,3 +468,7 @@ Proje yıldızı, kapatma, galeri okları ve ürün kalbi özgün SVG simgelerin
 ## Yoğun 3B yüzeylerin basit görünümü
 
 WebGL 2 olmadan açılabilen modellerin kapsamı genişledi. Önizlemede sadeleştirilmiş yüzey kullanıldığı belirtilir.
+
+## Mobil kayıt durumu ve yatay düzen
+
+Küçük ekranlarda kaydın durumu ve ekipte bekleyen değişiklikler üst çubukta görünüyor. Yatay telefonda ayar alanı genişletildi.

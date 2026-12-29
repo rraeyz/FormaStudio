@@ -42,8 +42,14 @@ function read(){
     };
   });
 }
-function saveStatus(text,warning=''){
+function recordStatus(text,short,warning=false){
   $('status').textContent=text;
+  const files=$('files');
+  files.dataset.record=short;
+  files.classList.toggle('record-warning',warning);
+}
+function saveStatus(text,warning=''){
+  recordStatus(text,warning?(temporary?'Çakışma':'Kayıt hatası'):'Kayıtlı',!!warning);
   saveWarning=warning;
   const notice=$('save-warning');
   if(notice){
@@ -78,7 +84,7 @@ function save(changed=true){
   };
   try{
     saving=true;
-    $('status').textContent='Kaydediliyor…';
+    recordStatus('Kaydediliyor…','Yazılıyor…');
     if(!storage){
       const write=()=>{
         if(id!==version)return;
@@ -1209,9 +1215,10 @@ async function start(){
   const prefs=state.preferences;
   state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
   if(document.body)workspaceControls();
-  $('status').textContent=dirty?'Geçici oturum':'Yerel çalışma';
+  recordStatus(dirty?'Geçici oturum':'Yerel çalışma',dirty?'Geçici':'Yerel',dirty);
   if(teamEnabled){
     $('files').textContent='Ekip';
+    $('files').setAttribute('aria-label','Ekip');
     $('files').onclick=teamDialog;
     teamStatus();
   }

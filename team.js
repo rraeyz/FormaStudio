@@ -5,7 +5,7 @@ let teamKey='',teamSpace='';
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
   dirty=unsaved.size>0;
-  $('status').textContent=dirty?'Bekleyen proje · '+unsaved.size:'Ekip alanı';
+  recordStatus(dirty?'Bekleyen proje · '+unsaved.size:'Ekip alanı',dirty?'Bekliyor':'Ortak',dirty);
 }
 async function teamApi(path='',body,key=teamKey){
   const headers=teamSpace?{'X-Forma-Space':teamSpace}:{Authorization:'Bearer '+key};
