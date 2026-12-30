@@ -115,7 +115,7 @@ function siteEntries(project,posts,assets=new Map(),records){
   }
   if(posts)for(const post of articles.values())if(!post.record)post.hosted=true;
   files.forEach((file,i)=>{
-    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
+    let html=render(p,i,false,"file",articles).replace(/(src|srcset|<link rel="icon" href)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
         const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
         const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');
@@ -127,7 +127,7 @@ function siteEntries(project,posts,assets=new Map(),records){
       return `${attr}="${assets.get(url)}"`;
     });
     const page=p.pages[i],base=baseURL(p),asset=assets.get(page.image);
-    if(assets.has(p.logo))html=html.replace('<link rel="icon" href="'+p.logo+'">','<link rel="icon" href="'+assets.get(p.logo)+'">');
+
     if(base&&asset){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);

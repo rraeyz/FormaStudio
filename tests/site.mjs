@@ -932,3 +932,17 @@ test('Alt öğe biçimleri yalnız ilgili bölümde geçerli, önizleme ve yayı
     assert.ok(!html.includes('#part-5 .read-more'));
   }
 });
+test('Logo ve sekme simgesi bağımsız doğrulanır ve paketlenir',()=>{
+  const p=fresh(0);
+  p.logo='data:image/png;base64,YQ==';
+  p.favicon='data:image/png;base64,Yg==';
+  p.mark={symbol:98,ink:'red',pixels:'x'};
+  const q=verifyProject(p);
+  assert.equal(q.mark.symbol,0);
+  assert.equal(q.mark.pixels,'0'.repeat(64));
+  assert.ok(render(q).includes('<link rel="icon" href="'+p.favicon+'">'));
+  const files=siteEntries(q);
+  const path=files.get('index.html').match(/<link rel="icon" href="([^"]+)"/)[1];
+  assert.equal(files.get(path)[0],98);
+  assert.throws(()=>verifyProject({...p,favicon:'https://example.com/favicon.png'}));
+});

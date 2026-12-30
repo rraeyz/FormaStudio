@@ -183,3 +183,14 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 | 16 · SEO ve erişim | Site haritası, sayfa üst verileri, düzene göre CSS seçimi, örnek Lighthouse ölçümleri | Beş sunuculu örnek ölçüldü. Klavye tercihi, odak sırası ve koyu tema dahil 26 görünüm üç motorda tarandı. Ekran okuyucu ve fiziksel telefonda WCAG 2.2 AA incelemesi açık. |
 | 17 · Teslim | HTML, ZIP, Node, Docker ve kurulum yardımcısı | Temiz kurulum ve geri yükleme güncel pakette doğrulandı. YunoHost ileri aşamada |
 | 18–22 · Kalite ve süreklilik | Otomatik testler, ekran görüntüleri, sürüm kayıtları | [Tarayıcı matrisi](QA_MATRISI.md) tamamlandı. Fiziksel cihaz, ekran okuyucu ve elle erişilebilirlik incelemesi açık. |
+
+## Yeni teslim kapsamı
+
+İlk planın yüzdesi bu ek kapsamın tamamlanmasını göstermez. Sıra ve ilerleme aşağıda ayrıca izlenir.
+
+- [x] Yerel simge motoru, çizim, ayrı favicon, marka ZIP ve PDF, yedek ve çıktılar.
+- [x] GitHub tasarım araştırması ve iki Türkçe proje becerisi.
+- [ ] Doğal dille yerel oluşturma, eksik bilgileri sorma, üç önizleme, düzenleme, marka ve sosyal paylaşım görseli.
+- [ ] İsteğe bağlı Ollama, OpenRouter, OpenAI, Gemini ve uyumlu hizmetler. Bütçe, önbellek ve veri denetimi.
+- [ ] Metin, çeviri, SEO, logo talimatı ve kullanıcı onaylı isteğe bağlı görsel üretimi.
+- [ ] Şablon, editör ve panel görsel iyileştirmeleri ve ilk 22 bölümün kapsam karşılaştırması.

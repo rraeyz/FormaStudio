@@ -565,7 +565,9 @@ function sitePanel(p){
     el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),
     property('Marka adı','brand'),el('hr'),el('h3',sheet().name+' · Kapak'),...heroFields(),
     el('hr'),el('h3','Ortak bilgiler'),property('Randevu bağlantısı (HTTPS)','bookingLink','site','url'),property('Gizlilik bağlantısı (HTTPS)','privacy','site','url'),...contactFields(),
-    property('Site adresi (https://…)','url','site','url'),picture('Marka logosu',p.logo,v=>change(n=>n.logo=v)));
+    property('Site adresi (https://…)','url','site','url'),button('Logo ve favicon tasarla',brandStudio,'wide'),
+    picture('Marka logosu',p.logo,v=>change(n=>{n.logo=v;delete n.mark;})),
+    picture('Sekme simgesi (favicon)',p.favicon||'',v=>change(n=>n.favicon=v)));
   serviceControls(p);
 }
 function updateSearchPreview(p){

@@ -505,3 +505,7 @@ WebKit korumalı çerçevede olay dinleyicilerini engellediğinde Katmanlar gör
 ## Çalışma alanında klavye tercihi
 
 Yerel Studio, preferences.fullKey alanında yalnızca açıkça false kaydedilmişse F kısayolunu kapatır. Eski çalışma alanlarında kısayol açıktır. Proje modeline ve yayın çıktısına ayar eklenmez. Aynı iletişim penceresinin içeriği değiştiğinde odak programlı olarak başlığa taşınır. Arama gibi daha özel bir odak hedefi tanımlayan ekranlar bu seçimi değiştirebilir.
+
+## Logo ve favicon stüdyosu
+
+brand.js yalnız Studio içinde çalışır. Modelde isteğe bağlı mark alanı simge, renk, çizim ve tipografi ayarlarını saklar. Dışa aktarımda yalnız doğrulanan raster logo ve favicon kullanılır. Eski projeler favicon yoksa logoyu kullanmaya devam eder.

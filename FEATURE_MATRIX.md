@@ -398,3 +398,7 @@ Mobil kayıt ve hata göstergesi, ekipte bekleyen kayıt, çakışma ve yatay d�
 ## Klavye tercihleri ve koyu tema
 
 F kısayolu tercihi, tam ekran düğmesi, Etkinlik geçmişi ve odak dönüşü üç motorda doğrulandı. Açık ve koyu görünüm tarandı. Fiziksel ekran okuyucu doğrulaması açık.
+
+## Logo ve favicon stüdyosu
+
+Çevrimdışı 12 simge ve 8×8 çizim, ayrı favicon, marka paketi ve kalıcılık üç motorda doğrulandı. PDF görsel tabanlıdır. OpenRouter bu aşamaya dahil değil.

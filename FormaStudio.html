@@ -503,6 +503,28 @@ dialog.layer-actions::backdrop{background:#11182712}
 textarea.preview-text{position:fixed;z-index:50;margin:0;resize:none;font-size:16px;box-shadow:0 4px 18px #10152b24;outline:3px solid var(--accent)}
 #tabs button[aria-pressed=true],.devices button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:3px}
 body[data-theme=dark] .toolbar .devices button.active{color:#fff;background:#49399b}
+dialog:has(.mark-studio){width:min(970px,96vw)}
+.mark-studio{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start}
+.mark-stage{background:#f7f6f2;min-height:230px;display:grid;align-items:center;padding:9%;border:1px solid #dadbd7}
+.mark-stage img{display:block;width:100%}
+.mark-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.mark-choices button{display:grid;justify-items:center;gap:7px;font-size:12px;padding:12px 2px}
+.mark-choices img{width:50px;height:50px}
+.mark-choices button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.mark-tools label{margin:0 0 10px}
+.mark-tools .group label{flex:1}
+.mark-tools input[type=range]{padding:0;accent-color:var(--accent)}
+.mark-tools .wide{margin-top:6px}
+.mark-pad:not([hidden]){display:grid;grid-template-columns:repeat(8,1fr);margin:10px auto;max-width:240px}
+.mark-pad button{border-radius:0;aspect-ratio:1;padding:0;min-height:24px}
+body .mark-pad button[aria-pressed=true]{background:var(--accent)}
+@media(max-width:740px){
+  .mark-studio{grid-template-columns:minmax(0,1fr);gap:16px}
+  .mark-stage{min-height:110px}
+  .mark-choices{grid-template-columns:repeat(3,1fr)}
+  .mark-choices img{width:34px;height:34px}
+  .mark-choices button{font-size:11px;padding:6px 1px}
+}
 </style>
 </head>
 <body>
@@ -1227,6 +1249,14 @@ function recordData(schema,row){
   }
   return Object.keys(values).length?{recordValues:values}:{};
 }
+function markOptions(x={}){
+  const number=(v,min,max,d)=>Number.isInteger(v)&&v>=min&&v<=max?v:d;
+  return {symbol:number(x.symbol,0,12,0),ink:typeof x.ink==='string'&&validColor(x.ink)?x.ink:'#153d35',
+    paper:typeof x.paper==='string'&&validColor(x.paper)?x.paper:'#f5e7c6',
+    face:['sans','serif','mono'].includes(x.face)?x.face:'serif',
+    gap:number(x.gap,0,48,16),scale:number(x.scale,50,100,90),
+    pixels:typeof x.pixels==='string'&&/^[01]{64}$/.test(x.pixels)?x.pixels:'0'.repeat(64)};
+}
 function verifyProject(value){
   const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
   const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
@@ -1239,6 +1269,11 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
+  if(p.favicon){
+    requireValue(typeof p.favicon==='string'&&validImage(p.favicon));
+    clean.favicon=p.favicon;
+  }
+  if(p.mark&&typeof p.mark==='object')clean.mark=markOptions(p.mark);
   for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
   const result={...clean,designLocks:designLocks(p),...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
@@ -4217,6 +4252,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const schema=canonical?JSON.stringify({'@context':'https://schema.org','@type':'WebPage',
     name:meta.title,description:meta.description,url:canonical,inLanguage:'tr',
     isPartOf:{'@type':'WebSite',url:baseURL(p),name:p.brand}}).replaceAll('<','\\u003c'):'';
+  const favicon=validImage(p.favicon)?p.favicon:validImage(p.logo)?p.logo:'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
   const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button aria-label="Sonraki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span aria-live="polite"></span></div>`:'';
@@ -4246,7 +4282,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
 <meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}">
 ${schema?`<script type="application/ld+json">${schema}<\/script>`:''}
-${logo?`<link rel="icon" href="${p.logo}">`:''}
+${favicon?`<link rel="icon" href="${favicon}">`:''}
 <meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${name}"><meta property="og:type" content="website">
 ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`:''}
 <style>
@@ -4779,7 +4815,7 @@ function siteEntries(project,posts,assets=new Map(),records){
   }
   if(posts)for(const post of articles.values())if(!post.record)post.hosted=true;
   files.forEach((file,i)=>{
-    let html=render(p,i,false,"file",articles).replace(/(src|srcset)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
+    let html=render(p,i,false,"file",articles).replace(/(src|srcset|<link rel="icon" href)="(data:image\/(png|jpeg|webp|avif);base64,([A-Za-z0-9+/]+=*))"/g,(_,attr,url,ext,data)=>{
       if(!assets.has(url)){
         const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
         const stem='assets/image-'+crc32(bytes).toString(16).padStart(8,'0');
@@ -4791,7 +4827,7 @@ function siteEntries(project,posts,assets=new Map(),records){
       return `${attr}="${assets.get(url)}"`;
     });
     const page=p.pages[i],base=baseURL(p),asset=assets.get(page.image);
-    if(assets.has(p.logo))html=html.replace('<link rel="icon" href="'+p.logo+'">','<link rel="icon" href="'+assets.get(p.logo)+'">');
+
     if(base&&asset){
       const url=esc(base+asset);
       html=html.replace('</head>',()=>`<meta property="og:image" content="${url}"><meta property="og:image:alt" content="${esc(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${url}"></head>`);
@@ -10372,7 +10408,7 @@ function serverEntries(project){
   }));
   for(let [path,data] of site){
     if(files.includes(path)){
-      if(!p.logo)data=data.replace('</head>','<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTUiIGZpbGw9IiMyMjI1MzgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI3IiBmaWxsPSIjZmJmYWY1Ii8+PC9zdmc+"></head>');
+      if(!p.logo&&!p.favicon)data=data.replace('</head>','<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTUiIGZpbGw9IiMyMjI1MzgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI3IiBmaWxsPSIjZmJmYWY1Ii8+PC9zdmc+"></head>');
       const idx=files.indexOf(path),page=p.pages[idx];
       if(settings.inbox)data=data.replace(/<form class="bulletin" data-topic="(part-(\d+)-(\d+))"/g,(tag,key,j,k)=>{
         const topic=resolveSection(p,page.blocks[j]).rows[k].title.trim();
@@ -13042,6 +13078,194 @@ function drawMeasures(doc){
 }
 
 ;
+// Çizim, rasterleştirme ve indirme yalnız editörde çalışır.
+const markNames=['Harfler','Mühür','Kemer','Dağ','Diyafram','Filiz','Ufuk','Küp','Dokuma','Yıldız','Dalga','İmza','Çizim'];
+const markFonts={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace'};
+function markSvg(name,design,icon=false,textColor=design.ink){
+  const {ink,paper,scale,symbol,face,gap,pixels}=design;
+  const initials=esc(name.split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]).join('').toLocaleUpperCase('tr'));
+  const repeat=(n,shape)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${360*i/n} 50 50)">${shape}</g>`).join('');
+  const letters=`<text x="50" y="66" font-family="${markFonts[face]}" font-weight="bold" font-size="46" text-anchor="middle">${initials}</text>`;
+  const shapes=[
+    letters,`<circle cx="50" cy="50" r="44" fill="none" stroke="${paper}" stroke-width="2"/>`+letters,
+    '<path fill-rule="evenodd" d="M15 85V44a35 35 0 0 1 70 0v41H15Zm14-12h42V44a21 21 0 0 0-42 0Zm14 0V44a7 7 0 0 1 14 0v29Z"/>',
+    '<path d="M6 77 40 17 56 45 67 28 95 77H78L66 54 53 77H35L47 57 40 45 22 77Z"/>',
+    repeat(6,'<path d="M50 9 82 28 42 30 25 50Z"/>'),
+    '<path d="M44 83Q6 70 14 30Q55 39 44 83M53 82Q34 29 88 13Q92 64 53 82"/>',
+    '<path d="M12 53a38 38 0 0 1 76 0ZM12 61H88V69H12ZM29 76H71V83H29Z"/>',
+    '<path d="M50 7 87 28 50 48 13 28ZM11 36 45 56V94L11 73ZM89 36 55 56V94L89 73Z"/>',
+    repeat(4,'<path d="M13 12H64V26H27V57H13Z"/>'),
+    repeat(8,'<path d="M50 4 60 50 40 50Z"/>'),
+    '<path fill="none" stroke="currentColor" stroke-width="9" d="M10 38Q31 13 50 38T90 38M10 62Q31 37 50 62T90 62"/>',
+    `<text x="46" y="72" font-style="italic" font-family="serif" font-size="68" text-anchor="middle">${esc(Array.from(name)[0].toLocaleUpperCase('tr'))}</text><path d="M10 85 90 73V79Z"/>`,
+    [...pixels].map((v,i)=>v==='1'?`<rect x="${10+i%8*10}" y="${10+Math.floor(i/8)*10}" width="10" height="10"/>`:'').join('')
+  ];
+  const width=icon?100:450+gap;
+  const measure=icon?null:document.createElement('canvas').getContext('2d');
+  if(measure)measure.font='bold 46px '+markFonts[face];
+  const type=icon?'':`<text x="${100+gap}" y="65" fill="${textColor}" font-family="${markFonts[face]}" font-size="46" font-weight="bold" ${measure.measureText(name).width>338?'textLength="338" lengthAdjust="spacingAndGlyphs"':''}>${esc(name)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width*4}" height="400" viewBox="0 0 ${width} 100"><rect width="100" height="100" rx="${symbol===1?50:12}" fill="${ink}"/><g fill="${paper}" color="${paper}" transform="translate(50 50) scale(${scale/100}) translate(-50 -50)">${shapes[symbol]}</g>${type}</svg>`;
+}
+function svgSource(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+async function markCanvas(svg,w,h=w){
+  const img=new Image();
+  img.src=svgSource(svg);
+  await img.decode();
+  const canvas=el('canvas');
+  canvas.width=w;canvas.height=h;
+  canvas.getContext('2d').drawImage(img,0,0,w,h);
+  return canvas;
+}
+function markBytes(canvas,type='image/png'){
+  const url=canvas.toDataURL(type,.94);
+  if(!url.startsWith('data:'+type+';'))return null;
+  return Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
+}
+function markIco(png){
+  const bytes=new Uint8Array(22+png.length);
+  bytes.set([0,0,1,0,1,0,32,32,0,0,1,0,32,0]);
+  const view=new DataView(bytes.buffer);
+  view.setUint32(14,png.length,true);view.setUint32(18,22,true);
+  bytes.set(png,22);
+  return bytes;
+}
+// Görüntü tabanlı tek sayfalık PDF. Türkçe metinler çizim yüzeyinde korunur.
+function brandPdf(canvas){
+  const jpg=markBytes(canvas,'image/jpeg'),chunks=[],offsets=[];
+  let length=0;
+  const append=x=>{const bytes=typeof x==='string'?utf8.encode(x):x;chunks.push(bytes);length+=bytes.length;};
+  const obj=s=>{offsets.push(length);append(offsets.length+' 0 obj\n'+s);};
+  append('%PDF-1.4\n');
+  obj('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 750] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+  obj(`<< /Type /XObject /Subtype /Image /Width 1200 /Height 1500 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+  append(jpg);append('\nendstream\nendobj\n');
+  const paint='q 600 0 0 750 0 0 cm /Im Do Q\n';
+  obj(`<< /Length ${paint.length} >>\nstream\n${paint}endstream\nendobj\n`);
+  const start=length;
+  append('xref\n0 6\n0000000000 65535 f \n'+offsets.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+
+    'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
+  const out=new Uint8Array(length);
+  let pos=0;
+  for(const part of chunks){out.set(part,pos);pos+=part.length;}
+  return out;
+}
+async function brandArchive(name,d){
+  const icon=markSvg(name,d,true),logo=markSvg(name,d);
+  const files=new Map([['logo.svg',logo],['favicon.svg',icon]]);
+  const w=(450+d.gap)*4;
+  const full=await markCanvas(logo,w,400);
+  files.set('logo.png',markBytes(full));
+  const webp=markBytes(full,'image/webp');
+  if(webp)files.set('logo.webp',webp);
+  for(const [key,color] of [['dark','#ffffff'],['light','#141722']])
+    files.set('logo-'+key+'.png',markBytes(await markCanvas(markSvg(name,d,false,color),w,400)));
+  for(const size of [16,32,180,192,512]){
+    const png=markBytes(await markCanvas(icon,size));
+    files.set(size===180?'apple-touch-icon.png':'icon-'+size+'.png',png);
+    if(size===32)files.set('favicon.ico',markIco(png));
+  }
+  const guide=el('canvas');guide.width=1200;guide.height=1500;
+  const g=guide.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,1200,1500);
+  g.fillStyle='#161c20';g.font='bold 32px sans-serif';g.fillText('MARKA KILAVUZU     /     01',80,120);
+  g.drawImage(full,80,230,1040,1040*400/w);
+  for(const [i,color] of [d.ink,d.paper].entries()){
+    g.fillStyle=color;g.fillRect(80+i*530,580,510,280);
+    g.fillStyle='#161c20';g.fillText(color,80+i*530,926);
+  }
+  g.fillText('Yazı ailesi   /   '+markFonts[d.face],80,1080);
+  g.fillText('Simge   /   '+markNames[d.symbol],80,1160);
+  g.font='28px sans-serif';
+  g.fillText('Açık zeminde logo-light, koyu zeminde logo-dark kullanın.',80,1330);
+  g.fillText('Sekme simgesini kare tutun. Logoyu orantılı ölçekleyin.',80,1390);
+  files.set('brand-guide.pdf',brandPdf(guide));
+  return zip(files);
+}
+function brandStudio(){
+  const p=current(),light=luminance(p.color)>.17;
+  const d=markOptions(p.mark||{ink:light?'#172f30':p.color,paper:light?p.color:'#ffffff'});
+  const root=el('div','','mark-studio'),studio=el('div'),tools=el('div','','mark-tools');
+  const preview=el('img'),stage=el('div','','mark-stage'),choices=el('div','','mark-choices');
+  const status=el('p'),pad=el('div','','mark-pad');
+  status.setAttribute('role','status');preview.alt='Logo önizlemesi';
+  const name=el('input'),label=el('label','Marka adı');
+  name.maxLength=64;name.value=p.brand;label.append(name);
+  const title=()=>name.value.trim()||'Marka';
+  const update=(key,value)=>{d[key]=value;refreshMark();};
+  const options=Object.fromEntries(markNames.map((s,i)=>[i,s]));
+  const picker=select('Simge',d.symbol,options,v=>update('symbol',Number(v)));
+  picker.querySelector('select').setAttribute('aria-label','Simge');
+  function refreshMark(){
+    preview.src=svgSource(markSvg(title(),d));
+    picker.querySelector('select').value=d.symbol;
+    pad.hidden=d.symbol!==12;
+    for(const [i,b] of [...choices.children].entries()){
+      b.setAttribute('aria-pressed',String(i===d.symbol));
+      b.firstChild.src=svgSource(markSvg(title(),{...d,symbol:i},true));
+    }
+    const ratio=cardContrast({color:d.paper,background:d.ink});
+    stage.style.background=luminance(d.ink)>.18?'#162121':'#f7f6f2';
+    status.textContent=ratio<3?'Düşük kontrast. Küçük simgeler için renkleri ayrıştır.':'';
+  }
+  for(let i=0;i<12;i++){
+    const b=button('',()=>update('symbol',i),'',markNames[i]);
+    const image=el('img');image.alt='';
+    b.append(image,el('span',markNames[i]));choices.append(b);
+  }
+  for(let i=0;i<64;i++){
+    const cell=button('',()=>{
+      d.pixels=d.pixels.slice(0,i)+(d.pixels[i]==='1'?'0':'1')+d.pixels.slice(i+1);
+      cell.setAttribute('aria-pressed',String(d.pixels[i]==='1'));refreshMark();
+    },'',(1+Math.floor(i/8))+'. satır '+(1+i%8)+'. sütun');
+    cell.setAttribute('aria-pressed',String(d.pixels[i]==='1'));pad.append(cell);
+  }
+  name.oninput=refreshMark;
+  const range=(caption,key,min,max)=>{
+    const box=el('label',caption),slider=el('input');
+    slider.type='range';slider.min=min;slider.max=max;slider.value=d[key];
+    slider.oninput=()=>update(key,Number(slider.value));box.append(slider);return box;
+  };
+  async function finish(apply){
+    const brand=name.value.trim(),design=markOptions(d);
+    if(!brand){status.textContent='Marka adını yaz.';name.focus();return;}
+    if(d.ink===d.paper||d.symbol===12&&!d.pixels.includes('1')){
+      status.textContent='Simge için farklı renkler ve dolu bir çizim seç.';return;
+    }
+    save.disabled=pack.disabled=true;
+    status.textContent='Hazırlanıyor…';
+    try{
+      if(apply){
+        const svg=markSvg(brand,design,true);
+        const logo=(await markCanvas(svg,256)).toDataURL();
+        const favicon=(await markCanvas(svg,64)).toDataURL();
+        if(!root.isConnected||!$('dialog').open||current()!==p)return;
+        $('dialog').close();
+        change(project=>Object.assign(project,{brand,logo,favicon,mark:design}));
+      }else{
+        const blob=await brandArchive(brand,design);
+        if(root.isConnected&&$('dialog').open){
+          download('marka-paketi.zip',blob);status.textContent='Marka paketi hazır.';
+        }
+      }
+    }catch{status.textContent='Görsel hazırlanamadı. Renkleri ve adı kontrol edip tekrar dene.';}
+    finally{save.disabled=pack.disabled=false;}
+  }
+  const save=button('Siteye uygula',()=>finish(true),'primary wide');
+  const pack=button('Marka paketini indir',()=>finish(false),'wide');
+  stage.append(preview);
+  studio.append(stage,el('h3','Simge seç'),choices);
+  tools.append(label,picker,pad,select('Yazı ailesi',d.face,{serif:'Klasik',sans:'Modern',mono:'Teknik'},v=>update('face',v)),
+    group(field('Zemin',d.ink,v=>update('ink',v),'color'),field('İşaret',d.paper,v=>update('paper',v),'color')),
+    range('Simge boyutu','scale',50,100),range('Yazı aralığı','gap',0,48),
+    el('p','Site başlığında simge ve canlı marka adı kullanılır. Yatay logo, yazı ailesi ve aralık ayarı indirme paketine aittir.'),
+    status,save,pack);
+  root.append(studio,tools);refreshMark();
+  showDialog('Logo ve favicon',root);
+}
+
+;
 'use strict';
 const $=id=>document.getElementById(id);
 const frame=$('preview'),panel=$('panel'),modal=$('modal');
@@ -13609,7 +13833,9 @@ function sitePanel(p){
     el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),
     property('Marka adı','brand'),el('hr'),el('h3',sheet().name+' · Kapak'),...heroFields(),
     el('hr'),el('h3','Ortak bilgiler'),property('Randevu bağlantısı (HTTPS)','bookingLink','site','url'),property('Gizlilik bağlantısı (HTTPS)','privacy','site','url'),...contactFields(),
-    property('Site adresi (https://…)','url','site','url'),picture('Marka logosu',p.logo,v=>change(n=>n.logo=v)));
+    property('Site adresi (https://…)','url','site','url'),button('Logo ve favicon tasarla',brandStudio,'wide'),
+    picture('Marka logosu',p.logo,v=>change(n=>{n.logo=v;delete n.mark;})),
+    picture('Sekme simgesi (favicon)',p.favicon||'',v=>change(n=>n.favicon=v)));
   serviceControls(p);
 }
 function updateSearchPreview(p){

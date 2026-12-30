@@ -674,3 +674,7 @@ tests/keyboard.py ve docs/emlak-odak.png eklentileriyle beş bağlantının iler
 ## GitHub Actions tarayıcı kurulumu
 
 52690132189 çalışmasında editor ve container geçti. Firefox ve WebKit testlerden önce Ubuntu 26.04 üzerinde kurulumda durdu. .github/workflows/test.yml içinde yalnız preview işini Ubuntu 24.04’e sabitledik. Sonraki adım gönderilen sürümün dört işini gh run view ile denetlemek.
+
+## Logo ve favicon stüdyosu
+
+brand.js, model.js, engine.js, export.js, service.js, index.html, editor.js, studio.css, iki yerel beceri, paketler ve testler güncellendi. Harici bağımlılık eklenmedi. Chromium, Firefox ve WebKit marka akışı geçti. Sırada yerel tariften 24 sektör ve üç seçenekle proje üretimi var.

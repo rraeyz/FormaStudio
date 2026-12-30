@@ -741,3 +741,8 @@ axe-core 4.14.1 ile ilk koyu tema taramasında 17 etikette kontrast düşüktü.
 ## GitHub Actions tarayıcı kurulumu
 
 [52690132189](https://github.com/rraeyz/FormaStudio/actions/runs/52690132189) günlüklerinde Playwright 1.52, ubuntu26.04-x64 üzerinde Firefox ve WebKit bağımlılıklarını kuramadı. Ubuntu 24.04 desteği paketin nativeDeps ve registry tanımlarında kontrol edildi. İş akışı YAML olarak ayrıştırıldı. Bu kontroller uzak test sonucunu içermez.
+
+## Logo ve favicon stüdyosu
+
+tests/brand.py üç motorda dokuz genişlik, bağlantısız düzenleme, ZIP ve simge boyutları, çizim, kaydetme, geri alma ve yeniden açma testlerinden geçti. pdfinfo tek sayfa bildirdi ve PDF çizimi incelendi. [Masaüstü](docs/marka-studyosu.png) · [Telefon](docs/marka-mobil.png). tests/site.mjs 108/108. Önceki 3727f4c çalışmasında dört GitHub Actions işi geçti.
+Seri Node taraması 496/496 geçti.

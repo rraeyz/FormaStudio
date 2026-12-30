@@ -399,6 +399,14 @@ function recordData(schema,row){
   }
   return Object.keys(values).length?{recordValues:values}:{};
 }
+function markOptions(x={}){
+  const number=(v,min,max,d)=>Number.isInteger(v)&&v>=min&&v<=max?v:d;
+  return {symbol:number(x.symbol,0,12,0),ink:typeof x.ink==='string'&&validColor(x.ink)?x.ink:'#153d35',
+    paper:typeof x.paper==='string'&&validColor(x.paper)?x.paper:'#f5e7c6',
+    face:['sans','serif','mono'].includes(x.face)?x.face:'serif',
+    gap:number(x.gap,0,48,16),scale:number(x.scale,50,100,90),
+    pixels:typeof x.pixels==='string'&&/^[01]{64}$/.test(x.pixels)?x.pixels:'0'.repeat(64)};
+}
 function verifyProject(value){
   const requireValue=ok=>{if(!ok)throw Error('Geçersiz proje');};
   const fields=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>{
@@ -411,6 +419,11 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
+  if(p.favicon){
+    requireValue(typeof p.favicon==='string'&&validImage(p.favicon));
+    clean.favicon=p.favicon;
+  }
+  if(p.mark&&typeof p.mark==='object')clean.mark=markOptions(p.mark);
   for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
   const result={...clean,designLocks:designLocks(p),...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
     requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));

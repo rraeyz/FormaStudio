@@ -928,3 +928,7 @@ Telefonda Projeler altında Kayıt hatası veya Çakışma görürsen sayfayı k
 Projeler içinde Etkinlik geçmişini açınca odak başlığa gider. Tab ile Projelere dön düğmesine geçebilirsin. Arama sunan Şablonlar ve Müşteriler doğrudan arama alanına odaklanır. Seçili panelin ve ekran genişliğinin altında çizgi bulunur.
 
 [Kısayol ayarı](https://github.com/rraeyz/FormaStudio/blob/main/docs/kisayol.png) · [Koyu tema](https://github.com/rraeyz/FormaStudio/blob/main/docs/koyu-studio.png)
+
+## Logo ve favicon stüdyosu
+
+Site → Ortak bilgiler → Logo ve favicon tasarla ekranında bir simge seç veya Simge → Çizim ile karelere dokun. Siteye uygula, başlıktaki simgeyi, marka adını ve ayrı sekme simgesini kaydeder. Özel logonu ve faviconunu ayrı da yükleyebilirsin. Marka paketini indir ile yatay SVG ve PNG, tarayıcı destekliyorsa WebP, açık ve koyu zemin sürümleri, favicon, Apple ve mobil simgeler ile görsel PDF elde edersin. Yazı ailesi ve aralık yatay logoya aittir. Kullanılan sistem fontu cihazlar arasında değişebilir.

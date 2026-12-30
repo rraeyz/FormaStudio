@@ -486,3 +486,7 @@ Emlak şablonunda beş üst menü bağlantısının klavye sırası ve odak gör
 ## GitHub Actions tarayıcı kurulumu
 
 Firefox ve WebKit testlerinin çalıştığı GitHub Actions ortamı, Playwright 1.52 ile uyumlu Ubuntu 24.04 sürümüne sabitlendi.
+
+## Logo ve favicon stüdyosu
+
+Ücretsiz yerel marka paketi ve bağımsız sekme simgesi eklendi. GitHub Actions 52691745443 önceki tarayıcı kurulum düzeltmesiyle dört işte başarılı oldu.
