@@ -26,7 +26,7 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 
 - [x] Yerel arşiv, geri yükleme, proje adı ve görünüm tercihi.
 - [x] Üç tarayıcı motorunda 11 genişlikte yerleşim taraması.
-- [ ] WebKit önizlemesinde sürükleme ve satır içi düzenlemeyi güvenli biçimde doğrula.
+- [x] WebKit önizlemesinde sürükleme ve satır içi düzenlemeyi güvenli biçimde doğrula.
 - [x] Bozuk yerel kayıt, IndexedDB çakışması ve benzetilmiş kota hatasında tekrar deneme.
 - [x] Şablonlardan özel müşteri bilgilerini temizleme ve yerel müşteri dizini.
 - [x] Medya seçimi, tekrar denetimi, açıklama ve yedekten geri yükleme.
@@ -52,13 +52,13 @@ Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıl
 - [x] Mağaza müşteri hesabında yerel posta ile doğrulama ve parola sıfırlama.
 
 - [x] Katman kimliği, seçim, toplu taşıma, taslağa alma ve geri yükleme.
-- [ ] WebKit önizleme tıklamalarının editöre iletilmesi.
+- [x] WebKit önizleme tıklamalarının editöre iletilmesi.
 
 - [x] Katman panosu ve mağaza kopyalarında kod çakışmasını önleme.
 
 - [x] Cihaz bazlı kart biçimi ve dışa aktarılan HTML ölçümü.
 - [x] İç içe düzenler ve seçim dikdörtgeni (Chromium, Firefox).
-- [ ] WebKit önizlemesinde fare olaylarını korumalı çerçeve içinde destekle.
+- [x] WebKit önizlemesinde fare olaylarını korumalı çerçeve içinde destekle.
 - [x] Sütun kılavuzları ve toplu yatay hizalama.
 - [x] Üye paneli ve sunucuda erişim duraklatma.
 - [x] Müşteri rolüyle seçili sürümü paylaşma ve güncelleme.
@@ -391,7 +391,7 @@ Dokulu ürünlerin dört çıktıdaki testleri geçti. Fiziksel telefon denemesi
 
 ## Korumalı WebKit önizlemesi
 
-WebKit önizlemesinde bölüm ekleme ve sayfa geçişi düzeltildi. Genel tarayıcı taraması devam ediyor.
+WebKit önizlemesinde bölüm ekleme ve sayfa geçişi düzeltildi. Katmanlar görünümünde fare ile başlık düzenleme, iptal, geri alma ve yeniden açma üç motorda geçti. WebKit bölüm ekleme denemesi sentetik sürükleme kullandı.
 
 ## Yerel veri koruması
 

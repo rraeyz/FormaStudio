@@ -221,7 +221,7 @@ function layerPanel(p,q){
   summary.tabIndex=-1;
   const inspector=layerInspector(rows),layout=groupInspector(q),grid=gridInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
-    el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Esc ile vazgeç.'),
+    el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Metni düzenlemek için çift tıkla. Esc ile vazgeç.'),
     canvasTools(),group(summary,selectAll),toolbar,clipboard,layout.box,grid.container,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
@@ -599,6 +599,13 @@ function layerInput(doc){
     insertSection(item,index);
   });
   function active(){return !panning&&tab==='layers'&&getComputedStyle(frame).pointerEvents==='none';}
+  listen(stage,'dblclick',event=>{
+    if(!active())return;
+    const text=point(event).target?.closest('[data-edit]');
+    if(!text)return;
+    event.preventDefault();
+    editPreviewText(text,stageInput.signal);
+  });
   listen(stage,'touchstart',event=>{
     if(active()&&event.touches.length===1&&point(event.touches[0]).target?.closest('[data-grid-grip]'))
       event.preventDefault();

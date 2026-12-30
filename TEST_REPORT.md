@@ -715,3 +715,7 @@ Simge testleri üç motorda geçti. Emlak örneğinde Chromium ekran görüntüs
 ## Mobil kayıt durumu ve yatay düzen
 
 `node --test --test-concurrency=1 test.mjs tests/*.mjs` önceki sürümde ve bu değişiklikle 495/495 geçti. Chromium, Firefox ve WebKit üzerinde `tests/touch_recovery.py`, `tests/local_conflict.py`, `tests/team_center.py` ve `tests/recovery.py` geçti. Chromium `tests/accessibility.py` 18 görünümde ihlal bildirmedi. Emlak masaüstünde kontrast için elle inceleme uyarısı sürüyor. 320–768 aralığında yedi genişlik, 568×320, 768×250 ve 844×390 yatay görünüm, tam ekran ve geri dönüş sınandı. Chromium ekran görüntüleri [kayıt hatası](docs/mobil-kayit.png) ve [yatay düzen](docs/yatay-editor.png). Fiziksel telefon kullanılmadı.
+
+## Korumalı önizlemede metin düzenleme
+
+WebKit ilk denemede başlığa çift tıklanınca düzenleme açmadı. Düzeltmenin ardından Chromium, Firefox ve WebKit üzerinde tests/inline.py, tests/layers.py, tests/touch_recovery.py ve tests/local_conflict.py geçti. Esc geçmişi değiştirmedi. Enter tek adım ekledi. HTML etiketi düz metin kaldı. Geri alma, yineleme ve yeniden açma doğrulandı. Üç ekran görüntüsü incelendi. [WebKit metin düzenleme](docs/webkit-metin.png). node --test --test-concurrency=1 test.mjs tests/*.mjs sonucunda 495 test geçti. İş akışı yerel olarak YAML ayrıştırıcısından geçti. Uzak çalıştırma sonucu doğrulanmadı.

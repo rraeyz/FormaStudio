@@ -500,6 +500,7 @@ dialog.layer-actions::backdrop{background:#11182712}
 #save-rescue[hidden],#save-retry[hidden]{display:none!important}
 .dash-star svg,dialog>form[method=dialog] button svg{display:block;margin:auto;pointer-events:none}
 .dash-star.starred svg{fill:currentColor}
+textarea.preview-text{position:fixed;z-index:50;margin:0;resize:none;font-size:16px;box-shadow:0 4px 18px #10152b24;outline:3px solid var(--accent)}
 </style>
 </head>
 <body>
@@ -12019,7 +12020,7 @@ function layerPanel(p,q){
   summary.tabIndex=-1;
   const inspector=layerInspector(rows),layout=groupInspector(q),grid=gridInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
-    el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Esc ile vazgeç.'),
+    el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Metni düzenlemek için çift tıkla. Esc ile vazgeç.'),
     canvasTools(),group(summary,selectAll),toolbar,clipboard,layout.box,grid.container,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
@@ -12397,6 +12398,13 @@ function layerInput(doc){
     insertSection(item,index);
   });
   function active(){return !panning&&tab==='layers'&&getComputedStyle(frame).pointerEvents==='none';}
+  listen(stage,'dblclick',event=>{
+    if(!active())return;
+    const text=point(event).target?.closest('[data-edit]');
+    if(!text)return;
+    event.preventDefault();
+    editPreviewText(text,stageInput.signal);
+  });
   listen(stage,'touchstart',event=>{
     if(active()&&event.touches.length===1&&point(event.touches[0]).target?.closest('[data-grid-grip]'))
       event.preventDefault();
@@ -14649,6 +14657,41 @@ function compareDesigns(){
   });
   showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfalara uygulanır. Kilitli tercihler korunur. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
 }
+const previewWriters=new WeakMap();
+function editPreviewText(node,signal){
+  const write=previewWriters.get(node);
+  if(!write)return;
+  const frameBox=frame.getBoundingClientRect(),box=node.getBoundingClientRect();
+  const field=el('textarea','','preview-text');
+  field.value=node.textContent;
+  field.setAttribute('aria-label','Önizleme metni');
+  const width=Math.min(innerWidth-24,Math.max(220,box.width));
+  const height=Math.min(innerHeight-24,Math.max(80,box.height+24));
+  Object.assign(field.style,{
+    width:width+'px',height:height+'px',
+    left:Math.max(12,Math.min(innerWidth-width-12,frameBox.left+box.left))+'px',
+    top:Math.max(12,Math.min(innerHeight-height-12,frameBox.top+box.top))+'px'
+  });
+  function cancel(){
+    signal.removeEventListener('abort',cancel);
+    field.onblur=null;
+    field.remove();
+  }
+  field.onblur=()=>{
+    cancel();
+    if(node.ownerDocument===frame.contentDocument&&field.value!==node.textContent)
+      change((p,q)=>write(q,field.value));
+  };
+  field.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'){e.preventDefault();cancel();}
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();field.blur();}
+  };
+  signal.addEventListener('abort',cancel,{once:true});
+  document.body.append(field);
+  field.focus();
+  field.select();
+}
 function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
@@ -14668,12 +14711,14 @@ function attachPreviewEditor(doc){
   doc.head.append(css);
   const bind=(node,fn)=>{
     if(!node)return;
+    previewWriters.set(node,fn);
     node.dataset.edit='';node.title='Metni düzenlemek için çift tıkla';
     node.ondblclick=e=>{
       e.stopPropagation();
       const value=node.textContent;
       node.contentEditable='plaintext-only';node.focus();
       node.onkeydown=ev=>{
+        if(ev.isComposing)return;
         if(ev.key==='Escape'){node.textContent=value;node.blur();}
         if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();node.blur();}
       };

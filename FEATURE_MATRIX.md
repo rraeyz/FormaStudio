@@ -390,3 +390,7 @@ Firefox ve Chromium üzerinde WebGL kapalıyken 38.400 üçgenli vazo iki geniş
 ## Mobil kayıt durumu ve yatay düzen
 
 Mobil kayıt ve hata göstergesi, ekipte bekleyen kayıt, çakışma ve yatay düzen üç motorda doğrulandı. Fiziksel klavye ve ekran okuyucu denetimi açık.
+
+## Korumalı önizlemede metin düzenleme
+
+Çalışıyor ve doğrulandı. Chromium ve Firefox doğrudan, WebKit Katmanlar açıkken üst belge üzerinden fareyle başlık düzenlemeyi destekliyor. Üç motorda iptal, tek adımlı geri alma, yineleme ve kalıcılık geçti.

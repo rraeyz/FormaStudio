@@ -492,3 +492,4 @@ dialog.layer-actions::backdrop{background:#11182712}
 #save-rescue[hidden],#save-retry[hidden]{display:none!important}
 .dash-star svg,dialog>form[method=dialog] button svg{display:block;margin:auto;pointer-events:none}
 .dash-star.starred svg{fill:currentColor}
+textarea.preview-text{position:fixed;z-index:50;margin:0;resize:none;font-size:16px;box-shadow:0 4px 18px #10152b24;outline:3px solid var(--accent)}

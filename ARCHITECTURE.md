@@ -497,3 +497,7 @@ WebGL 2 kapalı olduğunda 24.000 üçgen sınırını aşan modeller için norm
 ## Mobil kayıt durumu ve yatay düzen
 
 recordStatus, canlı durum bölgesini ve Projeler ya da Ekip düğmesinin kısa metnini birlikte günceller. Dar görünümde durum erişilebilirlik ağacında kalır. 568–850 piksel genişlik ve en fazla 500 piksel yükseklikte düzen iki sütuna geçer.
+
+## Korumalı önizlemede metin düzenleme
+
+WebKit korumalı çerçevede olay dinleyicilerini engellediğinde Katmanlar görünümü fare konumunu üst belgeden eşler. WeakMap içinde yalnızca düzenlenebilir düğümlerin yazma işlevleri tutulur. Geçici metin alanı çerçeve yenilenince kaldırılır. Çerçeveye betik çalıştırma izni eklenmez. Düzenleme araçları yayın dosyasına girmez.

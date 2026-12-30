@@ -472,3 +472,7 @@ WebGL 2 olmadan açılabilen modellerin kapsamı genişledi. Önizlemede sadele�
 ## Mobil kayıt durumu ve yatay düzen
 
 Küçük ekranlarda kaydın durumu ve ekipte bekleyen değişiklikler üst çubukta görünüyor. Yatay telefonda ayar alanı genişletildi.
+
+## Korumalı önizlemede metin düzenleme
+
+Korumalı WebKit önizlemesinde Katmanlar üzerinden başlık düzenleme eklendi. Yazı oluşturma sırasında Enter düzenlemeyi erken kapatmıyor. Firefox ve WebKit için düzenleme ve kurtarma testleri iş akışına eklendi.

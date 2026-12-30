@@ -916,3 +916,7 @@ Proje kartının altındaki yıldız projeyi favorilere ekler veya çıkarır. V
 ## Mobil kayıt durumu ve yatay düzen
 
 Telefonda Projeler altında Kayıt hatası veya Çakışma görürsen sayfayı kapatmadan Projeler’e dokun ve yedeğini indir. Ekip altında Bekliyor yazısı sunucuya kaydetmen gereken değişiklik olduğunu gösterir. Telefonu yatay çevirdiğinde ayar ve önizlemeyi yan yana kullanabilirsin.
+
+## Korumalı önizlemede metin düzenleme
+
+Önizlemede başlığı değiştirmek için çift tıkla. WebKit kullanıyorsan önce **Bölümler → Katmanları aç** yolunu izle. Fareyle başlığa çift tıkla. Enter değişikliği kaydeder, Esc iptal eder. Dokunmatik cihazda başlık için ayar panelindeki metin alanını kullanabilirsin.

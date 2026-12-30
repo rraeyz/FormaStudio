@@ -1615,6 +1615,41 @@ function compareDesigns(){
   });
   showDialog('Beş tasarımı karşılaştır',el('p','Seçim tüm sayfalara uygulanır. Kilitli tercihler korunur. Geri alabilirsin. Sunum yalnızca seçili sayfanın beş görünümünü içerir.'),controls,group);
 }
+const previewWriters=new WeakMap();
+function editPreviewText(node,signal){
+  const write=previewWriters.get(node);
+  if(!write)return;
+  const frameBox=frame.getBoundingClientRect(),box=node.getBoundingClientRect();
+  const field=el('textarea','','preview-text');
+  field.value=node.textContent;
+  field.setAttribute('aria-label','Önizleme metni');
+  const width=Math.min(innerWidth-24,Math.max(220,box.width));
+  const height=Math.min(innerHeight-24,Math.max(80,box.height+24));
+  Object.assign(field.style,{
+    width:width+'px',height:height+'px',
+    left:Math.max(12,Math.min(innerWidth-width-12,frameBox.left+box.left))+'px',
+    top:Math.max(12,Math.min(innerHeight-height-12,frameBox.top+box.top))+'px'
+  });
+  function cancel(){
+    signal.removeEventListener('abort',cancel);
+    field.onblur=null;
+    field.remove();
+  }
+  field.onblur=()=>{
+    cancel();
+    if(node.ownerDocument===frame.contentDocument&&field.value!==node.textContent)
+      change((p,q)=>write(q,field.value));
+  };
+  field.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'){e.preventDefault();cancel();}
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();field.blur();}
+  };
+  signal.addEventListener('abort',cancel,{once:true});
+  document.body.append(field);
+  field.focus();
+  field.select();
+}
 function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
@@ -1634,12 +1669,14 @@ function attachPreviewEditor(doc){
   doc.head.append(css);
   const bind=(node,fn)=>{
     if(!node)return;
+    previewWriters.set(node,fn);
     node.dataset.edit='';node.title='Metni düzenlemek için çift tıkla';
     node.ondblclick=e=>{
       e.stopPropagation();
       const value=node.textContent;
       node.contentEditable='plaintext-only';node.focus();
       node.onkeydown=ev=>{
+        if(ev.isComposing)return;
         if(ev.key==='Escape'){node.textContent=value;node.blur();}
         if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();node.blur();}
       };

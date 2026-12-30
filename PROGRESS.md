@@ -654,3 +654,7 @@ engine.js, experience.js, tests/product_models.mjs ve tests/product_models.py g�
 ## Mobil kayıt durumu ve yatay düzen
 
 editor.js, team.js, index.html, studio.css, tests/{touch_recovery,local_conflict,team_center}.py, iki görsel ve iki paket güncellendi. Durum için tek canlı bölge korundu. Dört tarayıcı senaryosu üç motorda geçti. Seri Node testi 495/495. Komut ve kanıtlar TEST_REPORT.md içinde. Sırada WebKit korumalı önizlemede doğrudan metin düzenleme, iptal ve geri alma denetimi var. Fiziksel telefon ve elle WCAG doğrulaması açık.
+
+## Korumalı önizlemede metin düzenleme
+
+editor.js, layers.js, studio.css, tests/inline.py, .github/workflows/test.yml ve taşınabilir paketler güncellendi. Üç motorda inline, layers, local_conflict ve touch_recovery geçti. Node 495/495. Sıradaki adım genel tarama ile son paketlerin sonuçlarını birleştirip fiziksel cihaz kontrollerini ayrı izlemek.
