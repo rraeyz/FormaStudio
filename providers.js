@@ -19,7 +19,11 @@ function assistantUrl(provider,input,image){
 }
 function assistantResult(raw){
   let data;
-  try{data=JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g,''));}
+  try{
+    if(typeof raw!=='string'||raw.length>16384)throw Error();
+    // Küçük modeller bazen nesneden önce tek satırlık bir JSON etiketi yazar.
+    const payload=raw.trim().replace(/^[\p{L}\p{M} -]{0,60}json\s*:\s*/iu,'');
+    data=JSON.parse(payload.replace(/^```(?:json)?\s*|\s*```$/g,''));}
   catch{throw Error('Model geçerli bir JSON yanıtı vermedi.');}
   const result={};
   for(const [key,max] of Object.entries({title:120,description:480,cta:64,seoTitle:65,seoDescription:160})){
@@ -149,7 +153,8 @@ function assistantPanel(){
     if(!confirm([endpoint,chosen,cost,'Gönderilecek metin',prompt,'Bu isteği gönder?'].join('\n\n')))throw Error('İstek iptal edildi.');
     cancel();
     const token=new AbortController();pending=token;
-    const timer=setTimeout(()=>token.abort(),image?150000:45000);
+    const localServer=['localhost','127.0.0.1','[::1]'].includes(new URL(endpoint).hostname);
+    const timer=setTimeout(()=>token.abort(),image?150000:localServer?120000:45000);
     try{
       if(!image)await reserveBrief(estimate,limit);
       const headers={'Content-Type':'application/json'};

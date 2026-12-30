@@ -147,3 +147,7 @@ SOFTWARE.
 ## Tasarım araştırması
 
 GitHub üzerindeki anthropics/skills frontend-design (Apache-2.0), pbakaus/impeccable (Apache-2.0) ve vercel-labs/agent-skills web-design-guidelines (lisans aktarımı yapılmadı) yaklaşımları incelendi. .agents/skills içindeki Türkçe beceriler özgün metinlerdir. Harici betik, beceri dosyası veya görsel dağıtılmıyor.
+
+## Yerel model deneyi
+
+[llama.cpp b13837](https://github.com/ggml-org/llama.cpp/blob/b13837/LICENSE) (MIT) ve [Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (Apache-2.0, Q4_K_M) yalnız yerel bağlantı testinde kullanıldı. Çalıştırıcı ve model ağırlıkları proje veya teslim paketlerine eklenmedi.

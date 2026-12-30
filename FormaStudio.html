@@ -7,15 +7,15 @@
   <title>FormaStudio · Site editörü</title>
   <style>
 *{box-sizing:border-box}
-:root{--line:#e2e4ea;--accent:#5b44dc;--ink:#191b27;--sub:#62677c;--wash:#f0edff}
-body{margin:0;background:#f3f4f8;color:var(--ink);font:14px/1.45 system-ui,sans-serif}
-button,input,select,textarea{background:white;color:inherit;font:inherit;border:1px solid #d9dce5;border-radius:8px;padding:10px;min-width:0}
+:root{--line:#dce3e1;--accent:#116558;--ink:#172927;--sub:#526662;--wash:#e4f3ee}
+body{margin:0;background:#eff2f1;color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+button,input,select,textarea{background:white;color:inherit;font:inherit;border:1px solid #cdd7d4;border-radius:8px;padding:10px;min-width:0}
 button{cursor:pointer;font-weight:600;font-size:13px;line-height:1.35}
-button:hover,button.active{color:var(--accent);background:var(--wash);border-color:#d6cefa}
+button:hover,button.active{color:var(--accent);background:var(--wash);border-color:#8bbcb1}
 button:disabled{cursor:default;opacity:.38}
-:focus-visible{outline:3px solid #887af4;outline-offset:1px}
+:focus-visible{outline:3px solid #258572;outline-offset:1px}
 .primary,.primary:hover{background:var(--accent);color:white;border-color:transparent;padding:11px 16px}
-.primary:hover{background:#4931cc}
+.primary:hover{background:#094b41}
 header,.actions,strong,.devices,.group,.line,.strip{display:flex;align-items:center;gap:8px}
 header{padding:0 24px;height:68px;background:white;border-bottom:1px solid var(--line);gap:18px}
 strong{font-size:20px;letter-spacing:-1px;line-height:1}
@@ -64,11 +64,11 @@ section{display:flex;flex-direction:column;min-height:0}
 .toolbar>button{justify-self:end;border-color:transparent;background:transparent}
 .toolbar select{margin:0;width:auto;max-width:100%;justify-self:start;background:none;font-size:13px;padding:7px}
 .devices{background:#e6e8ef;border-radius:10px;padding:3px;gap:0}
-.devices button{background:none;font-size:12px;color:#555a70;padding:7px 12px;border:0}
-.devices .active{background:white;box-shadow:0 1px 4px #10152b18;color:#252735}
+.devices button{background:none;font-size:12px;color:#465b55;padding:7px 12px;border:0}
+.devices .active{background:white;box-shadow:0 1px 4px #10152b18;color:#19332e}
 .stage{flex:1;padding:0 22px 22px;min-height:0;overflow:auto}
 iframe{display:block;width:100%;height:100%;margin:auto;border:0;border-radius:12px;box-shadow:0 6px 20px #20233a12;background:white}
-.full{position:fixed;inset:0;background:#f3f4f8;z-index:3}
+.full{position:fixed;inset:0;background:#eff2f1;z-index:3}
 dialog{width:min(470px,95%);padding:24px;border:0;border-radius:18px;color:inherit}
 dialog::backdrop{background:#15153070}
 dialog>form[method=dialog]{float:right}
@@ -111,7 +111,7 @@ main{grid-template-columns:68px 282px minmax(0,1fr)}
 }
 @media(max-width:355px){strong{font-size:14px}strong svg{display:none}.devices button{padding:5px 2px}}
 
-.track{height:32px;position:relative;background:repeating-linear-gradient(90deg,#ece9fc 0,#ece9fc calc(100% / 12 - 1px),white calc(100% / 12 - 1px),white calc(100% / 12));border-radius:6px}
+.track{height:32px;position:relative;background:repeating-linear-gradient(90deg,#d9eae5 0,#d9eae5 calc(100% / 12 - 1px),white calc(100% / 12 - 1px),white calc(100% / 12));border-radius:6px}
 .position-bar{position:absolute;background:var(--accent);border-radius:5px;color:white;height:100%;touch-action:none;cursor:grab;display:flex;justify-content:space-between;align-items:center;overflow:hidden}
 .position-bar span{padding:3px;line-height:26px}.position-bar .resize{cursor:ew-resize;background:#ffffff20;padding:3px 6px;position:absolute;right:0}
 dialog:has(.compare){width:min(1090px,96%)}
@@ -136,34 +136,34 @@ dialog:has(.compare){width:min(1090px,96%)}
 .workdays button[aria-pressed=false]{text-decoration:line-through}
 
 .search-preview{padding:14px;margin:12px 0 20px;border:1px solid var(--line);border-radius:12px;background:white;overflow-wrap:anywhere}
+.brief-desk .search-preview{color:#172927}
+.brief-desk .search-preview summary{cursor:pointer;font-weight:600;padding-block:6px}
 .search-preview div{font-size:17px;line-height:1.25;color:#233ea4;margin:6px 0}
 .search-preview small{color:#50586a}
 .search-preview p{color:#373f50}
 
 /* Editor workspace */
-:root{--accent:#5942d8;--wash:#f0edff;--line:#e0e2e9}
-body{background:#eceef4}
-#tabs{background:#1c1c30;border:0}
-#tabs button{color:#c7c8db;background:transparent;border-radius:10px}
-#tabs button:hover{background:#32334e;color:white}
-#tabs button.active{color:#fff;background:var(--accent)}
-#tabs button:focus-visible{outline-color:#c4baff}
+#tabs{background:#142b29;border:0}
+#tabs button{color:#c5d7d2;background:transparent;border-radius:6px}
+#tabs button:hover{background:#2b4844;color:white}
+#tabs button.active{color:#fff;background:#23534a;box-shadow:inset 3px 0 #91debc}
+#tabs button:focus-visible{outline-color:#99e4cf}
 #panel h2{letter-spacing:-.045em}
-#panel label{color:var(--panel-label,#42455b)}
+#panel label{color:var(--panel-label,#354e49)}
 #panel input,#panel select,#panel textarea{color:var(--ink);border-radius:8px}
-#panel input[type=file]{padding:10px;border:1px dashed #a7aac1;background:#f8f8fc}
-#panel input::file-selector-button{border:0;background:#e9e6ff;color:#3b2b9d;padding:7px;border-radius:5px}
+#panel input[type=file]{padding:10px;border:1px dashed #92a9a3;background:#f6f9f8}
+#panel input::file-selector-button{border:0;background:#e2eeeb;color:#154d45;padding:7px;border-radius:5px}
 #panel .grid button.active{outline:2px solid var(--accent);outline-offset:-2px}
-.toolbar select{background:white;border:1px solid #d9dce5;border-radius:8px}
+.toolbar select{background:white;border:1px solid #cdd7d4;border-radius:8px}
 .stage>iframe{border:1px solid #151a3515;box-shadow:0 10px 22px #151a3512}
-.devices{background:#dee1ec}
+.devices{background:#dee6e4}
 @media(min-width:851px){
   header{padding-inline:20px}
   header strong{letter-spacing:-.055em}
   #tabs{padding:16px 8px}
   #tabs button{padding:14px 0;margin-bottom:9px}
   #tabs button svg{width:20px;height:20px}
-  #status{padding:5px 10px;border-radius:20px;background:#f3f4f8}
+  #status{padding:5px 10px;border-radius:20px;background:#eff2f1}
   #panel h2{font-size:21px;margin-bottom:18px}
   #panel hr{margin:22px -20px}
   .toolbar{padding-block:16px}
@@ -172,7 +172,7 @@ body{background:#eceef4}
 @media(max-width:850px){
   #tabs{overflow-x:auto;min-height:54px}
   #tabs button{min-width:47px}
-  #tabs button.active{border-radius:7px}
+  #tabs button.active{border-radius:5px;box-shadow:inset 0 -3px #91debc}
   .toolbar{min-width:0}
   .toolbar select{padding-inline:2px}
 }
@@ -203,11 +203,12 @@ dialog:has(.library){width:min(1100px,96%);background:#f6f7fb}
 }
 @media(min-width:851px){body.compact main{grid-template-columns:66px 260px minmax(0,1fr)}body.compact aside{padding:14px}}
 @media(max-width:460px){header strong{font-size:0;gap:0}header strong svg{display:block;width:22px}}
-body[data-theme=dark]{color-scheme:dark;--panel-label:#d8daeb;--line:#393b4e;--ink:#f3f4fc;--accent:#b4a8ff;--wash:#363051;--sub:#c0c3d6;background:#13141f}
-body[data-theme=dark] :is(header,nav,aside,dialog,.project-card,.full,.toolbar,.options,.stage,#status,.devices,.line){background:#1d1f2e;color:var(--ink);border-color:var(--line)}
-body[data-theme=dark] :is(input,textarea,button,select,#panel input[type=file],.devices button){background:#292c40;color:var(--ink);border-color:#494c64}
+body[data-theme=dark]{color-scheme:dark;--panel-label:#d9e5e1;--line:#394c48;--ink:#eff7f5;--accent:#96dfcd;--wash:#22453e;--sub:#b8cfc8;background:#101917}
+body[data-theme=dark] :is(header,nav,aside,dialog,.project-card,.full,.toolbar,.options,.stage,#status,.devices,.line){background:#182623;color:var(--ink);border-color:var(--line)}
+body[data-theme=dark] #panel input[type=file],body[data-theme=dark] :is(input,textarea,button,select,.devices button){background:#223330;color:var(--ink);border-color:#506863}
 body[data-theme=dark] button:is(:hover,.active),body[data-theme=dark] #tabs button.active{background:var(--wash);color:var(--accent)}
-body[data-theme=dark] button.primary{background:#634bed;color:white}
+body[data-theme=dark] button.primary{background:#96dfcd;color:#142b29;border-color:transparent}
+body[data-theme=dark] button.primary:hover{background:#b9eedf}
 .photo-start button:nth-child(3){grid-column:1/-1}
 
 /* Proje merkezi */
@@ -501,8 +502,8 @@ dialog.layer-actions::backdrop{background:#11182712}
 .dash-star svg,dialog>form[method=dialog] button svg{display:block;margin:auto;pointer-events:none}
 .dash-star.starred svg{fill:currentColor}
 textarea.preview-text{position:fixed;z-index:50;margin:0;resize:none;font-size:16px;box-shadow:0 4px 18px #10152b24;outline:3px solid var(--accent)}
-#tabs button[aria-pressed=true],.devices button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:3px}
-body[data-theme=dark] .toolbar .devices button.active{color:#fff;background:#49399b}
+.devices button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:3px}
+body[data-theme=dark] .toolbar .devices button.active{color:#fff;background:#116558}
 dialog:has(.mark-studio){width:min(970px,96vw)}
 .mark-studio{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start}
 .mark-stage{background:#f7f6f2;min-height:230px;display:grid;align-items:center;padding:9%;border:1px solid #dadbd7}
@@ -525,7 +526,14 @@ body .mark-pad button[aria-pressed=true]{background:var(--accent)}
   .mark-choices img{width:34px;height:34px}
   .mark-choices button{font-size:11px;padding:6px 1px}
 }
-.brief-open{margin:6px 0 12px}
+.site-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+#panel .site-heading h2{margin:0}
+#panel .site-heading button{font-size:12px;padding:7px 8px;color:var(--accent)}
+#panel .brief-open{text-align:left;display:flex;align-items:center;gap:8px;padding:12px;color:var(--accent);background:var(--wash);border:0}
+#panel .brief-open::before{content:'';width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' d='M3 17l1-5L15 1l4 4L8 16zM12 4l4 4M3 17h16'/%3E%3C/svg%3E") center/contain no-repeat}
+#panel .brief-open:hover{text-decoration:underline;text-underline-offset:3px}
+#panel .brief-open{margin:0}
+dialog .brief-open{margin:6px 0 12px}
 dialog:has(.brief-room){width:min(1100px,96vw)}
 .brief-room{display:grid;grid-template-columns:310px minmax(0,1fr);gap:24px}
 .brief-form label{margin:0 0 10px}
@@ -13397,7 +13405,11 @@ function assistantUrl(provider,input,image){
 }
 function assistantResult(raw){
   let data;
-  try{data=JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g,''));}
+  try{
+    if(typeof raw!=='string'||raw.length>16384)throw Error();
+    // Küçük modeller bazen nesneden önce tek satırlık bir JSON etiketi yazar.
+    const payload=raw.trim().replace(/^[\p{L}\p{M} -]{0,60}json\s*:\s*/iu,'');
+    data=JSON.parse(payload.replace(/^```(?:json)?\s*|\s*```$/g,''));}
   catch{throw Error('Model geçerli bir JSON yanıtı vermedi.');}
   const result={};
   for(const [key,max] of Object.entries({title:120,description:480,cta:64,seoTitle:65,seoDescription:160})){
@@ -13527,7 +13539,8 @@ function assistantPanel(){
     if(!confirm([endpoint,chosen,cost,'Gönderilecek metin',prompt,'Bu isteği gönder?'].join('\n\n')))throw Error('İstek iptal edildi.');
     cancel();
     const token=new AbortController();pending=token;
-    const timer=setTimeout(()=>token.abort(),image?150000:45000);
+    const localServer=['localhost','127.0.0.1','[::1]'].includes(new URL(endpoint).hostname);
+    const timer=setTimeout(()=>token.abort(),image?150000:localServer?120000:45000);
     try{
       if(!image)await reserveBrief(estimate,limit);
       const headers={'Content-Type':'application/json'};
@@ -13586,7 +13599,7 @@ function assistantBase(sector,index){
   if(sector===16)return clinicProject(Object.keys(clinicStarters)[index]);
   return industryProject(briefs[sector][0],index);
 }
-const briefBlocks={faq:/sik sorulan|sss\b|faq/,prices:/fiyat|paketler|tarife/,portfolio:/galeri|portfolyo/,team:/ekibim|ekip bolumu/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
+const briefBlocks={prices:/fiyat|paketler|tarife/,faq:/sik sorulan|sss\b|faq/,portfolio:/galeri|portfolyo/,team:/ekibim|ekip bolumu/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
 function briefPlan(text){
   const t=briefText(text);
   const style=[['cinema',/sinematik|sinema/],['luxury',/luks|premium/],['minimal',/sade|minimal/],['press',/editoryal/],['nature',/dogal/],['brutal',/brutalist/],['business',/kurumsal/]].find(([,re])=>re.test(t));
@@ -13702,6 +13715,23 @@ function briefDialog(editing){
     const view=el('iframe');view.title='Tarif önizlemesi';view.setAttribute('sandbox','');
     view.srcdoc=render(project,editing?pageIndex:0,true,'off');
     result.replaceChildren(view);
+    if(changes.some(name=>name.startsWith('SEO'))){
+      const q=project.pages[editing?pageIndex:0];
+      const card=el('section','','search-preview');
+      const heading=el('div'),snippet=el('p'),edit=el('details');
+      function updateSearch(){
+        const meta=metadata(project,q);
+        heading.textContent=meta.title;
+        snippet.textContent=meta.description;
+      }
+      edit.append(el('summary','Arama metnini düzenle'));
+      for(const [key,label,kind] of [['seoTitle','Arama başlığı','text'],['seoDescription','Arama açıklaması','area']]){
+        edit.append(field(label,q[key]||'',value=>{q[key]=value;updateSearch();},kind));
+      }
+      updateSearch();
+      card.append(el('small','Arama önizlemesi'),heading,snippet,edit);
+      result.append(card);
+    }
     for(const [j,b] of [...options.children].entries())b.setAttribute('aria-pressed',String(i===j));
     summary.textContent=project.sector+' · '+project.layout+' · '+changes.join(' · ');
     const review=audit(project);
@@ -14357,7 +14387,9 @@ function contactFields(){
     property('Adres ve çalışma saatleri','address','site','area')];
 }
 function sitePanel(p){
-  panel.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard,'primary wide'),
+  const heading=el('div','','site-heading');
+  heading.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard));
+  panel.append(heading,
     button('Tarifle oluştur veya düzenle',()=>briefDialog(true),'wide brief-open'),
     select('Site türü',p.sector,listOptions(briefs.map(b=>b[0])),v=>add(fresh(briefs.findIndex(b=>b[0]===v)))),
     el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),

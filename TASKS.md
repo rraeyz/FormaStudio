@@ -446,3 +446,9 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 ## Bağımsız sayfalar için zamanlı yayın
 
 - [x] Sunuculu sitenin bağımsız sayfasını zamanla, değiştir ve iptal et.
+
+## Editör ve yerel model
+
+- [x] Editörün iki temasını, yeni proje düğmesini ve tarifle düzenlemeyi güncelle.
+- [x] Gerçek yerel modele bağlan, SEO sonucunu önizle ve önbelleği doğrula.
+- [x] Başlığı ve açıklamayı yeni model çağrısı yapmadan düzelt.

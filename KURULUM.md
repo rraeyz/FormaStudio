@@ -376,3 +376,13 @@ LIGHTHOUSE="$olcum/node_modules/.bin/lighthouse" python tests/metrics.py --serve
 ```
 
 Sunuculu ölçümde yalnız seçilmiş siteleri çalıştırmak için `--server` sonuna `shop clinic hotel dining listings` adlarından istediklerini ekle. Her örnek kendi geçici SQLite dosyasıyla yerel adreste çalışır. Lighthouse raporları `test-output/` içine yazılır. axe-core çıktısındaki elle kontrol satırlarını ekran okuyucu ve klavye ile incele. Otomatik sonuçlar tek başına WCAG uygunluk kararı vermez.
+
+## İsteğe bağlı yerel model doğrulaması
+
+Python Playwright ve Chromium kurulu olmalı. Örnek deneyde llama.cpp b13837 ve Qwen2.5-0.5B-Instruct-GGUF Q4_K_M kullanıldı. Sunucu ve model kurulumu Studio için zorunlu değildir. Yalnız izole test ortamında, dış erişime kapalı olarak çalıştır.
+
+```sh
+llama-server -m qwen2.5-0.5b-instruct-q4_k_m.gguf --alias forma-test -c 2048 --port 18417 --host 127.0.0.1 -t 3 --temp 0 --parallel 1
+```
+
+Ayrı terminalde `python3 tests/local_model.py` çalıştır. Farklı kurulum için `FORMA_MODEL_NAME` ve `FORMA_MODEL_PORT` kullanılabilir. Test yapay örnek içeriği yalnız 127.0.0.1 adresine gönderir. Gerçek bir model yanıtını, arama önizlemesini ve ikinci istekte önbelleği denetler. Sonuç metninin anlatım kalitesini ölçmez. Denemeden sonra sunucuyu kapat.

@@ -953,3 +953,13 @@ Tarifte düğün fotoğrafçılığını belirt. Kıyı, yüzük ve çiçek çiz
 ## Bağımsız sayfalar için zamanlı yayın
 
 Sunuculu sitenin yönetim panelinde yeni oluşturduğun taslağı seç. Cihazının yerel saatine göre gelecek 366 gün içinde bir tarih belirle ve **Yayını zamanla** düğmesine bas. Saati güncelleyebilir, hemen yayımlayabilir veya planı iptal edip taslakta tutabilirsin. Ziyaretçiler yayın anından sonra sayfayı yenilediklerinde bağlantıyı görür. Sunucu saatinin doğruluğunu kontrol et.
+
+## Açık sayfayı tarifle düzenleme
+
+**Site bilgileri** başlığının yanındaki **+ Yeni site oluştur** ayrı proje başlatır. Mevcut sayfan için **Tarifle oluştur veya düzenle** düğmesine bas. İşlemi **Açık sayfayı düzenle** olarak bırak. Örneğin “Fiyat paketleri ve sık sorulan sorular ekle” yaz. Önizlemeyi incele, ardından değişiklikleri uygula. Geri al düğmesi bu işlemi tek adımda geri çevirir.
+
+SEO değiştiğinde arama önizlemesinde başlığı ve açıklamayı kontrol et. Modelin verdiği adları, tarihleri ve diğer iddiaları doğrula. Arama motorları farklı bir özet gösterebilir.
+
+Kendi bilgisayarında çalışan llama.cpp için **Model ve kullanım sınırları** altında **OpenAI uyumlu sunucu** seç. Örneğin sunucu 18417 bağlantı noktasında dinliyorsa sohbet uç noktası `http://127.0.0.1:18417/v1/chat/completions` olur. Sunucudaki model adını gir. İsteği onaylamadan önce adresi ve metni incele. Yerel sunucuya en fazla iki dakika tanınır. Tarayıcı bağlantıyı engellerse sunucunun yalnız kullandığın Studio adresine izin verdiğini kontrol et.
+
+**Arama metnini düzenle** bölümünde başlığı ve açıklamayı değiştirebilirsin. Bu düzenleme ek model çağrısı yapmaz. Düzenleme seçtiğin tasarıma aittir. Yeni bir tarifle önizleme oluşturduğunda önceki taslak değişir.

@@ -195,3 +195,10 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Metin, çeviri, SEO, logo talimatı ve kullanıcı onaylı isteğe bağlı görsel üretimi.
 - [ ] Şablon, editör ve panel görsel iyileştirmeleri ve ilk 22 bölümün kapsam karşılaştırması.
 - [ ] Sağlayıcıların gerçek modelleri ile ayrı doğrulama. Ücretli çağrı yapılmadı. Yerel ve benzetilmiş testler TEST_REPORT.md içinde.
+
+### Editör ve model doğrulama ayrıntıları
+
+- [x] Açık ve koyu editör, proje merkeziyle uyumlu vurgu rengi ve mobil bölüm seçimi.
+- [x] Arama başlığı ve açıklamasını uygulamadan önce düzenleyebilme.
+- [x] OpenAI uyumlu yerel sunucuda gerçek Qwen yanıtı ve önbellek deneyi.
+- [ ] Ollama ve uzak sağlayıcıların kendi sunucularında doğrulama. Ücretli istek yapılmayacak.

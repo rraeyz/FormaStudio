@@ -560,7 +560,9 @@ function contactFields(){
     property('Adres ve çalışma saatleri','address','site','area')];
 }
 function sitePanel(p){
-  panel.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard,'primary wide'),
+  const heading=el('div','','site-heading');
+  heading.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard));
+  panel.append(heading,
     button('Tarifle oluştur veya düzenle',()=>briefDialog(true),'wide brief-open'),
     select('Site türü',p.sector,listOptions(briefs.map(b=>b[0])),v=>add(fresh(briefs.findIndex(b=>b[0]===v)))),
     el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),

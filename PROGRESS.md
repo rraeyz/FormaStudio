@@ -694,3 +694,9 @@ art.js, presets.js, assistant.js, engine.js, tests/brief.py ve örnek görüntü
 ## Bağımsız sayfalar için zamanlı yayın
 
 service.js içinde yayın anını SQLite sayfa kaydında sakladım. Aynı görünürlük kuralı adres, menü ve site haritasında geçerli. tests/scheduled_pages.mjs ve tests/page_settings.py geçti. Sonraki adım editör ve yeni araçlarda tema ve klavye denetimi.
+
+## Editör, SEO önizlemesi ve gerçek yerel bağlantı
+
+editor.js ve studio.css içindeki gezinme ve tema değişiklikleri bağımsız site çıktılarından ayrı tutuldu. providers.js yalnız tek nesne ve izin verilen alanları kabul ediyor. assistant.js içinde SEO düzeltmesi seçili taslağa uygulanıyor. tests/local_model.py ile llama.cpp yerel sunucusu sınandı ve kapatıldı. Ağırlıklar dağıtılmadı. KURULUM.md tekrar adımlarını içeriyor. tests/brief.mjs, tests/providers.py ve tests/accessibility.py genişletildi. 502 Node testi, üç motorda 102 erişilebilirlik taraması ve ZIP bütünlüğü geçti. Komutlar ve modelin Türkçe sınırlaması TEST_REPORT.md içinde.
+
+Sıradaki adım kilitli bölümlerde tarif ile gelen içerik ve görsel değişikliklerini ayrı ayrı sınamak. Ollama ve uzak API bağlantıları benzetimle sınandı. Gerçek cihaz, ekran okuyucu ve sağlayıcı kabulü açık.

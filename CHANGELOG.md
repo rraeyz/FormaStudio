@@ -506,3 +506,7 @@ Düğün fotoğrafçılığı için üç özgün çizim eklendi. Kıyı görseli
 ## Bağımsız sayfalar için zamanlı yayın
 
 Taslak sayfalar belirlenen saatte görünür olur. Süresi dolmuş zamanlamayı eski sekmeden iptal etmeye çalışan yöneticiye güncelleme uyarısı gösterilir.
+
+## Editör ve arama önizlemesi
+
+Proje oluşturma eylemi Site bilgileri başlığına taşındı. Açık ve koyu temalar proje merkezinin renkleriyle uyumlu hâle getirildi. Asistanın SEO önerileri önizleme içinde düzeltilebilir. Yerel model yanıtları için iki dakikalık süre ve tek satırlık JSON etiketi desteği eklendi. Birlikte eklenen fiyat ve soru bölümlerinin sırası düzeltildi.

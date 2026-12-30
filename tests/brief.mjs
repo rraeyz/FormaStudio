@@ -33,3 +33,21 @@ test('Telefon başlığı düzenlenirken logo korunur',()=>{
   const {project}=composeBrief(p,0,plan,{editing:true});
   assert.equal(project.pages[0].blocks[0].copyStyle.phone.title,34);
 });
+test('Fiyat ve soru bölümleri birlikte eklenirken fiyat önce gelir',()=>{
+  const p=assistantBase(15,0);
+  p.pages[0].blocks=p.pages[0].blocks.filter(b=>!['faq','prices'].includes(b.kind));
+  const {project}=composeBrief(p,0,briefPlan('Fiyatların altına sık sorulan sorular ekle'),{editing:true});
+  const kinds=project.pages[0].blocks.map(b=>b.kind);
+  assert.ok(kinds.includes('prices'));
+  assert.equal(kinds.indexOf('prices')+1,kinds.indexOf('faq'));
+});
+test('Model yanıtında tek JSON etiketi desteklenir, ek komutlar ve güvensiz alanlar reddedilir',()=>{
+  const read=new Function(readFileSync('providers.js','utf8')+';return assistantResult')();
+  const json='{"seoTitle":"Gözlem","description":"<script>","secret":"x"}';
+  for(const prefix of ['','Örnek SEO JSON:\n\n','JSON: ']){
+    assert.deepEqual(read(prefix+json),{seoTitle:'Gözlem'});
+  }
+  for(const raw of [json+json,json+' ek not','<img> JSON: '+json,'{"cta":"javascript:test"}',' '.repeat(17000)+json]){
+    assert.throws(()=>read(raw));
+  }
+});

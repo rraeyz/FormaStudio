@@ -20,7 +20,7 @@ function assistantBase(sector,index){
   if(sector===16)return clinicProject(Object.keys(clinicStarters)[index]);
   return industryProject(briefs[sector][0],index);
 }
-const briefBlocks={faq:/sik sorulan|sss\b|faq/,prices:/fiyat|paketler|tarife/,portfolio:/galeri|portfolyo/,team:/ekibim|ekip bolumu/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
+const briefBlocks={prices:/fiyat|paketler|tarife/,faq:/sik sorulan|sss\b|faq/,portfolio:/galeri|portfolyo/,team:/ekibim|ekip bolumu/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
 function briefPlan(text){
   const t=briefText(text);
   const style=[['cinema',/sinematik|sinema/],['luxury',/luks|premium/],['minimal',/sade|minimal/],['press',/editoryal/],['nature',/dogal/],['brutal',/brutalist/],['business',/kurumsal/]].find(([,re])=>re.test(t));
@@ -136,6 +136,23 @@ function briefDialog(editing){
     const view=el('iframe');view.title='Tarif önizlemesi';view.setAttribute('sandbox','');
     view.srcdoc=render(project,editing?pageIndex:0,true,'off');
     result.replaceChildren(view);
+    if(changes.some(name=>name.startsWith('SEO'))){
+      const q=project.pages[editing?pageIndex:0];
+      const card=el('section','','search-preview');
+      const heading=el('div'),snippet=el('p'),edit=el('details');
+      function updateSearch(){
+        const meta=metadata(project,q);
+        heading.textContent=meta.title;
+        snippet.textContent=meta.description;
+      }
+      edit.append(el('summary','Arama metnini düzenle'));
+      for(const [key,label,kind] of [['seoTitle','Arama başlığı','text'],['seoDescription','Arama açıklaması','area']]){
+        edit.append(field(label,q[key]||'',value=>{q[key]=value;updateSearch();},kind));
+      }
+      updateSearch();
+      card.append(el('small','Arama önizlemesi'),heading,snippet,edit);
+      result.append(card);
+    }
     for(const [j,b] of [...options.children].entries())b.setAttribute('aria-pressed',String(i===j));
     summary.textContent=project.sector+' · '+project.layout+' · '+changes.join(' · ');
     const review=audit(project);

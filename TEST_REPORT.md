@@ -762,3 +762,11 @@ tests/providers.py Chromium, Firefox ve WebKit’te on benzetilmiş çağrı, g�
 ## Bağımsız sayfalar için zamanlı yayın
 
 `node --test --test-concurrency=1 test.mjs tests/*.mjs` 500/500 geçti. Kontrollü saatte yayın sınırı, geçersiz tarihler ve çakışma sınandı. `tests/page_settings.py` Chromium, Firefox ve WebKit ile geçti. [Zamanlama alanı](docs/sayfa-zamanlama.png).
+
+## Asistan ve editör teması
+
+- `node --test --test-concurrency=1 test.mjs tests/*.mjs` 502/502 geçti. Fiyat ve soru sırası, kısa JSON etiketi, fazladan komut ve tehlikeli alanlar dahil.
+- Chromium ile `tests/local_model.py` gerçek 127.0.0.1 sunucusunda çalıştı. Qwen2.5 0.5B ilk yanıtta nesnenin üstüne bir etiket eklediği için önizleme açılamadı. Düzeltmeden sonra 119 giriş ve 131 çıkış tokenı ölçüldü. İkinci önizleme önbellekten geldi. Model Türkçe yazım hatası yaptı ve talimatı tekrarladı. Bu ölçüm metin kalitesi veya diğer modeller için garanti vermez.
+- `tests/brief.py`, `tests/brand.py` ve `tests/providers.py` Chromium, Firefox ve WebKit ile geçti. Son testte sağlayıcı yanıtları benzetildi. SEO metnini değiştirme, uygulamadan önce projenin korunması, ek çağrı olmaması ve uygulanan alanlar doğrulandı.
+- [Masaüstü](docs/studio-yerlesim.jpg) ve [telefon genişliği](docs/studio-telefon.jpg) Chromium ekran görüntüleridir.
+- `tests/accessibility.py` ve axe-core ile 390 ve 1440 pikselde üç motorun her birinde 34 görünüm tarandı. 102 taramada otomatik ihlal bulunmadı. Renk karşıtlığı için elle inceleme gerektiren öğeler var. Tüm WCAG ölçütleri onaylanmadı.
