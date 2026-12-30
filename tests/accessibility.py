@@ -39,6 +39,7 @@ with sync_playwright() as pw,site_root(http=True) as studio:
         check('brief'+suffix)
         page.keyboard.press('Escape')
         page.get_by_role('button',name='Logo ve favicon tasarla',exact=True).click()
+        page.locator('#dialog').get_by_label('Simge',exact=True).select_option(label='Çizim')
         check('brand'+suffix)
         page.keyboard.press('Escape')
         page.locator('#panel').evaluate('(p)=>p.scrollTop=0')

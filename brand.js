@@ -117,6 +117,11 @@ function brandStudio(){
   const preview=el('img'),stage=el('div','','mark-stage'),choices=el('div','','mark-choices');
   const status=el('p'),pad=el('div','','mark-pad');
   status.setAttribute('role','status');preview.alt='Logo önizlemesi';
+  const guide=el('p','Ok tuşlarıyla ilerle. Boşluk veya Enter ile kareyi aç ya da kapat. Tab ile çizimden çık.');
+  guide.id='mark-guide';
+  pad.setAttribute('role','grid');
+  pad.setAttribute('aria-label','Simge çizimi');
+  pad.setAttribute('aria-describedby',guide.id);
   const name=el('input'),label=el('label','Marka adı');
   name.maxLength=64;name.value=p.brand;label.append(name);
   const title=()=>name.value.trim()||'Marka';
@@ -127,7 +132,7 @@ function brandStudio(){
   function refreshMark(){
     preview.src=svgSource(markSvg(title(),d));
     picker.querySelector('select').value=d.symbol;
-    pad.hidden=d.symbol!==12;
+    pad.hidden=guide.hidden=d.symbol!==12;
     for(const [i,b] of [...choices.children].entries()){
       b.setAttribute('aria-pressed',String(i===d.symbol));
       b.firstChild.src=svgSource(markSvg(title(),{...d,symbol:i},true));
@@ -141,12 +146,43 @@ function brandStudio(){
     const image=el('img');image.alt='';
     b.append(image,el('span',markNames[i]));choices.append(b);
   }
+  const cells=[];
+  let cursor=0;
+  function selectCell(i){
+    cells[cursor].tabIndex=-1;
+    cursor=i;
+    cells[i].tabIndex=0;
+  }
   for(let i=0;i<64;i++){
+    if(i%8===0){
+      const row=el('div');
+      row.setAttribute('role','row');
+      pad.append(row);
+    }
+    const slot=el('div');
+    slot.setAttribute('role','gridcell');
     const cell=button('',()=>{
+      selectCell(i);
       d.pixels=d.pixels.slice(0,i)+(d.pixels[i]==='1'?'0':'1')+d.pixels.slice(i+1);
       cell.setAttribute('aria-pressed',String(d.pixels[i]==='1'));refreshMark();
     },'',(1+Math.floor(i/8))+'. satır '+(1+i%8)+'. sütun');
-    cell.setAttribute('aria-pressed',String(d.pixels[i]==='1'));pad.append(cell);
+    cell.setAttribute('aria-pressed',String(d.pixels[i]==='1'));
+    cell.tabIndex=i===0?0:-1;
+    cell.onfocus=()=>selectCell(i);
+    cell.onkeydown=event=>{
+      if(event.altKey||event.metaKey||event.shiftKey)return;
+      const col=i%8;
+      const next={
+        ArrowRight:col<7?i+1:i,ArrowLeft:col?i-1:i,
+        ArrowDown:i<56?i+8:i,ArrowUp:i>=8?i-8:i,
+        Home:event.ctrlKey?0:i-col,End:event.ctrlKey?63:i-col+7
+      };
+      if(!Object.hasOwn(next,event.key))return;
+      event.preventDefault();
+      cells[next[event.key]].focus();
+    };
+    cells.push(cell);
+    slot.append(cell);pad.lastElementChild.append(slot);
   }
   name.oninput=refreshMark;
   const range=(caption,key,min,max)=>{
@@ -183,7 +219,7 @@ function brandStudio(){
   const pack=button('Marka paketini indir',()=>finish(false),'wide');
   stage.append(preview);
   studio.append(stage,el('h3','Simge seç'),choices);
-  tools.append(label,picker,pad,select('Yazı ailesi',d.face,{serif:'Klasik',sans:'Modern',mono:'Teknik'},v=>update('face',v)),
+  tools.append(label,picker,guide,pad,select('Yazı ailesi',d.face,{serif:'Klasik',sans:'Modern',mono:'Teknik'},v=>update('face',v)),
     group(field('Zemin',d.ink,v=>update('ink',v),'color'),field('İşaret',d.paper,v=>update('paper',v),'color')),
     range('Simge boyutu','scale',50,100),range('Yazı aralığı','gap',0,48),
     el('p','Site başlığında simge ve canlı marka adı kullanılır. Yatay logo, yazı ailesi ve aralık ayarı indirme paketine aittir.'),

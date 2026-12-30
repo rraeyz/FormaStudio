@@ -969,3 +969,13 @@ Kendi bilgisayarında çalışan llama.cpp için **Model ve kullanım sınırlar
 Açık sayfayı düzenlerken “Kapağı koru, SEO hazırla” yazarsan asistan kapak metnini, üst bilgisini, fotoğrafını ve yerleşimini korur. Renk ve yazı tipi gibi site genelindeki tercihler ayrı yönetilir. “Logoyu koru” ifadesi logo ve favicon üretimini durdurur. İfadeler o tarif için geçerlidir. Çelişen model işlemi seçtiğinde istek gönderilmez. SEO için **SEO metinleri** işlemini seç.
 
 Proje merkezi geniş ekranda tek etkin sonuç kaldığında sitenin önizlemesini büyütür. Arama ve filtreler de bu görünümü kullanır. Liste tercihi ve arşiv görünümü korunur.
+
+## Çizim alanında klavye kullanımı
+
+**Logo ve favicon tasarla** penceresinde **Simge** listesinden **Çizim** seç. Tab ile 8 × 8 çizim alanına gir. Ok tuşlarıyla kare seç, Enter veya boşluk tuşuyla dolu ve boş durumları arasında geçiş yap. Home ve End satırın başına ve sonuna, Ctrl ile birlikte kullanıldığında çizimin ilk ve son karesine gider. Tab çizimden çıkar. Shift + Tab ile geri döndüğünde son seçtiğin karede devam edersin.
+
+## Model bütçesini izleme
+
+**Model ve kullanım sınırları** bölümünde metin modeli seçtiğinde bugüne kadar ayrılan tahmini payı ve kalan token sayısını görebilirsin. **Token sınırlarını bu tarayıcıda sakla** düğmesi yalnız iki sayıyı kaydeder. Sağlayıcı seçimi ve API anahtarı kaydedilmez. Asistan yeniden açıldığında yerel kurallarla başlar. Sınırları değiştirmek daha önce ayrılan payı silmez.
+
+Aynı pencerenin önbelleğindeki yanıt, günlük pay tükendiğinde de kullanılabilir. Yeni metin isteği kalan sınırı aşıyorsa sağlayıcıya gitmeden durur. İstek onayında yeni çağrıdan sonra kalacak tahmini pay gösterilir. Birden fazla sekme kullanıyorsan bu değer diğer sekmedeki işlemlerle değişebilir. Web Locks destekleyen tarayıcılarda pay ayrılmadan önce sınır tekrar kontrol edilir. Hesap düzeyinde kesin bir sınır için sağlayıcının ayarlarını kullan.

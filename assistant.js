@@ -169,7 +169,7 @@ function briefDialog(editing){
     const help=el('div','','brief-help');
     help.append(el('h3',editing?'Hangi bölüm değişsin?':'Bir fikirle başla.'),
       el('p',editing?'Değişiklikleri önce açık sayfada incele. Uyguladıktan sonra tek adımda geri alabilirsin.':'Ne yaptığını, nasıl bir görünüm istediğini ve gereken bölümleri yaz. Oluşan üç tasarımı karşılaştır.'),
-      el('p','Yerel mod · İnternet veya API anahtarı gerekmez. Tarif kayıt dosyasına eklenmez.'));
+      el('p',provider.hint()));
     const samples=editing?['Fiyat paketleri ve sık sorulan sorular ekle','Vurgu rengini #18644f yap, SEO hazırla','Başlık: Işığın izinde']:['Düğün fotoğrafçılığı, sinematik portfolyo ve logo','Butik otel, sade tasarım ve fiyat paketleri','Restoran, yeşil vurgu ve bülten'];
     for(const text of samples)help.append(button(text,()=>{request.value=text;clear();request.focus();},'wide'));
     result.append(help);

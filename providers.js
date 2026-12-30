@@ -36,16 +36,23 @@ function assistantResult(raw){
   if(!Object.keys(result).length)throw Error('Yanıtta uygulanabilecek güvenli alan bulunamadı.');
   return result;
 }
-async function reserveBrief(amount,limit){
+const briefUsageKey='forma.assistant.usage.v1';
+function briefBudget(limit){
+  const day=new Date().toISOString().slice(0,10);
+  let entry;
+  try{entry=JSON.parse(localStorage.getItem(briefUsageKey)||'null');}
+  catch{throw Error('Günlük bütçe okunamadı. İstek gönderilmedi.');}
+  const used=entry?.day===day?entry.used:0;
+  if(!Number.isSafeInteger(used)||used<0)throw Error('Günlük bütçe geçersiz. İstek gönderilmedi.');
+  if(!Number.isSafeInteger(limit)||limit<1)throw Error('Günlük token sınırı pozitif tam sayı olmalı.');
+  return {day,used,remaining:Math.max(0,limit-used)};
+}
+async function reserveBrief(amount,limit,signal){
   const reserve=()=>{
-    const day=new Date().toISOString().slice(0,10);
-    const key='forma.assistant.usage.v1';
-    let entry;
-    try{entry=JSON.parse(localStorage.getItem(key)||'null');}
-    catch{throw Error('Günlük bütçe okunamadı. İstek gönderilmedi.');}
-    const used=entry?.day===day?entry.used:0;
-    if(!Number.isSafeInteger(used)||used<0||used+amount>limit)throw Error('Günlük token sınırı aşılıyor. İstek gönderilmedi.');
-    try{localStorage.setItem(key,JSON.stringify({day,used:used+amount}));}
+    signal.throwIfAborted();
+    const {day,used,remaining}=briefBudget(limit);
+    if(amount>remaining)throw Error('Günlük token sınırı aşılıyor. İstek gönderilmedi.');
+    try{localStorage.setItem(briefUsageKey,JSON.stringify({day,used:used+amount}));}
     catch{throw Error('Bütçe kaydedilemedi. İstek gönderilmedi.');}
   };
   if(navigator.locks?.request)await navigator.locks.request('forma-assistant-budget',reserve);
@@ -54,9 +61,10 @@ async function reserveBrief(amount,limit){
 function assistantPanel(){
   const panel=el('details','','assistant-settings');
   panel.append(el('summary','Model ve kullanım sınırları'));
+  const localHint='Yerel mod · İnternet veya API anahtarı gerekmez. Tarif kayıt dosyasına eklenmez.';
   if(teamEnabled){
     panel.append(el('p','Ekip ortamında yalnızca yerel kurallar kullanılır. Harici modellere taşınabilir Studio üzerinden bağlanabilirsin.'));
-    return {panel,run:async()=>null,cancel(){}};
+    return {panel,hint:()=>localHint,run:async()=>null,cancel(){}};
   }
   const cache=new Map();
   let pending;
@@ -95,12 +103,47 @@ function assistantPanel(){
     finally{lookup.disabled=false;}
   },'wide');
   control(model).addEventListener('input',()=>{control(price).value='';usage.textContent='';});
-  box.append(mode,model,address,secret,lang,amount,daily,lookup,price,notice,usage);
+  const budget=el('p','','brief-budget');
+  const limitKey='forma.assistant.limits.v1';
+  const validLimits=(max,limit)=>Number.isInteger(max)&&max>=64&&max<=1024&&Number.isSafeInteger(limit)&&limit>0;
+  const limitMessage='Yanıt için 64–1024 token, gün için pozitif tam sayı gir.';
+  try{
+    const pref=JSON.parse(localStorage.getItem(limitKey)||'null');
+    if(pref&&validLimits(pref.max,pref.limit)){
+      control(amount).value=pref.max;
+      control(daily).value=pref.limit;
+    }
+  }catch{/* Depolama kapalıyken yerel kurallar çalışmaya devam eder. */}
+  const remember=button('Token sınırlarını bu tarayıcıda sakla',()=>{
+    const max=Number(value(amount)),limit=Number(value(daily));
+    if(!validLimits(max,limit)){usage.textContent=limitMessage;return;}
+    try{
+      localStorage.setItem(limitKey,JSON.stringify({max,limit}));
+      usage.textContent='Sınırlar kaydedildi. Bugün ayrılan pay değişmedi.';
+    }catch{usage.textContent='Sınırlar bu tarayıcıda saklanamadı.';}
+  },'wide');
+  function showBudget(){
+    if(value(provider)==='local'||budget.hidden)return;
+    try{
+      const {used,remaining}=briefBudget(Number(value(daily)));
+      budget.textContent='Bugün ayrılan '+used+' · Kalan '+remaining+' token (tahmini)';
+    }catch(error){budget.textContent=error.message;}
+  }
+  function hint(){
+    const id=value(provider);
+    if(id==='local')return localHint;
+    const service=assistantServices[id][0];
+    return service+' · '+(id==='ollama'?'Tarif onayından sonra bu cihazdaki Ollama sunucusuna gider.':
+      'Onay verirsen tarifin seçtiğin sunucuya gönderilir. Gönderilecek metni ve adresi kontrol et.');
+  }
+  control(daily).addEventListener('input',showBudget);
+  panel.addEventListener('toggle',showBudget);
+  box.append(mode,model,address,secret,lang,amount,daily,budget,remember,lookup,price,notice,usage);
   panel.append(provider,box);
   function adapt(){
     const image=['logo','cover'].includes(value(mode));
     lang.hidden=value(mode)!=='translate';
-    amount.hidden=daily.hidden=image;price.hidden=lookup.hidden=!image;
+    remember.hidden=budget.hidden=amount.hidden=daily.hidden=image;showBudget();price.hidden=lookup.hidden=!image;
     notice.textContent=image?'Ücretli olabilir. Sağlayıcının model sayfasındaki tek görsel tahminini gir. Token sınırı görsel ücretini kapsamaz.':
       'Anahtar yalnız bu pencerede tutulur. Tarife kişisel veri yazma. Bütçe bu tarayıcıda UTC gününe göre tahmini olarak izlenir.';
   }
@@ -141,8 +184,7 @@ function assistantPanel(){
       cover:'Yatay web sitesi kapak görseli. Yazı yok.'
     }[task]+'\n'+text+(['translate','seo'].includes(task)?'\n'+copy:'');
     const max=Number(value(amount)),limit=Number(value(daily));
-    if(!image&&(!Number.isInteger(max)||max<64||max>1024||!Number.isSafeInteger(limit)||limit<1))
-      throw Error('Yanıt için 64–1024 token, gün için pozitif tam sayı gir.');
+    if(!image&&!validLimits(max,limit))throw Error(limitMessage);
     const size=utf8.encode(prompt).length;
     if(size>6000)throw Error('Metin çok uzun. Tarifi veya çevrilecek kapak metnini kısalt.');
     const estimate=size+64+max;
@@ -152,15 +194,19 @@ function assistantPanel(){
     if(cache.has(fingerprint)){usage.textContent='Bu penceredeki hazır yanıt kullanıldı.';return cache.get(fingerprint);}
     if(image&&(!value(price)||!Number.isFinite(Number(value(price)))||Number(value(price))<0))
       throw Error('Modelin görsel başına tahmini ücretini gir.');
-    if(!image&&estimate>limit)throw Error('Günlük token sınırı aşılıyor. İstek gönderilmedi.');
-    const cost=image?'Tahmini tutar '+value(price)+' USD. Gerçek bedel farklı olabilir.':'Günlük bütçeden ayrılacak tahmini üst pay '+estimate+' token.';
+    const remaining=image?0:briefBudget(limit).remaining;
+    if(!image&&estimate>remaining){
+      showBudget();
+      throw Error('Günlük token sınırı aşılıyor. İstek gönderilmedi.');
+    }
+    const cost=image?'Tahmini tutar '+value(price)+' USD. Gerçek bedel farklı olabilir.':'Günlük bütçeden ayrılacak tahmini üst pay '+estimate+' token. İstek sonrası kalan '+(remaining-estimate)+' token.';
     if(!confirm([endpoint,chosen,cost,'Gönderilecek metin',prompt,'Bu isteği gönder?'].join('\n\n')))throw Error('İstek iptal edildi.');
     cancel();
     const token=new AbortController();pending=token;
     const localServer=['localhost','127.0.0.1','[::1]'].includes(new URL(endpoint).hostname);
     const timer=setTimeout(()=>token.abort(),image?150000:localServer?120000:45000);
     try{
-      if(!image)await reserveBrief(estimate,limit);
+      if(!image){await reserveBrief(estimate,limit,token.signal);showBudget();}
       const headers={'Content-Type':'application/json'};
       if(key)headers.Authorization='Bearer '+key;
       const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(body),signal:token.signal,
@@ -191,5 +237,5 @@ function assistantPanel(){
       throw error;
     }finally{clearTimeout(timer);if(pending===token)pending=null;}
   }
-  return {panel,run,cancel};
+  return {panel,run,cancel,hint};
 }

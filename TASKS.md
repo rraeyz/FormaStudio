@@ -463,3 +463,9 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] GitHub Actions adımlarının Node 20 kullanımını kaldır.
 
 - [x] GitHub çalıştırıcısındaki WebKit 18.4 ile 320–430 piksel genişliklerde proje merkezi taşmasını yeniden üret ve düzelt.
+
+## Çizim ve bütçe
+
+- [x] Çizim alanını tek Tab durağı yap, ok tuşları ve satır uçlarını doğrula.
+- [x] Linux AT-SPI üzerinden satır, sütun, düğme adı, odak ve seçili durumu oku.
+- [x] Asistandaki sağlayıcı bilgisini düzelt, kalan payı göster ve token sınırlarını isteğe bağlı sakla.

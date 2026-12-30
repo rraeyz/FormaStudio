@@ -714,3 +714,9 @@ tests/studio_widths.py ile üç tarayıcıda 198 görünüm karşılaştırıld�
 ## WebKit 18.4 dar ekran düzeltmesi
 
 GitHub çalışması 52809576351 eski WebKit sürümündeki proje merkezi taşmasını gösterdi. studio.css içinde proje merkezinin kendi genişliğini izleyen kapsayıcı sorguları uygulandı. Klasik ve AVIF paketleri yeniden oluşturuldu. WebKit 2158 ile aynı test önce başarısız oldu, sonra geçti. ZIP bütünlüğü doğrulandı. Devam ederken son main çalışmasının durumunu kullan. Gerçek cihaz ve ekran okuyucu testleri ayrıca açık.
+
+## Çizim ve günlük token sınırları
+
+brand.js ve studio.css içinde klavye geçişi ve erişilebilir hücre semantiği eklendi. providers.js ve assistant.js seçili bağlantıyı ve tahmini payı gösterir. Sınırlar ayrıca kaydedilebilir. API anahtarı ve sağlayıcı tercihi kayda alınmaz. KILAVUZ.md kullanım adımlarını, KURULUM.md isteğe bağlı Linux denetimini içerir. 504 Node testi, üç motorda marka, tarif, sağlayıcı ve erişilebilirlik akışları ile Linux AT-SPI okuması geçti. Komutlar ve sınırlar TEST_REPORT.md içinde.
+
+Devam ederken son main çalışmasını doğrula. Sesli okuma, fiziksel mobil cihaz ve ücretli işlem olmadan yapılamayan uzak model denemelerini açık tut. AT-SPI testini gerçek sesli okuma olarak sayma.

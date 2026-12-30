@@ -786,3 +786,10 @@ Chromium’da son yapı açılarak iki temada ayar panelinin 25 başlık, etiket
 ## WebKit 18.4 sürüm farkı
 
 İlk yerel tarama daha yeni WebKit kullanıyordu. GitHub denetimi WebKit 18.4 (Playwright 1.52.0, derleme 2158) üzerinde açık ve koyu temada 320, 360, 390 ve 430 pikselde taşma buldu. Aynı Ubuntu 24.04 tarayıcı derlemesiyle yerelde hata tekrarlandı. Menü ve sütun seçimini pencere genişliğine bağladıktan sonra aynı tests/studio_widths.py testi geçti. Genişlikler, eşik ve ölçülen öğeler değiştirilmedi.
+
+## Marka çizimi ve bütçe
+
+- `node --test --test-concurrency=1 test.mjs tests/*.mjs` 504/504 geçti. Bekleyen istek iptali, gün değişimi, kilit sırası ve bozuk bütçe kaydı dahil.
+- `tests/brand.py`, `tests/brief.py`, `tests/providers.py` Chromium, Firefox ve WebKit üzerinde geçti. Playwright 1.52.0 WebKit 2158 ile marka ve sağlayıcı senaryoları ayrıca tekrarlandı. İlk bütçe senaryosu hazır yanıtı yeni istek olarak değerlendirdi. Düzeltilen test, pay bitince hazır yanıtın kullanılabildiğini ve değişen tarifin gönderilmediğini ayrı ayrı doğrular. Dış hizmetler benzetildi.
+- `tests/accessibility.py` çizim seçiliyken üç tarayıcıda toplam 102 görünümde otomatik ihlal bildirmedi. Bazı renk karşıtlıkları elle inceleme gerektiriyor.
+- `tests/brand_atspi.py` Debian 13 üzerinde Xvfb ve Chromium ile geçti. AT-SPI 8 satır ve 8 sütun bildirdi. İkinci satır ve ikinci sütundaki düğme odaklı ve seçili, ilk hücre seçilmemişti. Sesli okuma ve mobil cihaz deneyimi ayrıca doğrulanmalı.

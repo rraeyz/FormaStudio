@@ -66,3 +66,30 @@ test('Kapağı koruyarak SEO hazırlanır, yerleşim kilidi içerik kilidi sayı
   assert.equal(briefPlan('Logoyu değiştirmek istiyorum').logo,true);
   assert.equal(briefPlan('Logoyu hiç değiştirme').logo,false);
 });
+test('Aynı anda onaylanan istekler kilit içinde günlük payı yeniden hesaplar',async()=>{
+  let raw=null;
+  const localStorage={getItem:()=>raw,setItem:(_,value)=>{raw=value;}};
+  const queue=[];
+  const navigator={locks:{request:(_,fn)=>new Promise((resolve,reject)=>{
+    queue.push(()=>{try{resolve(fn());}catch(error){reject(error);}});
+  })}};
+  const {reserveBrief,briefBudget}=new Function('localStorage','navigator',
+    readFileSync('providers.js','utf8')+';return {reserveBrief,briefBudget}')(localStorage,navigator);
+  const controller=new AbortController();
+  const first=reserveBrief(600,1000,controller.signal);
+  const second=reserveBrief(600,1000,controller.signal);
+  queue.shift()();queue.shift()();
+  await first;
+  await assert.rejects(second,/sınırı/);
+  assert.equal(briefBudget(1000).remaining,400);
+  const pending=reserveBrief(300,1000,controller.signal);
+  controller.abort();
+  queue.shift()();
+  await assert.rejects(pending,{name:'AbortError'});
+  assert.equal(briefBudget(1000).used,600);
+  assert.equal(briefBudget(500).remaining,0);
+  raw=JSON.stringify({day:'2020-01-01',used:600});
+  assert.equal(briefBudget(1000).remaining,1000);
+  raw='geçersiz';
+  assert.throws(()=>briefBudget(1000),/okunamadı/);
+});

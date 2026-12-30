@@ -522,3 +522,9 @@ GitHub iş akışındaki kaynak indirme, Node kurulumu ve dosya yükleme adımla
 ## WebKit 18.4 proje merkezi
 
 Proje merkezi menüsü, arama alanı ve tek sonuç düzeni artık açılır pencerenin kullanılabilir genişliğini izler. Dar bir pencereye geçildiğinde 226 piksel genişliğindeki masaüstü sütununun kalması düzeltildi.
+
+## Logo çiziminde klavye ve model bütçesi
+
+- Çizim alanı tek Tab adımıyla geçilebilir. Hücreler ok tuşlarıyla seçilir. Klavye odağı, satır ve sütun bilgisi ile seçili durum görünür.
+- Asistan seçilen bağlantıyı, günlük ayrılan ve kalan tahmini token payını gösterir. Kullanıcı yalnız yanıt ve gün sınırlarını tarayıcıya kaydedebilir.
+- Bekleyen istek iptal edilirse kilit sırası geldiğinde bütçeden pay ayrılmaz.
