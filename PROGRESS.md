@@ -686,3 +686,7 @@ assistant.js, brand.js, index.html, editor.js, studio.css, tests/brief.mjs, test
 ## İsteğe bağlı model sağlayıcıları
 
 providers.js, assistant.js, index.html, studio.css, tests/providers.py ve tests/brief.mjs güncellendi. Üç tarayıcı benzetilmiş sağlayıcı akışını geçti. 58928b4 için dört GitHub işi geçti. Sonraki adım farklı sektörlerde gerçek ekran görüntülerinden tipografi, içerik ve bölüm düzeni iyileştirmeleri. Harici model ve fiziksel cihaz doğrulaması açık.
+
+## Düğün fotoğrafçılığı için üç tasarım
+
+art.js, presets.js, assistant.js, engine.js, tests/brief.py ve örnek görüntüler güncellendi. 499 Node testi ve üç motorlu tarif akışı geçti. 32c5965 CI başarılı. Sonraki iş bağımsız CMS sayfalarını zamanlamak.

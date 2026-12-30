@@ -754,3 +754,7 @@ node --test tests/brief.mjs iki test geçti. tests/brief.py ve tests/brand.py ü
 ## İsteğe bağlı model sağlayıcıları
 
 tests/providers.py Chromium, Firefox ve WebKit’te on benzetilmiş çağrı, günlük sınır, önbellek, girdi gizliliği, çeviri, SEO, görsel fiyatı ve iki görüntü türüyle geçti. tests/brief.py üç motorda geçti. OpenRouter belgeleri ve herkese açık model fiyat kaydı okundu. Gerçek görsel veya dil modeli çağrısı yapılmadı. Ücret ve sağlayıcı uyumluluğu canlı olarak sınanmadı.
+
+## Düğün fotoğrafçılığı için üç tasarım
+
+18 masaüstü görünümü karşılaştırıldı. Düğün örneğinde tekrarlanan kapak ve mobil kadraj düzeltildi. tests/brief.py üç tarayıcıda her üç tasarımın dokuz genişlikte bağımsız HTML görünümünü sınadı. 81 kontrolde başlık görünür ve yatay taşma yok. Seri Node 499/499. [Masaüstü](docs/dugun-tasarimlari.jpg) · [Mobil](docs/dugun-mobil.jpg).

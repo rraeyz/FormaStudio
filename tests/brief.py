@@ -32,6 +32,16 @@ with sync_playwright() as pw,site_root() as origin:
         click('Tasarım '+str(i))
         seen.add(view.get_attribute('srcdoc'))
     assert len(seen)==3
+    standalone=b.new_page(reduced_motion='reduce')
+    for doc in seen:
+        standalone.set_content(doc)
+        assert 'assistantPanel' not in doc and 'brandStudio' not in doc
+        for width in (320,360,390,430,768,1024,1280,1440,1920):
+            standalone.set_viewport_size({'width':width,'height':900})
+            assert standalone.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+            expect(standalone.locator('h1').first).to_be_in_viewport()
+        assert standalone.locator('a[href="https://wa.me/905550000000"]').count()>0
+    standalone.close()
     assert all("Antakya" not in doc and "Düğün hikâyeleri" in doc for doc in seen)
     for width in (320,360,390,430,768,1024,1280,1440,1920):
         p.set_viewport_size({'width':width,'height':912})

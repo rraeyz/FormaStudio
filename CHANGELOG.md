@@ -498,3 +498,7 @@ Forma Asistan çevrimdışı tariften düzenlenebilir taslak ve açık sayfa iç
 ## İsteğe bağlı model sağlayıcıları
 
 Yerel kurallara ek olarak beş isteğe bağlı sağlayıcı seçeneği, bütçe ve önbellek, kapak metni ve çevirisi, SEO, simge önerisi ve OpenRouter görsel akışı eklendi.
+
+## Düğün fotoğrafçılığı için üç tasarım
+
+Düğün fotoğrafçılığı için üç özgün çizim eklendi. Kıyı görselinde telefon ekranındaki kadraj ayrı ayarlandı.

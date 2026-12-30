@@ -43,12 +43,14 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
       ['Bize kalan kareler','Düğün gününüzü küçük ayrıntılardan başlayarak bir fotoğraf defterinde topluyorum.']
     ][Math.max(0,k)];
     Object.assign(q,{title:copy[0],description:copy[1],tag:'Düğün fotoğrafçılığı',cta:'Çekimleri incele',image:'',mobileImage:'',alt:''});
-    p.art='arch';
+    p.art=['vows','rings','petals'][k]||'vows';
+    p.layout=['Sinema','Katalog','Stüdyo'][k]||'Sinema';
     const gallery={kind:'portfolio',title:'Düğün hikâyeleri',placement:k===1?'pair':'trio',rows:[
       row(['01','Hazırlık','Bir masaya bırakılan yüzükler ve pencere önünde son hazırlıklar.']),
       row(['02','Nikâh','İmzalar atılırken salondaki yüzler ve ilk kutlama.']),
       row(['03','Akşam','Gün batımında kısa bir yürüyüş ve ardından ilk dans.'])
     ]};
+    gallery.rows.forEach((item,i)=>item.illustration=['rings','petals','vows'][i]);
     const studio={kind:'story',title:'Çekim öncesi',rows:[row(['Tanışma','Birlikte planlayalım','Tarihi, mekânı ve sizin için önemli anları konuşarak çekim akışını belirleyelim.'])]};
     q.blocks=[q.blocks[0],...(k===1?[studio,gallery]:[gallery,studio]),q.blocks.at(-1)];
     changes.push('Düğün hikâyeleri');
@@ -56,7 +58,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   if(name&&name!==p.brand){p.brand=name;changes.push('Marka adı');}
   if(place&&q.tag!==place){q.tag=place;changes.push('Üst bilgi');}
   const patch={};
-  for(const [key,value] of Object.entries({font:plan.font,color:plan.color,layout:plan.layout,aesthetic:plan.style}))
+  for(const [key,value] of Object.entries({font:plan.font,color:plan.color,layout:!editing&&plan.wedding&&p.sector==='Fotoğrafçılık'?undefined:plan.layout,aesthetic:plan.style}))
     if(value&&p[key]!==value)patch[key]=value;
   const unlocked=generatedStyle(p,patch);
   Object.assign(p,unlocked);

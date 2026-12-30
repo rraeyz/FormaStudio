@@ -438,3 +438,7 @@ Yerel tarif, tasarım seçimi ve paylaşım görseli eklendi. Sırada isteğe ba
 ## İsteğe bağlı model sağlayıcıları
 
 Harici hizmet kullanmadan sağlayıcı testleri tamamlandı. Gerçek model doğrulaması ve görsel kalite çalışması ayrı izleniyor.
+
+## Düğün fotoğrafçılığı için üç tasarım
+
+Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamlandı.

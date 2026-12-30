@@ -6,6 +6,40 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='vows')return wrap(`
+    <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#645768"/><stop offset=".48" stop-color="#f7c5a9"/><stop offset="1" stop-color="#8c5455"/></linearGradient></defs>
+    <rect width="900" height="700" fill="url(#dusk)"/>
+    <circle cx="646" cy="297" r="98" fill="#ffefd7"/>
+    <path fill="#ad797a" d="M0 366Q123 248 286 321T567 372L900 309V478H0Z"/>
+    <path fill="#79566a" d="M0 386Q200 363 400 405T900 345V495H0Z"/>
+    <path fill="#645469" d="M0 416H900V700H0Z"/>
+    ${repeat(75,i=>`<path d="M${645+(random()-.5)*(110+i*3)} ${418+i*3}h${random()*55}" stroke="#ffe0ac" stroke-width="${1+random()*2}" opacity="${random()*.7}"/>`)}
+    <path fill="#302836" d="M0 620 270 544 378 563 652 518 900 486V700H0Z"/>
+    ${repeat(8,i=>`<path fill="#302836" transform="translate(${778+random()*180} 514) scale(${.55+random()*.85})" d="M-4 0V-50Q-37-103 0-327Q36-105 5-50V0Z"/>`)}
+    <g fill="#2b2330"><circle cx="632" cy="370" r="14"/><path d="M610 523 618 459Q599 379 622 380L645 381 657 455 646 456 653 524H640L629 466 623 524Z"/>
+    <circle cx="676" cy="384" r="12"/><path d="M677 378Q691 367 696 392L706 414 683 402Z"/></g>
+    <path fill="#fff1da" d="M668 394Q641 418 664 438L628 524Q699 541 775 504Q719 490 687 431L685 399Z"/>
+    <path fill="#fff0df" opacity=".6" d="M686 378Q777 388 824 489Q754 418 696 425Z"/>${grain}`).replace('xMidYMid','xMaxYMid');
+  if(kind==='petals')return wrap(`
+    <rect width="900" height="700" fill="#232e2b"/>
+    <g fill="none" stroke="#b8b9a1" stroke-width="3"><path d="M148 738Q670 551 585 171M420 565Q358 406 207 356M384 623Q667 621 802 462"/></g>
+    ${repeat(12,i=>`<path transform="translate(${420+i*13} ${580-i*25}) rotate(${i%2?45:-75})" fill="#${i%2?'627961':'81917b'}" d="M0 0Q-79-66 0-191Q49-44 0 0"/>`)}
+    ${[[567,230,1.4],[250,357,.93],[755,461,.77]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">
+    ${repeat(9,i=>`<g transform="rotate(${i*40}) scale(${.75+.35*random()})"><path fill="${i%2?'#d7b398':'#f2dcbb'}" stroke="#b18372" d="M0 12Q-145-115-47-156Q2-175 59-147Q120-109 0 12"/>
+    ${repeat(11,j=>`<path d="M0 0Q${(j-5)*12} -70 ${(j-5)*9} -142" stroke="#845441" opacity=".34" fill="none"/>`)}</g>`)}
+    <circle r="28" fill="#532d29"/>${repeat(36,i=>`<circle transform="rotate(${i*10})" cy="${22+random()*21}" r="3" fill="#e3b45f"/>`)}</g>`).join('')}${grain}`);
+  if(kind==='rings')return wrap(`
+    <rect width="900" height="700" fill="#f0e4cd"/>
+    <path d="M0 0H900V700H0Z" fill="#ded3bf"/><path d="M-60 540 733 0H900V185L85 700H0Z" fill="#f6efdf"/>
+    <path d="M280 700 900 312V700Z" fill="#c6ad99"/>
+    <g fill="none" transform="rotate(-27 450 350)">
+    ${repeat(2,i=>`<g transform="translate(${360+i*185} ${328+i*62})">
+      <ellipse cy="21" rx="153" ry="125" stroke="#724625" stroke-width="27" opacity=".25"/>
+      <ellipse rx="153" ry="125" stroke="#693818" stroke-width="24"/>
+      <ellipse cy="-6" rx="153" ry="125" stroke="#b9844c" stroke-width="19"/>
+      <ellipse cy="-10" rx="153" ry="125" stroke="#f9df95" stroke-width="8"/>
+      <path d="M-153 0A153 125 0 0 1 0-125" stroke="#fff4cf" stroke-width="6"/></g>`)}
+    </g>${grain}`);
   if(kind==='coupe')return wrap(`
     <rect width="900" height="700" fill="#f6d7aa"/>
     <circle cx="664" cy="233" r="142" fill="#fff2d5"/>

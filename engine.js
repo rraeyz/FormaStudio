@@ -750,6 +750,15 @@ header[data-compact] #site-navigation a{display:flex;align-items:center;gap:8px;
 header[data-compact] #site-navigation a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 header .nav-trigger:focus-visible,header .jump-menu summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 `:''}
+${mode==='cinema'&&p.art==='vows'&&!validImage(q.image)?`
+.cinema #intro .visual:after{background:linear-gradient(90deg,#110d17df 0%,#110d17a8 40%,transparent 72%)}
+@media(max-width:850px){
+  body.cinema #intro{display:flex;flex-direction:column;align-items:stretch;padding:0;min-height:0}
+  .cinema #intro .visual{position:relative;height:75vw;min-height:220px}
+  .cinema #intro .visual:after{background:none}
+  .cinema #intro .copy{padding:28px 6% 42px;max-width:100%}
+}
+`:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,modelTemplate).join('')}</main>
 <footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;

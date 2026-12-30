@@ -410,3 +410,7 @@ Yerel tarifler için 24 sektörde üçer taslak model testi, fotoğrafçılık v
 ## İsteğe bağlı model sağlayıcıları
 
 Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, CORS ve faturalandırma doğrulanmadı. OpenRouter herkese açık görsel fiyat kaydı okundu. Ekip modunda harici çağrı kapalı.
+
+## Düğün fotoğrafçılığı için üç tasarım
+
+Üç ayrı düğün kompozisyonu, değiştirilebilir çizim ve WhatsApp bağlantısı üç motorda doğrulandı.

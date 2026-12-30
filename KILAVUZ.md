@@ -945,3 +945,7 @@ Taşınabilir Studio’da **Tarifle oluştur veya düzenle → Model ve kullanı
 - Model işlemi kapak ve SEO metni, kapak çevirisi veya simge önerisi olabilir. Ekonomik simge önerisi renk ve simge numarası döndürür. OpenRouter görsel modunda tek bir raster logo veya kapak alınır. OpenRouter fiyat sorgusu yalnız model kimliğini kullanır. Sabit görsel fiyatı bulunamazsa kendi tahminini gir. Gerçek ücret farklı olabilir.
 - Önizle komutuyla gönderilecek metni ve hedefi incele. Onay vermek ücret doğurabilir. Kişisel bilgi yazma. Anahtar pencere kapandığında temizlenir. Tarife ek olarak çeviri ve SEO işlemlerinde kapak başlığı, açıklaması ve düğme metni gönderilir. Proje bütünü gönderilmez.
 - Yanıt sınırı varsayılan 240 token. Tarayıcı, metin isteklerinde istemin UTF-8 bayt sayısına 64 ve yanıt sınırını ekleyerek günlük pay ayırır. Bu bir tahmindir. Başarısız çağrıların payı da korunur. Depolama temizlenirse sayaç sıfırlanır. Görsel ücretleri ayrı hesaplanır. Sağlayıcı hesabında ayrıca harcama sınırı ayarla. Penceredeki son beş yanıt aynı istek için yeniden kullanılır.
+
+## Düğün fotoğrafçılığı için üç tasarım
+
+Tarifte düğün fotoğrafçılığını belirt. Kıyı, yüzük ve çiçek çizimli üç seçenek gelir. Kendi kapak fotoğrafını seçersen görselin çizim yerine kullanılır. Kıyıda nikâh, İki yüzük ve Çiçek baskısı diğer projelerde de seçilebilir.
