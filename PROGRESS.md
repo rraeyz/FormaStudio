@@ -670,3 +670,7 @@ editor.js, studio.css, tests/keyboard.py, tests/accessibility.py, tests/editor.m
 ## Emlak bağlantı denetimi
 
 tests/keyboard.py ve docs/emlak-odak.png eklentileriyle beş bağlantının ileri ve geri klavye geçişi üç motorda doğrulandı. Sonuçlar TEST_REPORT.md içinde. Sırada CIHAZ_KONTROLU.md kapsamında gerçek mobil tarayıcıda ekran okuyucu, depolama ve kurtarma denemeleri var. Bu ortamda fiziksel mobil cihaz bağlı değil.
+
+## GitHub Actions tarayıcı kurulumu
+
+52690132189 çalışmasında editor ve container geçti. Firefox ve WebKit testlerden önce Ubuntu 26.04 üzerinde kurulumda durdu. .github/workflows/test.yml içinde yalnız preview işini Ubuntu 24.04’e sabitledik. Sonraki adım gönderilen sürümün dört işini gh run view ile denetlemek.

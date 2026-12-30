@@ -110,7 +110,8 @@ jobs:
           path: test-output/
           retention-days: 5
   preview:
-    runs-on: ubuntu-latest
+    # Playwright 1.52 tarayıcı paketleri Ubuntu 26.04 desteklemiyor.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
       fail-fast: false

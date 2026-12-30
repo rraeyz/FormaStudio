@@ -482,3 +482,7 @@ Korumalı WebKit önizlemesinde Katmanlar üzerinden başlık düzenleme eklendi
 Koyu temada ayar etiketlerinin kontrastı artırıldı. Seçili panel ve ekran genişliği alt çizgiyle de gösteriliyor. F kısayolu kapatılabiliyor. Basılı tutmak tam ekranı tekrar tekrar değiştirmiyor. Pencere içindeki ekran geçişlerinde klavye odağı korunuyor.
 
 Emlak şablonunda beş üst menü bağlantısının klavye sırası ve odak görünürlüğü test kapsamına alındı.
+
+## GitHub Actions tarayıcı kurulumu
+
+Firefox ve WebKit testlerinin çalıştığı GitHub Actions ortamı, Playwright 1.52 ile uyumlu Ubuntu 24.04 sürümüne sabitlendi.

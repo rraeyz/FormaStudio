@@ -737,3 +737,7 @@ axe-core 4.14.1 ile ilk koyu tema taramasında 17 etikette kontrast düşüktü.
 1440 × 900 görünümde Yaka, Satılık daireler, Yerinde görme, İletişim ve Talep oluştur bağlantıları üç motorda incelendi. Ekran görüntülerinde arka plan beyaz, metin ve odak çizgisi #181921. Kontrast 17,50:1. Hesaplanan odak çizgisi 3 piksel, dış boşluğu 4 piksel. [Chromium, Firefox ve WebKit sırasıyla son bağlantıdaki odak](docs/emlak-odak.png).
 
 `tests/keyboard.py` beş bağlantıda Tab sırasını, görünürlüğü, odak çizgisi için ekran sınırlarını ve Shift+Tab ile içeriğe atlama bağlantısına dönüşü denetliyor. Üç motor geçti. axe-core aracının örtüşen yüzey uyarısı bastırılmadı. Bu kontrol yalnızca belirtilen şablona ve görünüm boyutuna ait.
+
+## GitHub Actions tarayıcı kurulumu
+
+[52690132189](https://github.com/rraeyz/FormaStudio/actions/runs/52690132189) günlüklerinde Playwright 1.52, ubuntu26.04-x64 üzerinde Firefox ve WebKit bağımlılıklarını kuramadı. Ubuntu 24.04 desteği paketin nativeDeps ve registry tanımlarında kontrol edildi. İş akışı YAML olarak ayrıştırıldı. Bu kontroller uzak test sonucunu içermez.

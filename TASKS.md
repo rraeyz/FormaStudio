@@ -422,3 +422,7 @@ Kayıt hatası, çakışma ve kaydedilmemiş ekip değişikliği için kısa met
 F kısayolunu devre dışı bırakma, otomatik tuş tekrarını önleme, Etkinlik geçmişi odak sırası ve koyu temada etiket kontrastı üç motorda sınandı.
 
 - [x] Emlak masaüstü örneğinde beş üst menü bağlantısının klavye ve kontrast denetimi.
+
+## GitHub Actions tarayıcı kurulumu
+
+Tarayıcı işlerinde Playwright sürümü değiştiğinde hedef Ubuntu sürümünün Firefox ve WebKit kurulumunu desteklediğini doğrula.
