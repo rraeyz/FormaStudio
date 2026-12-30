@@ -101,6 +101,13 @@ async function brandArchive(name,d){
   g.fillText('Açık zeminde logo-light, koyu zeminde logo-dark kullanın.',80,1330);
   g.fillText('Sekme simgesini kare tutun. Logoyu orantılı ölçekleyin.',80,1390);
   files.set('brand-guide.pdf',brandPdf(guide));
+  const social=el('canvas');social.width=1200;social.height=630;
+  const context=social.getContext('2d');
+  context.fillStyle=luminance(d.ink)>.18?'#162121':'#f7f6f2';
+  context.fillRect(0,0,1200,630);
+  const width=960,height=width*400/w;
+  context.drawImage(full,120,(630-height)/2,width,height);
+  files.set('social-1200x630.png',markBytes(social));
   return zip(files);
 }
 function brandStudio(){

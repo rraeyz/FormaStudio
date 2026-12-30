@@ -746,3 +746,7 @@ axe-core 4.14.1 ile ilk koyu tema taramasında 17 etikette kontrast düşüktü.
 
 tests/brand.py üç motorda dokuz genişlik, bağlantısız düzenleme, ZIP ve simge boyutları, çizim, kaydetme, geri alma ve yeniden açma testlerinden geçti. pdfinfo tek sayfa bildirdi ve PDF çizimi incelendi. [Masaüstü](docs/marka-studyosu.png) · [Telefon](docs/marka-mobil.png). tests/site.mjs 108/108. Önceki 3727f4c çalışmasında dört GitHub Actions işi geçti.
 Seri Node taraması 496/496 geçti.
+
+## Tarifle site oluşturma
+
+node --test tests/brief.mjs iki test geçti. tests/brief.py ve tests/brand.py üç motorda geçti. Tarif değişince eski önizleme geçersiz oluyor. Dokuz genişlikte taşma görülmedi. [Tarif önizlemesi](docs/forma-asistan.png).

@@ -1,0 +1,61 @@
+"""İnternetsiz tarif, üç seçenek, proje ekleme ve geri alma."""
+import os
+from playwright.sync_api import sync_playwright,expect
+from runtime import engine,site_root
+with sync_playwright() as pw,site_root() as origin:
+    d,opts=engine(pw)
+    b=d.launch(**opts)
+    p=b.new_page(viewport={'width':1440,'height':920})
+    p.set_default_timeout(8000)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.goto(origin+'FormaStudio.html')
+    def click(label):
+        p.get_by_role('button',name=label,exact=True).click()
+    click('+ Yeni site oluştur')
+    click('Hayalimi anlatarak oluştur')
+    dialog=p.locator('#dialog')
+    text=dialog.get_by_label('Ne yapmak istiyorsun?')
+    text.fill('Düğün fotoğrafçılığı. Sinematik portfolyo, logo, fiyat paketleri ve WhatsApp istiyorum.')
+    click('Önizle')
+    expect(dialog.get_by_role('status')).to_contain_text('Markanın')
+    dialog.get_by_label('Ad soyad veya marka').fill('İz Atölye')
+    click('Önizle')
+    expect(dialog.get_by_role('status')).to_contain_text('telefon')
+    dialog.get_by_label('WhatsApp numarası').fill('+90 555 000 00 00')
+    dialog.get_by_label('Şehir veya üst bilgi').fill('İzmir')
+    click('Önizle')
+    view=dialog.locator('iframe')
+    expect(view).to_be_visible()
+    seen=set()
+    for i in range(1,4):
+        click('Tasarım '+str(i))
+        seen.add(view.get_attribute('srcdoc'))
+    assert len(seen)==3
+    assert all("Antakya" not in doc and "Düğün hikâyeleri" in doc for doc in seen)
+    for width in (320,360,390,430,768,1024,1280,1440,1920):
+        p.set_viewport_size({'width':width,'height':912})
+        assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1"),width
+        if os.getenv('FORMA_CAPTURE') and width in (390,1440):
+            dialog.screenshot(path=f'/tmp/brief-{width}.png')
+    assert p.evaluate("state.projects.length")==1
+    click('Bu tasarımla proje oluştur')
+    assert p.evaluate("current().sector==='Fotoğrafçılık' && current().bookingLink==='https://wa.me/905550000000' && current().logo && current().favicon && state.projects.length===2")
+    click('Tarifle oluştur veya düzenle')
+    text.fill('Başlık: Düğün gününüz')
+    click('Önizle')
+    expect(view).to_be_visible()
+    text.fill('Başlık: Işık ve gölge')
+    expect(dialog.get_by_text('Değişiklikleri uygula',exact=True)).not_to_be_visible()
+    click('Önizle')
+    click('Değişiklikleri uygula')
+    assert p.evaluate("sheet().title")== 'Işık ve gölge'
+    p.locator('#undo').click()
+    assert p.evaluate("sheet().title")!='Işık ve gölge'
+    p.locator('#redo').click()
+    p.wait_for_function('!saving&&!dirty')
+    p.reload()
+    p.locator('#tabs button').first.wait_for()
+    assert p.evaluate("sheet().title")=='Işık ve gölge'
+    assert not errors,errors
+    b.close()

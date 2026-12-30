@@ -678,3 +678,7 @@ tests/keyboard.py ve docs/emlak-odak.png eklentileriyle beş bağlantının iler
 ## Logo ve favicon stüdyosu
 
 brand.js, model.js, engine.js, export.js, service.js, index.html, editor.js, studio.css, iki yerel beceri, paketler ve testler güncellendi. Harici bağımlılık eklenmedi. Chromium, Firefox ve WebKit marka akışı geçti. Sırada yerel tariften 24 sektör ve üç seçenekle proje üretimi var.
+
+## Tarifle site oluşturma
+
+assistant.js, brand.js, index.html, editor.js, studio.css, tests/brief.mjs, tests/brief.py ve tests/brand.py güncellendi. Üç motor yerel akışı geçti. Tariften düğün fotoğrafçılığı seçildiğinde ilgisiz yemek örneklerinin gelmesi düzeltildi. Sonraki adım sağlayıcı arayüzü ve taklit uç noktalarla bütçe denetimi.

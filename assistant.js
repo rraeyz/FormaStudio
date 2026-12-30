@@ -1,0 +1,197 @@
+// Tarif metni hiçbir zaman proje kaydına veya yayın dosyasına kopyalanmaz.
+const sectorTerms=[
+  /etkinlik|festival|organizasyon|konser/,/restoran|lokanta|kafe|kahve|bistro|mutfak|pastane/,
+  /saas|yazilim|uygulama|giri[sş]im/,/portfolyo|portfoy|kisisel/,/dergi|blog|gazete/,/kurumsal|sirket/,
+  /egitim|okul|kurs|ders/,/magaza|e[ -]?ticaret|butik|satis|alisveris/,/konaklama|otel|pansiyon|bungalov/,
+  /emlak|gayrimenkul|konut/,/kuafor|berber|guzellik/,/fitness|spor|yoga|pilates/,/bilim|astronomi|kulup/,
+  /mimari|mimar|ic mekan/,/sanat|sergi|ressam/,/fotograf|cekimi|dugun|studyo cekim/,
+  /klinik|saglik|doktor|dis hekim|fizyo/,/avukat|hukuk/,/otomotiv|araba|oto servis/,
+  /insaat|muteahhit/,/turizm|seyahat|gezi/,/dernek|vakif|topluluk/,/oyun|game/,/ajans|reklam/
+];
+const briefText=text=>text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+function detectSector(text){
+  const t=briefText(text);
+  return [16,15,8,9,17,13,22,23,10,11,18,19,1,20,6,7,2,4,12,14,21,0,3,5].find(i=>sectorTerms[i].test(t));
+}
+function assistantBase(sector,index){
+  if(sector===15)return photoProject(['negative','still','kitchen'][index]);
+  if(sector===1)return diningProject(Object.keys(diningStarters)[index]);
+  if(sector===8)return stayProject(Object.keys(stayStarters)[index]);
+  if(sector===16)return clinicProject(Object.keys(clinicStarters)[index]);
+  return industryProject(briefs[sector][0],index);
+}
+const briefBlocks={faq:/sik sorulan|sss\b|faq/,prices:/fiyat|paketler|tarife/,portfolio:/galeri|portfolyo/,team:/ekibim|ekip bolumu/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
+function briefPlan(text){
+  const t=briefText(text);
+  const style=[['cinema',/sinematik|sinema/],['luxury',/luks|premium/],['minimal',/sade|minimal/],['press',/editoryal/],['nature',/dogal/],['brutal',/brutalist/],['business',/kurumsal/]].find(([,re])=>re.test(t));
+  const color=t.match(/#[a-f0-9]{6}\b/)?.[0]||[['#f5f4ef',/siyah beyaz/],['#153f33',/yesil/],['#a23527',/kirmizi/],['#244895',/mavi/],['#de7d39',/turuncu/]].find(([,re])=>re.test(t))?.[0];
+  const layout=/sinematik|siyah beyaz|koyu (arka plan|tema)/.test(t)?'Sinema':/dergi duzeni/.test(t)?'Dergi':undefined;
+  const sections=Object.keys(briefBlocks).filter(k=>briefBlocks[k].test(t));
+  const title=text.match(/(?:başlık|başlığı)\s*[:=]\s*([^\n;]+)/iu)?.[1]?.trim();
+  return {wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,title,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
+    whatsapp:/whats ?app/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t),
+    font:/klasik yazi|serif font/.test(t)?'serif':/modern yazi/.test(t)?'sans':undefined};
+}
+function composeBrief(source,index,plan,{name,place,phone,editing=false}){
+  const p=structuredClone(source),q=p.pages[index];
+  const changes=[];
+  if(!editing&&plan.wedding&&p.sector==='Fotoğrafçılık'){
+    const k=['dark','index','print'].indexOf(p.shell);
+    const copy=[
+      ['Bir günün ışığı.','Hazırlık telaşından son dansa, günün akışını bozmadan fotoğraflıyorum.'],
+      ['İki kişilik bir hikâye','Bir kıyı yürüyüşü, ilk bakış ve nikâhtan hemen önce alınan derin bir nefes.'],
+      ['Bize kalan kareler','Düğün gününüzü küçük ayrıntılardan başlayarak bir fotoğraf defterinde topluyorum.']
+    ][Math.max(0,k)];
+    Object.assign(q,{title:copy[0],description:copy[1],tag:'Düğün fotoğrafçılığı',cta:'Çekimleri incele',image:'',mobileImage:'',alt:''});
+    p.art='arch';
+    const gallery={kind:'portfolio',title:'Düğün hikâyeleri',placement:k===1?'pair':'trio',rows:[
+      row(['01','Hazırlık','Bir masaya bırakılan yüzükler ve pencere önünde son hazırlıklar.']),
+      row(['02','Nikâh','İmzalar atılırken salondaki yüzler ve ilk kutlama.']),
+      row(['03','Akşam','Gün batımında kısa bir yürüyüş ve ardından ilk dans.'])
+    ]};
+    const studio={kind:'story',title:'Çekim öncesi',rows:[row(['Tanışma','Birlikte planlayalım','Tarihi, mekânı ve sizin için önemli anları konuşarak çekim akışını belirleyelim.'])]};
+    q.blocks=[q.blocks[0],...(k===1?[studio,gallery]:[gallery,studio]),q.blocks.at(-1)];
+    changes.push('Düğün hikâyeleri');
+  }
+  if(name&&name!==p.brand){p.brand=name;changes.push('Marka adı');}
+  if(place&&q.tag!==place){q.tag=place;changes.push('Üst bilgi');}
+  const patch={};
+  for(const [key,value] of Object.entries({font:plan.font,color:plan.color,layout:plan.layout,aesthetic:plan.style}))
+    if(value&&p[key]!==value)patch[key]=value;
+  const unlocked=generatedStyle(p,patch);
+  Object.assign(p,unlocked);
+  if(Object.keys(unlocked).length)changes.push('Görünüm');
+  if(plan.title&&plan.title!==q.title){q.title=plan.title;changes.push('Ana başlık');}
+  if(plan.shorten){
+    const short=q.description.split(/(?<=[.!?])\s/)[0].split(' ').slice(0,14).join(' ');
+    if(short!==q.description){q.description=short;changes.push('Kısa açıklama');}
+  }
+  if(plan.whatsapp){
+    let digits=phone.replace(/\D/g,'');
+    if(/^05\d{9}$/.test(digits))digits='9'+digits;
+    if(!/^[1-9]\d{7,14}$/.test(digits))throw Error('WhatsApp için ülke koduyla telefon numaranı yaz.');
+    p.bookingLink='https://wa.me/'+digits;p.phone=phone;changes.push('WhatsApp randevu bağlantısı');
+  }
+  for(const k of plan.sections){
+    if(!Object.hasOwn(briefBlocks,k)||q.blocks.some(b=>b.kind===k))continue;
+    const item=block(k),at=q.blocks.findIndex(b=>b.kind==='contact');
+    if(k==='prices'&&plan.wedding)item.rows=[row(['Teklif al','Nikâh','Tören ve aile portreleri.']),row(['Teklif al','Tam gün','Hazırlıktan akşam kutlamasına kadar çekim.'])];
+    if(k==='faq')item.rows=[row(['','Nasıl bilgi alabilirim?','İletişim bölümünden bize ulaşabilirsin.'])];
+    const prices=q.blocks.findIndex(b=>b.kind==='prices');
+    q.blocks.splice(k==='faq'&&prices>=0?prices+1:at,0,item);
+    changes.push(kinds[k]);
+  }
+  if(!editing||plan.seo){
+    q.seoTitle=(p.brand+' · '+(place||p.sector)).slice(0,65);
+    q.seoDescription=q.description.slice(0,160);changes.push('SEO');
+  }
+  return {project:verifyProject(p),changes};
+}
+async function briefMark(p,symbol){
+  const light=luminance(p.color)>.17;
+  const d=markOptions({symbol,ink:light?'#172f30':p.color,paper:light?p.color:'#ffffff'});
+  const svg=markSvg(p.brand,d,true);
+  p.logo=(await markCanvas(svg,256)).toDataURL();
+  p.favicon=(await markCanvas(svg,64)).toDataURL();
+  p.mark=d;
+}
+function briefDialog(editing){
+  const original=current(),pageIndex=page;
+  const root=el('div','','brief-room'),form=el('div','','brief-form'),desk=el('div','','brief-desk');
+  const info=el('p'),result=el('div'),options=el('div','','group'),summary=el('p');
+  const mode=select('İşlem',editing?'edit':'new',{new:'Yeni proje',edit:'Açık sayfayı düzenle'},v=>{
+    editing=v==='edit';setMode();
+  });
+  const request=el('textarea'),caption=el('label','Ne yapmak istiyorsun?');
+  request.maxLength=1200;request.rows=5;caption.append(request);
+  const sector=select('Çalışma alanı veya sektör','',{'':'Tariften bul',...Object.fromEntries(briefs.map(([v],i)=>[i,v]))},()=>{});
+  const name=field('Ad soyad veya marka','',()=>{}),place=field('Şehir veya üst bilgi','',()=>{}),phone=field('WhatsApp numarası','',()=>{},'tel');
+  for(const box of [name,place,phone])box.querySelector('input').maxLength=64;
+  const input=box=>box.querySelector('input');
+  const photo=el('input'),photoBox=el('label','Kapak fotoğrafın (isteğe bağlı)');
+  photo.type='file';photo.accept=photoTypes.join(',');photoBox.append(photo);
+  const status=el('p');status.setAttribute('role','status');
+  let drafts=[],chosen=0,version=0;
+  const confirm=button('',()=>{
+    const draft=drafts[chosen];
+    if(!draft||current()!==original||page!==pageIndex)return;
+    if(!editing)return add(draft.project);
+    $('dialog').close();
+    change(p=>Object.assign(p,draft.project));
+  },'primary wide');
+  function show(i){
+    chosen=i;
+    const {project,changes}=drafts[i];
+    const view=el('iframe');view.title='Tarif önizlemesi';view.setAttribute('sandbox','');
+    view.srcdoc=render(project,editing?pageIndex:0,true,'off');
+    result.replaceChildren(view);
+    for(const [j,b] of [...options.children].entries())b.setAttribute('aria-pressed',String(i===j));
+    summary.textContent=project.sector+' · '+project.layout+' · '+changes.join(' · ');
+    const review=audit(project);
+    info.textContent=review.length?review.slice(0,3).join(' '):'Yayın öncesi örnek içerikleri kontrol et.';
+    confirm.hidden=false;
+    if(innerWidth<=760)desk.scrollIntoView({block:'start'});
+  }
+  function clear(){
+    version++;drafts=[];result.replaceChildren();options.replaceChildren();confirm.hidden=true;
+    info.textContent='';summary.textContent='';status.textContent='';
+    const help=el('div','','brief-help');
+    help.append(el('h3',editing?'Hangi bölüm değişsin?':'Bir fikirle başla.'),
+      el('p',editing?'Değişiklikleri önce açık sayfada incele. Uyguladıktan sonra tek adımda geri alabilirsin.':'Ne yaptığını, nasıl bir görünüm istediğini ve gereken bölümleri yaz. Oluşan üç tasarımı karşılaştır.'),
+      el('p','Yerel mod · İnternet veya API anahtarı gerekmez. Tarif kayıt dosyasına eklenmez.'));
+    const samples=editing?['Fiyat paketleri ve sık sorulan sorular ekle','Vurgu rengini #18644f yap, SEO hazırla','Başlık: Işığın izinde']:['Düğün fotoğrafçılığı, sinematik portfolyo ve logo','Butik otel, sade tasarım ve fiyat paketleri','Restoran, yeşil vurgu ve bülten'];
+    for(const text of samples)help.append(button(text,()=>{request.value=text;clear();request.focus();},'wide'));
+    result.append(help);
+  }
+  function setMode(){
+    sector.hidden=editing;input(name).value=editing?original.brand:'';
+    request.value='';input(place).value='';input(phone).value='';
+    request.placeholder=editing?'Örneğin fiyatların altına sık sorulan sorular ekle':'Örneğin İzmir’de bir mimarlık ofisi için sade bir portfolyo…';
+    confirm.textContent=editing?'Değişiklikleri uygula':'Bu tasarımla proje oluştur';clear();
+  }
+  async function prepare(){
+    clear();
+    const token=version;
+    const text=request.value.trim(),label=input(name).value.trim(),city=input(place).value.trim();
+    const selected=sector.querySelector('select').value;
+    const n=selected===''?detectSector(text):Number(selected);
+    if(!text){status.textContent='İstediğin değişikliği veya siteyi anlat.';request.focus();return;}
+    if(!label){status.textContent='Markanın adı ne?';input(name).focus();return;}
+    if(!editing&&n===undefined){status.textContent='Hangi sektör için tasarlayalım?';sector.querySelector('select').focus();return;}
+    status.textContent='Önizleme hazırlanıyor…';
+    try{
+      const plan=briefPlan(text),next=[];
+      let cover;
+      if(photo.files[0]){
+        try{cover=await compressPhoto(photo.files[0],1800);}
+        catch{throw Error('Kapak okunamadı. En fazla 12 MB boyutunda bir görsel seç.');}
+      }
+      for(let i=0;i<(editing?1:3);i++){
+        const draft=composeBrief(editing?original:assistantBase(n,i),editing?pageIndex:0,plan,
+          {name:label,place:city,phone:input(phone).value.trim(),editing});
+        if(cover){
+          Object.assign(draft.project.pages[editing?pageIndex:0],{image:cover,mobileImage:'',alt:''});
+          draft.changes.push('Kapak fotoğrafı');
+        }
+        if(plan.logo){
+          await briefMark(draft.project,editing?0:[0,2,9][i]);
+          draft.changes.push('Logo ve favicon');
+        }
+        if(version!==token||!root.isConnected)return;
+        next.push(draft);
+      }
+      if(!next[0].changes.length)throw Error('Uygulanabilir değişiklik bulunamadı. Örneklerden birini seç veya tasarım kilitlerini kontrol et.');
+      drafts=next;
+      if(!editing)next.forEach((draft,i)=>options.append(button('Tasarım '+(i+1),()=>show(i))));
+      status.textContent=editing?'Yalnızca listelenen değişiklikler uygulanır.':'Örnek içerikleri yayınlamadan önce doğrula.';
+      show(0);
+    }catch(error){status.textContent=error.message;confirm.hidden=true;}
+  }
+  const run=button('Önizle',prepare,'wide primary');
+  form.append(mode,caption,name,sector,place,phone,photoBox,run,status);
+  form.addEventListener('input',clear);
+  desk.append(options,result,summary,info,confirm);
+  root.append(form,desk);
+  setMode();
+  showDialog('Forma Asistan',root);
+}

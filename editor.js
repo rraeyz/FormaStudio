@@ -561,6 +561,7 @@ function contactFields(){
 }
 function sitePanel(p){
   panel.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard,'primary wide'),
+    button('Tarifle oluştur veya düzenle',()=>briefDialog(true),'wide brief-open'),
     select('Site türü',p.sector,listOptions(briefs.map(b=>b[0])),v=>add(fresh(briefs.findIndex(b=>b[0]===v)))),
     el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),
     property('Marka adı','brand'),el('hr'),el('h3',sheet().name+' · Kapak'),...heroFields(),
@@ -1326,7 +1327,7 @@ function wizard(){
   filter();
   const custom=el('h3','Kendi siteni oluştur');
   custom.tabIndex=-1;
-  showDialog('Site oluştur',toolbar,
+  showDialog('Site oluştur',button('Hayalimi anlatarak oluştur',()=>briefDialog(false),'wide brief-open'),toolbar,
     group(toggle,button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});})),
     count,gallery,custom,
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),

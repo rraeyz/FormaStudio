@@ -932,3 +932,7 @@ Projeler içinde Etkinlik geçmişini açınca odak başlığa gider. Tab ile Pr
 ## Logo ve favicon stüdyosu
 
 Site → Ortak bilgiler → Logo ve favicon tasarla ekranında bir simge seç veya Simge → Çizim ile karelere dokun. Siteye uygula, başlıktaki simgeyi, marka adını ve ayrı sekme simgesini kaydeder. Özel logonu ve faviconunu ayrı da yükleyebilirsin. Marka paketini indir ile yatay SVG ve PNG, tarayıcı destekliyorsa WebP, açık ve koyu zemin sürümleri, favicon, Apple ve mobil simgeler ile görsel PDF elde edersin. Yazı ailesi ve aralık yatay logoya aittir. Kullanılan sistem fontu cihazlar arasında değişebilir.
+
+## Tarifle site oluşturma
+
+Site → Tarifle oluştur veya düzenle seçeneğini aç. Yeni projede adını ya da markanı yaz, örneğin “Düğün fotoğrafçılığı, sinematik portfolyo, logo ve WhatsApp” tarifini gir. Gerekirse sektörü ve telefonunu ekle. Üç seçeneği önizle. Düzenleme modunda “Fiyat paketleri ve sık sorulan sorular ekle” veya “Başlık: Yaz buluşmaları” gibi komutlar ver. Yerel mod sözcük eşleştirir. Yalnızca listelenen değişiklikler uygulanır. Başlangıçtaki örnek bilgileri yayınlamadan önce değiştir. Marka ZIP dosyasında 1200×630 paylaşım görseli de bulunur.

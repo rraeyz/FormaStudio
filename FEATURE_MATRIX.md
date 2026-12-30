@@ -402,3 +402,7 @@ F kısayolu tercihi, tam ekran düğmesi, Etkinlik geçmişi ve odak dönüşü 
 ## Logo ve favicon stüdyosu
 
 Çevrimdışı 12 simge ve 8×8 çizim, ayrı favicon, marka paketi ve kalıcılık üç motorda doğrulandı. PDF görsel tabanlıdır. OpenRouter bu aşamaya dahil değil.
+
+## Tarifle site oluşturma
+
+Yerel tarifler için 24 sektörde üçer taslak model testi, fotoğrafçılık ve tek adımlı geri alma tarayıcı testi geçti. Serbest dilin tamamı yorumlanmaz.

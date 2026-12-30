@@ -509,3 +509,7 @@ Yerel Studio, preferences.fullKey alanında yalnızca açıkça false kaydedilmi
 ## Logo ve favicon stüdyosu
 
 brand.js yalnız Studio içinde çalışır. Modelde isteğe bağlı mark alanı simge, renk, çizim ve tipografi ayarlarını saklar. Dışa aktarımda yalnız doğrulanan raster logo ve favicon kullanılır. Eski projeler favicon yoksa logoyu kullanmaya devam eder.
+
+## Tarifle site oluşturma
+
+assistant.js yalnızca editörde yüklenir. Tarifin tamamı kaydedilmez. composeBrief kopya üzerinde çalışır ve verifyProject ile doğrular. Yeni proje ekleme ve mevcut projede tek değişiklik farklı akışlardır.

@@ -490,3 +490,7 @@ Firefox ve WebKit testlerinin çalıştığı GitHub Actions ortamı, Playwright
 ## Logo ve favicon stüdyosu
 
 Ücretsiz yerel marka paketi ve bağımsız sekme simgesi eklendi. GitHub Actions 52691745443 önceki tarayıcı kurulum düzeltmesiyle dört işte başarılı oldu.
+
+## Tarifle site oluşturma
+
+Forma Asistan çevrimdışı tariften düzenlenebilir taslak ve açık sayfa için önizlemeli değişiklik önerir.

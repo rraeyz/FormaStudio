@@ -517,3 +517,17 @@ body .mark-pad button[aria-pressed=true]{background:var(--accent)}
   .mark-choices img{width:34px;height:34px}
   .mark-choices button{font-size:11px;padding:6px 1px}
 }
+.brief-open{margin:6px 0 12px}
+dialog:has(.brief-room){width:min(1100px,96vw)}
+.brief-room{display:grid;grid-template-columns:310px minmax(0,1fr);gap:24px}
+.brief-form label{margin:0 0 10px}
+.brief-desk{min-width:0}
+.brief-room iframe{height:50vh;min-height:250px;border:1px solid var(--line)}
+.brief-help{padding:8% 7%;background:#173832;color:white}
+.brief-help h3{font:normal clamp(27px,3vw,43px)/1.12 Georgia,serif;margin:0}
+.brief-help p{color:#e0ebe5;margin:16px 0}
+.brief-help button{background:transparent;color:white;text-align:left;border:0;border-top:1px solid #ffffff52;border-radius:0;padding:14px 0}
+.brief-help button:hover{text-decoration:underline}
+.brief-desk .group:not(:empty){margin-bottom:10px}
+.brief-desk button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:760px){.brief-room{grid-template-columns:minmax(0,1fr);gap:12px}.brief-desk .group button{padding:9px 3px;font-size:11px}.brief-room iframe{height:44vh}}

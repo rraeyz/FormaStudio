@@ -36,6 +36,7 @@ with sync_playwright() as pw, site_root() as origin:
         assert files.testzip() is None
         for name,size in [('apple-touch-icon.png',180),('icon-512.png',512),('icon-192.png',192)]:
             assert struct.unpack('>II',files.read(name)[16:24])==(size,size)
+        assert struct.unpack('>II',files.read('social-1200x630.png')[16:24])==(1200,630)
         assert files.read('favicon.ico')[22:]==files.read('icon-32.png')
         assert 'İz Atölye' in files.read('logo.svg').decode()
         assert files.read('brand-guide.pdf').startswith(b'%PDF')

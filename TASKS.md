@@ -430,3 +430,7 @@ Tarayıcı işlerinde Playwright sürümü değiştiğinde hedef Ubuntu sürüm�
 ## Logo ve favicon stüdyosu
 
 Logo ve favicon stüdyosu tamamlandı. Yeni hedefler MASTER_PLAN.md son bölümünde izleniyor.
+
+## Tarifle site oluşturma
+
+Yerel tarif, tasarım seçimi ve paylaşım görseli eklendi. Sırada isteğe bağlı sağlayıcılar var.
