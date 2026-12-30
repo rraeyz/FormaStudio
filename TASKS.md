@@ -416,3 +416,7 @@ Kayıt hatası, çakışma ve kaydedilmemiş ekip değişikliği için kısa met
 ## Üç motorlu tarama sonuçları
 
 [Tarayıcı matrisi](QA_MATRISI.md) tamamlandı. Fiziksel cihaz denemeleri ve elle erişilebilirlik incelemesi ayrı izleniyor.
+
+## Klavye tercihleri ve koyu tema
+
+F kısayolunu devre dışı bırakma, otomatik tuş tekrarını önleme, Etkinlik geçmişi odak sırası ve koyu temada etiket kontrastı üç motorda sınandı.

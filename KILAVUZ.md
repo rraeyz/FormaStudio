@@ -920,3 +920,11 @@ Telefonda Projeler altında Kayıt hatası veya Çakışma görürsen sayfayı k
 ## Korumalı önizlemede metin düzenleme
 
 Önizlemede başlığı değiştirmek için çift tıkla. WebKit kullanıyorsan önce **Bölümler → Katmanları aç** yolunu izle. Fareyle başlığa çift tıkla. Enter değişikliği kaydeder, Esc iptal eder. Dokunmatik cihazda başlık için ayar panelindeki metin alanını kullanabilirsin.
+
+## Klavye ve koyu görünüm
+
+**Çalışma alanı → F ile tam ekran → Kapalı** seçimi, özellikle konuşarak metin girerken yanlışlıkla tam ekrana geçmeyi önler. Yerel Studio seçimini yeniden açılışta hatırlar. **Tam ekran** düğmesini ve çıkmak için **Esc** tuşunu kullanabilirsin.
+
+Projeler içinde Etkinlik geçmişini açınca odak başlığa gider. Tab ile Projelere dön düğmesine geçebilirsin. Arama sunan Şablonlar ve Müşteriler doğrudan arama alanına odaklanır. Seçili panelin ve ekran genişliğinin altında çizgi bulunur.
+
+[Kısayol ayarı](https://github.com/rraeyz/FormaStudio/blob/main/docs/kisayol.png) · [Koyu tema](https://github.com/rraeyz/FormaStudio/blob/main/docs/koyu-studio.png)

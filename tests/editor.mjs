@@ -13,6 +13,7 @@ class Element {
   add(node){this.append(node);}
   insertAdjacentHTML(){}
   setAttribute(k,v){this[k]=v;}
+  focus(){this.focused=true;}
   showModal(){this.open=true;}
   close(){this.open=false;}
   all(){return [this,...this.children.flatMap(x=>x.all())];}
@@ -134,6 +135,7 @@ test('Named history survives reopening, preserves customer terms and allows undo
   first.type('Marka adı','Birinci');
   first.click('Müşteri');first.type('Bakım paketi','PRIVATE_PLAN');
   first.click('Sürüm geçmişi');first.click('Sürümü kaydet');
+  assert.equal(first.ids.modal.firstElementChild.focused,true);
   first.ids.dialog.close();first.click('Site');first.type('Marka adı','İkinci');
   const second=session(memory);
   await second.done;

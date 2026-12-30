@@ -501,3 +501,7 @@ recordStatus, canlı durum bölgesini ve Projeler ya da Ekip düğmesinin kısa 
 ## Korumalı önizlemede metin düzenleme
 
 WebKit korumalı çerçevede olay dinleyicilerini engellediğinde Katmanlar görünümü fare konumunu üst belgeden eşler. WeakMap içinde yalnızca düzenlenebilir düğümlerin yazma işlevleri tutulur. Geçici metin alanı çerçeve yenilenince kaldırılır. Çerçeveye betik çalıştırma izni eklenmez. Düzenleme araçları yayın dosyasına girmez.
+
+## Çalışma alanında klavye tercihi
+
+Yerel Studio, preferences.fullKey alanında yalnızca açıkça false kaydedilmişse F kısayolunu kapatır. Eski çalışma alanlarında kısayol açıktır. Proje modeline ve yayın çıktısına ayar eklenmez. Aynı iletişim penceresinin içeriği değiştiğinde odak programlı olarak başlığa taşınır. Arama gibi daha özel bir odak hedefi tanımlayan ekranlar bu seçimi değiştirebilir.

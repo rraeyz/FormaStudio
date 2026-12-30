@@ -394,3 +394,7 @@ Mobil kayıt ve hata göstergesi, ekipte bekleyen kayıt, çakışma ve yatay d�
 ## Korumalı önizlemede metin düzenleme
 
 Çalışıyor ve doğrulandı. Chromium ve Firefox doğrudan, WebKit Katmanlar açıkken üst belge üzerinden fareyle başlık düzenlemeyi destekliyor. Üç motorda iptal, tek adımlı geri alma, yineleme ve kalıcılık geçti.
+
+## Klavye tercihleri ve koyu tema
+
+F kısayolu tercihi, tam ekran düğmesi, Etkinlik geçmişi ve odak dönüşü üç motorda doğrulandı. Açık ve koyu görünüm tarandı. Fiziksel ekran okuyucu doğrulaması açık.

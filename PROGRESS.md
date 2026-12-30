@@ -662,3 +662,7 @@ editor.js, layers.js, studio.css, tests/inline.py, .github/workflows/test.yml ve
 ## Üç motorlu tarama sonuçları
 
 Genel tarama ve tekrarlar tamamlandı. QA_MATRISI.md, TEST_REPORT.md, TASKS.md ve MASTER_PLAN.md güncellendi. eff36dc üzerinde beş senaryo üç motorda tekrarlandı. Firefox’ta FORMA_TEST_FILES=1 ile browser, layouts ve inline geçti. İki paket yeniden üretildi ve Git ile birebir eşleşti. 139/141 plan maddesi kapalı. Fiziksel telefon bağlı değil. Sonraki işlem CIHAZ_KONTROLU.md ile gerçek cihazda depolama, kurtarma, büyük model belleği ve VoiceOver veya TalkBack denemelerini kaydetmek, ardından elle WCAG incelemesini tamamlamak.
+
+## Klavye tercihleri ve koyu tema
+
+editor.js, studio.css, tests/keyboard.py, tests/accessibility.py, tests/editor.mjs ve CI güncellendi. Kısayol tercihi, odak sırası, koyu görünüm kontrastı ve seçili kontrol işaretleri düzeltildi. Node 495/495, üç motorda klavye, proje merkezi ve 26 görünümde axe taraması geçti. Komutlar ve kalan elle kontrol uyarıları TEST_REPORT.md içinde. Standart HTML ve AVIF paketi üretildi. Sonraki işlem emlak üst menüsünün tüm bağlantılarını görüntü üzerinden tek tek incelemek ve CIHAZ_KONTROLU.md içindeki fiziksel denemeleri yapmak.

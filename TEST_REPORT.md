@@ -723,3 +723,11 @@ WebKit ilk denemede başlığa çift tıklanınca düzenleme açmadı. Düzeltme
 ## Üç motorlu tarama sonuçları
 
 [74 test komutunun motor bazında sonuçları](QA_MATRISI.md) ve düzeltme sonrası tekrarlar kaydedildi. 220 geçerli eşleşme ve 4.320 yerleşim kontrolü farklı geliştirme sürümlerini kapsıyor. Firefox doğrudan dosya kipinde browser, layouts ve inline testleri de geçti. Chromium dosya kipi bu ortamda yönetici politikasıyla engellendi.
+
+## Klavye tercihleri ve koyu tema
+
+Node testinde önce sanal DOM başlığa odaklanmayı desteklemedi. Odak durumunu izleyen test nesnesi ve sürüm geçmişi doğrulaması eklendi. `node --test --test-concurrency=1 test.mjs tests/*.mjs` 495/495 geçti. Chromium, Firefox ve WebKit’te `tests/keyboard.py`, `tests/dashboard.py` ve `tests/accessibility.py` geçti. Şablonlar aramaya odaklandığından başlık geçişi Etkinlik geçmişi üzerinden sınandı.
+
+axe-core 4.14.1 ile ilk koyu tema taramasında 17 etikette kontrast düşüktü. #1d1f2e üzerinde #42455b yerine #d8daeb kullanıldığında oran 1,73’ten 11,76’ya yükseldi. Tekrarda 26 görünüm × 3 motorda otomatik ihlal yok. Aracın kararsız kaldığı Firefox önizlemesinde 390 pikselde bölüm başlığı 16,62:1, 1440 pikselde menü bağlantısı 19.36:1 ölçüldü. İki metin ekran görüntülerinde incelendi. Emlak örneğinin 1440 piksel üst menüsü üç motorda da elle inceleme uyarısı veriyor. Bu sonuç tam WCAG uygunluğu göstermiyor.
+
+[Klavye tercihi](docs/kisayol.png) · [Koyu tema](docs/koyu-studio.png)

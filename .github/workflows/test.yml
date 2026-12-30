@@ -123,7 +123,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m pip install playwright==1.52.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: python -m playwright install --with-deps "$FORMA_BROWSER"
+      - run: python tests/keyboard.py
       - run: python tests/inline.py
       - run: python tests/layers.py
       - run: python tests/touch_recovery.py

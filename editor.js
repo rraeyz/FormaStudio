@@ -526,6 +526,11 @@ function showDialog(title,...nodes){
   $('dialog').setAttribute('aria-labelledby',heading.id);
   modal.replaceChildren(heading,...nodes);
   if(!$('dialog').open)$('dialog').showModal();
+  else{
+    heading.tabIndex=-1;
+    $('dialog').scrollTop=0;
+    heading.focus({preventScroll:true});
+  }
 }
 function chooseBlock(title,fn){
   const grid=el('div','','grid');
@@ -1213,7 +1218,7 @@ async function start(){
     target.focus({preventScroll:true});
   };
   const prefs=state.preferences;
-  state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
+  state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,fullKey:prefs.fullKey!==false,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
   if(document.body)workspaceControls();
   recordStatus(dirty?'Geçici oturum':'Yerel çalışma',dirty?'Geçici':'Yerel',dirty);
   if(teamEnabled){
@@ -1818,6 +1823,8 @@ function workspaceControls(){
   const apply=()=>{
     document.body.dataset.theme=prefs.dark?'dark':'light';
     document.body.classList.toggle('compact',prefs.compact);
+    if(prefs.fullKey)$('expand').setAttribute('aria-keyshortcuts','F');
+    else $('expand').removeAttribute('aria-keyshortcuts');
     frame.style.zoom=prefs.zoom+'%';
     frame.style.height=(10000/prefs.zoom)+'%';
     frame.style.width=frame.dataset.device||10000/prefs.zoom+'%';
@@ -1827,9 +1834,11 @@ function workspaceControls(){
     select('Editör teması',Number(prefs.dark),{0:'Açık',1:'Koyu'},v=>update('dark',v==='1')),
     select('Yan panel',Number(prefs.compact),{0:'Normal',1:'Dar'},v=>update('compact',v==='1')),
     select('Önizleme ölçeği',prefs.zoom,{50:'%50',75:'%75',100:'%100',125:'%125',150:'%150'},v=>update('zoom',Number(v))),
-    el('p','Ctrl / ⌘ + Z ile geri al, Shift ekleyerek yinele. F tuşuyla tam ekrana geç. Esc ile çık.'),
+    select('F ile tam ekran',Number(prefs.fullKey),{0:'Kapalı',1:'Açık'},v=>update('fullKey',v==='1')),
+    el('p','Ctrl / ⌘ + Z ile geri al, Shift ekleyerek yinele. Tam ekrandan Esc ile çık.'),
     button('Bitti',()=>$('dialog').close(),'wide primary'));
   const keys=e=>{
+    if(e.defaultPrevented||e.isComposing)return;
     if(tab==='layers'&&!$('dialog').open&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&
       !e.target.isContentEditable&&(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.type==='checkbox')&&
       layerShortcut?.(e.key.toLowerCase())){
@@ -1840,7 +1849,10 @@ function workspaceControls(){
     if(e.ctrlKey||e.metaKey){
       if(!['z','y'].includes(k))return;
       e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click();
-    }else if(k==='f'||(k==='escape'&&document.querySelector('section.full')))$('expand').click();
+    }else if(!e.repeat&&((k==='f'&&prefs.fullKey)||(k==='escape'&&document.querySelector('section.full')))){
+      e.preventDefault();
+      $('expand').click();
+    }
   };
   document.addEventListener('keydown',keys);
   frame.addEventListener('load',()=>frame.contentDocument?.addEventListener('keydown',keys));

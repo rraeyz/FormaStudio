@@ -149,7 +149,7 @@ body{background:#eceef4}
 #tabs button.active{color:#fff;background:var(--accent)}
 #tabs button:focus-visible{outline-color:#c4baff}
 #panel h2{letter-spacing:-.045em}
-#panel label{color:#42455b}
+#panel label{color:var(--panel-label,#42455b)}
 #panel input,#panel select,#panel textarea{color:var(--ink);border-radius:8px}
 #panel input[type=file]{padding:10px;border:1px dashed #a7aac1;background:#f8f8fc}
 #panel input::file-selector-button{border:0;background:#e9e6ff;color:#3b2b9d;padding:7px;border-radius:5px}
@@ -203,7 +203,7 @@ dialog:has(.library){width:min(1100px,96%);background:#f6f7fb}
 }
 @media(min-width:851px){body.compact main{grid-template-columns:66px 260px minmax(0,1fr)}body.compact aside{padding:14px}}
 @media(max-width:460px){header strong{font-size:0;gap:0}header strong svg{display:block;width:22px}}
-body[data-theme=dark]{color-scheme:dark;--line:#393b4e;--ink:#f3f4fc;--accent:#b4a8ff;--wash:#363051;--sub:#c0c3d6;background:#13141f}
+body[data-theme=dark]{color-scheme:dark;--panel-label:#d8daeb;--line:#393b4e;--ink:#f3f4fc;--accent:#b4a8ff;--wash:#363051;--sub:#c0c3d6;background:#13141f}
 body[data-theme=dark] :is(header,nav,aside,dialog,.project-card,.full,.toolbar,.options,.stage,#status,.devices,.line){background:#1d1f2e;color:var(--ink);border-color:var(--line)}
 body[data-theme=dark] :is(input,textarea,button,select,#panel input[type=file],.devices button){background:#292c40;color:var(--ink);border-color:#494c64}
 body[data-theme=dark] button:is(:hover,.active),body[data-theme=dark] #tabs button.active{background:var(--wash);color:var(--accent)}
@@ -501,6 +501,8 @@ dialog.layer-actions::backdrop{background:#11182712}
 .dash-star svg,dialog>form[method=dialog] button svg{display:block;margin:auto;pointer-events:none}
 .dash-star.starred svg{fill:currentColor}
 textarea.preview-text{position:fixed;z-index:50;margin:0;resize:none;font-size:16px;box-shadow:0 4px 18px #10152b24;outline:3px solid var(--accent)}
+#tabs button[aria-pressed=true],.devices button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:3px}
+body[data-theme=dark] .toolbar .devices button.active{color:#fff;background:#49399b}
 </style>
 </head>
 <body>
@@ -13568,6 +13570,11 @@ function showDialog(title,...nodes){
   $('dialog').setAttribute('aria-labelledby',heading.id);
   modal.replaceChildren(heading,...nodes);
   if(!$('dialog').open)$('dialog').showModal();
+  else{
+    heading.tabIndex=-1;
+    $('dialog').scrollTop=0;
+    heading.focus({preventScroll:true});
+  }
 }
 function chooseBlock(title,fn){
   const grid=el('div','','grid');
@@ -14255,7 +14262,7 @@ async function start(){
     target.focus({preventScroll:true});
   };
   const prefs=state.preferences;
-  state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
+  state.preferences={directions:favoriteStyles(prefs.directions),list:prefs.list===true,dark:prefs.dark===true,compact:prefs.compact===true,fullKey:prefs.fullKey!==false,zoom:[50,75,100,125,150].includes(prefs.zoom)?prefs.zoom:100};
   if(document.body)workspaceControls();
   recordStatus(dirty?'Geçici oturum':'Yerel çalışma',dirty?'Geçici':'Yerel',dirty);
   if(teamEnabled){
@@ -14860,6 +14867,8 @@ function workspaceControls(){
   const apply=()=>{
     document.body.dataset.theme=prefs.dark?'dark':'light';
     document.body.classList.toggle('compact',prefs.compact);
+    if(prefs.fullKey)$('expand').setAttribute('aria-keyshortcuts','F');
+    else $('expand').removeAttribute('aria-keyshortcuts');
     frame.style.zoom=prefs.zoom+'%';
     frame.style.height=(10000/prefs.zoom)+'%';
     frame.style.width=frame.dataset.device||10000/prefs.zoom+'%';
@@ -14869,9 +14878,11 @@ function workspaceControls(){
     select('Editör teması',Number(prefs.dark),{0:'Açık',1:'Koyu'},v=>update('dark',v==='1')),
     select('Yan panel',Number(prefs.compact),{0:'Normal',1:'Dar'},v=>update('compact',v==='1')),
     select('Önizleme ölçeği',prefs.zoom,{50:'%50',75:'%75',100:'%100',125:'%125',150:'%150'},v=>update('zoom',Number(v))),
-    el('p','Ctrl / ⌘ + Z ile geri al, Shift ekleyerek yinele. F tuşuyla tam ekrana geç. Esc ile çık.'),
+    select('F ile tam ekran',Number(prefs.fullKey),{0:'Kapalı',1:'Açık'},v=>update('fullKey',v==='1')),
+    el('p','Ctrl / ⌘ + Z ile geri al, Shift ekleyerek yinele. Tam ekrandan Esc ile çık.'),
     button('Bitti',()=>$('dialog').close(),'wide primary'));
   const keys=e=>{
+    if(e.defaultPrevented||e.isComposing)return;
     if(tab==='layers'&&!$('dialog').open&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&
       !e.target.isContentEditable&&(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.type==='checkbox')&&
       layerShortcut?.(e.key.toLowerCase())){
@@ -14882,7 +14893,10 @@ function workspaceControls(){
     if(e.ctrlKey||e.metaKey){
       if(!['z','y'].includes(k))return;
       e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click();
-    }else if(k==='f'||(k==='escape'&&document.querySelector('section.full')))$('expand').click();
+    }else if(!e.repeat&&((k==='f'&&prefs.fullKey)||(k==='escape'&&document.querySelector('section.full')))){
+      e.preventDefault();
+      $('expand').click();
+    }
   };
   document.addEventListener('keydown',keys);
   frame.addEventListener('load',()=>frame.contentDocument?.addEventListener('keydown',keys));

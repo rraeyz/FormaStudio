@@ -100,3 +100,7 @@ KURULUM.md ve .github/workflows/test.yml içindeki bağımlılık ve hazırlık 
 | `python tests/touch_recovery.py` | Geçti | Geçti | Geçti |
 | `python tests/inline.py` | Geçti | Geçti | Geçti |
 | `python tests/product_models.py` | Geçti | Geçti | Geçti |
+
+## Klavye tercihleri ve koyu tema
+
+Klavye ve proje merkezi testleri üç motorda tekrarlandı. Erişilebilirlik testi koyu temayı ve çalışma alanı ayarlarını içererek 26 görünüme genişletildi. 78 görünüm ve motor eşleşmesi mevcut accessibility.py satırına dahildir. Ayrıntılar TEST_REPORT.md içinde.
