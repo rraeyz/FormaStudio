@@ -469,3 +469,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Çizim alanını tek Tab durağı yap, ok tuşları ve satır uçlarını doğrula.
 - [x] Linux AT-SPI üzerinden satır, sütun, düğme adı, odak ve seçili durumu oku.
 - [x] Asistandaki sağlayıcı bilgisini düzelt, kalan payı göster ve token sınırlarını isteğe bağlı sakla.
+
+- [x] Önizlemeyi atlayarak SEO ve onay düğmesine ulaşma, alan uyarısı ve odağı doğrulama.
+- [x] Linux Orca konuşma günlüğünde çizim alanı ve önizlemeyi geçme komutlarını inceleme.

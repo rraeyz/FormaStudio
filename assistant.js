@@ -124,7 +124,15 @@ function briefDialog(editing){
   const input=box=>box.querySelector('input');
   const photo=el('input'),photoBox=el('label','Kapak fotoğrafın (isteğe bağlı)');
   photo.type='file';photo.accept=photoTypes.join(',');photoBox.append(photo);
-  const status=el('p');status.setAttribute('role','status');
+  const status=el('p');status.setAttribute('role','status');status.id='brief-status';
+  let invalid;
+  function warn(control,message){
+    invalid=control;
+    status.textContent=message;
+    control.setAttribute('aria-invalid','true');
+    control.setAttribute('aria-describedby',status.id);
+    control.focus();
+  }
   let drafts=[],chosen=0,version=0;
   const confirm=button('',()=>{
     const draft=drafts[chosen];
@@ -138,7 +146,10 @@ function briefDialog(editing){
     const {project,changes}=drafts[i];
     const view=el('iframe');view.title='Tarif önizlemesi';view.setAttribute('sandbox','');
     view.srcdoc=render(project,editing?pageIndex:0,true,'off');
-    result.replaceChildren(view);
+    const skip=button('Site önizlemesini geç',()=>{
+      (result.querySelector('.search-preview summary')||confirm).focus();
+    },'brief-skip');
+    result.replaceChildren(skip,view);
     if(changes.some(name=>name.startsWith('SEO'))){
       const q=project.pages[editing?pageIndex:0];
       const card=el('section','','search-preview');
@@ -164,6 +175,11 @@ function briefDialog(editing){
     if(innerWidth<=760)desk.scrollIntoView({block:'start'});
   }
   function clear(){
+    if(invalid){
+      invalid.removeAttribute('aria-invalid');
+      invalid.removeAttribute('aria-describedby');
+      invalid=null;
+    }
     provider.cancel();version++;drafts=[];result.replaceChildren();options.replaceChildren();confirm.hidden=true;
     info.textContent='';summary.textContent='';status.textContent='';
     const help=el('div','','brief-help');
@@ -186,9 +202,9 @@ function briefDialog(editing){
     const text=request.value.trim(),label=input(name).value.trim(),city=input(place).value.trim();
     const selected=sector.querySelector('select').value;
     const n=selected===''?detectSector(text):Number(selected);
-    if(!text){status.textContent='İstediğin değişikliği veya siteyi anlat.';request.focus();return;}
-    if(!label){status.textContent='Markanın adı ne?';input(name).focus();return;}
-    if(!editing&&n===undefined){status.textContent='Hangi sektör için tasarlayalım?';sector.querySelector('select').focus();return;}
+    if(!text)return warn(request,'İstediğin değişikliği veya siteyi anlat.');
+    if(!label)return warn(input(name),'Markanın adı ne?');
+    if(!editing&&n===undefined)return warn(sector.querySelector('select'),'Hangi sektör için tasarlayalım?');
     run.disabled=true;status.textContent='Önizleme hazırlanıyor…';
     try{
       const plan=briefPlan(text),next=[];

@@ -979,3 +979,7 @@ Proje merkezi geniş ekranda tek etkin sonuç kaldığında sitenin önizlemesin
 **Model ve kullanım sınırları** bölümünde metin modeli seçtiğinde bugüne kadar ayrılan tahmini payı ve kalan token sayısını görebilirsin. **Token sınırlarını bu tarayıcıda sakla** düğmesi yalnız iki sayıyı kaydeder. Sağlayıcı seçimi ve API anahtarı kaydedilmez. Asistan yeniden açıldığında yerel kurallarla başlar. Sınırları değiştirmek daha önce ayrılan payı silmez.
 
 Aynı pencerenin önbelleğindeki yanıt, günlük pay tükendiğinde de kullanılabilir. Yeni metin isteği kalan sınırı aşıyorsa sağlayıcıya gitmeden durur. İstek onayında yeni çağrıdan sonra kalacak tahmini pay gösterilir. Birden fazla sekme kullanıyorsan bu değer diğer sekmedeki işlemlerle değişebilir. Web Locks destekleyen tarayıcılarda pay ayrılmadan önce sınır tekrar kontrol edilir. Hesap düzeyinde kesin bir sınır için sağlayıcının ayarlarını kullan.
+
+## Asistanı klavyeyle kullanma
+
+Önizlemeyi oluşturduktan sonra Tab ile **Site önizlemesini geç** düğmesine ulaşabilirsin. Yeni proje hazırlıyorsan önce üç tasarım düğmesi gelir. Enter ile örnek sitenin içindeki bağlantıları geçip arama metni düzenleyicisine veya onay düğmesine ilerle. Bu adım taslağı uygulamaz. Önizlemenin içine girmek için geçiş düğmesinin üzerinde yeniden Tab tuşuna bas. Esc ile pencereyi kapatabilirsin.

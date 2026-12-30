@@ -544,7 +544,10 @@ dialog .brief-open{margin:6px 0 12px}
 dialog:has(.brief-room){width:min(1100px,96vw)}
 .brief-room{display:grid;grid-template-columns:310px minmax(0,1fr);gap:24px}
 .brief-form label{margin:0 0 10px}
-.brief-desk{min-width:0}
+.brief-desk{min-width:0;position:relative}
+.brief-skip{position:absolute;z-index:2;left:8px;margin-top:8px}
+.brief-skip:not(:focus){width:1px;height:1px;clip-path:inset(50%);padding:0;overflow:hidden}
+.brief-form [aria-invalid=true]{border:2px solid #b45309}
 .brief-room iframe{height:50vh;min-height:250px;border:1px solid var(--line)}
 .brief-help{padding:8% 7%;background:#173832;color:white}
 .brief-help h3{font:normal clamp(27px,3vw,43px)/1.12 Georgia,serif;margin:0}

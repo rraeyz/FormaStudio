@@ -528,3 +528,7 @@ Proje merkezi menüsü, arama alanı ve tek sonuç düzeni artık açılır penc
 - Çizim alanı tek Tab adımıyla geçilebilir. Hücreler ok tuşlarıyla seçilir. Klavye odağı, satır ve sütun bilgisi ile seçili durum görünür.
 - Asistan seçilen bağlantıyı, günlük ayrılan ve kalan tahmini token payını gösterir. Kullanıcı yalnız yanıt ve gün sınırlarını tarayıcıya kaydedebilir.
 - Bekleyen istek iptal edilirse kilit sırası geldiğinde bütçeden pay ayrılmaz.
+
+## Asistanda klavye geçişi
+
+Önizlemedeki tüm site bağlantılarını dolaşmadan arama metnine veya onay düğmesine geçiş eklendi. Eksik tarif, marka ve sektör uyarıları ilgili form alanına bağlandı.

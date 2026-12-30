@@ -720,3 +720,7 @@ GitHub çalışması 52809576351 eski WebKit sürümündeki proje merkezi taşma
 brand.js ve studio.css içinde klavye geçişi ve erişilebilir hücre semantiği eklendi. providers.js ve assistant.js seçili bağlantıyı ve tahmini payı gösterir. Sınırlar ayrıca kaydedilebilir. API anahtarı ve sağlayıcı tercihi kayda alınmaz. KILAVUZ.md kullanım adımlarını, KURULUM.md isteğe bağlı Linux denetimini içerir. 504 Node testi, üç motorda marka, tarif, sağlayıcı ve erişilebilirlik akışları ile Linux AT-SPI okuması geçti. Komutlar ve sınırlar TEST_REPORT.md içinde.
 
 Devam ederken son main çalışmasını doğrula. Sesli okuma, fiziksel mobil cihaz ve ücretli işlem olmadan yapılamayan uzak model denemelerini açık tut. AT-SPI testini gerçek sesli okuma olarak sayma.
+
+## Orca ve asistan önizlemesi
+
+assistant.js ve studio.css ile eksik alanın açıklaması ve çerçeveyi geçme düğmesi eklendi. tests/brief.py ve tests/studio_widths.py üç motorda geçti. GitHub ile aynı WebKit 2158 üzerinde tests/brief.py ayrıca geçti. Klasik dosya ve AVIF paketi güncellendi. Orca 48.1 konuşma günlüğü ve sınırlamalar TEST_REPORT.md içinde. Devam ederken main üzerindeki son GitHub Actions sonucunu incele. Fiziksel telefonda depolama, VoiceOver ve TalkBack ile gezinme, uzak modellerde ücret gerektirmeyen gerçek bağlantı doğrulamaları açık.

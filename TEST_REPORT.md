@@ -793,3 +793,9 @@ Chromium’da son yapı açılarak iki temada ayar panelinin 25 başlık, etiket
 - `tests/brand.py`, `tests/brief.py`, `tests/providers.py` Chromium, Firefox ve WebKit üzerinde geçti. Playwright 1.52.0 WebKit 2158 ile marka ve sağlayıcı senaryoları ayrıca tekrarlandı. İlk bütçe senaryosu hazır yanıtı yeni istek olarak değerlendirdi. Düzeltilen test, pay bitince hazır yanıtın kullanılabildiğini ve değişen tarifin gönderilmediğini ayrı ayrı doğrular. Dış hizmetler benzetildi.
 - `tests/accessibility.py` çizim seçiliyken üç tarayıcıda toplam 102 görünümde otomatik ihlal bildirmedi. Bazı renk karşıtlıkları elle inceleme gerektiriyor.
 - `tests/brand_atspi.py` Debian 13 üzerinde Xvfb ve Chromium ile geçti. AT-SPI 8 satır ve 8 sütun bildirdi. İkinci satır ve ikinci sütundaki düğme odaklı ve seçili, ilk hücre seçilmemişti. Sesli okuma ve mobil cihaz deneyimi ayrıca doğrulanmalı.
+
+## Orca ve önizlemeyi geçme
+
+Orca 48.1, Chromium ve Xvfb ile ayrı D-Bus oturumunda Türkçe konuşma günlüğü incelendi. Çizim alanına giriş, sağ ve aşağı hareket, boşlukla seçme ve Tab ile çıkma sırasında 8 satır ve 8 sütun, ikinci satır ve ikinci sütun, basılı durum ve Yazı ailesi kaydedildi. Orca kimi rol adlarını İngilizce bildirdi. Deneyde ses çıkışı kullanılmadı. İşitilebilir sesin kalitesi, mobil VoiceOver ve TalkBack doğrulanmadı.
+
+Asistanın önizlemesinde Tab ilk site bağlantısına geçiyordu. Yeni geçiş düğmesinin adı Orca günlüğünde okundu, Enter sonrasında odak arama metni denetimine gitti. Esc sonrasında çağıran düğmeye döndü. Orca göz atma kipinde çerçevenin içeriğini ayrıca okuyabiliyor. tests/brief.py boş tarifte odağı ve erişilebilir açıklamayı, SEO ve doğrudan onay hedeflerini doğrular.
