@@ -412,3 +412,7 @@ Firefox büyük model açılışı düzeltildi. Otomasyonda WebGL 2 kapalı ek t
 ## Mobil kayıt durumu ve yatay düzen
 
 Kayıt hatası, çakışma ve kaydedilmemiş ekip değişikliği için kısa metin ve erişilebilir açıklama doğrulandı.
+
+## Üç motorlu tarama sonuçları
+
+[Tarayıcı matrisi](QA_MATRISI.md) tamamlandı. Fiziksel cihaz denemeleri ve elle erişilebilirlik incelemesi ayrı izleniyor.

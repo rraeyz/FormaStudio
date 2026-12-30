@@ -658,3 +658,7 @@ editor.js, team.js, index.html, studio.css, tests/{touch_recovery,local_conflict
 ## Korumalı önizlemede metin düzenleme
 
 editor.js, layers.js, studio.css, tests/inline.py, .github/workflows/test.yml ve taşınabilir paketler güncellendi. Üç motorda inline, layers, local_conflict ve touch_recovery geçti. Node 495/495. Sıradaki adım genel tarama ile son paketlerin sonuçlarını birleştirip fiziksel cihaz kontrollerini ayrı izlemek.
+
+## Üç motorlu tarama sonuçları
+
+Genel tarama ve tekrarlar tamamlandı. QA_MATRISI.md, TEST_REPORT.md, TASKS.md ve MASTER_PLAN.md güncellendi. eff36dc üzerinde beş senaryo üç motorda tekrarlandı. Firefox’ta FORMA_TEST_FILES=1 ile browser, layouts ve inline geçti. İki paket yeniden üretildi ve Git ile birebir eşleşti. 139/141 plan maddesi kapalı. Fiziksel telefon bağlı değil. Sonraki işlem CIHAZ_KONTROLU.md ile gerçek cihazda depolama, kurtarma, büyük model belleği ve VoiceOver veya TalkBack denemelerini kaydetmek, ardından elle WCAG incelemesini tamamlamak.

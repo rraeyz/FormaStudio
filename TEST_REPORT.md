@@ -719,3 +719,7 @@ Simge testleri üç motorda geçti. Emlak örneğinde Chromium ekran görüntüs
 ## Korumalı önizlemede metin düzenleme
 
 WebKit ilk denemede başlığa çift tıklanınca düzenleme açmadı. Düzeltmenin ardından Chromium, Firefox ve WebKit üzerinde tests/inline.py, tests/layers.py, tests/touch_recovery.py ve tests/local_conflict.py geçti. Esc geçmişi değiştirmedi. Enter tek adım ekledi. HTML etiketi düz metin kaldı. Geri alma, yineleme ve yeniden açma doğrulandı. Üç ekran görüntüsü incelendi. [WebKit metin düzenleme](docs/webkit-metin.png). node --test --test-concurrency=1 test.mjs tests/*.mjs sonucunda 495 test geçti. İş akışı yerel olarak YAML ayrıştırıcısından geçti. Uzak çalıştırma sonucu doğrulanmadı.
+
+## Üç motorlu tarama sonuçları
+
+[74 test komutunun motor bazında sonuçları](QA_MATRISI.md) ve düzeltme sonrası tekrarlar kaydedildi. 220 geçerli eşleşme ve 4.320 yerleşim kontrolü farklı geliştirme sürümlerini kapsıyor. Firefox doğrudan dosya kipinde browser, layouts ve inline testleri de geçti. Chromium dosya kipi bu ortamda yönetici politikasıyla engellendi.
