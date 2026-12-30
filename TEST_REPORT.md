@@ -731,3 +731,9 @@ Node testinde önce sanal DOM başlığa odaklanmayı desteklemedi. Odak durumun
 axe-core 4.14.1 ile ilk koyu tema taramasında 17 etikette kontrast düşüktü. #1d1f2e üzerinde #42455b yerine #d8daeb kullanıldığında oran 1,73’ten 11,76’ya yükseldi. Tekrarda 26 görünüm × 3 motorda otomatik ihlal yok. Aracın kararsız kaldığı Firefox önizlemesinde 390 pikselde bölüm başlığı 16,62:1, 1440 pikselde menü bağlantısı 19.36:1 ölçüldü. İki metin ekran görüntülerinde incelendi. Emlak örneğinin 1440 piksel üst menüsü üç motorda da elle inceleme uyarısı veriyor. Bu sonuç tam WCAG uygunluğu göstermiyor.
 
 [Klavye tercihi](docs/kisayol.png) · [Koyu tema](docs/koyu-studio.png)
+
+## Emlak üst menüsünde elle inceleme
+
+1440 × 900 görünümde Yaka, Satılık daireler, Yerinde görme, İletişim ve Talep oluştur bağlantıları üç motorda incelendi. Ekran görüntülerinde arka plan beyaz, metin ve odak çizgisi #181921. Kontrast 17,50:1. Hesaplanan odak çizgisi 3 piksel, dış boşluğu 4 piksel. [Chromium, Firefox ve WebKit sırasıyla son bağlantıdaki odak](docs/emlak-odak.png).
+
+`tests/keyboard.py` beş bağlantıda Tab sırasını, görünürlüğü, odak çizgisi için ekran sınırlarını ve Shift+Tab ile içeriğe atlama bağlantısına dönüşü denetliyor. Üç motor geçti. axe-core aracının örtüşen yüzey uyarısı bastırılmadı. Bu kontrol yalnızca belirtilen şablona ve görünüm boyutuna ait.

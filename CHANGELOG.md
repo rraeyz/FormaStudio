@@ -480,3 +480,5 @@ Korumalı WebKit önizlemesinde Katmanlar üzerinden başlık düzenleme eklendi
 ## Koyu görünüm ve klavye erişimi
 
 Koyu temada ayar etiketlerinin kontrastı artırıldı. Seçili panel ve ekran genişliği alt çizgiyle de gösteriliyor. F kısayolu kapatılabiliyor. Basılı tutmak tam ekranı tekrar tekrar değiştirmiyor. Pencere içindeki ekran geçişlerinde klavye odağı korunuyor.
+
+Emlak şablonunda beş üst menü bağlantısının klavye sırası ve odak görünürlüğü test kapsamına alındı.

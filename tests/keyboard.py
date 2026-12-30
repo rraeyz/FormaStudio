@@ -89,6 +89,22 @@ with sync_playwright() as pw,site_root() as origin:
             press('Tab')
             expect(page.locator('.skip')).to_be_focused()
             expect(page.locator('.skip')).to_be_in_viewport()
+            if name=='listings':
+                links=page.locator('header a:visible')
+                expect(links).to_have_count(5)
+                for link in links.all():
+                    press('Tab')
+                    expect(link).to_be_focused()
+                    expect(link).to_be_in_viewport()
+                    assert link.evaluate('''a=>{
+                      const s=getComputedStyle(a),r=a.getBoundingClientRect()
+                      const gap=parseFloat(s.outlineWidth)+parseFloat(s.outlineOffset)
+                      return s.outlineStyle!=='none' && gap>0 && r.left>=gap &&
+                        r.right+gap<=innerWidth && r.top>=gap && r.bottom+gap<=innerHeight
+                    }''')
+                for _ in range(5):
+                    press('Shift+Tab')
+                expect(page.locator('.skip')).to_be_focused()
             press('Enter')
             expect(page.locator('#content')).to_be_focused()
     assert not errors,errors

@@ -420,3 +420,5 @@ Kayıt hatası, çakışma ve kaydedilmemiş ekip değişikliği için kısa met
 ## Klavye tercihleri ve koyu tema
 
 F kısayolunu devre dışı bırakma, otomatik tuş tekrarını önleme, Etkinlik geçmişi odak sırası ve koyu temada etiket kontrastı üç motorda sınandı.
+
+- [x] Emlak masaüstü örneğinde beş üst menü bağlantısının klavye ve kontrast denetimi.

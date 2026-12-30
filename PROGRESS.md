@@ -666,3 +666,7 @@ Genel tarama ve tekrarlar tamamlandı. QA_MATRISI.md, TEST_REPORT.md, TASKS.md v
 ## Klavye tercihleri ve koyu tema
 
 editor.js, studio.css, tests/keyboard.py, tests/accessibility.py, tests/editor.mjs ve CI güncellendi. Kısayol tercihi, odak sırası, koyu görünüm kontrastı ve seçili kontrol işaretleri düzeltildi. Node 495/495, üç motorda klavye, proje merkezi ve 26 görünümde axe taraması geçti. Komutlar ve kalan elle kontrol uyarıları TEST_REPORT.md içinde. Standart HTML ve AVIF paketi üretildi. Sonraki işlem emlak üst menüsünün tüm bağlantılarını görüntü üzerinden tek tek incelemek ve CIHAZ_KONTROLU.md içindeki fiziksel denemeleri yapmak.
+
+## Emlak bağlantı denetimi
+
+tests/keyboard.py ve docs/emlak-odak.png eklentileriyle beş bağlantının ileri ve geri klavye geçişi üç motorda doğrulandı. Sonuçlar TEST_REPORT.md içinde. Sırada CIHAZ_KONTROLU.md kapsamında gerçek mobil tarayıcıda ekran okuyucu, depolama ve kurtarma denemeleri var. Bu ortamda fiziksel mobil cihaz bağlı değil.
