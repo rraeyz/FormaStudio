@@ -510,3 +510,7 @@ Taslak sayfalar belirlenen saatte görünür olur. Süresi dolmuş zamanlamayı 
 ## Editör ve arama önizlemesi
 
 Proje oluşturma eylemi Site bilgileri başlığına taşındı. Açık ve koyu temalar proje merkezinin renkleriyle uyumlu hâle getirildi. Asistanın SEO önerileri önizleme içinde düzeltilebilir. Yerel model yanıtları için iki dakikalık süre ve tek satırlık JSON etiketi desteği eklendi. Birlikte eklenen fiyat ve soru bölümlerinin sırası düzeltildi.
+
+## Tarif sırasında koruma ve tek proje görünümü
+
+Logo veya kapağı koruma talimatıyla çelişen model işlemleri onay ve ağ isteğinden önce durur. Proje merkezinde geniş ekranda tek etkin sonuç için daha büyük önizleme ve açık bir proje bağlantısı bulunur. Liste, arşiv ve çoklu sonuç düzenleri ayrı tutulur.

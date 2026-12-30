@@ -193,7 +193,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Doğal dille yerel oluşturma, eksik bilgileri sorma, üç önizleme, düzenleme, marka ve sosyal paylaşım görseli.
 - [x] İsteğe bağlı Ollama, OpenRouter, OpenAI, Gemini ve uyumlu hizmetler. Bütçe, önbellek ve veri denetimi.
 - [x] Metin, çeviri, SEO, logo talimatı ve kullanıcı onaylı isteğe bağlı görsel üretimi.
-- [ ] Şablon, editör ve panel görsel iyileştirmeleri ve ilk 22 bölümün kapsam karşılaştırması.
+- [x] Şablon, editör ve panel görsel iyileştirmeleri ve ilk 22 bölümün kapsam karşılaştırması. Düğün tasarımları, açık ve koyu editör ve tek proje görünümü incelendi. Diğer sektörlere ilişkin kabul kapsamı üstteki tabloda.
 - [ ] Sağlayıcıların gerçek modelleri ile ayrı doğrulama. Ücretli çağrı yapılmadı. Yerel ve benzetilmiş testler TEST_REPORT.md içinde.
 
 ### Editör ve model doğrulama ayrıntıları
@@ -201,4 +201,5 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Açık ve koyu editör, proje merkeziyle uyumlu vurgu rengi ve mobil bölüm seçimi.
 - [x] Arama başlığı ve açıklamasını uygulamadan önce düzenleyebilme.
 - [x] OpenAI uyumlu yerel sunucuda gerçek Qwen yanıtı ve önbellek deneyi.
-- [ ] Ollama ve uzak sağlayıcıların kendi sunucularında doğrulama. Ücretli istek yapılmayacak.
+- [x] Yerel Ollama ve Qwen ile gerçek tarayıcı deneyi.
+- [ ] Uzak sağlayıcıların kendi sunucularında doğrulama. Ücretli istek yapılmayacak.

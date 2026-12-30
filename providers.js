@@ -118,10 +118,14 @@ function assistantPanel(){
     if(node===address)control(secret).value='';
     cache.clear();
   });
-  async function run(text,page){
+  async function run(text,page,{protectLogo,protectCover}){
     const id=value(provider);
     if(id==='local')return null;
     const task=value(mode),image=['logo','cover'].includes(task);
+    if(protectLogo&&['logo','symbol'].includes(task))
+      throw Error('Logo korumalı. İstek gönderilmedi. Başka bir model işlemi seç.');
+    if(protectCover&&['cover','write','translate'].includes(task))
+      throw Error('Kapak korumalı. İstek gönderilmedi. Başka bir model işlemi seç.');
     const endpoint=assistantUrl(id,value(address),image);
     const chosen=value(model),key=value(secret);
     if(!/^[a-z0-9._:/@-]{1,150}$/i.test(chosen))throw Error('Geçerli model kimliğini gir.');

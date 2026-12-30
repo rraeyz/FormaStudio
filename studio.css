@@ -545,3 +545,20 @@ dialog:has(.brief-room){width:min(1100px,96vw)}
 .assistant-settings[open] summary{margin-bottom:12px}
 .brief-form input[type=file]{max-width:100%}
 @media(min-width:761px){.brief-desk{position:sticky;top:0;align-self:start}}
+
+/* Tek sonuçta önizlemeye daha fazla yer ayır. */
+.project .dash-open{display:none}
+@media(min-width:820px){
+  .dash-single>.project-card{grid-column:1/-1}
+  .dash-single>.project-card .project{
+    display:grid;grid-template-columns:minmax(0,54%) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,48px)
+  }
+  .dash-single .miniature{margin:0;aspect-ratio:2}
+  .dash-single .miniature iframe{width:300%;height:300%;transform:scale(.333333)}
+  .dash-single .dash-current{float:none;display:table;margin:0 0 14px}
+  .dash-single .dash-info b{font-size:clamp(24px,2vw,34px);line-height:1.15}
+  .dash-single .dash-info .small{font-size:14px;margin-top:9px}
+  .dash-single .dash-info .dash-open{display:block;margin-top:20px;color:var(--mark);font-weight:650}
+  .dash-single .group{justify-content:flex-start}
+  .dash-single .group button{flex:initial}
+}

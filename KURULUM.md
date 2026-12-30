@@ -386,3 +386,21 @@ llama-server -m qwen2.5-0.5b-instruct-q4_k_m.gguf --alias forma-test -c 2048 --p
 ```
 
 Ayrı terminalde `python3 tests/local_model.py` çalıştır. Farklı kurulum için `FORMA_MODEL_NAME` ve `FORMA_MODEL_PORT` kullanılabilir. Test yapay örnek içeriği yalnız 127.0.0.1 adresine gönderir. Gerçek bir model yanıtını, arama önizlemesini ve ikinci istekte önbelleği denetler. Sonuç metninin anlatım kalitesini ölçmez. Denemeden sonra sunucuyu kapat.
+
+Ollama ile aynı testi çalıştırmak için yalnız deneme ortamında Qwen GGUF dosyasının yanında bir `Modelfile` oluştur.
+
+```text
+FROM ./qwen2.5-0.5b-instruct-q4_k_m.gguf
+PARAMETER temperature 0
+PARAMETER num_ctx 2048
+PARAMETER seed 17
+```
+
+Yerel Ollama sunucusu varsayılan localhost:11434 adresinde çalışırken kullanılmayan bir deneme adı seç. Örnekte kullanılan adı kendi ortamına göre değiştir.
+
+```sh
+ollama create forma-test -f Modelfile
+FORMA_TEST_OLLAMA=1 FORMA_MODEL_NAME=forma-test python3 tests/local_model.py
+```
+
+Tarayıcı testi localhost üzerindeki OpenAI uyumlu sohbet yolunu kullanır. Model indirme veya ücretli bir istek başlatmaz.

@@ -414,3 +414,14 @@ Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, 
 ## Düğün fotoğrafçılığı için üç tasarım
 
 Üç ayrı düğün kompozisyonu, değiştirilebilir çizim ve WhatsApp bağlantısı üç motorda doğrulandı.
+
+## Asistan, marka ve güncel panel
+
+| İşlev | Durum | Kanıt ve sınır |
+|---|---|---|
+| Yerel logo, çizim, favicon ve medya paketi | Çalışıyor, doğrulandı | tests/brand.py, üç motor |
+| Türkçe tariften üç tasarım ve geri alınabilir düzenleme | Çalışıyor, doğrulandı | tests/brief.mjs, tests/brief.py. Yerel mod tanımlı kalıplarla sınırlı |
+| Yerel sunucudan SEO metni | Çalışıyor, doğrulandı | Gerçek llama.cpp ve Ollama, Qwen 0.5B. Dil kalitesi insan denetimi gerektiriyor |
+| Uzak model, çeviri ve görsel üretim | Kısmen doğrulandı | İstek, onay, bütçe, yanıt ve önizleme benzetimle sınandı. Gerçek ücretli çağrı yapılmadı |
+| Sunuculu ek sayfa zamanlaması | Çalışıyor, doğrulandı | tests/scheduled_pages.mjs ve tests/page_settings.py |
+| Tek sonuçlu proje merkezi | Çalışıyor, doğrulandı | tests/dashboard.py, üç motor |

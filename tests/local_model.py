@@ -4,7 +4,8 @@ from playwright.sync_api import sync_playwright, expect
 from runtime import engine, site_root
 
 port = int(os.getenv('FORMA_MODEL_PORT','18417'))
-endpoint = f'http://127.0.0.1:{port}/v1/chat/completions'
+ollama = os.getenv('FORMA_TEST_OLLAMA')=='1'
+endpoint = 'http://localhost:11434/v1/chat/completions' if ollama else f'http://127.0.0.1:{port}/v1/chat/completions'
 with sync_playwright() as pw, site_root(http=True) as studio:
     driver, options = engine(pw)
     browser = driver.launch(**options)
@@ -21,8 +22,9 @@ with sync_playwright() as pw, site_root(http=True) as studio:
     page.get_by_role('button',name='Tarifle oluştur veya düzenle').click()
     panel = page.locator('#dialog')
     panel.locator('.assistant-settings summary').click()
-    panel.get_by_label('Sağlayıcı').select_option('compatible')
-    panel.get_by_label('Sohbet uç noktası').fill(endpoint)
+    panel.get_by_label('Sağlayıcı').select_option('ollama' if ollama else 'compatible')
+    if not ollama:
+        panel.get_by_label('Sohbet uç noktası').fill(endpoint)
     panel.get_by_label('Model kimliği').fill(os.getenv('FORMA_MODEL_NAME','forma-test'))
     panel.get_by_label('Model işlemi').select_option('seo')
     panel.get_by_label('Ne yapmak istiyorsun').fill('Gece gözlemi için arama başlığı ve açıklama hazırla.')

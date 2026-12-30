@@ -53,6 +53,14 @@ with sync_playwright() as pw,site_root() as origin:
     expect(dlg.locator('.brief-form > [role=status]')).to_contain_text('Günlük')
     assert p.evaluate('calls.length')==0
     fill('Günlük token sınırı','9000')
+    for action in ['logo','symbol','cover','write','translate']:
+        pick('Model işlemi',action)
+        fill('Ne yapmak istiyorsun','Logoyu koru, kapağı değiştirme, SEO hazırla')
+        click('Önizle')
+        expect(dlg.locator('.brief-form > [role=status]')).to_contain_text('korumalı')
+        assert not approvals and p.evaluate('calls.length')==0
+    pick('Model işlemi','write')
+    fill('Ne yapmak istiyorsun','Kısa bir kapak öner')
     preview()
     assert 'Sessiz kıyılar' in dlg.locator('iframe').get_attribute('srcdoc')
     preview()

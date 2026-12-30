@@ -1,5 +1,6 @@
 """Exercise the portable project center with real IndexedDB reloads and JSON files."""
 import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from runtime import engine, site_root
@@ -34,6 +35,12 @@ with sync_playwright() as pw, site_root() as origin:
         return json.loads(data.value.path().read_text())
 
     click("Projeler")
+    expect(cards).to_have_count(1)
+    assert cards.first.evaluate("card=>card.clientWidth>card.parentElement.clientWidth*.95")
+    assert cards.first.locator('.miniature').evaluate("el=>el.clientWidth>350")
+    if os.environ.get('FORMA_CAPTURE'):
+        p.locator('.miniature iframe').content_frame.locator('body').wait_for()
+        p.screenshot(path='/tmp/tek-proje.png')
     cards.first.locator("summary").click()
     expect(cards.first.get_by_text("Arşivle", exact=True)).to_be_disabled()
     cards.first.locator("summary").click()

@@ -51,3 +51,18 @@ test('Model yanıtında tek JSON etiketi desteklenir, ek komutlar ve güvensiz a
     assert.throws(()=>read(raw));
   }
 });
+test('Kapağı koruyarak SEO hazırlanır, yerleşim kilidi içerik kilidi sayılmaz',()=>{
+  const p=assistantBase(15,0),q=p.pages[0];
+  const plan=briefPlan('Kapağı koru, sinematik, mobil başlığı küçült, kısalt, SEO hazırla. Başlık: Başka');
+  const {project}=composeBrief(p,0,plan,{editing:true,place:'İzmir'});
+  for(const key of ['title','description','cta','tag','image','mobileImage'])assert.equal(project.pages[0][key]??'',q[key]??'');
+  assert.equal(project.layout,p.layout);
+  assert.equal(project.pages[0].blocks[0].copyStyle?.phone?.title,q.blocks[0].copyStyle?.phone?.title);
+  assert.ok(project.pages[0].seoTitle.includes('İzmir'));
+  q.blocks[0].locked=true;
+  const copy=composeBrief(p,0,briefPlan('Mobil başlığı küçült. Başlık: Yeni'),{editing:true}).project.pages[0];
+  assert.equal(copy.title,'Yeni');
+  assert.equal(copy.blocks[0].copyStyle?.phone?.title,q.blocks[0].copyStyle?.phone?.title);
+  assert.equal(briefPlan('Logoyu değiştirmek istiyorum').logo,true);
+  assert.equal(briefPlan('Logoyu hiç değiştirme').logo,false);
+});

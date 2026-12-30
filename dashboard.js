@@ -271,6 +271,7 @@ function projectsDialog(initialView){
       info.append(el('span',(ref?'Ekip sürümü v'+ref.rev:'Sekme kopyası')+(unsaved.has(i)?' · Kaydedilmedi':''),'small'));
     }
     if(i===state.active)info.prepend(el('span','Açık proje','dash-current'));
+    if(!m.archived&&!state.preferences.list)info.append(el('span','Projeyi aç →','dash-open'));
     open.append(info);
     if(m.archived){
       open.disabled=true;card.append(open,button('Arşivden çıkar',()=>archive(i,m),'wide'));
@@ -316,6 +317,7 @@ function projectsDialog(initialView){
     title.textContent=views[view][0];
     summary.textContent=matches.length+' proje · '+matches.reduce((n,{p})=>n+p.pages.length,0)+' sayfa';
     list.classList.toggle('dash-list',state.preferences.list);
+    list.classList.toggle('dash-single',!state.preferences.list&&matches.length===1&&!matches[0].m.archived);
     list.replaceChildren();
     if(!matches.length){
       const empty=el('div','','dash-empty');

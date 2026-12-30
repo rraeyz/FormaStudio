@@ -23,13 +23,15 @@ function assistantBase(sector,index){
 const briefBlocks={prices:/fiyat|paketler|tarife/,faq:/sik sorulan|sss\b|faq/,portfolio:/galeri|portfolyo/,team:/ekibim|ekip bolumu/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
 function briefPlan(text){
   const t=briefText(text);
+  const protectLogo=/\b(?:logo|favicon|monogram)\w*(?: ve (?:logo|favicon|monogram)\w*)?\s+(?:(?:aynen|hic|oldugu gibi) )?(?:koru|degistirme(?!k)|istemiyorum|ayni kalsin)/.test(t);
+  const protectCover=/\b(?:kapagi|kapak|kapagim|kapagimi)(?: (?:metnini|fotografini|gorselini|bolumunu))?\s+(?:aynen )?(?:koru|degistirme(?!k)|ayni kalsin)/.test(t);
   const style=[['cinema',/sinematik|sinema/],['luxury',/luks|premium/],['minimal',/sade|minimal/],['press',/editoryal/],['nature',/dogal/],['brutal',/brutalist/],['business',/kurumsal/]].find(([,re])=>re.test(t));
   const color=t.match(/#[a-f0-9]{6}\b/)?.[0]||[['#f5f4ef',/siyah beyaz/],['#153f33',/yesil/],['#a23527',/kirmizi/],['#244895',/mavi/],['#de7d39',/turuncu/]].find(([,re])=>re.test(t))?.[0];
   const layout=/sinematik|siyah beyaz|koyu (arka plan|tema)/.test(t)?'Sinema':/dergi duzeni/.test(t)?'Dergi':undefined;
   const sections=Object.keys(briefBlocks).filter(k=>briefBlocks[k].test(t));
   const title=text.match(/(?:başlık|başlığı)\s*[:=]\s*([^\n;]+)/iu)?.[1]?.trim();
-  return {smaller:/mobil|telefon/.test(t)&&/baslik|baslig/.test(t)&&/kucul/.test(t),wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,title,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
-    whatsapp:/whats ?app/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!/(logo|favicon|monogram).{0,15}(koru|degistirme(?!k)|istemiyorum)/.test(t),
+  return {protectLogo,protectCover,smaller:/mobil|telefon/.test(t)&&/baslik|baslig/.test(t)&&/kucul/.test(t),wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,title,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
+    whatsapp:/whats ?app/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!protectLogo,
     font:/klasik yazi|serif font/.test(t)?'serif':/modern yazi/.test(t)?'sans':undefined};
 }
 function composeBrief(source,index,plan,{name,place,phone,editing=false}){
@@ -56,15 +58,16 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
     changes.push('Düğün hikâyeleri');
   }
   if(name&&name!==p.brand){p.brand=name;changes.push('Marka adı');}
-  if(place&&q.tag!==place){q.tag=place;changes.push('Üst bilgi');}
+  const keepCover=editing&&plan.protectCover;
+  if(!keepCover&&place&&q.tag!==place){q.tag=place;changes.push('Üst bilgi');}
   const patch={};
-  for(const [key,value] of Object.entries({font:plan.font,color:plan.color,layout:!editing&&plan.wedding&&p.sector==='Fotoğrafçılık'?undefined:plan.layout,aesthetic:plan.style}))
+  for(const [key,value] of Object.entries({font:plan.font,color:plan.color,layout:keepCover||(!editing&&plan.wedding&&p.sector==='Fotoğrafçılık')?undefined:plan.layout,aesthetic:plan.style}))
     if(value&&p[key]!==value)patch[key]=value;
   const unlocked=generatedStyle(p,patch);
   Object.assign(p,unlocked);
   if(Object.keys(unlocked).length)changes.push('Görünüm');
-  if(plan.title&&plan.title!==q.title){q.title=plan.title;changes.push('Ana başlık');}
-  if(plan.smaller){
+  if(!keepCover&&plan.title&&plan.title!==q.title){q.title=plan.title;changes.push('Ana başlık');}
+  if(!keepCover&&plan.smaller){
     const intro=q.blocks.find(b=>b.kind==='intro');
     if(!intro.locked){
       intro.copyStyle??={};
@@ -73,7 +76,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
       changes.push('Mobil başlık boyutu');
     }
   }
-  if(plan.shorten){
+  if(!keepCover&&plan.shorten){
     const short=q.description.split(/(?<=[.!?])\s/)[0].split(' ').slice(0,14).join(' ');
     if(short!==q.description){q.description=short;changes.push('Kısa açıklama');}
   }
@@ -190,12 +193,13 @@ function briefDialog(editing){
     try{
       const plan=briefPlan(text),next=[];
       let cover;
+      if(photo.files[0]&&editing&&plan.protectCover)throw Error('Kapak korumalı. Fotoğrafı kaldır veya koruma isteğini değiştir.');
       if(photo.files[0]){
         try{cover=await compressPhoto(photo.files[0],1800);}
         catch{throw Error('Kapak okunamadı. En fazla 12 MB boyutunda bir görsel seç.');}
       }
       const source=editing?original:assistantBase(n,0);
-      const response=await provider.run(text,source.pages[editing?pageIndex:0]);
+      const response=await provider.run(text,source.pages[editing?pageIndex:0],{protectLogo:plan.protectLogo,protectCover:editing&&plan.protectCover});
       if(token!==version||!root.isConnected)return;
       if(response?.color)plan.color=response.color;
       if(response?.cover)cover=response.cover;

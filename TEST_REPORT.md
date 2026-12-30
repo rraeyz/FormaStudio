@@ -770,3 +770,9 @@ tests/providers.py Chromium, Firefox ve WebKit’te on benzetilmiş çağrı, g�
 - `tests/brief.py`, `tests/brand.py` ve `tests/providers.py` Chromium, Firefox ve WebKit ile geçti. Son testte sağlayıcı yanıtları benzetildi. SEO metnini değiştirme, uygulamadan önce projenin korunması, ek çağrı olmaması ve uygulanan alanlar doğrulandı.
 - [Masaüstü](docs/studio-yerlesim.jpg) ve [telefon genişliği](docs/studio-telefon.jpg) Chromium ekran görüntüleridir.
 - `tests/accessibility.py` ve axe-core ile 390 ve 1440 pikselde üç motorun her birinde 34 görünüm tarandı. 102 taramada otomatik ihlal bulunmadı. Renk karşıtlığı için elle inceleme gerektiren öğeler var. Tüm WCAG ölçütleri onaylanmadı.
+
+## Gerçek Ollama bağlantısı ve koruma ifadeleri
+
+- `node --test test.mjs tests/*.mjs` 503/503 geçti. Kapağın korunması, tasarım kilidi ile içerik farkı ve Türkçe talimatlar sınandı.
+- `FORMA_TEST_OLLAMA=1 python3 tests/local_model.py` Chromium, Firefox ve WebKit üzerinde Ollama 0.40.26 ve Qwen2.5 0.5B ile geçti. Sunucu 119 giriş tokenı, sırasıyla 127, 131 ve 131 çıkış tokenı bildirdi. Her motor iki önizlemede toplam bir HTTP POST yaptı. Test gerçek bir SEO bağlantısını ölçer. Diğer model işlemleri ve ücretli sağlayıcılar için aynı iddiada bulunulamaz.
+- `tests/providers.py` üç motorda beş çelişkili işlemi onay ve istek olmadan durdurdu. Kalan çağrılar benzetildi. `tests/dashboard.py` üç motorda tek sonuç, çoklu proje, liste, arşiv ve geri yükleme için geçti. [Tek proje görünümü](docs/proje-merkezi-tek.jpg).

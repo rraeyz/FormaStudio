@@ -963,3 +963,9 @@ SEO değiştiğinde arama önizlemesinde başlığı ve açıklamayı kontrol et
 Kendi bilgisayarında çalışan llama.cpp için **Model ve kullanım sınırları** altında **OpenAI uyumlu sunucu** seç. Örneğin sunucu 18417 bağlantı noktasında dinliyorsa sohbet uç noktası `http://127.0.0.1:18417/v1/chat/completions` olur. Sunucudaki model adını gir. İsteği onaylamadan önce adresi ve metni incele. Yerel sunucuya en fazla iki dakika tanınır. Tarayıcı bağlantıyı engellerse sunucunun yalnız kullandığın Studio adresine izin verdiğini kontrol et.
 
 **Arama metnini düzenle** bölümünde başlığı ve açıklamayı değiştirebilirsin. Bu düzenleme ek model çağrısı yapmaz. Düzenleme seçtiğin tasarıma aittir. Yeni bir tarifle önizleme oluşturduğunda önceki taslak değişir.
+
+## Tarif sırasında koruma
+
+Açık sayfayı düzenlerken “Kapağı koru, SEO hazırla” yazarsan asistan kapak metnini, üst bilgisini, fotoğrafını ve yerleşimini korur. Renk ve yazı tipi gibi site genelindeki tercihler ayrı yönetilir. “Logoyu koru” ifadesi logo ve favicon üretimini durdurur. İfadeler o tarif için geçerlidir. Çelişen model işlemi seçtiğinde istek gönderilmez. SEO için **SEO metinleri** işlemini seç.
+
+Proje merkezi geniş ekranda tek etkin sonuç kaldığında sitenin önizlemesini büyütür. Arama ve filtreler de bu görünümü kullanır. Liste tercihi ve arşiv görünümü korunur.

@@ -700,3 +700,9 @@ service.js içinde yayın anını SQLite sayfa kaydında sakladım. Aynı görü
 editor.js ve studio.css içindeki gezinme ve tema değişiklikleri bağımsız site çıktılarından ayrı tutuldu. providers.js yalnız tek nesne ve izin verilen alanları kabul ediyor. assistant.js içinde SEO düzeltmesi seçili taslağa uygulanıyor. tests/local_model.py ile llama.cpp yerel sunucusu sınandı ve kapatıldı. Ağırlıklar dağıtılmadı. KURULUM.md tekrar adımlarını içeriyor. tests/brief.mjs, tests/providers.py ve tests/accessibility.py genişletildi. 502 Node testi, üç motorda 102 erişilebilirlik taraması ve ZIP bütünlüğü geçti. Komutlar ve modelin Türkçe sınırlaması TEST_REPORT.md içinde.
 
 Sıradaki adım kilitli bölümlerde tarif ile gelen içerik ve görsel değişikliklerini ayrı ayrı sınamak. Ollama ve uzak API bağlantıları benzetimle sınandı. Gerçek cihaz, ekran okuyucu ve sağlayıcı kabulü açık.
+
+## Ollama, kapak koruma ve proje merkezi
+
+assistant.js ve providers.js koruma talimatını ağ isteğinden önce kontrol ediyor. dashboard.js ve studio.css geniş ekranda tek etkin sonucu ayrı gösteriyor. tests/brief.mjs, tests/providers.py, tests/dashboard.py ve tests/local_model.py genişletildi. Node 503/503, üç motorda proje merkezi, benzetimli sağlayıcı ve yerel Ollama SEO testi başarılı. Gerçek Ollama sunucusu yalnız geri döngüye bağlandı ve ardından kapatıldı. Yeniden deneme KURULUM.md içinde. Taşınabilir dosya ve AVIF arşivi oluşturuldu, ZIP doğrulandı.
+
+Sonraki kontrol GitHub Actions sonuçları ve kalan elle denetlenmesi gereken renk karşıtlıkları. Uzak model hesabı ve fiziksel cihaz doğrulamaları açık. Önceki oturumda benzetimle sınırlı olan Ollama SEO akışı artık gerçek modelle sınandı.

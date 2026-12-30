@@ -452,3 +452,9 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Editörün iki temasını, yeni proje düğmesini ve tarifle düzenlemeyi güncelle.
 - [x] Gerçek yerel modele bağlan, SEO sonucunu önizle ve önbelleği doğrula.
 - [x] Başlığı ve açıklamayı yeni model çağrısı yapmadan düzelt.
+
+## Asistan ve proje merkezi
+
+- [x] Yerel Ollama servisini Qwen ile tarayıcıdan doğrula.
+- [x] Korumalı tariflerle çelişen beş model işlemini istekten önce engelle.
+- [x] Tek proje kaldığında geniş önizleme göster.

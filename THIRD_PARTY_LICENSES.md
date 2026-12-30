@@ -151,3 +151,5 @@ GitHub üzerindeki anthropics/skills frontend-design (Apache-2.0), pbakaus/impec
 ## Yerel model deneyi
 
 [llama.cpp b13837](https://github.com/ggml-org/llama.cpp/blob/b13837/LICENSE) (MIT) ve [Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (Apache-2.0, Q4_K_M) yalnız yerel bağlantı testinde kullanıldı. Çalıştırıcı ve model ağırlıkları proje veya teslim paketlerine eklenmedi.
+
+[Ollama v0.40.26](https://github.com/ollama/ollama/blob/v0.40.26/LICENSE) (MIT) yerel bağlantı sınamasında kullanıldı. Dağıtıma dahil edilmedi.
