@@ -458,3 +458,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Yerel Ollama servisini Qwen ile tarayıcıdan doğrula.
 - [x] Korumalı tariflerle çelişen beş model işlemini istekten önce engelle.
 - [x] Tek proje kaldığında geniş önizleme göster.
+
+- [x] Tarayıcı matrisine iki tema ve 11 genişlikte Studio yerleşim kontrolü ekle.
+- [x] GitHub Actions adımlarının Node 20 kullanımını kaldır.

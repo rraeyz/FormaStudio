@@ -776,3 +776,9 @@ tests/providers.py Chromium, Firefox ve WebKit’te on benzetilmiş çağrı, g�
 - `node --test test.mjs tests/*.mjs` 503/503 geçti. Kapağın korunması, tasarım kilidi ile içerik farkı ve Türkçe talimatlar sınandı.
 - `FORMA_TEST_OLLAMA=1 python3 tests/local_model.py` Chromium, Firefox ve WebKit üzerinde Ollama 0.40.26 ve Qwen2.5 0.5B ile geçti. Sunucu 119 giriş tokenı, sırasıyla 127, 131 ve 131 çıkış tokenı bildirdi. Her motor iki önizlemede toplam bir HTTP POST yaptı. Test gerçek bir SEO bağlantısını ölçer. Diğer model işlemleri ve ücretli sağlayıcılar için aynı iddiada bulunulamaz.
 - `tests/providers.py` üç motorda beş çelişkili işlemi onay ve istek olmadan durdurdu. Kalan çağrılar benzetildi. `tests/dashboard.py` üç motorda tek sonuç, çoklu proje, liste, arşiv ve geri yükleme için geçti. [Tek proje görünümü](docs/proje-merkezi-tek.jpg).
+
+## Tema karşıtlığı ve 11 genişlik
+
+Chromium’da son yapı açılarak iki temada ayar panelinin 25 başlık, etiket ve paragrafı için hesaplanan ön plan ve düz zemin renkleri incelendi. En düşük karşıtlık açık temada 6,11:1 ve koyu temada 9,55:1 oldu. Emlak örneğinin 1440 piksel genişliğindeki beş üst menü bağlantısında oran 17,50:1 çıktı. axe-core bu alanlarda örtüşen öğeler bildirmişti. Ölçümler tüm sayfalarda, tüm etkileşim durumlarında veya fiziksel cihazda uygunluk belgesi sayılmaz.
+
+`tests/studio_widths.py` iki temada editör, tek sonuçlu proje merkezi ve açık SEO düzenleyicisini ölçer. Genişlikler 320, 360, 390, 430, 768, 820, 851, 1024, 1280, 1440 ve 1920 piksel. Chromium, Firefox ve WebKit ile 198 durumda bir pikselden fazla yatay taşma görülmedi. İç ayraçlar kenar boşluğuna uzandığı için ayarlarda dış kaydırma alanı ölçüldü.

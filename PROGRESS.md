@@ -706,3 +706,7 @@ Sıradaki adım kilitli bölümlerde tarif ile gelen içerik ve görsel değişi
 assistant.js ve providers.js koruma talimatını ağ isteğinden önce kontrol ediyor. dashboard.js ve studio.css geniş ekranda tek etkin sonucu ayrı gösteriyor. tests/brief.mjs, tests/providers.py, tests/dashboard.py ve tests/local_model.py genişletildi. Node 503/503, üç motorda proje merkezi, benzetimli sağlayıcı ve yerel Ollama SEO testi başarılı. Gerçek Ollama sunucusu yalnız geri döngüye bağlandı ve ardından kapatıldı. Yeniden deneme KURULUM.md içinde. Taşınabilir dosya ve AVIF arşivi oluşturuldu, ZIP doğrulandı.
 
 Sonraki kontrol GitHub Actions sonuçları ve kalan elle denetlenmesi gereken renk karşıtlıkları. Uzak model hesabı ve fiziksel cihaz doğrulamaları açık. Önceki oturumda benzetimle sınırlı olan Ollama SEO akışı artık gerçek modelle sınandı.
+
+## Studio genişlik matrisi ve iş akışı
+
+tests/studio_widths.py ile üç tarayıcıda 198 görünüm karşılaştırıldı. Renk karşıtlığı ölçümleri TEST_REPORT.md içinde. .github/workflows/test.yml içinde checkout, setup-node ve upload-artifact eylemlerinin v6 kaynakları sabit commit kimlikleriyle seçildi. GitHub denetiminde son gönderimin dört işini ve çalışma zamanı uyarılarını kontrol et. Sonraki fiziksel kabul adımları CIHAZ_KONTROLU.md içinde.

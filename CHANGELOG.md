@@ -514,3 +514,7 @@ Proje oluşturma eylemi Site bilgileri başlığına taşındı. Açık ve koyu 
 ## Tarif sırasında koruma ve tek proje görünümü
 
 Logo veya kapağı koruma talimatıyla çelişen model işlemleri onay ve ağ isteğinden önce durur. Proje merkezinde geniş ekranda tek etkin sonuç için daha büyük önizleme ve açık bir proje bağlantısı bulunur. Liste, arşiv ve çoklu sonuç düzenleri ayrı tutulur.
+
+## Sürekli doğrulama
+
+GitHub iş akışındaki kaynak indirme, Node kurulumu ve dosya yükleme adımları Node 24 kullanan sabit sürümlere taşındı. Üç tarayıcıda editör genişliği denetimi eklendi.
