@@ -28,8 +28,8 @@ function briefPlan(text){
   const layout=/sinematik|siyah beyaz|koyu (arka plan|tema)/.test(t)?'Sinema':/dergi duzeni/.test(t)?'Dergi':undefined;
   const sections=Object.keys(briefBlocks).filter(k=>briefBlocks[k].test(t));
   const title=text.match(/(?:başlık|başlığı)\s*[:=]\s*([^\n;]+)/iu)?.[1]?.trim();
-  return {wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,title,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
-    whatsapp:/whats ?app/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t),
+  return {smaller:/mobil|telefon/.test(t)&&/baslik|baslig/.test(t)&&/kucul/.test(t),wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,title,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
+    whatsapp:/whats ?app/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!/(logo|favicon|monogram).{0,15}(koru|degistirme(?!k)|istemiyorum)/.test(t),
     font:/klasik yazi|serif font/.test(t)?'serif':/modern yazi/.test(t)?'sans':undefined};
 }
 function composeBrief(source,index,plan,{name,place,phone,editing=false}){
@@ -62,6 +62,15 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   Object.assign(p,unlocked);
   if(Object.keys(unlocked).length)changes.push('Görünüm');
   if(plan.title&&plan.title!==q.title){q.title=plan.title;changes.push('Ana başlık');}
+  if(plan.smaller){
+    const intro=q.blocks.find(b=>b.kind==='intro');
+    if(!intro.locked){
+      intro.copyStyle??={};
+      const phone=intro.copyStyle.phone??={};
+      phone.title=Math.max(12,(phone.title||intro.copyStyle.base?.title||40)-6);
+      changes.push('Mobil başlık boyutu');
+    }
+  }
   if(plan.shorten){
     const short=q.description.split(/(?<=[.!?])\s/)[0].split(' ').slice(0,14).join(' ');
     if(short!==q.description){q.description=short;changes.push('Kısa açıklama');}
@@ -96,7 +105,7 @@ async function briefMark(p,symbol){
   p.mark=d;
 }
 function briefDialog(editing){
-  const original=current(),pageIndex=page;
+  const original=current(),pageIndex=page,provider=assistantPanel();
   const root=el('div','','brief-room'),form=el('div','','brief-form'),desk=el('div','','brief-desk');
   const info=el('p'),result=el('div'),options=el('div','','group'),summary=el('p');
   const mode=select('İşlem',editing?'edit':'new',{new:'Yeni proje',edit:'Açık sayfayı düzenle'},v=>{
@@ -133,7 +142,7 @@ function briefDialog(editing){
     if(innerWidth<=760)desk.scrollIntoView({block:'start'});
   }
   function clear(){
-    version++;drafts=[];result.replaceChildren();options.replaceChildren();confirm.hidden=true;
+    provider.cancel();version++;drafts=[];result.replaceChildren();options.replaceChildren();confirm.hidden=true;
     info.textContent='';summary.textContent='';status.textContent='';
     const help=el('div','','brief-help');
     help.append(el('h3',editing?'Hangi bölüm değişsin?':'Bir fikirle başla.'),
@@ -158,7 +167,7 @@ function briefDialog(editing){
     if(!text){status.textContent='İstediğin değişikliği veya siteyi anlat.';request.focus();return;}
     if(!label){status.textContent='Markanın adı ne?';input(name).focus();return;}
     if(!editing&&n===undefined){status.textContent='Hangi sektör için tasarlayalım?';sector.querySelector('select').focus();return;}
-    status.textContent='Önizleme hazırlanıyor…';
+    run.disabled=true;status.textContent='Önizleme hazırlanıyor…';
     try{
       const plan=briefPlan(text),next=[];
       let cover;
@@ -166,6 +175,11 @@ function briefDialog(editing){
         try{cover=await compressPhoto(photo.files[0],1800);}
         catch{throw Error('Kapak okunamadı. En fazla 12 MB boyutunda bir görsel seç.');}
       }
+      const source=editing?original:assistantBase(n,0);
+      const response=await provider.run(text,source.pages[editing?pageIndex:0]);
+      if(token!==version||!root.isConnected)return;
+      if(response?.color)plan.color=response.color;
+      if(response?.cover)cover=response.cover;
       for(let i=0;i<(editing?1:3);i++){
         const draft=composeBrief(editing?original:assistantBase(n,i),editing?pageIndex:0,plan,
           {name:label,place:city,phone:input(phone).value.trim(),editing});
@@ -173,8 +187,18 @@ function briefDialog(editing){
           Object.assign(draft.project.pages[editing?pageIndex:0],{image:cover,mobileImage:'',alt:''});
           draft.changes.push('Kapak fotoğrafı');
         }
-        if(plan.logo){
-          await briefMark(draft.project,editing?0:[0,2,9][i]);
+        if(response){
+          const q=draft.project.pages[editing?pageIndex:0];
+          for(const key of ['title','description','cta','seoTitle','seoDescription']){
+            if(response[key]){q[key]=response[key];draft.changes.push(({title:'Başlık',description:'Açıklama',cta:'Düğme',seoTitle:'SEO başlığı',seoDescription:'SEO açıklaması'})[key]);}
+          }
+        }
+        if(response?.logo){
+          draft.project.logo=draft.project.favicon=response.logo;
+          delete draft.project.mark;
+          draft.changes.push('Logo görseli ve favicon');
+        }else if(plan.logo||response?.symbol!==undefined){
+          await briefMark(draft.project,response?.symbol??(editing?0:[0,2,9][i]));
           draft.changes.push('Logo ve favicon');
         }
         if(version!==token||!root.isConnected)return;
@@ -185,13 +209,19 @@ function briefDialog(editing){
       if(!editing)next.forEach((draft,i)=>options.append(button('Tasarım '+(i+1),()=>show(i))));
       status.textContent=editing?'Yalnızca listelenen değişiklikler uygulanır.':'Örnek içerikleri yayınlamadan önce doğrula.';
       show(0);
-    }catch(error){status.textContent=error.message;confirm.hidden=true;}
+    }catch(error){if(token===version){status.textContent=error.message;confirm.hidden=true;}}
+    finally{run.disabled=false;}
   }
   const run=button('Önizle',prepare,'wide primary');
-  form.append(mode,caption,name,sector,place,phone,photoBox,run,status);
+  form.append(mode,caption,name,sector,place,phone,photoBox,provider.panel,run,status);
   form.addEventListener('input',clear);
   desk.append(options,result,summary,info,confirm);
   root.append(form,desk);
   setMode();
+  $('dialog').addEventListener('close',()=>{
+    version++;provider.cancel();
+    provider.panel.replaceChildren();
+    root.remove();
+  },{once:true});
   showDialog('Forma Asistan',root);
 }

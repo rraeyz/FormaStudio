@@ -750,3 +750,7 @@ Seri Node taraması 496/496 geçti.
 ## Tarifle site oluşturma
 
 node --test tests/brief.mjs iki test geçti. tests/brief.py ve tests/brand.py üç motorda geçti. Tarif değişince eski önizleme geçersiz oluyor. Dokuz genişlikte taşma görülmedi. [Tarif önizlemesi](docs/forma-asistan.png).
+
+## İsteğe bağlı model sağlayıcıları
+
+tests/providers.py Chromium, Firefox ve WebKit’te on benzetilmiş çağrı, günlük sınır, önbellek, girdi gizliliği, çeviri, SEO, görsel fiyatı ve iki görüntü türüyle geçti. tests/brief.py üç motorda geçti. OpenRouter belgeleri ve herkese açık model fiyat kaydı okundu. Gerçek görsel veya dil modeli çağrısı yapılmadı. Ücret ve sağlayıcı uyumluluğu canlı olarak sınanmadı.

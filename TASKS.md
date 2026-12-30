@@ -434,3 +434,7 @@ Logo ve favicon stüdyosu tamamlandı. Yeni hedefler MASTER_PLAN.md son bölüm�
 ## Tarifle site oluşturma
 
 Yerel tarif, tasarım seçimi ve paylaşım görseli eklendi. Sırada isteğe bağlı sağlayıcılar var.
+
+## İsteğe bağlı model sağlayıcıları
+
+Harici hizmet kullanmadan sağlayıcı testleri tamamlandı. Gerçek model doğrulaması ve görsel kalite çalışması ayrı izleniyor.

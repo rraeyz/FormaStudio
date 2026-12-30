@@ -513,3 +513,7 @@ brand.js yalnız Studio içinde çalışır. Modelde isteğe bağlı mark alanı
 ## Tarifle site oluşturma
 
 assistant.js yalnızca editörde yüklenir. Tarifin tamamı kaydedilmez. composeBrief kopya üzerinde çalışır ve verifyProject ile doğrular. Yeni proje ekleme ve mevcut projede tek değişiklik farklı akışlardır.
+
+## İsteğe bağlı model sağlayıcıları
+
+providers.js yalnız Studio’da bulunur. Anahtar form alanında, en fazla beş yanıt pencere belleğindedir. Farklı sağlayıcı ve özel adresler arasında anahtar taşınmaz. Kimlik bilgisi içeren URL, uzak HTTP, yönlendirme ve çerez gönderimi engellenir. Sonuçlar görev bazında izinli alanlarla sınırlıdır. Model betiği çalıştırılmaz. Günlük tahmini kullanım yerel depolamada UTC ile sayılır.

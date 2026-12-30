@@ -27,3 +27,9 @@ test('Sektör seçimi, telefon doğrulama, kilit ve kaynak proje korunur',()=>{
   assert.equal(project.layout,p.layout);
   assert.deepEqual(copy,p);
 });
+test('Telefon başlığı düzenlenirken logo korunur',()=>{
+  const p=assistantBase(15,0),plan=briefPlan('Mobilde başlığı küçült, logoyu koru');
+  assert.equal(plan.logo,false);
+  const {project}=composeBrief(p,0,plan,{editing:true});
+  assert.equal(project.pages[0].blocks[0].copyStyle.phone.title,34);
+});

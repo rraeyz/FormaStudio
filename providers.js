@@ -1,0 +1,186 @@
+// İstekler yalnız açık asistan penceresinden başlatılır. Uzak HTML veya kod yürütülmez.
+const assistantServices={
+  local:['Yerel kurallar','',''],
+  ollama:['Ollama','http://localhost:11434/v1/chat/completions','llama3.2'],
+  router:['OpenRouter','https://openrouter.ai/api/v1/chat/completions',''],
+  openai:['OpenAI','https://api.openai.com/v1/chat/completions',''],
+  gemini:['Gemini','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',''],
+  compatible:['OpenAI uyumlu sunucu','','']
+};
+function assistantUrl(provider,input,image){
+  if(image&&provider!=='router')throw Error('Görsel için OpenRouter seç.');
+  if(image)return 'https://openrouter.ai/api/v1/images';
+  if(provider!=='compatible')return assistantServices[provider][1];
+  let u;
+  try{u=new URL(input);}catch{throw Error('Tam sohbet uç noktasını yaz.');}
+  if(u.username||u.password||u.search||u.hash||u.protocol!=='https:'&&
+    !(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('HTTPS veya yerel sunucu adresi gerekli.');
+  return u.href;
+}
+function assistantResult(raw){
+  let data;
+  try{data=JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g,''));}
+  catch{throw Error('Model geçerli bir JSON yanıtı vermedi.');}
+  const result={};
+  for(const [key,max] of Object.entries({title:120,description:480,cta:64,seoTitle:65,seoDescription:160})){
+    const s=data?.[key];
+    if(typeof s==='string'&&s.trim()&&!/[<>\u0000-\u001f]/.test(s)&&!/(https?:|javascript:|data:)/i.test(s))
+      result[key]=s.trim().slice(0,max);
+  }
+  if(typeof data?.color==='string'&&validColor(data.color))result.color=data.color;
+  if(Number.isInteger(data?.symbol)&&data.symbol>=0&&data.symbol<12)result.symbol=data.symbol;
+  if(!Object.keys(result).length)throw Error('Yanıtta uygulanabilecek güvenli alan bulunamadı.');
+  return result;
+}
+async function reserveBrief(amount,limit){
+  const reserve=()=>{
+    const day=new Date().toISOString().slice(0,10);
+    const key='forma.assistant.usage.v1';
+    let entry;
+    try{entry=JSON.parse(localStorage.getItem(key)||'null');}
+    catch{throw Error('Günlük bütçe okunamadı. İstek gönderilmedi.');}
+    const used=entry?.day===day?entry.used:0;
+    if(!Number.isSafeInteger(used)||used<0||used+amount>limit)throw Error('Günlük token sınırı aşılıyor. İstek gönderilmedi.');
+    try{localStorage.setItem(key,JSON.stringify({day,used:used+amount}));}
+    catch{throw Error('Bütçe kaydedilemedi. İstek gönderilmedi.');}
+  };
+  if(navigator.locks?.request)await navigator.locks.request('forma-assistant-budget',reserve);
+  else reserve();
+}
+function assistantPanel(){
+  const panel=el('details','','assistant-settings');
+  panel.append(el('summary','Model ve kullanım sınırları'));
+  if(teamEnabled){
+    panel.append(el('p','Ekip ortamında yalnızca yerel kurallar kullanılır. Harici modellere taşınabilir Studio üzerinden bağlanabilirsin.'));
+    return {panel,run:async()=>null,cancel(){}};
+  }
+  const cache=new Map();
+  let pending;
+  const cancel=()=>{pending?.abort();pending=null;};
+  const provider=select('Sağlayıcı','local',Object.fromEntries(Object.entries(assistantServices).map(([id,[name]])=>[id,name])),()=>reset());
+  const box=el('div'),mode=select('Model işlemi','write',{write:'Kapak metni ve SEO',translate:'Kapak metnini çevir',seo:'SEO metinleri',symbol:'Ekonomik logo önerisi',logo:'Logo görseli üret',cover:'Kapak görseli üret'},()=>adapt());
+  const model=field('Model kimliği','',()=>{}),address=field('Sohbet uç noktası','',()=>{},'url');
+  const secret=field('API anahtarı','',()=>{},'password'),lang=field('Hedef dil','İngilizce',()=>{});
+  const amount=field('Yanıt token sınırı',240,()=>{},'number'),daily=field('Günlük token sınırı',5000,()=>{},'number');
+  const price=field('Tahmini görsel bedeli (USD)','',()=>{},'number');
+  const control=node=>node.querySelector('input,select'),value=node=>control(node).value.trim();
+  control(secret).autocomplete='off';control(secret).spellcheck=false;
+  control(price).step='0.001';control(price).min='0';
+  const notice=el('p'),usage=el('p');usage.setAttribute('role','status');
+  const lookup=button('OpenRouter fiyatını kontrol et',async()=>{
+    const name=value(model);
+    if(!/^[a-z0-9_-]+\/[a-z0-9][a-z0-9_.:-]*$/i.test(name)){
+      usage.textContent='Model kimliğini sağlayıcı/model biçiminde yaz.';return;
+    }
+    lookup.disabled=true;
+    try{
+      const res=await fetch('https://openrouter.ai/api/v1/images/models/'+name+'/endpoints',
+        {credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      if(!res.ok)throw Error();
+      const data=await res.json();
+      if(data.id!==name||!data.endpoints?.length)throw Error();
+      const prices=data.endpoints.map(({pricing})=>{
+        const unit=pricing.find(line=>line.billable==='output_image'&&line.unit==='image');
+        if(!Number.isFinite(unit?.cost_usd)||unit.cost_usd<0||pricing.some(x=>x!==unit&&x.cost_usd!==0))throw Error();
+        return unit.cost_usd;
+      });
+      if(value(model)!==name||value(provider)!=='router')return;
+      control(price).value=Math.max(...prices);
+      usage.textContent='Yayımlanan görsel birim fiyatı '+Math.min(...prices)+'–'+Math.max(...prices)+' USD. Yüksek tutar seçildi.';
+    }catch{usage.textContent='Sabit birim fiyat alınamadı. Modelin ücretini kontrol edip tahmini tutarı yaz.';}
+    finally{lookup.disabled=false;}
+  },'wide');
+  control(model).addEventListener('input',()=>{control(price).value='';usage.textContent='';});
+  box.append(mode,model,address,secret,lang,amount,daily,lookup,price,notice,usage);
+  panel.append(provider,box);
+  function adapt(){
+    const image=['logo','cover'].includes(value(mode));
+    lang.hidden=value(mode)!=='translate';
+    amount.hidden=daily.hidden=image;price.hidden=lookup.hidden=!image;
+    notice.textContent=image?'Ücretli olabilir. Sağlayıcının model sayfasındaki tek görsel tahminini gir. Token sınırı görsel ücretini kapsamaz.':
+      'Anahtar yalnız bu pencerede tutulur. Tarife kişisel veri yazma. Bütçe bu tarayıcıda UTC gününe göre tahmini olarak izlenir.';
+  }
+  function reset(){
+    cancel();cache.clear();
+    const id=value(provider);
+    box.hidden=id==='local';address.hidden=id!=='compatible';secret.hidden=id==='ollama';
+    control(model).value=assistantServices[id][2];control(secret).value='';
+    control(mode).value='write';control(price).value='';
+    for(const option of control(mode).options)if(['logo','cover'].includes(option.value))option.disabled=id!=='router';
+    adapt();usage.textContent='';
+  }
+  reset();
+  for(const node of [address,secret])control(node).addEventListener('input',()=>{
+    if(node===address)control(secret).value='';
+    cache.clear();
+  });
+  async function run(text,page){
+    const id=value(provider);
+    if(id==='local')return null;
+    const task=value(mode),image=['logo','cover'].includes(task);
+    const endpoint=assistantUrl(id,value(address),image);
+    const chosen=value(model),key=value(secret);
+    if(!/^[a-z0-9._:/@-]{1,150}$/i.test(chosen))throw Error('Geçerli model kimliğini gir.');
+    if(!key&&!['ollama','compatible'].includes(id))throw Error('API anahtarını gir.');
+    if(task==='translate'&&!value(lang))throw Error('Hedef dili yaz.');
+    const copy=['title','description','cta'].map(k=>page[k]).join('\n');
+    const prompt={
+      write:'Türkçe özgün kısa kapak. JSON: title,description,cta,seoTitle,seoDescription. İddia veya sayı uydurma.',
+      seo:'Türkçe SEO JSON: seoTitle (65),seoDescription (160).',
+      translate:'JSON: title,description,cta. Hedef dil '+value(lang)+'. Çevir.',
+      symbol:'JSON: color (#rrggbb),symbol (0-11). '+markNames.slice(0,12).join(','),
+      logo:'Özgün kare logo simgesi. Yazı yok. Düz zemin.',
+      cover:'Yatay web sitesi kapak görseli. Yazı yok.'
+    }[task]+'\n'+text+(['translate','seo'].includes(task)?'\n'+copy:'');
+    const max=Number(value(amount)),limit=Number(value(daily));
+    if(!image&&(!Number.isInteger(max)||max<64||max>1024||!Number.isSafeInteger(limit)||limit<1))
+      throw Error('Yanıt için 64–1024 token, gün için pozitif tam sayı gir.');
+    const size=utf8.encode(prompt).length;
+    if(size>6000)throw Error('Metin çok uzun. Tarifi veya çevrilecek kapak metnini kısalt.');
+    const estimate=size+64+max;
+    const body=image?{model:chosen,prompt,n:1,response_format:'b64_json'}:
+      {model:chosen,messages:[{role:'user',content:prompt}],...(id==='openai'?{max_completion_tokens:max}:{max_tokens:max})};
+    const fingerprint=endpoint+JSON.stringify(body);
+    if(cache.has(fingerprint)){usage.textContent='Bu penceredeki hazır yanıt kullanıldı.';return cache.get(fingerprint);}
+    if(image&&(!value(price)||!Number.isFinite(Number(value(price)))||Number(value(price))<0))
+      throw Error('Modelin görsel başına tahmini ücretini gir.');
+    if(!image&&estimate>limit)throw Error('Günlük token sınırı aşılıyor. İstek gönderilmedi.');
+    const cost=image?'Tahmini tutar '+value(price)+' USD. Gerçek bedel farklı olabilir.':'Günlük bütçeden ayrılacak tahmini üst pay '+estimate+' token.';
+    if(!confirm([endpoint,chosen,cost,'Gönderilecek metin',prompt,'Bu isteği gönder?'].join('\n\n')))throw Error('İstek iptal edildi.');
+    cancel();
+    const token=new AbortController();pending=token;
+    const timer=setTimeout(()=>token.abort(),image?150000:45000);
+    try{
+      if(!image)await reserveBrief(estimate,limit);
+      const headers={'Content-Type':'application/json'};
+      if(key)headers.Authorization='Bearer '+key;
+      const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(body),signal:token.signal,
+        credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
+      if(!response.ok)throw Error('Sağlayıcı isteği reddetti ('+response.status+').');
+      const data=await response.json();
+      let out;
+      if(image){
+        const encoded=data.data?.[0]?.b64_json;
+        if(typeof encoded!=='string'||encoded.length>16000000||!/^([a-z0-9+/]+={0,2})$/i.test(encoded))throw Error('Geçerli görsel alınamadı.');
+        const blob=new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],{type:'image/png'});
+        const bitmap=await createImageBitmap(blob);
+        try{out={[task]:scaledPhoto(bitmap,task==='cover'?1800:512)};}finally{bitmap.close();}
+      }else{
+        const result=assistantResult(data.choices?.[0]?.message?.content);
+        const allowed={write:['title','description','cta','seoTitle','seoDescription'],seo:['seoTitle','seoDescription'],translate:['title','description','cta'],symbol:['symbol','color']}[task];
+        out=Object.fromEntries(Object.entries(result).filter(([k])=>allowed.includes(k)));
+        if(!Object.keys(out).length)throw Error('Model seçilen işleme uygun yanıt vermedi.');
+      }
+      if(token.signal.aborted)throw Error('İstek iptal edildi.');
+      if(cache.size>=5)cache.delete(cache.keys().next().value);
+      cache.set(fingerprint,out);
+      usage.textContent=Number.isInteger(data.usage?.total_tokens)?'Sağlayıcı ölçümü · '+data.usage.total_tokens+' token':'Yanıt alındı.';
+      return out;
+    }catch(error){
+      if(token.signal.aborted)throw Error('İstek durduruldu veya zaman aşımına uğradı.');
+      if(error instanceof TypeError||error instanceof SyntaxError)throw Error('Bağlantı veya yanıt biçimi kontrol edilemedi. Sunucu ve CORS ayarlarını incele.');
+      throw error;
+    }finally{clearTimeout(timer);if(pending===token)pending=null;}
+  }
+  return {panel,run,cancel};
+}

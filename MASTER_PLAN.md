@@ -190,7 +190,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 - [x] Yerel simge motoru, çizim, ayrı favicon, marka ZIP ve PDF, yedek ve çıktılar.
 - [x] GitHub tasarım araştırması ve iki Türkçe proje becerisi.
-- [ ] Doğal dille yerel oluşturma, eksik bilgileri sorma, üç önizleme, düzenleme, marka ve sosyal paylaşım görseli.
-- [ ] İsteğe bağlı Ollama, OpenRouter, OpenAI, Gemini ve uyumlu hizmetler. Bütçe, önbellek ve veri denetimi.
-- [ ] Metin, çeviri, SEO, logo talimatı ve kullanıcı onaylı isteğe bağlı görsel üretimi.
+- [x] Doğal dille yerel oluşturma, eksik bilgileri sorma, üç önizleme, düzenleme, marka ve sosyal paylaşım görseli.
+- [x] İsteğe bağlı Ollama, OpenRouter, OpenAI, Gemini ve uyumlu hizmetler. Bütçe, önbellek ve veri denetimi.
+- [x] Metin, çeviri, SEO, logo talimatı ve kullanıcı onaylı isteğe bağlı görsel üretimi.
 - [ ] Şablon, editör ve panel görsel iyileştirmeleri ve ilk 22 bölümün kapsam karşılaştırması.
+- [ ] Sağlayıcıların gerçek modelleri ile ayrı doğrulama. Ücretli çağrı yapılmadı. Yerel ve benzetilmiş testler TEST_REPORT.md içinde.

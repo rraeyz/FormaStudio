@@ -28,6 +28,7 @@ jobs:
       - run: python tests/inline.py
       - run: python tests/brand.py
       - run: python tests/brief.py
+      - run: python tests/providers.py
       - run: python tests/context.py
       - run: python tests/measures.py
       - run: python tests/inspector.py
@@ -134,6 +135,7 @@ jobs:
       - run: python tests/inline.py
       - run: python tests/brand.py
       - run: python tests/brief.py
+      - run: python tests/providers.py
       - run: python tests/layers.py
       - run: python tests/touch_recovery.py
       - run: python tests/local_conflict.py

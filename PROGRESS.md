@@ -682,3 +682,7 @@ brand.js, model.js, engine.js, export.js, service.js, index.html, editor.js, stu
 ## Tarifle site oluşturma
 
 assistant.js, brand.js, index.html, editor.js, studio.css, tests/brief.mjs, tests/brief.py ve tests/brand.py güncellendi. Üç motor yerel akışı geçti. Tariften düğün fotoğrafçılığı seçildiğinde ilgisiz yemek örneklerinin gelmesi düzeltildi. Sonraki adım sağlayıcı arayüzü ve taklit uç noktalarla bütçe denetimi.
+
+## İsteğe bağlı model sağlayıcıları
+
+providers.js, assistant.js, index.html, studio.css, tests/providers.py ve tests/brief.mjs güncellendi. Üç tarayıcı benzetilmiş sağlayıcı akışını geçti. 58928b4 için dört GitHub işi geçti. Sonraki adım farklı sektörlerde gerçek ekran görüntülerinden tipografi, içerik ve bölüm düzeni iyileştirmeleri. Harici model ve fiziksel cihaz doğrulaması açık.

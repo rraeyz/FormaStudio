@@ -1,0 +1,100 @@
+"""Dış ağ ve ücret kullanmadan sağlayıcı isteklerini doğrula."""
+import os
+from playwright.sync_api import sync_playwright,expect
+from runtime import engine,site_root
+
+with sync_playwright() as pw,site_root() as origin:
+    d,opts=engine(pw)
+    browser=d.launch(**opts)
+    p=browser.new_page(viewport={"width":1440,"height":940})
+    p.set_default_timeout(8000)
+    p.goto(origin+'FormaStudio.html')
+    p.locator('#tabs button').first.wait_for()
+    p.evaluate("""()=>{
+        window.calls=[];
+        current().notes='GİZLİ_NOT';
+        window.fetch=async (url,o)=>{
+            if(url.endsWith('/endpoints')){
+                if(o.headers) throw new Error('Fiyat sorgusunda anahtar olmamalı');
+                return Response.json({id:'test/model',endpoints:[{pricing:[{billable:'output_image',unit:'image',cost_usd:.02}]}]});
+            }
+            const b=JSON.parse(o.body);
+            calls.push({url,body:o.body,key:!!o.headers.Authorization});
+            if(url.endsWith('/images')){
+                const c=document.createElement('canvas');c.width=100;c.height=100;
+                c.getContext('2d').fillRect(0,0,90,90);
+                return Response.json({data:[{b64_json:c.toDataURL().split(',')[1]}]});
+            }
+            return Response.json({usage:{total_tokens:87},choices:[{message:{content:JSON.stringify({
+              title:'Sessiz kıyılar',color:'#115588',symbol:4,notes:'Sahte veri',cta:'<script>bad</script>',seoTitle:'Kıyı rehberi'
+            })}}]});
+        }
+    }""")
+    approvals=[]
+    p.on('dialog',lambda e:(approvals.append(e.message),e.accept()))
+    def click(label):
+        p.get_by_role('button',name=label,exact=True).click()
+    click('Tarifle oluştur veya düzenle')
+    dlg=p.locator('#dialog')
+    dlg.locator('.assistant-settings summary').click()
+    def fill(key,val):
+        dlg.get_by_label(key).fill(val)
+    def pick(key,val):
+        dlg.get_by_label(key).select_option(value=val)
+    def preview():
+        click('Önizle')
+        expect(dlg.locator('iframe')).to_be_visible()
+    fill('Ne yapmak istiyorsun','Kısa bir kapak öner')
+    pick('Sağlayıcı','router')
+    fill('Model kimliği','test/model')
+    fill('API anahtarı','DEMO-ONLY-KEY')
+    fill('Günlük token sınırı','1')
+    click('Önizle')
+    expect(dlg.locator('.brief-form > [role=status]')).to_contain_text('Günlük')
+    assert p.evaluate('calls.length')==0
+    fill('Günlük token sınırı','9000')
+    preview()
+    assert 'Sessiz kıyılar' in dlg.locator('iframe').get_attribute('srcdoc')
+    preview()
+    assert p.evaluate('calls.length')==1
+    pick('Model işlemi','translate')
+    fill('Hedef dil','Fransızca')
+    preview()
+    assert 'Fransızca' in p.evaluate('calls.at(-1).body')
+    pick('Model işlemi','seo')
+    preview()
+    assert 'Kıyı rehberi' in dlg.locator('iframe').get_attribute('srcdoc')
+    pick('Model işlemi','symbol')
+    preview()
+    pick('Model işlemi','logo')
+    click('OpenRouter fiyatını kontrol et')
+    expect(dlg.get_by_label('Tahmini görsel bedeli')).to_have_value('0.02')
+    preview()
+    assert p.evaluate("calls.at(-1).url.endsWith('/images')")
+    assert '0.02 USD' in approvals[-1]
+    pick('Model işlemi','cover')
+    preview()
+    assert 'Yatay web' in p.evaluate('calls.at(-1).body')
+    for provider in ['ollama','openai','gemini','compatible']:
+        pick('Sağlayıcı',provider)
+        if provider=='compatible':
+            fill('Sohbet uç noktası','http://example.org/api')
+            click('Önizle')
+            expect(dlg.locator('.brief-form > [role=status]')).to_contain_text('HTTPS')
+            fill('Sohbet uç noktası','https://example.org/chat')
+        if provider!='ollama':
+            fill('Model kimliği','test/text')
+            fill('API anahtarı','DEMO-ONLY-KEY')
+        preview()
+    calls=p.evaluate('calls')
+    assert len(calls)==10 and not calls[6]['key']
+    assert all('GİZLİ_NOT' not in c['body'] and 'DEMO-ONLY-KEY' not in c['body'] for c in calls)
+    assert all('GİZLİ_NOT' not in v and 'DEMO-ONLY-KEY' not in v for v in approvals)
+    if os.getenv('FORMA_CAPTURE'):
+        dlg.screenshot(path='/tmp/providers.png')
+    click('Değişiklikleri uygula')
+    p.wait_for_function('!saving&&!dirty')
+    assert p.evaluate("current().notes==='GİZLİ_NOT' && sheet().title==='Sessiz kıyılar' && !sheet().cta.includes('script')")
+    assert not p.evaluate("JSON.stringify([state,localStorage]).includes('DEMO-ONLY-KEY')")
+    expect(p.locator('input[type=password]')).to_have_count(0)
+    browser.close()

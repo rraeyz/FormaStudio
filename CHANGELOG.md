@@ -494,3 +494,7 @@ Firefox ve WebKit testlerinin çalıştığı GitHub Actions ortamı, Playwright
 ## Tarifle site oluşturma
 
 Forma Asistan çevrimdışı tariften düzenlenebilir taslak ve açık sayfa için önizlemeli değişiklik önerir.
+
+## İsteğe bağlı model sağlayıcıları
+
+Yerel kurallara ek olarak beş isteğe bağlı sağlayıcı seçeneği, bütçe ve önbellek, kapak metni ve çevirisi, SEO, simge önerisi ve OpenRouter görsel akışı eklendi.

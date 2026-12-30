@@ -406,3 +406,7 @@ F kısayolu tercihi, tam ekran düğmesi, Etkinlik geçmişi ve odak dönüşü 
 ## Tarifle site oluşturma
 
 Yerel tarifler için 24 sektörde üçer taslak model testi, fotoğrafçılık ve tek adımlı geri alma tarayıcı testi geçti. Serbest dilin tamamı yorumlanmaz.
+
+## İsteğe bağlı model sağlayıcıları
+
+Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, CORS ve faturalandırma doğrulanmadı. OpenRouter herkese açık görsel fiyat kaydı okundu. Ekip modunda harici çağrı kapalı.

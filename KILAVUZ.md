@@ -936,3 +936,12 @@ Site → Ortak bilgiler → Logo ve favicon tasarla ekranında bir simge seç ve
 ## Tarifle site oluşturma
 
 Site → Tarifle oluştur veya düzenle seçeneğini aç. Yeni projede adını ya da markanı yaz, örneğin “Düğün fotoğrafçılığı, sinematik portfolyo, logo ve WhatsApp” tarifini gir. Gerekirse sektörü ve telefonunu ekle. Üç seçeneği önizle. Düzenleme modunda “Fiyat paketleri ve sık sorulan sorular ekle” veya “Başlık: Yaz buluşmaları” gibi komutlar ver. Yerel mod sözcük eşleştirir. Yalnızca listelenen değişiklikler uygulanır. Başlangıçtaki örnek bilgileri yayınlamadan önce değiştir. Marka ZIP dosyasında 1200×630 paylaşım görseli de bulunur.
+
+## İsteğe bağlı model sağlayıcıları
+
+Taşınabilir Studio’da **Tarifle oluştur veya düzenle → Model ve kullanım sınırları** bölümünden bir sağlayıcı seç. Varsayılan yerel mod ağ kullanmaz. Ekip sunucusunun dış bağlantı kısıtlaması korunur.
+
+- Ollama için localhost:11434 üzerindeki servisi ve kurulu model adını kullan. OpenRouter, OpenAI ve Gemini için kendi anahtarını ve metin üretebilen model kimliğini yaz. Uyumlu hizmetlerde tam HTTPS sohbet adresini gir. Tarayıcı bağlantısı sağlayıcının CORS desteğine bağlıdır.
+- Model işlemi kapak ve SEO metni, kapak çevirisi veya simge önerisi olabilir. Ekonomik simge önerisi renk ve simge numarası döndürür. OpenRouter görsel modunda tek bir raster logo veya kapak alınır. OpenRouter fiyat sorgusu yalnız model kimliğini kullanır. Sabit görsel fiyatı bulunamazsa kendi tahminini gir. Gerçek ücret farklı olabilir.
+- Önizle komutuyla gönderilecek metni ve hedefi incele. Onay vermek ücret doğurabilir. Kişisel bilgi yazma. Anahtar pencere kapandığında temizlenir. Tarife ek olarak çeviri ve SEO işlemlerinde kapak başlığı, açıklaması ve düğme metni gönderilir. Proje bütünü gönderilmez.
+- Yanıt sınırı varsayılan 240 token. Tarayıcı, metin isteklerinde istemin UTF-8 bayt sayısına 64 ve yanıt sınırını ekleyerek günlük pay ayırır. Bu bir tahmindir. Başarısız çağrıların payı da korunur. Depolama temizlenirse sayaç sıfırlanır. Görsel ücretleri ayrı hesaplanır. Sağlayıcı hesabında ayrıca harcama sınırı ayarla. Penceredeki son beş yanıt aynı istek için yeniden kullanılır.
