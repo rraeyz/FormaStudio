@@ -106,6 +106,22 @@ with TemporaryDirectory() as root,sync_playwright() as pw:
         panel.get_by_role("button",name="Taslağı kaydet").click()
         expect(panel.get_by_role("status")).to_contain_text("Taslak kaydedildi")
         assert shop.request.get(address).status==404
+        clock=panel.locator("#pageTime")
+        stamp=admin.evaluate("()=>{const d=new Date(Date.now()+86400000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}")
+        await_time=panel.get_by_role("button",name="Yayını zamanla")
+        await_time.click()
+        expect(panel.get_by_role("status")).to_contain_text("tarihini")
+        clock.fill(stamp)
+        await_time.click()
+        expect(panel.get_by_role("status")).to_contain_text("Planlanan yayın")
+        expect(clock).to_have_value(stamp)
+        assert shop.request.get(address).status==404
+        assert 'sayfa.ziyaret.html' not in shop.request.get(url+'/').text()
+        if os.getenv('FORMA_CAPTURE'):
+            panel.locator('#pageSchedule').screenshot(path='/tmp/page-time.png')
+        panel.get_by_role("button",name="Zamanlamayı iptal et ve taslağı kaydet").click()
+        expect(panel.get_by_role("status")).to_contain_text("Taslak kaydedildi")
+        expect(clock).to_have_value('')
         publish_button=panel.get_by_role("button",name="Değişiklikleri yayımla")
         publish_button.click()
         expect(panel.get_by_role("status")).to_have_text("Değişiklikler yayımlandı.")

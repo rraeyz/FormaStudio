@@ -1052,7 +1052,9 @@ function mediaStore(db,zlib,hash,media){
   return {list:()=>list.all(),known:path=>paths.has(path)||!!find.get(path),get:path=>file.get(path)?.image,prepare,save,remove};
 }
 
-function publishedPages(db,source,baseURL,library){
+function publishedPages(db,source,baseURL,library,now=Date.now){
+  const active=changes=>changes.published===true||
+    (Number.isSafeInteger(changes.publishAt)&&changes.publishAt>0&&changes.publishAt<=now());
   const {known}=library;
   db.exec('CREATE TABLE IF NOT EXISTS site_pages(path TEXT PRIMARY KEY, revision INTEGER NOT NULL, changes TEXT NOT NULL)');
   const defaults=new Map(source.map(page=>[page.id,page]));
@@ -1078,6 +1080,10 @@ function publishedPages(db,source,baseURL,library){
       const row=edits.get(page.id);
       const changes=row?JSON.parse(row.changes):{};
       const custom=Object.keys(changes).length>0;
+      if(page.extra){
+        changes.published=active(changes);
+        if(changes.published)delete changes.publishAt;
+      }
       const missing=['cover','mobile'].some(key=>changes[key]&&!known(changes[key]));
       if(missing){
         delete changes.cover;delete changes.mobile;delete changes.alt;
@@ -1088,9 +1094,22 @@ function publishedPages(db,source,baseURL,library){
   function update(data){
     const base=extra(data.id)&&read.get(data.id)?empty(data.id):defaults.get(data.id);
     if(!base)return [404,{error:'Sayfa bulunamadı.'}];
-    const revision=read.get(data.id)?.revision??0;
+    const current=read.get(data.id);
+    const revision=current?.revision??0;
     if(data.revision!==revision)return [409,{error:'Sayfa başka bir oturumda değişti. Güncel ayarları yükle.'}];
     const changes={};
+    if(data.expectedPublishAt!==undefined){
+      const previous=JSON.parse(current?.changes||'{}');
+      if(previous.publishAt!==data.expectedPublishAt||active(previous))
+        return [409,{error:'Yayın durumu değişti. Güncel ayarları yükle.'}];
+    }
+    if(data.publishAt!==undefined){
+      if(!base.extra||data.published!==false||!Number.isSafeInteger(data.publishAt)||
+         data.publishAt<=now()||data.publishAt>now()+366*86400000)
+        return [422,{error:'Taslak için gelecek 366 gün içinde bir yayın zamanı seç.'}];
+      if(active(JSON.parse(current.changes)))return [409,{error:'Sayfa zaten yayında. Güncel ayarları yükle.'}];
+      changes.publishAt=data.publishAt;
+    }
     if(base.extra){
       if(data.reset||typeof data.published!=='boolean'||typeof data.body!=='string'||data.body.length>4000||
          ![data.name,data.title,data.heading].every(value=>typeof value==='string'&&value.trim()))
@@ -1179,7 +1198,7 @@ function publishedPages(db,source,baseURL,library){
     return urls.length?content.toString().replace('</urlset>',()=>urls.join('\n')+'\n</urlset>'):content;
   }
   return {list,create,update,render,extra,sitemap,has:path=>defaults.has(path)||extra(path),
-    live:path=>!!JSON.parse(read.get(path)?.changes||'{}').published};
+    live:path=>active(JSON.parse(read.get(path)?.changes||'{}'))};
 }
 
 async function newsletterStore(db,topics,origin,transaction){
@@ -3554,19 +3573,26 @@ function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance,showN
       $('pageReset').disabled=!row.custom;
       $('extraBody').hidden=$('draftPage').hidden=!row.extra;
       $('pageBody').value=row.body||'';
+      form.dataset.planned=row.publishAt||'';
+      const time=$('pageTime'),when=row.publishAt?new Date(row.publishAt):null;
+      $('pageSchedule').hidden=$('pageSchedule').disabled=!row.extra||row.published;
+      time.value=when?new Date(when.getTime()-when.getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+      $('planPage').textContent=when?'Zamanı güncelle':'Yayını zamanla';
       $('draftPage').textContent=row.published?'Yayından kaldır':'Taslağı kaydet';
+      if(when)$('draftPage').textContent='Zamanlamayı iptal et ve taslağı kaydet';
       $('pageHeading').required=!!row.extra;
-      notice.textContent=row.missing?'Önceki kapak pakette bulunamadı. Paket varsayılanı kullanılıyor.':row.custom?'Panelde düzenlendi.':'Studio paketindeki değerler kullanılıyor.';
+      notice.textContent=when?'Planlanan yayın · '+when.toLocaleString('tr-TR'):row.missing?'Önceki kapak pakette bulunamadı. Paket varsayılanı kullanılıyor.':row.custom?'Panelde düzenlendi.':'Studio paketindeki değerler kullanılıyor.';
     }
     const creating=saved?.command==='page-create';
     const previous=creating?saved.id:form.dataset.path;
     if(creating){create.reset();$('newPage').open=false;}
-    picker.replaceChildren(...pages.map(row=>new Option((row.extra&&!row.published?'Taslak · ':'')+row.name+' · /'+row.id,row.id)));
+    picker.replaceChildren(...pages.map(row=>new Option((row.publishAt?'Zamanlı · ':row.extra&&!row.published?'Taslak · ':'')+row.name+' · /'+row.id,row.id)));
     if(previous&&pages.some(row=>row.id===previous))picker.value=previous;
     if(saved||!form.dataset.dirty){
       show();
       if(selected().extra&&!selected().published)notice.textContent=creating?'Taslak oluşturuldu.':'Taslak kaydedildi. Sayfa yayında değil.';
       else if(saved)notice.textContent=saved.reset?'Paket ayarlarına dönüldü.':'Değişiklikler yayımlandı.';
+      if(selected().publishAt)notice.textContent='Planlanan yayın · '+new Date(selected().publishAt).toLocaleString('tr-TR');
     }else if(Number(form.dataset.version)!==selected().revision)
       notice.textContent='Sayfa başka bir oturumda değişti. Güncel ayarları yükle.';
     picker.onchange=()=>{
@@ -3577,9 +3603,19 @@ function operatorUI(mountBlog,showDescriptions,showRecords,showMaintenance,showN
     const command=()=>({command:'page',id:form.dataset.path,revision:Number(form.dataset.version)});
     form.onsubmit=e=>{
       e.preventDefault();
-      const published=e.submitter!==$('draftPage');
+      const schedule=e.submitter===$('planPage');
+      const published=!schedule&&e.submitter!==$('draftPage');
+      const publishAt=schedule?new Date($('pageTime').value).getTime():undefined;
+      if(schedule&&!Number.isFinite(publishAt)){
+        notice.textContent='Yayın tarihini ve saatini seç.';$('pageTime').focus();return;
+      }
+      const expectedPublishAt=Number(form.dataset.planned)||undefined;
+      if(expectedPublishAt&&Date.now()>=expectedPublishAt){
+        notice.textContent='Yayın saati geçti. Güncel ayarları yükle.';return;
+      }
+      if(published&&selected().publishAt&&!confirm('Planlanan saati beklemeden şimdi yayımla?'))return;
       if(!published&&selected().published&&!confirm('Sayfa yayından kalkacak ve mevcut metin taslak olarak kaydedilecek. Devam edilsin mi?'))return;
-      refresh({...command(),...(selected().extra?{published,body:$('pageBody').value}:{}),cover:$('pageCover').value,mobile:$('pageMobile').value,alt:$('pageAlt').value,heading:$('pageHeading').value,intro:$('pageIntro').value,title:$('pageTitle').value,description:$('pageDescription').value,
+      refresh({...command(),...(selected().extra?{published,publishAt,expectedPublishAt,body:$('pageBody').value}:{}),cover:$('pageCover').value,mobile:$('pageMobile').value,alt:$('pageAlt').value,heading:$('pageHeading').value,intro:$('pageIntro').value,title:$('pageTitle').value,description:$('pageDescription').value,
         name:$('menuLabel').value,rank:$('menuRank').valueAsNumber,visible:$('menuVisible').checked});
     };
     $('pageReset').onclick=()=>{
@@ -4622,6 +4658,10 @@ p{white-space:pre-line}input[type=number]{max-width:114px}
 <label><input type="checkbox" id="menuVisible"> Menüde göster</label>
 <small>Gizlenen sayfa bağlantıyla açılabilir. Eşit sıralarda paket sırası korunur.</small>
 </fieldset>
+<fieldset hidden disabled id="pageSchedule"><legend>Zamanlı yayın</legend>
+<label>Yerel yayın zamanı<input type="datetime-local" id="pageTime"></label>
+<button id="planPage" type="submit">Yayını zamanla</button>
+<small>Cihazının saat dilimi kullanılır. Sayfa, seçilen andan itibaren ziyaretçilere açılır.</small></fieldset>
 <div class="page-tools"><button type="submit">Değişiklikleri yayımla</button>
 <button id="draftPage" hidden type="submit">Taslağı kaydet</button>
 <button type="button" id="pageReload">Güncel ayarları yükle</button>

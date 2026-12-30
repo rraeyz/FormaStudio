@@ -442,3 +442,7 @@ Harici hizmet kullanmadan sağlayıcı testleri tamamlandı. Gerçek model doğr
 ## Düğün fotoğrafçılığı için üç tasarım
 
 Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamlandı.
+
+## Bağımsız sayfalar için zamanlı yayın
+
+- [x] Sunuculu sitenin bağımsız sayfasını zamanla, değiştir ve iptal et.

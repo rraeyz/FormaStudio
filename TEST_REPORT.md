@@ -758,3 +758,7 @@ tests/providers.py Chromium, Firefox ve WebKit’te on benzetilmiş çağrı, g�
 ## Düğün fotoğrafçılığı için üç tasarım
 
 18 masaüstü görünümü karşılaştırıldı. Düğün örneğinde tekrarlanan kapak ve mobil kadraj düzeltildi. tests/brief.py üç tarayıcıda her üç tasarımın dokuz genişlikte bağımsız HTML görünümünü sınadı. 81 kontrolde başlık görünür ve yatay taşma yok. Seri Node 499/499. [Masaüstü](docs/dugun-tasarimlari.jpg) · [Mobil](docs/dugun-mobil.jpg).
+
+## Bağımsız sayfalar için zamanlı yayın
+
+`node --test --test-concurrency=1 test.mjs tests/*.mjs` 500/500 geçti. Kontrollü saatte yayın sınırı, geçersiz tarihler ve çakışma sınandı. `tests/page_settings.py` Chromium, Firefox ve WebKit ile geçti. [Zamanlama alanı](docs/sayfa-zamanlama.png).

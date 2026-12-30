@@ -502,3 +502,7 @@ Yerel kurallara ek olarak beş isteğe bağlı sağlayıcı seçeneği, bütçe 
 ## Düğün fotoğrafçılığı için üç tasarım
 
 Düğün fotoğrafçılığı için üç özgün çizim eklendi. Kıyı görselinde telefon ekranındaki kadraj ayrı ayarlandı.
+
+## Bağımsız sayfalar için zamanlı yayın
+
+Taslak sayfalar belirlenen saatte görünür olur. Süresi dolmuş zamanlamayı eski sekmeden iptal etmeye çalışan yöneticiye güncelleme uyarısı gösterilir.

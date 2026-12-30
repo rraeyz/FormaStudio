@@ -690,3 +690,7 @@ providers.js, assistant.js, index.html, studio.css, tests/providers.py ve tests/
 ## Düğün fotoğrafçılığı için üç tasarım
 
 art.js, presets.js, assistant.js, engine.js, tests/brief.py ve örnek görüntüler güncellendi. 499 Node testi ve üç motorlu tarif akışı geçti. 32c5965 CI başarılı. Sonraki iş bağımsız CMS sayfalarını zamanlamak.
+
+## Bağımsız sayfalar için zamanlı yayın
+
+service.js içinde yayın anını SQLite sayfa kaydında sakladım. Aynı görünürlük kuralı adres, menü ve site haritasında geçerli. tests/scheduled_pages.mjs ve tests/page_settings.py geçti. Sonraki adım editör ve yeni araçlarda tema ve klavye denetimi.

@@ -949,3 +949,7 @@ Taşınabilir Studio’da **Tarifle oluştur veya düzenle → Model ve kullanı
 ## Düğün fotoğrafçılığı için üç tasarım
 
 Tarifte düğün fotoğrafçılığını belirt. Kıyı, yüzük ve çiçek çizimli üç seçenek gelir. Kendi kapak fotoğrafını seçersen görselin çizim yerine kullanılır. Kıyıda nikâh, İki yüzük ve Çiçek baskısı diğer projelerde de seçilebilir.
+
+## Bağımsız sayfalar için zamanlı yayın
+
+Sunuculu sitenin yönetim panelinde yeni oluşturduğun taslağı seç. Cihazının yerel saatine göre gelecek 366 gün içinde bir tarih belirle ve **Yayını zamanla** düğmesine bas. Saati güncelleyebilir, hemen yayımlayabilir veya planı iptal edip taslakta tutabilirsin. Ziyaretçiler yayın anından sonra sayfayı yenilediklerinde bağlantıyı görür. Sunucu saatinin doğruluğunu kontrol et.
