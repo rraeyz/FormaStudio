@@ -710,3 +710,7 @@ Sonraki kontrol GitHub Actions sonuçları ve kalan elle denetlenmesi gereken re
 ## Studio genişlik matrisi ve iş akışı
 
 tests/studio_widths.py ile üç tarayıcıda 198 görünüm karşılaştırıldı. Renk karşıtlığı ölçümleri TEST_REPORT.md içinde. .github/workflows/test.yml içinde checkout, setup-node ve upload-artifact eylemlerinin v6 kaynakları sabit commit kimlikleriyle seçildi. GitHub denetiminde son gönderimin dört işini ve çalışma zamanı uyarılarını kontrol et. Sonraki fiziksel kabul adımları CIHAZ_KONTROLU.md içinde.
+
+## WebKit 18.4 dar ekran düzeltmesi
+
+GitHub çalışması 52809576351 eski WebKit sürümündeki proje merkezi taşmasını gösterdi. studio.css içinde proje merkezinin kendi genişliğini izleyen kapsayıcı sorguları uygulandı. Klasik ve AVIF paketleri yeniden oluşturuldu. WebKit 2158 ile aynı test önce başarısız oldu, sonra geçti. ZIP bütünlüğü doğrulandı. Devam ederken son main çalışmasının durumunu kullan. Gerçek cihaz ve ekran okuyucu testleri ayrıca açık.

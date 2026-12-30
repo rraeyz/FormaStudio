@@ -461,3 +461,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 
 - [x] Tarayıcı matrisine iki tema ve 11 genişlikte Studio yerleşim kontrolü ekle.
 - [x] GitHub Actions adımlarının Node 20 kullanımını kaldır.
+
+- [x] GitHub çalıştırıcısındaki WebKit 18.4 ile 320–430 piksel genişliklerde proje merkezi taşmasını yeniden üret ve düzelt.

@@ -213,6 +213,7 @@ body[data-theme=dark] button.primary:hover{background:#b9eedf}
 
 /* Proje merkezi */
 #dialog:has(.dashboard){
+  container:projects / inline-size;
   --desk:#f5f7fa;--paper:white;--mark:#116558;--tint:#e2f3ee;
   width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border-radius:0;
   background:var(--desk);color:var(--ink);overscroll-behavior:contain
@@ -266,12 +267,22 @@ body[data-theme=dark] #dialog:has(.dashboard){--desk:#141821;--paper:#1e2430;--m
 .dash-import:hover{background:var(--tint)}
 .dashboard :focus-visible{outline-color:var(--mark)}
 .dashboard .project-card .project:focus-visible{outline-offset:-3px}
-@media(max-width:1070px){
+/* Kapsayıcı sorgusu olmayan tarayıcılarda menüyü üstte tut. */
+@supports not (container-type:inline-size){
+  .dashboard{display:block}
+  .dash-rail{flex-direction:row;flex-wrap:wrap;padding:10px}
+  .dashboard .filters{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+  .backup-panel{grid-template-columns:1fr}
+}
+@container projects (max-width:1070px){
   .dashboard{grid-template-columns:1fr;display:block}
   .dash-rail{padding:10px 16px;flex-direction:row;flex-wrap:wrap;border:0;border-bottom:1px solid var(--line)}
   .dash-rail p{margin:0;padding:10px;border:0}
 }
-@media(max-width:760px){
+@container projects (max-width:850px){
+  .dashboard .filters input{grid-column:1/-1}
+}
+@container projects (max-width:760px){
   .dashboard .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .dash-content{padding:16px}
   #dialog .dashboard .dash-rail button{padding:10px 6px;gap:5px;font-size:12px}
@@ -556,7 +567,7 @@ dialog:has(.brief-room){width:min(1100px,96vw)}
 
 /* Tek sonuçta önizlemeye daha fazla yer ayır. */
 .project .dash-open{display:none}
-@media(min-width:820px){
+@container projects (min-width:820px){
   .dash-single>.project-card{grid-column:1/-1}
   .dash-single>.project-card .project{
     display:grid;grid-template-columns:minmax(0,54%) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,48px)

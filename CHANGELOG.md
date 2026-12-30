@@ -518,3 +518,7 @@ Logo veya kapağı koruma talimatıyla çelişen model işlemleri onay ve ağ is
 ## Sürekli doğrulama
 
 GitHub iş akışındaki kaynak indirme, Node kurulumu ve dosya yükleme adımları Node 24 kullanan sabit sürümlere taşındı. Üç tarayıcıda editör genişliği denetimi eklendi.
+
+## WebKit 18.4 proje merkezi
+
+Proje merkezi menüsü, arama alanı ve tek sonuç düzeni artık açılır pencerenin kullanılabilir genişliğini izler. Dar bir pencereye geçildiğinde 226 piksel genişliğindeki masaüstü sütununun kalması düzeltildi.

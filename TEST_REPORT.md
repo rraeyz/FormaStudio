@@ -782,3 +782,7 @@ tests/providers.py Chromium, Firefox ve WebKit’te on benzetilmiş çağrı, g�
 Chromium’da son yapı açılarak iki temada ayar panelinin 25 başlık, etiket ve paragrafı için hesaplanan ön plan ve düz zemin renkleri incelendi. En düşük karşıtlık açık temada 6,11:1 ve koyu temada 9,55:1 oldu. Emlak örneğinin 1440 piksel genişliğindeki beş üst menü bağlantısında oran 17,50:1 çıktı. axe-core bu alanlarda örtüşen öğeler bildirmişti. Ölçümler tüm sayfalarda, tüm etkileşim durumlarında veya fiziksel cihazda uygunluk belgesi sayılmaz.
 
 `tests/studio_widths.py` iki temada editör, tek sonuçlu proje merkezi ve açık SEO düzenleyicisini ölçer. Genişlikler 320, 360, 390, 430, 768, 820, 851, 1024, 1280, 1440 ve 1920 piksel. Chromium, Firefox ve WebKit ile 198 durumda bir pikselden fazla yatay taşma görülmedi. İç ayraçlar kenar boşluğuna uzandığı için ayarlarda dış kaydırma alanı ölçüldü.
+
+## WebKit 18.4 sürüm farkı
+
+İlk yerel tarama daha yeni WebKit kullanıyordu. GitHub denetimi WebKit 18.4 (Playwright 1.52.0, derleme 2158) üzerinde açık ve koyu temada 320, 360, 390 ve 430 pikselde taşma buldu. Aynı Ubuntu 24.04 tarayıcı derlemesiyle yerelde hata tekrarlandı. Menü ve sütun seçimini pencere genişliğine bağladıktan sonra aynı tests/studio_widths.py testi geçti. Genişlikler, eşik ve ölçülen öğeler değiştirilmedi.
