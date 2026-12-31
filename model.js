@@ -126,7 +126,17 @@ function fresh(i){
   p.art=sectorArt[p.sector][0];
   return p;
 }
+function blankProject({brand='',title='',description='',contact='',phone='',address='',whatsapp=''}={}){
+  const home=newPage('Ana sayfa','blank');
+  const p={...fresh(3),pages:[home],layout:'Vitrin',art:'form',font:'sans',color:'#125b51',
+    brand:brand.trim()||'Yeni site',phone:phone.trim(),address:address.trim(),contact:contact.trim(),whatsapp:whatsapp.trim()};
+  home.title=title.trim()||p.brand;
+  home.description=description.trim();
+  return p;
+}
 function newPage(name,kind){
+  if(kind==='blank')return {name,title:name,canvas:true,showHeader:false,showFooter:false,
+    tag:'',description:'',cta:'İncele',image:'',alt:'',blocks:[]};
   return {name,title:name,tag:'',description:'',cta:kind==='contact'?'İletişime geç':'İncele',image:'',alt:'',
     blocks:kind==='contact'?[block('intro'),block('contact')]:[block('intro'),block(kind),block('contact')]};
 }
@@ -202,7 +212,7 @@ function pageOptions(q){
   const speech={};
   for(const key of coverKeys)setCoverLanguage(speech,key,q.copyLanguages?.[key]);
   const text=key=>typeof q[key]==='string'?q[key]:'';
-  return {...speech,slug:text('slug'),seoTitle:text('seoTitle'),seoDescription:text('seoDescription'),
+  return {...speech,...(q.canvas===true?{canvas:true,showHeader:q.showHeader===true,showFooter:q.showFooter===true}:{}),slug:text('slug'),seoTitle:text('seoTitle'),seoDescription:text('seoDescription'),
     focus:imageFocus(q.focus),mobileFocus:imageFocus(q.mobileFocus||q.focus),mobileImage:text('mobileImage')};
 }
 function metadata(p,q){
@@ -480,7 +490,10 @@ function verifyProject(value){
   if(p.mark&&typeof p.mark==='object')clean.mark=markOptions(p.mark);
   for(const key of ['quote','maintenance','plan','handover'])clean[key]=typeof p[key]==='string'?p[key]:'';
   const result={...clean,designLocks:designLocks(p),...studioOptions(p),...visualOptions(p),version:2,pages:p.pages.map(q=>{
-    requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>q.blocks.filter(b=>b.kind===k).length===1));
+    requireValue(Array.isArray(q.blocks)&&['intro','contact'].every(k=>{
+      const count=q.blocks.filter(b=>b.kind===k).length;
+      return count===1||(q.canvas===true&&count===0);
+    }));
     requireValue(!q.mobileImage||(typeof q.mobileImage==='string'&&validImage(q.mobileImage)));
     return {layerId:q.layerId,...pageOptions(q),...fields(q,'name tag title description cta image alt'),next:q.next===true,blocks:q.blocks.map(b=>{
       requireValue(Object.hasOwn(kinds,b.kind)&&Array.isArray(b.rows));
@@ -650,7 +663,8 @@ function audit(p){
   if(p.film&&!safeLink(p.film))warnings.push('Kapak videosu için doğrudan bir HTTPS adresi gir.');
   if(p.deadline&&(!p.notice?.trim()||!Number.isFinite(Date.parse(p.deadline+'+03:00'))))warnings.push('Sayaç için duyuru ve geçerli bitiş tarihi gerekli.');
   if(!p.brand.trim())warnings.push('Marka adını ekle.');
-  if(!validEmail(p.contact)||/@example\.com$/i.test(p.contact)) warnings.push('Örnek e-posta yerine kendi adresini gir.');
+  const needsEmail=p.contact||p.book||p.inbox||p.orders||p.lodging||p.pages.some(q=>q.blocks.some(b=>['contact','newsletter','shop'].includes(b.kind)));
+  if(needsEmail&&(!validEmail(p.contact)||/@example\.com$/i.test(p.contact))) warnings.push('Örnek e-posta yerine kendi adresini gir.');
   if(p.url&&!baseURL(p))warnings.push('Site adresini https:// ile ve sorgu parametresi olmadan gir.');
   if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
   if(p.book&&scheduleError(studioOptions(p)))warnings.push(scheduleError(studioOptions(p)));
@@ -663,7 +677,8 @@ function audit(p){
     warnings.push('Sunuculu ZIP için siteyi alan adının kökünde çalıştır.');
   p.pages.forEach((q,i)=>{
     const warn=s=>warnings.push((q.name||'Sayfa '+(i+1))+' · '+s);
-    if(!q.name.trim()||!q.title.trim()||!q.cta.trim())warn('Menü adı, başlık ve düğme gerekli.');
+    if(!q.blocks.length)warn('Sayfa boş. Bileşen kütüphanesinden bir bölüm ekle.');
+    if(!q.name.trim()||!q.title.trim()||(!q.cta.trim()&&q.blocks.some(b=>b.kind==='intro')))warn('Menü adı, başlık ve düğme gerekli.');
     const meta=metadata(p,q);
     if(q.seoTitle?.trim()&&meta.title.length>65)warn('Arama başlığı uzun. Kısaltmayı düşün.');
     if(!meta.description.trim()||meta.description.length>160)warn('SEO açıklaması için 1–160 karakter kullan.');
@@ -727,11 +742,12 @@ const plans=[
   ['Dersler','Kayıt','faq','Derslere nasıl katılabilirim?','Eğitim','Öğrenmeye başla.'],
   ['Koleksiyon','Sipariş','faq','Nasıl sipariş verebilirim?','Koleksiyon','Koleksiyonu keşfet.']
 ];
-function generate({density,aesthetic,cover='',alt='',palette=[],sector=0,brand='',description='',contact='',layout='',multi=true,tag='',title=''}={}){
+function generate({density,aesthetic,cover='',alt='',palette=[],sector=0,brand='',description='',contact='',phone='',address='',whatsapp='',layout='',multi=true,tag='',title=''}={}){
   const p=fresh(sector),home=p.pages[0];
   Object.assign(p,visualOptions({density,aesthetic}));
   const [main,second,kind,question,,heading]=plans[sector];
   p.brand=brand.trim()||p.brand;p.contact=contact.trim()||p.contact;
+  Object.assign(p,{phone:phone.trim(),address:address.trim(),whatsapp:whatsapp.trim()});
   home.description=description.trim()||home.description;
   home.title=title.trim()||(brand.trim()?heading:home.title);
   home.tag=tag.trim()||(brand.trim()?p.sector:home.tag);

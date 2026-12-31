@@ -844,3 +844,11 @@ Form Fotoğraf, Ece Bal ve Lale Su çıktıları 320 ile 1920 piksel arasında F
 - tests/generator.py Chromium, Firefox ve WebKit üzerinde geçti. Geçersiz görsel, yeniden seçim, kaldırma, renk eşleştirme, üçlü önizleme, kalıcılık ve sistem değiştirme sınandı.
 - Chromium üzerinde tests/catalog_layouts.py 648, tests/layouts.py 792 genişlik kontrolünü geçti. tests/design_locks.py, tests/browser.py, tests/brief.py, tests/directions.py ve tests/legacy.py geçti.
 - tests/site.mjs tüm sektörlerde farklı görsel önerilerini, kilitleri ve görsel sistem sürümü eksik olan belgeleri denetler.
+
+## Boş sayfa ve bilgi girişi
+
+- `tests/blank.py` yerel HTTP üzerinde Chromium, Firefox ve WebKit ile geçti. Firefox'ta HTML dosyasından doğrudan açılış da geçti. Yerel Chromium ilkesi dosya adresini engellediği için GitHub Actions'ta bu yol ayrıca çalıştırılıyor.
+- 320 piksel form genişliği, geçersiz e-posta, ilk bileşeni bırakma, alt kenara ekleme, geri al ve yinele, üst ve alt bilgi, yeniden açılış, ikinci boş sayfa, şablon kişiselleştirme sınandı. Chromium gerçek fare olayları, diğer iki tarayıcı sentetik sürükleme olayları kullandı.
+- Örnek bölümsüz proje JSON dönüşünden geçiyor. Eski biçimde kapağı eksik sayfa ve yeni biçimde iki kapağı olan sayfa reddediliyor. Statik pakette editör ipucu bulunmadığı ve menüsüz sunucu çıktısında sepet bağlantısının korunduğu doğrulandı. Bu kontrol sunuculu mağazada gerçek işlem yapmıyor.
+- Chromium üzerinde `tests/browser.py`, `tests/home.py`, `tests/generator.py` ve `tests/layouts.py` geçti. 792 düzen kontrolünde hata görülmedi. Fiziksel dokunmatik cihaz denenmedi.
+- Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı. 513 test geçti.

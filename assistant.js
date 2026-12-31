@@ -93,7 +93,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   if(!keepCover)for(const key of ['title','description','cta'])applyCopy(key,plan.fields[key]);
   if(!keepCover&&plan.smaller){
     const intro=q.blocks.find(b=>b.kind==='intro');
-    if(!intro.locked){
+    if(intro&&!intro.locked){
       intro.copyStyle??={};
       const phone=intro.copyStyle.phone??={};
       phone.title=Math.max(12,(phone.title||intro.copyStyle.base?.title||40)-6);
@@ -117,7 +117,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
     if(k==='prices'&&plan.wedding)item.rows=[row(['Teklif al','Nikâh','Tören ve aile portreleri.']),row(['Teklif al','Tam gün','Hazırlıktan akşam kutlamasına kadar çekim.'])];
     if(k==='faq')item.rows=[row(['','Nasıl bilgi alabilirim?','İletişim bölümünden bize ulaşabilirsin.'])];
     const prices=q.blocks.findIndex(b=>b.kind==='prices');
-    q.blocks.splice(k==='faq'&&prices>=0?prices+1:at,0,item);
+    q.blocks.splice(k==='faq'&&prices>=0?prices+1:(at<0?q.blocks.length:at),0,item);
     changes.push(kinds[k]);
   }
   const autoSEO=!editing||plan.seo;

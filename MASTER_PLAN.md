@@ -220,3 +220,9 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 - [x] 24 sektöre ait görsel seçimleri ve 10 düzenin başlık ölçekleri.
 - [x] Kişisel kapak ve yerel palet ile site kurulumunu karşılaştırma ekranına bağlama.
+
+## Editöre hızlı başlangıç
+- [x] Boş sayfada sıfır bölümle kaydetme ve eski proje doğrulamasını koruma.
+- [x] Boş alana ve hedef bölümün iki tarafına bırakma, tıklayarak ekleme, üst ve alt bilgiyi açma.
+- [x] Şablon, yeni proje ve açık sayfa için ortak bilgi formu.
+- [ ] Dokunmatik cihazda uzun basıp sürüklemeyi fiziksel cihazla sınama.

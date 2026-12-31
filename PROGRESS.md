@@ -770,3 +770,13 @@ experience.js, model.js, art.js ve presets.js içindeki üç tasarım güncellen
 model.js, experience.js ve engine.js standart yerleşimler için sektör görsellerini, renk kontrastını ve başlık ölçeğini hesaplar. art.js ve presets.js iki yeni çizim içerir. editor.js ve studio.css fotoğraflı karşılaştırmayı, assistant.js tarifle yerleşim değişikliğini uygular. Yeni testler tests/site.mjs ve tests/generator.py içindedir. Komutlar node --test test.mjs tests/*.mjs, python tests/generator.py, python tests/catalog_layouts.py ve python tests/layouts.py. Sonuçlar TEST_REPORT.md içinde.
 
 Bir sonraki adım kapak sonrası bölümlerin görsel ritmini sektörlere göre değerlendirmek. Fiziksel cihaz ve gerçek uzak model doğrulaması bekliyor. Önceki standart görünümü korumak için visualVersion alanını eski kayıtlara topluca ekleme.
+
+## Boş sayfa ve bilgi girişi
+
+`model.js` içindeki sayfa düzeyinde `canvas` seçeneği kapak ve iletişimi isteğe bağlı yapar. Eski projelerde her ikisinin doğrulaması korunur. `editor.js`, `layers.js` ve `studio.css` ortak bilgi formunu, boş alanı ve sürükleme işaretlerini yönetir. `engine.js`, `service.js` ve `assistant.js` eksik bölümleri hesaba katar. İpucu yalnız önizlemenin belgesine eklenir. `node build.mjs`, `node avif/build.mjs`, `python3 avif/package.py` ve ZIP bütünlük denetimi çalıştırıldı.
+
+`tests/blank.py` üç tarayıcıda ve Firefox dosya modunda geçti. `tests/browser.py`, `tests/home.py`, `tests/generator.py` ve `tests/layouts.py` Chromium'da geçti. Ayrıntılar TEST_REPORT.md içinde. Yeni test GitHub Actions akışına da eklendi.
+
+Sonraki adım dokunmatik ekranda uzun basma ile sayfa kaydırmanın çakışıp çakışmadığını fiziksel cihazda ölçmek. Şimdilik dokunarak ekleme ve oklarla sıralama kullanılabilir.
+
+Son derlemede `node --test test.mjs tests/*.mjs` ile 513 test geçti.

@@ -29,6 +29,7 @@ jobs:
       - run: python tests/brand.py
       - run: python tests/brief.py
       - run: python tests/home.py
+      - run: python tests/blank.py
       - run: python tests/generator.py
       - run: python tests/card_order.py
       - run: python tests/studio_widths.py
@@ -109,6 +110,7 @@ jobs:
       - run: python tests/catalog_layouts.py
       - run: python tests/legacy.py
       - run: FORMA_TEST_FILES=1 python tests/browser.py
+      - run: FORMA_TEST_FILES=1 python tests/blank.py
       - run: FORMA_TEST_FILES=1 python tests/layouts.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
@@ -140,6 +142,7 @@ jobs:
       - run: python tests/brand.py
       - run: python tests/brief.py
       - run: python tests/home.py
+      - run: python tests/blank.py
       - run: python tests/generator.py
       - run: python tests/card_order.py
       - run: python tests/studio_widths.py

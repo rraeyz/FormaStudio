@@ -149,7 +149,7 @@ function travel(source,dest){
 function openProject(i,added=false){
   clearLayerState();
   $('dialog').close();state.active=i;page=0;selected=-1;
-  before.length=after.length=0;lastKey='';tab='site';
+  before.length=after.length=0;lastKey='';tab=sheet().canvas&&!sheet().blocks.length?'blocks':'site';
   refresh(true,true);save(added);
 }
 function recordActivity(type,i=state.active){
@@ -165,7 +165,7 @@ function add(p,type='created'){
 }
 function openPage(i){
   clearLayerState();
-  page=i;selected=-1;lastKey='';tab='pages';refresh(true,true);
+  page=i;selected=-1;lastKey='';tab=sheet().canvas&&!sheet().blocks.length?'blocks':'pages';refresh(true,true);
 }
 function switchTab(name,index=-1){
   tab=name;selected=index;lastKey='';
@@ -175,7 +175,16 @@ function switchTab(name,index=-1){
 // Native popovers keep keyboard and pointer access when the sandbox blocks listeners.
 function previewPageLinks(doc,project){
   const names=fileNames(project),targets=[];
-  for(const link of doc.querySelectorAll('a[href]')){
+  const hint=doc.querySelector('main[data-empty]>:is(button,a)');
+  if(hint){
+    // Korumalı çerçevede tıklama dinleyicisi çalışmazsa yerel bağlantıyı izle.
+    const link=doc.createElement('a');
+    link.append(...hint.childNodes);
+    link.href='about:srcdoc#forma-preview-1';
+    targets.push({library:true});
+    hint.replaceWith(link);
+  }
+  for(const link of doc.querySelectorAll('a[href]:not(main[data-empty]>a)')){
     const [path,anchor]=link.getAttribute('href').split('#');
     if(!path){
       if(anchor)link.href='about:srcdoc#'+anchor;
@@ -197,6 +206,11 @@ function previewPageLinks(doc,project){
     if(!active)return;
     observer.disconnect();
     const target=targets[Number(active.target.dataset.route)];
+    if(target.library){
+      focusLibrary();
+      if(frame.contentDocument===doc)frame.srcdoc=frame.srcdoc;
+      return;
+    }
     openPage(target.index);
     if(target.anchor)frame.addEventListener('load',()=>frame.contentDocument?.getElementById(target.anchor)?.scrollIntoView(),{once:true});
   });
@@ -566,10 +580,57 @@ function contactFields(){
     property('WhatsApp (ülke koduyla)','whatsapp','site','tel'),
     property('Adres ve çalışma saatleri','address','site','area')];
 }
+function quickFields(info,moreOnly=false){
+  function input(label,key,type='text',auto='off'){
+    const box=field(label,info[key]||'',v=>info[key]=v,type);
+    box.children[0].autocomplete=auto;
+    return box;
+  }
+  const more=[input('Telefon numarası','phone','tel','tel'),input('WhatsApp (ülke koduyla)','whatsapp','tel'),
+    input('Açık adres','address','text','street-address')];
+  return moreOnly?more:[
+    input('Marka veya ad soyad','brand','text','organization'),input('Sayfa başlığı','title'),
+    input('Kısa açıklama','description','area'),input('E-posta adresi','contact','email','email'),...more
+  ];
+}
+function quickInfo({initial,sample,back}={}){
+  const q=sample?sample.pages[0]:sheet();
+  const info=initial?{...initial}:{...(sample||current()),title:q.title,description:q.description};
+  const form=el('form','','quick-info'),error=el('p');
+  error.setAttribute('role','alert');
+  const inputs=quickFields(info);
+  const submit=button(initial?'Boş sayfayı aç':sample?'Siteyi oluştur':'Değişiklikleri kaydet',null,'wide primary');
+  submit.type='submit';
+  form.append(...inputs,error,submit);
+  if(back)form.append(button('Önizlemeye dön',back,'wide'));
+  form.oninput=()=>error.textContent='';
+  form.noValidate=true;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const [brand,title,description,contact,phone,whatsapp,address]=inputs.map(box=>box.children[0].value.trim());
+    const fail=(i,message)=>{error.textContent=message;inputs[i].children[0].focus();};
+    if(contact&&!validEmail(contact))return fail(3,'E-posta adresini kontrol et.');
+    if(phone&&!/^\+?[\d ()-]{6,25}$/.test(phone))return fail(4,'Telefon numarasını kontrol et.');
+    if(whatsapp&&!whatsAppNumber(whatsapp))return fail(5,'WhatsApp numarasını ülke koduyla yaz.');
+    const site={brand,contact,phone,whatsapp,address};
+    if(initial)return add(blankProject({...site,title,description}));
+    const apply=(p,page)=>{Object.assign(p,site);Object.assign(page,{title,description});};
+    if(sample){
+      const copy=structuredClone(sample);
+      apply(copy,copy.pages[0]);
+      return add(copy);
+    }
+    $('dialog').close();
+    change(apply);
+  };
+  showDialog(initial?'Boş sayfayla başla':'Bilgileri düzenle',
+    el('p',initial?'Tüm alanlar isteğe bağlı. Kapak ve iletişim eklediğinde bu bilgileri kullanacağız.':
+      'Başlık ve açıklama bu sayfada, marka ve iletişim bilgileri tüm sitede kullanılır.'),form);
+}
 function sitePanel(p){
   const heading=el('div','','site-heading');
   heading.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard));
-  panel.append(heading,
+  panel.append(heading,button('Bilgileri düzenle',()=>quickInfo(),'wide'),
     button('Tarifle oluştur veya düzenle',()=>briefDialog(true),'wide brief-open'),
     ...(sheet().blocks.some(sortableCards)?[button('Kartları sürükleyerek sırala',startCardMove,'wide')]:[]),
     select('Site türü',p.sector,listOptions(briefs.map(b=>b[0])),v=>add(fresh(briefs.findIndex(b=>b[0]===v)))),
@@ -598,7 +659,7 @@ function createPageDialog(){
     const next=newPage(name,kind);
     next.slug=slug;
     $('dialog').close();
-    change(n=>{page=n.pages.push(next)-1;selected=-1;},'',true);
+    change(n=>{page=n.pages.push(next)-1;selected=-1;if(next.canvas)tab='blocks';},'',true);
     document.querySelector('aside').scrollTop=0;
   },'primary wide');
   const update=()=>{
@@ -615,7 +676,7 @@ function createPageDialog(){
   for(const control of [input,address.children[0]])control.onkeydown=e=>{
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!create.disabled)create.click();}
   };
-  const options={contact:'Sadece kapak ve iletişim'};
+  const options={blank:'Boş sayfa',contact:'Sadece kapak ve iletişim'};
   for(const [k,label] of Object.entries(kinds))if(k!=='intro'&&k!=='contact')options[k]=label;
   update();
   showDialog('Yeni sayfa',title,address,file,
@@ -666,6 +727,7 @@ function sharedRecords(p,b){
         page=next.pages.findIndex(q=>q.layerId===target);
         const dest=next.pages[page];
         selected=dest.blocks.findIndex(item=>item.kind==='contact');
+        if(selected<0)selected=dest.blocks.length;
         dest.blocks.splice(selected,0,linkedSection(source));
       },'',true),'wide primary'));
   }
@@ -778,15 +840,27 @@ function blockPanel(p,q){
   const b=q.blocks[selected];
   if(!b){
     panel.append(el('h2','Bölümler'),button('Katmanları aç',()=>switchTab('layers'),'wide'),el('p','Sırayı sürükleyerek değiştir. Önizlemede başlığa veya metne çift tıklayarak düzenleyebilirsin.'));
+    if(q.canvas){
+      panel.append(button('Bilgileri düzenle',()=>quickInfo(),'wide'));
+      const controls=group();
+      for(const [key,label] of [['showHeader','Üst bilgi'],['showFooter','Alt bilgi']]){
+        const toggle=button(label,()=>change((n,s)=>s[key]=!s[key]));
+        toggle.setAttribute('aria-pressed',String(q[key]));
+        controls.append(toggle);
+      }
+      panel.append(controls);
+    }
     q.blocks.forEach((item,i)=>panel.append(sortLine(i,q.blocks.length,item.title||kinds[item.kind],
       ()=>switchTab('blocks',i),(a,b)=>change((n,s)=>move(s.blocks,a,b)),false)));
-    panel.append(button('+ Bölüm ekle',()=>chooseBlock('Bölüm seç',kind=>{
+    if(!q.canvas)panel.append(button('+ Bölüm ekle',()=>chooseBlock('Bölüm seç',kind=>{
       change((n,s)=>{
         const target=s.blocks.findIndex(b=>b.kind==='contact');
         selected=target>0?target:s.blocks.length;s.blocks.splice(selected,0,block(kind));
       });
     }),'wide primary'));
-    panel.append(sectionLibrary(q));
+    const library=sectionLibrary(q);
+    if(q.canvas)library.open=true;
+    panel.append(library);
     if(q.blocks.some(item=>item.kind==='shop')){
       for(const [kind,title] of [['story','Marka hikâyesi'],['quotes','Müşteri değerlendirmeleri'],['portfolio','Instagram galerisi']]){
         panel.append(button('+ '+title,()=>change((n,s)=>{
@@ -805,6 +879,9 @@ function blockPanel(p,q){
   const edit=(fn,key)=>change((n,s)=>fn(s.blocks[selected]),key);
   if(b.placement!=='free')panel.append(button('Bölüm varyantları',()=>variantDialog(sheet().blocks[selected],edit),'wide'));
   if(b.kind==='intro'||b.kind==='contact'){
+    if(q.canvas&&!b.locked)panel.append(button('Bölümü kaldır',()=>change((n,s)=>{
+      s.blocks.splice(selected,1);selected=-1;
+    }),'wide'));
     panel.append(sectionInspector(edit));
     if(b.kind==='intro')panel.append(sectionInspector(edit,'tag'),sectionInspector(edit,'visual'));
     panel.append(sectionInspector(edit,'copy'));
@@ -1245,6 +1322,7 @@ async function start(){
     $('files').onclick=teamDialog;
     teamStatus();
   }
+  if(sheet().canvas&&!sheet().blocks.length)tab='blocks';
   refresh();
   const hash=window.location?.hash;
   if(!hash)return;
@@ -1275,7 +1353,9 @@ function previewStarter(label,sample,restore){
     phone.textContent=small?'Geniş görünüm':'Telefon görünümü';
   });
   const back=button('Şablonlara dön',restore);
-  showDialog(label,group(back,phone,button('Bu şablonla oluştur',()=>add(sample),'primary')),frame);
+  showDialog(label,group(back,phone,
+    button('Bilgilerimle oluştur',()=>quickInfo({sample,back:()=>previewStarter(label,sample,restore)})),
+    button('Bu şablonla oluştur',()=>add(sample),'primary')),frame);
   back.focus();
 }
 
@@ -1422,7 +1502,7 @@ function wizard(){
   custom.tabIndex=-1;
   const compare=button('Önce 3 tasarım gör',()=>directionGallery(generate(info),true,false,info.palette),'wide');
   const create=button('Siteyi oluştur →',()=>add(generate(info)),'primary wide');
-  showDialog('Site oluştur',button('Hayalimi anlatarak oluştur',()=>briefDialog(false),'wide brief-open'),toolbar,
+  showDialog('Site oluştur',button('Boş sayfayla başla',()=>quickInfo({initial:info}),'wide primary'),button('Hayalimi anlatarak oluştur',()=>briefDialog(false),'wide brief-open'),toolbar,
     group(toggle,button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});})),
     count,gallery,custom,
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
@@ -1432,6 +1512,7 @@ function wizard(){
     field('Ana başlık (isteğe bağlı)','',v=>info.title=v),
     field('Şehir veya üst bilgi','',v=>info.tag=v),
     field('İletişim adresi','',v=>info.contact=v,'email'),
+    ...quickFields(info,true),
     select('Sayfa yapısı','multi',{multi:'Bağlantılı üç sayfa',one:'Tek sayfa'},v=>{info.multi=v==='multi';update();}),
     select('Tasarım yoğunluğu',info.density,densities,v=>info.density=v),
     select('Görsel dil',info.aesthetic,aesthetics,v=>info.aesthetic=v),
@@ -1756,9 +1837,16 @@ function editPreviewText(node,signal){
 function attachPreviewEditor(doc){
   sectionDropTargets(doc);
   const css=doc.createElement('style');
-  css.textContent='[data-drop-before]{box-shadow:inset 0 4px #087468} [data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
+  css.textContent='[data-drop-before]{box-shadow:inset 0 4px #087468!important}[data-drop-after]{box-shadow:inset 0 -4px #087468!important} [data-row][data-selected]{outline:2px solid #087468;outline-offset:3px;box-shadow:0 0 0 4px white} [data-row]:hover{outline:1px dashed #7761ff;outline-offset:3px} [data-edit]:hover{cursor:text;text-decoration:underline dotted #8874ff} [contenteditable]{outline:2px solid #7761ff}';
   css.textContent+='@media(min-width:681px){[data-guides] .module.free>.rows{position:relative}[data-guides] .module.free>.rows::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to right,#6545ff22 0 6.958333%,#6545ff77 6.958333% calc(6.958333% + 1px),transparent calc(6.958333% + 1px) 8.458333%)}}';
   css.textContent+=`
+    main[data-empty]{display:grid;place-items:center;min-height:100svh;padding:5%;background:radial-gradient(#d9e4df 1px,transparent 1px) 0 0/18px 18px,#fafcfb;color:#163f39;font:16px/1.5 system-ui}
+    main[data-empty]>:is(button,a){text-decoration:none;color:inherit;cursor:pointer;display:grid;text-align:center;gap:10px;padding:clamp(20px,5vw,56px);background:white;border:2px dashed #89afa6;border-radius:14px}
+    main[data-empty]>:is(button,a):is(:hover,:focus-visible){border-color:#087468;background:#f3fffb}
+    main[data-empty]>:is(button,a):before{content:'+';margin:auto;border-radius:50%;background:#e0f4ee;width:50px;font:32px/50px system-ui}
+    main[data-empty] strong{font:600 clamp(20px,3vw,30px)/1.2 system-ui;letter-spacing:-.04em}
+    main[data-empty] span{color:#45645e;font-size:14px}
+    main[data-empty][data-drop-before]>:is(button,a){background:#d9fff1;border-color:#087468}
     [data-grid-grip]{display:none}
     .rows>[data-selected]:has([data-grid-grip=order]){position:relative}
     [data-row][data-order-target]{outline:3px solid #0869d8;outline-offset:3px;box-shadow:inset 0 0 0 100vmax #1479f820}
@@ -2033,13 +2121,26 @@ function directionGallery(p,create,saved=false,palette=[]){
 // A saved section stays linked to its source. Inserting it makes a deep copy.
 let inserting=null;
 function insertSection(item,index){
+  inserting=null;
+  delete frame.dataset.inserting;
+  if(['intro','contact'].includes(item.kind)&&sheet().blocks.some(b=>b.kind===item.kind))return;
+  if(index<0)index=sheet().blocks.length;
   change((n,q)=>{
     const copy=copyLayer(item);
     copy.reusable=false;
-    selected=index;
+    selected=q.canvas?-1:index;
     q.blocks.splice(index,0,copy);
     tab='blocks';
   });
+  if(sheet().canvas){
+    const added=sheet().blocks[index];
+    frame.addEventListener('load',()=>{
+      if(sheet().blocks[index]!==added)return;
+      const doc=frame.contentDocument;
+      const target=doc?.querySelectorAll('main section')[index];
+      if(target)frame.contentWindow.scrollBy(0,target.getBoundingClientRect().top);
+    },{once:true});
+  }
 }
 function sectionFrame(label,item){
   const frame=el('iframe','','section-preview');
@@ -2098,7 +2199,7 @@ function sectionLibrary(q){
     field('Bileşen ara','',v=>{term=v.trim().toLocaleLowerCase('tr-TR');filter();},'search'),
     select('Bileşen kategorisi',group,groups,v=>{group=v;filter();}),status,list);
   const entry=(label,item,category,keywords='')=>{
-    const insert=()=>insertSection(item,q.blocks.findIndex(b=>b.kind==='contact'));
+    const insert=()=>insertSection(item,item.kind==='intro'?0:q.blocks.findIndex(b=>b.kind==='contact'));
     const line=el('div','','section-choice'),b=button(label,insert);
     const preview=button('Önizle',()=>previewSection(label,item,insert));
     preview.setAttribute('aria-label',label+' önizle');
@@ -2108,7 +2209,11 @@ function sectionLibrary(q){
       inserting=item;e.dataTransfer.setData('text/plain',label);
       e.dataTransfer.effectAllowed='copy';
     };
-    b.ondragend=()=>{inserting=null;delete frame.dataset.inserting;};
+    b.ondragend=()=>{
+      inserting=null;
+      delete frame.dataset.inserting;
+      frame.contentDocument?.querySelectorAll('[data-drop-after],[data-drop-before]').forEach(clearDrop);
+    };
     line.append(b,preview);list.append(line);
     entries.push({line,category,text:(label+' '+kinds[item.kind]+' '+keywords).toLocaleLowerCase('tr-TR')});
   };
@@ -2116,7 +2221,7 @@ function sectionLibrary(q){
     if(b.reusable&&!['intro','contact'].includes(b.kind))entry(projectTitle(p)+' · '+b.title,b,'saved');
   }
   for(const [kind,name] of Object.entries(kinds)){
-    if(['intro','contact'].includes(kind))continue;
+    if(['intro','contact'].includes(kind)&&(!q.canvas||q.blocks.some(b=>b.kind===kind)))continue;
     const category=['shop','menu','features','prices','courses'].includes(kind)?'business':
       ['quotes','stats','team','faq'].includes(kind)?'trust':'content';
     entry(name,block(kind),category);
@@ -2139,8 +2244,34 @@ function sectionLibrary(q){
   filter();
   return library;
 }
+function dropAfter(section,target,y){
+  if(section.hasAttribute('data-empty')||target.closest('h1,h2'))return false;
+  const rect=section.getBoundingClientRect();
+  return y>rect.top+rect.height/2;
+}
+function clearDrop(node){
+  node?.removeAttribute('data-drop-before');
+  node?.removeAttribute('data-drop-after');
+}
+function markDrop(node,after){
+  node.setAttribute(after?'data-drop-after':'data-drop-before','');
+}
+function focusLibrary(){
+  switchTab('blocks');
+  panel.querySelector('input[type=search]')?.focus();
+}
 function sectionDropTargets(doc){
-  const targets=doc.querySelectorAll('main section');
+  const targets=[...doc.querySelectorAll('main section')];
+  if(!targets.length&&sheet().canvas){
+    const main=doc.querySelector('main');
+    main.dataset.empty='';
+    const hint=doc.createElement('button');
+    hint.type='button';
+    hint.onclick=focusLibrary;
+    hint.innerHTML='<strong>İlk bölümünü ekle</strong><span>Listeden bir bileşen seç veya buraya sürükle.</span>';
+    main.append(hint);
+    targets.push(main);
+  }
   let moving=null;
   for(const [i,target] of targets.entries()){
     const heading=target.querySelector('h1,h2');
@@ -2152,20 +2283,22 @@ function sectionDropTargets(doc){
       };
       heading.ondragend=()=>{moving=null;};
     }
-    const clear=()=>target.style.removeProperty('box-shadow');
+    const clear=()=>clearDrop(target);
+    const edge=e=>inserting?dropAfter(target,e.target,e.clientY):moving<i;
     target.ondragover=e=>{
       if(!inserting&&moving===null)return;
       e.preventDefault();e.dataTransfer.dropEffect=inserting?'copy':'move';
-      target.style.boxShadow='inset 0 '+(moving!==null&&moving<i?'-4':'4')+'px #8064ff';
+      clear();
+      markDrop(target,edge(e));
     };
     target.ondragleave=clear;
     target.ondrop=e=>{
       clear();
-      const item=inserting,from=moving;
+      const item=inserting,from=moving,after=edge(e);
       moving=inserting=null;
       if(!item&&from===null)return;
       e.preventDefault();
-      if(item)insertSection(item,i);
+      if(item)insertSection(item,i+Number(after));
       else if(from!==i)change((n,q)=>{move(q.blocks,from,i);tab='blocks';selected=i;});
     };
   }

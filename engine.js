@@ -312,7 +312,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const visual=validImage(q.image)?
     `<picture style="--focus:${cover.focus};--phone:${cover.mobileFocus}">${phone}<img src="${q.image}" alt="${esc(q.alt)}" fetchpriority="high"></picture>`:artwork(p.art,color);
   const ids=q.blocks.map((b,i)=>['intro','contact'].includes(b.kind)?b.kind:'part-'+i);
-  const first=ids.find(k=>k.startsWith('part-'))||'contact';
+  const first=ids.find(k=>k.startsWith('part-'))||(ids.includes('contact')?'contact':'');
   const files=fileNames(p),multi=!standalone&&files.length>1;
   const nav=multi?p.pages.map((page,i)=>`<a href="${files[i]}" ${index===i?'aria-current="page"':''}>${esc(page.name)}</a>`).join(''):
     q.blocks.map((b,i)=>ids[i].startsWith('part-')?`<a href="#${ids[i]}">${esc(b.title)}</a>`:'').join('');
@@ -322,16 +322,16 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     isPartOf:{'@type':'WebSite',url:baseURL(p),name:p.brand}}).replaceAll('<','\\u003c'):'';
   const favicon=validImage(p.favicon)?p.favicon:validImage(p.logo)?p.logo:'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
-  const target=multi&&q.next?files[(index+1)%files.length]:'#'+first;
+  const target=multi&&q.next?files[(index+1)%files.length]:first?'#'+first:'';
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button aria-label="Sonraki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
   const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
   const outline=opts.megaMenu&&multi?p.pages.map((page,i)=>[files[i],page.blocks.flatMap((block,j)=>
     ['intro','contact'].includes(block.kind)||!block.title.trim()?[]:[['part-'+j,block.title]])]):[];
   const mega=opts.megaMenu?' aria-label="Ana menü" data-outline="'+esc(JSON.stringify(outline))+'"':'';
-  const links=`<nav${mega}${opts.menuLimit?' id="site-navigation" aria-label="Ana menü"':''}>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
+  const links=`<nav${mega}${opts.menuLimit?' id="site-navigation" aria-label="Ana menü"':''}>${nav}${ids.includes('contact')?`<a href="#contact">İletişim ${directionIcon}</a>`:''}</nav>`;
   const navigation=opts.menuLimit?`<button hidden type="button" class="nav-trigger" aria-controls="site-navigation" aria-expanded="false" data-menu-limit="${opts.menuLimit}"><span aria-hidden="true"></span>Menü</button>${links}`:flags.menu?`<details class="jump-menu${opts.megaMenu?' mega-menu':''}"><summary>Menü</summary>${links}</details>`:links;
-  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1${speech('title')}>${title}</h1><p${speech('description')}>${description}</p><a class="action" href="${target}"${speech('cta')}>${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1${speech('title')}>${title}</h1><p${speech('description')}>${description}</p>${target?`<a class="action" href="${target}"${speech('cta')}>${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>`:''}${player}${gallery}</div></section>`;
   const inquiry=flags.stay&&validEmail(p.contact)&&runtime!=='off'?`<form class="stay" data-email="${esc(p.contact)}">
     <h3>Konaklama talebi</h3>
     <p>Müsaitlik ve fiyat sormak için e-posta taslağı hazırla. Rezervasyon için işletmenin yanıtını bekle.</p>
@@ -781,7 +781,8 @@ ${mode==='cinema'&&p.art==='vows'&&!validImage(q.image)?`
   .cinema #intro .copy{padding:28px 6% 42px;max-width:100%}
 }
 `:''}
-</style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a><header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${navigation}${toggle}</header>
+${q.canvas&&!q.showHeader?'body#top{display:block}body#top main{margin-inline:0;border-inline:0}':''}
+</style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a>${q.canvas&&!q.showHeader?'':`<header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${nav||ids.includes('contact')?navigation:''}${toggle}</header>`}
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,modelTemplate).join('')}</main>
-<footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
+${q.canvas&&!q.showFooter?'':`<footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>`}${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }

@@ -490,3 +490,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 
 - [x] Sektör görsellerini ve kapak kurallarını ortak üretim motoruna bağla.
 - [x] Sihirbazdan fotoğraf, açıklama ve renklerle üç seçenek üret.
+
+- [x] Boş projeye ve mevcut projedeki boş sayfaya bölüm ekleme, sıralama ve kayıt.
+- [x] Şablonu oluştururken veya sonrasında tek formdan ortak bilgileri güncelleme.

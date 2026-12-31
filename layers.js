@@ -589,12 +589,19 @@ function layerInput(doc){
   }
   // Sürükleme boyunca çerçeve yerine sahne olayları alır.
   function dropIndex(event){
-    const section=point(event).target?.closest('main section');
-    return section?[...doc.querySelectorAll('main section')].indexOf(section):-1;
+    const {target,pageY}=point(event);
+    const section=target?.closest('main section,main[data-empty]');
+    if(!section)return -1;
+    const after=dropAfter(section,target,pageY-win.scrollY);
+    if(event.type==='dragover'){
+      marked=section;
+      markDrop(section,after);
+    }
+    return section.hasAttribute('data-empty')?0:[...doc.querySelectorAll('main section')].indexOf(section)+Number(after);
   }
   let marked;
   function unmark(){
-    marked?.removeAttribute('data-drop-before');
+    clearDrop(marked);
     marked=null;
   }
   listen(stage,'dragover',event=>{
@@ -602,8 +609,6 @@ function layerInput(doc){
     if(!inserting)return;
     const index=dropIndex(event);
     if(index<0)return;
-    marked=doc.querySelectorAll('main section')[index];
-    marked.setAttribute('data-drop-before','');
     event.preventDefault();
     event.dataTransfer.dropEffect='copy';
   });

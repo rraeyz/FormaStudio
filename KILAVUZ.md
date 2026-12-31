@@ -27,6 +27,15 @@ Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile a�
 - Alternatif olarak [kaynak ZIP dosyasını](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) indir, klasöre çıkar ve düzenleyici için **studio.html**, tanıtım sayfası için **index.html** dosyasını aç. Bu sürümde JS ve CSS dosyalarını bir arada tut.
 - Yerel dosya erişimi kısıtlı tarayıcılarda proje klasöründen `python -m http.server 8000 --bind 127.0.0.1` çalıştır ve [yerel editörü](http://127.0.0.1:8000/studio.html) aç.
 
+## Sıfırdan başlama ve hızlı bilgi girişi
+
+**Site → Yeni site oluştur → Boş sayfayla başla** ile örnek içeriksiz proje aç. Hiçbir alanı doldurmadan **Boş sayfayı aç** seçeneğini kullanabilirsin. Mevcut projede **Sayfalar → + Sayfa ekle → Başlangıç içeriği → Boş sayfa** yolunu izle.
+
+- İlk bölümü eklemek için ortadaki artıya basıp kütüphanede ara. Bileşen adına dokun veya bileşeni önizlemeye sürükle. Dolu bir bölümün üst yarısı öncesini, alt yarısı sonrasını seçer. Başlığın üstüne bırakmak bölümü başlığın önüne ekler. Sıralamayı oklarla da değiştirebilirsin.
+- **Kapak**, **İletişim**, **Üst bilgi** ve **Alt bilgi** isteğe bağlıdır. Bölümler listesindeki üst ve alt bilgi düğmeleri yalnız o sayfayı değiştirir. Boş alanın ekleme işareti dışa aktarılmaz. Birden fazla sayfan varsa ziyaretçilerin geçiş yapabilmesi için üst bilgiyi aç veya sayfalara bağlantı ekle.
+- **Bilgileri düzenle** ile marka, telefon, e-posta, WhatsApp ve adresi tüm site için kaydet. Başlık ve kısa açıklama yalnız açık sayfayı etkiler. Kapağı veya iletişim bölümünü sonradan eklediğinde kayıtlı bilgiler kullanılır. Formun tamamını tek adımda geri alabilirsin.
+- Hazır şablon için **Önce tam sayfa önizle** seçeneğini işaretle, örneği aç ve **Bilgilerimle oluştur** düğmesine bas. Şablondaki diğer örnek metinleri yayımlamadan önce kontrol et.
+
 ## İlk site
 
 1. **Site → Yeni site oluştur** ile sektör, marka, açıklama ve iletişim bilgilerini gir. Tek sayfa veya bağlantılı üç sayfa seç. Örnek içerik gerçek işletme verisi değildir. Tüm fiyatları, tarihleri ve diğer örnekleri kontrol et.

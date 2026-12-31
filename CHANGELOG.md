@@ -572,3 +572,10 @@ Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminl
 - 24 sektörde çizim seçimi, 10 kapak düzeninde uyarlanabilir başlık ölçüleri ve otomatik renk eşleştirmesi eklendi.
 - Üçlü karşılaştırma kendi fotoğrafınla ve görselden çıkarılan renklerle çalışır.
 - Yeni çizimler arasına halkalı gezegen ve oyun ufku eklendi. Tarif edilen farklı düzen özel kompozisyondan çıkabilir. Kapak kilidi korunur.
+
+## Boş sayfa ve hızlı kurulum
+
+- Yeni proje veya ek sayfa örnek bölümler olmadan başlayabilir. Kapak, iletişim, üst ve alt bilgi ayrı ayrı seçilir.
+- Şablon önizlemesinde ve editörde marka, başlık, açıklama ve iletişim bilgileri tek formda düzenlenebilir.
+- Kütüphaneden sayfaya sürüklerken hedef bölümün üstü veya altı çizgiyle belirtilir. Boş sayfada ilk bölüm için bir bırakma alanı açılır.
+- Menü kapalıyken sunuculu çıktıda sepet ve talep bağlantısı içerikten önce görünür.

@@ -1188,7 +1188,7 @@ function publishedPages(db,source,baseURL,library,now=Date.now){
         '<a href="'+esc(p.id)+'"'+(p.id===path?' aria-current="page"':'')+'>'+esc(p.name)+'</a>').join('');
       const keepSections=source.length===1&&!page.extra;
       const navigation=(_tag,start,previous)=>start+(keepSections?previous:'')+links;
-      html=html.replace(/(<nav(?: [^>]*)?>)((?:<a [^>]+>[^<]*<\/a>)*)(?=<a href="#contact">)/,navigation)
+      html=html.replace(/(<nav(?: [^>]*)?>)((?:<a [^>]+>[^<]*<\/a>)*?)(?=<a href="#contact">|<a (?:id="cart-count" [^>]+ )?href="#requests">|<\/nav>)/,navigation)
         .replace(/(<div role="navigation" aria-label="Alt bilgi" class="foot-links">)((?:<a [^>]+>[^<]*<\/a>)*)(?=<\/div>)/,navigation);
     }
     return html;
@@ -5490,8 +5490,11 @@ function serverEntries(project){
         });
       }
       if(hasProducts||settings.lodging||settings.book||settings.inbox){
-        data=data.replace('</nav>',(hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.lodging?'<a href="#requests">Oda ayırt</a>':settings.tables?'<a href="#requests">Masa ayırt</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>')+'</nav>')
-          .replace('</style>',requestCSS+'</style>')
+        const requestLink=hasProducts?'<a id="cart-count" aria-live="polite" href="#requests">Sepet</a>':settings.lodging?'<a href="#requests">Oda ayırt</a>':settings.tables?'<a href="#requests">Masa ayırt</a>':settings.book?'<a href="#requests">Randevu talep et</a>':'<a href="#requests">Talep oluştur</a>';
+        // Üst menüsü olmayan sayfalarda da sepet sayacı ve talep bağlantısı erişilebilir kalsın.
+        data=(data.includes('</nav>')?data.replace('</nav>',requestLink+'</nav>'):
+          data.replace('<main id="content"', '<div class="request-shortcut">'+requestLink+'</div><main id="content"'))
+          .replace('</style>',requestCSS+'.request-shortcut{padding:1rem 5%;text-align:right;text-decoration:underline}</style>')
           .replace('</main>',()=>requestMarkup(settings,hasProducts)+'</main>')
           .replace('</body>','<script src="visitor.js" defer></script></body>');
       }
