@@ -1,4 +1,5 @@
 """Üretilen Node.js sitelerini yalnız yerel bağlantıda ölç. İnternet gecikmesi veya üretim puanı değildir."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,7 @@ for(const [name,data] of serverEntries(p)){
 }
 """
 
-def measure(browser,sector):
+def measure(browser,sector,mobile):
     with TemporaryDirectory() as tmp:
         subprocess.run(['node','-e',BUILD,tmp,str(sector)],check=True)
         env=dict(os.environ,PORT='0',BIND_HOST='127.0.0.1',FORMA_DB=str(Path(tmp)/'test.sqlite'))
@@ -30,12 +31,17 @@ def measure(browser,sector):
         try:
             origin=server.stdout.readline().strip()
             assert origin.startswith('http://127.0.0.1:'),origin
-            for width in [390,1440]:
+            for width in ([390] if mobile else [390,1440]):
                 samples=[]
-                for trial in range(3):
+                for trial in range(1 if mobile else 3):
                     context=browser.new_context(viewport={'width':width,'height':900},reduced_motion='reduce')
                     try:
                         page=context.new_page()
+                        if mobile:
+                            session=context.new_cdp_session(page)
+                            session.send('Network.enable')
+                            session.send('Network.emulateNetworkConditions',dict(
+                                offline=False,latency=100,downloadThroughput=500000,uploadThroughput=125000))
                         errors=[]
                         page.on('pageerror',lambda error:errors.append(str(error)))
                         page.on('response',lambda r:errors.append(r.status) if r.status>=400 else None)
@@ -54,10 +60,14 @@ def measure(browser,sector):
                           return [n.responseStart-n.requestStart,performance.getEntriesByName('first-contentful-paint')[0].startTime,
                             n.loadEventEnd,n.transferSize+performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,0)];
                         }"""))
+                        before=page.locator('.switch-mode').get_attribute('aria-pressed')
                         page.locator('.switch-mode').click()
                         pressed=page.locator('.switch-mode').get_attribute('aria-pressed')
+                        assert pressed in ('true','false') and pressed!=before
                         page.locator('#intro .action').click()
                         page.locator('body.cover-band').wait_for()
+                        # İkinci sayfanın HTML'i, ertelenmiş tema betiğinden önce gelebilir.
+                        page.wait_for_load_state('load')
                         assert page.locator('.switch-mode').get_attribute('aria-pressed')==pressed
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                         assert not errors,errors
@@ -70,11 +80,15 @@ def measure(browser,sector):
             server.wait(timeout=8)
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--mobile',action='store_true',
+                        help='24 sektörü birer kez 390 pikselde, 4 Mbit/sn indirme ve 100 ms gecikme ile tara.')
+    mobile=parser.parse_args().mobile
     with sync_playwright() as pw:
         driver,opts=engine(pw)
         if driver.name!='chromium':
             raise RuntimeError('Bu ölçüm Chromium Paint Timing API gerektirir.')
         browser=driver.launch(**opts)
-        for sector in [7,8,13]:
-            measure(browser,sector)
+        for sector in (range(24) if mobile else [7,8,13]):
+            measure(browser,sector,mobile)
         browser.close()

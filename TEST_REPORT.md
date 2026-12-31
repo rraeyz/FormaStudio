@@ -894,3 +894,11 @@ Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı, 517 test g
 İlk ölçümde mobil konaklama sayfası 550570 bayt, mimarlık sayfası 536166 bayt aktardı. Küçük kapak seçimiyle sırasıyla yaklaşık %48 ve %44 azalma ölçüldü. Aktarım miktarı ilk görünümde kaynak zamanlama kayıtlarına giren dosyaları kapsıyor. Sonradan yüklenen görseller bu sayıyı değiştirebilir. Sistem yükü süreleri etkiler. Yerel HTTP sonuçlarını genel ağ, Lighthouse, eşzamanlı yük testi veya gerçek katılımcı çalışması olarak yorumlamayın.
 
 Node.js 24 ile `node --test test.mjs tests/*.mjs` sonucunda 520 test geçti. İlk turda mobil ayraç için sınama ortamının eksik üst öğesi tamamlandı. Eşzamanlı tarayıcı testleri sırasında süre sınırına takılan ekip senaryosu tam paket yeniden çalıştırılınca geçti.
+
+## Mobil bağlantı benzetimi
+
+`python tests/site_performance.py --mobile` ile 24 sektörün her biri yeni bir Chromium oturumunda 390 piksel genişlikte bir kez açıldı. Node.js sunucuları yerelde çalıştı. CDP ağ ayarları 4 Mbit/sn indirme, 1 Mbit/sn yükleme ve 100 ms gecikme olarak seçildi. İşlemci sınırlandırılmadı.
+
+Sektörler arasında ortanca ilk içerik süresi 350 ms, yükleme olayı 756 ms ve aktarılan veri 190922 bayt oldu. En geç ilk içerik eğitimde 708 ms, en büyük aktarım restoran ve kafede 338594 bayttı. Tek örnekli tarama saha verisi veya hız sıralaması için yeterli değildir. Tema düğmesinin durumu değişti ve iç sayfanın betikleri yüklendiğinde 24 tercihin tamamı korundu. Varsayılan 18 açılış da geçti.
+
+Ayrı bir dağıtım kontrolünde dışa aktarılan 96 örnek 320, 390 ve 1440 pikselde iki temada açıldı. 576 görünümde yatay taşma, HTTP hata yanıtı veya yakalanmamış sayfa hatası kaydedilmedi.

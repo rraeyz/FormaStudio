@@ -507,3 +507,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 
 - [x] Sektöre göre iç sayfa üretimi, üç kapak seçeneği, bağımsız sayfa renkleri, dört yüksek çözünürlüklü görsel, hızlı kurulum ve mobil önizleme tutamacı.
 - [ ] Diğer küçük örnek görsellerin çözünürlüğünü artırırken dosya boyutunu izlemek ve gerçek kullanıcılarla görev tamamlama sürelerini ölçmek.
+
+- [x] 24 sektör için sınırlı mobil ağda ilk içerik, aktarım ve tema geçişlerini ölç.

@@ -811,3 +811,7 @@ tests/site.mjs ve tests/motion.py ile veri doğrulama, klavye, ZIP ve yeniden a�
 - studio.html, studio.css ve editor.js hızlı başlangıcı, mobil tutamacı ve sayfa denetimlerini içerir. photos.js dört büyük kapak ve mobil türevlerini taşır. export.js ve service.js mobil kopyaları ZIP ve sunuculu siteye ekler. Tek HTML sürümü ana görseli kullanır.
 - tests/page_design.py, tests/site.mjs, tests/editor.mjs, tests/sector_pages.py, tests/site_performance.py ve .github/workflows/test.yml güncellendi veya eklendi. Sonuçlar TEST_REPORT.md içinde. `FORMA_CAPTURE=1 python3 tests/sector_pages.py` görsel inceleme dosyalarını test-output/sector-pages içine yazar.
 - Sonraki iş diğer küçük sektör fotoğraflarını gerçek gösterim boyutlarına göre sıralamak ve mobil türevleriyle yenilemek. İlk dört yüksek çözünürlüklü örnek çevrimdışı dosyayı büyüttü. Gerçek ağ ve insanlarla görev tamamlama çalışması bekliyor.
+
+## Mobil ağ taraması
+
+`python tests/site_performance.py --mobile` ile 24 örnek, varsayılan komutla 18 açılış geçti. İlk denemede tema betiğinden erken okunan düğme için sayfa yüklenmesi bekleniyor. TEST_REPORT.md ölçüm koşullarını içerir. Sonraki adım restoran kapaklarının aktarım boyutunu görsel ayrıntıyı koruyarak düşürmek.

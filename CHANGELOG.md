@@ -610,3 +610,7 @@ Tasarım panelinde üst çubuk rengi menü düzeninden bağımsız seçilebiliyo
 - Sayfaya özel kapak düzeni, üst çubuk, ilk görünüm ve tema zeminleri eklendi. Görsel içeren yeni sektör projelerinde üç tasarım önerisi farklı kapak düzenleri kullanabiliyor.
 - Dört sektör görseli 1536 × 1024 piksel olarak yenilendi. Taşınabilir editörün dosya boyutu arttı.
 - Sektör ve marka ile hızlı kurulum, telefonda ayarlanabilir önizleme alanı ve yerel sunucu ölçüm testi eklendi.
+
+## Mobil ağ taraması
+
+24 sektörü sunuculu çıktı üzerinden ölçen `tests/site_performance.py --mobile` seçeneği eklendi. Tema testi iç sayfa betikleri yüklendikten sonra tercihi denetliyor.
