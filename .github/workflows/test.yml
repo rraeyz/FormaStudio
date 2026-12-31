@@ -31,6 +31,7 @@ jobs:
       - run: python tests/home.py
       - run: python tests/blank.py
       - run: python tests/generator.py
+      - run: python tests/page_design.py
       - run: python tests/card_order.py
       - run: python tests/studio_widths.py
       - run: python tests/providers.py

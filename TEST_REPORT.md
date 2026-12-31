@@ -875,3 +875,22 @@ Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı, 517 test g
 - Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı. 518 test geçti.
 - Chromium, Firefox ve WebKit ile `tests/motion.py` geçti. Kapak üstündeki koyu şeritten renk seçimi, logo bağlantısının erişilebilir adı, kartın özel renkleri, gündüz/gece zemini, yeniden açma ve ZIP içinden klavye ile geçiş denetlendi. Ekran okuyucu ile elle test yapılmadı.
 - Chromium üzerinde `tests/brand.py`, `tests/navigation.py`, `tests/browser.py` ve `tests/layouts.py` geçti. 792 yerleşim kontrolünde hata görülmedi. Avlu örneği iki görünümde 320–1920 piksel arasında dokuz genişlikte kontrol edildi.
+
+## Sektör sayfaları, mobil kurulum ve sunucu ölçümü
+
+- Chromium'da `tests/page_design.py` ile 390 pikselde hızlı kurulum, ayraç için tuş ve işaretçi hareketi, yeniden açma, ZIP'te farklı sayfaların çubuk ve gece renkleri ve bağlantılı gezinme geçti. İlk yerel denemede seçim alanını bulan test düzeltildi. Bu test otomatik iş akışına eklendi.
+- Chromium ile `tests/browser.py`, `tests/blank.py`, `tests/generator.py`, `tests/studio_widths.py`, `tests/catalog_layouts.py` (648 kontrol), `tests/layouts.py` (792 kontrol) geçti. Ayrıca bağımsız pakette 24 sektörün üçer sayfası dokuz genişlikte açıldı. 648 kontrol içinde yatay taşma, satır arasında bölünen başlık sözcüğü veya bozuk sayfa içi hedef görülmedi.
+- `python3 tests/site_performance.py` ile Chromium ve yerel Node.js 24 süreçlerinde üç ayrı sunuculu paket test edildi. Her cihaz ve sektör için üç temiz tarayıcı bağlamı kullanıldı. Medyan değerler aşağıda. İlk sayfadaki tema değişikliği ve ikinci sayfaya geçiş de doğrulandı.
+
+| Örnek | Genişlik | İlk bayt (ms) | İlk içerik boyaması (ms) | Yükleme (ms) | Aktarılan bayt |
+|---|---:|---:|---:|---:|---:|
+| Mağaza | 390 | 6,9 | 284 | 342,4 | 215033 |
+| Mağaza | 1440 | 2,6 | 392 | 433,2 | 215033 |
+| Konaklama | 390 | 10,3 | 380 | 415,6 | 285840 |
+| Konaklama | 1440 | 4,5 | 752 | 608,9 | 550640 |
+| Mimarlık | 390 | 7,3 | 296 | 347,2 | 301228 |
+| Mimarlık | 1440 | 3,1 | 316 | 311,9 | 516290 |
+
+İlk ölçümde mobil konaklama sayfası 550570 bayt, mimarlık sayfası 536166 bayt aktardı. Küçük kapak seçimiyle sırasıyla yaklaşık %48 ve %44 azalma ölçüldü. Aktarım miktarı ilk görünümde kaynak zamanlama kayıtlarına giren dosyaları kapsıyor. Sonradan yüklenen görseller bu sayıyı değiştirebilir. Sistem yükü süreleri etkiler. Yerel HTTP sonuçlarını genel ağ, Lighthouse, eşzamanlı yük testi veya gerçek katılımcı çalışması olarak yorumlamayın.
+
+Node.js 24 ile `node --test test.mjs tests/*.mjs` sonucunda 520 test geçti. İlk turda mobil ayraç için sınama ortamının eksik üst öğesi tamamlandı. Eşzamanlı tarayıcı testleri sırasında süre sınırına takılan ekip senaryosu tam paket yeniden çalıştırılınca geçti.

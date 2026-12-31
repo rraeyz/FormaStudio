@@ -603,3 +603,10 @@ Tasarım panelinde üst çubuk rengi menü düzeninden bağımsız seçilebiliyo
 - Üst çubuk için kapak fotoğrafının üst kısmından çevrimdışı renk seçimi eklendi.
 - Logo tek başına gösterilebiliyor. Dört boyut, açık ve koyu önizleme ve bağımsız logo zemini eklendi.
 - Gündüz ve gece zeminleri ayrı ayarlanabiliyor. Tema değişiminde özel kart renkleri korunuyor. Ortalanmış masaüstü menülerinde tema düğmesi marka satırına alındı.
+
+## Sektör sayfaları ve mobil kurulum
+
+- Yeni sitelerde kısa iç sayfa başlıkları ve 24 sektöre özgü açıklamalar, sorular, çalışma notları ve paket içerikleri eklendi. Üç sayfalık kurulumda menü ve ürün fotoğrafları ayrıntı sayfasına da taşınır.
+- Sayfaya özel kapak düzeni, üst çubuk, ilk görünüm ve tema zeminleri eklendi. Görsel içeren yeni sektör projelerinde üç tasarım önerisi farklı kapak düzenleri kullanabiliyor.
+- Dört sektör görseli 1536 × 1024 piksel olarak yenilendi. Taşınabilir editörün dosya boyutu arttı.
+- Sektör ve marka ile hızlı kurulum, telefonda ayarlanabilir önizleme alanı ve yerel sunucu ölçüm testi eklendi.

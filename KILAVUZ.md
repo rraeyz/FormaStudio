@@ -1072,3 +1072,20 @@ Kapak fotoğrafını yükledikten sonra **Tasarım → Kapaktan üst çubuk reng
 **Site → Marka logosu** alanına görsel ekleyince açık ve koyu zeminli iki örnek görünür. Marka adı logonun içinde yazıyorsa **Başlıkta marka → Yalnız logo** seç. Ekran okuyucular bağlantının adını okumaya devam eder. Yatay logolar için geniş boyutu seçebilirsin. Şeffaf logonun ayrıntıları kayboluyorsa açık, koyu veya özel bir logo zemini kullan. Bu zemin ziyaretçinin seçtiği temadan bağımsızdır.
 
 **Tasarım → Gündüz / gece düğmesi → Göster** altında iki görünümün zeminlerini ayrı seçebilirsin. İlk açılışta bu renkleri kullanmak için ilk ziyaret görünümünü Gündüz, Gece veya Cihaz tercihi yap. Tasarımın renkleri seçeneği ilk açılışta özgün tasarımı korur. Özel kart renklerini her iki görünümde kontrol et.
+
+### Hızlı kurulum ve sayfa görünümü
+
+**Yeni site oluştur** penceresinin başında sektörünü seç, markanı yaz ve **Önerilen siteyi hazırla** düğmesine bas. Bir ana sayfa, bir seçki veya hizmet sayfası ve bir bilgi sayfası açılır. Alanları boş bırakırsan örnek bilgiler kullanılır. Adresleri, hizmetleri, fiyatları, görselleri ve iletişim bilgilerini yayımdan önce kontrol et. Tek sayfa veya özel yerleşim için aynı penceredeki **Kendi siteni oluştur** bölümüne geç.
+
+**Sayfalar → Sayfa kapak düzeni** altında dört seçenek vardır.
+
+- **Site düzeni** genel tasarımın kapağını kullanır.
+- **Kısa başlık bandı** içeriği yukarı alır. Fotoğraf yoksa varsayılan çizimi tekrarlamaz. Kapak videosu için görsel alan korunur.
+- **Yatay sergi** başlık ve açıklamanın altında geniş fotoğraf gösterir.
+- **Çerçeveli portre** metin ve görseli masaüstünde yan yana, küçük ekranda alt alta yerleştirir.
+
+**Sayfalar → Bu sayfanın görünümü** içinden üst çubuğun rengini her sayfa için ayrı seçebilirsin. **Tasarım → Gündüz / gece düğmesi → Göster** açıksa sayfanın ilk görünümü ile gündüz ve gece zeminleri de ayrı ayarlanabilir. Ziyaretçinin son seçimi ilk görünümden önceliklidir. **Siteyle aynı** yerel ayarı kaldırır.
+
+Telefonu dik tutarken önizleme ile sekmeler arasındaki tutamacı sürükle. Ok tuşları yüksekliği beşer puan değiştirir. Home ve End uçlara taşır. Enter veya çift tıklama başlangıç yüksekliğine döner. Yükseklik tarayıcıda hatırlanır, indirilen siteye taşınmaz.
+
+Konaklama, dağ evi, mimarlık ve yürüyüş örneklerinin büyük kapakları için ZIP ve sunuculu dışa aktarmada 680 piksele kadar ekranlara 768 piksel genişliğinde bir görsel de sunulur. Kendi mobil kapağını seçtiysen o kullanılır. Taşınabilir yedekte ve tek HTML çıktısında ikinci bir otomatik kopya tutulmaz.

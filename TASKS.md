@@ -504,3 +504,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Üst çubuğun rengini menü biçiminden ayır ve ziyaretçiye isteğe bağlı kalıcı gündüz/gece seçimi sun.
 
 - [x] Üst çubuk için fotoğraftan renk seçimi, logo sunumu ve iki görünümün bağımsız zeminlerini ekle.
+
+- [x] Sektöre göre iç sayfa üretimi, üç kapak seçeneği, bağımsız sayfa renkleri, dört yüksek çözünürlüklü görsel, hızlı kurulum ve mobil önizleme tutamacı.
+- [ ] Diğer küçük örnek görsellerin çözünürlüğünü artırırken dosya boyutunu izlemek ve gerçek kullanıcılarla görev tamamlama sürelerini ölçmek.

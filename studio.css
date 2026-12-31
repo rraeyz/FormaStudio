@@ -600,3 +600,16 @@ dialog:has(.brief-room){width:min(1100px,96vw)}
 .header-palette :is(p,.strip):empty{display:none}
 .header-palette .strip button{width:40px;height:40px;padding:0;font-weight:600}
 .header-palette .strip button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+
+.starter-basics{padding:14px 16px;background:var(--wash);border-radius:10px;margin-bottom:12px}
+.starter-basics label:first-child{margin-top:0}
+.starter-basics p:last-child{margin:6px 0 0}
+.page-appearance{border-block:1px solid var(--line);margin:20px 0;padding:8px 0 12px}
+#preview-divider{display:none}
+@media(max-width:850px) and (min-height:501px){
+  main>section:not(.full){flex-basis:var(--preview-share,41%);max-height:var(--preview-share,41%)}
+  main:not(:has(section.full))>#preview-divider{display:grid;place-items:center;flex:0 0 24px;background:var(--wash);cursor:row-resize;touch-action:none;user-select:none}
+  #preview-divider:before{content:"";width:54px;height:5px;background:var(--accent);border-radius:5px}
+  #preview-divider:focus-visible{outline-offset:-3px}
+  #panel :is(input:not([type=checkbox]),select,button.wide){min-height:44px}
+}

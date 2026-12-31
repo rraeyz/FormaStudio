@@ -165,3 +165,7 @@ GitHub üzerindeki anthropics/skills frontend-design (Apache-2.0), pbakaus/impec
 ## Sektör örnekleri
 
 `photos.js` içinde `photoSets.editorial` grubundaki 87 WebP (42 mevcut görsel ve 45 yeni kapak) bu sürümün temsili örnekleri olarak üretildi. Dış stok servisi veya indirme bağlantısı kullanılmadı. Bu görüntüler belirli bir işletme, hizmet, mülk ya da ürün hakkında kanıt olarak kullanılmamalıdır. `art.js` içindeki çalışma takvimleri yerel SVG çizimleridir. Önceden eklenen görsellerin kaynak kayıtları bu grubun dışındadır.
+
+Otel avlusu, karlı dağ evi, beton saçaklı konut ve dağ yürüyüşü için dört temsili kapak yeniden üretildi. Her biri 1536 × 1024 piksel WebP olarak çevrimdışı pakete gömüldü. Önceki dört görselin yerini aldılar. Bu örnekler gerçek işletmelerin fotoğrafları değildir.
+
+Bu dört kapağın 768 × 512 piksel mobil kopyaları aynı görsellerden yerel olarak küçültülmüş WebP dosyalarıdır.

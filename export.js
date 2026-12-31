@@ -80,9 +80,18 @@ ${recordId||facts?.length?`.record-fields{max-width:720px;margin:32px auto;displ
 ${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" alt="${esc(r.alt)}">`:''}
 ${recordFacts(facts)}${content}${tags}</article></main><footer><a href="${back}">${record?'Listeye dön':'Yazılara dön'}</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
+// Tek HTML ve proje yedeği küçük kopyayı taşımaz. Paketlerde kullanıcı seçimi önceliklidir.
+function packageMobileCover(page){
+  if(page.mobileImage||!page.image||typeof photoSets==='undefined')return page.mobileImage||'';
+  for(const [name,small] of Object.entries(photoSets.smallCovers||{})){
+    if(page.image===photoSets.editorial[name])return small;
+  }
+  return '';
+}
 function siteEntries(project,posts,assets=new Map(),records){
   const fontFiles=new Map();
   const p=verifyProject(project),entries=new Map(),files=fileNames(p);
+  for(const page of p.pages)page.mobileImage=packageMobileCover(page);
   const articles=articleFiles(p,files,true);
   // Model verisini ZIP içinde sayfalar arasında paylaş. Yerel dosyalarda da
   // çalışması için doğrulanmış Base64 metnini ayrı bir klasik betikte tut.

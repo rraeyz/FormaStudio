@@ -804,3 +804,10 @@ model.js, editor.js, engine.js ve experience.js ile üst çubuk zemini, ziyaret�
 model.js seçimleri ve renkleri doğrular. editor.js ve studio.css içinde logo önizleme, boyut, zemin ve fotoğraftan üst çubuk rengi seçimi var. engine.js ve experience.js erişilebilir marka adını, kart renklerini ve gündüz/gece zeminlerini çıktıya taşır. Başlangıçtaki tasarım renkleri seçeneği ilk açılışta özel zeminleri kullanmaz.
 
 tests/site.mjs ve tests/motion.py ile veri doğrulama, klavye, ZIP ve yeniden açma denetlendi. KILAVUZ.md kullanım adımlarını içerir. Sonraki adım çok sayfalı projelerde her sayfanın farklı kapağı için üst çubuk renginin ayrı belirlenmesini değerlendirmek. Şimdiki seçim site genelinde ortaktır.
+
+## Sektör iç sayfaları ve mobil kurulum
+
+- model.js yeni projelerde 24 sektöre göre iç sayfa içeriği, kapak seçimi, öneri ve favori ayarlarını üretir. engine.js ve experience.js bu düzenleri, yerel renkleri ve tema seçimini işler. Özel seçenek bulunmayan eski sayfalar genel ayarları izler.
+- studio.html, studio.css ve editor.js hızlı başlangıcı, mobil tutamacı ve sayfa denetimlerini içerir. photos.js dört büyük kapak ve mobil türevlerini taşır. export.js ve service.js mobil kopyaları ZIP ve sunuculu siteye ekler. Tek HTML sürümü ana görseli kullanır.
+- tests/page_design.py, tests/site.mjs, tests/editor.mjs, tests/sector_pages.py, tests/site_performance.py ve .github/workflows/test.yml güncellendi veya eklendi. Sonuçlar TEST_REPORT.md içinde. `FORMA_CAPTURE=1 python3 tests/sector_pages.py` görsel inceleme dosyalarını test-output/sector-pages içine yazar.
+- Sonraki iş diğer küçük sektör fotoğraflarını gerçek gösterim boyutlarına göre sıralamak ve mobil türevleriyle yenilemek. İlk dört yüksek çözünürlüklü örnek çevrimdışı dosyayı büyüttü. Gerçek ağ ve insanlarla görev tamamlama çalışması bekliyor.

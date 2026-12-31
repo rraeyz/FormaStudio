@@ -307,12 +307,16 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const notice=opts.notice.trim()?`<div class="announcement">${esc(opts.notice)}${clock}</div>`:'';
   const meta=metadata(p,q);
   const cover=pageOptions(q);
+  if(cover.headerColor){opts.headerTone='custom';opts.headerColor=cover.headerColor;}
+  for(const key of ['dayColor','nightColor','visitorMode'])if(cover[key])opts[key]=cover[key];
+  const band=cover.coverFormat==='band'&&!validImage(q.image)&&!opts.film;
+  if(cover.coverFormat)classes.push('cover-'+cover.coverFormat);
   function speech(key){
     const lang=cover.copyLanguages?.[key];
     return lang?' lang="'+lang+'" dir="auto"':'';
   }
   const phone=validImage(cover.mobileImage)?`<source media="(max-width:680px)" srcset="${cover.mobileImage}">`:'';
-  const visual=validImage(q.image)?
+  const visual=band?'':validImage(q.image)?
     `<picture style="--focus:${cover.focus};--phone:${cover.mobileFocus}">${phone}<img src="${q.image}" alt="${esc(q.alt)}" fetchpriority="high"></picture>`:artwork(p.art,color);
   const ids=q.blocks.map((b,i)=>['intro','contact'].includes(b.kind)?b.kind:'part-'+i);
   const first=ids.find(k=>k.startsWith('part-'))||(ids.includes('contact')?'contact':'');
@@ -728,6 +732,7 @@ ${p.editorial===1&&p.visualVersion===1?editorialCSS(mode,shellName(p),validImage
 ${logo?`header>a img{${logoStyle(opts)}${opts.logoOnly?'margin-right:0;':''}}
 header>a .brand-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`:''}
 ${siteAppearanceCSS(opts,mode,color,p.editorial===1,!!toggle)}
+${cover.coverFormat?coverFormatCSS(cover.coverFormat,band):''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);

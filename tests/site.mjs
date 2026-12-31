@@ -1124,3 +1124,53 @@ test('Logo zemini ve iki görünümün renkleri doğrulanır, görsel yoksa mark
   assert.equal(bad.dayColor,'#ffffff');
   assert.equal(bad.nightColor,'#12161c');
 });
+
+test('24 sektörde iç sayfalar ve seçilen arayüz renkleri proje sınırlarını korur',()=>{
+  const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
+    '\n;({generate,verifyProject,briefs,render,seededDirections,variantSettings,applyFavoriteStyle})',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(const [sector,[name]] of api.briefs.entries()){
+    const p=api.verifyProject(api.generate({sector,density:'modern'}));
+    const [home,...others]=p.pages;
+    for(const page of others){
+      assert.equal(page.coverFormat,'band',name);
+      assert.notEqual(page.description,home.description,name);
+      assert.ok(page.blocks[1].rows.length>=2,name);
+      assert.doesNotMatch(JSON.stringify(page.blocks[1]),/Pakete dahil olan hizmetleri ekle|İletişim bölümünden bize yazabilirsin/);
+    }
+    if(home.image){
+      const variants=api.seededDirections(p,'90');
+      assert.equal(new Set(variants.map(v=>v.pages[0].coverFormat)).size,3);
+      for(const v of variants){
+        const applied=api.applyFavoriteStyle(p,api.variantSettings.get(v));
+        assert.equal(applied.pages[0].coverFormat,v.pages[0].coverFormat);
+        assert.equal(applied.pages[1].coverFormat,'band');
+      }
+      p.designLocks=['cover'];
+      assert.ok(api.seededDirections(p,'91').every(v=>v.pages[0].coverFormat===home.coverFormat));
+    }
+    Object.assign(others[0],{headerColor:'#452366',visitorMode:'night',nightColor:'#18342c'});
+    Object.assign(others[1],{coverFormat:'bad',headerColor:'url(a)',visitorMode:'html',nightColor:'red'});
+    const q=api.verifyProject(JSON.parse(JSON.stringify(p)));
+    assert.ok(api.render(q,1).includes('background:#452366'));
+    assert.ok(!api.render(q).includes('background:#452366'));
+    for(const field of ['coverFormat','headerColor','visitorMode','nightColor'])assert.equal(q.pages[2][field],undefined);
+  }
+});
+
+test('Yüksek çözünürlüklü örneklerin küçük sürümü pakete girer, proje ve kişisel kapaklar korunur',()=>{
+  const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+'\n;({generate,stayProject,siteEntries,render})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  for(const p of [api.generate({sector:8}),api.generate({sector:13}),api.generate({sector:20}),api.stayProject('summit')]){
+    const q=p.pages[0],old=q.mobileImage;
+    const files=api.siteEntries(p);
+    const html=files.get('index.html');
+    const [,small,large]=html.match(/srcset="(assets\/[^"]+)"><img src="(assets\/[^"]+)"/);
+    assert.ok(files.get(small).length<files.get(large).length/2);
+    assert.equal(q.mobileImage,old);
+    assert.ok(!api.render(p).includes('srcset='));
+    q.mobileImage='data:image/png;base64,YQ==';
+    const custom=api.siteEntries(p);
+    assert.ok(!custom.has(small));
+    assert.ok(custom.get('index.html').includes('srcset="assets/image-'));
+  }
+});

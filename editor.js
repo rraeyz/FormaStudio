@@ -560,7 +560,9 @@ function heroFields(){
     languages.append(select(label,coverLanguage(sheet().copyLanguages?.[key]),coverLanguages,
       v=>change((p,q)=>setCoverLanguage(q,key,v),'lang'+page+key)));
   }
-  return [property('Üst bilgi','tag','page'),property('Ana başlık','title','page'),
+  return [select('Sayfa kapak düzeni',sheet().coverFormat||'inherit',coverFormats,v=>change((n,q)=>{
+    if(v==='inherit')delete q.coverFormat;else q.coverFormat=v;
+  })),property('Üst bilgi','tag','page'),property('Ana başlık','title','page'),
     property('Kapak açıklaması','description','page','area'),property('Düğme metni','cta','page'),languages,
     picture('Sayfa kapağı',sheet().image,(v,alt='')=>change((p,q)=>{
       q.image=v;q.alt=alt;q.focus='center center';
@@ -702,6 +704,34 @@ function createPageDialog(){
     el('p','Daha sonra Bölümler sekmesinden istediğin içeriği ekleyebilirsin.'),create);
   input.focus?.();
 }
+function pageAppearance(p,q){
+  const opts=experience(p);
+  const box=el('div','','page-appearance');
+  function fieldColor(key,label,defaultColor){
+    return field(label,q[key]||defaultColor,v=>change((n,s)=>s[key]=v),'color');
+  }
+  box.append(el('h3','Bu sayfanın görünümü'),
+    select('Üst çubuk tercihi',q.headerColor?'page':'site',{site:'Siteyle aynı',page:'Sayfaya özel'},v=>change((n,s)=>{
+      if(v==='site')delete s.headerColor;
+      else s.headerColor=opts.headerTone==='custom'?opts.headerColor:p.color;
+    })));
+  if(q.headerColor){
+    box.append(fieldColor('headerColor','Sayfanın üst çubuk rengi',p.color));
+    if(q.image)box.append(headerPalette(q.image,{headerTone:'custom',headerColor:q.headerColor},true));
+  }
+  if(opts.flags.theme){
+    box.append(select('Sayfa teması',q.visitorMode?'page':'site',{site:'Siteyle aynı',page:'Sayfaya özel'},v=>change((n,s)=>{
+      if(v==='site'){delete s.dayColor;delete s.nightColor;delete s.visitorMode;}
+      else Object.assign(s,{dayColor:opts.dayColor,nightColor:opts.nightColor,visitorMode:opts.visitorMode==='design'?'day':opts.visitorMode});
+    })));
+    if(q.visitorMode)box.append(
+      select('Sayfanın ilk görünümü',q.visitorMode,visitorModes,v=>change((n,s)=>s.visitorMode=v)),
+      fieldColor('dayColor','Sayfanın gündüz zemini',opts.dayColor),
+      fieldColor('nightColor','Sayfanın gece zemini',opts.nightColor),
+      el('p','Ziyaretçi görünümü değiştirdiğinde diğer sayfalarda da kendi seçimi geçerli olur.'));
+  }else box.append(el('p','Sayfaya özel tema için Tasarım bölümünde gündüz / gece düğmesini göster.'));
+  return box;
+}
 function pagePanel(p,q){
   panel.append(el('h2','Sayfalar'),el('p','İlk sayfa ana sayfadır. Menü, sayfa sırasını takip eder.'));
   p.pages.forEach((s,i)=>panel.append(sortLine(i,p.pages.length,s.name||'Adsız',()=>openPage(i),(a,b)=>{
@@ -711,7 +741,7 @@ function pagePanel(p,q){
     ...(page?[property('Sabit adres (uzantısız)','slug','page'),el('p','Boş bırakırsan adres menü adından oluşur. Aynı adreslerde dosya adına sayı eklenir.')]:[]),
     Object.assign(el('p','Dosya · '+fileNames(p)[page]),{id:'filename'}),
     select('Kapak düğmesi',q.next?'next':'local',{local:'İlk içerik bölümüne git',next:'Sonraki sayfaya geç'},v=>change((n,s)=>s.next=v==='next')),
-    ...heroFields(),
+    ...heroFields(),pageAppearance(p,q),
     el('h3','Arama ve paylaşım'),
     el('p','Boş alanlarda marka ve kapak metinleri kullanılır. Arama sonucu örneği aşağıda.'),
     property('SEO başlığı','seoTitle','page'),property('SEO açıklaması','seoDescription','page','area'),
@@ -1116,7 +1146,7 @@ function menuSettings(p,opts){
   }
   return box;
 }
-function headerPalette(source,opts){
+function headerPalette(source,opts,local=false){
   const group=el('div','','header-palette');
   const status=el('p');
   status.setAttribute('role','status');
@@ -1135,10 +1165,10 @@ function headerPalette(source,opts){
       ctx.drawImage(image,0,0,image.naturalWidth,Math.max(1,image.naturalHeight/5),0,0,80,16);
       const colors=brandPalette(ctx.getImageData(0,0,80,16).data,true);
       if(!colors.length)throw Error();
-      status.textContent='Fotoğrafın üst kısmından alınan renkler tüm sayfalarda uygulanır.';
+      status.textContent=local?'Bu renk yalnız seçili sayfaya uygulanır.':'Fotoğrafın üst kısmından alınan renkler tüm sayfalarda uygulanır.';
       for(const color of colors){
         const swatch=button('Aa',()=>{
-          change(n=>{n.headerTone='custom';n.headerColor=color;});
+          change((n,q)=>{if(local)q.headerColor=color;else{n.headerTone='custom';n.headerColor=color;}});
           panel.querySelector('.header-palette button')?.focus({preventScroll:true});
         },'',color+' rengini üst çubuğa uygula');
         swatch.style.background=color;
@@ -1329,7 +1359,36 @@ function exportDialog(){
     button('Düzenlenebilir JSON yedeği',()=>download('forma.local.json',JSON.stringify(p,null,2),'application/json'),'wide'),
     el('p','JSON müşteri notlarını da içerir. Yalnızca ZIP veya HTML çıktısını yayımla.'));
 }
+function bindPreviewDivider(){
+  const divider=$('preview-divider'),main=divider.parentNode;
+  const set=value=>{
+    const level=Math.min(65,Math.max(24,Math.round(value)));
+    main.style.setProperty('--preview-share',level+'%');
+    divider.setAttribute('aria-valuenow',String(level));
+    divider.setAttribute('aria-valuetext','Yüzde '+level);
+  };
+  const level=()=>Number(divider.getAttribute('aria-valuenow'));
+  const save=()=>{try{localStorage.setItem('forma.previewShare',String(level()));}catch{}};
+  try{set(Number(localStorage.getItem('forma.previewShare'))||41);}catch{set(41);}
+  let drag;
+  divider.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    drag={y:e.clientY,start:level()};
+    divider.setPointerCapture(e.pointerId);
+  };
+  divider.onpointermove=e=>{
+    if(drag&&divider.hasPointerCapture(e.pointerId))set(drag.start+100*(e.clientY-drag.y)/main.clientHeight);
+  };
+  divider.onlostpointercapture=()=>{drag=null;save();};
+  divider.ondblclick=()=>{set(41);save();};
+  divider.onkeydown=e=>{
+    const value={ArrowUp:level()-5,ArrowDown:level()+5,Home:24,End:65,Enter:41}[e.key];
+    if(typeof value!=='number')return;
+    e.preventDefault();set(value);save();
+  };
+}
 async function start(){
+  bindPreviewDivider();
   document.querySelector('header').inert=true;
   let saved,raw;
   if(!teamEnabled)try{
@@ -1572,13 +1631,15 @@ function wizard(){
   custom.tabIndex=-1;
   const compare=button('Önce 3 tasarım gör',()=>directionGallery(generate(info),true,false,info.palette),'wide');
   const create=button('Siteyi oluştur →',()=>add(generate(info)),'primary wide');
-  showDialog('Site oluştur',button('Boş sayfayla başla',()=>quickInfo({initial:info}),'wide primary'),button('Hayalimi anlatarak oluştur',()=>briefDialog(false),'wide brief-open'),toolbar,
+  const fast=button('Önerilen siteyi hazırla',()=>add(generate(info)),'primary wide');
+  const basics=el('div','','starter-basics');
+  basics.append(select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
+    field('Marka adı','',v=>info.brand=v),plan,fast,el('p','Örnek içerikle başla, metinleri ve fotoğrafları sonra değiştir.'));
+  showDialog('Site oluştur',basics,button('Boş sayfayla başla',()=>quickInfo({initial:info}),'wide'),button('Hayalimi anlatarak oluştur',()=>briefDialog(false),'wide brief-open'),toolbar,
     group(toggle,button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});})),
     count,gallery,custom,
-    select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
-    field('Marka adı','',v=>info.brand=v),
     select('Örnek görseller','auto',{auto:'Sektöre uygun fotoğraf ve çizimler',art:'Yalnız çizimler'},v=>info.samples=v),
-    wizardCover(info,[compare,create]),
+    wizardCover(info,[compare,create,fast]),
     field('İşletmeni veya projeni anlat','',v=>info.description=v,'area'),
     field('Ana başlık (isteğe bağlı)','',v=>info.title=v),
     field('Şehir veya üst bilgi','',v=>info.tag=v),
@@ -1590,7 +1651,7 @@ function wizard(){
     select('Tasarım yoğunluğu',info.density,densities,v=>info.density=v),
     select('Görsel dil',info.aesthetic,aesthetics,v=>info.aesthetic=v),
     select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
-    plan,el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
+    el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
     compare,create);
 }
 

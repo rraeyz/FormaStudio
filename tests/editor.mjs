@@ -23,6 +23,9 @@ const html=readFileSync('studio.html','utf8');
 const code=[...html.matchAll(/script defer src="([^"]+)"/g)].map(m=>readFileSync(m[1],'utf8')).join('\n');
 function session(localStorage){
   const ids=Object.fromEntries([...html.matchAll(/<(\w+)[^>]* id="([^"]+)"/g)].map(m=>[m[2],new Element(m[1])]));
+  const main=new Element("main");
+  main.style.setProperty=(name,value)=>{main.style[name]=value;};
+  ids["preview-divider"].parentNode=main;
   const document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),
     getElementById:k=>ids[k],querySelector:()=>new Element('div'),querySelectorAll:()=>[]};
   const done=runInNewContext(code.replace('start();','const done=start();')+'\ndone;',

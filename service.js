@@ -5446,7 +5446,7 @@ function serverEntries(project){
   config.media=[...assets.values()].map(path=>({path,bytes:site.get(path).length}));
   config.sitePages=p.pages.map((q,i)=>({
     id:files[i],name:q.name,...metadata(p,q),heading:q.title,intro:q.description,visible:true,rank:i+1,
-    cover:assets.get(q.image)||'',mobile:assets.get(q.mobileImage)||'',alt:q.alt||'',
+    cover:assets.get(q.image)||'',mobile:assets.get(packageMobileCover(q))||'',alt:q.alt||'',
     focus:pageOptions(q).focus,phoneFocus:pageOptions(q).mobileFocus
   }));
   for(let [path,data] of site){

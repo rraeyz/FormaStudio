@@ -291,7 +291,7 @@ function mountGallery(doc,{node,copyMedia}){
   const items=Array.from(doc.querySelectorAll('.module [data-row]'));
   const slides=items.filter(card=>card.querySelector('img,.fallback'));
   const bar=one('.slidebar'),play=one('.player');
-  if(visual&&(bar||play)){
+  if(visual?.firstElementChild&&(bar||play)){
     const first=visual.firstElementChild;
     let index=0;
     const update=()=>{
@@ -1537,8 +1537,9 @@ body #content .module.timeline:not(.free)>.rows>article.plain::before{top:.35em;
 @media(min-width:960px){
  body .module.story.auto>.rows>article.plain img{width:51%}
  body .module.story.auto>.rows>article.plain>div{flex:1}
- body .module.story.auto>.rows>article.plain:not(:has(img)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:5%}
- body .module.story.auto>.rows>article.plain:not(:has(img))>div{grid-column:2}
+ body .module.story.auto>.rows>article.plain:not(:has(img))>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px 6%;width:100%}
+ body .module.story.auto>.rows>article.plain:not(:has(img))>div>:is(small,h3){grid-column:1}
+ body .module.story.auto>.rows>article.plain:not(:has(img))>div>p{grid-column:2;grid-row:1/3;align-self:center}
 }
 body .module+.module{border-top:1px solid color-mix(in srgb,currentColor 21%,transparent)}
 body #contact{gap:28px;padding-block:clamp(48px,7vw,128px)}
@@ -1632,4 +1633,48 @@ ${panoramic?'body[class][data-scheme] #intro{color:white;background:#10141c}':`b
 body[class][data-scheme] #intro .copy :where(p,small,h1){color:inherit}`}
 ${tone==='auto'?'body#top[data-scheme]>header{background:var(--stage);color:var(--fg)}':''}
 `;
+}
+
+// Sayfa kapağı, seçilen sitenin renklerini, yazı ailesini ve bağlantılarını kullanır.
+function coverFormatCSS(format,noImage){
+  const root='body[class].cover-'+format+' #intro';
+  const shared=`
+${root}{margin:0;display:grid;align-items:center;justify-content:stretch;text-align:start;min-height:0;height:auto;gap:0;padding:clamp(32px,4.5vw,90px) 6%;border-radius:0}
+${root} .copy{display:block;width:auto;max-width:none;min-width:0;position:relative;inset:auto;align-self:center;margin:0;padding:0;text-align:start;text-shadow:none}
+${root} .copy p{max-width:44ch;margin:0;line-height:1.55}
+${root} .copy h1{margin:.18em 0 .24em;max-width:100%;line-height:1.02;text-wrap:balance;overflow-wrap:anywhere;letter-spacing:-.052em}
+${root} .copy small{display:block;margin:0;color:inherit}
+${root} .action{margin:22px 0 0;max-width:100%;white-space:normal}
+${root} .visual{display:block;position:relative;inset:auto;z-index:0;min-height:0;min-width:0;width:100%;max-width:100%;margin:0;padding:0;mask-image:none;transform:none;border:0;border-radius:0;box-shadow:none;overflow:hidden;align-self:center}
+${root} .visual:after{display:none}
+${root} .visual>*{border-radius:0;transform:none;box-shadow:none;border:0}
+`;
+  if(format==='portrait')return shared+`
+${root}{grid-template-columns:minmax(0,1fr) minmax(0,.92fr);column-gap:8%;padding-inline:8%}
+${root} .visual{grid-area:1/2;height:clamp(410px,43vw,780px);outline:1px solid color-mix(in srgb,currentColor 50%,transparent);outline-offset:10px}
+${root} .copy{grid-area:1/1;border-top:1px solid currentColor;padding-top:22px}
+${root} .copy h1{font-size:clamp(32px,5vw,112px);margin-block:.55em}
+@media(max-width:800px){
+ ${root}{display:flex;flex-direction:column;gap:30px;padding:32px 7% 42px}
+ ${root} .visual{height:75vw;outline-offset:5px}
+ ${root} .copy{width:100%;border:0;padding:0}
+ ${root} .copy h1{font-size:clamp(26px,9vw,68px);margin-block:.32em}
+}`;
+  return shared+`
+${root}{grid-template-columns:minmax(0,1fr);border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+${root} .copy{grid-row:1}
+${root} .copy h1{font-size:clamp(28px,${format==='band'?5.6:6.7}vw,128px)}
+${root} .visual{grid-row:2;height:clamp(180px,${format==='band'?18:32}vw,660px);margin-top:clamp(24px,3vw,60px)}
+@media(min-width:860px){
+ ${root} .copy{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;column-gap:6%}
+ ${root} .copy small{grid-area:1/1}
+ ${root} .copy h1{grid-area:2/1/4/2;margin-bottom:0;align-self:center}
+ ${root} .copy p{grid-area:2/2}
+ ${root} .copy .action{grid-area:3/2;justify-self:start;align-self:start}
+}
+@media(max-width:859px){
+ ${root} .copy h1{font-size:clamp(24px,9vw,74px);margin-block:.32em}
+ ${root} .visual{height:60vw}
+}
+${noImage?`body[class].cover-band #intro .visual:empty{display:none}body.cover-band #intro+.module{padding-top:clamp(32px,4vw,76px)}`:''}`;
 }
