@@ -498,3 +498,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Hazır şablonlarla ortak görsel kuralları, değiştirilebilir iletişim başlığı ve kısa renk kodu kontrast testi.
 
 - [x] 24 sektörün sihirbaz ve katalog kapaklarını birbirinden ayır, tekrarları otomatik testle denetle.
+
+- [x] Program etiketlerinde kelime bölünmesini dokuz genişlikte denetle.

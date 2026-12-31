@@ -591,3 +591,5 @@ Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminl
 
 - 45 yeni WebP ile 24 sektördeki 96 başlangıca farklı kapaklar atandı. Örnek görsellerin Türkçe alternatif metinleri eklendi.
 - Hazır tasarımlar küçük ekranda açılır menüyle başlıyor. Program, hikâye, kurs, yazı, zaman çizelgesi ve menü bölümlerinde sade kartların çizgileri, görsel boyutları ve yazı düzeni yenilendi.
+
+- Programlarda gün adlarının satır ortasında bölünmesi giderildi.

@@ -48,18 +48,21 @@ with sync_playwright() as pw,site_root() as origin:
               const h=document.querySelector('h1');
               if(document.documentElement.scrollWidth>innerWidth+1)return ['yatay taşma'];
               if(!h?.innerText.trim())return ['başlık yok'];
-              const words=[],range=document.createRange(),text=h.firstChild;
+              const words=[],range=document.createRange();
               for(const item of document.querySelectorAll('main h2,main h3,main summary,main figcaption,footer a')){
                 if(!item.getClientRects().length)continue;
                 if(!item.textContent.trim())words.push('Boş başlık veya bağlantı');
                 if(item.clientWidth&&item.scrollWidth>item.clientWidth+2)
                   words.push('Taşma · '+item.textContent.trim().slice(0,80));
               }
-              if(text?.nodeType!==3)return words;
-              for(const match of text.data.matchAll(/\S+/gu)){
-                range.setStart(text,match.index);
-                range.setEnd(text,match.index+match[0].length);
-                if(range.getClientRects().length>1)words.push(match[0]);
+              for(const element of [h,...document.querySelectorAll('.schedule article>strong')]){
+                const text=element.firstChild;
+                if(text?.nodeType!==3)continue;
+                for(const match of text.data.matchAll(/\S+/gu)){
+                  range.setStart(text,match.index);
+                  range.setEnd(text,match.index+match[0].length);
+                  if(range.getClientRects().length>1)words.push(match[0]);
+                }
               }
               return words;
             }""")

@@ -792,3 +792,5 @@ Node.js testleri ve Chromium kontrolleri TEST_REPORT.md içinde. `node build.mjs
 Önceki 96 başlangıçta 51 ayrı kapak vardı. photos.js ve model.js içinde 45 WebP ve Türkçe açıklamaları yeni proje üretimine bağlandı. Yeni katalog projelerinde menü eşiği tanımlandı. experience.js sade kartların düzenini değiştirir. home dizinindeki Avlu, Sahan ve Adım önizlemeleri yenilendi. Eski projelerin görsel verisi dönüştürülmez.
 
 tests/site.mjs içindeki tekrar denetimi sihirbaz ve katalogdaki varsayılan başlangıçları kapsar. Test komutları TEST_REPORT.md içinde. Yeni temsili görseller 490 piksel genişliğindedir. Sonraki adım geniş kapaklar için yüksek çözünürlüklü seçenekleri taşınabilir dosya boyutu ve çevrimdışı kullanım açısından değerlendirmek.
+
+Program günlerine metin uzunluğuna göre yer açıldı. tests/catalog_layouts.py artık başlığın yanında program etiketlerinde de kelime bölünmesini denetliyor. Dokuz genişlikte 648 kontrol geçti.

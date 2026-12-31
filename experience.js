@@ -1507,7 +1507,7 @@ body .module.story:not(.free)>.rows>article.plain:has(img){border:0;padding:0;ga
 body .module.story:not(.free)>.rows>article.plain img{border-radius:0;aspect-ratio:3/2;object-fit:cover}
 body .module.story:not(.free)>.rows>article.plain h3{font-size:clamp(26px,3.2vw,62px);max-width:21ch}
 body .module:is(.menu,.schedule,.courses):not(.free)>.rows>article.plain h3{font-size:clamp(21px,1.8vw,38px)}
-body .module.schedule:not(.free)>.rows>article.plain strong{font-variant-numeric:tabular-nums}
+body .module.schedule:not(.free)>.rows>article.plain strong{font-variant-numeric:tabular-nums;flex-basis:30%;min-width:min-content;max-width:46%;overflow-wrap:break-word}
 body #content .module.timeline:not(.free)>.rows{border-inline-start-width:1px}
 body #content .module.timeline:not(.free)>.rows>article.plain{border:0;padding:0}
 body #content .module.timeline:not(.free)>.rows>article.plain::before{top:.35em;width:10px;height:10px;inset-inline-start:-31.5px}
