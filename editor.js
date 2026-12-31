@@ -557,6 +557,7 @@ function heroFields(){
 }
 function contactFields(){
   return [property('E-posta','contact','site','email'),property('Telefon','phone','site','tel'),
+    property('WhatsApp (ülke koduyla)','whatsapp','site','tel'),
     property('Adres ve çalışma saatleri','address','site','area')];
 }
 function sitePanel(p){

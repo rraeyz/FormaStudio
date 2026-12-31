@@ -724,3 +724,7 @@ Devam ederken son main çalışmasını doğrula. Sesli okuma, fiziksel mobil ci
 ## Orca ve asistan önizlemesi
 
 assistant.js ve studio.css ile eksik alanın açıklaması ve çerçeveyi geçme düğmesi eklendi. tests/brief.py ve tests/studio_widths.py üç motorda geçti. GitHub ile aynı WebKit 2158 üzerinde tests/brief.py ayrıca geçti. Klasik dosya ve AVIF paketi güncellendi. Orca 48.1 konuşma günlüğü ve sınırlamalar TEST_REPORT.md içinde. Devam ederken main üzerindeki son GitHub Actions sonucunu incele. Fiziksel telefonda depolama, VoiceOver ve TalkBack ile gezinme, uzak modellerde ücret gerektirmeyen gerçek bağlantı doğrulamaları açık.
+
+### İletişim kanalları
+
+model.js isteğe bağlı whatsapp alanını saklıyor. editor.js, assistant.js ve engine.js bu alanı telefon ve randevudan ayrı işliyor. Eski bookingLink değerleri değiştirilmedi. tests/brief.mjs, tests/site.mjs, tests/workspace.mjs, tests/brief.py ve tests/providers.py güncellendi. Node tam koşusu 506/506, üç motorda iki tarayıcı senaryosu geçti. Canlı hat doğrulaması yapılmadı. Sırada asistanın başlık içindeki sözcükleri komut saymasını önlemek var.

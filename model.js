@@ -419,6 +419,7 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
+  if(typeof p.whatsapp==='string'&&p.whatsapp.trim())clean.whatsapp=p.whatsapp.trim();
   if(p.favicon){
     requireValue(typeof p.favicon==='string'&&validImage(p.favicon));
     clean.favicon=p.favicon;
@@ -600,6 +601,7 @@ function audit(p){
   if(p.url&&!baseURL(p))warnings.push('Site adresini https:// ile ve sorgu parametresi olmadan gir.');
   if(p.phone&&!/^\+?[\d ()-]{6,25}$/.test(p.phone))warnings.push('Telefon numarasını kontrol et.');
   if(p.book&&scheduleError(studioOptions(p)))warnings.push(scheduleError(studioOptions(p)));
+  if(p.whatsapp&&!whatsAppNumber(p.whatsapp))warnings.push('WhatsApp numarası geçersiz. Ülke koduyla yaz. Bağlantı yayımlanmayacak.');
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
   let products=0;
@@ -714,6 +716,13 @@ plans.push(
 for(const [,kind,plan] of sectorPacks){sectors.push(kind);plans.push(plan);}
 const treatments={plain:'Sade',line:'Çerçeve',soft:'Yumuşak',ink:'Koyu',accent:'Vurgu',paper:'Kâğıt',shadow:'Gölgeli',badge:'Afiş'};
 const placements={auto:'Özgün düzen',stack:'Tek sütun',pair:'İkili',trio:'Üçlü',mosaic:'Mozaik',free:'Serbest ızgara'};
+function whatsAppNumber(value){
+  if(typeof value!=='string'||!/^\+?[0-9 ()-]{8,32}$/.test(value.trim()))return '';
+  let digits=value.replace(/\D/g,'');
+  if(/^05\d{9}$/.test(digits))digits='9'+digits;
+  else if(digits.startsWith('00'))digits=digits.slice(2);
+  return /^[1-9]\d{7,14}$/.test(digits)?digits:'';
+}
 function safeLink(value){
   if(typeof value!=='string'||!/^https:\/\//i.test(value))return '';
   try{
@@ -1340,6 +1349,7 @@ function templateProject(source){
   const project=verifyProject(structuredClone(source));
   for(const key of ['projectName','client','notes','quote','maintenance','plan','handover',
     'url','address','phone','contact','privacy','bookingLink','exceptions','deadline'])project[key]='';
+  delete project.whatsapp;
   project.phase=phases[0];
   project.tables=project.book=project.inbox=project.orders=project.customers=project.paytr=false;
   for(const key of ['lodging','rooms','roomSize','roomTypes','partyLimit'])delete project[key];

@@ -799,3 +799,7 @@ Chromium’da son yapı açılarak iki temada ayar panelinin 25 başlık, etiket
 Orca 48.1, Chromium ve Xvfb ile ayrı D-Bus oturumunda Türkçe konuşma günlüğü incelendi. Çizim alanına giriş, sağ ve aşağı hareket, boşlukla seçme ve Tab ile çıkma sırasında 8 satır ve 8 sütun, ikinci satır ve ikinci sütun, basılı durum ve Yazı ailesi kaydedildi. Orca kimi rol adlarını İngilizce bildirdi. Deneyde ses çıkışı kullanılmadı. İşitilebilir sesin kalitesi, mobil VoiceOver ve TalkBack doğrulanmadı.
 
 Asistanın önizlemesinde Tab ilk site bağlantısına geçiyordu. Yeni geçiş düğmesinin adı Orca günlüğünde okundu, Enter sonrasında odak arama metni denetimine gitti. Esc sonrasında çağıran düğmeye döndü. Orca göz atma kipinde çerçevenin içeriğini ayrıca okuyabiliyor. tests/brief.py boş tarifte odağı ve erişilebilir açıklamayı, SEO ve doğrudan onay hedeflerini doğrular.
+
+### WhatsApp ve randevu
+
+Node 24 ile `node --test test.mjs tests/*.mjs` 506/506 geçti. Chromium, Firefox ve WebKit üzerinde tests/brief.py ile tests/providers.py geçti. Chromium’da mağaza, klinik, otel, restoran ve ilan örneklerinin iletişim bağlantıları dokuz genişlikte doğrulandı. 390 ve 1440 piksel görüntülerinde dört bağlantı ayrı satırlarda okunuyor. WhatsApp’a mesaj gönderilmedi.

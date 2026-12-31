@@ -946,3 +946,23 @@ test('Logo ve sekme simgesi bağımsız doğrulanır ve paketlenir',()=>{
   assert.equal(files.get(path)[0],98);
   assert.throws(()=>verifyProject({...p,favicon:'https://example.com/favicon.png'}));
 });
+test('WhatsApp yalnız geçerli numarayla eklenir, eski ve yeni randevu adresleri korunur',()=>{
+  const p=fresh(0);
+  p.phone='+90 212 000 00 00';
+  p.bookingLink='https://example.org/randevu';
+  for(const whatsapp of ['0555 111 22 33','+90 (555) 111-22-33','00905551112233']){
+    const copy=verifyProject(JSON.parse(JSON.stringify({...p,whatsapp})));
+    const html=siteEntries(copy).get('index.html');
+    assert.match(html,/href="https:\/\/wa\.me\/905551112233">WhatsApp/);
+    assert.ok(html.includes('href="https://example.org/randevu"'));
+    assert.ok(html.includes('href="tel:+902120000000"'));
+  }
+  for(const whatsapp of ['123','+9a05551112233','0905551112233','+905551112233?text=x','1234567890123456']){
+    const copy={...p,whatsapp};
+    assert.ok(!render(copy).includes('wa.me/'));
+    assert.ok(audit(copy).some(s=>s.includes('WhatsApp')));
+  }
+  const old=verifyProject({...p,bookingLink:'https://wa.me/905551112233'});
+  assert.equal(old.bookingLink,'https://wa.me/905551112233');
+  assert.equal(render({...old,whatsapp:'05551112233'}).split('href="https://wa.me/905551112233"').length,2);
+});

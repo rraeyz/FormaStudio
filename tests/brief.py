@@ -54,8 +54,9 @@ with sync_playwright() as pw,site_root() as origin:
             dialog.screenshot(path=f'/tmp/brief-{width}.png')
     assert p.evaluate("state.projects.length")==1
     click('Bu tasarımla proje oluştur')
-    assert p.evaluate("current().sector==='Fotoğrafçılık' && current().bookingLink==='https://wa.me/905550000000' && current().logo && current().favicon && state.projects.length===2")
+    assert p.evaluate("current().sector==='Fotoğrafçılık' && current().whatsapp==='+90 555 000 00 00' && current().logo && current().favicon && state.projects.length===2")
     click('Tarifle oluştur veya düzenle')
+    expect(dialog.get_by_label('WhatsApp numarası')).to_have_value('+90 555 000 00 00')
     text.fill('SEO hazırla')
     dialog.get_by_role('button',name='Önizle',exact=True).press('Enter')
     expect(view).to_be_visible()
@@ -82,5 +83,25 @@ with sync_playwright() as pw,site_root() as origin:
     p.reload()
     p.locator('#tabs button').first.wait_for()
     assert p.evaluate("sheet().title")=='Işık ve gölge'
+    panel=p.locator('#panel')
+    panel.get_by_label('Randevu bağlantısı (HTTPS)').fill('https://example.org/randevu')
+    panel.get_by_label('Telefon',exact=True).fill('+90 212 000 00 00')
+    click('Tarifle oluştur veya düzenle')
+    text.fill('WhatsApp ekle')
+    dialog.get_by_label('WhatsApp numarası').fill('0555 111 22 33')
+    click('Önizle')
+    expect(view).to_be_visible()
+    html=view.get_attribute('srcdoc')
+    for url in ['https://example.org/randevu','https://wa.me/905551112233','tel:+902120000000']:
+        assert 'href="'+url+'"' in html
+    click('Değişiklikleri uygula')
+    p.locator('#undo').click()
+    expect(panel.get_by_label('WhatsApp (ülke koduyla)')).to_have_value('+90 555 000 00 00')
+    p.locator('#redo').click()
+    p.wait_for_function('!saving&&!dirty')
+    p.reload()
+    expect(panel.get_by_label('WhatsApp (ülke koduyla)')).to_have_value('0555 111 22 33')
+    expect(panel.get_by_label('Telefon',exact=True)).to_have_value('+90 212 000 00 00')
+    expect(panel.get_by_label('Randevu bağlantısı (HTTPS)')).to_have_value('https://example.org/randevu')
     assert not errors,errors
     b.close()

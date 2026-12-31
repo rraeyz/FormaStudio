@@ -31,7 +31,7 @@ function briefPlan(text){
   const sections=Object.keys(briefBlocks).filter(k=>briefBlocks[k].test(t));
   const title=text.match(/(?:başlık|başlığı)\s*[:=]\s*([^\n;]+)/iu)?.[1]?.trim();
   return {protectLogo,protectCover,smaller:/mobil|telefon/.test(t)&&/baslik|baslig/.test(t)&&/kucul/.test(t),wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,title,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
-    whatsapp:/whats ?app/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!protectLogo,
+    whatsapp:/whats ?app/.test(t)&&!/whats ?app\w*(?:\s+(?:numara|baglanti|buton)\w*)?\s+(?:istemiyorum|ekleme(?!k)|koru|olmasin|degistirme(?!k))/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!protectLogo,
     font:/klasik yazi|serif font/.test(t)?'serif':/modern yazi/.test(t)?'sans':undefined};
 }
 function composeBrief(source,index,plan,{name,place,phone,editing=false}){
@@ -81,10 +81,11 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
     if(short!==q.description){q.description=short;changes.push('Kısa açıklama');}
   }
   if(plan.whatsapp){
-    let digits=phone.replace(/\D/g,'');
-    if(/^05\d{9}$/.test(digits))digits='9'+digits;
-    if(!/^[1-9]\d{7,14}$/.test(digits))throw Error('WhatsApp için ülke koduyla telefon numaranı yaz.');
-    p.bookingLink='https://wa.me/'+digits;p.phone=phone;changes.push('WhatsApp randevu bağlantısı');
+    if(!whatsAppNumber(phone))throw Error('WhatsApp için ülke koduyla telefon numaranı yaz.');
+    if(phone.trim()!==p.whatsapp){
+      p.whatsapp=phone.trim();
+      changes.push('WhatsApp bağlantısı');
+    }
   }
   for(const k of plan.sections){
     if(!Object.hasOwn(briefBlocks,k)||q.blocks.some(b=>b.kind===k))continue;
@@ -192,7 +193,7 @@ function briefDialog(editing){
   }
   function setMode(){
     sector.hidden=editing;input(name).value=editing?original.brand:'';
-    request.value='';input(place).value='';input(phone).value='';
+    request.value='';input(place).value='';input(phone).value=editing?original.whatsapp||'':'';
     request.placeholder=editing?'Örneğin fiyatların altına sık sorulan sorular ekle':'Örneğin İzmir’de bir mimarlık ofisi için sade bir portfolyo…';
     confirm.textContent=editing?'Değişiklikleri uygula':'Bu tasarımla proje oluştur';clear();
   }
@@ -208,6 +209,8 @@ function briefDialog(editing){
     run.disabled=true;status.textContent='Önizleme hazırlanıyor…';
     try{
       const plan=briefPlan(text),next=[];
+      if(plan.whatsapp&&!whatsAppNumber(input(phone).value))
+        return warn(input(phone),'WhatsApp için ülke koduyla telefon numaranı yaz.');
       let cover;
       if(photo.files[0]&&editing&&plan.protectCover)throw Error('Kapak korumalı. Fotoğrafı kaldır veya koruma isteğini değiştir.');
       if(photo.files[0]){

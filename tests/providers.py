@@ -57,6 +57,13 @@ with sync_playwright() as pw,site_root() as origin:
     click('Önizle')
     expect(dlg.locator('.brief-form > [role=status]')).to_contain_text('Günlük')
     assert p.evaluate('calls.length')==0
+    fill('Ne yapmak istiyorsun','WhatsApp ekle')
+    fill('WhatsApp numarası','0555xxx1112233')
+    click('Önizle')
+    expect(dlg.get_by_label('WhatsApp numarası')).to_be_focused()
+    expect(dlg.get_by_label('WhatsApp numarası')).to_have_attribute('aria-invalid','true')
+    assert not approvals and p.evaluate('calls.length')==0
+    fill('WhatsApp numarası','')
     fill('Günlük token sınırı','9000')
     for action in ['logo','symbol','cover','write','translate']:
         pick('Model işlemi',action)

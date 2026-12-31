@@ -983,3 +983,7 @@ Aynı pencerenin önbelleğindeki yanıt, günlük pay tükendiğinde de kullan�
 ## Asistanı klavyeyle kullanma
 
 Önizlemeyi oluşturduktan sonra Tab ile **Site önizlemesini geç** düğmesine ulaşabilirsin. Yeni proje hazırlıyorsan önce üç tasarım düğmesi gelir. Enter ile örnek sitenin içindeki bağlantıları geçip arama metni düzenleyicisine veya onay düğmesine ilerle. Bu adım taslağı uygulamaz. Önizlemenin içine girmek için geçiş düğmesinin üzerinde yeniden Tab tuşuna bas. Esc ile pencereyi kapatabilirsin.
+
+### Ayrı WhatsApp hattı
+
+Site ayarlarında veya İletişim bölümünde WhatsApp alanına ülke koduyla numaranı yaz. Türkiye için 05 ile başlayan 11 haneli cep numarası da kullanabilirsin. Asistana “WhatsApp ekle” yazarsan numarayı ayrı alana gir. İşletme telefonu ve randevu adresi korunur. Geçersiz numara taslakta kalır, yayımlanan sitede bağlantı oluşturmaz. Bağlantıyı kaldırmak için alanı boşalt. Eski projelerde randevu adresine yazılmış WhatsApp bağlantısı ayrıca korunur.

@@ -532,3 +532,7 @@ Proje merkezi menüsü, arama alanı ve tek sonuç düzeni artık açılır penc
 ## Asistanda klavye geçişi
 
 Önizlemedeki tüm site bağlantılarını dolaşmadan arama metnine veya onay düğmesine geçiş eklendi. Eksik tarif, marka ve sektör uyarıları ilgili form alanına bağlandı.
+
+### Bağımsız WhatsApp bağlantısı
+
+Asistan artık WhatsApp eklerken işletme telefonunu ve randevu adresini koruyor. Geçersiz numaralar model çağrısından önce bildiriliyor. Yeni numara proje şablonundan çıkarılıyor.

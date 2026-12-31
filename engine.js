@@ -330,11 +330,13 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     <label>Konuk sayısı<input type="number" name="guests" required min="1" max="99" value="2"></label>
     <button type="submit">Talebi hazırla</button></div>
     <p role="status"></p><a hidden>E-posta uygulamasında aç</a></form>`:'';
+  const booking=safeLink(p.bookingLink),number=whatsAppNumber(p.whatsapp);
+  const chat=number?'https://wa.me/'+number:'';
   const contact=`<section id="contact"><h2>İletişim</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ${directionIcon}</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
     <p>${esc(p.address)}</p>
-    ${safeLink(p.bookingLink)?`<a class="direct" rel="noopener noreferrer" href="${esc(safeLink(p.bookingLink))}">Randevu al ${directionIcon}</a>`:''}</div>${inquiry}</section>`;
+    ${booking&&booking!==chat?`<a class="direct" rel="noopener noreferrer" href="${esc(booking)}">Randevu al ${directionIcon}</a>`:''}${chat?`<a class="direct" rel="noopener noreferrer" href="${chat}">WhatsApp ${directionIcon}</a>`:''}</div>${inquiry}</section>`;
   const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">

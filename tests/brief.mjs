@@ -93,3 +93,16 @@ test('Aynı anda onaylanan istekler kilit içinde günlük payı yeniden hesapla
   raw='geçersiz';
   assert.throws(()=>briefBudget(1000),/okunamadı/);
 });
+test('WhatsApp ekleme işletmenin telefonu ve rezervasyon adresini değiştirmez',()=>{
+  const source=assistantBase(8,0);
+  source.phone='+90 212 000 00 00';
+  source.bookingLink='https://example.org/rezervasyon';
+  const {project}=composeBrief(source,0,briefPlan('WhatsApp ekle'),{editing:true,phone:'05551112233'});
+  assert.equal(project.whatsapp,'05551112233');
+  assert.equal(project.phone,source.phone);
+  assert.equal(project.bookingLink,source.bookingLink);
+  for(const text of ['WhatsApp istemiyorum','WhatsApp ekleme','WhatsApp olmasın','WhatsApp değiştirme','WhatsApp numarasını değiştirme','WhatsApp butonu ekleme']){
+    assert.equal(briefPlan(text).whatsapp,false);
+  }
+  assert.equal(briefPlan('WhatsApp eklemek istiyorum').whatsapp,true);
+});
