@@ -746,3 +746,11 @@ assistant.js hata metnini alanın yanında gösteriyor. tests/brief.py erişileb
 Önceki 5d6f1ea için dört GitHub işi geçti. model.js isteğe bağlı copyLanguages alanını doğruluyor. editor.js ile elle seçilebilen diller assistant.js ve providers.js üzerinden çeviriye bağlandı. engine.js ve service.js etiketleri bağımsız çıktıda ve panel güncellemesinde koruyor. tests/site.mjs, tests/commerce.mjs, tests/providers.py ve tests/brand_atspi.py güncellendi. İki paket yeniden üretildi.
 
 Node tam koşusu 509/509 geçti. Üç motorda tests/brief.py ve tests/providers.py geçti. AT-SPI üç dili ve iki yönü doğruladı. Bu özellik tüm siteyi çevirmiyor. Fiziksel cihaz ve gerçek uzak model denemeleri açık. Sonraki adım son main koşusunda editör, iki önizleme ve Docker işlerini denetlemek. Fiziksel cihaz sağlandığında CIHAZ_KONTROLU.md üzerinden depolama ve ekran okuyucu kabulüne devam et.
+
+### Ekip yöneticisinin ortak API anahtarı
+
+4404935 için dört GitHub işi geçti. accounts/assistant.mjs, team.mjs, accounts/ui.js, team.js, providers.js ve studio.css ortak asistanı bağladı. Dockerfile ve .dockerignore hesaplı imaja sunucu modülünü ekliyor. backup.js ortak anahtarı ekip yedeğinden temizliyor. İki paket yeniden üretildi.
+
+Node 24 ile `node --test test.mjs tests/*.mjs` 511/511 geçti. tests/shared_assistant.mjs kota ve yetkileri, tests/accounts.py Chromium’da gerçek oturumları ve benzetilmiş sağlayıcıyı doğruladı. Firefox ile WebKit’te ortak asistan akışı, üç motorda tests/providers.py ve tests/brief.py geçti. Docker hesaplı imajı npm_ca ile derlendi ve yalıtılmış sunucu açıldı. Gerçek sağlayıcı harcaması yapılmadı.
+
+Sonraki adım son main koşusunun dört işini kontrol etmek. Gerçek sağlayıcı ve fiziksel cihaz doğrulaması açık. Sunucunun kök adresi editörü açar. Ayrı bir FormaStudio tanıtım sayfası eklenmedi.

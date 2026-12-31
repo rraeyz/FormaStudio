@@ -425,3 +425,8 @@ Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, 
 | Uzak model, çeviri ve görsel üretim | Kısmen doğrulandı | İstek, onay, bütçe, yanıt ve önizleme benzetimle sınandı. Gerçek ücretli çağrı yapılmadı |
 | Sunuculu ek sayfa zamanlaması | Çalışıyor, doğrulandı | tests/scheduled_pages.mjs ve tests/page_settings.py |
 | Tek sonuçlu proje merkezi | Çalışıyor, doğrulandı | tests/dashboard.py, üç motor |
+
+### Ekip asistanı
+
+- **Çalışıyor ve doğrulandı.** Hesaplı Studio’da yönetici anahtarı, üye kullanımı, ekip kotası, anahtar silme ve yedek temizliği. Sunucu ile tarayıcı gerçek oturum kullandı, sağlayıcı benzetildi.
+- **Denenmedi.** Gerçek sağlayıcıda ücretli metin veya görsel işlemi ve faturaya yansıyan tutar.

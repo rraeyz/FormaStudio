@@ -517,3 +517,9 @@ assistant.js yalnızca editörde yüklenir. Tarifin tamamı kaydedilmez. compose
 ## İsteğe bağlı model sağlayıcıları
 
 providers.js yalnız Studio’da bulunur. Anahtar form alanında, en fazla beş yanıt pencere belleğindedir. Farklı sağlayıcı ve özel adresler arasında anahtar taşınmaz. Kimlik bilgisi içeren URL, uzak HTTP, yönlendirme ve çerez gönderimi engellenir. Sonuçlar görev bazında izinli alanlarla sınırlıdır. Model betiği çalıştırılmaz. Günlük tahmini kullanım yerel depolamada UTC ile sayılır.
+
+### Ortak asistan
+
+Hesaplı Studio, POST /team/assistant yolunda istek kaynağını, etkin üyeliği ve seçili çalışma alanını denetler. Yönetim işlemleri yalnız oturum açmış yöneticiye aittir. Ekibin tarayıcısı sadece ayar sürümünü, işlem türünü ve onaylanan metni gönderir. accounts/assistant.mjs izin verilen sağlayıcı adresini, modeli ve çıktı sınırını sunucudan seçer. Üye kendine başka bir model veya hedef sunucu atayamaz. Yeni sürüm ve silme eski istekleri geçersiz kılar.
+
+assistant_settings tablosundaki anahtar yalnız sunucuda çözülür. assistant_usage çalışma alanı başına UTC günü ve toplam kullanım tutar. Pay, dış istekten önce koşullu tek bir SQLite yazımıyla ayrılır. Proje şeması ve yayımlanan siteler ekip sırrını içermez. Sunucu sağlayıcı hatalarının ham içeriğini tarayıcıya iletmez.

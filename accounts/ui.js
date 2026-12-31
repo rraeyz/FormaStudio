@@ -2,7 +2,7 @@
 
 // Loaded only by the optional team server. No account data enters the project.
 async function accountRequest(path,body,invite=''){
-  const headers=['/team/members','/team/review'].includes(path)?{'X-Forma-Space':teamSpace}:{};
+  const headers=['/team/members','/team/review','/team/assistant'].includes(path)?{'X-Forma-Space':teamSpace}:{};
   if(invite)headers['X-Forma-Invite']=invite;
   if(body)headers['Content-Type']='application/json';
   const res=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
@@ -170,7 +170,7 @@ function accountsDialog(){
       el('h3','Çalışma alanları'));
     for(const space of data.spaces){
       box.append(button(space.space+' · '+teamRoleNames[space.role],()=>{
-        teamSpace=space.space;
+        teamAssistantSettings=null;teamSpace=space.space;
         teamDialog();
       },'primary wide'));
     }
@@ -410,4 +410,54 @@ function clientReview(box,project,refresh){
       await refresh();
     }catch(error){status.textContent=error.message;controls.inert=false;}
   }
+}
+
+function sharedAssistantDialog(){
+  const current=teamAssistantSettings,box=el('div','','shared-assistant'),status=el('p');
+  status.setAttribute('role','status');
+  const input=field=>field.querySelector('input,select');
+  const val=field=>input(field).value.trim();
+  const provider=select('Ortak sağlayıcı',current?.provider||'router',
+    {router:'OpenRouter',openai:'OpenAI',gemini:'Gemini'},()=>{input(token).value='';adapt();});
+  const model=field('Metin modeli',current?.model||'',()=>{});
+  const token=field('Ortak API anahtarı','',()=>{},'password');
+  input(token).autocomplete='off';
+  input(token).spellcheck=false;
+  $('dialog').addEventListener('close',()=>{input(token).value='';},{once:true});
+  const limit=field('Günlük ekip token sınırı',current?.limit??10000,()=>{},'number');
+  const images=field('Günlük ekip görsel sınırı',current?.images??0,adapt,'number');
+  const imageModel=field('Görsel modeli',current?.imageModel||'',()=>{});
+  function adapt(){
+    const router=val(provider)==='router';
+    images.hidden=!router;
+    imageModel.hidden=!router||Number(val(images))<=0;
+    input(token).placeholder=current?.provider===val(provider)?'Kayıtlı · değiştirmek için yenisini gir':'Anahtar gerekli';
+    input(model).placeholder=router?'sağlayıcı/model':'Model kimliği';
+  }
+  adapt();
+  async function update(remove){
+    if(remove&&!confirm('Ortak asistanı kapatıp kayıtlı anahtarı silmek istiyor musun?'))return;
+    const data=remove?{action:'remove'}:{action:'save',provider:val(provider),model:val(model),token:val(token),
+      limit:Number(val(limit)),images:images.hidden?0:Number(val(images)),imageModel:imageModel.hidden?'':val(imageModel)};
+    box.inert=true;
+    input(token).value='';
+    try{
+      const result=await accountRequest('/team/assistant',data);
+      if(!box.isConnected)return;
+      teamAssistantSettings=result.assistant;
+      if(!$('dialog').open)return;
+      showDialog('Ortak asistan',el('p',remove?'Ortak erişim kapatıldı.':'Ayarlar kaydedildi. Üyeler Ekip alanını yenileyerek ortak modeli seçebilir. İlk istekten önce bağlantı sınanmaz.'),
+        button('Ekip alanına dön',teamDialog,'wide primary'));
+    }catch(e){status.textContent=e.message;}
+    finally{box.inert=false;}
+  }
+  box.append(el('p',teamSpace+' · Ekip üyeleri kendi anahtarlarını girmeden kullanır. Ücret sağlayıcıdaki hesabına yansır.'),
+    provider,model,token,limit,images,imageModel,
+    el('p','Sınırlar tüm ekibin toplamıdır ve UTC gece yarısında yenilenir. Yanıt başına en fazla 240 token ayrılır. Görsel üretimini kapatmak için 0 gir.'),
+    el('p','Token tahmini para sınırı değildir. Sağlayıcıda da harcama limiti koy.'),
+    status,button('Ortak ayarları kaydet',()=>update(false),'wide primary'));
+  if(current)box.append(el('p','Bugün ayrılan · '+current.tokens+' token ve '+current.usedImages+' görsel'),
+    button('Ortak anahtarı sil',()=>update(true),'wide danger'));
+  box.append(button('Ekip alanına dön',teamDialog,'wide'));
+  showDialog('Ortak asistan ayarları',box);
 }

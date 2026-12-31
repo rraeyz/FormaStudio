@@ -1,7 +1,7 @@
 // A credential only lives in this tab. No local projects are sent automatically.
 const teamEnabled=document.documentElement?.dataset?.team==='yes';
 const teamRoleNames={designer:'Tasarımcı',admin:'Yönetici',client:'Müşteri',editor:'Editör',author:'Taslak yazarı',content:'İçerik yöneticisi',viewer:'Okuyucu'};
-let teamKey='',teamSpace='';
+let teamKey='',teamSpace='',teamAssistantSettings=null;
 const teamRefs=new Map(),unsaved=new Set();
 function teamStatus(){
   dirty=unsaved.size>0;
@@ -65,13 +65,14 @@ function teamPanel(container){
     const data=await teamApi('',null,key);
     if(!list.isConnected||!$('dialog').open)return;
     teamKey=key;
+    teamAssistantSettings=data.assistant||null;
     list.classList.remove('team-login');
     const ref=teamRefs.get(state.active);
     const header=el('div','','dash-top'),heading=el('div');
     heading.append(el('h3',data.space),el('p',data.name+' · '+teamRoleNames[data.role],'dash-summary'));
     header.append(heading,button('Ortak projeleri yenile',run(refreshList)));
     list.replaceChildren(header);
-    if(data.role==='admin'&&teamSpace)list.append(button('Üyeleri yönet',membersDialog,'wide'));
+    if(data.role==='admin'&&teamSpace)list.append(button('Üyeleri yönet',membersDialog,'wide'),button('Ortak asistan ayarları',sharedAssistantDialog,'wide'));
     const assigned=Array.isArray(data.scope)?data.scope:[data.scope];
     if(data.scope)list.append(el('p','Erişimin '+assigned.length+' projeyle sınırlı. Yeni sürüm kaydetmek için önce atanmış bir projeyi aç.'));
     const activeRole=data.projects.find(p=>p.id===ref?.id)?.role||data.role;

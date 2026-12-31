@@ -408,3 +408,11 @@ Tarayıcı testi localhost üzerindeki OpenAI uyumlu sohbet yolunu kullanır. Mo
 ## Linux erişilebilirlik arayüzü testi
 
 Debian ortamında Chromium, Playwright, dbus-run-session, Xvfb, xauth, at-spi2-core, gir1.2-atspi-2.0 ve sistem Python yorumlayıcısı için python3-pyatspi gerekir. Proje dizininde `.venv/bin/python tests/brand_atspi.py` çalıştır. Test ayrı bir D-Bus oturumu ve sanal ekran açar. Logo aracında klavye ile çizim yapıp AT-SPI ağacında odaklanan düğmenin adını ve durumunu okur. Ardından bağımsız kapakta üç dilin ve iki yazı yönünün erişilebilirlik ağacına aktarıldığını doğrular. Sesli okuma ve fiziksel cihaz kontrolleri [cihaz kılavuzunda](CIHAZ_KONTROLU.md) ayrıca izlenir.
+
+### Ekip asistanı
+
+Hesaplı Studio kurulumunda ilk yönetici **Ekip → çalışma alanı → Ortak asistan ayarları** içinden sağlayıcı seçer. Sunucu yalnız seçilen hizmete HTTPS ile bağlanır. Çalışma alanı başına tek anahtar kullanılır. Hesaplı üyeler ve süresi geçmemiş kişisel ekip anahtarları ortak kotayı kullanabilir. Yalnızca yönetici hesabı anahtarı kaydedebilir veya silebilir. Paylaşılan sürüme erişen müşteri rolü hariçtir.
+
+Anahtar SQLite içinde AES-256-GCM ile şifrelenir. Şifreleme anahtarı BETTER_AUTH_SECRET değerinden çalışma alanına göre HKDF ile türetilir. Sunucu sırrını veritabanından ayrı koru. Ekip yedekleme ve geri yükleme işlemleri ortak anahtarı temizler. Geri yükledikten sonra yeniden gir. Veritabanının doğrudan dosya kopyası şifreli kaydı içerir.
+
+Günlük kota UTC gününe göre hesaplanır. Metin için istemin UTF-8 bayt sayısı, 64 birim ek pay ve 240 yanıt tokeni ayrılır. Görsel için ayrı adet sayacı vardır. Başarısız dış isteklerin payı iade edilmez. Ayar veya anahtar değişikliği o günün sayacını sıfırlamaz. Faturalandırma için sağlayıcının kayıtları geçerlidir. Ters vekil ve uygulama izleme araçlarında istek gövdesi kaydını kapalı tut.

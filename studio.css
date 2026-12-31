@@ -580,3 +580,6 @@ dialog:has(.brief-room){width:min(1100px,96vw)}
   .dash-single .group{justify-content:flex-start}
   .dash-single .group button{flex:initial}
 }
+.shared-assistant [hidden]{display:none!important}
+.shared-assistant label{margin-block:12px}
+.shared-assistant button{min-height:42px;margin-top:6px;white-space:normal}

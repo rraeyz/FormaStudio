@@ -477,3 +477,4 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] 320 × 256 ekranda artan yazı aralığıyla tarif alanına klavye erişimini doğrula.
 - [x] Asistanda alan hatalarını işlem durumundan ayır ve WhatsApp uyarısını Orca konuşma günlüğünde doğrula.
 - [x] Kapak dillerini alan bazında sakla, çeviri ve çıktılarla bütünleştir, AT-SPI ile dil ve yön bilgisini doğrula.
+- [x] Yöneticiye ortak asistan anahtarı, ekip düzeyinde sunucu kotası ve erişimi kapatma seçeneği ekle.

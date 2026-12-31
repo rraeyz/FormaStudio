@@ -30,6 +30,9 @@ async function databaseTool(kind,live,args=process.argv.slice(2)){
       const copy=new DatabaseSync(tmp);
       try{
         validate(copy);
+        // Ortak model anahtarı ekip yedeğiyle başka bir kurulumda etkinleşmemeli.
+        if(kind==='team'&&copy.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='assistant_settings'").get())
+          copy.exec('PRAGMA secure_delete=ON; DELETE FROM assistant_settings');
         // Never re-enable keys revoked after a snapshot was taken.
         if(command==='restore'){
           if(kind==='team')copy.exec('DELETE FROM members');

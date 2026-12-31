@@ -62,14 +62,19 @@ function assistantPanel(){
   const panel=el('details','','assistant-settings');
   panel.append(el('summary','Model ve kullanım sınırları'));
   const localHint='Yerel mod · İnternet veya API anahtarı gerekmez. Tarif kayıt dosyasına eklenmez.';
-  if(teamEnabled){
-    panel.append(el('p','Ekip ortamında yalnızca yerel kurallar kullanılır. Harici modellere taşınabilir Studio üzerinden bağlanabilirsin.'));
-    return {panel,hint:()=>localHint,run:async()=>null,cancel(){}};
+  const shared=teamEnabled&&teamAssistantSettings;
+  if(teamEnabled&&!shared){
+    panel.append(el('p','Yerel kurallar etkin. Ortak asistan için Ekip alanını açıp yenile veya yöneticine başvur.'));
+    return {panel,hint:()=>localHint,run:async()=>null,outputLanguage:()=>null,cancel(){}};
+  }
+  if(shared){
+    panel.open=true;
+    panel.firstChild.textContent='Ekip asistanı ve yerel kurallar';
   }
   const cache=new Map();
   let pending;
   const cancel=()=>{pending?.abort();pending=null;};
-  const provider=select('Sağlayıcı','local',Object.fromEntries(Object.entries(assistantServices).map(([id,[name]])=>[id,name])),()=>reset());
+  const provider=select('Sağlayıcı','local',shared?{local:'Yerel kurallar',shared:'Ekip · '+assistantServices[shared.provider][0]}:Object.fromEntries(Object.entries(assistantServices).map(([id,[name]])=>[id,name])),()=>reset());
   const box=el('div'),mode=select('Model işlemi','write',{write:'Kapak metni ve SEO',translate:'Kapak metnini çevir',seo:'SEO metinleri',symbol:'Ekonomik logo önerisi',logo:'Logo görseli üret',cover:'Kapak görseli üret'},()=>adapt());
   const model=field('Model kimliği','',()=>{}),address=field('Sohbet uç noktası','',()=>{},'url');
   const secret=field('API anahtarı','',()=>{},'password'),lang=field('Hedef dil','İngilizce',()=>{});
@@ -127,6 +132,11 @@ function assistantPanel(){
   },'wide');
   function showBudget(){
     if(value(provider)==='local'||budget.hidden)return;
+    if(shared){
+      budget.textContent='Ekipte kalan · '+Math.max(0,shared.limit-shared.tokens)+' token (tahmini)'+
+        (shared.images?' · '+Math.max(0,shared.images-shared.usedImages)+' görsel':'');
+      return;
+    }
     try{
       const {used,remaining}=briefBudget(Number(value(daily)));
       budget.textContent='Bugün ayrılan '+used+' · Kalan '+remaining+' token (tahmini)';
@@ -135,17 +145,24 @@ function assistantPanel(){
   function hint(){
     const id=value(provider);
     if(id==='local')return localHint;
+    if(shared)return 'Ekip hesabı · Kendi anahtarın gerekmez. Yalnız onayladığın metin sağlayıcıya iletilir.';
     const service=assistantServices[id][0];
     return service+' · '+(id==='ollama'?'Tarif onayından sonra bu cihazdaki Ollama sunucusuna gider.':
       'Onay verirsen tarifin seçtiğin sunucuya gönderilir. Gönderilecek metni ve adresi kontrol et.');
   }
   control(daily).addEventListener('input',showBudget);
   panel.addEventListener('toggle',showBudget);
-  box.append(mode,model,address,secret,lang,suggestions,amount,daily,budget,remember,lookup,price,notice,usage);
+  if(shared)box.append(mode,lang,suggestions,budget,notice,usage);
+  else box.append(mode,model,address,secret,lang,suggestions,amount,daily,budget,remember,lookup,price,notice,usage);
   panel.append(provider,box);
   function adapt(){
     const image=['logo','cover'].includes(value(mode));
     lang.hidden=value(mode)!=='translate';
+    if(shared){
+      showBudget();
+      notice.textContent='Ekip modeli · '+(image?shared.imageModel:shared.model)+' · Kullanım ekip hesabından karşılanır.';
+      return;
+    }
     remember.hidden=budget.hidden=amount.hidden=daily.hidden=image;showBudget();price.hidden=lookup.hidden=!image;
     notice.textContent=image?'Ücretli olabilir. Sağlayıcının model sayfasındaki tek görsel tahminini gir. Token sınırı görsel ücretini kapsamaz.':
       'Anahtar yalnız bu pencerede tutulur. Tarife kişisel veri yazma. Bütçe bu tarayıcıda UTC gününe göre tahmini olarak izlenir.';
@@ -154,9 +171,9 @@ function assistantPanel(){
     cancel();cache.clear();
     const id=value(provider);
     box.hidden=id==='local';address.hidden=id!=='compatible';secret.hidden=id==='ollama';
-    control(model).value=assistantServices[id][2];control(secret).value='';
+    control(model).value=shared?shared.model:assistantServices[id][2];control(secret).value='';
     control(mode).value='write';control(price).value='';
-    for(const option of control(mode).options)if(['logo','cover'].includes(option.value))option.disabled=id!=='router';
+    for(const option of control(mode).options)if(['logo','cover'].includes(option.value))option.disabled=shared?!shared.images:id!=='router';
     adapt();usage.textContent='';
   }
   reset();
@@ -178,10 +195,10 @@ function assistantPanel(){
       usage.textContent='Tüm metinler hazır. Modele istek gönderilmedi.';
       return null;
     }
-    const endpoint=assistantUrl(id,value(address),image);
-    const chosen=value(model),key=value(secret);
+    const endpoint=shared?new URL('/team/assistant',location.origin).href:assistantUrl(id,value(address),image);
+    const chosen=shared&&image?shared.imageModel:value(model),key=shared?'':value(secret);
     if(!/^[a-z0-9._:/@-]{1,150}$/i.test(chosen))throw Error('Geçerli model kimliğini gir.');
-    if(!key&&!['ollama','compatible'].includes(id))throw Error('API anahtarını gir.');
+    if(!shared&&!key&&!['ollama','compatible'].includes(id))throw Error('API anahtarını gir.');
     if(task==='translate'&&!value(lang))throw Error('Hedef dili yaz.');
     const copy=(task==='translate'?allowed:['title','description','cta']).map(k=>page[k]).join('\n');
     const prompt={
@@ -192,36 +209,42 @@ function assistantPanel(){
       logo:'Özgün kare logo simgesi. Yazı yok. Düz zemin.',
       cover:'Yatay web sitesi kapak görseli. Yazı yok.'
     }[task]+'\n'+text+(['translate','seo'].includes(task)?'\n'+copy:'');
-    const max=Number(value(amount)),limit=Number(value(daily));
+    const max=shared?240:Number(value(amount)),limit=shared?shared.limit:Number(value(daily));
     if(!image&&!validLimits(max,limit))throw Error(limitMessage);
     const size=utf8.encode(prompt).length;
     if(size>6000)throw Error('Metin çok uzun. Tarifi veya çevrilecek kapak metnini kısalt.');
     const estimate=size+64+max;
-    const body=image?{model:chosen,prompt,n:1,response_format:'b64_json'}:
+    const body=shared?{action:'run',task,prompt,revision:shared.revision}:image?{model:chosen,prompt,n:1,response_format:'b64_json'}:
       {model:chosen,messages:[{role:'user',content:prompt}],...(id==='openai'?{max_completion_tokens:max}:{max_tokens:max})};
     const fingerprint=endpoint+JSON.stringify(body);
     if(cache.has(fingerprint)){usage.textContent='Bu penceredeki hazır yanıt kullanıldı.';return cache.get(fingerprint);}
-    if(image&&(!value(price)||!Number.isFinite(Number(value(price)))||Number(value(price))<0))
+    if(!shared&&image&&(!value(price)||!Number.isFinite(Number(value(price)))||Number(value(price))<0))
       throw Error('Modelin görsel başına tahmini ücretini gir.');
-    const remaining=image?0:briefBudget(limit).remaining;
-    if(!image&&estimate>remaining){
+    const remaining=image?0:shared?shared.limit-shared.tokens:briefBudget(limit).remaining;
+    if(!shared&&!image&&estimate>remaining){
       showBudget();
       throw Error('Günlük token sınırı aşılıyor. İstek gönderilmedi.');
     }
-    const cost=image?'Tahmini tutar '+value(price)+' USD. Gerçek bedel farklı olabilir.':'Günlük bütçeden ayrılacak tahmini üst pay '+estimate+' token. İstek sonrası kalan '+(remaining-estimate)+' token.';
+    const cost=shared?'Ekip hesabı · '+assistantServices[shared.provider][0]+' · '+(image?'1 görsel':estimate+' token (tahmini)'):image?'Tahmini tutar '+value(price)+' USD. Gerçek bedel farklı olabilir.':'Günlük bütçeden ayrılacak tahmini üst pay '+estimate+' token. İstek sonrası kalan '+(remaining-estimate)+' token.';
     if(!confirm([endpoint,chosen,cost,'Gönderilecek metin',prompt,'Bu isteği gönder?'].join('\n\n')))throw Error('İstek iptal edildi.');
     cancel();
     const token=new AbortController();pending=token;
     const localServer=['localhost','127.0.0.1','[::1]'].includes(new URL(endpoint).hostname);
     const timer=setTimeout(()=>token.abort(),image?150000:localServer?120000:45000);
     try{
-      if(!image){await reserveBrief(estimate,limit,token.signal);showBudget();}
+      if(!shared&&!image){await reserveBrief(estimate,limit,token.signal);showBudget();}
       const headers={'Content-Type':'application/json'};
       if(key)headers.Authorization='Bearer '+key;
+      if(shared)Object.assign(headers,teamSpace?{'X-Forma-Space':teamSpace}:{Authorization:'Bearer '+teamKey});
       const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(body),signal:token.signal,
-        credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
+        credentials:shared?'same-origin':'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
+      if(shared&&!response.ok)throw Error((await response.json()).error||'Ekip asistanı kullanılamıyor.');
       if(!response.ok)throw Error('Sağlayıcı isteği reddetti ('+response.status+').');
       const data=await response.json();
+      if(shared&&data.assistant?.revision===shared.revision){
+        Object.assign(shared,data.assistant);
+        showBudget();
+      }
       let out;
       if(image){
         const encoded=data.data?.[0]?.b64_json;

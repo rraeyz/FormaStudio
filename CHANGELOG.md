@@ -552,3 +552,7 @@ Eksik bilgi uyarısı artık ilgili alanın altında yer alıyor. Ekran okuyucun
 ### Kapak metinlerinde dil ve yazı yönü
 
 Kapak başlığı, açıklama ve düğme için 23 dil seçeneği eklendi. Tanınan hedef dillerde asistan yalnız çevrilen veya çevirisi verilen alanları işaretliyor. Arapça gibi sağdan sola yazılan metinler kendi yönünü belirliyor. Sunuculu sitedeki metin güncellemeleri de bu etiketleri koruyor.
+
+### Yönetici tarafından karşılanan asistan kullanımı
+
+Hesaplı Studio’da yönetici tek bir sağlayıcı anahtarını çalışma alanına bağlayabilir. Ekip üyeleri kendi API anahtarlarını girmeden metin, çeviri, SEO ve simge işlemlerini kullanabilir. OpenRouter görselleri ayrı bir kota ile açılır. Anahtar sunucuda şifreli tutulur ve ekip yedeğinden çıkarılır.

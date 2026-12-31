@@ -822,3 +822,11 @@ Linux üzerinde Chromium, AT-SPI ve Orca ile yapılan ilk klavye denemesinde eks
 - Chromium, Firefox ve WebKit üzerinde `tests/providers.py` hazır Fransızca çeviriyi, kısmi model yanıtını, ek çağrı yapmadan Arapça metin uygulamayı, geri alma, yineleme, yeniden açma ve tek alanı Türkçeye döndürmeyi doğruladı. Sağlayıcı benzetildi.
 - Chromium üzerinde Arapça başlık, İngilizce açıklama ve Fransızca düğme ile dokuz genişlikte yatay taşma oluşmadı. 390 ve 1440 piksel ekran görüntüleri incelendi. Bu örnekte axe-core panelde ve sitede ihlal bildirmedi.
 - `tests/brand_atspi.py` yalıtılmış Linux masaüstünde Fransızca başlık, Arapça açıklama ve İngilizce bağlantının dilini ve yazı yönünü doğruladı. Bu test seslendirme kalitesini ölçmez.
+
+### Ortak asistan
+
+- `node --test tests/shared_assistant.mjs` iki test geçti. Bir kotaya sığan iki eşzamanlı isteğin yalnızca biri sağlayıcıya ulaştı. Anahtar şifreleme, çalışma alanı ayrımı, sabit sağlayıcı ve model, ayrı görsel kotası, ayar değişikliği, silme ve hata yanıtı denetlendi.
+- `.venv/bin/python tests/accounts.py` Chromium’da geçti. İki ayrı oturumla anahtar kaydı, üyeden yetkisiz ayar isteği, yanlış köken, onaylı önizleme, uygulama ve silme doğrulandı. SQLite ekip yedeğinde ortak ayar bulunmadığı ve asıl kurulumda kaldığı kontrol edildi.
+- Firefox ve WebKit’te aynı dosyanın ortak asistan senaryosu iki ayrı hesapla çalıştırıldı. 390 piksel genişliğindeki yönetici ekranı incelendi. Görsel kotası sıfırken görsel modeli gizleniyor.
+- Sağlayıcı yanıtları yerel benzetimden geldi. Gerçek anahtar kullanılmadı, ödeme yapılmadı.
+- Node 24 tam koşusu 511/511, üç motorda tests/providers.py ve tests/brief.py geçti. AVIF ZIP bütünlüğü doğrulandı. Hesaplı Docker derlemesinde ağın sertifika zinciri için KURULUM.md içindeki npm_ca yöntemi kullanıldı. Dış ağı kapalı kapsayıcıda ana sayfa 200, oturumsuz ortak asistan isteği 401 döndürdü.

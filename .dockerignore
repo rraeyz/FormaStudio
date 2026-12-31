@@ -13,3 +13,4 @@ accounts/*
 !accounts/server.mjs
 !mail.js
 !accounts/ui.js
+!accounts/assistant.mjs

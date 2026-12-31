@@ -204,3 +204,9 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Yerel Ollama ve Qwen ile gerçek tarayıcı deneyi.
 - [ ] Uzak sağlayıcıların kendi sunucularında doğrulama. Ücretli istek yapılmayacak.
 - [x] Çevrilmiş kapak metinlerine ayrı dil ve yön bilgisi ekle. Türkçe varsayılanı ve eski çıktıyı koru.
+
+### Ortak sağlayıcı hesabı
+
+- [x] Ekip yöneticisinin anahtar eklemesi, değiştirmesi ve silmesi.
+- [x] Aktif ekip üyelerinin kişisel anahtar olmadan ve paylaşım onayıyla model kullanması.
+- [x] Sabit sağlayıcı adresleri, şifreli kayıt, sunucu kotası ve anahtarsız yedek.

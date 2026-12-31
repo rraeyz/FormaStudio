@@ -58,6 +58,60 @@ def signin(page, challenge=False):
     expect(page.locator("#modal")).to_contain_text("Çalışma alanları")
 
 
+def shared_assistant(admin, writer, headers):
+    secret = "demo-shared-key-not-real"
+    url = origin + "/team/assistant"
+    assert writer.request.post(url, headers=headers, data={"action":"remove"}).status == 403
+    assert admin.request.post(url, headers={**headers,"Origin":"https://example.org"}, data={"action":"remove"}).status == 403
+    click(admin, "Ortak asistan ayarları")
+    admin.get_by_label("Metin modeli", exact=True).fill("demo/text")
+    admin.get_by_label("Ortak API anahtarı").fill(secret)
+    admin.get_by_label("Günlük ekip token sınırı").fill("5000")
+    expect(admin.get_by_label("Görsel modeli",exact=True)).not_to_be_visible()
+    admin.get_by_label("Günlük ekip görsel sınırı").fill("1")
+    expect(admin.get_by_label("Görsel modeli",exact=True)).to_be_visible()
+    admin.get_by_label("Günlük ekip görsel sınırı").fill("0")
+    assert admin.locator("#dialog").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    if os.getenv("FORMA_CAPTURE"):
+        admin.locator("#dialog").screenshot(path="/tmp/team-model.png")
+    click(admin, "Ortak ayarları kaydet")
+    expect(admin.locator("#modal")).to_contain_text("Ayarlar kaydedildi")
+    click(admin, "Ekip alanına dön")
+    public = writer.request.get(origin+"/team/projects",headers=headers).json()
+    assert public["assistant"]["model"]=="demo/text" and secret not in str(public)
+    click(writer, "Ortak projeleri yenile")
+    writer.wait_for_function("teamAssistantSettings?.model==='demo/text'")
+    writer.keyboard.press("Escape")
+    click(writer,"Tarifle oluştur veya düzenle")
+    dialog=writer.locator("#dialog")
+    dialog.get_by_label("Sağlayıcı").select_option("shared")
+    expect(dialog.locator("input[type=password]")).to_have_count(0)
+    dialog.get_by_label("Ne yapmak istiyorsun?").fill("Bir kapak öner")
+    confirmations=[]
+    def approve(d):
+        confirmations.append(d.message)
+        d.accept()
+    writer.on("dialog",approve)
+    click(writer,"Önizle")
+    expect(dialog.locator("iframe")).to_be_visible()
+    click(writer,"Değişiklikleri uygula")
+    writer.remove_listener("dialog",approve)
+    assert len(confirmations)==1 and secret not in str(confirmations)
+    assert writer.evaluate("sheet().title")== "Ortak modelden deneme"
+    assert secret not in writer.evaluate("JSON.stringify([state,localStorage,sessionStorage])")
+    assert writer.request.get(origin+"/team/projects",headers=headers).json()["assistant"]["tokens"]>0
+    click(admin,"Ortak asistan ayarları")
+    expect(admin.get_by_label("Ortak API anahtarı")).to_have_value("")
+    admin.once("dialog",lambda d:d.accept())
+    click(admin,"Ortak anahtarı sil")
+    expect(admin.locator("#modal")).to_contain_text("Ortak erişim kapatıldı")
+    click(admin,"Ekip alanına dön")
+    request={"action":"run","task":"write","prompt":"Deneme","revision":public["assistant"]["revision"]}
+    assert writer.request.post(url,headers=headers,data=request).status==409
+    click(writer,"Ekip")
+    expect(writer.locator("#modal")).to_contain_text("Ortak projeleri yenile")
+
+
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -81,7 +135,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     for tab in [writer, reader, second]:
         tab.set_default_timeout(6000)
     headers = {"Origin": origin, "X-Forma-Space": "studio"}
-    with serve(env):
+    mock = Path(tmp)/"fixture.mjs"
+    mock.write_text("""globalThis.fetch=async (url,options)=>{
+      if(url!=='https://openrouter.ai/api/v1/chat/completions' ||
+        options.headers.Authorization!=='Bearer demo-shared-key-not-real' ||
+        JSON.parse(options.body).model!=='demo/text')throw Error('Beklenmeyen istek');
+      return Response.json({choices:[{message:{content:JSON.stringify({title:'Ortak modelden deneme'})}}]});
+    };""", encoding="utf8")
+    with serve(dict(env,NODE_OPTIONS="--import="+mock.as_uri())):
         signup(writer, "editor@example.test", invitation)
         writer.locator("#modal summary").click()
         writer.get_by_label("Görünen ad", exact=True).fill("Yeni Ad")
@@ -100,6 +161,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert writer.request.post(origin+"/team/members", headers=headers, data={"action":"invite","role":"viewer","name":"sample"}).status == 403
         signup(admin, "admin@example.test", manager)
         click(admin, "studio · Yönetici")
+        shared_assistant(admin,writer,headers)
         click(admin, "Üyeleri yönet")
         expect(admin.locator(".member-row")).to_have_count(2)
         expect(admin.locator(".members-panel")).not_to_contain_text("outsider")
@@ -438,7 +500,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert second.request.get(origin+"/team/projects",headers=headers).status==401
         signin(second)
         assert second.request.get(origin+"/team/projects",headers=remote).ok
+        settings={"action":"save","provider":"router","model":"demo/text","token":"demo-only-credential","limit":1000,"images":0}
+        assert admin.request.post(origin+"/team/assistant",headers=headers,data=settings).ok
         cli("backup", str(Path(tmp)/"backup.sqlite"))
+        import sqlite3
+        with sqlite3.connect(Path(tmp)/"backup.sqlite") as saved:
+            assert saved.execute("SELECT count(*) FROM assistant_settings").fetchone()==(0,)
+        saved.close()
+        assert second.request.get(origin+"/team/projects",headers=headers).json()["assistant"]["limit"]==1000
         click(second, "Hesaptan çık")
         expect(second.locator("#dialog")).not_to_be_visible()
         assert second.request.get(origin+"/team/projects", headers=headers).status == 401

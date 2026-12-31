@@ -130,6 +130,7 @@ if(command){
   db.close();process.exit(0);
 }
 const accounts=enabled?await (await import('./accounts/server.mjs')).setupAccounts(db,hash):null;
+const assistant=enabled?(await import('./accounts/assistant.mjs')).teamAssistant(db,process.env.BETTER_AUTH_SECRET):null;
 const latest=db.prepare('SELECT COALESCE(MAX(rev),0) AS rev FROM revisions WHERE space=? AND id=?');
 const server=createServer(async(req,res)=>{
   const json=(status,payload)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(payload));};
@@ -145,11 +146,27 @@ const server=createServer(async(req,res)=>{
     if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js','/team/members','/team/review'].includes(url.pathname)))
       return await accounts.route(req,res,url.pathname,json);
     const match=url.pathname.match(/^\/team\/projects(?:\/([a-f0-9-]{36})(?:\/(texts|design|delivery|history|[0-9]+))?)?$/);
-    if(!match)return json(404,{error:'Bulunamadı.'});
+    const shared=assistant&&url.pathname==='/team/assistant';
+    if(!match&&!shared)return json(404,{error:'Bulunamadı.'});
     const viaAccount=accounts&&!req.headers.authorization&&req.headers['x-forma-space'];
     const member=()=>viaAccount?accounts.member(req):db.prepare('SELECT space,name,role,digest FROM enabled_members WHERE digest=? AND expires>?').get(hash((req.headers.authorization||'').replace(/^Bearer /,'')),Date.now());
     const user=await member();
     if(!user)return json(401,{error:viaAccount?'Oturum veya ekip üyeliği sona erdi.':'Anahtar geçersiz veya süresi doldu.'});
+    if(shared){
+      if(req.method!=='POST'||req.headers.origin!==process.env.PUBLIC_ORIGIN||req.headers['content-type']!=='application/json')
+        return json(403,{error:'Kaynak doğrulanamadı.'});
+      const chunks=[];let size=0;
+      for await(const chunk of req){
+        if((size+=chunk.length)>16384)return json(413,{error:'İstek çok büyük.'});
+        chunks.push(chunk);
+      }
+      let data;
+      try{data=JSON.parse(Buffer.concat(chunks));}catch{return json(400,{error:'Geçersiz istek.'});}
+      const active=await member();
+      if(!active||active.digest!==user.digest||(!viaAccount&&data?.action!=='run'))
+        return json(403,{error:'Ekip yetkisi gerekli.'});
+      return await assistant.handle(active,data,json);
+    }
     const [,id,version]=match;
     const delivery=version==='delivery';
     if(delivery&&user.role!=='client')return json(403,{error:'Teslim yalnızca müşteri hesabına açıktır.'});
@@ -190,7 +207,9 @@ const server=createServer(async(req,res)=>{
           .all(user.role,user.role,user.digest,user.space,scope.length,user.digest).map(({role,author,...project})=>({
             ...project,...(role?{role}:{}),...(author==null?{}:{author})
           }));
-        return json(200,{space:user.space,name:user.name,role:user.role,scope:scope.length>1?scope:scope[0]??null,projects});
+        const settings=assistant?.info(user.space);
+        return json(200,{space:user.space,name:user.name,role:user.role,scope:scope.length>1?scope:scope[0]??null,
+          projects,...(settings?{assistant:settings}:{})});
       }
       if(version==='history')return json(200,db.prepare('SELECT rev,title,author,updated FROM revisions WHERE space=? AND id=? ORDER BY rev DESC LIMIT 50').all(user.space,id));
       const rev=version&&!texts&&!design?Number(version):latest.get(user.space,id).rev;

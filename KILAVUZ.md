@@ -1010,3 +1010,14 @@ Etiketli metinler yerelde uygulanır. Çeviri için başlık, açıklama ve dü�
 Kapak ayarlarında **Kapak metinlerinin dili** bölümünü aç. Başlık, açıklama ve düğme için ayrı dil seçebilirsin. Örneğin başlık Arapça, açıklama İngilizce ve düğme Türkçe olabilir. Dil seçmek yazıyı değiştirmez. Ekran okuyucu uygun ses yüklüyse metnin diline geçebilir. Yabancı dil seçilen alanlarda yazı yönünü tarayıcı metinden belirler.
 
 Asistanda **Kapak metnini çevir** işlemini seçtiğinde hedef dili listeden seçebilir veya iki harfli dil kodunu yazabilirsin. Tanınan dil yalnızca verilen ya da çevrilen metinlere uygulanır. Listedeki dillerin dışında serbest metinle hedef dil yazabilirsin, ancak dil etiketi otomatik değişmez. Sayfanın ana dili ve diğer bölümler Türkçe kalır. Sunuculu site panelinde kapak yazısını düzenlemek mevcut dil seçimini korur.
+
+## Ekip üyelerine ortak asistan açma
+
+Hesaplı Studio sunucusunda **Ekip → Ekip hesabı** yoluyla oturum açıp yönetici olduğun çalışma alanını seç. **Ortak asistan ayarları** düğmesiyle OpenRouter, OpenAI veya Gemini hesabının API anahtarını ve metin modelini kaydet. Aynı sağlayıcının modelini veya sınırlarını değiştirirken anahtar alanını boş bırakabilirsin. Kaydedilen anahtar tekrar gösterilmez.
+
+- Günlük sınır tüm ekip tarafından paylaşılır. Varsayılan değer 10.000 tahmini tokendir. Her metin yanıtına en fazla 240 token ayrılır. OpenRouter görsellerini açmak istersen görsel sayısını sıfırın üzerine çıkar ve görsel modelini seç. Logo ve kapak aynı görsel kotasını kullanır.
+- Üyeler **Ekip → Ortak projeleri yenile** sonrasında **Tarifle oluştur veya düzenle → Sağlayıcı → Ekip** seçeneğini kullanır. Kişisel sağlayıcı hesabı veya API anahtarı gerekmez. Önizlemeden önce gönderilecek metin ve ekip kullanımı için onay istenir.
+- Sağlayıcının ücreti yöneticinin bağladığı hesaba yansır. Günlük tahmin bir para sınırı değildir. Sağlayıcı panelinde de harcama sınırı belirle. Kaydetme sırasında ücretli deneme isteği gönderilmez.
+- **Ortak anahtarı sil** yeni çağrıları durdurur. Sağlayıcıya ulaşmış istekler iptal edilmez. Çevrimdışı kurallar kullanılmaya devam eder.
+
+Bu ayar Studio ekibine aittir. Üretilen sitenin ziyaretçilerine, mağaza müşterilerine ve yalnız teslim için davet edilmiş müşteri hesaplarına açılmaz. Tek dosyalı Studio'da kişisel sağlayıcı kullanımı isteğe bağlıdır.
