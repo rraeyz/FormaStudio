@@ -76,6 +76,9 @@ function assistantPanel(){
   const amount=field('Yanıt token sınırı',240,()=>{},'number'),daily=field('Günlük token sınırı',5000,()=>{},'number');
   const price=field('Tahmini görsel bedeli (USD)','',()=>{},'number');
   const control=node=>node.querySelector('input,select'),value=node=>control(node).value.trim();
+  const suggestions=el('datalist');suggestions.id='cover-languages';
+  for(const [code,name] of Object.entries(coverLanguages))suggestions.append(new Option(code,name));
+  control(lang).setAttribute('list',suggestions.id);
   control(secret).autocomplete='off';control(secret).spellcheck=false;
   control(price).step='0.001';control(price).min='0';
   const notice=el('p'),usage=el('p');usage.setAttribute('role','status');
@@ -138,7 +141,7 @@ function assistantPanel(){
   }
   control(daily).addEventListener('input',showBudget);
   panel.addEventListener('toggle',showBudget);
-  box.append(mode,model,address,secret,lang,amount,daily,budget,remember,lookup,price,notice,usage);
+  box.append(mode,model,address,secret,lang,suggestions,amount,daily,budget,remember,lookup,price,notice,usage);
   panel.append(provider,box);
   function adapt(){
     const image=['logo','cover'].includes(value(mode));
@@ -242,5 +245,13 @@ function assistantPanel(){
       throw error;
     }finally{clearTimeout(timer);if(pending===token)pending=null;}
   }
-  return {panel,run,cancel,hint};
+  function outputLanguage(response,fields){
+    if(value(provider)==='local')return;
+    if(value(mode)==='write')return {language:'tr',keys:coverKeys.filter(k=>response?.[k])};
+    if(value(mode)!=='translate')return;
+    const target=briefText(value(lang)).replace(/^([a-z]{2})[-_][a-z]{2}$/,'$1');
+    const language=Object.keys(coverLanguages).find(code=>code===target||briefText(coverLanguages[code])===target);
+    if(language)return {language,keys:coverKeys.filter(k=>response?.[k]||fields[k])};
+  }
+  return {panel,run,cancel,hint,outputLanguage};
 }

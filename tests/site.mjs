@@ -966,3 +966,19 @@ test('WhatsApp yalnız geçerli numarayla eklenir, eski ve yeni randevu adresler
   assert.equal(old.bookingLink,'https://wa.me/905551112233');
   assert.equal(render({...old,whatsapp:'05551112233'}).split('href="https://wa.me/905551112233"').length,2);
 });
+test('Kapak dilleri alan bazında korunur ve yalnız tanınan kodlar dışa aktarılır',()=>{
+  const p=fresh(1);
+  const first=p.pages[0];
+  const original=render(p);
+  first.copyLanguages={title:'tr',description:'xx',cta:'fr" onclick="foo',extra:'en'};
+  assert.equal(render(p),original);
+  assert.equal(verifyProject(p).pages[0].copyLanguages,undefined);
+  Object.assign(first,{title:'Bonjour',description:'مرحبا',cta:'Go',copyLanguages:{title:'fr',description:'ar',cta:'en'}});
+  const restored=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual({...restored.pages[0].copyLanguages},first.copyLanguages);
+  for(const html of [render(restored,0,true),siteEntries(restored).get('index.html')]){
+    assert.match(html,/<html lang="tr">/);
+    assert.match(html,/<h1 lang="fr" dir="auto">Bonjour<\/h1><p lang="ar" dir="auto">مرحبا<\/p>/);
+    assert.match(html,/<a class="action" [^>]*lang="en" dir="auto">Go /);
+  }
+});

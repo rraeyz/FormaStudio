@@ -203,3 +203,4 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] OpenAI uyumlu yerel sunucuda gerçek Qwen yanıtı ve önbellek deneyi.
 - [x] Yerel Ollama ve Qwen ile gerçek tarayıcı deneyi.
 - [ ] Uzak sağlayıcıların kendi sunucularında doğrulama. Ücretli istek yapılmayacak.
+- [x] Çevrilmiş kapak metinlerine ayrı dil ve yön bilgisi ekle. Türkçe varsayılanı ve eski çıktıyı koru.

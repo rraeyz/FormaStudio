@@ -252,6 +252,7 @@ function briefDialog(editing){
       const source=editing?original:assistantBase(n,0);
       const response=await provider.run(plan.instructions,source.pages[editing?pageIndex:0],{fields:plan.fields,protectLogo:plan.protectLogo,protectCover:editing&&plan.protectCover});
       if(token!==version||!root.isConnected)return;
+      const speech=provider.outputLanguage(response,plan.fields);
       if(response?.color)plan.color=response.color;
       if(response?.cover)cover=response.cover;
       for(let i=0;i<(editing?1:3);i++){
@@ -269,6 +270,13 @@ function briefDialog(editing){
               if(!draft.changes.includes(briefLabels[key]))draft.changes.push(briefLabels[key]);
             }
           }
+        }
+        if(speech){
+          const {language}=speech;
+          const q=draft.project.pages[editing?pageIndex:0];
+          const keys=speech.keys.filter(k=>coverLanguage(q.copyLanguages?.[k])!==language);
+          for(const k of keys)setCoverLanguage(q,k,language);
+          if(keys.length)draft.changes.push('Metin dili · '+coverLanguages[language]);
         }
         if(response?.logo){
           draft.project.logo=draft.project.favicon=response.logo;

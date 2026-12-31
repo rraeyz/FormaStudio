@@ -97,6 +97,7 @@ with sync_playwright() as pw,site_root() as origin:
     fill('Hedef dil','Fransızca')
     fill('Ne yapmak istiyorsun','Başlık: Les vagues; Düğme: Voir; Açıklama: Sur la plage')
     preview()
+    assert dlg.locator('iframe').get_attribute('srcdoc').count('lang="fr" dir="auto"')==3
     expect(dlg.get_by_text('Tüm metinler hazır. Modele istek gönderilmedi.')).to_be_visible()
     assert len(approvals)==1 and p.evaluate('calls.length')==1
     assert p.evaluate("JSON.parse(localStorage.getItem('forma.assistant.usage.v1')).used")==used
@@ -106,7 +107,9 @@ with sync_playwright() as pw,site_root() as origin:
     assert 'Les vagues' not in p.evaluate('calls.at(-1).body')
     assert 'JSON: description,cta.' in p.evaluate('calls.at(-1).body')
     html=dlg.locator('iframe').get_attribute('srcdoc')
-    assert 'Les vagues' in html and 'Au bord de la mer' in html
+    assert '<h1 lang="fr" dir="auto">Les vagues</h1>' in html
+    assert '<p lang="fr" dir="auto">Au bord de la mer</p>' in html
+    assert html.count('lang="fr" dir="auto"')==2
     fill('Ne yapmak istiyorsun','Yeni bir kapak metni hazırla')
     pick('Model işlemi','seo')
     preview()
@@ -158,4 +161,20 @@ with sync_playwright() as pw,site_root() as origin:
     pick('Sağlayıcı','router')
     expect(dlg.get_by_label('Günlük token sınırı')).to_have_value('9000')
     expect(dlg.get_by_label('API anahtarı')).to_have_value('')
+    pick('Model işlemi','translate')
+    fill('Hedef dil','ar')
+    fill('Ne yapmak istiyorsun','Başlık: مرحبا; Düğme: ابدأ; Açıklama: أهلا بكم')
+    preview()
+    click('Değişiklikleri uygula')
+    assert p.evaluate("calls.length===10 && sheet().copyLanguages.title==='ar'")
+    p.locator('#undo').click()
+    assert p.evaluate("!sheet().copyLanguages")
+    p.locator('#redo').click()
+    p.wait_for_function('!saving&&!dirty')
+    p.reload()
+    p.get_by_text('Kapak metinlerinin dili',exact=True).click()
+    expect(p.get_by_label('Başlığın dili')).to_have_value('ar')
+    p.get_by_label('Düğmenin dili').select_option('tr')
+    assert p.evaluate("sheet().copyLanguages.title==='ar' && !sheet().copyLanguages.cta")
+    assert p.evaluate("render(current()).includes('<h1 lang=\"ar\" dir=\"auto\">مرحبا</h1>')")
     browser.close()

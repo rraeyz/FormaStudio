@@ -666,11 +666,11 @@ test('Panel sayfa ayarları yetki, sıralama, sürüm ve güvenli üst veri ile 
   const p=shop();
   p.url='https://shop.example';
   p.pages.push({...fresh(1).pages[0],slug:'atolye',name:'Atölye'});
-  p.pages.push({...fresh(2).pages[0],slug:'rehber',name:'Rehber'});
+  p.pages.push({...fresh(2).pages[0],slug:'rehber',name:'Rehber',copyLanguages:{title:'fr',description:'en'}});
   const {admin,url}=await launch(t,p);
   const list=async()=> (await (await admin()).json()).sitePages;
   const [home,second,third]=await list();
-  const patch={...third,command:'page',name:'İlk & son',rank:1,title:'Ev <b> & "$&"',description:'</script><img src=x>'};
+  const patch={...third,heading:'À bientôt',intro:'Meet us here',command:'page',name:'İlk & son',rank:1,title:'Ev <b> & "$&"',description:'</script><img src=x>'};
   for(const role of ['inventory','operations']){
     const {issued}=await (await admin({command:'grant',name:'Deneme',role})).json();
     assert.equal((await (await admin(undefined,issued)).json()).sitePages,undefined);
@@ -684,6 +684,7 @@ test('Panel sayfa ayarları yetki, sıralama, sürüm ve güvenli üst veri ile 
   assert.equal((await admin({...home,command:'page',visible:false})).status,200);
   const html=async path=>(await fetch(url+'/'+path)).text();
   const page=await html(third.id);
+  assert.ok(page.includes('<h1 lang="fr" dir="auto">À bientôt</h1><p lang="en" dir="auto">Meet us here</p>'));
   assert.ok(page.includes('<title>Ev &lt;b&gt; &amp; &quot;$&amp;&quot;</title>'));
   assert.ok(page.includes('property="og:description" content="&lt;/script&gt;&lt;img src=x&gt;"'));
   assert.ok(!page.includes('</script><img src=x>'));

@@ -37,6 +37,31 @@ def read_grid():
     raise AssertionError('Çizim alanı veya seçili hücre durumu okunamadı.')
 
 
+def read_languages():
+    import pyatspi as at
+
+    expected = {'Bonjour': ('fr', 'lr'), 'مرحبا': ('ar', 'rl'), 'Visit us': ('en', 'lr')}
+
+    def inspect(node):
+        name = (node.name or '').strip()
+        if name in expected and node.getRoleName() in ('heading', 'static', 'link'):
+            language, direction = expected[name]
+            attrs, _, _ = node.queryText().getAttributeRun(0, True)
+            if 'language:' + language in attrs and 'direction:' + direction in attrs:
+                expected.pop(name)
+        for child in node:
+            if child is not None and expected:
+                inspect(child)
+
+    deadline = monotonic() + 8
+    while expected and monotonic() < deadline:
+        inspect(at.Registry.getDesktop(0))
+        if expected:
+            sleep(.1)
+    assert not expected, expected
+    print('Kapak dilleri ve iki yazı yönü AT-SPI üzerinden doğrulandı.')
+
+
 def draw():
     from playwright.sync_api import sync_playwright
     from runtime import engine, site_root
@@ -54,6 +79,14 @@ def draw():
             for key in ('ArrowRight', 'ArrowDown', 'Space'):
                 page.keyboard.press(key)
             subprocess.run(['/usr/bin/python3', __file__, 'read'], check=True, timeout=20)
+            page.keyboard.press('Escape')
+            html = page.evaluate("""()=>{
+                Object.assign(sheet(), {title:'Bonjour', description:'مرحبا', cta:'Visit us',
+                    copyLanguages:{title:'fr',description:'ar',cta:'en'}});
+                return render(current(),0,true,'off');
+            }""")
+            page.set_content(html)
+            subprocess.run(['/usr/bin/python3', __file__, 'languages'], check=True, timeout=20)
         finally:
             browser.close()
 
@@ -61,6 +94,8 @@ def draw():
 if __name__ == '__main__':
     if sys.argv[1:] == ['read']:
         read_grid()
+    elif sys.argv[1:] == ['languages']:
+        read_languages()
     elif sys.argv[1:] == ['draw']:
         draw()
     else:

@@ -407,4 +407,4 @@ Tarayıcı testi localhost üzerindeki OpenAI uyumlu sohbet yolunu kullanır. Mo
 
 ## Linux erişilebilirlik arayüzü testi
 
-Debian ortamında Chromium, Playwright, dbus-run-session, Xvfb, xauth, at-spi2-core, gir1.2-atspi-2.0 ve sistem Python yorumlayıcısı için python3-pyatspi gerekir. Proje dizininde `.venv/bin/python tests/brand_atspi.py` çalıştır. Test ayrı bir D-Bus oturumu ve sanal ekran açar. Logo aracında klavye ile çizim yapıp AT-SPI ağacında odaklanan düğmenin adını ve durumunu okur. Sesli okuma ve fiziksel cihaz kontrolleri [cihaz kılavuzunda](CIHAZ_KONTROLU.md) ayrıca izlenir.
+Debian ortamında Chromium, Playwright, dbus-run-session, Xvfb, xauth, at-spi2-core, gir1.2-atspi-2.0 ve sistem Python yorumlayıcısı için python3-pyatspi gerekir. Proje dizininde `.venv/bin/python tests/brand_atspi.py` çalıştır. Test ayrı bir D-Bus oturumu ve sanal ekran açar. Logo aracında klavye ile çizim yapıp AT-SPI ağacında odaklanan düğmenin adını ve durumunu okur. Ardından bağımsız kapakta üç dilin ve iki yazı yönünün erişilebilirlik ağacına aktarıldığını doğrular. Sesli okuma ve fiziksel cihaz kontrolleri [cihaz kılavuzunda](CIHAZ_KONTROLU.md) ayrıca izlenir.

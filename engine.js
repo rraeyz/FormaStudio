@@ -298,6 +298,10 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const notice=opts.notice.trim()?`<div class="announcement">${esc(opts.notice)}${clock}</div>`:'';
   const meta=metadata(p,q);
   const cover=pageOptions(q);
+  function speech(key){
+    const lang=cover.copyLanguages?.[key];
+    return lang?' lang="'+lang+'" dir="auto"':'';
+  }
   const phone=validImage(cover.mobileImage)?`<source media="(max-width:680px)" srcset="${cover.mobileImage}">`:'';
   const visual=validImage(q.image)?
     `<picture style="--focus:${cover.focus};--phone:${cover.mobileFocus}">${phone}<img src="${q.image}" alt="${esc(q.alt)}" fetchpriority="high"></picture>`:artwork(p.art,color);
@@ -321,7 +325,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const mega=opts.megaMenu?' aria-label="Ana menü" data-outline="'+esc(JSON.stringify(outline))+'"':'';
   const links=`<nav${mega}${opts.menuLimit?' id="site-navigation" aria-label="Ana menü"':''}>${nav}<a href="#contact">İletişim ${directionIcon}</a></nav>`;
   const navigation=opts.menuLimit?`<button hidden type="button" class="nav-trigger" aria-controls="site-navigation" aria-expanded="false" data-menu-limit="${opts.menuLimit}"><span aria-hidden="true"></span>Menü</button>${links}`:flags.menu?`<details class="jump-menu${opts.megaMenu?' mega-menu':''}"><summary>Menü</summary>${links}</details>`:links;
-  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1>${title}</h1><p>${description}</p><a class="action" href="${target}">${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
+  const intro=`<section id="intro"><div class="visual">${visual}</div><div class="copy"><small>${esc(q.tag)}</small><h1${speech('title')}>${title}</h1><p${speech('description')}>${description}</p><a class="action" href="${target}"${speech('cta')}>${esc(q.cta)} ${directionIcon.replace('<path','<path transform="rotate(90 8 8)"')}</a>${player}${gallery}</div></section>`;
   const inquiry=flags.stay&&validEmail(p.contact)&&runtime!=='off'?`<form class="stay" data-email="${esc(p.contact)}">
     <h3>Konaklama talebi</h3>
     <p>Müsaitlik ve fiyat sormak için e-posta taslağı hazırla. Rezervasyon için işletmenin yanıtını bekle.</p>

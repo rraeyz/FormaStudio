@@ -548,3 +548,7 @@ Asistanın tarif alanı klavyeyle odaklandığında görünür alana kayıyor.
 ### Asistan hata bildirimi
 
 Eksik bilgi uyarısı artık ilgili alanın altında yer alıyor. Ekran okuyucunun telefon hatasını iki defa duyurmasına yol açan ikinci bildirim kaldırıldı.
+
+### Kapak metinlerinde dil ve yazı yönü
+
+Kapak başlığı, açıklama ve düğme için 23 dil seçeneği eklendi. Tanınan hedef dillerde asistan yalnız çevrilen veya çevirisi verilen alanları işaretliyor. Arapça gibi sağdan sola yazılan metinler kendi yönünü belirliyor. Sunuculu sitedeki metin güncellemeleri de bu etiketleri koruyor.

@@ -148,9 +148,30 @@ const focusOptions={
   'left bottom':'Sol alt','center bottom':'Alt','right bottom':'Sağ alt'
 };
 const imageFocus=value=>typeof value==='string'&&Object.hasOwn(focusOptions,value)?value:'center center';
+const coverLanguages={
+  tr:'Türkçe',en:'İngilizce',de:'Almanca',fr:'Fransızca',es:'İspanyolca',it:'İtalyanca',
+  pt:'Portekizce',nl:'Felemenkçe',ru:'Rusça',uk:'Ukraynaca',pl:'Lehçe',el:'Yunanca',
+  ar:'Arapça',fa:'Farsça',he:'İbranice',az:'Azerbaycanca',zh:'Çince',ja:'Japonca',ko:'Korece',
+  hi:'Hintçe',sv:'İsveççe',ro:'Rumence',bg:'Bulgarca'
+};
+const coverKeys=['title','description','cta'];
+function coverLanguage(value){
+  return typeof value==='string'&&Object.hasOwn(coverLanguages,value)?value:'tr';
+}
+function setCoverLanguage(q,key,value){
+  const code=coverLanguage(value);
+  if(!coverKeys.includes(key))return;
+  if(code!=='tr')(q.copyLanguages??={})[key]=code;
+  else if(q.copyLanguages){
+    delete q.copyLanguages[key];
+    if(!Object.keys(q.copyLanguages).length)delete q.copyLanguages;
+  }
+}
 function pageOptions(q){
+  const speech={};
+  for(const key of coverKeys)setCoverLanguage(speech,key,q.copyLanguages?.[key]);
   const text=key=>typeof q[key]==='string'?q[key]:'';
-  return {slug:text('slug'),seoTitle:text('seoTitle'),seoDescription:text('seoDescription'),
+  return {...speech,slug:text('slug'),seoTitle:text('seoTitle'),seoDescription:text('seoDescription'),
     focus:imageFocus(q.focus),mobileFocus:imageFocus(q.mobileFocus||q.focus),mobileImage:text('mobileImage')};
 }
 function metadata(p,q){

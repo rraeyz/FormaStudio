@@ -740,3 +740,9 @@ assistant.js içinde odak kaydırması ve tests/brief.py içinde küçük görü
 ### Asistan hata metni
 
 assistant.js hata metnini alanın yanında gösteriyor. tests/brief.py erişilebilir açıklamayı ve durum alanını ayrı doğruluyor. Üç tarayıcıdaki asistan testi ve iki Orca telefon uyarısı kontrolü geçti. Taşınabilir HTML ve AVIF paketi yeniden üretildi. 4ef2163 için GitHub Actions dört işi geçti. Sonraki adım son sürümün CI sonuçlarını kontrol etmek. Fiziksel mobil depolama, ekran okuyucu ve gerçek uzak model kabulü hâlâ açık. Cihaz sağlandığında CIHAZ_KONTROLU.md içindeki boş profille kayıt ve kurtarma akışından başla.
+
+### Çevrilen kapaklarda dil ve yön
+
+Önceki 5d6f1ea için dört GitHub işi geçti. model.js isteğe bağlı copyLanguages alanını doğruluyor. editor.js ile elle seçilebilen diller assistant.js ve providers.js üzerinden çeviriye bağlandı. engine.js ve service.js etiketleri bağımsız çıktıda ve panel güncellemesinde koruyor. tests/site.mjs, tests/commerce.mjs, tests/providers.py ve tests/brand_atspi.py güncellendi. İki paket yeniden üretildi.
+
+Node tam koşusu 509/509 geçti. Üç motorda tests/brief.py ve tests/providers.py geçti. AT-SPI üç dili ve iki yönü doğruladı. Bu özellik tüm siteyi çevirmiyor. Fiziksel cihaz ve gerçek uzak model denemeleri açık. Sonraki adım son main koşusunda editör, iki önizleme ve Docker işlerini denetlemek. Fiziksel cihaz sağlandığında CIHAZ_KONTROLU.md üzerinden depolama ve ekran okuyucu kabulüne devam et.

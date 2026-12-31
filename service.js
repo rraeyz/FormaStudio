@@ -1170,8 +1170,8 @@ function publishedPages(db,source,baseURL,library,now=Date.now){
               esc(alt)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+url+'"></head>');
         }
       }
-      html=html.replace(/(<div class="copy"><small>[^<]*<\/small>)<h1>[^<]*<\/h1><p>[^<]*<\/p>/,
-          (_,start)=>start+'<h1>'+esc(page.heading)+'</h1><p>'+esc(page.intro)+'</p>')
+      html=html.replace(/(<div class="copy"><small>[^<]*<\/small><h1(?: lang="[a-z]{2}" dir="auto")?>)[^<]*(<\/h1><p(?: lang="[a-z]{2}" dir="auto")?>)[^<]*<\/p>/,
+          (_,start,middle)=>start+esc(page.heading)+middle+esc(page.intro)+'</p>')
         .replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(title)+'</title>')
         .replace(/(<meta (?:name|property)="(?:twitter:|og:)?(title|description)" content=")[^"]*"/g,
           (_,start,key)=>start+esc(page[key])+'"')

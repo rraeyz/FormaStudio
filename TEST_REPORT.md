@@ -815,3 +815,10 @@ tests/brief.py Chromium, Firefox ve WebKit üzerinde geçti. 320 × 256 görün�
 ### Alan hatalarının duyurulması
 
 Linux üzerinde Chromium, AT-SPI ve Orca ile yapılan ilk klavye denemesinde eksik WhatsApp numarasının açıklaması konuşma günlüğünde art arda iki kez yer aldı. Alan hatası canlı işlem bölgesinden ayrıldı. İki tekrarın her birinde telefon uyarısı bir kez kaydedildi. Önizlemeyi atlama ve arama başlığına ulaşma da günlüğe yansıdı. Ses çıkışı dinlenmedi. Bazı rol adları İngilizce kaldı. tests/brief.py ile Chromium, Firefox ve WebKit üzerinde eksik alanın erişilebilir açıklaması, işlem bölgesinin boş kalması ve yazmaya başlayınca hatanın kaldırılması doğrulandı.
+
+### Çok dilli kapak
+
+- Node 24 ile `node --test test.mjs tests/*.mjs` sonucunda 509 test geçti. Eski projede aynı çıktı, geçersiz kodların elenmesi, proje dönüşü, tek HTML ve statik site, sunuculu panel güncellemesi doğrulandı.
+- Chromium, Firefox ve WebKit üzerinde `tests/providers.py` hazır Fransızca çeviriyi, kısmi model yanıtını, ek çağrı yapmadan Arapça metin uygulamayı, geri alma, yineleme, yeniden açma ve tek alanı Türkçeye döndürmeyi doğruladı. Sağlayıcı benzetildi.
+- Chromium üzerinde Arapça başlık, İngilizce açıklama ve Fransızca düğme ile dokuz genişlikte yatay taşma oluşmadı. 390 ve 1440 piksel ekran görüntüleri incelendi. Bu örnekte axe-core panelde ve sitede ihlal bildirmedi.
+- `tests/brand_atspi.py` yalıtılmış Linux masaüstünde Fransızca başlık, Arapça açıklama ve İngilizce bağlantının dilini ve yazı yönünü doğruladı. Bu test seslendirme kalitesini ölçmez.

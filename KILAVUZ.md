@@ -1004,3 +1004,9 @@ Fiyat ekleme, sık sorulan sorular ekle
 “Galeriyi gez” yalnızca düğme yazısını değiştirir. Düğme hedefini ayrıca kontrol et. “Fiyat ekleme” mevcut fiyat bölümünü silmez. “Kapağı koru” yazarsan açık sayfanın kapak metinleri korunur.
 
 Etiketli metinler yerelde uygulanır. Çeviri için başlık, açıklama ve düğmeyi kendi çevirinle doldurduysan model çağrılmaz. Yalnız başlığı verdiysen diğer iki alan çevrilir. SEO işlemi mevcut sayfanın kapak metnini bağlam olarak kullanır. Uzak hizmette gönderilecek metni onay ekranında incele.
+
+### Kapak metinlerinin dili
+
+Kapak ayarlarında **Kapak metinlerinin dili** bölümünü aç. Başlık, açıklama ve düğme için ayrı dil seçebilirsin. Örneğin başlık Arapça, açıklama İngilizce ve düğme Türkçe olabilir. Dil seçmek yazıyı değiştirmez. Ekran okuyucu uygun ses yüklüyse metnin diline geçebilir. Yabancı dil seçilen alanlarda yazı yönünü tarayıcı metinden belirler.
+
+Asistanda **Kapak metnini çevir** işlemini seçtiğinde hedef dili listeden seçebilir veya iki harfli dil kodunu yazabilirsin. Tanınan dil yalnızca verilen ya da çevrilen metinlere uygulanır. Listedeki dillerin dışında serbest metinle hedef dil yazabilirsin, ancak dil etiketi otomatik değişmez. Sayfanın ana dili ve diğer bölümler Türkçe kalır. Sunuculu site panelinde kapak yazısını düzenlemek mevcut dil seçimini korur.

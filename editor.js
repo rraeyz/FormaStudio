@@ -540,8 +540,14 @@ function chooseBlock(title,fn){
   showDialog(title,grid);
 }
 function heroFields(){
+  const languages=el('details','','options');
+  languages.append(el('summary','Kapak metinlerinin dili'),el('p','Ekran okuyucunun her metni hangi dilde seslendireceğini seç. Bu ayar metni çevirmez.'));
+  for(const [key,label] of Object.entries({title:'Başlığın dili',description:'Açıklamanın dili',cta:'Düğmenin dili'})){
+    languages.append(select(label,coverLanguage(sheet().copyLanguages?.[key]),coverLanguages,
+      v=>change((p,q)=>setCoverLanguage(q,key,v),'lang'+page+key)));
+  }
   return [property('Üst bilgi','tag','page'),property('Ana başlık','title','page'),
-    property('Kapak açıklaması','description','page','area'),property('Düğme metni','cta','page'),
+    property('Kapak açıklaması','description','page','area'),property('Düğme metni','cta','page'),languages,
     picture('Sayfa kapağı',sheet().image,(v,alt='')=>change((p,q)=>{
       q.image=v;q.alt=alt;q.focus='center center';
       if(!v){q.mobileImage='';q.mobileFocus='';}
