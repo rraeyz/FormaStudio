@@ -500,3 +500,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] 24 sektörün sihirbaz ve katalog kapaklarını birbirinden ayır, tekrarları otomatik testle denetle.
 
 - [x] Program etiketlerinde kelime bölünmesini dokuz genişlikte denetle.
+
+- [x] Üst çubuğun rengini menü biçiminden ayır ve ziyaretçiye isteğe bağlı kalıcı gündüz/gece seçimi sun.

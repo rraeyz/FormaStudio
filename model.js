@@ -1399,6 +1399,8 @@ const levelDefaults={
   premium:['rail','search','categories','favorites','quick','compare','motion','theme'],
   experimental:['rail','search','categories','favorites','quick','compare','motion','theme','gradient','depth','tilt','cursor']
 };
+const headerTones={auto:'Otomatik',cover:'Kapağa uyumlu',light:'Açık',dark:'Koyu',custom:'Özel renk'};
+const visitorModes={design:'Tasarımın renkleri',system:'Cihaz tercihi',day:'Gündüz',night:'Gece'};
 function visualOptions(p){
   const pick=(value,options,fallback)=>typeof value==='string'&&Object.hasOwn(options,value)?value:fallback;
   const density=pick(p.density,densities,'classic'),aesthetic=pick(p.aesthetic,aesthetics,'auto');
@@ -1406,7 +1408,8 @@ function visualOptions(p){
   for(const k of Object.keys(extras))if(typeof p.effects?.[k]==='boolean')effects[k]=p.effects[k];
   const text=k=>typeof p[k]==='string'?p[k]:'';
   const menuLimit=Number.isInteger(p.menuLimit)&&p.menuLimit>=320&&p.menuLimit<=1440?p.menuLimit:null;
-  return {...(menuLimit?{menuLimit}:p.megaMenu===true?{megaMenu:true}:{}),entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
+  return {headerTone:pick(p.headerTone,headerTones,'auto'),headerColor:typeof p.headerColor==='string'&&validColor(p.headerColor)?p.headerColor:'#14181e',
+    visitorMode:pick(p.visitorMode,visitorModes,'design'),...(menuLimit?{menuLimit}:p.megaMenu===true?{megaMenu:true}:{}),entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
     motionDelay:bound(p.motionDelay,0,1000,0),motionAmount:bound(p.motionAmount,1,50,18),
     composition:pick(p.composition,compositions,'standard'),density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
 }

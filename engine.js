@@ -325,7 +325,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const target=multi&&q.next?files[(index+1)%files.length]:first?'#'+first:'';
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button aria-label="Sonraki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
-  const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
+  const toggle=flags.theme&&runtime!=='off'?`<button type="button" class="switch-mode" data-start="${opts.visitorMode}" aria-label="Gece modu" aria-pressed="false" title="Gece moduna geç"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg></button>`:'';
   const outline=opts.megaMenu&&multi?p.pages.map((page,i)=>[files[i],page.blocks.flatMap((block,j)=>
     ['intro','contact'].includes(block.kind)||!block.title.trim()?[]:[['part-'+j,block.title]])]):[];
   const mega=opts.megaMenu?' aria-label="Ana menü" data-outline="'+esc(JSON.stringify(outline))+'"':'';
@@ -721,6 +721,7 @@ ${directed?directionCSS(p,q,mode,opts):''}
 ${photo?photographyCSS[mode]:''}
 ${portfolio?portfolioCSS[opts.composition]:''}
 ${p.editorial===1&&p.visualVersion===1?editorialCSS(mode,shellName(p),validImage(q.image)):''}
+${siteAppearanceCSS(opts,mode,color,p.editorial===1,!!toggle)}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);

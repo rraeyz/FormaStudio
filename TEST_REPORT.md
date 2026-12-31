@@ -865,3 +865,7 @@ Form Fotoğraf, Ece Bal ve Lale Su çıktıları 320 ile 1920 piksel arasında F
 - Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı. 516 test geçti. Yeni denetim 24 sihirbaz başlangıcını ve 72 hazır tasarımı karşılaştırıyor. Kapak kaynağı tekrarını ve görsellerde eksik alternatif metni denetliyor. Görsel benzerliği ölçmüyor.
 - Chromium ile `tests/generator.py` ve `tests/blank.py` geçti. Ayrı örnek ZIP içindeki 96 ana sayfa açıldı. Görseller çözüldü, sihirbaz sayfalarının ana eylem bağlantıları kontrol edildi.
 - Chromium ile `tests/browser.py` ve `tests/layouts.py` geçti (792 yerleşim). Pist şablonunda gün adı bölünmesi görüldüğü için sütun esnetildi. Gün adlarını da denetleyen `tests/catalog_layouts.py` 72 tasarımda dokuz genişliği kontrol etti (648 kontrol, sıfır hata). Son düzeltmeyle `node --test tests/site.mjs` içindeki 115 test ve 96 bağımsız örnek yeniden geçti.
+
+## Ziyaretçi görünümü
+
+Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı, 517 test geçti. Tema betiği için boyut sınırı cihaz ve depolama desteğiyle 500 bayttan 2 KiB'a çıkarıldı. İlgisiz modüllerin eklenmediği ayrıca denetlendi. Chromium'da `tests/navigation.py` ve `tests/motion.py` geçti. ZIP çıktısında özel çubuk rengi, yazı kontrastı, cihaz değişikliği, klavye ve yenileme sonrası seçim doğrulandı. Kuzey, Sahan, Avlu ve Pist iki görünümde 320, 390 ve 1440 pikselde açıldı. Tüm özel renk kombinasyonları denenmedi.

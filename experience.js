@@ -175,8 +175,31 @@ function mountExperience(doc,parts,onVariant){
   for(const mount of parts)mount(doc,context);
 }
 function mountTheme(doc){
-  const theme=doc.querySelector('.switch-mode');
-  if(theme)theme.onclick=()=>theme.setAttribute('aria-pressed',String(doc.body.classList.toggle('alternate')));
+  const button=doc.querySelector('.switch-mode');
+  if(!button)return;
+  const win=doc.defaultView;
+  const key='forma:appearance:'+doc.querySelector('header>a').textContent.trim();
+  const base=win.getComputedStyle(doc.body).backgroundColor.match(/\d+/g)?.map(Number);
+  const original=base&&base[0]*.21+base[1]*.72+base[2]*.07<125?'night':'day';
+  const system=win.matchMedia('(prefers-color-scheme: dark)');
+  let saved;
+  try{saved=win.localStorage.getItem(key);}catch{}
+  const apply=()=>{
+    const choice=['day','night'].includes(saved)?saved:button.dataset.start;
+    const mode=choice==='system'?(system.matches?'night':'day'):choice;
+    if(mode==='design'||(button.dataset.start==='design'&&mode===original))delete doc.body.dataset.scheme;
+    else doc.body.dataset.scheme=mode;
+    const dark=(mode==='design'?original:mode)==='night';
+    button.setAttribute('aria-pressed',String(dark));
+    button.title=dark?'Gündüz moduna geç':'Gece moduna geç';
+  };
+  apply();
+  if(button.dataset.start==='system')system.addEventListener('change',apply);
+  button.onclick=()=>{
+    saved=button.getAttribute('aria-pressed')==='true'?'day':'night';
+    apply();
+    try{win.localStorage.setItem(key,saved);}catch{}
+  };
 }
 function mountCountdown(doc){
   const clock=doc.querySelector('.announcement time');
@@ -1557,4 +1580,37 @@ body.cinema #intro .visual:after{background:linear-gradient(0deg,#08090ee6,trans
  body .module.menu.auto article>div{flex:1;min-width:0}
  body .module.menu.auto article>b{font-size:16px}
 }`;
+}
+
+// Üst çubuk rengi menü yerleşiminden bağımsızdır. Ziyaretçi ayarı yalnız etkin sitelere eklenir.
+function siteAppearanceCSS(opts,mode,color,editorial,toggle){
+  const panoramic=['cinema','wide','negative'].includes(mode);
+  const tone=opts.headerTone==='auto'&&editorial&&panoramic?'cover':opts.headerTone;
+  const bg={light:'#ffffff',dark:'#11151c',custom:opts.headerColor,cover:panoramic?'#10141c':color}[tone];
+  let css='';
+  if(bg){
+    const follow=tone==='cover'&&!panoramic;
+    css=`body#top>header{background:${follow?'var(--cover-base,'+bg+')':bg};color:${follow?'var(--cover-ink,'+ink(bg)+')':ink(bg)}}
+body#top>header>a:before{color:inherit}
+body#top.shell-print>header{margin-inline:0;padding-inline:6%}
+body#top>header nav a{color:inherit}`;
+  }
+  if(!toggle)return css;
+  return css+`
+header[data-compact] #site-navigation,.shell-print header>nav{order:2}
+body#top.shell-print[data-scheme]>header{margin-inline:0;padding-inline:6%}
+header button.switch-mode{display:inline-grid;place-items:center;padding:0;width:44px;height:44px;flex:none;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:50%;background:none;color:inherit}
+header .switch-mode:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.switch-mode[aria-pressed=false] svg g,.switch-mode[aria-pressed=true] svg>path{display:none}
+body#top[data-scheme=night]{color-scheme:dark;--paper:#12161c;--stage:#1b222b;--fg:#f5f6f8}
+body#top[data-scheme=day]{color-scheme:light;--paper:#fff;--stage:#f4f5f7;--fg:#17202b}
+body#top[data-scheme]{--hero:var(--fg);background:var(--paper);color:var(--fg)}
+body#top[data-scheme] :is(.module,footer,.module article.plain){background:var(--paper);color:var(--fg)}
+body#top[data-scheme] :is(#contact,.module:nth-of-type(odd),.module:nth-of-type(odd) article.plain){background:var(--stage);color:var(--fg)}
+body#top[data-scheme] :is(.module article.plain,h2,footer,#contact) :is(a:not(.action,.direct),p,small,h3){color:inherit}
+body#top[data-scheme] #intro .action{background:var(--fg);color:var(--paper)}
+${panoramic?'body#top[data-scheme] #intro{color:white;background:#10141c}':`body#top[data-scheme] #intro{background:var(--stage);color:var(--fg)}
+body#top[data-scheme] #intro .copy :is(p,small,h1){color:inherit}`}
+${tone==='auto'?'body#top[data-scheme]>header{background:var(--stage);color:var(--fg)}':''}
+`;
 }

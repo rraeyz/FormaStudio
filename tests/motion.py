@@ -21,6 +21,11 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
       p.effects={theme:true,motion:true,depth:true,tilt:true,gradient:true};
       p.pages[0].blocks.splice(1,0,block('features'));
     })""")
+    editor.get_by_role("button",name="Tasarım",exact=True).click()
+    editor.get_by_label("Üst çubuk zemini").select_option("custom")
+    editor.get_by_label("Üst çubuk rengi").fill("#141b32")
+    editor.get_by_label("İlk ziyaret görünümü").select_option("system")
+    page.emulate_media(color_scheme="light")
     editor.get_by_text("Dışa aktar ↓",exact=True).click()
     with editor.expect_download() as file:
         editor.get_by_text("Tüm site · ZIP indir",exact=True).click()
@@ -45,7 +50,17 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
         page.wait_for_function("()=>document.querySelector('#part-1 [data-row]').style.transform.includes('perspective')")
     page.emulate_media(reduced_motion="reduce")
     no_motion()
-    page.locator(".switch-mode").click()
+    expect(page.locator("header")).to_have_css("background-color","rgb(20, 27, 50)")
+    expect(page.locator("header")).to_have_css("color","rgb(255, 255, 255)")
+    night=page.get_by_role("button",name="Gece modu")
+    expect(night).to_have_attribute("aria-pressed","false")
+    page.emulate_media(color_scheme="dark")
+    expect(night).to_have_attribute("aria-pressed","true")
+    page.emulate_media(color_scheme="light")
+    expect(night).to_have_attribute("aria-pressed","false")
+    night.press("Enter")
+    expect(page.locator("body")).to_have_attribute("data-scheme","night")
+    page.reload()
     expect(page.locator(".switch-mode")).to_have_attribute("aria-pressed","true")
     if os.getenv("FORMA_CAPTURE"):
         page.evaluate("scrollTo(0,0)")

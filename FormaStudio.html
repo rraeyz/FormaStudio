@@ -2563,6 +2563,8 @@ const levelDefaults={
   premium:['rail','search','categories','favorites','quick','compare','motion','theme'],
   experimental:['rail','search','categories','favorites','quick','compare','motion','theme','gradient','depth','tilt','cursor']
 };
+const headerTones={auto:'Otomatik',cover:'Kapağa uyumlu',light:'Açık',dark:'Koyu',custom:'Özel renk'};
+const visitorModes={design:'Tasarımın renkleri',system:'Cihaz tercihi',day:'Gündüz',night:'Gece'};
 function visualOptions(p){
   const pick=(value,options,fallback)=>typeof value==='string'&&Object.hasOwn(options,value)?value:fallback;
   const density=pick(p.density,densities,'classic'),aesthetic=pick(p.aesthetic,aesthetics,'auto');
@@ -2570,7 +2572,8 @@ function visualOptions(p){
   for(const k of Object.keys(extras))if(typeof p.effects?.[k]==='boolean')effects[k]=p.effects[k];
   const text=k=>typeof p[k]==='string'?p[k]:'';
   const menuLimit=Number.isInteger(p.menuLimit)&&p.menuLimit>=320&&p.menuLimit<=1440?p.menuLimit:null;
-  return {...(menuLimit?{menuLimit}:p.megaMenu===true?{megaMenu:true}:{}),entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
+  return {headerTone:pick(p.headerTone,headerTones,'auto'),headerColor:typeof p.headerColor==='string'&&validColor(p.headerColor)?p.headerColor:'#14181e',
+    visitorMode:pick(p.visitorMode,visitorModes,'design'),...(menuLimit?{menuLimit}:p.megaMenu===true?{megaMenu:true}:{}),entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
     motionDelay:bound(p.motionDelay,0,1000,0),motionAmount:bound(p.motionAmount,1,50,18),
     composition:pick(p.composition,compositions,'standard'),density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};
 }
@@ -3518,8 +3521,31 @@ function mountExperience(doc,parts,onVariant){
   for(const mount of parts)mount(doc,context);
 }
 function mountTheme(doc){
-  const theme=doc.querySelector('.switch-mode');
-  if(theme)theme.onclick=()=>theme.setAttribute('aria-pressed',String(doc.body.classList.toggle('alternate')));
+  const button=doc.querySelector('.switch-mode');
+  if(!button)return;
+  const win=doc.defaultView;
+  const key='forma:appearance:'+doc.querySelector('header>a').textContent.trim();
+  const base=win.getComputedStyle(doc.body).backgroundColor.match(/\d+/g)?.map(Number);
+  const original=base&&base[0]*.21+base[1]*.72+base[2]*.07<125?'night':'day';
+  const system=win.matchMedia('(prefers-color-scheme: dark)');
+  let saved;
+  try{saved=win.localStorage.getItem(key);}catch{}
+  const apply=()=>{
+    const choice=['day','night'].includes(saved)?saved:button.dataset.start;
+    const mode=choice==='system'?(system.matches?'night':'day'):choice;
+    if(mode==='design'||(button.dataset.start==='design'&&mode===original))delete doc.body.dataset.scheme;
+    else doc.body.dataset.scheme=mode;
+    const dark=(mode==='design'?original:mode)==='night';
+    button.setAttribute('aria-pressed',String(dark));
+    button.title=dark?'Gündüz moduna geç':'Gece moduna geç';
+  };
+  apply();
+  if(button.dataset.start==='system')system.addEventListener('change',apply);
+  button.onclick=()=>{
+    saved=button.getAttribute('aria-pressed')==='true'?'day':'night';
+    apply();
+    try{win.localStorage.setItem(key,saved);}catch{}
+  };
 }
 function mountCountdown(doc){
   const clock=doc.querySelector('.announcement time');
@@ -4902,6 +4928,39 @@ body.cinema #intro .visual:after{background:linear-gradient(0deg,#08090ee6,trans
 }`;
 }
 
+// Üst çubuk rengi menü yerleşiminden bağımsızdır. Ziyaretçi ayarı yalnız etkin sitelere eklenir.
+function siteAppearanceCSS(opts,mode,color,editorial,toggle){
+  const panoramic=['cinema','wide','negative'].includes(mode);
+  const tone=opts.headerTone==='auto'&&editorial&&panoramic?'cover':opts.headerTone;
+  const bg={light:'#ffffff',dark:'#11151c',custom:opts.headerColor,cover:panoramic?'#10141c':color}[tone];
+  let css='';
+  if(bg){
+    const follow=tone==='cover'&&!panoramic;
+    css=`body#top>header{background:${follow?'var(--cover-base,'+bg+')':bg};color:${follow?'var(--cover-ink,'+ink(bg)+')':ink(bg)}}
+body#top>header>a:before{color:inherit}
+body#top.shell-print>header{margin-inline:0;padding-inline:6%}
+body#top>header nav a{color:inherit}`;
+  }
+  if(!toggle)return css;
+  return css+`
+header[data-compact] #site-navigation,.shell-print header>nav{order:2}
+body#top.shell-print[data-scheme]>header{margin-inline:0;padding-inline:6%}
+header button.switch-mode{display:inline-grid;place-items:center;padding:0;width:44px;height:44px;flex:none;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:50%;background:none;color:inherit}
+header .switch-mode:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.switch-mode[aria-pressed=false] svg g,.switch-mode[aria-pressed=true] svg>path{display:none}
+body#top[data-scheme=night]{color-scheme:dark;--paper:#12161c;--stage:#1b222b;--fg:#f5f6f8}
+body#top[data-scheme=day]{color-scheme:light;--paper:#fff;--stage:#f4f5f7;--fg:#17202b}
+body#top[data-scheme]{--hero:var(--fg);background:var(--paper);color:var(--fg)}
+body#top[data-scheme] :is(.module,footer,.module article.plain){background:var(--paper);color:var(--fg)}
+body#top[data-scheme] :is(#contact,.module:nth-of-type(odd),.module:nth-of-type(odd) article.plain){background:var(--stage);color:var(--fg)}
+body#top[data-scheme] :is(.module article.plain,h2,footer,#contact) :is(a:not(.action,.direct),p,small,h3){color:inherit}
+body#top[data-scheme] #intro .action{background:var(--fg);color:var(--paper)}
+${panoramic?'body#top[data-scheme] #intro{color:white;background:#10141c}':`body#top[data-scheme] #intro{background:var(--stage);color:var(--fg)}
+body#top[data-scheme] #intro .copy :is(p,small,h1){color:inherit}`}
+${tone==='auto'?'body#top[data-scheme]>header{background:var(--stage);color:var(--fg)}':''}
+`;
+}
+
 ;
 const directionIcon='<svg width=".8em" height=".8em" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M3 3h10v10"/></svg>';
 const modes=['wide','journal','grid','poster','cinema','catalog','canvas','studio','table','shelf'];
@@ -5230,7 +5289,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const target=multi&&q.next?files[(index+1)%files.length]:first?'#'+first:'';
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button aria-label="Sonraki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
-  const toggle=flags.theme&&runtime!=='off'?'<button class="switch-mode" aria-pressed="false">Açık / koyu</button>':'';
+  const toggle=flags.theme&&runtime!=='off'?`<button type="button" class="switch-mode" data-start="${opts.visitorMode}" aria-label="Gece modu" aria-pressed="false" title="Gece moduna geç"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg></button>`:'';
   const outline=opts.megaMenu&&multi?p.pages.map((page,i)=>[files[i],page.blocks.flatMap((block,j)=>
     ['intro','contact'].includes(block.kind)||!block.title.trim()?[]:[['part-'+j,block.title]])]):[];
   const mega=opts.megaMenu?' aria-label="Ana menü" data-outline="'+esc(JSON.stringify(outline))+'"':'';
@@ -5626,6 +5685,7 @@ ${directed?directionCSS(p,q,mode,opts):''}
 ${photo?photographyCSS[mode]:''}
 ${portfolio?portfolioCSS[opts.composition]:''}
 ${p.editorial===1&&p.visualVersion===1?editorialCSS(mode,shellName(p),validImage(q.image)):''}
+${siteAppearanceCSS(opts,mode,color,p.editorial===1,!!toggle)}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);
@@ -16134,7 +16194,7 @@ function designPanel(p){
   details.ontoggle=()=>{if(details.isConnected)optionsOpen=details.open;};
   details.append(el('summary','Efektler ve mağaza araçları'),el('p','Otomatik seçenekler yoğunluğu izler. Açık ve kapalı tercihlerin korunur.'));
   for(const [key,name] of Object.entries(extras)){
-    if(key==='menu')continue;
+    if(key==='menu'||key==='theme')continue;
     details.append(select(name,String(opts.effects[key]??'auto'),{auto:'Otomatik · '+(levelDefaults[opts.density].includes(key)?'Açık':'Kapalı'),true:'Açık',false:'Kapalı'},v=>change(n=>{
       n.effects={...n.effects};
       if(v==='auto')delete n.effects[key];else n.effects[key]=v==='true';
@@ -16159,6 +16219,14 @@ function designPanel(p){
     select('Sayfa kompozisyonu',opts.composition,compositions,v=>change(n=>n.composition=v)),
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
+    select('Üst çubuk zemini',opts.headerTone,headerTones,v=>change(n=>n.headerTone=v)),
+    ...(opts.headerTone==='custom'?[field('Üst çubuk rengi',opts.headerColor,v=>change(n=>n.headerColor=v),'color')]:[]),
+    select('Gündüz / gece düğmesi',String(opts.effects.theme??'auto'),{auto:'Otomatik · '+(levelDefaults[opts.density].includes('theme')?'Açık':'Kapalı'),true:'Göster',false:'Gizle'},v=>change(n=>{
+      n.effects={...n.effects};
+      if(v==='auto')delete n.effects.theme;else n.effects.theme=v==='true';
+    })),
+    ...(opts.flags.theme?[select('İlk ziyaret görünümü',opts.visitorMode,visitorModes,v=>change(n=>n.visitorMode=v)),
+      el('p','Ziyaretçinin seçimi bu tarayıcıda saklanır. Geçişi site önizlemesinde deneyebilirsin.')]:[]),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
     el('hr'),limits,designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('Tasarım favorileri',()=>directionGallery(current(),false,true),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Kilitlenmemiş tasarım tercihleri değişebilir.'),

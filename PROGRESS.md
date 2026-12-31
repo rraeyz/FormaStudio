@@ -794,3 +794,7 @@ Node.js testleri ve Chromium kontrolleri TEST_REPORT.md içinde. `node build.mjs
 tests/site.mjs içindeki tekrar denetimi sihirbaz ve katalogdaki varsayılan başlangıçları kapsar. Test komutları TEST_REPORT.md içinde. Yeni temsili görseller 490 piksel genişliğindedir. Sonraki adım geniş kapaklar için yüksek çözünürlüklü seçenekleri taşınabilir dosya boyutu ve çevrimdışı kullanım açısından değerlendirmek.
 
 Program günlerine metin uzunluğuna göre yer açıldı. tests/catalog_layouts.py artık başlığın yanında program etiketlerinde de kelime bölünmesini denetliyor. Dokuz genişlikte 648 kontrol geçti.
+
+## Üretilen sitelerde görünüm
+
+model.js, editor.js, engine.js ve experience.js ile üst çubuk zemini, ziyaretçi düğmesi ve başlangıç tercihi bağlandı. Düğme kapalıyken tema kodu pakete girmez. tests/motion.py gerçek ZIP, tests/site.mjs proje doğrulama ve koşullu çıktı kapsamını genişletti. Tarayıcı tercihi için depolama engeli kalıcı seçimi sınırlar. Sonraki kontrol özel kart renklerini ve müşteri logolarını iki görünümde örneklemek.

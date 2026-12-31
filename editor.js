@@ -1117,7 +1117,7 @@ function designPanel(p){
   details.ontoggle=()=>{if(details.isConnected)optionsOpen=details.open;};
   details.append(el('summary','Efektler ve mağaza araçları'),el('p','Otomatik seçenekler yoğunluğu izler. Açık ve kapalı tercihlerin korunur.'));
   for(const [key,name] of Object.entries(extras)){
-    if(key==='menu')continue;
+    if(key==='menu'||key==='theme')continue;
     details.append(select(name,String(opts.effects[key]??'auto'),{auto:'Otomatik · '+(levelDefaults[opts.density].includes(key)?'Açık':'Kapalı'),true:'Açık',false:'Kapalı'},v=>change(n=>{
       n.effects={...n.effects};
       if(v==='auto')delete n.effects[key];else n.effects[key]=v==='true';
@@ -1142,6 +1142,14 @@ function designPanel(p){
     select('Sayfa kompozisyonu',opts.composition,compositions,v=>change(n=>n.composition=v)),
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
+    select('Üst çubuk zemini',opts.headerTone,headerTones,v=>change(n=>n.headerTone=v)),
+    ...(opts.headerTone==='custom'?[field('Üst çubuk rengi',opts.headerColor,v=>change(n=>n.headerColor=v),'color')]:[]),
+    select('Gündüz / gece düğmesi',String(opts.effects.theme??'auto'),{auto:'Otomatik · '+(levelDefaults[opts.density].includes('theme')?'Açık':'Kapalı'),true:'Göster',false:'Gizle'},v=>change(n=>{
+      n.effects={...n.effects};
+      if(v==='auto')delete n.effects.theme;else n.effects.theme=v==='true';
+    })),
+    ...(opts.flags.theme?[select('İlk ziyaret görünümü',opts.visitorMode,visitorModes,v=>change(n=>n.visitorMode=v)),
+      el('p','Ziyaretçinin seçimi bu tarayıcıda saklanır. Geçişi site önizlemesinde deneyebilirsin.')]:[]),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
     el('hr'),limits,designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('Tasarım favorileri',()=>directionGallery(current(),false,true),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),
     el('p','Sayfalar ve metinler korunur. Kilitlenmemiş tasarım tercihleri değişebilir.'),

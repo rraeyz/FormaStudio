@@ -1056,3 +1056,11 @@ Fotoğrafçılık ve kişisel portföy örneklerinin kapaklarını **Tasarım �
 ### Sektöre uygun kapak seçimi
 
 Her sektörde sihirbazın önerdiği başlangıç ve üç hazır tasarım farklı kapaklarla açılır. Bunları internet bağlantısı olmadan da görebilirsin. Örnek görseller temsilidir. Yayından önce kendi ürününün veya mekânının fotoğrafını yükle ve alternatif metni değiştir. Kapakların örnek sürümleri tek dosyayı küçük tutmak için sıkıştırıldı. Tam genişlikte kapaklar için mümkünse en az 1600 piksel genişliğinde bir fotoğraf seç.
+
+### Üst çubuk ve gündüz / gece görünümü
+
+**Tasarım → Üst çubuk zemini** ile menü yerleşimini değiştirmeden zemin seçebilirsin. Otomatik ayar yeni panoramik ve sinematik kapaklarda koyu bir şerit kullanır. Kapağa uyumlu seçeneği düzenin kapak paletini izler. Fotoğrafın piksellerini analiz etmez. Tam bir renk eşleşmesi için Özel renk seçip rengi belirle. Yazı rengi zeminin açıklığına göre seçilir.
+
+**Tasarım → Gündüz / gece düğmesi → Göster** ile üst çubuğa tema düğmesi eklenir. İlk ziyaret görünümünde tasarımın özgün renklerini, cihaz tercihini, gündüzü veya geceyi seçebilirsin. Düğmeyi gizlersen sitenin özgün tasarımı kullanılır. Üst çubuksuz boş sayfalarda düğme görünmez.
+
+Ziyaretçinin seçimi aynı marka ve tarayıcı kökeninde saklanır. Tarayıcı depolamayı engelliyorsa düğme o sayfada çalışır ancak seçim sonraki açılışta kaybolabilir. Aynı kökendeki aynı adlı örnekler tercih paylaşır. Cihaz tercihi ziyaretçinin elle yaptığı seçime kadar izlenir.

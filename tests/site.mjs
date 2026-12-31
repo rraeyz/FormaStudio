@@ -857,7 +857,9 @@ test('Etkileşim betiği sadece gereken modülleri ve çok sayfada ortak bağım
   for(const key of ['cursor','gradient','quick'])assert.equal(size(key),'');
   assert.match(size('theme'),/function mountTheme/);
   assert.doesNotMatch(render({...project,effects:{theme:true}}),/@keyframes aurora|\.product-dialog\{width:/);
-  assert.ok(Buffer.byteLength(size('theme'))<500);
+  // Cihaz tercihi, kalıcı seçim ve erişilebilir düğme dahil.
+  assert.ok(Buffer.byteLength(size('theme'))<2048);
+  assert.doesNotMatch(size('theme'),/mountStore|mountMotion|mountGallery|mountNavigation/);
   assert.doesNotMatch(size('menu'),/mountStore|mountMotion|mountGallery/);
   assert.doesNotMatch(size('motion'),/mountStore|mountNavigation|mountTheme/);
   assert.doesNotMatch(render({...project,effects:{gradient:true}}),/<script src="experience.js"|function mountExperience/);
@@ -1088,4 +1090,16 @@ test('Sihirbaz ve üç sektör seçeneği 96 ayrı kapak kullanır',()=>{
     }
   });
   assert.equal(seen.size,96);
+});
+
+test('Üst çubuk ve ziyaretçi tercihi proje ile taşınır, geçersiz renk CSS içine girmez',()=>{
+  const p={...fresh(0),headerTone:'custom',headerColor:'#123456',visitorMode:'system',effects:{theme:true}};
+  const saved=verifyProject(JSON.parse(JSON.stringify(p)));
+  assert.match(render(saved),/body#top>header\{background:#123456;color:#fff/);
+  assert.match(render(saved),/data-start="system"/);
+  const bad=verifyProject({...p,headerTone:'x',visitorMode:'x',headerColor:'red}body{display:none'});
+  assert.equal(bad.headerTone,'auto');
+  assert.equal(bad.visitorMode,'design');
+  assert.equal(bad.headerColor,'#14181e');
+  assert.doesNotMatch(render({...saved,effects:{theme:false}}),/data-start="system"|mountTheme/);
 });

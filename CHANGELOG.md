@@ -593,3 +593,7 @@ Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminl
 - Hazır tasarımlar küçük ekranda açılır menüyle başlıyor. Program, hikâye, kurs, yazı, zaman çizelgesi ve menü bölümlerinde sade kartların çizgileri, görsel boyutları ve yazı düzeni yenilendi.
 
 - Programlarda gün adlarının satır ortasında bölünmesi giderildi.
+
+## Ziyaretçi görünümü ve üst çubuk
+
+Tasarım panelinde üst çubuk rengi menü düzeninden bağımsız seçilebiliyor. Gündüz ve gece düğmesi, cihaz tercihine uyum ve tarayıcıda son seçimi saklama eklendi.
