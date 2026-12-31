@@ -1029,7 +1029,8 @@ function designPanel(p){
     const b=button(v,()=>change(n=>{n.layout=v;n.composition='standard';}),v===p.layout&&(!p.composition||p.composition==='standard')?'active':'');b.prepend(thumbnail(i));grid.append(b);
   });
   const strip=el('div','','strip');
-  swatches[layouts.indexOf(p.layout)].forEach(color=>{
+  const colors=new Set([p.color,...(industryCatalog[p.sector]||[]).map(entry=>entry.color),...swatches[layouts.indexOf(p.layout)]]);
+  colors.forEach(color=>{
     const b=button('',()=>change(n=>n.color=color),color===p.color?'active':'',color);
     b.style.background=color;strip.append(b);
   });
@@ -1057,6 +1058,10 @@ function designPanel(p){
     property('Kapak videosu · HTTPS MP4','film','site','url'),
     el('p','Video yayınlanan sitede ziyaretçi oynatınca dış kaynaktan yüklenir.'));
   panel.append(el('h2','Tasarım'),
+    ...(opts.composition==='standard'?[select('Görsel sistem',p.visualVersion===1?'sector':'classic',
+      {sector:'Sektöre uyumlu',classic:'Önceki görünüm'},v=>change(n=>{
+        if(v==='sector')n.visualVersion=1;else delete n.visualVersion;
+      }))]:[]),
     select('Sayfa kompozisyonu',opts.composition,compositions,v=>change(n=>n.composition=v)),
     select('Tasarım yoğunluğu',opts.density,densities,v=>change(n=>n.density=v)),
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
@@ -1274,6 +1279,64 @@ function previewStarter(label,sample,restore){
   back.focus();
 }
 
+function imagePalette(image){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(image,0,0,64,64);
+  return brandPalette(ctx.getImageData(0,0,64,64).data);
+}
+
+function wizardCover(info,actions){
+  const box=el('div','','wizard-cover'),file=el('input'),label=el('label','Kapak fotoğrafı (isteğe bağlı)');
+  const status=el('p'),details=el('div'),preview=el('img','','preview-photo');
+  const palette=el('label','','starter-toggle'),useColors=el('input'),strip=el('div','','strip');
+  file.type='file';file.accept=photoTypes.join(',');label.append(file);
+  status.setAttribute('role','status');
+  preview.alt='Kapak önizlemesi';
+  useColors.type='checkbox';useColors.checked=true;
+  palette.append(useColors,el('span','Tasarımlarda fotoğrafın renklerini kullan'));
+  details.hidden=true;
+  const alt=field('Fotoğraf açıklaması','',v=>info.alt=v);
+  function reset(){
+    details.hidden=true;file.value='';status.textContent='';
+    preview.removeAttribute('src');strip.replaceChildren();
+    alt.querySelector('input').value='';
+    info.cover=info.alt='';info.palette=[];
+  }
+  const remove=button('Fotoğrafı kaldır',()=>{reset();file.focus();},'wide');
+  details.append(preview,alt,palette,strip,remove);
+  file.onchange=async()=>{
+    const input=file.files[0];
+    if(!input)return;
+    file.disabled=true;
+    actions.forEach(action=>action.disabled=true);
+    reset();status.textContent='Fotoğraf hazırlanıyor…';
+    try{
+      const data=await compressPhoto(input,1800);
+      preview.src=data;await preview.decode();
+      const colors=imagePalette(preview);
+      info.cover=data;
+      useColors.onchange=()=>{
+        info.palette=useColors.checked?colors:[];
+        strip.hidden=!useColors.checked||!colors.length;
+      };
+      useColors.onchange();
+      palette.hidden=!colors.length;
+      for(const color of colors){
+        const chip=el('span');chip.style.background=color;chip.title=color;strip.append(chip);
+      }
+      details.hidden=false;status.textContent='';
+    }catch{
+      reset();status.textContent='Fotoğraf açılamadı. En fazla 12 MB boyutunda JPEG, PNG, WebP veya desteklenen bir AVIF seç.';
+    }finally{
+      file.disabled=false;
+      actions.forEach(action=>action.disabled=false);
+    }
+  };
+  box.append(label,status,details);
+  return box;
+}
+
 function wizard(){
   const info={sector:0,multi:true,layout:'',density:'modern',aesthetic:'auto'};
   const plan=el('p');
@@ -1357,11 +1420,14 @@ function wizard(){
   filter();
   const custom=el('h3','Kendi siteni oluştur');
   custom.tabIndex=-1;
+  const compare=button('Önce 3 tasarım gör',()=>directionGallery(generate(info),true,false,info.palette),'wide');
+  const create=button('Siteyi oluştur →',()=>add(generate(info)),'primary wide');
   showDialog('Site oluştur',button('Hayalimi anlatarak oluştur',()=>briefDialog(false),'wide brief-open'),toolbar,
     group(toggle,button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});})),
     count,gallery,custom,
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),
+    wizardCover(info,[compare,create]),
     field('İşletmeni veya projeni anlat','',v=>info.description=v,'area'),
     field('Ana başlık (isteğe bağlı)','',v=>info.title=v),
     field('Şehir veya üst bilgi','',v=>info.tag=v),
@@ -1371,8 +1437,7 @@ function wizard(){
     select('Görsel dil',info.aesthetic,aesthetics,v=>info.aesthetic=v),
     select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
     plan,el('p','Boş alanlar ve örnek liste öğeleri hazır içerikle doldurulur. Yayımlamadan önce bunları değiştir.'),
-    button('Önce 3 tasarım gör',()=>directionGallery(generate(info),true),'wide'),
-    button('Siteyi oluştur →',()=>add(generate(info)),'primary wide'));
+    compare,create);
 }
 
 // A twelve-column board keeps drag edits portable to narrow screens.
@@ -1842,9 +1907,7 @@ function paletteControl(p){
   if(!source)return holder;
   const img=new Image();
   img.onload=()=>{
-    const c=document.createElement('canvas');c.width=c.height=64;
-    const ctx=c.getContext('2d');ctx.drawImage(img,0,0,64,64);
-    const colors=brandPalette(ctx.getImageData(0,0,64,64).data);
+    const colors=imagePalette(img);
     if(!colors.length)return;
     const strip=el('div','','strip');
     for(const color of colors){
@@ -1924,7 +1987,7 @@ function favoriteControl(v,label){
   holder.append(control,status);
   return holder;
 }
-function directionGallery(p,create,saved=false){
+function directionGallery(p,create,saved=false,palette=[]){
   const grid=el('div','','library'),seed=field('Tasarım kodu','1',refreshDirections);
   const toggle=button('Tasarım favorileri',()=>{saved=!saved;offset=0;refreshDirections();toggle.focus();});
   const pager=el('div','','group');
@@ -1934,7 +1997,7 @@ function directionGallery(p,create,saved=false){
     seed.hidden=saved;seed.className='direction-code';
     grid.replaceChildren();pager.replaceChildren();
     toggle.textContent=saved?'Yeni tasarımlara dön':'Tasarım favorileri';
-    const items=saved?favorites.slice(offset,offset+3):seededDirections(p,seed.firstElementChild.value);
+    const items=saved?favorites.slice(offset,offset+3):seededDirections(p,seed.firstElementChild.value,palette);
     if(saved&&!items.length)grid.append(el('p','Henüz favori yok. Yeni tasarımlarda Favorilere ekle düğmesini kullan.'));
     items.forEach((source,i)=>{
       const v=saved?applyFavoriteStyle(p,source):source;

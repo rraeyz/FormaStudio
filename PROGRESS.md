@@ -764,3 +764,9 @@ Doğrulama için node build.mjs, node --test test.mjs tests/*.mjs, python tests/
 ## İkinci kapak incelemesi
 
 experience.js, model.js, art.js ve presets.js içindeki üç tasarım güncellendi. Lale Su için ana sayfa bağlantısı tests/home.py ile doğrulandı. Düğün tarifinde görsel seçimi artık menü biçimi yerine kompozisyona bağlı. Sonraki adım tüm sektörlerde tasarım üretimini sektörle eşleştirmek.
+
+## Ortak üretim motoru ve sihirbaz
+
+model.js, experience.js ve engine.js standart yerleşimler için sektör görsellerini, renk kontrastını ve başlık ölçeğini hesaplar. art.js ve presets.js iki yeni çizim içerir. editor.js ve studio.css fotoğraflı karşılaştırmayı, assistant.js tarifle yerleşim değişikliğini uygular. Yeni testler tests/site.mjs ve tests/generator.py içindedir. Komutlar node --test test.mjs tests/*.mjs, python tests/generator.py, python tests/catalog_layouts.py ve python tests/layouts.py. Sonuçlar TEST_REPORT.md içinde.
+
+Bir sonraki adım kapak sonrası bölümlerin görsel ritmini sektörlere göre değerlendirmek. Fiziksel cihaz ve gerçek uzak model doğrulaması bekliyor. Önceki standart görünümü korumak için visualVersion alanını eski kayıtlara topluca ekleme.

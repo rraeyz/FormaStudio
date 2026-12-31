@@ -1029,3 +1029,9 @@ Bu ayar Studio ekibine aittir. Üretilen sitenin ziyaretçilerine, mağaza müş
 **Site → Kartları sürükleyerek sırala** ilk uygun kartı seçer. Sol üstteki noktalı tutamacı aynı bölümdeki başka bir kartın üzerine bırak. Başka bir kartı önce seçip sonra taşıyabilirsin. Esc işlemi iptal eder. Klavye için **Katmanlar** içindeki **Yukarı taşı** ve **Aşağı taşı** düğmelerini kullan. Kilitli bölümlerde ve iç içe gruplarda bu kısayol gösterilmez. Serbest ızgarada konum, genişlik ve döndürme tutamaçları ayrı çalışır.
 
 Fotoğrafçılık ve kişisel portföy örneklerinin kapaklarını **Tasarım → Sayfa kompozisyonu** alanından da uygulayabilirsin. Görsel, renk ve yazıları kendi içeriğinle değiştir.
+
+## Kendi fotoğrafınla üç tasarım dene
+
+**Yeni site oluştur → Kendi siteni oluştur** yolunda sektörünü seç. **Kapak fotoğrafı** alanına en fazla 12 MB bir JPEG, PNG, WebP veya desteklenen AVIF dosyası ekleyebilirsin. Görselin içeriğini fotoğraf açıklamasına yaz. Fotoğraf tarayıcıda işlenir. Önerilen renkleri kullanmak istemiyorsan kutuyu kapat.
+
+**Önce 3 tasarım gör** aynı kapak ve metinle üç yerleşim sunar. Birini seçtiğinde yeni proje açılır. Fotoğraf eklemediğinde öneriler sektör çizimlerini kullanır. **Tasarım → Görsel sistem** ile standart düzende önceki görünüm ve sektöre uyumlu görünüm arasında geçiş yapabilirsin. Özel kompozisyonlar kendi kapak düzenlerini kullanır.

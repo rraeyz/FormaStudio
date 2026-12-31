@@ -80,6 +80,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   const patch={};
   for(const [key,value] of Object.entries({font:plan.font,color:plan.color,layout:keepCover||(!editing&&plan.wedding&&p.sector==='Fotoğrafçılık')?undefined:plan.layout,aesthetic:plan.style}))
     if(value&&p[key]!==value)patch[key]=value;
+  if(patch.layout)patch.composition='standard';
   const unlocked=generatedStyle(p,patch);
   Object.assign(p,unlocked);
   if(Object.keys(unlocked).length)changes.push('Görünüm');

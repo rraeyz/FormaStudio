@@ -6,6 +6,32 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='orbit'||kind==='arcade'){
+    const game=kind==='arcade';
+    const stars=repeat(225,()=>'<circle cx="'+Math.round(random()*900)+'" cy="'+Math.round(random()*700)+'" r="'+(.3+2*random()**5).toFixed(1)+'"/>');
+    const planet=game?`
+      <circle cx="483" cy="321" r="208" fill="url(#horizon)"/>
+      ${repeat(9,i=>'<rect x="270" y="'+(315+i*21)+'" width="430" height="'+(i+1)+'" fill="#221236"/>')}
+      <path fill="#211238" d="M0 192L110 340L205 283L410 481H608L766 224L821 274L900 180V700H0Z"/>
+      <path stroke="#ff668c" stroke-width="3" fill="none" d="M0 192L110 340L205 283L410 481H608L766 224L821 274L900 180"/>
+      <g stroke="${color}" opacity=".65" stroke-width="1.8">
+        ${repeat(29,i=>'<path d="M474 481L'+(i*86-760)+' 710"/>')}
+        ${repeat(13,i=>'<path d="M0 '+(481+i*i*1.6)+'H900"/>')}
+      </g>
+      <path fill="#090c22" stroke="#fff" stroke-width="4" d="M468 384L585 474L476 449L468 461L459 449L350 474Z"/>
+      <path fill="${color}" d="M468 384L471 443L554 463Z"/>`:`
+      <g transform="translate(480 342) rotate(-24)">
+        <ellipse rx="404" ry="80" fill="none" stroke="#91b9fa" stroke-width="21" opacity=".54"/>
+        <circle r="211" fill="url(#globe)"/>
+        ${repeat(28,i=>'<path d="M-'+(311+i*3)+' 0a'+(311+i*3)+' '+(58+i*.74)+' 0 0 0 '+(622+i*6)+' 0" fill="none" stroke="'+(i%4?'#e8e4ff':color)+'" stroke-width="'+(i===15?4:1)+'" opacity=".72"/>')}
+        <circle cx="291" cy="-143" r="25" fill="url(#globe)"/>
+      </g>`;
+    return wrap(`<defs>${game?
+      '<linearGradient id="horizon" x2="0" y2="1"><stop stop-color="'+color+'"/><stop offset="1" stop-color="#ff446f"/></linearGradient>':
+      '<radialGradient id="globe" cx=".14" cy=".16" r=".89"><stop stop-color="#fff2ce"/><stop offset=".29" stop-color="'+color+'"/><stop offset=".55" stop-color="#535d96"/><stop offset=".8" stop-color="#15172e"/><stop offset=".97" stop-color="#0b1124"/><stop offset="1" stop-color="#585488"/></radialGradient>'}
+      </defs><rect width="900" height="700" fill="${game?'#221236':'#0b1124'}"/>
+      <g fill="white" opacity=".75">${stars}</g>${planet}`);
+  }
   if(kind==='railway'){
     const pines=(x,y,count,base)=>repeat(count,i=>{
       const h=base*(.36+random()*.75);

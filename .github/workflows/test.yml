@@ -29,6 +29,7 @@ jobs:
       - run: python tests/brand.py
       - run: python tests/brief.py
       - run: python tests/home.py
+      - run: python tests/generator.py
       - run: python tests/card_order.py
       - run: python tests/studio_widths.py
       - run: python tests/providers.py
@@ -139,6 +140,7 @@ jobs:
       - run: python tests/brand.py
       - run: python tests/brief.py
       - run: python tests/home.py
+      - run: python tests/generator.py
       - run: python tests/card_order.py
       - run: python tests/studio_widths.py
       - run: python tests/providers.py

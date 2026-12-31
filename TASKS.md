@@ -487,3 +487,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [ ] Diğer sektörlerin görsel incelemesini yeni örneklerle sürdür. Fiziksel telefonlarda dokunma hareketlerini dene.
 
 - [x] Ürün kataloğu, baskı portföyü ve gezi yazılarının masaüstü ile mobil kapaklarını yenile.
+
+- [x] Sektör görsellerini ve kapak kurallarını ortak üretim motoruna bağla.
+- [x] Sihirbazdan fotoğraf, açıklama ve renklerle üç seçenek üret.

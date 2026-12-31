@@ -838,3 +838,9 @@ Chromium, Firefox ve WebKit üzerinde tests/home.py ve tests/card_order.py geçt
 Ana sayfa ile üç fotoğraf ve üç portföy örneğinde Chromium ve axe-core ile 390 ve 1440 pikselde yapılan 14 WCAG etiketli taramada otomatik ihlal bildirilmedi. Bu sonuç tam uygunluk beyanı değildir. Taşınabilir sürüm denetiminde ZIP üreten betik içindeki stil bağlantısı dış kaynak olarak algılandı. Bağlantı diğer kaynak paketiyle aynı sırada oluşturulduktan sonra tests/delivery.mjs ve tests/site.mjs içindeki 148 test geçti.
 
 Form Fotoğraf, Ece Bal ve Lale Su çıktıları 320 ile 1920 piksel arasında Firefox ve WebKit üzerinde 14 genişlikte kontrol edildi. Başlıkların sözcükleri bölünmedi ve kapak bağlantıları ilk bölüme gitti. Chromium üzerinde tests/home.py, tests/photography.py, tests/browser.py ve 648 katalog kontrolü geçti.
+
+## Üretim motoru
+
+- tests/generator.py Chromium, Firefox ve WebKit üzerinde geçti. Geçersiz görsel, yeniden seçim, kaldırma, renk eşleştirme, üçlü önizleme, kalıcılık ve sistem değiştirme sınandı.
+- Chromium üzerinde tests/catalog_layouts.py 648, tests/layouts.py 792 genişlik kontrolünü geçti. tests/design_locks.py, tests/browser.py, tests/brief.py, tests/directions.py ve tests/legacy.py geçti.
+- tests/site.mjs tüm sektörlerde farklı görsel önerilerini, kilitleri ve görsel sistem sürümü eksik olan belgeleri denetler.

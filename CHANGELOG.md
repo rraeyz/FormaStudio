@@ -566,3 +566,9 @@ Hesaplı Studio’da yönetici tek bir sağlayıcı anahtarını çalışma alan
 ## Fotoğraf ve portföy seçkisi
 
 Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminli baskı sunumu ve Lale Su için tren yolculuğu illüstrasyonu eklendi. Gezi yazıları ana sayfadan doğrudan açılır.
+
+## Sektöre uyumlu üretim
+
+- 24 sektörde çizim seçimi, 10 kapak düzeninde uyarlanabilir başlık ölçüleri ve otomatik renk eşleştirmesi eklendi.
+- Üçlü karşılaştırma kendi fotoğrafınla ve görselden çıkarılan renklerle çalışır.
+- Yeni çizimler arasına halkalı gezegen ve oyun ufku eklendi. Tarif edilen farklı düzen özel kompozisyondan çıkabilir. Kapak kilidi korunur.

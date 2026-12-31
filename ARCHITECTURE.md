@@ -529,3 +529,9 @@ assistant_settings tablosundaki anahtar yalnız sunucuda çözülür. assistant_
 index.html ve home/ statik tanıtım katmanıdır. team.mjs kökte tanıtım sayfasını sunar, editör bağlantılarını /studio adresine yöneltir. /FormaStudio.html her zaman hesap betiği içermeyen taşınabilir dosyadır. PUBLIC_ORIGIN ayarlandığında paylaşım görseli ve kanonik adres bu kökten türetilir. Eski doğrulama ve sıfırlama bağlantılarındaki parçalar hesap modunda editöre aktarılır.
 
 studio.html geliştirme girişidir. Derleme typefaces.js içindeki yerel yazıları da kapsar. engine.js kompozisyona göre stil seçer, export.js site paketinde yazı dosyalarını sayfalar arasında paylaşır. Katman tutamaçları yalnız önizleme belgesine eklenir.
+
+## Sektör temelli görsel sistem
+
+Yeni projelerde visualVersion değeri 1 olarak kaydedilir. Alanı olmayan veya tanınmayan değer taşıyan projelerde standart düzen için eski kurallar korunur. model.js içindeki sectorArt sektör başına üç görsel belirler. generatedStyle kilitleri uygular. seededDirections fotoğraf olmadığında farklı çizimleri öne alır. Kullanıcı fotoğrafı varsa isteğe bağlı renkler yalnız öneri oluşturulurken aktarılır. Fotoğraf ve açıklaması normal sayfa alanlarında kalır.
+
+experience.js içindeki directionCSS standart kompozisyonda yalnız seçilen düzene ait kuralları üretir. Özel kompozisyonlar ayrı kalır. Düzenleyicide tanımlanan bölüm ve öğe biçimleri daha sonra uygulanır. Renkler ve yazı boyutları çıktı hazırlanırken hesaplanır. Yayınlanan sitede ilave bir üretim betiği gerekmez.

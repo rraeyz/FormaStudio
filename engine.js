@@ -174,7 +174,9 @@ function renderBlock(b,id,p,articles,modelIds){
     const fullPhoto=validImage(r.image)?`<img loading="lazy" src="${r.image}" alt="${esc(r.alt)}" style="object-position:${imageFocus(r.focus)}">`:'';
     const photo=fullPhoto&&mobileImage?
       `<picture style="display:contents"><source media="(max-width:${cardBreaks(r.cardBreaks||p.siteBreaks).phone}px)" srcset="${mobileImage}">${fullPhoto}</picture>`:fullPhoto;
-    const graphic=illustration==='auto'?(kind==='shop'?p.art:Object.keys(arts)[i%3]):illustration;
+    const fallbackArt=p.visualVersion===1?sectorArt[p.sector]:null;
+    const graphic=illustration!=='auto'?illustration:kind==='shop'?p.art:
+      fallbackArt?fallbackArt[(i+1)%fallbackArt.length]:Object.keys(arts)[i%3];
     const image=photo||(graphic!=='none'&&['portfolio','shop','team'].includes(kind)?
       `<div class="fallback">${artwork(graphic,p.color).replaceAll('id="',`id="${id}-${i}-`).replaceAll('url(#',`url(#${id}-${i}-`)}</div>`:'');
     const {category,subcategory,shade,size,badge,sku,frames}=itemOptions(r);
@@ -345,8 +347,11 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
     <p>${esc(p.address)}</p>
     ${booking&&booking!==chat?`<a class="direct" rel="noopener noreferrer" href="${esc(booking)}">Randevu al ${directionIcon}</a>`:''}${chat?`<a class="direct" rel="noopener noreferrer" href="${chat}">WhatsApp ${directionIcon}</a>`:''}</div>${inquiry}</section>`;
+  const directed=p.visualVersion===1&&opts.composition==='standard';
+  const automaticType=directed&&p.font==='auto'&&opts.aesthetic==='auto'&&opts.density==='modern';
+  const bookType=automaticType&&['journal','table','shelf','cinema'].includes(mode);
   const family=typeof bundledType==='undefined'?'':(photo||edition||styled||p.font==='sans'||p.font==='serif')?
-    (p.font==='serif'||edition?'fraunces':p.font==='mono'?'':'sora'):'';
+    (p.font==='serif'||edition||bookType?'fraunces':p.font==='mono'?'':'sora'):'';
   const font={serif:family?'"Fraunces Variable",Georgia,serif':'Georgia,serif',sans:family?'"Sora Variable",Arial,sans-serif':'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
@@ -710,6 +715,8 @@ ${q.blocks.some(b=>b.recordFields?.some(field=>field.visible))?`
 @media(min-width:761px){.module.articles article>.record-fields{margin-inline-start:auto;flex:0 1 320px}}
 .module .record-fields dt{font-weight:600}.module .record-fields dd{margin:0}`:''}
 ${family?bundledType[family]+(family==='sora'?'body,body small{font-family:"Sora Variable",sans-serif}':'body.edition :is(h1,h2,h3),body.edition header>a,body.'+mode+' :is(h1,h2,h3){font-family:"Fraunces Variable",Georgia,serif}') :''}
+${automaticType&&family?'body.'+mode+'{--font:"'+(bookType?'Fraunces Variable':'Sora Variable')+'"}':''}
+${directed?directionCSS(p,q,mode,opts):''}
 ${photo?photographyCSS[mode]:''}
 ${portfolio?portfolioCSS[opts.composition]:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}

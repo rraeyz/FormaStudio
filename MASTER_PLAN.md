@@ -217,3 +217,6 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Altı fotoğraf ve portföy kompozisyonu, yerel Sora ve Fraunces.
 - [x] Izgaraya dönüştürmeden kart sırası değişimi, Esc, geri alma, yeniden açma.
 - [ ] Mimarlık ve otel sektörlerinde görsel içerik, tipografi ve mobil kırpma incelemesi.
+
+- [x] 24 sektöre ait görsel seçimleri ve 10 düzenin başlık ölçekleri.
+- [x] Kişisel kapak ve yerel palet ile site kurulumunu karşılaştırma ekranına bağlama.

@@ -1003,3 +1003,29 @@ test('Yerel yazılar HTML içine gömülür, ZIP ve kaynak paketinde doğru dizi
     for(const font of fonts)assert.ok(hosted.get('index.html').includes('url('+font+')'));
   }
 });
+
+test('Sektör motoru 24 başlangıçta üç ayrı çizim üretir, kilitli seçimleri ve eski belgeleri korur',()=>{
+  const {sectorArt,briefs,arts,seededDirections}=runInNewContext(source+
+    '\n;({sectorArt,briefs,arts,seededDirections})',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(const [i,[name]] of briefs.entries()){
+    const p=verifyProject(generate({sector:i,multi:false,density:'modern'}));
+    assert.equal(p.visualVersion,1);
+    assert.equal(p.art,sectorArt[name][0]);
+    assert.ok(sectorArt[name].every(key=>Object.hasOwn(arts,key)),name);
+    const options=seededDirections(p,'ilk');
+    assert.equal(new Set(options.map(v=>v.art)).size,3,name);
+    for(const v of options){
+      assert.ok(sectorArt[name].includes(v.art));
+      assert.match(render(v),/--cover-ink:/);
+    }
+    p.designLocks=['art','color','font'];
+    for(const v of seededDirections(p,'kilit')){
+      assert.equal(v.color,p.color);
+      assert.equal(v.art,p.art);
+      assert.equal(v.font,p.font);
+    }
+    delete p.visualVersion;
+    assert.doesNotMatch(render(verifyProject(p)),/--cover-ink:/);
+    assert.equal(verifyProject({...p,visualVersion:'1'}).visualVersion,undefined);
+  }
+});

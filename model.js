@@ -92,7 +92,40 @@ function migrate(p) {
   return {version:2,sector,brand,contact,color,layout,art,font:'auto',logo:'',url:'',phone:'',address:'',
     client:'',notes:'',phase:phases[0],projectName:'',pages:[{name:'Ana sayfa',tag,title,description,cta,image,alt,blocks}]};
 }
-const fresh=i=>migrate(preset(i));
+// İlk görsel sektörün başlangıcı, diğer ikisi yeniden üretim seçenekleridir.
+// Katalogdaki renkler dışarıdan marka veya müşteri içeriği taşımadan kullanılır.
+const sectorArt={
+  'Etkinlik & organizasyon':['space','form','terrace'],
+  'Restoran & kafe':['citrus','clay','petals'],
+  'SaaS & girişim':['pipeline','reports','routes'],
+  'Portföy & kişisel':['coast','routes','railway'],
+  'Dergi & blog':['railway','space','terrace'],
+  'Kurumsal':['tower','pipeline','reports'],
+  'Eğitim':['orbit','reports','pipeline'],
+  'E-ticaret vitrini':['clay','citrus','wave'],
+  'Konaklama':['terrace','harbor','arch'],
+  'Emlak':['harbor','tower','floorplan'],
+  'Kuaför & bakım':['petals','wave','form'],
+  'Spor & fitness':['stride','ridge','wave'],
+  'Bilim & kulüp':['space','orbit','ridge'],
+  'Mimarlık':['arch','terrace','floorplan'],
+  'Sanat & sergi':['form','clay','wave'],
+  'Fotoğrafçılık':['harbor','vows','coast'],
+  'Sağlık & klinik':['enamel','iris','stride'],
+  'Hukuk bürosu':['tower','arch','terrace'],
+  'Otomotiv':['coupe','wheel','headlight'],
+  'İnşaat':['floorplan','tower','terrace'],
+  'Turizm & seyahat':['ridge','railway','harbor'],
+  'Dernek & topluluk':['coast','terrace','wave'],
+  'Oyun stüdyosu':['arcade','ridge','space'],
+  'Kreatif ajans':['wave','form','coast']
+};
+function fresh(i){
+  const p=migrate(preset(i));
+  p.visualVersion=1;
+  p.art=sectorArt[p.sector][0];
+  return p;
+}
 function newPage(name,kind){
   return {name,title:name,tag:'',description:'',cta:kind==='contact'?'İletişime geç':'İncele',image:'',alt:'',
     blocks:kind==='contact'?[block('intro'),block('contact')]:[block('intro'),block(kind),block('contact')]};
@@ -134,13 +167,11 @@ function designerPatch(project,changes){
 }
 function design(p,offset=1){
   const index=(layouts.indexOf(p.layout)+offset)%layouts.length;
-  const pool={
-    menu:['citrus','sun','clay'],shop:['clay','arch','citrus'],schedule:['space','form','sun'],
-    courses:['space','sun','form'],portfolio:['form','arch','clay'],articles:['sun','space','arch'],
-    features:['arch','form','sun']
-  }[sectors[briefs.findIndex(b=>b[0]===p.sector)]];
-  const art=pool[index%pool.length];
-  return {...p,...generatedStyle(p,{composition:'standard',layout:layouts[index],color:swatches[index][0],art,font:'auto'})};
+  const pool=sectorArt[p.sector];
+  const slot=(Math.max(0,pool.indexOf(p.art))+offset)%pool.length;
+  const art=pool[slot];
+  const color=industryCatalog[p.sector]?.[slot].color||swatches[index][slot];
+  return {...p,...generatedStyle(p,{composition:'standard',layout:layouts[index],color,art,font:'auto'})};
 }
 const focusOptions={
   'left top':'Sol üst','center top':'Üst','right top':'Sağ üst',
@@ -440,6 +471,7 @@ function verifyProject(value){
     &&layouts.includes(p.layout)&&Object.hasOwn(arts,p.art)&&Object.hasOwn(typefaces,p.font)
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
+  if(p.visualVersion===1)clean.visualVersion=1;
   if(typeof p.whatsapp==='string'&&p.whatsapp.trim())clean.whatsapp=p.whatsapp.trim();
   if(p.favicon){
     requireValue(typeof p.favicon==='string'&&validImage(p.favicon));
@@ -695,7 +727,7 @@ const plans=[
   ['Dersler','Kayıt','faq','Derslere nasıl katılabilirim?','Eğitim','Öğrenmeye başla.'],
   ['Koleksiyon','Sipariş','faq','Nasıl sipariş verebilirim?','Koleksiyon','Koleksiyonu keşfet.']
 ];
-function generate({density,aesthetic,sector=0,brand='',description='',contact='',layout='',multi=true,tag='',title=''}={}){
+function generate({density,aesthetic,cover='',alt='',palette=[],sector=0,brand='',description='',contact='',layout='',multi=true,tag='',title=''}={}){
   const p=fresh(sector),home=p.pages[0];
   Object.assign(p,visualOptions({density,aesthetic}));
   const [main,second,kind,question,,heading]=plans[sector];
@@ -705,7 +737,12 @@ function generate({density,aesthetic,sector=0,brand='',description='',contact=''
   home.tag=tag.trim()||(brand.trim()?p.sector:home.tag);
   if(layout){
     p.layout=layout;
-    p.color=swatches[layouts.indexOf(layout)][0];
+    const match=industryCatalog[p.sector]?.find(entry=>entry.layout===layout);
+    if(match)Object.assign(p,{color:match.color,art:match.art});
+  }
+  if(validImage(cover)){
+    home.image=cover;home.alt=alt.trim();
+    if(validColor(palette[0]))p.color=palette[0];
   }
   const extra=block(kind);
   extra.title=second;
@@ -1279,16 +1316,23 @@ function photoProject(key){
 
 // A seed rotates compatible cover directions. Greedy selection rewards structural
 // differences from all previously selected alternatives, not only the original.
-function seededDirections(p,seed){
+function seededDirections(p,seed,palette=[]){
   let hash=0;
   for(const char of String(seed))hash=(Math.imul(hash,31)+char.codePointAt(0))>>>0;
   const pool=variants(p).concat(variants(design(p,5)).slice(0,4));
   const results=[pool.splice(hash%pool.length,1)[0]];
   while(results.length<3){
-    const score=v=>Math.max(...results.map(other=>designScore(v,other)));
+    const score=v=>Math.max(...results.map(other=>designScore(v,other)))+
+      (p.visualVersion===1&&!p.pages[0].image&&results.some(other=>other.art===v.art)?101:0);
     pool.sort((a,b)=>score(a)-score(b));
     results.push(pool.shift());
   }
+  if(palette.length&&!designLocks(p).includes('color'))results.forEach((v,i)=>{
+    const color=palette[i%palette.length];
+    if(!validColor(color))return;
+    v.color=color;
+    variantSettings.set(v,{...variantSettings.get(v),color});
+  });
   return results;
 }
 

@@ -47,7 +47,7 @@ button.danger{color:#ad3333}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .grid button{padding:8px;font-size:12px}
 .grid svg{display:block;width:100%;margin-bottom:6px;border-radius:4px}
-.strip{gap:7px;margin:12px 0}
+.strip{flex-wrap:wrap;gap:7px;margin:12px 0}
 .strip button{height:30px;width:30px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #ccc}
 .strip button.active{box-shadow:0 0 0 2px var(--ink)}
 .preview-photo{display:block;width:100%;max-height:140px;object-fit:contain;background:#eee;border-radius:8px}
@@ -583,3 +583,6 @@ dialog:has(.brief-room){width:min(1100px,96vw)}
 .shared-assistant [hidden]{display:none!important}
 .shared-assistant label{margin-block:12px}
 .shared-assistant button{min-height:42px;margin-top:6px;white-space:normal}
+.wizard-cover .strip span{width:32px;height:24px;border-radius:4px;border:1px solid #8886}
+.wizard-cover [hidden]{display:none}
+.wizard-cover .preview-photo{height:168px;object-fit:contain;background:transparent}
