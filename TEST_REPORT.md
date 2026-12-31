@@ -811,3 +811,7 @@ Node 24 tam koşusu 508/508 geçti. Chromium, Firefox ve WebKit üzerinde tests/
 ### Tarif kutusunda klavye odağı
 
 tests/brief.py Chromium, Firefox ve WebKit üzerinde geçti. 320 × 256 görünümde satır yüksekliği 1,5, harf aralığı 0,12 em, kelime aralığı 0,16 em ve paragraf alt boşluğu 2 em ile Tab sonrasında alanın en az yüzde 90’ı görünür kaldı. Pencerede yatay taşma yoktu. Çıkarılan AVIF paketinde aynı senaryo Chromium’da geçti. Bu sonuç fiziksel cihaz veya tam WCAG uygunluğu anlamına gelmez.
+
+### Alan hatalarının duyurulması
+
+Linux üzerinde Chromium, AT-SPI ve Orca ile yapılan ilk klavye denemesinde eksik WhatsApp numarasının açıklaması konuşma günlüğünde art arda iki kez yer aldı. Alan hatası canlı işlem bölgesinden ayrıldı. İki tekrarın her birinde telefon uyarısı bir kez kaydedildi. Önizlemeyi atlama ve arama başlığına ulaşma da günlüğe yansıdı. Ses çıkışı dinlenmedi. Bazı rol adları İngilizce kaldı. tests/brief.py ile Chromium, Firefox ve WebKit üzerinde eksik alanın erişilebilir açıklaması, işlem bölgesinin boş kalması ve yazmaya başlayınca hatanın kaldırılması doğrulandı.

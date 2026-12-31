@@ -544,3 +544,7 @@ Kapak ve SEO alanları ayrı yazılabiliyor. Yerel asistan bu metinlerdeki kelim
 ### Kısa ekranlarda klavye odağı
 
 Asistanın tarif alanı klavyeyle odaklandığında görünür alana kayıyor.
+
+### Asistan hata bildirimi
+
+Eksik bilgi uyarısı artık ilgili alanın altında yer alıyor. Ekran okuyucunun telefon hatasını iki defa duyurmasına yol açan ikinci bildirim kaldırıldı.

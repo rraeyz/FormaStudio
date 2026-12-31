@@ -736,3 +736,7 @@ assistant.js beş metin alanını komutlardan ayırıyor. providers.js eksik ala
 ### Küçük ekranda tarif alanı
 
 assistant.js içinde odak kaydırması ve tests/brief.py içinde küçük görünüm denetimi eklendi. Üç motorda geçti. İki dağıtım yeniden üretildi, AVIF ZIP bütünlüğü ve çıkarılmış pakette Chromium akışı doğrulandı. Sırada son main koşusundaki dört GitHub Actions işini kontrol etmek ve kalan cihaz kontrollerini ayrı izlemek var.
+
+### Asistan hata metni
+
+assistant.js hata metnini alanın yanında gösteriyor. tests/brief.py erişilebilir açıklamayı ve durum alanını ayrı doğruluyor. Üç tarayıcıdaki asistan testi ve iki Orca telefon uyarısı kontrolü geçti. Taşınabilir HTML ve AVIF paketi yeniden üretildi. 4ef2163 için GitHub Actions dört işi geçti. Sonraki adım son sürümün CI sonuçlarını kontrol etmek. Fiziksel mobil depolama, ekran okuyucu ve gerçek uzak model kabulü hâlâ açık. Cihaz sağlandığında CIHAZ_KONTROLU.md içindeki boş profille kayıt ve kurtarma akışından başla.

@@ -13872,12 +13872,15 @@ function briefDialog(editing){
   const photo=el('input'),photoBox=el('label','Kapak fotoğrafın (isteğe bağlı)');
   photo.type='file';photo.accept=photoTypes.join(',');photoBox.append(photo);
   const status=el('p');status.setAttribute('role','status');status.id='brief-status';
+  const fieldError=el('p');fieldError.id='brief-error';
   let invalid;
   function warn(control,message){
     invalid=control;
-    status.textContent=message;
+    // Hata alanla birlikte okunur. Canlı bölge yalnız işlem durumu içindir.
+    fieldError.textContent=message;
+    (control.closest('label')||control).after(fieldError);
     control.setAttribute('aria-invalid','true');
-    control.setAttribute('aria-describedby',status.id);
+    control.setAttribute('aria-describedby',fieldError.id);
     control.focus();
   }
   let drafts=[],chosen=0,version=0;
@@ -13926,6 +13929,7 @@ function briefDialog(editing){
       invalid.removeAttribute('aria-invalid');
       invalid.removeAttribute('aria-describedby');
       invalid=null;
+      fieldError.remove();
     }
     provider.cancel();version++;drafts=[];result.replaceChildren();options.replaceChildren();confirm.hidden=true;
     info.textContent='';summary.textContent='';status.textContent='';
@@ -13952,11 +13956,12 @@ function briefDialog(editing){
     if(!text)return warn(request,'İstediğin değişikliği veya siteyi anlat.');
     if(!label)return warn(input(name),'Markanın adı ne?');
     if(!editing&&n===undefined)return warn(sector.querySelector('select'),'Hangi sektör için tasarlayalım?');
-    run.disabled=true;status.textContent='Önizleme hazırlanıyor…';
+    run.disabled=true;
     try{
       const plan=briefPlan(text),next=[];
       if(plan.whatsapp&&!whatsAppNumber(input(phone).value))
         return warn(input(phone),'WhatsApp için ülke koduyla telefon numaranı yaz.');
+      status.textContent='Önizleme hazırlanıyor…';
       let cover;
       if(photo.files[0]&&editing&&plan.protectCover)throw Error('Kapak korumalı. Fotoğrafı kaldır veya koruma isteğini değiştir.');
       if(photo.files[0]){

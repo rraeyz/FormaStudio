@@ -475,3 +475,4 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] WhatsApp hattını telefon ve randevudan ayır, şablonda temizle, yayında ve geri almada doğrula.
 - [x] Asistanda etiketli kapak ve SEO metinlerini koru, tam metinlerde model çağrısını atla ve kısmi çeviriyi doğrula.
 - [x] 320 × 256 ekranda artan yazı aralığıyla tarif alanına klavye erişimini doğrula.
+- [x] Asistanda alan hatalarını işlem durumundan ayır ve WhatsApp uyarısını Orca konuşma günlüğünde doğrula.
