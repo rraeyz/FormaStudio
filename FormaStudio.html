@@ -13632,7 +13632,7 @@ function assistantPanel(){
     if(node===address)control(secret).value='';
     cache.clear();
   });
-  async function run(text,page,{protectLogo,protectCover}){
+  async function run(text,page,{fields={},protectLogo,protectCover}){
     const id=value(provider);
     if(id==='local')return null;
     const task=value(mode),image=['logo','cover'].includes(task);
@@ -13640,16 +13640,22 @@ function assistantPanel(){
       throw Error('Logo korumalı. İstek gönderilmedi. Başka bir model işlemi seç.');
     if(protectCover&&['cover','write','translate'].includes(task))
       throw Error('Kapak korumalı. İstek gönderilmedi. Başka bir model işlemi seç.');
+    const targets={write:['title','description','cta','seoTitle','seoDescription'],seo:['seoTitle','seoDescription'],translate:['title','description','cta'],symbol:['symbol','color']};
+    const allowed=targets[task]?.filter(key=>!fields[key]);
+    if(allowed?.length===0){
+      usage.textContent='Tüm metinler hazır. Modele istek gönderilmedi.';
+      return null;
+    }
     const endpoint=assistantUrl(id,value(address),image);
     const chosen=value(model),key=value(secret);
     if(!/^[a-z0-9._:/@-]{1,150}$/i.test(chosen))throw Error('Geçerli model kimliğini gir.');
     if(!key&&!['ollama','compatible'].includes(id))throw Error('API anahtarını gir.');
     if(task==='translate'&&!value(lang))throw Error('Hedef dili yaz.');
-    const copy=['title','description','cta'].map(k=>page[k]).join('\n');
+    const copy=(task==='translate'?allowed:['title','description','cta']).map(k=>page[k]).join('\n');
     const prompt={
-      write:'Türkçe özgün kısa kapak. JSON: title,description,cta,seoTitle,seoDescription. İddia veya sayı uydurma.',
-      seo:'Türkçe SEO JSON: seoTitle (65),seoDescription (160).',
-      translate:'JSON: title,description,cta. Hedef dil '+value(lang)+'. Çevir.',
+      write:'Türkçe özgün kısa kapak. JSON: '+allowed?.join(',')+'. İddia veya sayı uydurma.',
+      seo:'Türkçe SEO JSON: '+allowed?.map(k=>k==='seoTitle'?'seoTitle (65)':'seoDescription (160)').join(',')+'.',
+      translate:'JSON: '+allowed?.join(',')+'. Hedef dil '+value(lang)+'. Çevir.',
       symbol:'JSON: color (#rrggbb),symbol (0-11). '+markNames.slice(0,12).join(','),
       logo:'Özgün kare logo simgesi. Yazı yok. Düz zemin.',
       cover:'Yatay web sitesi kapak görseli. Yazı yok.'
@@ -13693,7 +13699,6 @@ function assistantPanel(){
         try{out={[task]:scaledPhoto(bitmap,task==='cover'?1800:512)};}finally{bitmap.close();}
       }else{
         const result=assistantResult(data.choices?.[0]?.message?.content);
-        const allowed={write:['title','description','cta','seoTitle','seoDescription'],seo:['seoTitle','seoDescription'],translate:['title','description','cta'],symbol:['symbol','color']}[task];
         out=Object.fromEntries(Object.entries(result).filter(([k])=>allowed.includes(k)));
         if(!Object.keys(out).length)throw Error('Model seçilen işleme uygun yanıt vermedi.');
       }
@@ -13723,8 +13728,21 @@ const sectorTerms=[
   /insaat|muteahhit/,/turizm|seyahat|gezi/,/dernek|vakif|topluluk/,/oyun|game/,/ajans|reklam/
 ];
 const briefText=text=>text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+// Etiketli metnin içindeki renk, sektör ve bölüm adları komut değildir.
+const briefLabels={title:'Ana başlık',description:'Açıklama',cta:'Düğme',seoTitle:'SEO başlığı',seoDescription:'SEO açıklaması'};
+function briefInput(text){
+  const fields={};
+  const commands=text.replace(/(^|[^\p{L}\p{N}_])((?:(?:seo|arama)[ \t]+)?(?:başl[ıi](?:k|ğ[ıi])|aç[ıi]klama(?:s[ıi])?)|düğme(?: metn[iİ])?|buton(?: metn[iİ])?)[ \t]*[:=]([^\n;]*)/giu,(_,before,label,copy)=>{
+    const key=briefText(label);
+    const search=/^(seo|arama)\s/.test(key);
+    const field=/basli/.test(key)?(search?'seoTitle':'title'):/aciklama/.test(key)?(search?'seoDescription':'description'):'cta';
+    if(copy.trim())fields[field]=copy.trim();
+    return before+';';
+  });
+  return {fields,commands:briefText(commands),instructions:commands.trim()};
+}
 function detectSector(text){
-  const t=briefText(text);
+  const {commands:t}=briefInput(text);
   return [16,15,8,9,17,13,22,23,10,11,18,19,1,20,6,7,2,4,12,14,21,0,3,5].find(i=>sectorTerms[i].test(t));
 }
 function assistantBase(sector,index){
@@ -13736,15 +13754,19 @@ function assistantBase(sector,index){
 }
 const briefBlocks={prices:/fiyat|paketler|tarife/,faq:/sik sorulan|sss\b|faq/,portfolio:/galeri|portfolyo/,team:/ekibim|ekip bolumu/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
 function briefPlan(text){
-  const t=briefText(text);
+  const {commands:t,fields,instructions}=briefInput(text);
   const protectLogo=/\b(?:logo|favicon|monogram)\w*(?: ve (?:logo|favicon|monogram)\w*)?\s+(?:(?:aynen|hic|oldugu gibi) )?(?:koru|degistirme(?!k)|istemiyorum|ayni kalsin)/.test(t);
   const protectCover=/\b(?:kapagi|kapak|kapagim|kapagimi)(?: (?:metnini|fotografini|gorselini|bolumunu))?\s+(?:aynen )?(?:koru|degistirme(?!k)|ayni kalsin)/.test(t);
   const style=[['cinema',/sinematik|sinema/],['luxury',/luks|premium/],['minimal',/sade|minimal/],['press',/editoryal/],['nature',/dogal/],['brutal',/brutalist/],['business',/kurumsal/]].find(([,re])=>re.test(t));
   const color=t.match(/#[a-f0-9]{6}\b/)?.[0]||[['#f5f4ef',/siyah beyaz/],['#153f33',/yesil/],['#a23527',/kirmizi/],['#244895',/mavi/],['#de7d39',/turuncu/]].find(([,re])=>re.test(t))?.[0];
   const layout=/sinematik|siyah beyaz|koyu (arka plan|tema)/.test(t)?'Sinema':/dergi duzeni/.test(t)?'Dergi':undefined;
-  const sections=Object.keys(briefBlocks).filter(k=>briefBlocks[k].test(t));
-  const title=text.match(/(?:başlık|başlığı)\s*[:=]\s*([^\n;]+)/iu)?.[1]?.trim();
-  return {protectLogo,protectCover,smaller:/mobil|telefon/.test(t)&&/baslik|baslig/.test(t)&&/kucul/.test(t),wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,title,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
+  const sections=Object.keys(briefBlocks).filter(k=>{
+    const match=briefBlocks[k].exec(t);
+    if(!match)return false;
+    const tail=t.slice(match.index+match[0].length);
+    return !/^\w*(?:\s+(?:bolum|paket|soru|tablo|liste)\w*)?\s+(?:ekleme(?!k)|istemiyorum|olmasin|degistirme(?!k)|koru)\b/.test(tail);
+  });
+  return {protectLogo,protectCover,smaller:/mobil|telefon/.test(t)&&/baslik|baslig/.test(t)&&/kucul/.test(t),wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,fields,instructions,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
     whatsapp:/whats ?app/.test(t)&&!/whats ?app\w*(?:\s+(?:numara|baglanti|buton)\w*)?\s+(?:istemiyorum|ekleme(?!k)|koru|olmasin|degistirme(?!k))/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!protectLogo,
     font:/klasik yazi|serif font/.test(t)?'serif':/modern yazi/.test(t)?'sans':undefined};
 }
@@ -13780,7 +13802,13 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   const unlocked=generatedStyle(p,patch);
   Object.assign(p,unlocked);
   if(Object.keys(unlocked).length)changes.push('Görünüm');
-  if(!keepCover&&plan.title&&plan.title!==q.title){q.title=plan.title;changes.push('Ana başlık');}
+  function applyCopy(key,value){
+    if(value&&value!==q[key]){
+      q[key]=value;
+      changes.push(briefLabels[key]);
+    }
+  }
+  if(!keepCover)for(const key of ['title','description','cta'])applyCopy(key,plan.fields[key]);
   if(!keepCover&&plan.smaller){
     const intro=q.blocks.find(b=>b.kind==='intro');
     if(!intro.locked){
@@ -13790,7 +13818,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
       changes.push('Mobil başlık boyutu');
     }
   }
-  if(!keepCover&&plan.shorten){
+  if(!keepCover&&plan.shorten&&!plan.fields.description){
     const short=q.description.split(/(?<=[.!?])\s/)[0].split(' ').slice(0,14).join(' ');
     if(short!==q.description){q.description=short;changes.push('Kısa açıklama');}
   }
@@ -13810,10 +13838,11 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
     q.blocks.splice(k==='faq'&&prices>=0?prices+1:at,0,item);
     changes.push(kinds[k]);
   }
-  if(!editing||plan.seo){
-    q.seoTitle=(p.brand+' · '+(place||p.sector)).slice(0,65);
-    q.seoDescription=q.description.slice(0,160);changes.push('SEO');
-  }
+  const autoSEO=!editing||plan.seo;
+  applyCopy('seoTitle',plan.fields.seoTitle||(autoSEO&&(p.brand+' · '+(place||p.sector)).slice(0,65)));
+  applyCopy('seoDescription',plan.fields.seoDescription||(autoSEO&&q.description.slice(0,160)));
+  // Aynı SEO metni yeniden istendiğinde düzenlenebilir önizleme açık kalır.
+  if(plan.seo&&!changes.some(label=>label.startsWith('SEO')))changes.push('SEO önizlemesi');
   return {project:verifyProject(p),changes};
 }
 async function briefMark(p,symbol){
@@ -13899,7 +13928,7 @@ function briefDialog(editing){
     info.textContent='';summary.textContent='';status.textContent='';
     const help=el('div','','brief-help');
     help.append(el('h3',editing?'Hangi bölüm değişsin?':'Bir fikirle başla.'),
-      el('p',editing?'Değişiklikleri önce açık sayfada incele. Uyguladıktan sonra tek adımda geri alabilirsin.':'Ne yaptığını, nasıl bir görünüm istediğini ve gereken bölümleri yaz. Oluşan üç tasarımı karşılaştır.'),
+      el('p',editing?'Başlık, açıklama, düğme, SEO başlığı veya SEO açıklaması yazıp iki nokta koy. Her metni ayrı satıra yaz. Değişiklikleri tek adımda geri alabilirsin.':'Ne yaptığını, nasıl bir görünüm istediğini ve gereken bölümleri yaz. Oluşan üç tasarımı karşılaştır.'),
       el('p',provider.hint()));
     const samples=editing?['Fiyat paketleri ve sık sorulan sorular ekle','Vurgu rengini #18644f yap, SEO hazırla','Başlık: Işığın izinde']:['Düğün fotoğrafçılığı, sinematik portfolyo ve logo','Butik otel, sade tasarım ve fiyat paketleri','Restoran, yeşil vurgu ve bülten'];
     for(const text of samples)help.append(button(text,()=>{request.value=text;clear();request.focus();},'wide'));
@@ -13908,7 +13937,7 @@ function briefDialog(editing){
   function setMode(){
     sector.hidden=editing;input(name).value=editing?original.brand:'';
     request.value='';input(place).value='';input(phone).value=editing?original.whatsapp||'':'';
-    request.placeholder=editing?'Örneğin fiyatların altına sık sorulan sorular ekle':'Örneğin İzmir’de bir mimarlık ofisi için sade bir portfolyo…';
+    request.placeholder=editing?'Başlık: Bir yaz akşamı\nDüğme: Masanı seç\nFiyatların altına sık sorulan sorular ekle':'Örneğin İzmir’de bir mimarlık ofisi için sade bir portfolyo…';
     confirm.textContent=editing?'Değişiklikleri uygula':'Bu tasarımla proje oluştur';clear();
   }
   async function prepare(){
@@ -13932,7 +13961,7 @@ function briefDialog(editing){
         catch{throw Error('Kapak okunamadı. En fazla 12 MB boyutunda bir görsel seç.');}
       }
       const source=editing?original:assistantBase(n,0);
-      const response=await provider.run(text,source.pages[editing?pageIndex:0],{protectLogo:plan.protectLogo,protectCover:editing&&plan.protectCover});
+      const response=await provider.run(plan.instructions,source.pages[editing?pageIndex:0],{fields:plan.fields,protectLogo:plan.protectLogo,protectCover:editing&&plan.protectCover});
       if(token!==version||!root.isConnected)return;
       if(response?.color)plan.color=response.color;
       if(response?.cover)cover=response.cover;
@@ -13946,7 +13975,10 @@ function briefDialog(editing){
         if(response){
           const q=draft.project.pages[editing?pageIndex:0];
           for(const key of ['title','description','cta','seoTitle','seoDescription']){
-            if(response[key]){q[key]=response[key];draft.changes.push(({title:'Başlık',description:'Açıklama',cta:'Düğme',seoTitle:'SEO başlığı',seoDescription:'SEO açıklaması'})[key]);}
+            if(response[key]&&!plan.fields[key]&&response[key]!==q[key]){
+              q[key]=response[key];
+              if(!draft.changes.includes(briefLabels[key]))draft.changes.push(briefLabels[key]);
+            }
           }
         }
         if(response?.logo){

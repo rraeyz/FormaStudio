@@ -161,7 +161,7 @@ function assistantPanel(){
     if(node===address)control(secret).value='';
     cache.clear();
   });
-  async function run(text,page,{protectLogo,protectCover}){
+  async function run(text,page,{fields={},protectLogo,protectCover}){
     const id=value(provider);
     if(id==='local')return null;
     const task=value(mode),image=['logo','cover'].includes(task);
@@ -169,16 +169,22 @@ function assistantPanel(){
       throw Error('Logo korumalı. İstek gönderilmedi. Başka bir model işlemi seç.');
     if(protectCover&&['cover','write','translate'].includes(task))
       throw Error('Kapak korumalı. İstek gönderilmedi. Başka bir model işlemi seç.');
+    const targets={write:['title','description','cta','seoTitle','seoDescription'],seo:['seoTitle','seoDescription'],translate:['title','description','cta'],symbol:['symbol','color']};
+    const allowed=targets[task]?.filter(key=>!fields[key]);
+    if(allowed?.length===0){
+      usage.textContent='Tüm metinler hazır. Modele istek gönderilmedi.';
+      return null;
+    }
     const endpoint=assistantUrl(id,value(address),image);
     const chosen=value(model),key=value(secret);
     if(!/^[a-z0-9._:/@-]{1,150}$/i.test(chosen))throw Error('Geçerli model kimliğini gir.');
     if(!key&&!['ollama','compatible'].includes(id))throw Error('API anahtarını gir.');
     if(task==='translate'&&!value(lang))throw Error('Hedef dili yaz.');
-    const copy=['title','description','cta'].map(k=>page[k]).join('\n');
+    const copy=(task==='translate'?allowed:['title','description','cta']).map(k=>page[k]).join('\n');
     const prompt={
-      write:'Türkçe özgün kısa kapak. JSON: title,description,cta,seoTitle,seoDescription. İddia veya sayı uydurma.',
-      seo:'Türkçe SEO JSON: seoTitle (65),seoDescription (160).',
-      translate:'JSON: title,description,cta. Hedef dil '+value(lang)+'. Çevir.',
+      write:'Türkçe özgün kısa kapak. JSON: '+allowed?.join(',')+'. İddia veya sayı uydurma.',
+      seo:'Türkçe SEO JSON: '+allowed?.map(k=>k==='seoTitle'?'seoTitle (65)':'seoDescription (160)').join(',')+'.',
+      translate:'JSON: '+allowed?.join(',')+'. Hedef dil '+value(lang)+'. Çevir.',
       symbol:'JSON: color (#rrggbb),symbol (0-11). '+markNames.slice(0,12).join(','),
       logo:'Özgün kare logo simgesi. Yazı yok. Düz zemin.',
       cover:'Yatay web sitesi kapak görseli. Yazı yok.'
@@ -222,7 +228,6 @@ function assistantPanel(){
         try{out={[task]:scaledPhoto(bitmap,task==='cover'?1800:512)};}finally{bitmap.close();}
       }else{
         const result=assistantResult(data.choices?.[0]?.message?.content);
-        const allowed={write:['title','description','cta','seoTitle','seoDescription'],seo:['seoTitle','seoDescription'],translate:['title','description','cta'],symbol:['symbol','color']}[task];
         out=Object.fromEntries(Object.entries(result).filter(([k])=>allowed.includes(k)));
         if(!Object.keys(out).length)throw Error('Model seçilen işleme uygun yanıt vermedi.');
       }

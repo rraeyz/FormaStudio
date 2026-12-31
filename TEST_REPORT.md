@@ -803,3 +803,7 @@ Asistanın önizlemesinde Tab ilk site bağlantısına geçiyordu. Yeni geçiş 
 ### WhatsApp ve randevu
 
 Node 24 ile `node --test test.mjs tests/*.mjs` 506/506 geçti. Chromium, Firefox ve WebKit üzerinde tests/brief.py ile tests/providers.py geçti. Chromium’da mağaza, klinik, otel, restoran ve ilan örneklerinin iletişim bağlantıları dokuz genişlikte doğrulandı. 390 ve 1440 piksel görüntülerinde dört bağlantı ayrı satırlarda okunuyor. WhatsApp’a mesaj gönderilmedi.
+
+### Asistana hazır metin verme
+
+Node 24 tam koşusu 508/508 geçti. Chromium, Firefox ve WebKit üzerinde tests/brief.py ve tests/providers.py geçti. Başlık, düğme, açıklama ve SEO başlığı geri alma, yineleme ve yeniden açma sonrasında kontrol edildi. Renk, logo ve bölüm listesi korundu. Benzetilmiş sağlayıcıyla tam çeviri verilince istek sayısı ve günlük pay değişmedi. Kısmi çeviride hazır başlık istek gövdesinde yoktu ve model yanıtı başlığın üzerine yazmadı.

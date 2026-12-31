@@ -26,7 +26,7 @@ with sync_playwright() as pw,site_root() as origin:
                 return Response.json({data:[{b64_json:c.toDataURL().split(',')[1]}]});
             }
             return Response.json({usage:{total_tokens:87},choices:[{message:{content:JSON.stringify({
-              title:'Sessiz kıyılar',color:'#115588',symbol:4,notes:'Sahte veri',cta:'<script>bad</script>',seoTitle:'Kıyı rehberi'
+              title:'Sessiz kıyılar',description:'Au bord de la mer',color:'#115588',symbol:4,notes:'Sahte veri',cta:'<script>bad</script>',seoTitle:'Kıyı rehberi'
             })}}]});
         }
     }""")
@@ -95,8 +95,19 @@ with sync_playwright() as pw,site_root() as origin:
     assert p.evaluate("JSON.parse(localStorage.getItem('forma.assistant.usage.v1')).used")==used
     pick('Model işlemi','translate')
     fill('Hedef dil','Fransızca')
+    fill('Ne yapmak istiyorsun','Başlık: Les vagues; Düğme: Voir; Açıklama: Sur la plage')
+    preview()
+    expect(dlg.get_by_text('Tüm metinler hazır. Modele istek gönderilmedi.')).to_be_visible()
+    assert len(approvals)==1 and p.evaluate('calls.length')==1
+    assert p.evaluate("JSON.parse(localStorage.getItem('forma.assistant.usage.v1')).used")==used
+    fill('Ne yapmak istiyorsun','Fransızcaya çevir; Başlık: Les vagues')
     preview()
     assert 'Fransızca' in p.evaluate('calls.at(-1).body')
+    assert 'Les vagues' not in p.evaluate('calls.at(-1).body')
+    assert 'JSON: description,cta.' in p.evaluate('calls.at(-1).body')
+    html=dlg.locator('iframe').get_attribute('srcdoc')
+    assert 'Les vagues' in html and 'Au bord de la mer' in html
+    fill('Ne yapmak istiyorsun','Yeni bir kapak metni hazırla')
     pick('Model işlemi','seo')
     preview()
     assert 'Kıyı rehberi' in dlg.locator('iframe').get_attribute('srcdoc')

@@ -473,3 +473,4 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Önizlemeyi atlayarak SEO ve onay düğmesine ulaşma, alan uyarısı ve odağı doğrulama.
 - [x] Linux Orca konuşma günlüğünde çizim alanı ve önizlemeyi geçme komutlarını inceleme.
 - [x] WhatsApp hattını telefon ve randevudan ayır, şablonda temizle, yayında ve geri almada doğrula.
+- [x] Asistanda etiketli kapak ve SEO metinlerini koru, tam metinlerde model çağrısını atla ve kısmi çeviriyi doğrula.

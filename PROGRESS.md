@@ -728,3 +728,7 @@ assistant.js ve studio.css ile eksik alanın açıklaması ve çerçeveyi geçme
 ### İletişim kanalları
 
 model.js isteğe bağlı whatsapp alanını saklıyor. editor.js, assistant.js ve engine.js bu alanı telefon ve randevudan ayrı işliyor. Eski bookingLink değerleri değiştirilmedi. tests/brief.mjs, tests/site.mjs, tests/workspace.mjs, tests/brief.py ve tests/providers.py güncellendi. Node tam koşusu 506/506, üç motorda iki tarayıcı senaryosu geçti. Canlı hat doğrulaması yapılmadı. Sırada asistanın başlık içindeki sözcükleri komut saymasını önlemek var.
+
+### Hazır metinler ve token bütçesi
+
+assistant.js beş metin alanını komutlardan ayırıyor. providers.js eksik alanları seçiyor. tests/brief.mjs, tests/brief.py, tests/providers.py ve KILAVUZ.md güncellendi. Node tam koşusu 508/508 geçti. Üç motorda asistan ile benzetilmiş sağlayıcı testleri geçti. Yerel dil çözümlemesi kalıp tabanlıdır. Karmaşık olumsuz cümlelerin her çeşidi desteklenmez. Sonraki adım 320 × 256 görünümde büyütülmüş yazı aralığıyla tarif alanına klavye odağını düzeltmek.

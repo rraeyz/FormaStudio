@@ -536,3 +536,7 @@ Proje merkezi menüsü, arama alanı ve tek sonuç düzeni artık açılır penc
 ### Bağımsız WhatsApp bağlantısı
 
 Asistan artık WhatsApp eklerken işletme telefonunu ve randevu adresini koruyor. Geçersiz numaralar model çağrısından önce bildiriliyor. Yeni numara proje şablonundan çıkarılıyor.
+
+### Asistanda hazır metinler
+
+Kapak ve SEO alanları ayrı yazılabiliyor. Yerel asistan bu metinlerdeki kelimeleri tasarım talimatı olarak yorumlamıyor. Sağlayıcıya yalnız eksik metinler için istek gönderiliyor. Tüm hedef alanlar hazırsa token bütçesine dokunulmuyor.

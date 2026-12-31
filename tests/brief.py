@@ -71,7 +71,8 @@ with sync_playwright() as pw,site_root() as origin:
     expect(view).to_be_visible()
     skip.press('Enter')
     expect(dialog.get_by_role('button',name='Değişiklikleri uygula')).to_be_focused()
-    text.fill('Başlık: Işık ve gölge')
+    before=p.evaluate("JSON.stringify([current().color,current().logo,sheet().blocks])")
+    text.fill('Başlık: Işık ve gölge\nDüğme: Galeri\nSEO başlığı: Kırmızı Fiyatlar\nAçıklama: WhatsApp ve logo')
     expect(dialog.get_by_text('Değişiklikleri uygula',exact=True)).not_to_be_visible()
     click('Önizle')
     click('Değişiklikleri uygula')
@@ -83,6 +84,8 @@ with sync_playwright() as pw,site_root() as origin:
     p.reload()
     p.locator('#tabs button').first.wait_for()
     assert p.evaluate("sheet().title")=='Işık ve gölge'
+    assert p.evaluate("sheet().cta==='Galeri' && sheet().seoTitle==='Kırmızı Fiyatlar' && sheet().description==='WhatsApp ve logo'")
+    assert p.evaluate("JSON.stringify([current().color,current().logo,sheet().blocks])")==before
     panel=p.locator('#panel')
     panel.get_by_label('Randevu bağlantısı (HTTPS)').fill('https://example.org/randevu')
     panel.get_by_label('Telefon',exact=True).fill('+90 212 000 00 00')

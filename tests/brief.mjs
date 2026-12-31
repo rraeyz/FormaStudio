@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const sources=['photos','presets','art','model','assistant'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
-const {briefPlan,composeBrief,detectSector,assistantBase,briefs}=new Function(sources+';return {briefPlan,composeBrief,detectSector,assistantBase,briefs}')();
+const {briefPlan,composeBrief,detectSector,assistantBase,briefs,verifyProject}=new Function(sources+';return {briefPlan,composeBrief,detectSector,assistantBase,briefs,verifyProject}')();
 test('Tüm sektörlerde üç düzen yeni proje olarak doğrulanır',()=>{
   assert.equal(briefs.length,24);
   for(let sector=0;sector<briefs.length;sector++)for(let i=0;i<3;i++){
@@ -105,4 +105,27 @@ test('WhatsApp ekleme işletmenin telefonu ve rezervasyon adresini değiştirmez
     assert.equal(briefPlan(text).whatsapp,false);
   }
   assert.equal(briefPlan('WhatsApp eklemek istiyorum').whatsapp,true);
+});
+test('Etiketli içerik sektör, görünüm ve bölüm komutlarından ayrılır',()=>{
+  const text='Başlık: Kırmızı Fiyatlar; Açıklama: Otel, logo ve WhatsApp\nDüğme: Galeri\nSEO başlığı: Klinik\nArama açıklaması: Sinematik fotoğraf';
+  assert.equal(detectSector(text),undefined);
+  assert.equal(detectSector('Restoran; '+text),1);
+  const plan=briefPlan(text);
+  assert.equal(plan.logo,false);
+  assert.equal(plan.whatsapp,false);
+  const p=assistantBase(1,0),before=structuredClone(p);
+  const {project}=composeBrief(p,0,plan,{editing:true});
+  Object.assign(before.pages[0],{title:'Kırmızı Fiyatlar',description:'Otel, logo ve WhatsApp',cta:'Galeri',seoTitle:'Klinik',seoDescription:'Sinematik fotoğraf'});
+  assert.deepEqual(project,verifyProject(before));
+});
+test('Kapak koruması, tek SEO alanı ve olumsuz bölüm talepleri',()=>{
+  const p=assistantBase(8,1);
+  p.pages[0].seoDescription='Korunacak';
+  const plan=briefPlan('Fiyat ekleme, galeri istemiyorum, bülten olmasın, SSS ekle. Kapağı koru; Başlık: Deneme; SEO başlığı: Deniz');
+  assert.deepEqual(plan.sections,['faq']);
+  const q=composeBrief(p,0,plan,{editing:true}).project.pages[0];
+  assert.equal(q.title,p.pages[0].title);
+  assert.equal(q.seoTitle,'Deniz');
+  assert.equal(q.seoDescription,'Korunacak');
+  assert.deepEqual(briefPlan('Galeri eklemek istiyorum').sections,['portfolio']);
 });

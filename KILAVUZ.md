@@ -987,3 +987,20 @@ Aynı pencerenin önbelleğindeki yanıt, günlük pay tükendiğinde de kullan�
 ### Ayrı WhatsApp hattı
 
 Site ayarlarında veya İletişim bölümünde WhatsApp alanına ülke koduyla numaranı yaz. Türkiye için 05 ile başlayan 11 haneli cep numarası da kullanabilirsin. Asistana “WhatsApp ekle” yazarsan numarayı ayrı alana gir. İşletme telefonu ve randevu adresi korunur. Geçersiz numara taslakta kalır, yayımlanan sitede bağlantı oluşturmaz. Bağlantıyı kaldırmak için alanı boşalt. Eski projelerde randevu adresine yazılmış WhatsApp bağlantısı ayrıca korunur.
+
+### Asistana kendi metnini verme
+
+Açık sayfayı düzenlerken aşağıdaki örneği tarif kutusuna yazabilirsin. Her satırda tek metin kullan. Alanları noktalı virgülle de ayırabilirsin.
+
+```text
+Başlık: Işığın izinde
+Açıklama: Kapadokya’da gün doğumundan son ışığa kadar birlikte çekim yapıyoruz.
+Düğme: Galeriyi gez
+SEO başlığı: Kapadokya’da çift fotoğrafları
+SEO açıklaması: Vadi yürüyüşü ve gün doğumu çekimlerinin ayrıntılarını incele.
+Fiyat ekleme, sık sorulan sorular ekle
+```
+
+“Galeriyi gez” yalnızca düğme yazısını değiştirir. Düğme hedefini ayrıca kontrol et. “Fiyat ekleme” mevcut fiyat bölümünü silmez. “Kapağı koru” yazarsan açık sayfanın kapak metinleri korunur.
+
+Etiketli metinler yerelde uygulanır. Çeviri için başlık, açıklama ve düğmeyi kendi çevirinle doldurduysan model çağrılmaz. Yalnız başlığı verdiysen diğer iki alan çevrilir. SEO işlemi mevcut sayfanın kapak metnini bağlam olarak kullanır. Uzak hizmette gönderilecek metni onay ekranında incele.
