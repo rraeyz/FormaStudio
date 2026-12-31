@@ -231,3 +231,5 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] 24 sektörün ana sayfa seçkisini, ek bölümünü ve farklı varsayılan kapaklarını doğrula.
 - [x] 72 hazır tasarımda ortak bölüm düzenini ve örnek görselleri güncelle.
 - [ ] Seçkide kaynak verilerini takip etmek isteyenler için mevcut bağlı koleksiyon desteğini fiyat ve takvim alanlarına genişlet.
+
+- [x] 24 sektörün sihirbaz ve katalog kapaklarını birbirinden ayır, tekrarları otomatik testle denetle.

@@ -786,3 +786,9 @@ Son derlemede `node --test test.mjs tests/*.mjs` ile 513 test geçti.
 `model.js` içinde `generate` seçki ve isteğe bağlı ikinci bölüm üretir. `directProject` yeni projelerde `editorial:1` değerini ayarlar. `verifyProject` bu değeri yalnızca sayısal 1 için korur. Eski projelere örnek içerik eklenmez. `experience.js` bölüm düzenlerini, `engine.js` yayın ve önizlemeyi, `editor.js` sihirbaz ve iletişim başlığını, `art.js`, `presets.js` ve `photos.js` yerel görselleri sağlar. Kapakları değişen üç örneğin tanıtım görselleri home dizininde yenilendi.
 
 Node.js testleri ve Chromium kontrolleri TEST_REPORT.md içinde. `node build.mjs`, `node avif/build.mjs`, `python3 avif/package.py` ve `python3 -m zipfile -t indir/FormaStudio-AVIF.zip` çalıştırıldı. Yeni görseller temsili ve bazı şablonlarda ortaktır. Sihirbaz seçkisi bağımsız bir kopyadır. Sonraki adım, kaynağa bağlı seçki seçeneğini satış ve stok kaydı çoğaltmadan eklemek ve değişen fiyatın her iki yerde göründüğünü doğrulamak.
+
+## Sektör kapakları ve mobil gezinme
+
+Önceki 96 başlangıçta 51 ayrı kapak vardı. photos.js ve model.js içinde 45 WebP ve Türkçe açıklamaları yeni proje üretimine bağlandı. Yeni katalog projelerinde menü eşiği tanımlandı. experience.js sade kartların düzenini değiştirir. home dizinindeki Avlu, Sahan ve Adım önizlemeleri yenilendi. Eski projelerin görsel verisi dönüştürülmez.
+
+tests/site.mjs içindeki tekrar denetimi sihirbaz ve katalogdaki varsayılan başlangıçları kapsar. Test komutları TEST_REPORT.md içinde. Yeni temsili görseller 490 piksel genişliğindedir. Sonraki adım geniş kapaklar için yüksek çözünürlüklü seçenekleri taşınabilir dosya boyutu ve çevrimdışı kullanım açısından değerlendirmek.

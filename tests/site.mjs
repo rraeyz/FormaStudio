@@ -1073,3 +1073,19 @@ test('Koyu kapakta kısa beyaz düğme rengi siyah yazı alır',()=>{
   const p=generate({sector:3,density:'modern'});
   assert.match(render(p),/#intro \.action\{background:#fff;color:#000;/);
 });
+
+test('Sihirbaz ve üç sektör seçeneği 96 ayrı kapak kullanır',()=>{
+  const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+'\n'+readFileSync('assistant.js','utf8')+'\n;({generate,briefs,assistantBase})',{URL,TextEncoder,Blob,atob,structuredClone});
+  const seen=new Set();
+  api.briefs.forEach((_,sector)=>{
+    const projects=[api.generate({sector,density:'modern'}),...[0,1,2].map(i=>api.assistantBase(sector,i))];
+    for(const project of projects){
+      const page=project.pages[0];
+      const key=page.image||project.art;
+      if(page.image)assert.ok(page.alt?.trim(),project.brand);
+      assert.ok(key&&!seen.has(key),project.brand);
+      seen.add(key);
+    }
+  });
+  assert.equal(seen.size,96);
+});

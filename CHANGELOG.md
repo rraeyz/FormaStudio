@@ -586,3 +586,8 @@ Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminl
 - 72 şablonun ve sihirbazın ortak bölüm tipografisi, iletişim alanı ve görsel yerleşimleri yenilendi. Şablon seçicisi, seçilen projenin kapak görselini gösteriyor.
 - 42 temsili WebP ve iki takvim çizimi eklendi. Kullanıcının kapak fotoğrafı önceliğini koruyor.
 - Kısa CSS renk kodları için parlaklık hesabı düzeltildi. Koyu afişlerde beyaz zeminli eylem düğmesindeki yazı yeniden okunabiliyor.
+
+## Sektör kapakları ve mobil gezinme
+
+- 45 yeni WebP ile 24 sektördeki 96 başlangıca farklı kapaklar atandı. Örnek görsellerin Türkçe alternatif metinleri eklendi.
+- Hazır tasarımlar küçük ekranda açılır menüyle başlıyor. Program, hikâye, kurs, yazı, zaman çizelgesi ve menü bölümlerinde sade kartların çizgileri, görsel boyutları ve yazı düzeni yenilendi.

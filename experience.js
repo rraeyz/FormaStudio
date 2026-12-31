@@ -1502,6 +1502,21 @@ body .module:not(.free)>.rows>.plain p{font:400 clamp(16px,1.2vw,20px)/1.58 syst
 body .module:not(.free)>.rows>.plain small{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.09em}
 body .module .plain small:empty,body #contact p:empty{display:none}
 body .module:is(.features,.portfolio):not(.free)>.rows>.plain>img{border-radius:0;aspect-ratio:${literary?'4/5':'3/2'}}
+body .module:is(.menu,.schedule,.articles,.story,.timeline,.courses):not(.free)>.rows>article.plain{border:0;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding:clamp(18px,2vw,36px) 0 0;background:transparent;box-shadow:none;border-radius:0}
+body .module.story:not(.free)>.rows>article.plain:has(img){border:0;padding:0;gap:6%}
+body .module.story:not(.free)>.rows>article.plain img{border-radius:0;aspect-ratio:3/2;object-fit:cover}
+body .module.story:not(.free)>.rows>article.plain h3{font-size:clamp(26px,3.2vw,62px);max-width:21ch}
+body .module:is(.menu,.schedule,.courses):not(.free)>.rows>article.plain h3{font-size:clamp(21px,1.8vw,38px)}
+body .module.schedule:not(.free)>.rows>article.plain strong{font-variant-numeric:tabular-nums}
+body #content .module.timeline:not(.free)>.rows{border-inline-start-width:1px}
+body #content .module.timeline:not(.free)>.rows>article.plain{border:0;padding:0}
+body #content .module.timeline:not(.free)>.rows>article.plain::before{top:.35em;width:10px;height:10px;inset-inline-start:-31.5px}
+@media(min-width:960px){
+ body .module.story.auto>.rows>article.plain img{width:51%}
+ body .module.story.auto>.rows>article.plain>div{flex:1}
+ body .module.story.auto>.rows>article.plain:not(:has(img)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:5%}
+ body .module.story.auto>.rows>article.plain:not(:has(img))>div{grid-column:2}
+}
 body .module+.module{border-top:1px solid color-mix(in srgb,currentColor 21%,transparent)}
 body #contact{gap:28px;padding-block:clamp(48px,7vw,128px)}
 body #contact h2{font-size:clamp(34px,${compact?4:5.3}vw,96px);max-width:16ch}

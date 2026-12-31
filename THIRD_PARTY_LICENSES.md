@@ -164,4 +164,4 @@ GitHub üzerindeki anthropics/skills frontend-design (Apache-2.0), pbakaus/impec
 
 ## Sektör örnekleri
 
-`photos.js` içinde `photoSets.editorial` grubundaki 42 WebP bu sürümün temsili örnekleri olarak üretildi. Dış stok servisi veya indirme bağlantısı kullanılmadı. Bu görüntüler belirli bir işletme, hizmet, mülk ya da ürün hakkında kanıt olarak kullanılmamalıdır. `art.js` içindeki çalışma takvimleri yerel SVG çizimleridir. Önceden eklenen görsellerin kaynak kayıtları bu grubun dışındadır.
+`photos.js` içinde `photoSets.editorial` grubundaki 87 WebP (42 mevcut görsel ve 45 yeni kapak) bu sürümün temsili örnekleri olarak üretildi. Dış stok servisi veya indirme bağlantısı kullanılmadı. Bu görüntüler belirli bir işletme, hizmet, mülk ya da ürün hakkında kanıt olarak kullanılmamalıdır. `art.js` içindeki çalışma takvimleri yerel SVG çizimleridir. Önceden eklenen görsellerin kaynak kayıtları bu grubun dışındadır.

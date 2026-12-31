@@ -859,3 +859,8 @@ Form Fotoğraf, Ece Bal ve Lale Su çıktıları 320 ile 1920 piksel arasında F
 - Yerel Chromium ile `tests/catalog_layouts.py` 648, `tests/layouts.py` 792 yerleşim kontrolünde sıfır hata verdi. `tests/browser.py`, `tests/home.py`, `tests/catalog.py`, `tests/blank.py`, `tests/brief.py` ve `tests/generator.py` geliştirme sırasında geçti.
 - 24 çok sayfalı sihirbaz örneği ve 72 katalog ana sayfası Chromium'da 1440 ve 390 pikselde kaydedildi. Sihirbaz ana sayfalarında 320, 360, 390, 430, 768, 1024, 1280, 1440 ve 1920 pikselde yatay taşma görülmedi.
 - 96 örneğin masaüstü kapak düğmelerinde hesaplanmış yazı ve zemin renklerinin en düşük kontrast oranı 5,64:1 oldu. Bu ölçüm sayfanın diğer öğeleri, etkileşim durumları ve görsel üstü metinler için uygunluk beyanı değildir. Fiziksel cihaz denenmedi.
+
+## Sektör kapakları ve mobil gezinme
+
+- Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı. 516 test geçti. Yeni denetim 24 sihirbaz başlangıcını ve 72 hazır tasarımı karşılaştırıyor. Kapak kaynağı tekrarını ve görsellerde eksik alternatif metni denetliyor. Görsel benzerliği ölçmüyor.
+- Chromium ile `tests/generator.py` ve `tests/blank.py` geçti. Ayrı örnek ZIP içindeki 96 ana sayfa açıldı. Görseller çözüldü, sihirbaz sayfalarının ana eylem bağlantıları kontrol edildi.

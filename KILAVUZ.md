@@ -1052,3 +1052,7 @@ Fotoğrafçılık ve kişisel portföy örneklerinin kapaklarını **Tasarım �
 **Bağlantılı üç sayfa** ana sayfaya bir seçki ve sektörüne göre süreç, kısa öykü ya da sorular ekler. **Üç sayfa · kısa ana sayfa** seçkiyi tutup ek bölümü atlar. **Tek sayfa** içeriği aynı sayfada toplar. Ana sayfadaki seçki bağımsız düzenlenir. Katalogdaki değişiklikler otomatik yansımaz. Fiyat, açıklama ve tarihleri her iki yerde kontrol et. Mağaza seçkisi stok ve sipariş oluşturmaz.
 
 İletişim bölümünü seçip **İletişim başlığı** alanını düzenleyebilirsin. İletişim bilgilerini, örnek metinleri ve görselleri yayımlamadan önce doğrula. Önceki projelerin içeriği açılışta yeni örneklerle değiştirilmez.
+
+### Sektöre uygun kapak seçimi
+
+Her sektörde sihirbazın önerdiği başlangıç ve üç hazır tasarım farklı kapaklarla açılır. Bunları internet bağlantısı olmadan da görebilirsin. Örnek görseller temsilidir. Yayından önce kendi ürününün veya mekânının fotoğrafını yükle ve alternatif metni değiştir. Kapakların örnek sürümleri tek dosyayı küçük tutmak için sıkıştırıldı. Tam genişlikte kapaklar için mümkünse en az 1600 piksel genişliğinde bir fotoğraf seç.

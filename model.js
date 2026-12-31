@@ -748,18 +748,18 @@ const plans=[
 // Her satır sektörün ana görselini, özet bölümünü ve iletişim çağrısını eşler.
 const editorialPlans={
   'Etkinlik & organizasyon':['','Gecenin akışı','Katılım için yazın'],
-  'Restoran & kafe':['suma','Mutfaktan seçtiklerimiz','Masanızı ayırtın'],
+  'Restoran & kafe':['brunch','Mutfaktan seçtiklerimiz','Masanızı ayırtın'],
   'SaaS & girişim':['','Nasıl çalışır?','Ürünü konuşalım'],
   'Portföy & kişisel':['print','Seçili işler','Birlikte çalışalım'],
-  'Dergi & blog':['','Bu sayıda','Editöre yazın'],
+  'Dergi & blog':['planet','Bu sayıda','Editöre yazın'],
   'Kurumsal':['','Uzmanlık alanları','Projenizi anlatın'],
   'Eğitim':['','Öğrenme yolculuğu','Kayıt bilgileri'],
-  'E-ticaret vitrini':['torna','Atölyeden seçkiler','Sipariş soruları'],
+  'E-ticaret vitrini':['potter','Atölyeden seçkiler','Sipariş soruları'],
   'Konaklama':['courtyard','Odaları keşfedin','Tarihlerinizi paylaşın'],
   'Emlak':['lounge','Öne çıkan ilanlar','Görüşme planlayın'],
   'Kuaför & bakım':['hair','Salonda','Randevu için yazın'],
   'Spor & fitness':['sprint','Ders akışı','İlk dersiniz'],
-  'Bilim & kulüp':['atlas','Buluşma programı','Kulübe ulaşın'],
+  'Bilim & kulüp':['stargaze','Buluşma programı','Kulübe ulaşın'],
   'Mimarlık':['museum','Seçili yapılar','Stüdyoya ulaşın'],
   'Sanat & sergi':['gallery','Sergiden işler','Ziyaret bilgileri'],
   'Fotoğrafçılık':['portrait','Fotoğraf serileri','Çekim planlayalım'],
@@ -773,6 +773,51 @@ const editorialPlans={
   'Kreatif ajans':['boxes','Son projeler','Projenizi konuşalım']
 };
 const coverSubjects={
+  banquet:'Işıklarla çevrili bahçede uzun davet sofrası',
+  linen:'Zeytinliğe açılan taş odada uçuşan tül',
+  lodge:'Yıldızlı gecede ışıkları yanan dağ evi',
+  port:'Kıyı kasabasının limanında balıkçı tekneleri',
+  apartment:'Geniş pencereli salonda ahşap mobilyalar',
+  villa:'Deniz manzaralı taş evin havuzu',
+  office:'Gün batımında şehir manzaralı ofis',
+  concrete:'Ağaç gölgesinde beton saçak ve avlu',
+  passage:'Tarihî çarşının tuğla kemerli geçidi',
+  meze:'Şefin son dokunuşlarıyla üç meze tabağı',
+  spices:'Çarşıda baharat tezgâhı',
+  brunch:'Ağaçların altında kahvaltı sofrası',
+  potter:'Çömlekçi çarkında biçimlenen kil',
+  ivory:'Benekli açık renk sırlı fincanlar',
+  cobalt:'Kobalt mavisi seramik kâseler',
+  sculpture:'Kıvrımlı pişmiş toprak heykel',
+  planting:'Bahçede fide diken eller',
+  seedlings:'Laboratuvarda cam kaplarda yetişen filizler',
+  runners:'Gün batımında kıyıda koşan sporcular',
+  climb:'Kapalı salonda tırmanış yapan sporcu',
+  therapy:'Fizyoterapist eşliğinde direnç bandı egzersizi',
+  stylist:'Kısa saç kesiminden detay',
+  reception:'Kemerli pencereden gün ışığı alan klinik danışması',
+  wheel:'Klasik otomobilin deri direksiyonu ve göstergeleri',
+  frame:'Şantiyede betonarme katlar ve vinç',
+  mason:'Ustanın keskiyle işlediği taş',
+  highlands:'Dağların arasındaki yayla evleri',
+  luna:'Dağların üzerinde dolunay',
+  trails:'Yıldızlı gecede virajlarda ışık izleri',
+  stargaze:'Teleskopla gökyüzünü izleyen grup',
+  platform:'Yağmurlu gecede istasyonda yalnız bir figür',
+  puzzle:'Renkli basamaklardan oluşan bulmaca dünyası',
+  bars:'Yarı saydam renkli bloklardan sütun grafiği',
+  rings:'Karanlık tünelde ışık halkaları',
+  pigment:'Turuncu ve kırmızı boyanın katmanları',
+  cans:'Renkli soyut desenlerle kaplanmış kutular',
+  planet:'Lacivert gökyüzünde halkalı gezegen illüstrasyonu',
+  counsel:'Ahşap çalışma masasında dosya ve pirinç lamba',
+  typeblocks:'Geometrik desenli ahşap baskı kalıpları',
+  recycle:'Geri dönüşüm bandında renkli plastik parçaları',
+  pylons:'Sis içinde köprünün beton ayakları',
+  landscape:'Taş patika çevresinde süs otları',
+  students:'Kafede sohbet eden dil öğrencileri',
+  surf:'Kayalık kıyıya vuran turkuaz dalgalar',
+  wetland:'Gün batımında sulak alan üzerinde uçan flamingolar',
   room:'Bahçeye açılan taş oda',loft:'Ahşap kirişli çatı odası',patio:'Ağaçların arasındaki bahçe katı',terrace:'Şehir manzaralı teras',
   house:'Taş cepheli konut',shelves:'İki katlı kitaplık',flats:'Bahçeli apartmanlar',arcade:'Sütunlu çarşı geçidi',
   market:'Sabah pazarında tezgâhlar',waves:'Kayalık kıyıda dalgalar',ferry:'Gün batımında vapur',plan:'Çizim masasında mimari maket',
@@ -795,7 +840,8 @@ function setExampleImage(item,subject){
 function illustrateRows(block,subjects){
   subjects?.forEach((name,i)=>{if(block.rows[i])setExampleImage(block.rows[i],name);});
 }
-function directProject(p,subject){
+function directProject(p,subject,catalog=true){
+  if(catalog)p.menuLimit??=760;
   p.editorial=1;
   const q=p.pages[0];
   const contact=q.blocks.find(b=>b.kind==='contact');
@@ -904,7 +950,7 @@ function generate({density,aesthetic,extended=true,samples='auto',cover='',alt='
     home.next=true;
     p.pages.push(detail,info);
   }else home.blocks.splice(2,0,extra);
-  return directProject(p,photos?editorialPlans[p.sector][0]:'');
+  return directProject(p,photos?editorialPlans[p.sector][0]:'',false);
 }
 
 sectors.push('portfolio','portfolio','features','schedule','schedule','portfolio','portfolio');
@@ -1687,7 +1733,7 @@ function stayProject(key){
     ],'pair'),contact];
   }else if(key==='summit'){
     Object.assign(project,{brand:'Kuzey',layout:'Sinema',shell:'tech',font:'sans',color:'#d8edb5'});
-    Object.assign(page,{image:photoSets.atlas[0],alt:'Gece göğünün altında gözlemevi kubbesi',mobileFocus:'70% center',
+    Object.assign(page,{mobileFocus:'center',
       title:'Göğe yakın bir gece',tag:'Erzurum  /  Gözlem kampı',description:'Akşam teleskop başında, gece dağ evinde. Kendi ekipmanını getirebilir ya da ortak teleskobu kullanabilirsin.',cta:'Programı gör'});
     page.blocks=[intro,section('schedule','Kamp akışı',[
       ['16.00','Dağ evine giriş','İki kişilik odalara yerleşme ve sıcak çay.'],
@@ -1701,7 +1747,7 @@ function stayProject(key){
   project.footer=starterFooter(project.shell);
   if(key==='courtyard')illustrateRows(page.blocks[1],['room','loft']);
   if(key==='coast')illustrateRows(page.blocks[2],['patio','terrace']);
-  return directProject(project,({courtyard:'courtyard',coast:'boat'})[key]);
+  return directProject(project,({courtyard:'linen',coast:'port',summit:'lodge'})[key]);
 }
 
 const clinicStarters={dental:'Ardıç · Diş kliniği',vision:'Odak · Göz merkezi',motion:'Adım · Fizyoterapi'};
@@ -1745,7 +1791,7 @@ function clinicProject(key){
     ]),contact];
   }
   project.footer=starterFooter(project.shell);
-  return directProject(project,({dental:'clinic',vision:'eye',motion:'reformer'})[key]);
+  return directProject(project,({dental:'reception',vision:'eye',motion:'therapy'})[key]);
 }
 
 const diningStarters={ember:'Köz · Ocakbaşı',garden:'Filiz · Kahvaltı',tasting:'Sahan · Tadım menüsü'};
@@ -1780,7 +1826,7 @@ function diningProject(key){
     ]),contact];
   }else{
     Object.assign(p,{brand:'Sahan',layout:'Stüdyo',shell:'print',font:'serif',color:'#eedbc6',start:17,end:23,capacity:10,duration:120});
-    Object.assign(q,{title:'Antakya’dan üç tabak',tag:'Tadım sofrası  /  980 ₺ kişi başı',description:'On kişilik tek masa etrafında, her akşam üç oturum. Menüye eşlik eden içecekler ayrıca ücretlendirilir.',cta:'Tadım sırası',image:photoSets.suma[0],alt:'Antakya mezeleri ve sıcak ekmek'});
+    Object.assign(q,{title:'Antakya’dan üç tabak',tag:'Tadım sofrası  /  980 ₺ kişi başı',description:'On kişilik tek masa etrafında, her akşam üç oturum. Menüye eşlik eden içecekler ayrıca ücretlendirilir.',cta:'Tadım sırası'});
     const course=section('story','Tadım sırası',[
       ['01','Biber ve nar','Muhammara, taze ceviz ve nar ekşisi.'],
       ['02','Dağ otları','Taze zahter, kırma zeytin ve limon.'],
@@ -1792,7 +1838,7 @@ function diningProject(key){
     ]),contact];
   }
   p.footer=starterFooter(p.shell);
-  return directProject(p);
+  return directProject(p,key==='tasting'?'meze':'');
 }
 
 // Katalog tanımları yalnızca içerik taşır. Her seçimde yeni, bağımsız bir proje üretilir.
@@ -2062,8 +2108,7 @@ function industryProject(sector,index){
       p.orders=true;
       p.effects={search:rows.length>1,categories:rows.length>1,favorites:true};
       const cover=rows.length===1?rows[0]:0;
-      q.image=photoSets.torna[cover];
-      q.alt=cover?products.rows[cover-1].title:'Toprak vazo ve iki seramik kâse';
+      if(cover)Object.assign(q,{image:photoSets.torna[cover],alt:products.rows[cover-1].title});
       return {kind,title,placement,rows:rows.map(id=>{
         const item=products.rows[id-1];
         return {...item,sku:'SRM-'+id,stock:'12',image:photoSets.torna[id],alt:item.title};
@@ -2083,13 +2128,13 @@ function industryProject(sector,index){
   };
   illustrateRows(q.blocks[1],galleries[sector]?.[index]);
   const covers={
-    'Etkinlik & organizasyon':['screen','','courtyard'],'Dergi & blog':['','atlas',''],
-    'Kurumsal':['boxes','plan','garden'],'Eğitim':['wood','shelves'],'Kuaför & bakım':['hair','barber','samples'],
-    'Spor & fitness':['sprint','reformer','trail'],'Bilim & kulüp':['','trail','garden'],
-    'Sanat & sergi':['gallery','torna','synth'],'Hukuk bürosu':['library','','print'],
-    'Otomotiv':['','polish','coupe'],'İnşaat':['site','wood','plan'],'Turizm & seyahat':['trail','boat','suma'],
-    'Dernek & topluluk':['garden','shelves','boat'],'Mimarlık':['museum','flats','arcade'],'Emlak':['lounge','boat','plan'],
-    'Kreatif ajans':['boxes','synth','print']
+    'Etkinlik & organizasyon':['screen','','banquet'],'Dergi & blog':['','trails',''],
+    'Kurumsal':['recycle','plan','landscape'],'Eğitim':['wood','students','bars'],'Kuaför & bakım':['stylist','barber','samples'],
+    'E-ticaret vitrini':['ivory','cobalt'],'Spor & fitness':['runners','reformer','climb'],'Bilim & kulüp':['luna','wetland','seedlings'],
+    'Sanat & sergi':['pigment','sculpture','rings'],'Hukuk bürosu':['counsel','','typeblocks'],
+    'Otomotiv':['','polish','wheel'],'İnşaat':['frame','mason','pylons'],'Turizm & seyahat':['highlands','boat','spices'],
+    'Dernek & topluluk':['planting','shelves','surf'],'Mimarlık':['concrete','flats','arcade'],'Emlak':['apartment','villa','office'],
+    'Oyun stüdyosu':['','platform','puzzle'],'Kreatif ajans':['cans','synth','passage']
   };
   return verifyProject(directProject(p,covers[sector]?.[index]));
 }
