@@ -1244,6 +1244,7 @@ async function start(){
   const hash=window.location?.hash;
   if(!hash)return;
   const starters={negative:photoProject,still:photoProject,kitchen:photoProject,torna:photoProject,
+    travelogue:()=>industryProject('Portföy & kişisel',2),
     printbook:()=>industryProject('Portföy & kişisel',0),fieldwork:()=>industryProject('Portföy & kişisel',1),
     courtyard:stayProject,motion:clinicProject,vision:clinicProject,tasting:diningProject};
   const key=hash.startsWith('#sablon=')?hash.slice(8):'';

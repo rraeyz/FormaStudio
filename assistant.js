@@ -55,7 +55,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   const p=structuredClone(source),q=p.pages[index];
   const changes=[];
   if(!editing&&plan.wedding&&p.sector==='Fotoğrafçılık'){
-    const k=['dark','index','print'].indexOf(p.shell);
+    const k=['negative','still','kitchen'].indexOf(p.composition);
     const copy=[
       ['Bir günün ışığı.','Hazırlık telaşından son dansa, günün akışını bozmadan fotoğraflıyorum.'],
       ['İki kişilik bir hikâye','Bir kıyı yürüyüşü, ilk bakış ve nikâhtan hemen önce alınan derin bir nefes.'],

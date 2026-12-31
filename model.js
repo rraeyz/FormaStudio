@@ -1222,7 +1222,7 @@ function photographyStarter(key){
       row(['23.15','Yıldız izi','Deklanşörü açık bıraktım. Vadinin içinden geçen tek bir aracın ışığı yolu yeniden çizdi.'])
     ],'pair'),section('portfolio','Gündüz işleri',[clay[1],table[0]],'pair'),contact];
   }else if(key==='still'){
-    Object.assign(project,{brand:'Form Fotoğraf',layout:'Katalog',shell:'index',font:'sans',color:'#253d32'});
+    Object.assign(project,{brand:'Form Fotoğraf',layout:'Katalog',shell:'auto',font:'sans',color:'#ffd298'});
     Object.assign(page,{tag:'Ürün fotoğrafı  /  İzmir',title:'Nesne etütleri',description:'Bağımsız tasarımcılar için katalog çekimleri. Dokuyu gösteren yan ışık, yalın fon ve tutarlı ölçek.',cta:'Kataloğu incele',image:photoSets.torna[0],alt:'Zeytin dalı, toprak vazo ve seramik kâseler'});
     page.blocks=[intro,section('portfolio','Seramik serisi',clay,'trio'),section('faq','Çekim süreci',[
       row(['01','Nasıl teklif alırım?','Ürün sayısını, malzemeleri ve fotoğrafları kullanacağın mecraları yaz. Birlikte çekim listesi çıkaralım.']),
@@ -1844,13 +1844,13 @@ const industryCatalog=(()=>{
         story('Örnek rapor','Aylık özet','Bir sayfada kampanya','Harcama, erişim ve ekibin yorumunu tek belgede birleştirin.'))
     ],
     'Portföy & kişisel':[
-      design('Ece Bal','İllüstratör','Tuval','index','sans','#f65326','coast','Güneş defteri','Kıyı kasabalarında tuttuğum eskiz defterlerinden baskılar.','Baskılara göz at',
+      design('Ece Bal','İllüstratör','Tuval','auto','sans','#f65326','coast','Güneş defteri','Kıyı kasabalarında tuttuğum eskiz defterlerinden baskılar.','Baskılara göz at',
         gallery('İki renk',[['Linol','İskele','Akşamın son vapuru.','sun'],['Serigrafi','Bahçe','Portakal ağaçları arasında.','citrus']]),
         faq('Baskılar','Nasıl sipariş verebilirim?','Eser adı ve istediğiniz ölçüyle bana yazın.')),
       design('Can Ural','Ürün tasarımcısı','Afiş','tech','mono','#a6ffd4','routes','Karmaşayı çiziyorum','Lojistik ekipleri için kullanılabilir araçlar tasarlıyorum.','Deneyime git',
         section('schedule','Deneyim',[['2024–','Depo yazılımı','El terminali arayüzleri.'],['2021–23','Rota planlama','Sürücü araştırmaları.']]),
         story('Vaka çalışması','Saha','Eldivenle kullanım','Depoda dokunma hedeflerini büyütüp işlemleri tek ele taşıdık.')),
-      design('Lale Su','Bağımsız yazar','Dergi','print','serif','#633553','terrace','Yol kenarı notları','Gittiğim kentleri pazarlarından ve istasyonlarından okuyorum.','Yazıları oku',
+      design('Lale Su','Bağımsız yazar','Dergi','print','serif','#48213b','railway','Yol kenarı notları','Gittiğim kentleri pazarlarından ve istasyonlarından okuyorum.','Yazıları oku',
         section('articles','Gezi yazıları',[['Kars','Doğuya açılan peron','Karın ilk sesi trenin camında duyuluyor.'],['Tire','Salı sabahı','Önce ot satıcıları geliyor meydana.']],'stack'),
         cards('Çalışmalarım',[['Yayın','Deneme','Kent ve gündelik yaşam.'],['Atölye','Gezi yazısı','Yürüyerek yazma çalışmaları.']]))
     ]

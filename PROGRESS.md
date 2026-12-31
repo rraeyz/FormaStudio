@@ -760,3 +760,7 @@ Sonraki adım son main koşusunun dört işini kontrol etmek. Gerçek sağlayıc
 index.html ile home/ tanıtım sayfasını, studio.html geliştirme editörünü içerir. team.mjs ve accounts/ui.js giriş ve eski e-posta bağlantılarını yönlendirir. model.js, art.js, engine.js, experience.js, typefaces.js, export.js ve service.js kompozisyonları ve çevrimdışı yazıları taşır. editor.js ve layers.js üzerinden aynı bölümdeki uygun kartlar doğrudan sıralanır. Yerleşim kilitleri ve gruplar korunur.
 
 Doğrulama için node build.mjs, node --test test.mjs tests/*.mjs, python tests/home.py, python tests/card_order.py ve python tests/catalog_layouts.py çalıştır. Tarayıcı sonuçları TEST_REPORT.md içinde. AVIF paketi için node avif/build.mjs ve python avif/package.py kullan. Sonraki adım mimarlık ve otel şablonlarının masaüstü ve mobil ekranlarını karşılaştırıp görsel odak ve içerik sırasını iyileştirmek. Gerçek sağlayıcı ve fiziksel telefon doğrulaması ayrıca bekliyor.
+
+## İkinci kapak incelemesi
+
+experience.js, model.js, art.js ve presets.js içindeki üç tasarım güncellendi. Lale Su için ana sayfa bağlantısı tests/home.py ile doğrulandı. Düğün tarifinde görsel seçimi artık menü biçimi yerine kompozisyona bağlı. Sonraki adım tüm sektörlerde tasarım üretimini sektörle eşleştirmek.

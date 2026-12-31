@@ -35,5 +35,9 @@ with sync_playwright() as pw,site_root() as origin:
         page.goto(origin+"index.html")
         page.locator(f'a[href$="#{target}"]').first.click()
         expect(page.locator("#modal")).to_contain_text(title)
+    page.goto(origin+"index.html")
+    page.locator('a[href$="#sablon=travelogue"]').click()
+    expect(page.locator("#modal")).to_contain_text("Lale Su")
+    expect(page.frame_locator(".starter-preview").locator("[data-landscape=railway]")).to_be_visible()
     assert not errors,errors
     browser.close()

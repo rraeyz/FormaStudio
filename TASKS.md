@@ -485,3 +485,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Kişisel portföy ve fotoğrafçılıkta üçer kompozisyon.
 - [x] Gruplanmamış kartların aynı bölüm içinde sürüklenmesi.
 - [ ] Diğer sektörlerin görsel incelemesini yeni örneklerle sürdür. Fiziksel telefonlarda dokunma hareketlerini dene.
+
+- [x] Ürün kataloğu, baskı portföyü ve gezi yazılarının masaüstü ile mobil kapaklarını yenile.

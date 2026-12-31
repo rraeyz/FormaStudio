@@ -1229,32 +1229,32 @@ body.negative #intro{justify-content:flex-start;min-height:80svh;padding:130px 6
 .negative .visual:after{background:linear-gradient(0deg,#080b11 2%,#080b1188 65%,transparent)}
 }`,
   still:`
-body.still{--r:0;background:#f4f2ed;color:#26261e}
-.still.shell-index header{padding:32px 8%;background:transparent}
-.still header>a{font-size:clamp(24px,2.35vw,52px);font-weight:610;letter-spacing:-.076em;line-height:1.04}
-.still header>a:before{display:none}
-.still nav{font-size:14px;counter-reset:work}
-.still nav a{display:flex;gap:14px;align-items:baseline}
-.still nav a:before{counter-increment:work;content:counter(work,decimal-leading-zero);font-size:10px;font-variant-numeric:tabular-nums}
-.still nav a:last-child{padding:0;border:0}
-body.still #intro{display:flex;flex-direction:column;gap:24px;padding:32px 4% 6%;align-items:stretch}
-.still #intro .visual{position:relative;inset:auto;width:100%;height:clamp(340px,35vw,780px)}
-.still .visual>*{position:absolute}
-.still #intro .copy{width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 5%;align-items:start}
-.still .copy small{grid-column:1/-1;font-size:11px}
-.still #intro h1{font-size:clamp(55px,6.5vw,160px);line-height:1.02;font-weight:510;letter-spacing:-.065em;grid-row:2/4;margin:0}
-.still .copy p{font-size:clamp(15px,1.18vw,22px)}
-.still #intro .action{justify-self:start;border-radius:0;padding:11px 0;background:none;color:inherit;border-bottom:1px solid;margin:0}
-.still .module{border-top:1px solid #26261e50;padding:5% 4%}
-.still h2{font-weight:490}
+body.still{background:#221b17;color:#fff5e6;--r:0}
+.still.shell-auto header{background:#211814;padding:20px 5%;border-bottom:1px solid #ffffff38}
+.still header>a{font-size:clamp(22px,2.1vw,44px);font-weight:530;letter-spacing:-.068em}
+.still header>a:not(:has(img)):before{content:"";display:inline-block;width:.72em;height:.72em;vertical-align:-.03em;border:2px solid;border-radius:50%;margin-right:.38em;box-shadow:inset .22em 0 var(--a)}
+.still nav a:last-child{padding:0;border:0;border-bottom:1px solid;border-radius:0}
+body.still #intro{display:flex;align-items:center;justify-content:flex-end;padding:7% 6%;min-height:clamp(560px,80svh,1040px);background:#201712;color:#fff8ee}
+.still #intro .visual{position:absolute;inset:0;width:100%;height:100%}
+.still #intro .visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 18%,#1d100951 42%,#1d1009af 55%,#1d1009e3)}
+.still #intro .copy{width:44%;text-align:left}
+.still .copy small{font-size:clamp(11px,1vw,16px);letter-spacing:.19em;font-weight:520}
+.still #intro h1{font-size:clamp(58px,8.2vw,165px);font-weight:460;letter-spacing:-.067em;line-height:1.02;margin:.28em 0}
+.still .copy p{font-size:clamp(16px,1.25vw,24px);max-width:38ch;opacity:1}
+.still #intro .action{display:inline-flex;align-items:center;gap:24px;padding:17px 23px;font-weight:540;border-radius:3px}
+.still .module{padding:6% 5%;border-bottom:1px solid #fff3}
+.still .portfolio{background:#f5eadd;color:#291b12}
+.still h2{font-weight:470;font-size:clamp(36px,5vw,86px)}
 .still .portfolio .rows img{aspect-ratio:4/5}
-.still .portfolio h3{font-weight:520}
-@media(max-width:900px){
-.still.shell-index header{padding:22px 5%}
-body.still #intro{flex-direction:column;padding:0 5% 34px}
-.still #intro .copy{display:flex;flex-direction:column;align-items:start}
-.still #intro h1{font-size:12vw}
-.still #intro .visual{height:82vw;max-height:56svh}
+.still .portfolio h3{font-weight:540}
+@media(max-width:800px){
+body.still #intro{min-height:0;flex-direction:column;gap:0;padding:0}
+.still #intro .visual{position:relative;height:min(90vw,54svh)}
+.still #intro .visual:after{background:linear-gradient(transparent 60%,#201712)}
+.still #intro .copy{width:100%;padding:0 6% 40px;position:relative;margin-top:-28px}
+.still #intro h1{font-size:clamp(44px,12vw,80px);margin:.3em 0}
+.still .copy p{max-width:44ch}
+.still #intro .action{margin-top:20px}
 }`,
   kitchen:`
 body.kitchen{background:#f9f2de;color:#832609;--r:0}
@@ -1280,25 +1280,30 @@ body.kitchen #intro{flex-direction:column}
 
 const portfolioCSS={
   printbook:`
-body.printbook{background:#fff6df;color:#112c49;--r:0}
-.printbook header>a:before{display:none}
-.printbook header>a{font-weight:760;font-size:clamp(26px,3.3vw,66px);letter-spacing:-.075em}
-.printbook.shell-index main{border-color:#112c4936}
-.printbook nav a:last-child{border:0;padding:0}
-body.printbook #intro{display:flex;flex-direction:column;padding:5% 6%;text-align:left;gap:3vw;align-items:stretch}
-.printbook #intro .visual{position:relative;inset:auto;width:94%;height:clamp(340px,36vw,720px);overflow:hidden;border-radius:0;margin:0 auto;box-shadow:0 0 0 12px #fffdf4,0 12px 28px #37231738;transform:rotate(-2deg)}
-.printbook #intro .copy{width:100%;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px 6%;align-items:center}
-.printbook .copy small{grid-column:1/-1}
-.printbook #intro h1{font-weight:660;grid-row:2/4;font-size:7.4vw;margin:0}
-.printbook #intro .copy p{margin:0}
-.printbook #intro .action{border-radius:0;margin:0;justify-self:start}
+body.printbook{background:#123c98;color:#fff1bf;--r:0}
+.printbook.shell-auto header{padding:20px 5%;margin:0 1%;border-bottom:1px solid #fff1bf61}
+.printbook header>a{display:flex;align-items:center;font-size:clamp(28px,2.7vw,52px);font-weight:780;letter-spacing:-.07em}
+.printbook header>a:not(:has(img)):before{content:"";width:1.12em;height:1.12em;margin-right:.3em;background:repeating-conic-gradient(currentColor 0 11.25deg,transparent 11.25deg 22.5deg),radial-gradient(currentColor 44%,transparent 45%);border-radius:50%}
+.printbook nav a:last-child{border:2px solid;padding:9px 20px}
+body.printbook #intro{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:4%;text-align:left;min-height:clamp(540px,52vw,1050px);padding:6%}
+.printbook #intro .visual{position:relative;inset:auto;margin:0 1% 0 0;width:50%;height:auto;aspect-ratio:1.08;border-radius:0;overflow:hidden;transform:rotate(4deg);border:clamp(8px,1.1vw,22px) solid #fff1bf;box-shadow:1.2vw 1.3vw 0 #09286f}
+.printbook #intro .visual>*{position:absolute;inset:0}
+.printbook #intro .copy{width:45%}
+.printbook #intro h1{font-weight:770;letter-spacing:-.061em;line-height:.99;font-size:clamp(60px,9vw,190px);margin:.26em 0}
+.printbook .copy small{font-weight:580;letter-spacing:.21em}
+.printbook .copy p{font-size:clamp(17px,1.42vw,25px);margin:0;max-width:32ch;opacity:1}
+.printbook #intro .action{display:inline-flex;align-items:center;gap:18px;border-radius:40px;padding:17px 24px;background:#fff1bf;color:#102d77;font-weight:650}
+.printbook .portfolio{background:#fff1bf;color:#102d77}
 .printbook .portfolio .rows{gap:clamp(24px,4vw,72px)}
-.printbook .portfolio img{aspect-ratio:1}
-@media(max-width:900px){
-body.printbook #intro{gap:40px;padding:28px 6% 50px}
-.printbook #intro .visual{height:72vw}
-.printbook #intro .copy{display:flex;flex-direction:column;align-items:start;gap:16px}
-.printbook #intro h1{font-size:12vw}
+.printbook .portfolio .fallback{aspect-ratio:1.25}
+.printbook .module h2{font-size:clamp(40px,5vw,92px);letter-spacing:-.065em}
+@media(max-width:800px){
+body.printbook #intro{padding:9% 6% 12%;flex-direction:column;align-items:start;gap:36px}
+.printbook #intro .visual{width:92%;margin:auto;aspect-ratio:1.42}
+.printbook #intro .copy{width:100%}
+.printbook #intro h1{font-size:clamp(52px,14vw,98px)}
+.printbook .copy p{max-width:40ch}
+.printbook #intro .action{margin-top:22px}
 }`,
   fieldwork:`
 .fieldwork header>a:before{display:none}
@@ -1319,22 +1324,30 @@ body.fieldwork #intro{display:flex;flex-direction:column-reverse;gap:32px;paddin
 .fieldwork #intro h1{font-size:12vw}
 }`,
   travelogue:`
-body.travelogue{background:#f9f5ea;color:#361d31;--r:0}
-.travelogue.shell-print header{border:0;border-bottom:1px solid;justify-content:space-between;margin:0 5%;padding:18px 0}
-.travelogue.shell-print header>a{font-weight:480;font-size:clamp(32px,3.3vw,66px)}
+body.travelogue{background:#ffdcab;color:#341b32;--r:0}
+.travelogue.shell-print header{border:0;border-bottom:1px solid #3b1c343d;justify-content:space-between;margin:0 5%;padding:16px 0}
+.travelogue.shell-print header>a{font-weight:540;font-size:clamp(32px,3.1vw,62px);font-style:italic;letter-spacing:-.07em}
 .travelogue.shell-print nav{width:auto;border:0;padding:0}
-body.travelogue #intro{padding:4% 5% 6%;gap:6%;align-items:center;flex-direction:row-reverse;min-height:0}
-.travelogue #intro .visual{position:relative;inset:auto;width:46%;height:49vw;border-radius:0;overflow:hidden}
+.travelogue.shell-print nav a:last-child{border:1px solid;padding:8px 18px}
+body.travelogue #intro{padding:5% 6% 15%;min-height:52vw;align-items:flex-start;display:flex;gap:0}
+.travelogue #intro .visual{position:absolute;inset:0;width:100%;height:100%;border-radius:0;overflow:hidden}
 .travelogue #intro .copy{width:48%}
-.travelogue #intro h1{font-size:7.3vw;letter-spacing:-.06em;line-height:1.02;font-weight:390;margin:.3em 0}
-.travelogue .copy p{font:clamp(19px,1.65vw,28px)/1.5 Georgia,serif;max-width:32ch}
-.travelogue #intro .action{background:transparent;color:inherit;padding:0 0 8px;border-radius:0;border-bottom:1px solid}
-.travelogue .articles{border-block:1px solid;padding:5%}
-.travelogue .articles h2{font-weight:420}
-@media(max-width:760px){
-body.travelogue #intro{flex-direction:column;gap:28px;padding:22px 6% 42px}
-.travelogue #intro .visual{height:78vw;width:100%}
-.travelogue #intro .copy{width:100%}
-.travelogue #intro h1{font-size:12vw}
+@media(min-width:951px){
+.travelogue #intro .visual:not(:has([data-landscape=railway])):after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffdcab 0%,#ffdcabec 45%,transparent 78%)}
+}
+.travelogue #intro h1{font-size:7.7vw;letter-spacing:-.065em;line-height:.96;font-weight:420;margin:.23em 0}
+.travelogue .copy p{font:clamp(18px,1.57vw,30px)/1.42 Georgia,serif;max-width:32ch;opacity:1}
+.travelogue #intro .action{display:inline-flex;align-items:center;gap:20px;padding:15px 23px;border-radius:32px;margin-top:1.6vw}
+.travelogue .articles{background:#241c30;color:#ffdcab;padding:6%}
+.travelogue .articles h2{font-weight:420;font-style:italic}
+.travelogue .articles .rows{border-top:1px solid #ffdcab66;padding-top:24px}
+.travelogue .articles h3{font-weight:400;font-size:clamp(26px,2.6vw,50px)}
+@media(max-width:950px){
+body.travelogue #intro{flex-direction:column-reverse;gap:0;padding:0}
+.travelogue #intro .visual{position:relative;width:100%;height:68vw;margin-top:-8vw;mask-image:linear-gradient(transparent,#000 16%)}
+.travelogue #intro .copy{width:100%;padding:8% 6% 0}
+.travelogue #intro h1{font-size:clamp(48px,13vw,96px)}
+.travelogue #intro .action{margin-top:20px}
 }`
+
 };

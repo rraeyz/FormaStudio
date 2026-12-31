@@ -6,6 +6,44 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  if(kind==='railway'){
+    const pines=(x,y,count,base)=>repeat(count,i=>{
+      const h=base*(.36+random()*.75);
+      return '<path transform="translate('+(x+i*13)+' '+(y+random()*18)+') scale('+h/100+')" d="M-4 0V-15H-23L-10 -41H-18L-7 -65H-12L0 -100L13 -65H7L18 -41H10L23 -15H4V0Z"/>';
+    });
+    const train=repeat(5,i=>'<g transform="translate('+(730+i*117)+' 480)"><rect width="115" height="29" rx="5" fill="#8b3236"/><path fill="#f19757" d="M0 4H115V9H0Z"/>'+
+      repeat(8,j=>'<rect x="'+(6+13*j)+'" y="11" width="9" height="10" rx="1" fill="#ffe4a1"/>')+'</g>');
+    return `<svg data-landscape="railway" viewBox="0 0 1440 800" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="amber-sky" x2="0" y2="1"><stop stop-color="#ffdcab"/><stop offset=".55" stop-color="#fc9c60"/><stop offset="1" stop-color="#da6251"/></linearGradient>
+        <linearGradient id="valley" x2="0" y2="1"><stop stop-color="#fcad67"/><stop offset="1" stop-color="#984052"/></linearGradient>
+      </defs>
+      <rect width="1440" height="800" fill="url(#amber-sky)"/>
+      <circle cx="1090" cy="300" r="182" fill="#fff1bc"/>
+      <path fill="#fff2c5" opacity=".65" d="M747 179q65 -9 118 -6q40 -24 96 -5l146 9ZM1096 244l116 -8q34 -21 93 -10q51 -15 135 -9v27Z"/>
+      <path fill="#ec8050" d="M0 594L490 534L740 422L827 407L926 356L960 361L1040 329L1100 350L1190 306L1240 312L1440 213V800H0Z"/>
+      <path fill="#d15d48" d="M0 640L490 604L847 433L894 438L971 399L1070 421L1221 346L1281 350L1440 260V800H0Z"/>
+      <path fill="url(#valley)" d="M0 710L706 557L1170 463L1440 486V800H0Z"/>
+      <path fill="#faac62" d="M1030 549Q630 643 860 655T608 800H431Q1012 695 823 678T1030 549"/>
+      <path fill="#95394a" d="M1440 296Q1290 314 1184 416L1033 473L763 520L1440 517Z"/>
+      <g fill="#542640">${pines(1190,495,22,103)}${pines(682,542,12,65)}
+        <path d="M555 515H1440V722L1342 724V596${repeat(7,()=> 'a48 48 0 0 0 -96 0V810h-14V596')}V810H555Z" fill-rule="evenodd"/>
+        <path d="M558 509H1440V521H558Z"/>
+      </g>
+      ${train}
+      <g fill="#42223b">
+        <path d="M660 509L677 482H695V470H704V487H715V477H731V509Z"/>
+        <path d="M0 530Q220 664 415 572Q652 494 880 526Q651 559 565 650L330 800H0Z"/>
+        ${pines(385,600,23,99)}
+        <path d="M1440 418L1252 500L1110 648L956 719L829 800H1440Z"/>
+        ${pines(1216,554,19,166)}
+        <path d="M882 248q30 -9 48 5q7 -24 52 -38q-33 16 -48 51q-19 -18 -52 -18M964 287q18 -8 31 0q11 -16 35 -19q-18 9 -32 28q-19 -11 -34 -9"/>
+      </g>
+      <g fill="#241c30">${pines(0,782,41,190)}${pines(1020,808,34,224)}
+        <path d="M0 610L298 684L594 800H0ZM1440 516L1182 717L894 800H1440Z"/>
+      </g>
+    </svg>`;
+  }
   // Kıyı baskısı
   if(kind==='coast')return wrap(`
     <rect width="900" height="700" fill="#ffedc6"/>

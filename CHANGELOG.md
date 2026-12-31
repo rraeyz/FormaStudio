@@ -562,3 +562,7 @@ Hesaplı Studio’da yönetici tek bir sağlayıcı anahtarını çalışma alan
 - On gerçek şablonla açılış, telefon karşılaştırması, tarifle başlangıç ve bağımsız editör indirme.
 - Fotoğraf ve kişisel portföy için altı kompozisyon, özgün kıyı baskısı ve yerel değişken yazı tipleri.
 - Uygun kartlarda tuvalden doğrudan sıralama, iptal ve geri alma.
+
+## Fotoğraf ve portföy seçkisi
+
+Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminli baskı sunumu ve Lale Su için tren yolculuğu illüstrasyonu eklendi. Gezi yazıları ana sayfadan doğrudan açılır.
