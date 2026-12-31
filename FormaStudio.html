@@ -5150,7 +5150,7 @@ function siteEntries(project,posts,assets=new Map(),records){
         if(!html.includes(css))continue;
         const path='css/'+key+'.css';
         entries.set(path,css);
-        html=html.replace(css,'').replace('<style>','<link rel="stylesheet" href="'+path+'"><style>');
+        html=html.replace(css,'').replace('<style>','<link href="'+path+'" rel="stylesheet"><style>');
       }
     }else html=html.replace(/url\(data:font\/woff2;base64,([A-Za-z0-9+/]+=*)\)/g,(_,data)=>{
       if(!fontFiles.has(data)){

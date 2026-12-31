@@ -834,3 +834,5 @@ Linux üzerinde Chromium, AT-SPI ve Orca ile yapılan ilk klavye denemesinde eks
 ## Ana sayfa ve tuvalde kart sırası
 
 Chromium, Firefox ve WebKit üzerinde tests/home.py ve tests/card_order.py geçti. Dokuz ekran genişliği, şablon değişimi, dosya indirme, önizleme, proje açma, sürükleme, iptal, geri alma, yeniden yükleme ve bağımsız çıktı sınandı. Chromium üzerinde tests/photography.py, tests/catalog.py (Portföy & kişisel), tests/team_center.py, tests/accounts.py, tests/layers.py, tests/canvas.py, tests/recovery.py ve HTTP üzerinden tests/browser.py geçti. tests/catalog_layouts.py 648, tests/layouts.py 792 kontrolü geçti. Bulut tarayıcısı file:// gezinmesini engelledi. Fiziksel cihaz testi yapılmadı.
+
+Ana sayfa ile üç fotoğraf ve üç portföy örneğinde Chromium ve axe-core ile 390 ve 1440 pikselde yapılan 14 WCAG etiketli taramada otomatik ihlal bildirilmedi. Bu sonuç tam uygunluk beyanı değildir. Taşınabilir sürüm denetiminde ZIP üreten betik içindeki stil bağlantısı dış kaynak olarak algılandı. Bağlantı diğer kaynak paketiyle aynı sırada oluşturulduktan sonra tests/delivery.mjs ve tests/site.mjs içindeki 148 test geçti.
