@@ -807,3 +807,7 @@ Node 24 ile `node --test test.mjs tests/*.mjs` 506/506 geçti. Chromium, Firefox
 ### Asistana hazır metin verme
 
 Node 24 tam koşusu 508/508 geçti. Chromium, Firefox ve WebKit üzerinde tests/brief.py ve tests/providers.py geçti. Başlık, düğme, açıklama ve SEO başlığı geri alma, yineleme ve yeniden açma sonrasında kontrol edildi. Renk, logo ve bölüm listesi korundu. Benzetilmiş sağlayıcıyla tam çeviri verilince istek sayısı ve günlük pay değişmedi. Kısmi çeviride hazır başlık istek gövdesinde yoktu ve model yanıtı başlığın üzerine yazmadı.
+
+### Tarif kutusunda klavye odağı
+
+tests/brief.py Chromium, Firefox ve WebKit üzerinde geçti. 320 × 256 görünümde satır yüksekliği 1,5, harf aralığı 0,12 em, kelime aralığı 0,16 em ve paragraf alt boşluğu 2 em ile Tab sonrasında alanın en az yüzde 90’ı görünür kaldı. Pencerede yatay taşma yoktu. Çıkarılan AVIF paketinde aynı senaryo Chromium’da geçti. Bu sonuç fiziksel cihaz veya tam WCAG uygunluğu anlamına gelmez.

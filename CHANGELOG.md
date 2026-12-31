@@ -540,3 +540,7 @@ Asistan artık WhatsApp eklerken işletme telefonunu ve randevu adresini koruyor
 ### Asistanda hazır metinler
 
 Kapak ve SEO alanları ayrı yazılabiliyor. Yerel asistan bu metinlerdeki kelimeleri tasarım talimatı olarak yorumlamıyor. Sağlayıcıya yalnız eksik metinler için istek gönderiliyor. Tüm hedef alanlar hazırsa token bütçesine dokunulmuyor.
+
+### Kısa ekranlarda klavye odağı
+
+Asistanın tarif alanı klavyeyle odaklandığında görünür alana kayıyor.

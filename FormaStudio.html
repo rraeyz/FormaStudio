@@ -13861,6 +13861,9 @@ function briefDialog(editing){
     editing=v==='edit';setMode();
   });
   const request=el('textarea'),caption=el('label','Ne yapmak istiyorsun?');
+  request.addEventListener('focus',()=>{
+    if(request.matches(':focus-visible'))request.scrollIntoView({block:'nearest'});
+  });
   request.maxLength=1200;request.rows=5;caption.append(request);
   const sector=select('Çalışma alanı veya sektör','',{'':'Tariften bul',...Object.fromEntries(briefs.map(([v],i)=>[i,v]))},()=>{});
   const name=field('Ad soyad veya marka','',()=>{}),place=field('Şehir veya üst bilgi','',()=>{}),phone=field('WhatsApp numarası','',()=>{},'tel');

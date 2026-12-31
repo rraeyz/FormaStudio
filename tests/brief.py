@@ -106,5 +106,14 @@ with sync_playwright() as pw,site_root() as origin:
     expect(panel.get_by_label('WhatsApp (ülke koduyla)')).to_have_value('0555 111 22 33')
     expect(panel.get_by_label('Telefon',exact=True)).to_have_value('+90 212 000 00 00')
     expect(panel.get_by_label('Randevu bağlantısı (HTTPS)')).to_have_value('https://example.org/randevu')
+    click('Tarifle oluştur veya düzenle')
+    p.set_viewport_size({'width':320,'height':256})
+    p.add_style_tag(content="""*{letter-spacing:.12em!important;line-height:1.5!important;
+        word-spacing:.16em!important}p{margin-bottom:2em!important}""")
+    dialog.locator('.brief-form select').first.focus()
+    p.keyboard.press('Tab')
+    expect(text).to_be_focused()
+    expect(text).to_be_in_viewport(ratio=0.9)
+    assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     assert not errors,errors
     b.close()

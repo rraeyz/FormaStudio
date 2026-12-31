@@ -732,3 +732,7 @@ model.js isteğe bağlı whatsapp alanını saklıyor. editor.js, assistant.js v
 ### Hazır metinler ve token bütçesi
 
 assistant.js beş metin alanını komutlardan ayırıyor. providers.js eksik alanları seçiyor. tests/brief.mjs, tests/brief.py, tests/providers.py ve KILAVUZ.md güncellendi. Node tam koşusu 508/508 geçti. Üç motorda asistan ile benzetilmiş sağlayıcı testleri geçti. Yerel dil çözümlemesi kalıp tabanlıdır. Karmaşık olumsuz cümlelerin her çeşidi desteklenmez. Sonraki adım 320 × 256 görünümde büyütülmüş yazı aralığıyla tarif alanına klavye odağını düzeltmek.
+
+### Küçük ekranda tarif alanı
+
+assistant.js içinde odak kaydırması ve tests/brief.py içinde küçük görünüm denetimi eklendi. Üç motorda geçti. İki dağıtım yeniden üretildi, AVIF ZIP bütünlüğü ve çıkarılmış pakette Chromium akışı doğrulandı. Sırada son main koşusundaki dört GitHub Actions işini kontrol etmek ve kalan cihaz kontrollerini ayrı izlemek var.
