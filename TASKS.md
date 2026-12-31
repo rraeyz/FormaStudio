@@ -493,3 +493,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 
 - [x] Boş projeye ve mevcut projedeki boş sayfaya bölüm ekleme, sıralama ve kayıt.
 - [x] Şablonu oluştururken veya sonrasında tek formdan ortak bilgileri güncelleme.
+
+- [x] Sihirbazda sektör seçkileri, kısa ana sayfa, kapak önceliği ve temsili görsel tercihi.
+- [x] Hazır şablonlarla ortak görsel kuralları, değiştirilebilir iletişim başlığı ve kısa renk kodu kontrast testi.

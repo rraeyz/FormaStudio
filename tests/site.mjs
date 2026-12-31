@@ -1029,3 +1029,47 @@ test('Sektör motoru 24 başlangıçta üç ayrı çizim üretir, kilitli seçim
     assert.equal(verifyProject({...p,visualVersion:'1'}).visualVersion,undefined);
   }
 });
+
+test('Sihirbaz tüm sektörlerde içerikli seçki sunar ve görsel seçimini korur',()=>{
+  const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+
+    '\n;({generate,verifyProject,briefs,render,photoSets,siteEntries})',{URL,TextEncoder,Blob,atob,structuredClone});
+  const covers=new Set();
+  for(const [sector,[name]] of api.briefs.entries()){
+    const p=api.verifyProject(JSON.parse(JSON.stringify(api.generate({sector,density:'modern'}))));
+    const [home,detail]=p.pages;
+    const section=home.blocks[1];
+    assert.equal(p.editorial,1);
+    assert.ok(['story','timeline','faq'].includes(home.blocks[2].kind));
+    assert.equal(api.generate({sector,extended:false}).pages[0].blocks.length,3);
+    assert.equal(api.generate({sector,multi:false}).pages.length,1);
+    assert.ok(section.rows.length>=2,name);
+    assert.equal(section.rows[0].title,detail.blocks[1].rows[0].title);
+    assert.notEqual(section.kind,'shop');
+    assert.ok(!covers.has(home.image||p.art),name);
+    covers.add(home.image||p.art);
+    assert.ok(home.image?home.alt.trim():p.art);
+    const html=api.render(p);
+    assert.ok(html.includes(home.blocks.at(-1).title));
+    assert.ok(!html.includes('photoSets'));
+    const art=api.generate({sector,samples:'art'}).pages[0];
+    assert.equal(art.image,'');
+    assert.ok(art.blocks[1].rows.every(r=>!r.image));
+  }
+  const mine=api.photoSets.torna[1];
+  const p=api.generate({sector:15,cover:mine,alt:'Kendi çekimim'});
+  assert.equal(p.pages[0].image,mine);
+  assert.equal(p.pages[0].alt,'Kendi çekimim');
+  p.pages[0].blocks.at(-1).title='<form> & görüşme';
+  assert.match(api.render(p),/&lt;form&gt; &amp; görüşme/);
+  const files=api.siteEntries(p);
+  assert.equal([...files.keys()].filter(k=>k.startsWith('assets/image-')).length,5);
+});
+
+test('Koyu kapakta kısa beyaz düğme rengi siyah yazı alır',()=>{
+  const {ink}=runInNewContext(source+'\n;({ink})',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(const code of ['fff','000','abc','124']){
+    assert.equal(ink('#'+code),ink('#'+code.replace(/./g,'$&$&')));
+  }
+  const p=generate({sector:3,density:'modern'});
+  assert.match(render(p),/#intro \.action\{background:#fff;color:#000;/);
+});

@@ -342,7 +342,8 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     <p role="status"></p><a hidden>E-posta uygulamasında aç</a></form>`:'';
   const booking=safeLink(p.bookingLink),number=whatsAppNumber(p.whatsapp);
   const chat=number?'https://wa.me/'+number:'';
-  const contact=`<section id="contact"><h2>İletişim</h2><div>
+  const contactTitle=q.blocks.find(b=>b.kind==='contact')?.title||'İletişim';
+  const contact=`<section id="contact"><h2>${esc(contactTitle)}</h2><div>
     ${validEmail(p.contact)?`<a href="mailto:${esc(p.contact)}">${esc(p.contact)} ${directionIcon}</a>`:esc(p.contact)}
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
     <p>${esc(p.address)}</p>
@@ -719,6 +720,7 @@ ${automaticType&&family?'body.'+mode+'{--font:"'+(bookType?'Fraunces Variable':'
 ${directed?directionCSS(p,q,mode,opts):''}
 ${photo?photographyCSS[mode]:''}
 ${portfolio?portfolioCSS[opts.composition]:''}
+${p.editorial===1&&p.visualVersion===1?editorialCSS(mode,shellName(p),validImage(q.image)):''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);

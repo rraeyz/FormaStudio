@@ -1044,3 +1044,11 @@ Fotoğrafçılık ve kişisel portföy örneklerinin kapaklarını **Tasarım �
 **Yeni site oluştur → Kendi siteni oluştur** yolunda sektörünü seç. **Kapak fotoğrafı** alanına en fazla 12 MB bir JPEG, PNG, WebP veya desteklenen AVIF dosyası ekleyebilirsin. Görselin içeriğini fotoğraf açıklamasına yaz. Fotoğraf tarayıcıda işlenir. Önerilen renkleri kullanmak istemiyorsan kutuyu kapat.
 
 **Önce 3 tasarım gör** aynı kapak ve metinle üç yerleşim sunar. Birini seçtiğinde yeni proje açılır. Fotoğraf eklemediğinde öneriler sektör çizimlerini kullanır. **Tasarım → Görsel sistem** ile standart düzende önceki görünüm ve sektöre uyumlu görünüm arasında geçiş yapabilirsin. Özel kompozisyonlar kendi kapak düzenlerini kullanır.
+
+## Sektöre göre site üretimi
+
+**Site → Yeni site oluştur → Kendi siteni oluştur** yolunda sektörü seç. **Örnek görseller** alanında sektörün fotoğraf ve çizimlerini birlikte kullanabilir veya yalnız çizimleri seçebilirsin. Kendi kapak fotoğrafın iki seçimde de önceliklidir. Gömülü görseller çevrimdışı çalışır. Bunlar temsili tasarım örnekleridir. Özellikle ilan, ürün, sağlık ve konaklama sayfalarında yayımlamadan önce gerçek görseller ve doğru açıklamalar kullan.
+
+**Bağlantılı üç sayfa** ana sayfaya bir seçki ve sektörüne göre süreç, kısa öykü ya da sorular ekler. **Üç sayfa · kısa ana sayfa** seçkiyi tutup ek bölümü atlar. **Tek sayfa** içeriği aynı sayfada toplar. Ana sayfadaki seçki bağımsız düzenlenir. Katalogdaki değişiklikler otomatik yansımaz. Fiyat, açıklama ve tarihleri her iki yerde kontrol et. Mağaza seçkisi stok ve sipariş oluşturmaz.
+
+İletişim bölümünü seçip **İletişim başlığı** alanını düzenleyebilirsin. İletişim bilgilerini, örnek metinleri ve görselleri yayımlamadan önce doğrula. Önceki projelerin içeriği açılışta yeni örneklerle değiştirilmez.

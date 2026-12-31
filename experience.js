@@ -1483,3 +1483,63 @@ body.shelf #intro .copy{padding-block:7%}
 body.shelf #intro h1{font-weight:460}
 `
 };
+
+// Şablon ve sihirbazın ortak sayfa ritmi. Kullanıcının bölüm ve kart kuralları daha sonra yazılır.
+function editorialCSS(mode,shell,hasPhoto){
+  const literary=['journal','table','shelf'].includes(mode);
+  const contrast=['wide','cinema','poster'].includes(mode);
+  const compact=shell==='index';
+  return `
+body header>a:first-child{font-size:clamp(22px,2.15vw,42px)}
+body header nav a{font-size:clamp(14px,1.06vw,18px)}
+body .module h2,body #contact h2{text-wrap:balance;line-height:1.06;letter-spacing:-.05em}
+body .module h2{margin-bottom:0}
+body .module:not(.free)>.rows{gap:clamp(18px,2.8vw,54px)}
+body .module:is(.features,.quotes):not(.free)>.rows>.plain{border-radius:0;background:transparent;box-shadow:none;border:0;border-top:1px solid currentColor;padding:24px 0 0}
+body .module:not(.free)>.rows>.plain h3{line-height:1.17;letter-spacing:-.035em;text-wrap:balance}
+body .module:is(.portfolio,.features,.shop):not(.free)>.rows>.plain h3{font-size:clamp(23px,2.2vw,42px)}
+body .module:not(.free)>.rows>.plain p{font:400 clamp(16px,1.2vw,20px)/1.58 system-ui,sans-serif;max-width:56ch}
+body .module:not(.free)>.rows>.plain small{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.09em}
+body .module .plain small:empty,body #contact p:empty{display:none}
+body .module:is(.features,.portfolio):not(.free)>.rows>.plain>img{border-radius:0;aspect-ratio:${literary?'4/5':'3/2'}}
+body .module+.module{border-top:1px solid color-mix(in srgb,currentColor 21%,transparent)}
+body #contact{gap:28px;padding-block:clamp(48px,7vw,128px)}
+body #contact h2{font-size:clamp(34px,${compact?4:5.3}vw,96px);max-width:16ch}
+body #contact>div{max-width:100%;min-width:0}
+body #contact a:not(.direct){font:500 clamp(19px,2vw,38px)/1.4 system-ui,sans-serif;letter-spacing:-.025em;text-decoration-thickness:1px;text-underline-offset:.27em}
+body footer{padding-block:28px}
+${hasPhoto?`
+body #intro .visual picture{display:block}
+body.table #intro .visual{border-radius:0}
+body.poster #intro .visual picture{transform:none;border:0;box-shadow:none}
+body.grid #intro .visual{overflow:hidden}
+body.grid #intro .visual picture{border-radius:0}
+body.cinema #intro .visual:after{background:linear-gradient(0deg,#08090ee6,transparent 86%),linear-gradient(90deg,#11131a61,transparent 78%)}
+`:''}
+@media(min-width:960px){
+ body .module:is(.schedule,.faq,.courses,.menu,.articles):is(.auto,.stack):not([data-record-search]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:5%;align-items:start}
+ body .module:is(.schedule,.faq,.courses,.menu,.articles):is(.auto,.stack):not([data-record-search])>.rows{margin-top:0;grid-column:2}
+ body .module:is(.schedule,.faq,.courses,.menu,.articles):is(.auto,.stack) h2{font-size:clamp(30px,3.3vw,66px)}
+ body .module.schedule.auto .rows strong{font-size:clamp(21px,2vw,38px)}
+ body .module.menu.auto .rows img{aspect-ratio:1;width:20%;border-radius:0}
+ body #contact:not(:has(form)){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ ${literary?`
+ body #contact:not(:has(form)){display:flex;flex-direction:column;text-align:center;align-items:center}
+ body .module:is(.features,.portfolio):not(.free) h2{text-align:center;margin-bottom:4vw}
+ body .module.portfolio.trio>.rows>article:nth-child(2){margin-top:3vw}
+ `:contrast?`
+ body #contact:not(:has(form)){grid-template-columns:minmax(0,1fr);gap:2vw}
+ body #contact h2{max-width:22ch}
+ body #contact a:not(.direct){font-size:clamp(24px,3vw,56px)}
+ `:''}
+}
+@media(max-width:680px){
+ body .module:not(.free)>.rows{gap:24px}
+ body #contact{align-items:flex-start;flex-direction:column}
+ body #contact h2{max-width:100%}
+ body .module.menu.auto article{flex-wrap:wrap;gap:12px}
+ body .module.menu.auto article img{flex-basis:100%;width:100%;aspect-ratio:2}
+ body .module.menu.auto article>div{flex:1;min-width:0}
+ body .module.menu.auto article>b{font-size:16px}
+}`;
+}

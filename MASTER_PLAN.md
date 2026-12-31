@@ -226,3 +226,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Boş alana ve hedef bölümün iki tarafına bırakma, tıklayarak ekleme, üst ve alt bilgiyi açma.
 - [x] Şablon, yeni proje ve açık sayfa için ortak bilgi formu.
 - [ ] Dokunmatik cihazda uzun basıp sürüklemeyi fiziksel cihazla sınama.
+
+## Sektör üretimi
+- [x] 24 sektörün ana sayfa seçkisini, ek bölümünü ve farklı varsayılan kapaklarını doğrula.
+- [x] 72 hazır tasarımda ortak bölüm düzenini ve örnek görselleri güncelle.
+- [ ] Seçkide kaynak verilerini takip etmek isteyenler için mevcut bağlı koleksiyon desteğini fiyat ve takvim alanlarına genişlet.

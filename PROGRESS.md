@@ -780,3 +780,9 @@ Bir sonraki adım kapak sonrası bölümlerin görsel ritmini sektörlere göre 
 Sonraki adım dokunmatik ekranda uzun basma ile sayfa kaydırmanın çakışıp çakışmadığını fiziksel cihazda ölçmek. Şimdilik dokunarak ekleme ve oklarla sıralama kullanılabilir.
 
 Son derlemede `node --test test.mjs tests/*.mjs` ile 513 test geçti.
+
+## Sektöre göre üretim ve ortak tasarım
+
+`model.js` içinde `generate` seçki ve isteğe bağlı ikinci bölüm üretir. `directProject` yeni projelerde `editorial:1` değerini ayarlar. `verifyProject` bu değeri yalnızca sayısal 1 için korur. Eski projelere örnek içerik eklenmez. `experience.js` bölüm düzenlerini, `engine.js` yayın ve önizlemeyi, `editor.js` sihirbaz ve iletişim başlığını, `art.js`, `presets.js` ve `photos.js` yerel görselleri sağlar. Kapakları değişen üç örneğin tanıtım görselleri home dizininde yenilendi.
+
+Node.js testleri ve Chromium kontrolleri TEST_REPORT.md içinde. `node build.mjs`, `node avif/build.mjs`, `python3 avif/package.py` ve `python3 -m zipfile -t indir/FormaStudio-AVIF.zip` çalıştırıldı. Yeni görseller temsili ve bazı şablonlarda ortaktır. Sihirbaz seçkisi bağımsız bir kopyadır. Sonraki adım, kaynağa bağlı seçki seçeneğini satış ve stok kaydı çoğaltmadan eklemek ve değişen fiyatın her iki yerde göründüğünü doğrulamak.

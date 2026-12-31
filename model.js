@@ -3,7 +3,9 @@ const validColor = x => /^#[\da-f]{6}$/i.test(x);
 const validImage = x => /^data:image\/(?:jpeg|png|webp|avif);base64,[A-Za-z0-9+/]+=*$/.test(x);
 const validEmail = x => /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(x);
 function luminance(hex) {
-  const [r,g,b]=hex.slice(1).match(/../g).map(c=>{
+  // Kapak paleti bazen kısa CSS renkleri (#fff veya #000) üretir.
+  const digits=hex.length===4?hex.slice(1).replace(/./g,'$&$&'):hex.slice(1);
+  const [r,g,b]=digits.match(/../g).map(c=>{
     const x=parseInt(c,16)/255;
     return x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4;
   });
@@ -97,7 +99,7 @@ function migrate(p) {
 const sectorArt={
   'Etkinlik & organizasyon':['space','form','terrace'],
   'Restoran & kafe':['citrus','clay','petals'],
-  'SaaS & girişim':['pipeline','reports','routes'],
+  'SaaS & girişim':['planner','reports','pipeline'],
   'Portföy & kişisel':['coast','routes','railway'],
   'Dergi & blog':['railway','space','terrace'],
   'Kurumsal':['tower','pipeline','reports'],
@@ -482,6 +484,7 @@ function verifyProject(value){
     &&phases.includes(p.phase)&&Array.isArray(p.pages)&&p.pages.length);
   const clean=fields(p,'sector brand contact color layout art font logo url phone address client notes phase projectName');
   if(p.visualVersion===1)clean.visualVersion=1;
+  if(p.editorial===1)clean.editorial=1;
   if(typeof p.whatsapp==='string'&&p.whatsapp.trim())clean.whatsapp=p.whatsapp.trim();
   if(p.favicon){
     requireValue(typeof p.favicon==='string'&&validImage(p.favicon));
@@ -742,7 +745,118 @@ const plans=[
   ['Dersler','Kayıt','faq','Derslere nasıl katılabilirim?','Eğitim','Öğrenmeye başla.'],
   ['Koleksiyon','Sipariş','faq','Nasıl sipariş verebilirim?','Koleksiyon','Koleksiyonu keşfet.']
 ];
-function generate({density,aesthetic,cover='',alt='',palette=[],sector=0,brand='',description='',contact='',phone='',address='',whatsapp='',layout='',multi=true,tag='',title=''}={}){
+// Her satır sektörün ana görselini, özet bölümünü ve iletişim çağrısını eşler.
+const editorialPlans={
+  'Etkinlik & organizasyon':['','Gecenin akışı','Katılım için yazın'],
+  'Restoran & kafe':['suma','Mutfaktan seçtiklerimiz','Masanızı ayırtın'],
+  'SaaS & girişim':['','Nasıl çalışır?','Ürünü konuşalım'],
+  'Portföy & kişisel':['print','Seçili işler','Birlikte çalışalım'],
+  'Dergi & blog':['','Bu sayıda','Editöre yazın'],
+  'Kurumsal':['','Uzmanlık alanları','Projenizi anlatın'],
+  'Eğitim':['','Öğrenme yolculuğu','Kayıt bilgileri'],
+  'E-ticaret vitrini':['torna','Atölyeden seçkiler','Sipariş soruları'],
+  'Konaklama':['courtyard','Odaları keşfedin','Tarihlerinizi paylaşın'],
+  'Emlak':['lounge','Öne çıkan ilanlar','Görüşme planlayın'],
+  'Kuaför & bakım':['hair','Salonda','Randevu için yazın'],
+  'Spor & fitness':['sprint','Ders akışı','İlk dersiniz'],
+  'Bilim & kulüp':['atlas','Buluşma programı','Kulübe ulaşın'],
+  'Mimarlık':['museum','Seçili yapılar','Stüdyoya ulaşın'],
+  'Sanat & sergi':['gallery','Sergiden işler','Ziyaret bilgileri'],
+  'Fotoğrafçılık':['portrait','Fotoğraf serileri','Çekim planlayalım'],
+  'Sağlık & klinik':['clinic','Klinik birimleri','Danışmaya ulaşın'],
+  'Hukuk bürosu':['library','Hukuki danışmanlık','Görüşme talebi'],
+  'Otomotiv':['coupe','Servis kapsamı','Servise ulaşın'],
+  'İnşaat':['site','Sahadan projeler','Teklif isteyin'],
+  'Turizm & seyahat':['trail','Yürüyüş rotaları','Rotanızı planlayın'],
+  'Dernek & topluluk':['garden','Mahalle takvimi','Bize katılın'],
+  'Oyun stüdyosu':['','Oyunlarımız','Ekibe ulaşın'],
+  'Kreatif ajans':['boxes','Son projeler','Projenizi konuşalım']
+};
+const coverSubjects={
+  room:'Bahçeye açılan taş oda',loft:'Ahşap kirişli çatı odası',patio:'Ağaçların arasındaki bahçe katı',terrace:'Şehir manzaralı teras',
+  house:'Taş cepheli konut',shelves:'İki katlı kitaplık',flats:'Bahçeli apartmanlar',arcade:'Sütunlu çarşı geçidi',
+  market:'Sabah pazarında tezgâhlar',waves:'Kayalık kıyıda dalgalar',ferry:'Gün batımında vapur',plan:'Çizim masasında mimari maket',
+  barber:'Ahşap tezgâh ve berber koltuğu',reformer:'Gün ışığında pilates stüdyosu',eye:'Yakın planda göz irisi',polish:'Siyah otomobilde ışığın yansıması',
+  paint:'Mavi fırça izleri',stone:'Dengede duran taşlar',paper:'Kırmızı kâğıt kıvrımları',samples:'Tasarım masasında renk örnekleri',
+  soda:'Turuncu içecek kutuları',jar:'Kil kavanozlar',coffee:'Sarı ambalaj tasarımı',synth:'Ses stüdyosunda sentezleyici',
+  courtyard:'Taş kemerli avlu ve havuz',museum:'Gün ışığında brüt beton cephe',lounge:'Boğaz manzaralı salon',
+  library:'Ceviz raflı hukuk kütüphanesi',clinic:'Gün ışığı alan diş muayene odası',hair:'Dalgalı bakır saçta ışığın yansıması',
+  coupe:'Kırmızı klasik otomobilin farı',sprint:'Pistte koşan sporcu',site:'İnşaat sahasında betonarme katlar ve vinç',
+  boat:'Turkuaz koyda yelkenli',portrait:'Işık ve gölgede siyah beyaz portre',screen:'Gün batımında açık hava sineması',
+  wood:'Atölyede ahşap işçiliği',gallery:'Galeride kırmızı enstalasyon',print:'Çalışma masasında renkli baskılar',
+  garden:'Mahalle bostanında çalışan gönüllüler',boxes:'Turuncu ve pembe ambalaj tasarımı',trail:'Orman yolunda yürüyüşçü',
+  suma:'Antakya mutfağından meze ve pide',torna:'Seramik vazo ve kâseler',atlas:'Samanyolu altında gözlemevi'
+};
+function setExampleImage(item,subject){
+  if(!subject||item.image||typeof photoSets==='undefined')return;
+  const image=photoSets.editorial?.[subject]||photoSets[subject]?.[0];
+  if(image&&coverSubjects[subject])Object.assign(item,{image,alt:coverSubjects[subject]});
+}
+function illustrateRows(block,subjects){
+  subjects?.forEach((name,i)=>{if(block.rows[i])setExampleImage(block.rows[i],name);});
+}
+function directProject(p,subject){
+  p.editorial=1;
+  const q=p.pages[0];
+  const contact=q.blocks.find(b=>b.kind==='contact');
+  if(contact)contact.title=editorialPlans[p.sector][2];
+  setExampleImage(q,subject);
+  return p;
+}
+// Ana sayfa seçkisi ayrı düzenlenir. Ürün, fiyat, stok ve sipariş kaydı yalnız katalogda kalır.
+function homeSelection(p,source,photos){
+  const kind=source.kind;
+  const format=['menu','schedule','courses'].includes(kind)?kind:'features';
+  const cards=source.rows.slice(0,3).map((r,i)=>{
+    const item={...row([kind==='shop'?r.category:r.tag,r.title,r.body]),image:r.image,alt:r.alt};
+    if(photos&&typeof photoSets!=='undefined'&&['menu','shop'].includes(kind)){
+      item.image=photoSets[kind==='menu'?'suma':'torna'][i+1];
+      item.alt=r.title;
+    }
+    return item;
+  });
+  return {kind:format,title:editorialPlans[p.sector][1],rows:cards,
+    placement:format==='features'?(cards.length===3?'trio':'pair'):'auto'};
+}
+// Sihirbaz örnekleri normal, düzenlenebilir bölümlerdir. Yalnız yeni projeye eklenir.
+function editorialSection(sector,photos){
+  const questions=(title,...pairs)=>({kind:'faq',title,rows:pairs.map(([ask,answer])=>row(['',ask,answer]))});
+  const note=(title,tag,headline,body,photo)=>{
+    const item=row([tag,headline,body]);
+    if(photos)setExampleImage(item,photo);
+    return {kind:'story',title,rows:[item]};
+  };
+  const steps=(title,...pairs)=>({kind:'timeline',title,rows:pairs.map(([name,body],i)=>row(['0'+(i+1),name,body]))});
+  switch(sector){
+    case 'Etkinlik & organizasyon':return questions('Yola çıkmadan',
+      ['Teleskop getirmem gerekir mi?','İlk gözleminiz için çıplak gözle gökyüzünü tanımak yeterli. Dürbününüz varsa yanınıza alabilirsiniz.'],
+      ['Gece nasıl giyinmeli?','Dağda sıcaklık güneş battıktan sonra hızla düşer. Rüzgârlık ve sıcak bir katman alın.']);
+    case 'Restoran & kafe':return note('Pazar dönüşü','Antakya','Zahterin zamanı','Taze zahteri sabah pazarından alıp yapraklarını tek tek ayıklıyoruz. Nar ekşisiyle zeytinyağını sofraya gelmeden hemen önce ekliyoruz.','market');
+    case 'SaaS & girişim':return steps('İlk projeniz',['İşleri toplayın','Her göreve bir sorumlu ve teslim günü ekleyin.'],['Haftayı düzenleyin','Çakışan teslimleri takvimde yan yana görün.'],['Ekibe açın','Planı paylaşın, değişiklikleri görev üzerinden konuşun.']);
+    case 'Portföy & kişisel':return note('Masanın başında','Süreç','Önce kâğıt','Bir kapağa başlarken kitabın sırtını, raftaki yerini ve sayfaların sesini düşünüyorum. Ekrana geçmeden küçük bir maket yapıyorum.','samples');
+    case 'Dergi & blog':return note('Editörden','Gözlem defteri','Gecenin ilk rengi','Gün batımından sonra ufka bir süre daha bakın. Maviyle turuncunun arasındaki o ince şerit bu sayının çıkış noktasıydı.','ferry');
+    case 'Kurumsal':return steps('Birlikte nasıl çalışırız?',['Yerinde inceleme','Yapının çevresini, ışığını ve günlük kullanımını birlikte inceliyoruz.'],['Tasarım','Plan seçeneklerini malzeme örnekleriyle karşılaştırıyoruz.'],['Uygulama','Çizimleri ve saha takvimini aynı dosyada topluyoruz.']);
+    case 'Eğitim':return questions('Derse hazırlık',['Nereden başlamalıyım?','İlk dersten önce birkaç akşam aynı saatte gökyüzünü inceleyin. Değişen noktaları not alın.'],['Hangi araçlar gerekli?','Başlangıç için gözlem defteri, kalem ve tarih bilgisi yeterli.']);
+    case 'E-ticaret vitrini':return questions('Seramik bakımı',['İlk kullanımdan önce','Yumuşak bir süngerle elde yıkayıp tamamen kurutun.'],['Sır nasıl korunur?','Ani sıcaklık değişimlerinden ve aşındırıcı temizlik ürünlerinden kaçının.']);
+    case 'Konaklama':return questions('Konaklama öncesi',['Hangi odayı seçmeliyim?','Bahçeye doğrudan çıkmak için Avlu odasını, gün batımını terastan izlemek için Çatı süitini tercih edebilirsiniz.'],['Uygun tarihleri nasıl sorabilirim?','Giriş ve çıkış günlerini, konuk sayısını ve oda tercihinizi yazın. Rezervasyon için tesisten onay bekleyin.']);
+    case 'Emlak':return questions('Evi gezerken',['Görüşme öncesinde ne paylaşmalıyım?','İlan adını, taşınmayı düşündüğünüz tarihi ve sizin için önemli olan özellikleri yazın.'],['Metrekareyi nasıl karşılaştırırım?','Net kullanım alanını, balkon ve ortak alanları ayrı ayrı sorun.']);
+    case 'Kuaför & bakım':return note('Renk danışmanlığı','Ton seçimi','Gün ışığında karar','İstediğiniz tonu birlikte seçerken saçınızın doğal rengini ve önceki işlemleri değerlendiriyoruz. Sevdiğiniz bir fotoğrafı yanınızda getirebilirsiniz.','samples');
+    case 'Spor & fitness':return questions('İlk antrenman',['Hangi grubu seçmeliyim?','Ders temposunu ve deneyiminizi eğitmenle paylaşarak başlayın.'],['Yanımda ne getirmeliyim?','Hareketi kısıtlamayan giysi, temiz salon ayakkabısı, su ve havlu yeterli.']);
+    case 'Bilim & kulüp':return steps('Gözlem defteri',['Konum','Gözlem yerini, saati ve hava durumunu yaz.'],['Çizim','Ay üzerindeki aydınlık ve karanlık alanları işaretle.'],['Karşılaştırma','Bir sonraki buluşmada aynı bölgeyi bulup iki çizimi karşılaştır.']);
+    case 'Mimarlık':return note('Ofis defteri','Maket','Gölgenin ölçüsü','Plan üzerinde çizgi gibi duran bir saçak, öğle ışığında bütün avluyu değiştirir. İlk maketleri pencere önünde farklı saatlerde fotoğraflıyoruz.','plan');
+    case 'Sanat & sergi':return note('Atölyeden','Malzeme','Kâğıdın tuttuğu ışık','Aynı renkte iki yüzey arasındaki fark bazen tek bir kat izinden geliyor. Bu seride renkleri kâğıdı kesip bükerek ayırdım.','paper');
+    case 'Fotoğrafçılık':return note('Saha defteri','Kıyı hattı','Dönüş yolunda','Son vapur yanaşınca iskele bir anda boşalır. O birkaç dakikayı, sesler çekildikten sonra kıyıda kalan ışığı fotoğraflıyorum.','boat');
+    case 'Sağlık & klinik':return questions('Ziyaret öncesi',['Randevu için nasıl ulaşırım?','Uygun olduğunuz gün ve saati danışmaya iletin. Sağlık bilgilerinizi e-postayla göndermeyin.'],['Randevu saatini değiştirebilir miyim?','Yeni bir saat belirlemek için danışmayla iletişime geçin.']);
+    case 'Hukuk bürosu':return steps('İlk görüşme',['Konu','Gizli belgeleri eklemeden görüşmenin konusunu kısaca belirtin.'],['Hazırlık','Önemli tarihleri ve yanıt bekleyen sorularınızı sıralayın.'],['Görüşme','Kapsamı, takvimi ve olası çalışma yollarını değerlendirelim.']);
+    case 'Otomotiv':return steps('Serviste',['Kabul','Aracı birlikte inceleyip talebinizi kaydediyoruz.'],['Onay','Parça ve işçilik kalemlerini işlemden önce paylaşıyoruz.'],['Teslim','Yapılan işlemleri ve bir sonraki kontrolü birlikte gözden geçiriyoruz.']);
+    case 'İnşaat':return note('Uygulama','Detay','Çizimden şantiyeye','Sahaya geçmeden önce kesitleri, malzeme örneklerini ve uygulama sırasını aynı masada değerlendiriyoruz.','plan');
+    case 'Turizm & seyahat':return questions('Yürüyüş hazırlığı',['Parkuru nasıl seçmeliyim?','Mesafe kadar irtifa farkını ve zemin türünü de karşılaştırın.'],['Çantada neler olmalı?','Su, yağmurluk, yedek katman ve çevrimdışı rota haritası hazırlayın.']);
+    case 'Dernek & topluluk':return steps('Gönüllü ol',['Tanış','Hangi gün katılabileceğini yaz.'],['Birlikte üret','Tohum ayırma, dikim veya sulama ekibine katıl.']);
+    case 'Oyun stüdyosu':return note('Geliştirme günlüğü','Yankı','Ekrana bakmadan','İlk prototipte mağaranın duvarlarını yalnız sesle tarif ettik. Ayak sesinin dönüş süresi, oyuncuya bir sonraki geçidin yerini söylüyor.','synth');
+    case 'Kreatif ajans':return steps('Çalışma biçimimiz',['İlk görüşme','Ürünün kimlerle, nerede karşılaşacağını belirliyoruz.'],['Prototip','Tasarımları gerçek ölçekte basıp rafta deniyoruz.'],['Teslim','Üretim dosyalarıyla birlikte kullanım örneklerini hazırlıyoruz.']);
+  }
+}
+function generate({density,aesthetic,extended=true,samples='auto',cover='',alt='',palette=[],sector=0,brand='',description='',contact='',phone='',address='',whatsapp='',layout='',multi=true,tag='',title=''}={}){
   const p=fresh(sector),home=p.pages[0];
   Object.assign(p,visualOptions({density,aesthetic}));
   const [main,second,kind,question,,heading]=plans[sector];
@@ -760,6 +874,21 @@ function generate({density,aesthetic,cover='',alt='',palette=[],sector=0,brand='
     home.image=cover;home.alt=alt.trim();
     if(validColor(palette[0]))p.color=palette[0];
   }
+  const series={
+    'Portföy & kişisel':['paper','paint','stone'],'Kurumsal':['plan','lounge'],
+    'Konaklama':['room','loft'],'Emlak':['patio','terrace'],'Mimarlık':['house','shelves'],
+    'Sanat & sergi':['paint','stone'],'Fotoğrafçılık':['market','waves','ferry'],
+    'İnşaat':['flats','arcade'],'Kreatif ajans':['print','coffee','gallery']
+  };
+  const photos=samples!=='art';
+  if(photos)illustrateRows(home.blocks[1],series[p.sector]);
+  if(density==='modern'){
+    p.menuLimit=760;
+    if(!palette.length&&!layout){
+      const accent={'Spor & fitness':'#f4e8d9','Portföy & kişisel':'#2545bd','Otomotiv':'#222427','Kreatif ajans':'#ffc5ab'};
+      p.color=accent[p.sector]||p.color;
+    }
+  }
   const extra=block(kind);
   extra.title=second;
   if(kind==='story')extra.rows=[row([home.tag,p.brand,home.description])];
@@ -770,11 +899,12 @@ function generate({density,aesthetic,cover='',alt='',palette=[],sector=0,brand='
     const info=newPage(second,kind);
     info.tag=p.brand;info.description=kind==='faq'?question:home.description;
     info.blocks[1]=extra;
-    home.blocks[1]={kind:'story',title:main,rows:[row([home.tag,p.brand,detail.description])]};
+    home.blocks[1]=homeSelection(p,detail.blocks[1],photos);
+    if(extended)home.blocks.splice(2,0,editorialSection(p.sector,photos));
     home.next=true;
     p.pages.push(detail,info);
   }else home.blocks.splice(2,0,extra);
-  return p;
+  return directProject(p,photos?editorialPlans[p.sector][0]:'');
 }
 
 sectors.push('portfolio','portfolio','features','schedule','schedule','portfolio','portfolio');
@@ -1289,7 +1419,7 @@ function photographyStarter(key){
     ]),contact];
   }
   project.footer=starterFooter(project.shell);
-  return project;
+  return directProject(project);
 }
 function photoProject(key){
   if(['negative','still','kitchen'].includes(key))return photographyStarter(key);
@@ -1569,7 +1699,9 @@ function stayProject(key){
     ],'pair'),contact];
   }else throw Error('Bilinmeyen konaklama örneği');
   project.footer=starterFooter(project.shell);
-  return project;
+  if(key==='courtyard')illustrateRows(page.blocks[1],['room','loft']);
+  if(key==='coast')illustrateRows(page.blocks[2],['patio','terrace']);
+  return directProject(project,({courtyard:'courtyard',coast:'boat'})[key]);
 }
 
 const clinicStarters={dental:'Ardıç · Diş kliniği',vision:'Odak · Göz merkezi',motion:'Adım · Fizyoterapi'};
@@ -1613,7 +1745,7 @@ function clinicProject(key){
     ]),contact];
   }
   project.footer=starterFooter(project.shell);
-  return project;
+  return directProject(project,({dental:'clinic',vision:'eye',motion:'reformer'})[key]);
 }
 
 const diningStarters={ember:'Köz · Ocakbaşı',garden:'Filiz · Kahvaltı',tasting:'Sahan · Tadım menüsü'};
@@ -1660,7 +1792,7 @@ function diningProject(key){
     ]),contact];
   }
   p.footer=starterFooter(p.shell);
-  return p;
+  return directProject(p);
 }
 
 // Katalog tanımları yalnızca içerik taşır. Her seçimde yeni, bağımsız bir proje üretilir.
@@ -1896,7 +2028,7 @@ const industryCatalog=(()=>{
       design('Hat','Sipariş otomasyonu','Panorama','tech','mono','#80edc9','pipeline','Siparişten depoya','Mağaza siparişlerini depoya aktarın, eksik adresleri paketlemeden önce yakalayın.','Akışı gör',
         cards('Kontrol adımları',[['01','Adresi doğrula','Eksik ilçeleri inceleme kuyruğuna al.'],['02','Fişi hazırla','Onaylanan siparişi depoya ilet.']]),
         section('prices','Paketler',[['490 ₺ / ay','Küçük mağaza','500 sipariş'],['990 ₺ / ay','Depo','2.000 sipariş']],'pair')),
-      design('Vardiya','Ekip planlama','Vitrin','center','sans','#195847','stride','Haftayı paylaş','Kafenin açılış ve kapanış ekiplerini tek takvimde planlayın.','Örneği incele',
+      design('Vardiya','Ekip planlama','Vitrin','center','sans','#195847','rota','Haftayı paylaş','Kafenin açılış ve kapanış ekiplerini tek takvimde planlayın.','Örneği incele',
         section('schedule','Pazartesi örneği',[['07.30','Açılış','Tezgâh ve fırın hazırlığı.'],['15.30','Devir','Kasayı sayıp stok listesini aktarın.']]),
         faq('Planlama','İzinli günler nasıl işlenir?','Ekip takviminde günü seçip izin türünü kaydedin.')),
       design('İzlek','Raporlama','Stüdyo','index','sans','#abd6fb','reports','Veriden karara','Ajansınızın müşteri raporlarını her ay aynı şablonla hazırlayın.','Planları gör',
@@ -1939,5 +2071,25 @@ function industryProject(sector,index){
     }
     return {kind,title,placement,recordFields,recordSearch,rows:rows.map(values=>({...row(values),illustration:values[3]||'auto',...values[4]}))};
   }),contact];
-  return verifyProject(p);
+  const galleries={
+    'Sanat & sergi':[['paint','stone','paper']],
+    'Mimarlık':[['patio','house']],
+    'Emlak':[['patio','terrace'],['room'],['flats','arcade']],
+    'Kreatif ajans':[['soda','jar','coffee']],
+    'İnşaat':[null,['house','courtyard']],
+    'Hukuk bürosu':[null,['library']],
+    'Turizm & seyahat':[null,null,['market','suma']],
+    'Dergi & blog':[['market']]
+  };
+  illustrateRows(q.blocks[1],galleries[sector]?.[index]);
+  const covers={
+    'Etkinlik & organizasyon':['screen','','courtyard'],'Dergi & blog':['','atlas',''],
+    'Kurumsal':['boxes','plan','garden'],'Eğitim':['wood','shelves'],'Kuaför & bakım':['hair','barber','samples'],
+    'Spor & fitness':['sprint','reformer','trail'],'Bilim & kulüp':['','trail','garden'],
+    'Sanat & sergi':['gallery','torna','synth'],'Hukuk bürosu':['library','','print'],
+    'Otomotiv':['','polish','coupe'],'İnşaat':['site','wood','plan'],'Turizm & seyahat':['trail','boat','suma'],
+    'Dernek & topluluk':['garden','shelves','boat'],'Mimarlık':['museum','flats','arcade'],'Emlak':['lounge','boat','plan'],
+    'Kreatif ajans':['boxes','synth','print']
+  };
+  return verifyProject(directProject(p,covers[sector]?.[index]));
 }

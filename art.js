@@ -237,6 +237,31 @@ function artwork(kind, color) {
     <path fill="${color}" d="M487 66L850 268V700H487Z"/>
     ${repeat(11,i=>`<path stroke="#efe7d9" stroke-width="12" fill="none" d="M55 ${272+i*43}L487 ${66+i*61} 850 ${268+i*43}"/>`)}
     ${repeat(8,i=>`<path stroke="#fff" stroke-opacity=".5" stroke-width="4" d="M${65+i*54} ${276-i*26}V700"/>`)}${grain}`);
+  if(kind==='planner'||kind==='rota'){
+    const shift=kind==='rota';
+    const tasks=shift?['Açılış','Hazırlık','Servis','Devir','Kapanış']:['Araştırma','Tasarım','Geliştirme','İnceleme','Teslim'];
+    const bars=shift?[[0,3],[1,4],[3,6],[5,6],[5,7]]:[[0,2],[1,4],[2,6],[4,6],[6,7]];
+    const palette=shift?['#f7bf62','#bcd5e7','#b3e1bd','#e5c6ee','#ff9679']:['#bbbcff','#79e4c4','#ede777','#ffc29d','#eda8ea'];
+    return wrap(`
+      <rect width="900" height="700" fill="${color}"/>
+      <circle cx="100" cy="710" r="430" fill="#fff" opacity=".09"/>
+      <path d="M180 0H900V700H835Z" fill="#000" opacity=".08"/>
+      <g transform="translate(76 90)" font-family="Arial,sans-serif">
+        <rect y="13" width="748" height="520" rx="20" fill="#10171d" opacity=".21"/>
+        <rect width="748" height="520" rx="20" fill="#fafafa"/>
+        <circle cx="39" cy="52" r="14" fill="${color}"/>
+        <text x="68" y="61" font-weight="700" font-size="28" fill="#152021">${shift?'Pazartesi':'Proje takvimi'}</text>
+        ${repeat(7,i=>`<path d="M${171+i*79} 106v388" stroke="#dee2e4"/>
+        <text x="${211+i*79}" y="123" text-anchor="middle" fill="#43565e" font-weight="600" font-size="18">${shift?['07','09','11','13','15','17','19'][i]:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'][i]}</text>`)}
+        ${repeat(5,i=>`<g transform="translate(0 ${148+i*68})">
+          <path d="M25 0H723" stroke="#dee2e4"/>
+          <text x="24" y="41" font-size="20" fill="#1d272a">${tasks[i]}</text>
+          <rect x="${176+bars[i][0]*79}" y="11" width="${(bars[i][1]-bars[i][0])*79-10}" height="46" rx="9" fill="${palette[i]}"/>
+        </g>`)}
+        <path d="M381 139V498" stroke="#132121" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="381" cy="139" r="6" fill="#132121"/>
+      </g>`);
+  }
   if(kind==='pipeline')return wrap(`
     <rect width="900" height="700" fill="#10242d"/>
     <g stroke="#a1c5c4" opacity=".18">${repeat(19,i=>`<path d="M${i*50} 0V700M0 ${i*50}H900"/>`)}</g>

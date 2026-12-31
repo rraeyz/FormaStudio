@@ -886,7 +886,7 @@ function blockPanel(p,q){
     if(b.kind==='intro')panel.append(sectionInspector(edit,'tag'),sectionInspector(edit,'visual'));
     panel.append(sectionInspector(edit,'copy'));
     if(b.kind==='intro')panel.append(sectionInspector(edit,'action'),...heroFields());
-    else panel.append(sectionInspector(edit,'link'),...contactFields());
+    else panel.append(field('İletişim başlığı',b.title,v=>edit(item=>item.title=v,'contact-title')),sectionInspector(edit,'link'),...contactFields());
     return;
   }
   const subInspectors=()=>Object.keys(componentControls(b.kind)).map(type=>sectionInspector(edit,type));
@@ -1448,15 +1448,15 @@ function wizard(){
     card.prepend(image);samples.append(card);
   }
   const photography=el('div','','photo-start photo-samples');
-  for(const [key,label,set] of [['negative','Gece günlüğü','atlas'],['still','Ürün kataloğu','torna'],['kitchen','Yemek hikâyesi','suma']]){
+  for(const [key,label] of [['negative','Gece günlüğü'],['still','Ürün kataloğu'],['kitchen','Yemek hikâyesi']]){
     const card=starter(label,()=>photoProject(key));
-    const image=el('img');image.alt='';image.src=photoSets[set][1]||photoSets[set][0];
+    const image=el('img');image.alt='';image.src=photoProject(key).pages[0].image;
     card.prepend(image);photography.append(card);
   }
-  function starterCards(options,create,previews){
+  function starterCards(options,create){
     const cards=el('div','','photo-start photo-samples');
     for(const [key,label] of Object.entries(options)){
-      const sample=previews?.[key]||create(key),card=starter(label,()=>create(key));
+      const sample=create(key),card=starter(label,()=>structuredClone(sample));
       const visual=el('img');
       visual.alt='';visual.loading='lazy';visual.decoding='async';
       visual.src=sample.pages?.[0].image||'data:image/svg+xml;charset=utf-8,'+
@@ -1471,7 +1471,7 @@ function wizard(){
     ['Öne çıkanlar',samples],['Fotoğrafçılık',photography],['Konaklama',starterCards(stayStarters,stayProject)],
     ['Sağlık ve klinik',starterCards(clinicStarters,clinicProject)],['Restoran ve kafe',starterCards(diningStarters,diningProject)],
     ...Object.entries(industryCatalog).map(([sector,entries])=>[
-      sector,starterCards(entries.map(item=>item.brand+' · '+item.tag),key=>industryProject(sector,Number(key)),sector==='E-ticaret vitrini'?null:entries)
+      sector,starterCards(entries.map(item=>item.brand+' · '+item.tag),key=>industryProject(sector,Number(key)))
     ])
   ].map(([label,cards])=>{
     const heading=el('h3',label);
@@ -1507,13 +1507,16 @@ function wizard(){
     count,gallery,custom,
     select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
     field('Marka adı','',v=>info.brand=v),
+    select('Örnek görseller','auto',{auto:'Sektöre uygun fotoğraf ve çizimler',art:'Yalnız çizimler'},v=>info.samples=v),
     wizardCover(info,[compare,create]),
     field('İşletmeni veya projeni anlat','',v=>info.description=v,'area'),
     field('Ana başlık (isteğe bağlı)','',v=>info.title=v),
     field('Şehir veya üst bilgi','',v=>info.tag=v),
     field('İletişim adresi','',v=>info.contact=v,'email'),
     ...quickFields(info,true),
-    select('Sayfa yapısı','multi',{multi:'Bağlantılı üç sayfa',one:'Tek sayfa'},v=>{info.multi=v==='multi';update();}),
+    select('Sayfa yapısı','multi',{multi:'Bağlantılı üç sayfa',short:'Üç sayfa · kısa ana sayfa',one:'Tek sayfa'},v=>{
+      info.multi=v!=='one';info.extended=v!=='short';update();
+    }),
     select('Tasarım yoğunluğu',info.density,densities,v=>info.density=v),
     select('Görsel dil',info.aesthetic,aesthetics,v=>info.aesthetic=v),
     select('Görsel düzen','',{'':'Sektöre göre öner',...listOptions(layouts)},v=>info.layout=v),
@@ -1886,7 +1889,7 @@ function attachPreviewEditor(doc){
   for(const [selector,key] of [['h1','title'],['.copy small','tag'],['.copy p','description']])
     bind(doc.querySelector(selector),(q,v)=>q[key]=v);
   doc.querySelectorAll('main section').forEach((section,i)=>{
-    if(!section.classList.contains('module'))return;
+    if(section.id!=='contact'&&!section.classList.contains('module'))return;
     bind(section.querySelector('h2'),(q,v)=>q.blocks[i].title=v);
     if(sheet().blocks[i]?.recordSource)return;
     section.querySelectorAll('[data-row]').forEach(card=>{

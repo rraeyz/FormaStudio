@@ -852,3 +852,10 @@ Form Fotoğraf, Ece Bal ve Lale Su çıktıları 320 ile 1920 piksel arasında F
 - Örnek bölümsüz proje JSON dönüşünden geçiyor. Eski biçimde kapağı eksik sayfa ve yeni biçimde iki kapağı olan sayfa reddediliyor. Statik pakette editör ipucu bulunmadığı ve menüsüz sunucu çıktısında sepet bağlantısının korunduğu doğrulandı. Bu kontrol sunuculu mağazada gerçek işlem yapmıyor.
 - Chromium üzerinde `tests/browser.py`, `tests/home.py`, `tests/generator.py` ve `tests/layouts.py` geçti. 792 düzen kontrolünde hata görülmedi. Fiziksel dokunmatik cihaz denenmedi.
 - Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı. 513 test geçti.
+
+## Sektör motoru ve şablonlar
+
+- Node.js 24 üzerinde `node --test test.mjs tests/*.mjs` ile 515 test geçti. Kısa CSS renklerinin parlaklığı, 24 başlangıcın farklı kapakları, kartlar, kısa sayfa tercihi, kullanıcı görseli önceliği, kayıt ve ZIP varlıkları için test eklendi.
+- Yerel Chromium ile `tests/catalog_layouts.py` 648, `tests/layouts.py` 792 yerleşim kontrolünde sıfır hata verdi. `tests/browser.py`, `tests/home.py`, `tests/catalog.py`, `tests/blank.py`, `tests/brief.py` ve `tests/generator.py` geliştirme sırasında geçti.
+- 24 çok sayfalı sihirbaz örneği ve 72 katalog ana sayfası Chromium'da 1440 ve 390 pikselde kaydedildi. Sihirbaz ana sayfalarında 320, 360, 390, 430, 768, 1024, 1280, 1440 ve 1920 pikselde yatay taşma görülmedi.
+- 96 örneğin masaüstü kapak düğmelerinde hesaplanmış yazı ve zemin renklerinin en düşük kontrast oranı 5,64:1 oldu. Bu ölçüm sayfanın diğer öğeleri, etkileşim durumları ve görsel üstü metinler için uygunluk beyanı değildir. Fiziksel cihaz denenmedi.

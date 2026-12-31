@@ -579,3 +579,10 @@ Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminl
 - Şablon önizlemesinde ve editörde marka, başlık, açıklama ve iletişim bilgileri tek formda düzenlenebilir.
 - Kütüphaneden sayfaya sürüklerken hedef bölümün üstü veya altı çizgiyle belirtilir. Boş sayfada ilk bölüm için bir bırakma alanı açılır.
 - Menü kapalıyken sunuculu çıktıda sepet ve talep bağlantısı içerikten önce görünür.
+
+## Sektörlere göre kapak ve ana sayfa düzeni
+
+- 24 sektörün sihirbaz başlangıçları farklı kapaklar, düzenlenebilir seçkiler ve isteğe bağlı ek bölümler kullanıyor. Üç sayfalı yapıda kısa ana sayfa seçeneği eklendi.
+- 72 şablonun ve sihirbazın ortak bölüm tipografisi, iletişim alanı ve görsel yerleşimleri yenilendi. Şablon seçicisi, seçilen projenin kapak görselini gösteriyor.
+- 42 temsili WebP ve iki takvim çizimi eklendi. Kullanıcının kapak fotoğrafı önceliğini koruyor.
+- Kısa CSS renk kodları için parlaklık hesabı düzeltildi. Koyu afişlerde beyaz zeminli eylem düğmesindeki yazı yeniden okunabiliyor.

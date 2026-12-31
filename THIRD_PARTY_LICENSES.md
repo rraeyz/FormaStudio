@@ -161,3 +161,7 @@ GitHub üzerindeki anthropics/skills frontend-design (Apache-2.0), pbakaus/impec
 - typefaces.js içindeki iki ailenin özgün lisansları ilgili CSS ile yayımlanır. Yazı dosyaları değiştirilmedi.
 - [Taste Skill](https://github.com/Leonxlnx/taste-skill/tree/033b4aa63209158a6a8dd90c8a20bc2e782efbca), MIT, Copyright 2026 Leonxlnx. Seçilen kaynaklar ve Türkçe yönerge .agents/skills/design-taste-frontend dizinindedir.
 - [Impeccable](https://github.com/pbakaus/impeccable/tree/98b3a9d307d5e2477bac5fba66b557c8728bf3ad), Apache-2.0. Seçilen rehberler, lisans, bildirimler ve Türkçe yönerge .agents/skills/impeccable-layout dizinindedir. İki rehber de yalnız geliştirmede kullanılır.
+
+## Sektör örnekleri
+
+`photos.js` içinde `photoSets.editorial` grubundaki 42 WebP bu sürümün temsili örnekleri olarak üretildi. Dış stok servisi veya indirme bağlantısı kullanılmadı. Bu görüntüler belirli bir işletme, hizmet, mülk ya da ürün hakkında kanıt olarak kullanılmamalıdır. `art.js` içindeki çalışma takvimleri yerel SVG çizimleridir. Önceden eklenen görsellerin kaynak kayıtları bu grubun dışındadır.
