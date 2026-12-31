@@ -798,3 +798,9 @@ Program günlerine metin uzunluğuna göre yer açıldı. tests/catalog_layouts.
 ## Üretilen sitelerde görünüm
 
 model.js, editor.js, engine.js ve experience.js ile üst çubuk zemini, ziyaretçi düğmesi ve başlangıç tercihi bağlandı. Düğme kapalıyken tema kodu pakete girmez. tests/motion.py gerçek ZIP, tests/site.mjs proje doğrulama ve koşullu çıktı kapsamını genişletti. Tarayıcı tercihi için depolama engeli kalıcı seçimi sınırlar. Sonraki kontrol özel kart renklerini ve müşteri logolarını iki görünümde örneklemek.
+
+## Marka görünümü, kapak ve tema
+
+model.js seçimleri ve renkleri doğrular. editor.js ve studio.css içinde logo önizleme, boyut, zemin ve fotoğraftan üst çubuk rengi seçimi var. engine.js ve experience.js erişilebilir marka adını, kart renklerini ve gündüz/gece zeminlerini çıktıya taşır. Başlangıçtaki tasarım renkleri seçeneği ilk açılışta özel zeminleri kullanmaz.
+
+tests/site.mjs ve tests/motion.py ile veri doğrulama, klavye, ZIP ve yeniden açma denetlendi. KILAVUZ.md kullanım adımlarını içerir. Sonraki adım çok sayfalı projelerde her sayfanın farklı kapağı için üst çubuk renginin ayrı belirlenmesini değerlendirmek. Şimdiki seçim site genelinde ortaktır.

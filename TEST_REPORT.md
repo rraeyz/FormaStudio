@@ -869,3 +869,9 @@ Form Fotoğraf, Ece Bal ve Lale Su çıktıları 320 ile 1920 piksel arasında F
 ## Ziyaretçi görünümü
 
 Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı, 517 test geçti. Tema betiği için boyut sınırı cihaz ve depolama desteğiyle 500 bayttan 2 KiB'a çıkarıldı. İlgisiz modüllerin eklenmediği ayrıca denetlendi. Chromium'da `tests/navigation.py` ve `tests/motion.py` geçti. ZIP çıktısında özel çubuk rengi, yazı kontrastı, cihaz değişikliği, klavye ve yenileme sonrası seçim doğrulandı. Kuzey, Sahan, Avlu ve Pist iki görünümde 320, 390 ve 1440 pikselde açıldı. Tüm özel renk kombinasyonları denenmedi.
+
+## Logo sunumu ve kişisel tema renkleri
+
+- Node.js 24 ile `node --test test.mjs tests/*.mjs` çalıştırıldı. 518 test geçti.
+- Chromium, Firefox ve WebKit ile `tests/motion.py` geçti. Kapak üstündeki koyu şeritten renk seçimi, logo bağlantısının erişilebilir adı, kartın özel renkleri, gündüz/gece zemini, yeniden açma ve ZIP içinden klavye ile geçiş denetlendi. Ekran okuyucu ile elle test yapılmadı.
+- Chromium üzerinde `tests/brand.py`, `tests/navigation.py`, `tests/browser.py` ve `tests/layouts.py` geçti. 792 yerleşim kontrolünde hata görülmedi. Avlu örneği iki görünümde 320–1920 piksel arasında dokuz genişlikte kontrol edildi.

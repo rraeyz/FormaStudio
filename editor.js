@@ -639,8 +639,26 @@ function sitePanel(p){
     el('hr'),el('h3','Ortak bilgiler'),property('Randevu bağlantısı (HTTPS)','bookingLink','site','url'),property('Gizlilik bağlantısı (HTTPS)','privacy','site','url'),...contactFields(),
     property('Site adresi (https://…)','url','site','url'),button('Logo ve favicon tasarla',brandStudio,'wide'),
     picture('Marka logosu',p.logo,v=>change(n=>{n.logo=v;delete n.mark;})),
+    ...(p.logo?logoSettings(p):[]),
     picture('Sekme simgesi (favicon)',p.favicon||'',v=>change(n=>n.favicon=v)));
   serviceControls(p);
+}
+function logoSettings(p){
+  const opts=visualOptions(p);
+  const preview=el('div','','logo-surfaces');
+  for(const [label,bg] of [['Açık zeminde','#f5f5f5'],['Koyu zeminde','#12161c']]){
+    const sample=el('div'),img=el('img');
+    sample.style.background=bg;
+    img.alt=label+' logo';
+    img.src=p.logo;
+    img.style.cssText=logoStyle(opts);
+    sample.append(img);preview.append(sample);
+  }
+  return [preview,
+    select('Başlıkta marka',opts.logoOnly?'logo':'both',{both:'Logo ve marka adı',logo:'Yalnız logo'},v=>change(n=>n.logoOnly=v==='logo')),
+    select('Logo boyutu',opts.logoSize,logoSizes,v=>change(n=>n.logoSize=v)),
+    select('Logo zemini',opts.logoSurface,logoSurfaces,v=>change(n=>n.logoSurface=v)),
+    ...(opts.logoSurface==='custom'?[field('Logo zemin rengi',opts.logoColor,v=>change(n=>n.logoColor=v),'color')]:[])];
 }
 function updateSearchPreview(p){
   const box=$('search-preview');
@@ -1098,6 +1116,46 @@ function menuSettings(p,opts){
   }
   return box;
 }
+function headerPalette(source,opts){
+  const group=el('div','','header-palette');
+  const status=el('p');
+  status.setAttribute('role','status');
+  const strip=el('div','','strip');
+  const choose=button('Kapaktan üst çubuk rengi seç',async()=>{
+    choose.disabled=true;
+    status.textContent='Renkler hazırlanıyor…';
+    try{
+      const image=new Image();
+      image.src=source;
+      await image.decode();
+      if(!group.isConnected)return;
+      const canvas=document.createElement('canvas');
+      canvas.width=80;canvas.height=16;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(image,0,0,image.naturalWidth,Math.max(1,image.naturalHeight/5),0,0,80,16);
+      const colors=brandPalette(ctx.getImageData(0,0,80,16).data,true);
+      if(!colors.length)throw Error();
+      status.textContent='Fotoğrafın üst kısmından alınan renkler tüm sayfalarda uygulanır.';
+      for(const color of colors){
+        const swatch=button('Aa',()=>{
+          change(n=>{n.headerTone='custom';n.headerColor=color;});
+          panel.querySelector('.header-palette button')?.focus({preventScroll:true});
+        },'',color+' rengini üst çubuğa uygula');
+        swatch.style.background=color;
+        swatch.style.color=ink(color);
+        swatch.setAttribute('aria-pressed',String(opts.headerTone==='custom'&&opts.headerColor===color));
+        strip.append(swatch);
+      }
+      choose.hidden=true;
+      strip.firstChild.focus();
+    }catch{
+      status.textContent='Renk alınamadı. Özel renk seçebilir veya başka bir kapak deneyebilirsin.';
+      choose.disabled=false;
+    }
+  },'wide');
+  group.append(choose,status,strip);
+  return group;
+}
 function designPanel(p){
   const limits=el('details','','card-limits site-limits');
   cardLimitFields(limits,null);
@@ -1144,11 +1202,15 @@ function designPanel(p){
     select('Görsel dil',opts.aesthetic,aesthetics,v=>change(n=>n.aesthetic=v)),
     select('Üst çubuk zemini',opts.headerTone,headerTones,v=>change(n=>n.headerTone=v)),
     ...(opts.headerTone==='custom'?[field('Üst çubuk rengi',opts.headerColor,v=>change(n=>n.headerColor=v),'color')]:[]),
+    ...(sheet().image?[headerPalette(sheet().image,opts)]:[]),
     select('Gündüz / gece düğmesi',String(opts.effects.theme??'auto'),{auto:'Otomatik · '+(levelDefaults[opts.density].includes('theme')?'Açık':'Kapalı'),true:'Göster',false:'Gizle'},v=>change(n=>{
       n.effects={...n.effects};
       if(v==='auto')delete n.effects.theme;else n.effects.theme=v==='true';
     })),
     ...(opts.flags.theme?[select('İlk ziyaret görünümü',opts.visitorMode,visitorModes,v=>change(n=>n.visitorMode=v)),
+      field('Gündüz zemini',opts.dayColor,v=>change(n=>n.dayColor=v),'color'),
+      field('Gece zemini',opts.nightColor,v=>change(n=>n.nightColor=v),'color'),
+      button('Gündüz ve gece renklerini sıfırla',()=>change(n=>{delete n.dayColor;delete n.nightColor;}),'wide'),
       el('p','Ziyaretçinin seçimi bu tarayıcıda saklanır. Geçişi site önizlemesinde deneyebilirsin.')]:[]),
     details,property('Duyuru veya kampanya','notice'),property('Bitiş · Türkiye saati (isteğe bağlı)','deadline','site','datetime-local'),
     el('hr'),limits,designLockPanel(p),button('Kodla 3 tasarım üret',()=>directionGallery(current(),false),'wide'),button('Tasarım favorileri',()=>directionGallery(current(),false,true),'wide'),button('5 alternatifi karşılaştır',compareDesigns,'wide'),button('Yeni kombinasyon ↻',()=>change(n=>Object.assign(n,design(n))),'primary wide'),

@@ -1301,13 +1301,13 @@ function designScore(a,b){
     (a.color===b.color?15:0)+((a.pages[0].image||a.art)===(b.pages[0].image||b.art)?10:0);
   return points+Math.round(30*matches/Math.max(x.length,y.length,1));
 }
-function brandPalette(pixels){
+function brandPalette(pixels,includeNeutrals=false){
   const bins=new Map();
   for(let i=0;i<pixels.length;i+=4){
     const [r,g,b,a]=pixels.subarray(i,i+4);
     if(a<150)continue;
     const max=Math.max(r,g,b),min=Math.min(r,g,b);
-    if(min>232||max<22)continue;
+    if(!includeNeutrals&&(min>232||max<22))continue;
     const key=(r>>5)*64+(g>>5)*8+(b>>5);
     const bin=bins.get(key)||{sum:[0,0,0],n:0,weight:0};
     bin.n++;bin.weight+=1+(max-min)/70;
@@ -1400,6 +1400,8 @@ const levelDefaults={
   experimental:['rail','search','categories','favorites','quick','compare','motion','theme','gradient','depth','tilt','cursor']
 };
 const headerTones={auto:'Otomatik',cover:'Kapağa uyumlu',light:'Açık',dark:'Koyu',custom:'Özel renk'};
+const logoSurfaces={none:'Şeffaf',light:'Açık',dark:'Koyu',custom:'Özel renk'};
+const logoSizes={small:'Küçük · 32 px',normal:'Orta · 40 px',large:'Büyük · 56 px',wide:'Yatay · 180 px genişliğe kadar'};
 const visitorModes={design:'Tasarımın renkleri',system:'Cihaz tercihi',day:'Gündüz',night:'Gece'};
 function visualOptions(p){
   const pick=(value,options,fallback)=>typeof value==='string'&&Object.hasOwn(options,value)?value:fallback;
@@ -1408,7 +1410,10 @@ function visualOptions(p){
   for(const k of Object.keys(extras))if(typeof p.effects?.[k]==='boolean')effects[k]=p.effects[k];
   const text=k=>typeof p[k]==='string'?p[k]:'';
   const menuLimit=Number.isInteger(p.menuLimit)&&p.menuLimit>=320&&p.menuLimit<=1440?p.menuLimit:null;
-  return {headerTone:pick(p.headerTone,headerTones,'auto'),headerColor:typeof p.headerColor==='string'&&validColor(p.headerColor)?p.headerColor:'#14181e',
+  const color=(value,fallback)=>typeof value==='string'&&validColor(value)?value:fallback;
+  return {logoOnly:p.logoOnly===true,logoSurface:pick(p.logoSurface,logoSurfaces,'none'),logoSize:pick(p.logoSize,logoSizes,'normal'),
+    logoColor:color(p.logoColor,'#ffffff'),dayColor:color(p.dayColor,'#ffffff'),nightColor:color(p.nightColor,'#12161c'),
+    headerTone:pick(p.headerTone,headerTones,'auto'),headerColor:color(p.headerColor,'#14181e'),
     visitorMode:pick(p.visitorMode,visitorModes,'design'),...(menuLimit?{menuLimit}:p.megaMenu===true?{megaMenu:true}:{}),entrance:pick(p.entrance,entrances,'slide'),motionTime:bound(p.motionTime,100,2000,550),
     motionDelay:bound(p.motionDelay,0,1000,0),motionAmount:bound(p.motionAmount,1,50,18),
     composition:pick(p.composition,compositions,'standard'),density,aesthetic,effects,notice:text('notice'),deadline:text('deadline'),film:safeLink(p.film)};

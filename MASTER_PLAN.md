@@ -235,3 +235,5 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] 24 sektörün sihirbaz ve katalog kapaklarını birbirinden ayır, tekrarları otomatik testle denetle.
 
 - [x] Üst çubuğun rengini menü biçiminden ayır ve ziyaretçiye isteğe bağlı kalıcı gündüz/gece seçimi sun.
+
+- [x] Üst çubuk için fotoğraftan renk seçimi, logo sunumu ve iki görünümün bağımsız zeminlerini ekle.

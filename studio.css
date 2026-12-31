@@ -592,3 +592,11 @@ dialog:has(.brief-room){width:min(1100px,96vw)}
 .quick-info p:empty{display:none}
 .group button[aria-pressed=true]{background:#09695b;color:white}
 @media(max-width:560px){.quick-info{grid-template-columns:1fr}}
+
+.logo-surfaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border-radius:8px;overflow:hidden}
+.logo-surfaces>div{display:flex;align-items:center;justify-content:center;padding:10px;min-height:76px}
+.logo-surfaces img{object-fit:contain;max-width:100%}
+
+.header-palette :is(p,.strip):empty{display:none}
+.header-palette .strip button{width:40px;height:40px;padding:0;font-weight:600}
+.header-palette .strip button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}

@@ -502,3 +502,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Program etiketlerinde kelime bölünmesini dokuz genişlikte denetle.
 
 - [x] Üst çubuğun rengini menü biçiminden ayır ve ziyaretçiye isteğe bağlı kalıcı gündüz/gece seçimi sun.
+
+- [x] Üst çubuk için fotoğraftan renk seçimi, logo sunumu ve iki görünümün bağımsız zeminlerini ekle.

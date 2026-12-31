@@ -1103,3 +1103,24 @@ test('Üst çubuk ve ziyaretçi tercihi proje ile taşınır, geçersiz renk CSS
   assert.equal(bad.headerColor,'#14181e');
   assert.doesNotMatch(render({...saved,effects:{theme:false}}),/data-start="system"|mountTheme/);
 });
+
+test('Logo zemini ve iki görünümün renkleri doğrulanır, görsel yoksa marka görünür',()=>{
+  const p=fresh(0);
+  const saved=verifyProject({...p,logoOnly:true,logoSurface:'custom',logoColor:'#ffccee',logoSize:'wide',
+    dayColor:'#fafafa',nightColor:'#131323',effects:{theme:true}});
+  assert.doesNotMatch(render(saved),/class="brand-label"/);
+  saved.logo='data:image/png;base64,YQ==';
+  const html=render(verifyProject(JSON.parse(JSON.stringify(saved))));
+  assert.match(html,/class="brand-label"/);
+  assert.match(html,/background:#ffccee;padding:5px/);
+  assert.match(html,/--paper:#131323/);
+  assert.match(html,/--paper:#fafafa/);
+  const bad=verifyProject({...saved,logoOnly:'true',logoSurface:'unknown',logoColor:'red;',logoSize:'100%',
+    dayColor:['#123456'],nightColor:'url(test)'});
+  assert.equal(bad.logoOnly,false);
+  assert.equal(bad.logoSurface,'none');
+  assert.equal(bad.logoSize,'normal');
+  assert.equal(bad.logoColor,'#ffffff');
+  assert.equal(bad.dayColor,'#ffffff');
+  assert.equal(bad.nightColor,'#12161c');
+});

@@ -66,6 +66,9 @@ function elementRules(selector,styles,limits,section=false){
     if(action)box.push('max-width:100%','min-height:24px','overflow-wrap:anywhere');
     const heading=action||copy?'':section==='intro'?'>.copy>h1':section?'>h2':' :is(h3,summary,figcaption)';
     let rules=rule('',box)+rule(heading,title);
+    if(!section&&style.background&&!effective.color){
+      rules+=':where(body[data-scheme]) '+rule('',['color:'+ink(style.background)]);
+    }
     if(copy&&selector.endsWith('>small'))rules+=rule('',['display:block'])+rule(':empty',['display:none']);
     if(visual&&style.radius!=null)rules+=rule('>*',['border-radius:inherit']);
     if(!copy&&!action&&!visual)rules+=rule(' :is(p,blockquote)',text)+rule(' img',image);
@@ -322,10 +325,11 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     isPartOf:{'@type':'WebSite',url:baseURL(p),name:p.brand}}).replaceAll('<','\\u003c'):'';
   const favicon=validImage(p.favicon)?p.favicon:validImage(p.logo)?p.logo:'';
   const logo=validImage(p.logo)?`<img src="${p.logo}" alt="">`:'';
+  const brandLabel=logo&&opts.logoOnly?`<span class="brand-label">${name}</span>`:name;
   const target=multi&&q.next?files[(index+1)%files.length]:first?'#'+first:'';
   const gallery=flags.rail?`<div class="slidebar" hidden><button aria-label="Önceki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button aria-label="Sonraki görsel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span aria-live="polite"></span></div>`:'';
   const player=opts.film&&runtime!=='off'?`<button class="player" data-src="${esc(opts.film)}">Videoyu oynat</button>`:'';
-  const toggle=flags.theme&&runtime!=='off'?`<button type="button" class="switch-mode" data-start="${opts.visitorMode}" aria-label="Gece modu" aria-pressed="false" title="Gece moduna geç"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg></button>`:'';
+  const toggle=flags.theme&&runtime!=='off'?`<button type="button" class="switch-mode" data-start="${opts.visitorMode}"${opts.dayColor!=='#ffffff'?' data-day':''}${opts.nightColor!=='#12161c'?' data-night':''} aria-label="Gece modu" aria-pressed="false" title="Gece moduna geç"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg></button>`:'';
   const outline=opts.megaMenu&&multi?p.pages.map((page,i)=>[files[i],page.blocks.flatMap((block,j)=>
     ['intro','contact'].includes(block.kind)||!block.title.trim()?[]:[['part-'+j,block.title]])]):[];
   const mega=opts.megaMenu?' aria-label="Ana menü" data-outline="'+esc(JSON.stringify(outline))+'"':'';
@@ -721,6 +725,8 @@ ${directed?directionCSS(p,q,mode,opts):''}
 ${photo?photographyCSS[mode]:''}
 ${portfolio?portfolioCSS[opts.composition]:''}
 ${p.editorial===1&&p.visualVersion===1?editorialCSS(mode,shellName(p),validImage(q.image)):''}
+${logo?`header>a img{${logoStyle(opts)}${opts.logoOnly?'margin-right:0;':''}}
+header>a .brand-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`:''}
 ${siteAppearanceCSS(opts,mode,color,p.editorial===1,!!toggle)}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
@@ -785,7 +791,7 @@ ${mode==='cinema'&&p.art==='vows'&&!validImage(q.image)?`
 }
 `:''}
 ${q.canvas&&!q.showHeader?'body#top{display:block}body#top main{margin-inline:0;border-inline:0}':''}
-</style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a>${q.canvas&&!q.showHeader?'':`<header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${name}</a>${nav||ids.includes('contact')?navigation:''}${toggle}</header>`}
+</style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a>${q.canvas&&!q.showHeader?'':`<header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${brandLabel}</a>${nav||ids.includes('contact')?navigation:''}${toggle}</header>`}
 <main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,modelTemplate).join('')}</main>
 ${q.canvas&&!q.showFooter?'':`<footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>`}${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }

@@ -597,3 +597,9 @@ Form Fotoğraf için tam genişlikte ürün çekimi, Ece Bal için kobalt zeminl
 ## Ziyaretçi görünümü ve üst çubuk
 
 Tasarım panelinde üst çubuk rengi menü düzeninden bağımsız seçilebiliyor. Gündüz ve gece düğmesi, cihaz tercihine uyum ve tarayıcıda son seçimi saklama eklendi.
+
+## Logo ve görünüm renkleri
+
+- Üst çubuk için kapak fotoğrafının üst kısmından çevrimdışı renk seçimi eklendi.
+- Logo tek başına gösterilebiliyor. Dört boyut, açık ve koyu önizleme ve bağımsız logo zemini eklendi.
+- Gündüz ve gece zeminleri ayrı ayarlanabiliyor. Tema değişiminde özel kart renkleri korunuyor. Ortalanmış masaüstü menülerinde tema düğmesi marka satırına alındı.

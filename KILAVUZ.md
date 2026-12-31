@@ -1064,3 +1064,11 @@ Her sektörde sihirbazın önerdiği başlangıç ve üç hazır tasarım farkl�
 **Tasarım → Gündüz / gece düğmesi → Göster** ile üst çubuğa tema düğmesi eklenir. İlk ziyaret görünümünde tasarımın özgün renklerini, cihaz tercihini, gündüzü veya geceyi seçebilirsin. Düğmeyi gizlersen sitenin özgün tasarımı kullanılır. Üst çubuksuz boş sayfalarda düğme görünmez.
 
 Ziyaretçinin seçimi aynı marka ve tarayıcı kökeninde saklanır. Tarayıcı depolamayı engelliyorsa düğme o sayfada çalışır ancak seçim sonraki açılışta kaybolabilir. Aynı kökendeki aynı adlı örnekler tercih paylaşır. Cihaz tercihi ziyaretçinin elle yaptığı seçime kadar izlenir.
+
+### Fotoğrafla uyumlu üst çubuk ve logo
+
+Kapak fotoğrafını yükledikten sonra **Tasarım → Kapaktan üst çubuk rengi seç** düğmesini kullan. Tarayıcı fotoğrafın üst beşte birinden en fazla beş renk çıkarır. Her örnekteki Aa yazısı o zemindeki metin rengini gösterir. Seçtiğin renk bütün sayfalarda özel renk olarak saklanır. Fotoğrafı değiştirirsen renkleri tekrar seçebilirsin. Bu işlem çevrimdışı çalışır.
+
+**Site → Marka logosu** alanına görsel ekleyince açık ve koyu zeminli iki örnek görünür. Marka adı logonun içinde yazıyorsa **Başlıkta marka → Yalnız logo** seç. Ekran okuyucular bağlantının adını okumaya devam eder. Yatay logolar için geniş boyutu seçebilirsin. Şeffaf logonun ayrıntıları kayboluyorsa açık, koyu veya özel bir logo zemini kullan. Bu zemin ziyaretçinin seçtiği temadan bağımsızdır.
+
+**Tasarım → Gündüz / gece düğmesi → Göster** altında iki görünümün zeminlerini ayrı seçebilirsin. İlk açılışta bu renkleri kullanmak için ilk ziyaret görünümünü Gündüz, Gece veya Cihaz tercihi yap. Tasarımın renkleri seçeneği ilk açılışta özgün tasarımı korur. Özel kart renklerini her iki görünümde kontrol et.
