@@ -18,9 +18,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
         page.get_by_role("button",name=name,exact=True).click()
 
     for i,(label,layout,sections) in enumerate([
-        ("Gece günlüğü","cinema",["articles","portfolio"]),
-        ("Ürün kataloğu","catalog",["portfolio","faq"]),
-        ("Yemek hikâyesi","studio",["portfolio","story"])
+        ("Gece günlüğü","negative",["articles","portfolio"]),
+        ("Ürün kataloğu","still",["portfolio","faq"]),
+        ("Yemek hikâyesi","kitchen",["portfolio","story"])
     ]):
         page.goto(origin+"FormaStudio.html")
         click("+ Yeni site oluştur")
@@ -32,6 +32,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
         name=f"photo-{i}.html"
         download.value.save_as(Path(tmp)/name)
         output.goto(site+name)
+        output.evaluate("document.fonts.ready")
+        assert output.evaluate("Array.from(document.fonts).some(f=>f.status==='loaded')")
         modules=output.locator("main .module")
         assert modules.evaluate_all("nodes=>nodes.map(n=>n.classList[1])")==sections
         trigger=output.locator(".photo-open").first

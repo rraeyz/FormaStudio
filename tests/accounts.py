@@ -28,9 +28,8 @@ def click(page, name):
 
 
 def open_account(page):
-    page.goto(origin)
-    click(page, "Ekip")
-    click(page, "Ekip hesabı")
+    page.goto(origin+"/")
+    page.get_by_role("link",name="Giriş yap",exact=True).click()
 
 
 def signup(page, address, code, verify=False):
@@ -393,7 +392,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         design_key=cli("add","studio","visual","designer",shared)
         design=browser.new_page(viewport={"width":1440,"height":950})
         design.set_default_timeout(7000)
-        design.goto(origin)
+        design.goto(origin+"/studio")
         click(design,"Ekip")
         design.get_by_placeholder("Kişisel ekip anahtarı").fill(design_key)
         click(design,"Bağlan")
@@ -535,7 +534,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         links = [line for msg in messages for line in msg["text"].splitlines() if line.startswith(origin+"/#"+kind+"=")]
         assert len(links) == 1
         page.goto(links[0])
-        page.wait_for_function("location.hash === ''")
+        page.wait_for_url("**/studio")
 
     with serve(env):
         client = browser.new_page()

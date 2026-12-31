@@ -2096,7 +2096,7 @@ async function runService(){
   const server=createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
-    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src https:; script-src 'self'; connect-src 'self'; frame-src 'self' https://www.paytr.com; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
+    res.setHeader('Content-Security-Policy',"default-src 'none'; font-src 'self' data:; style-src 'unsafe-inline'; img-src 'self' data:; media-src https:; script-src 'self'; connect-src 'self'; frame-src 'self' https://www.paytr.com; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
     const json=(code,body)=>{
       res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
       res.end(JSON.stringify(body));
@@ -2156,7 +2156,7 @@ async function runService(){
         }
         const standalone=sitePages.extra(path);
         if(standalone?!sitePages.live(path):!allowed.has(path)&&!blog?.posts.has(path))return json(404,{error:'Bulunamadı.'});
-        const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',avif:'image/avif',xml:'application/xml',txt:'text/plain'};
+        const mime={woff2:'font/woff2',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpeg:'image/jpeg',webp:'image/webp',avif:'image/avif',xml:'application/xml',txt:'text/plain'};
         if(path==='hesabim.html'||path==='panel.html'||path==='checkout.html')res.setHeader('Cache-Control','no-store');
         const file=blog?.posts.has(path)?null:readFileSync(new URL('public/'+(standalone?'index.html':path),root));
         const dynamic=blog&&(blog.posts.has(path)||config.blogPages.includes(path)||path==='sitemap.xml');

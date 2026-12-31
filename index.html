@@ -1,68 +1,225 @@
 <!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzYyNDhkZiIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNiA2aDIxbC01IDVINnptMCA4aDE1bC01IDVINnptMCA4aDEwbC01IDVINnoiLz48L3N2Zz4=">
-  <title>FormaStudio · Site editörü</title>
-  <link rel="stylesheet" href="studio.css">
-  <script defer src="presets.js"></script>
-  <script defer src="photos.js"></script>
-  <script defer src="art.js"></script>
-  <script defer src="model.js"></script>
-  <script defer src="modelviewer.js"></script>
-  <script defer src="experience.js"></script>
-  <script defer src="engine.js"></script>
-  <script defer src="export.js"></script>
-  <script defer src="backup.js"></script>
-  <script defer src="mail.js"></script>
-  <script defer src="service.js"></script>
-  <script defer src="review.js"></script>
-  <script defer src="team.js"></script>
-  <script defer src="media.js"></script>
-  <script defer src="dashboard.js"></script>
-  <script defer src="layers.js"></script>
-  <script defer src="brand.js"></script>
-  <script defer src="providers.js"></script>
-  <script defer src="assistant.js"></script>
-  <script defer src="editor.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormaStudio — Kodsuz web sitesi tasarla ve indir</title>
+<meta name="description" content="FormaStudio ile fotoğraf portföyü, mağaza veya işletme sitesi tasarla. Çevrimdışı düzenle, siteni HTML veya ZIP olarak indir ve kendi sunucunda yayımla.">
+<meta property="og:title" content="FormaStudio — Kodsuz web tasarımı">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:description" content="Bir şablon seç, kendi içeriklerinle tasarla ve site dosyalarını indir.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232654ed' d='M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H15L9 29H2Z'/%3E%3C/svg%3E">
+<script>
+if(document.documentElement.dataset.accounts==='yes' && /^#(reset|verify)=/.test(location.hash))
+  location.replace('/studio'+location.hash);
+</script>
+<style>
+@font-face {
+  font-family: 'Sora Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(home/sora-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20, U+A0, U+100-123, U+126-130, U+134-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+1FA, U+218-21B, U+237, U+300-304, U+306-308, U+30B-30C, U+326-328, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020;
+}
+
+@font-face {
+  font-family: 'Sora Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(home/sora-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+30A, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+*{box-sizing:border-box}
+body{--ink:#101c2c;--blue:#204feb;--rule:#d9dfe8;margin:0;background:#fdfdfa;color:var(--ink);font:440 16px/1.6 'Sora Variable',sans-serif;letter-spacing:-.022em}
+header,main,footer{width:min(90%,1510px);margin:auto}
+a,button{color:inherit;text-decoration:none}
+a:hover{color:var(--blue)}
+button{background:none;border:none;cursor:pointer;font:inherit}
+:focus-visible{outline:3px solid #df602a;outline-offset:4px}
+header,nav,.tools,.brand,.btn,.switch,.actions,.caption,footer,.sectionhead{display:flex;align-items:center;gap:24px}
+header,footer,.caption,.sectionhead{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--rule);font-weight:530;font-size:14px}
+.brand{gap:6px;font-size:22px;font-weight:710;letter-spacing:-.065em}
+.brand svg{width:32px;height:32px;color:var(--blue)}
+.btn{display:inline-flex;justify-content:center;gap:14px;font-size:15px;font-weight:560;letter-spacing:-.025em;padding:15px 22px;border-radius:8px;background:var(--blue);color:white}
+.btn:hover{background:#1539b4;color:white}
+.tools .btn{background:var(--ink);font-size:14px;padding:11px 17px}
+.tools .btn:hover{background:var(--blue)}
+svg{width:20px;height:20px;flex:none}
+.hero{display:grid;grid-template-columns:43fr 57fr;gap:4%;align-items:center;padding:clamp(60px,6vw,116px) 0}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(40px,5.28vw,94px);line-height:1.11;letter-spacing:-.061em;font-weight:625}
+h1 span{display:inline-block;position:relative;white-space:nowrap;color:var(--blue);outline:1.5px solid;margin:.13em 0 0 -.05em;padding:0 .1em .05em .05em}
+h1 i,h1 i:after{position:absolute;left:-5px;top:-5px;width:9px;height:9px;background:white;border:1.5px solid}
+h1 i:nth-of-type(even){left:auto;right:-5px}
+h1 i:nth-of-type(n+3){bottom:-5px;top:auto}
+h1 svg{position:absolute;right:-.36em;bottom:-.35em;width:.66em;height:.66em;filter:drop-shadow(0 3px 3px #07216432)}
+.lead{margin:34px 0 30px;color:#435065;max-width:39ch;font-size:clamp(16px,1.28vw,21px)}
+.actions{flex-wrap:wrap;gap:14px 24px}
+.download{display:inline-flex;align-items:center;gap:8px;font-weight:550;font-size:14px;padding:10px 0}
+.stage{background:radial-gradient(#aabfe2 0.8px,transparent 1px) 0 0/17px 17px,#dfeaff;position:relative;padding:9% 12% 10% 6%;border-radius:14px;display:block}
+img{display:block;width:100%;height:auto}
+.stage img{box-shadow:0 22px 44px -13px #0d255f54,0 1px 3px #10234624;border-radius:6px}
+.stage .phone{position:absolute;width:21%;right:3%;bottom:4%;border:4px solid #18202b;border-radius:10% / 5%;background:white}
+.caption{margin-top:12px;font-size:14px;gap:12px}
+.caption a{font-weight:580}
+.switch{gap:8px}.switch[hidden]{display:none}
+.switch button{height:44px;width:44px;border:1px solid #bfc7d1;border-radius:50%;display:grid;place-items:center}
+.switch button:hover{background:var(--ink);color:white}
+section+section{border-top:1px solid var(--rule);padding:clamp(50px,5vw,86px) 0}
+h2{font-size:clamp(32px,3.9vw,70px);font-weight:575;line-height:1.12;letter-spacing:-.066em;text-wrap:balance}
+.sectionhead{align-items:baseline;flex-wrap:wrap;gap:14px}
+.sectionhead a,.textlink{color:var(--blue);font-weight:550;border-bottom:1px solid}
+.gallery{display:grid;grid-template-columns:repeat(12,1fr);gap:42px 3%;margin-top:40px}
+.gallery a{grid-column:span 5;align-self:start}
+.gallery a:nth-child(4n+1),.gallery a:nth-child(4n){grid-column:span 7}
+.gallery a:nth-child(4n+2){align-self:end}
+.gallery img{outline:1px solid #1523401c;outline-offset:-1px}
+.gallery b{display:block;font-weight:570;font-size:clamp(19px,1.65vw,29px);margin-top:14px;letter-spacing:-.04em}
+.gallery span{color:#4a5668;font-size:14px}
+.gallery b:after,.sectionhead a:after{content:" ↗";font-family:system-ui}
+.split{display:grid;grid-template-columns:43fr 57fr;gap:4%}
+.split h2{margin-bottom:28px}
+h3,summary{font-size:clamp(17px,1.5vw,25px);font-weight:565;line-height:1.35;letter-spacing:-.035em}
+.split p{margin-top:10px;color:#455165;max-width:56ch}
+ol{margin:0;padding:0;list-style:none;counter-reset:step}
+li{position:relative;padding-left:58px}
+li:before{counter-increment:step;content:counter(step,decimal-leading-zero);position:absolute;left:0;color:var(--blue);font-weight:550}
+li+li{margin-top:32px}
+details{border-bottom:1px solid var(--rule);padding:22px 0}
+details:first-child{padding-top:0}
+summary{cursor:pointer}
+footer{padding:32px 0;border-top:1px solid var(--rule);font-size:14px;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+  a,button{transition:color .18s,background-color .18s}
+  .gallery img,.stage img{transition:transform .32s ease}
+  .gallery a:hover img,.stage:hover .phone{transform:translateY(-5px)}
+}
+@media(max-width:1040px){
+  .hero,.split{grid-template-columns:1fr;gap:38px}
+  .hero{max-width:740px;margin:auto}
+  h1{font-size:clamp(38px,10.3vw,82px)}
+  .lead{max-width:54ch}
+  .split h2{margin-bottom:12px}
+  header{flex-wrap:wrap;gap:16px}
+  nav{order:3;flex-basis:100%;justify-content:center}
+}
+@media(max-width:680px){
+  .brand{font-size:18px;gap:3px}
+  .brand svg{width:24px}
+  header{padding:14px 0;gap:12px 6px}
+  nav{gap:16px;font-size:12px;justify-content:space-between}
+  .tools{gap:12px;font-size:12px}
+  .tools .btn{font-size:12px;padding:10px 12px}
+  .hero{padding:45px 0 34px}
+  .lead{margin:25px 0 20px}
+  .actions{gap:8px 16px}
+  .actions .btn,.download{font-size:13px;gap:6px}
+  .actions .btn{padding:14px}
+  .gallery{display:flex;flex-direction:column;gap:32px;margin-top:26px}
+  .stage .phone{border-width:2px}
+  .caption{font-size:13px}
+  .gallery b{margin-top:8px}
+  .split{gap:20px}
+  li{padding-left:36px}
+  footer{gap:16px}
+}
+@media(max-width:385px){nav{gap:5px;font-size:11px}.tools{gap:7px}.tools .btn{padding:10px 7px}.actions{gap:10px}.actions .btn{padding:12px 10px}.brand{font-size:16px}}
+</style>
 </head>
 <body>
-  <header>
-    <button class="studio-skip" id="toSettings">Ayar paneline geç</button>
-    <button class="studio-skip" id="toPreview">Önizleme araçlarına geç</button>
-    <strong><svg width="27" height="27" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H13L7 29H2Z"/></svg>FormaStudio</strong>
-    <button id="files" aria-label="Projeler" aria-describedby="status">Projeler</button>
-    <span role="status" id="status">Açılıyor…</span>
+<svg style="display:none" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 32 32"><path fill="currentColor" d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H15L9 29H2Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>FormaStudio</a>
+  <nav aria-label="Ana menü"><a href="#sablonlar">Şablonlar</a><a href="#surec">Nasıl çalışır?</a><a href="#sorular">Sık sorulanlar</a></nav>
+  <div class="tools"><!--account--><a class="btn" href="FormaStudio.html">Editörü aç</a></div>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <h1>Web siteni<br><span>kendin tasarla<i></i><i></i><i></i><i></i><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" stroke="white" stroke-width="2.5" d="M4 3L39 23L23 26L16 41Z"/></svg></span></h1>
+    <p class="lead">Bir şablon seç, metinleri ve görselleri sayfa üzerinde değiştir. Kod yazmadan siteni hazırla, dosyalarını indir ve istediğin yerde yayımla.</p>
     <div class="actions">
-      <button id="workspace" aria-label="Çalışma alanı" title="Çalışma alanı"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6h4V4zM12 14v6h4v-6z"/></svg></button>
-      <button id="undo" aria-label="Geri al" title="Geri al"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l-6 6 6 6M3 11h11a7 7 0 0 1 7 7"/></svg></button>
-      <button id="redo" aria-label="Yinele" title="Yinele"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l6 6-6 6m6-6H10a7 7 0 0 0-7 7"/></svg></button>
+      <a class="btn" href="FormaStudio.html#yeni">Tasarıma başla <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="download" href="./FormaStudio.html" download="FormaStudio.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Çevrimdışı indir</a>
     </div>
-    <button id="export" class="primary">Dışa aktar ↓</button>
-  </header>
-  <main>
-    <nav aria-label="Editör" id="tabs"></nav>
-    <aside>
-      <div id="panel" role="region" aria-label="Ayar paneli" tabindex="-1"></div>
-    </aside>
-    <section>
-      <div class="toolbar">
-        <select id="jump" aria-label="Sayfa seç"></select>
-        <div class="devices" role="group" aria-label="Önizleme genişliği">
-          <button class="active" data-width="100%" aria-pressed="true">Masaüstü</button>
-          <button data-width="768px" aria-pressed="false">Tablet</button>
-          <button data-width="390px" aria-pressed="false">Telefon</button>
-        </div>
-        <button id="expand">Tam ekran ⤢</button>
+  </div>
+  <figure>
+    <a class="stage" href="FormaStudio.html#sablon=negative" aria-labelledby="current">
+      <img src="home/negative.jpg" alt="Gözlemevi ve Samanyolu fotoğraflı portföy" width="1280" height="800" fetchpriority="high">
+      <img class="phone" src="home/negative-phone.jpg" alt="" width="390" height="845">
+    </a>
+    <figcaption class="caption">
+      <a id="current" aria-live="polite" href="FormaStudio.html#sablon=negative">Uzun Poz şablonunu aç ↗</a>
+      <div class="switch" hidden>
+        <button aria-label="Önceki şablon"><svg style="transform:rotate(180deg)" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button aria-label="Sonraki şablon"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
-      <div class="stage"><iframe id="preview" title="Site önizlemesi" sandbox="allow-same-origin"></iframe></div>
-    </section>
-  </main>
-  <dialog id="dialog">
-    <form method="dialog"><button aria-label="Kapat"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
-    <div id="modal"></div>
-  </dialog>
-  <noscript>FormaStudio için JavaScript’i aç.</noscript>
+    </figcaption>
+  </figure>
+</section>
+<section id="sablonlar">
+  <div class="sectionhead"><h2>Şablon seçkisi</h2><a href="FormaStudio.html#yeni">Tüm şablonlar</a></div>
+  <div class="gallery">
+    <a href="FormaStudio.html#sablon=printbook"><img src="home/printbook.jpg" width="1280" height="800" loading="lazy" alt=""><b>Ece Bal</b><span>İllüstrasyon portföyü</span></a>
+    <a href="FormaStudio.html#sablon=fieldwork"><img src="home/fieldwork.jpg" width="1280" height="800" loading="lazy" alt=""><b>Can Ural</b><span>Ürün tasarımı</span></a>
+    <a href="FormaStudio.html#sablon=kitchen"><img src="home/kitchen.jpg" width="1280" height="800" loading="lazy" alt=""><b>Sofra Defteri</b><span>Yemek fotoğrafçılığı</span></a>
+    <a href="FormaStudio.html#sablon=motion"><img src="home/motion.jpg" width="1280" height="800" loading="lazy" alt=""><b>Adım</b><span>Fizyoterapi merkezi</span></a>
+    <a href="FormaStudio.html#sablon=courtyard"><img src="home/courtyard.jpg" width="1280" height="800" loading="lazy" alt=""><b>Avlu</b><span>Butik otel</span></a>
+    <a href="FormaStudio.html#sablon=still"><img src="home/still.jpg" width="1280" height="800" loading="lazy" alt=""><b>Form Fotoğraf</b><span>Ürün kataloğu</span></a>
+    <a href="FormaStudio.html#sablon=torna"><img src="home/torna.jpg" width="1280" height="800" loading="lazy" alt=""><b>Torna</b><span>Seramik mağazası</span></a>
+    <a href="FormaStudio.html#sablon=vision"><img src="home/vision.jpg" width="1280" height="800" loading="lazy" alt=""><b>Odak</b><span>Göz kliniği</span></a>
+    <a href="FormaStudio.html#sablon=negative"><img src="home/negative.jpg" width="1280" height="800" loading="lazy" alt=""><b>Uzun Poz</b><span>Fotoğraf günlüğü</span></a>
+    <a href="FormaStudio.html#sablon=tasting"><img src="home/tasting.jpg" width="1280" height="800" loading="lazy" alt=""><b>Sahan</b><span>Restoran</span></a>
+  </div>
+</section>
+<section id="surec" class="split">
+  <div><h2>Nasıl çalışır?</h2><a class="textlink" href="FormaStudio.html#tarif">Aklımdaki siteyi tarif et</a></div>
+  <ol>
+    <li><h3>Bir başlangıç seç</h3><p>Şablonları incele veya markanı ve ihtiyacını birkaç cümleyle anlat. Tasarım önerilerini yan yana karşılaştır.</p></li>
+    <li><h3>Sayfayı düzenle</h3><p>Başlığa tıklayıp kendi metnini yaz. Fotoğraflarını ekle, bölümleri sırala ve telefon görünümünü kontrol et.</p></li>
+    <li><h3>Dosyaları al</h3><p>Siteni HTML veya ZIP olarak indir. Daha sonra kaldığın yerden devam etmek için düzenlenebilir proje yedeğini de sakla.</p></li>
+  </ol>
+</section>
+<section id="sorular" class="split">
+  <h2>Sık sorulanlar</h2>
+  <div>
+    <details><summary>Hesap açmadan kullanabilir miyim?</summary><p>Evet. “Çevrimdışı indir” ile aldığın dosyayı tarayıcıda aç. Yerel projeler tarayıcıda saklanır. Tarayıcı verilerini silmeden önce yedek al.</p></details>
+    <details><summary>Siteyi nasıl yayımlarım?</summary><p>Statik site paketini açıp dosyaları barındırma hizmetine yükle. Sipariş ve randevu gibi ortak kayıtlar için sunuculu paketi kurman gerekir.</p></details>
+    <details><summary>Ekibimle nasıl çalışırım?</summary><p>FormaStudio’yu kendi sunucunda çalıştırıp ekibine erişim verebilirsin. Çevrimdışı sürümde ise proje yedeğini paylaşabilirsin.</p></details>
+  </div>
+</section>
+</main>
+<footer>
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>FormaStudio</a>
+  <a href="https://github.com/rraeyz/FormaStudio/blob/main/KILAVUZ.md">Kullanım kılavuzu</a>
+  <a href="https://github.com/rraeyz/FormaStudio/blob/main/KURULUM.md">Sunucu kurulumu</a>
+</footer>
+<script>
+const stage=document.querySelector('.stage'),current=document.querySelector('#current');
+const controls=document.querySelector('.switch');
+const samples=['negative','torna','courtyard','kitchen','still'];
+let position=0;
+function selectSample(delta){
+  position=(position+delta+samples.length)%samples.length;
+  const key=samples[position];
+  const card=document.querySelector('.gallery a[href$="='+key+'"]');
+  current.textContent=card.querySelector('b').textContent+' şablonunu aç ↗';
+  current.href=stage.href=card.href;
+  stage.firstElementChild.alt=card.querySelector('span').textContent;
+  stage.firstElementChild.src='home/'+key+'.jpg';
+  stage.lastElementChild.src='home/'+key+'-phone.jpg';
+}
+controls.hidden=false;
+controls.firstElementChild.onclick=()=>selectSample(-1);
+controls.lastElementChild.onclick=()=>selectSample(1);
+</script>
 </body>
 </html>

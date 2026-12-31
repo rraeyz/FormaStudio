@@ -478,3 +478,10 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Asistanda alan hatalarını işlem durumundan ayır ve WhatsApp uyarısını Orca konuşma günlüğünde doğrula.
 - [x] Kapak dillerini alan bazında sakla, çeviri ve çıktılarla bütünleştir, AT-SPI ile dil ve yön bilgisini doğrula.
 - [x] Yöneticiye ortak asistan anahtarı, ekip düzeyinde sunucu kotası ve erişimi kapatma seçeneği ekle.
+
+## Tasarım ve ilk kullanım
+
+- [x] Ana sayfadan şablon önizleme ve proje oluşturma.
+- [x] Kişisel portföy ve fotoğrafçılıkta üçer kompozisyon.
+- [x] Gruplanmamış kartların aynı bölüm içinde sürüklenmesi.
+- [ ] Diğer sektörlerin görsel incelemesini yeni örneklerle sürdür. Fiziksel telefonlarda dokunma hareketlerini dene.

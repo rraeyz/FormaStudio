@@ -37,7 +37,7 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
     def capture(name):
         p.screenshot(path=str(out / (name + ".png")))
     try:
-        p.goto(origin)
+        p.goto(origin+"studio.html")
         frame = p.frame_locator("#preview")
         expect(p.locator("#preview")).to_have_attribute("sandbox","allow-same-origin")
         expect(frame.locator("script:not([type='application/ld+json'])")).to_have_count(0)
@@ -231,7 +231,7 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
         p.goto(exported+"index.html")
         p.get_by_role("link",name="Özel Menü").click()
         expect(p.locator("details")).to_have_count(1)
-        p.goto(portable+"index.html")
+        p.goto(portable+"studio.html")
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
         p.goto(portable+"FormaStudio.html")
         expect(frame.locator("h1")).to_have_text("Geceyi keşfet.")
@@ -285,7 +285,7 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
             context=browser_type.launch_persistent_context(profile,**options)
             try:
                 tab=context.new_page()
-                tab.goto(origin)
+                tab.goto(origin+"studio.html")
                 brand_input=tab.get_by_role("textbox",name="Marka adı",exact=True)
                 if first:
                     brand_input.fill("Kalıcı marka")
@@ -294,7 +294,7 @@ with (sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp,
                     expect(brand_input).to_have_value("Kalıcı marka")
             finally:
                 context.close()
-        p.goto(origin)
+        p.goto(origin+"studio.html")
         with p.expect_download() as package:
             p.evaluate("""() => {
               const site=fresh(7);

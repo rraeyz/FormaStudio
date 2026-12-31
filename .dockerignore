@@ -14,3 +14,9 @@ accounts/*
 !mail.js
 !accounts/ui.js
 !accounts/assistant.mjs
+
+!index.html
+!home/
+!home/*.jpg
+!home/*.woff2
+!home/Sora-OFL.txt

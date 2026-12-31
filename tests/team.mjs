@@ -20,7 +20,16 @@ test('Workspace permissions, isolation, revocation and concurrent saves',{timeou
   const origin=await Promise.race([once(proc.stdout,'data').then(([d])=>d.toString().trim()),once(proc,'exit').then(()=>{throw Error('Stopped');})]);
   const request=(key,path='',body)=>fetch(origin+'/team/projects'+path,{method:body?'POST':'GET',
     headers:{authorization:'Bearer '+key,origin,'content-type':'application/json'},body:body&&JSON.stringify(body)});
-  assert.match(await (await fetch(origin)).text(),/data-team="yes"/);
+  const home=await (await fetch(origin)).text();
+  assert.match(home,/data-team="yes"/);
+  assert.ok(home.includes('href="/studio#sablon=negative"'));
+  assert.ok(home.includes('href="./FormaStudio.html" download'));
+  assert.equal((await fetch(origin+'/home/negative.jpg')).headers.get('content-type'),'image/jpeg');
+  assert.equal((await fetch(origin+'/home/sora-latin-wght-normal.woff2')).headers.get('content-type'),'font/woff2');
+  const offline=await fetch(origin+'/FormaStudio.html');
+  assert.match(offline.headers.get('content-disposition'),/attachment/);
+  assert.equal(await offline.text(),readFileSync('FormaStudio.html','utf8'));
+  assert.match(await (await fetch(origin+'/studio')).text(),/data-team="yes"/);
   assert.equal((await fetch(origin+'/team.sqlite')).status,404);
   assert.equal((await request('')).status,401);
   const project=runInNewContext(['presets','model'].map(x=>readFileSync(x+'.js','utf8')).join('\n')+'\nfresh(1)');

@@ -28,7 +28,7 @@ with sync_playwright() as pw, site_root(http=True) as origin:
     accept(p, messages)
     accept(other, messages)
     for page in [p, other]:
-        page.goto(origin)
+        page.goto(origin+"studio.html")
         ready(page)
     brand(p).fill("Önceki")
     brand(p).fill("Son kayıt")

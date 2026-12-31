@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const scripts=[];
-const html=read('index.html')
+const html=read('studio.html')
   .replace('<link rel="stylesheet" href="studio.css">',()=>'<style>\n'+read('studio.css')+'</style>')
   .replace(/\s*<script defer src="([\w.-]+)"><\/script>/g,(_,name)=>{
     scripts.push(read(name));return '';

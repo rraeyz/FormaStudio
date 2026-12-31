@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 samples=('shop','clinic','hotel','dining','listings')
 export="""
 const fs=require('node:fs'), path=require('node:path');
-const source=['photos','presets','art','model','experience','engine','export','backup','mail','service']
+const source=['typefaces','photos','presets','art','model','experience','engine','export','backup','mail','service']
   .map(f=>fs.readFileSync(f+'.js','utf8')).join('\\n;');
 const {photoProject,clinicProject,stayProject,diningProject,industryProject,serverEntries}=new Function(source+
   ';return {photoProject,clinicProject,stayProject,diningProject,industryProject,serverEntries}')();

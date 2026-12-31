@@ -556,3 +556,9 @@ Kapak başlığı, açıklama ve düğme için 23 dil seçeneği eklendi. Tanın
 ### Yönetici tarafından karşılanan asistan kullanımı
 
 Hesaplı Studio’da yönetici tek bir sağlayıcı anahtarını çalışma alanına bağlayabilir. Ekip üyeleri kendi API anahtarlarını girmeden metin, çeviri, SEO ve simge işlemlerini kullanabilir. OpenRouter görselleri ayrı bir kota ile açılır. Anahtar sunucuda şifreli tutulur ve ekip yedeğinden çıkarılır.
+
+## Ana sayfa, fotoğraf ve portföy tasarımları
+
+- On gerçek şablonla açılış, telefon karşılaştırması, tarifle başlangıç ve bağımsız editör indirme.
+- Fotoğraf ve kişisel portföy için altı kompozisyon, özgün kıyı baskısı ve yerel değişken yazı tipleri.
+- Uygun kartlarda tuvalden doğrudan sıralama, iptal ve geri alma.

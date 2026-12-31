@@ -754,3 +754,9 @@ Node tam koşusu 509/509 geçti. Üç motorda tests/brief.py ve tests/providers.
 Node 24 ile `node --test test.mjs tests/*.mjs` 511/511 geçti. tests/shared_assistant.mjs kota ve yetkileri, tests/accounts.py Chromium’da gerçek oturumları ve benzetilmiş sağlayıcıyı doğruladı. Firefox ile WebKit’te ortak asistan akışı, üç motorda tests/providers.py ve tests/brief.py geçti. Docker hesaplı imajı npm_ca ile derlendi ve yalıtılmış sunucu açıldı. Gerçek sağlayıcı harcaması yapılmadı.
 
 Sonraki adım son main koşusunun dört işini kontrol etmek. Gerçek sağlayıcı ve fiziksel cihaz doğrulaması açık. Sunucunun kök adresi editörü açar. Ayrı bir FormaStudio tanıtım sayfası eklenmedi.
+
+## Ana sayfa, kompozisyonlar ve kart hareketi
+
+index.html ile home/ tanıtım sayfasını, studio.html geliştirme editörünü içerir. team.mjs ve accounts/ui.js giriş ve eski e-posta bağlantılarını yönlendirir. model.js, art.js, engine.js, experience.js, typefaces.js, export.js ve service.js kompozisyonları ve çevrimdışı yazıları taşır. editor.js ve layers.js üzerinden aynı bölümdeki uygun kartlar doğrudan sıralanır. Yerleşim kilitleri ve gruplar korunur.
+
+Doğrulama için node build.mjs, node --test test.mjs tests/*.mjs, python tests/home.py, python tests/card_order.py ve python tests/catalog_layouts.py çalıştır. Tarayıcı sonuçları TEST_REPORT.md içinde. AVIF paketi için node avif/build.mjs ve python avif/package.py kullan. Sonraki adım mimarlık ve otel şablonlarının masaüstü ve mobil ekranlarını karşılaştırıp görsel odak ve içerik sırasını iyileştirmek. Gerçek sağlayıcı ve fiziksel telefon doğrulaması ayrıca bekliyor.

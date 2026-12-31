@@ -2,7 +2,7 @@
 # Çalışma alanını bağlamadan yalnızca gerekli kaynakları geçici konteynere gönder.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-tar -cf - FormaStudio.html team.mjs content.mjs presets.js art.js model.js experience.js engine.js \
+tar -cf - index.html home FormaStudio.html team.mjs content.mjs presets.js art.js model.js experience.js engine.js \
   export.js backup.js mail.js service.js tests/{team,commerce}.mjs tests/fixtures/capacity.mjs |
 docker run --rm -i --network none --tmpfs /capacity:rw,size=8m \
   -e TMPDIR=/capacity -e FORMA_CAPACITY_TEST=tmpfs -w /app node:24-bookworm-slim \

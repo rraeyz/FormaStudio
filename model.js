@@ -1192,7 +1192,7 @@ function experience(p){
 
 // Each starter is a new editable project. Assets are copied into normal image
 // fields so the export never needs the studio's example library.
-const compositions={standard:'Seçili düzen',atelier:'Atölye · ürün vitrini',feast:'Sofra · fotoğraflı menü'};
+const compositions={standard:'Seçili düzen',printbook:'Baskı dizisi',fieldwork:'Ürün günlüğü',travelogue:'Yol yazıları',negative:'Gece · panoramik günlük',still:'Obje · stüdyo dizini',kitchen:'Sofra · yemek fotoğrafı',atelier:'Atölye · ürün vitrini',feast:'Sofra · fotoğraflı menü'};
 function starterFooter(shell){
   return ({dark:'dark',index:'directory',center:'center',tech:'tech',print:'signature',float:'plain'})[shell]||'plain';
 }
@@ -1212,6 +1212,7 @@ function photographyStarter(key){
     print('suma',2,'02 / Zahter','Yeşil','İnce dallar, taze yapraklar ve nar ekşisi.','Taze zahter salatası'),
     print('suma',3,'03 / Fırın','Kor','Tepsi fırından çıkar çıkmaz, kenarları hâlâ köpürürken.','Fırında pişmiş tepsi kebabı')
   ];
+  project.composition=key;project.menuLimit=760;
   project.effects={lightbox:true};
   if(key==='negative'){
     Object.assign(project,{brand:'Uzun Poz',layout:'Sinema',shell:'dark',font:'serif',color:'#edc291'});
@@ -1843,7 +1844,7 @@ const industryCatalog=(()=>{
         story('Örnek rapor','Aylık özet','Bir sayfada kampanya','Harcama, erişim ve ekibin yorumunu tek belgede birleştirin.'))
     ],
     'Portföy & kişisel':[
-      design('Ece Bal','İllüstratör','Tuval','index','sans','#ffbd85','sun','Güneş defteri','Kıyı kasabalarında tuttuğum eskiz defterlerinden baskılar.','Baskılara göz at',
+      design('Ece Bal','İllüstratör','Tuval','index','sans','#f65326','coast','Güneş defteri','Kıyı kasabalarında tuttuğum eskiz defterlerinden baskılar.','Baskılara göz at',
         gallery('İki renk',[['Linol','İskele','Akşamın son vapuru.','sun'],['Serigrafi','Bahçe','Portakal ağaçları arasında.','citrus']]),
         faq('Baskılar','Nasıl sipariş verebilirim?','Eser adı ve istediğiniz ölçüyle bana yazın.')),
       design('Can Ural','Ürün tasarımcısı','Afiş','tech','mono','#a6ffd4','routes','Karmaşayı çiziyorum','Lojistik ekipleri için kullanılabilir araçlar tasarlıyorum.','Deneyime git',
@@ -1862,6 +1863,7 @@ function industryProject(sector,index){
   const {brand,tag,layout,shell,font,color,art,title,description,cta,sections}=entry;
   const p=fresh(briefs.findIndex(b=>b[0]===sector)),q=p.pages[0],[intro,products,contact]=q.blocks;
   Object.assign(p,{brand,layout,shell,font,color,art,footer:starterFooter(shell)});
+  if(sector==='Portföy & kişisel'){p.composition=['printbook','fieldwork','travelogue'][index];p.menuLimit=800;}
   Object.assign(q,{title,tag,description,cta});
   q.blocks=[intro,...sections.map(({kind,title,placement,rows,recordFields,recordSearch})=>{
     if(kind==='shop'){

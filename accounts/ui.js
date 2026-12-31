@@ -355,6 +355,10 @@ function membersDialog(){
 
 // Account links use a fragment, so the initial HTTP request never contains the token.
 function openAccountLink(){
+  if(location.hash==='#hesap'){
+    history.replaceState(null,'',location.pathname);
+    return accountsDialog();
+  }
   const params=new URLSearchParams(location.hash.slice(1));
   const verify=params.get('verify'),reset=params.get('reset');
   if(!verify&&!reset)return;

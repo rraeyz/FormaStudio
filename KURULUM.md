@@ -416,3 +416,7 @@ Hesaplı Studio kurulumunda ilk yönetici **Ekip → çalışma alanı → Ortak
 Anahtar SQLite içinde AES-256-GCM ile şifrelenir. Şifreleme anahtarı BETTER_AUTH_SECRET değerinden çalışma alanına göre HKDF ile türetilir. Sunucu sırrını veritabanından ayrı koru. Ekip yedekleme ve geri yükleme işlemleri ortak anahtarı temizler. Geri yükledikten sonra yeniden gir. Veritabanının doğrudan dosya kopyası şifreli kaydı içerir.
 
 Günlük kota UTC gününe göre hesaplanır. Metin için istemin UTF-8 bayt sayısı, 64 birim ek pay ve 240 yanıt tokeni ayrılır. Görsel için ayrı adet sayacı vardır. Başarısız dış isteklerin payı iade edilmez. Ayar veya anahtar değişikliği o günün sayacını sıfırlamaz. Faturalandırma için sağlayıcının kayıtları geçerlidir. Ters vekil ve uygulama izleme araçlarında istek gövdesi kaydını kapalı tut.
+
+### Ekip sunucusunun açılış sayfası
+
+Sunucu klasöründe index.html ve home/ dizinini de bulundur. Ana sayfa kök adreste, editör /studio altında, taşınabilir indirme /FormaStudio.html adresindedir. Ters vekil kullanıyorsan /home/ isteklerini de geçir. PUBLIC_ORIGIN değerini sitenin dışarıdan görünen kök adresine ayarla. Hesaplar etkinse giriş bağlantısı otomatik gösterilir.

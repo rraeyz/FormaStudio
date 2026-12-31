@@ -982,3 +982,24 @@ test('Kapak dilleri alan bazında korunur ve yalnız tanınan kodlar dışa akta
     assert.match(html,/<a class="action" [^>]*lang="en" dir="auto">Go /);
   }
 });
+
+test('Yerel yazılar HTML içine gömülür, ZIP ve kaynak paketinde doğru dizinden okunur',()=>{
+  const api=runInNewContext(['photos','typefaces'].map(f=>readFileSync(f+'.js','utf8')).join('\n')+
+    '\n'+source+'\n;({photoProject,sourceEntries,siteEntries,render})',{URL,TextEncoder,Blob,atob,structuredClone});
+  for(const key of ['negative','still','kitchen']){
+    const sample=api.photoProject(key),html=api.render(sample);
+    assert.equal(html.match(/data:font\/woff2/g).length,2);
+    assert.match(html,/SIL OPEN FONT LICENSE/i);
+    assert.doesNotMatch(html,/url\(\.\/files/);
+    for(const files of [api.siteEntries(sample),api.sourceEntries(sample)]){
+      const path=key==='still'?'css/sora.css':'css/fraunces.css';
+      assert.ok(files.get('index.html').includes('href="'+path+'"'));
+      assert.equal(files.get(path).match(/data:font\/woff2/g).length,2);
+      assert.doesNotMatch(files.get('index.html'),/data:font/);
+    }
+    const hosted=api.siteEntries(sample,[]);
+    const fonts=[...hosted.keys()].filter(k=>k.endsWith('.woff2'));
+    assert.equal(fonts.length,2);
+    for(const font of fonts)assert.ok(hosted.get('index.html').includes('url('+font+')'));
+  }
+});

@@ -7,7 +7,7 @@ with sync_playwright() as pw, site_root() as origin:
     browser_type, options = engine(pw)
     browser = browser_type.launch(**options)
     first = browser.new_page(viewport={"width": 390, "height": 844})
-    first.goto(origin)
+    first.goto(origin+"studio.html")
     first.locator("#files").click()
     first.keyboard.press("Escape")
     first.evaluate("""() => {
@@ -40,7 +40,7 @@ with sync_playwright() as pw, site_root() as origin:
     data = json.loads(path.read_text())
     assert len(data["media"]) == 32 and path.stat().st_size > 10_000_000
     second = browser.new_page(viewport={"width": 390, "height": 844})
-    second.goto(origin)
+    second.goto(origin+"studio.html")
     second.locator("#files").click()
     second.once("dialog", lambda d: d.accept())
     second.locator(".dash-import input").set_input_files(path)

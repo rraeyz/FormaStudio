@@ -571,6 +571,7 @@ function sitePanel(p){
   heading.append(el('h2','Site bilgileri'),button('+ Yeni site oluştur',wizard));
   panel.append(heading,
     button('Tarifle oluştur veya düzenle',()=>briefDialog(true),'wide brief-open'),
+    ...(sheet().blocks.some(sortableCards)?[button('Kartları sürükleyerek sırala',startCardMove,'wide')]:[]),
     select('Site türü',p.sector,listOptions(briefs.map(b=>b[0])),v=>add(fresh(briefs.findIndex(b=>b[0]===v)))),
     el('p','Tür değişince yeni bir proje açılır. Mevcut çalışman Projeler’de kalır.'),
     property('Marka adı','brand'),el('hr'),el('h3',sheet().name+' · Kapak'),...heroFields(),
@@ -1240,8 +1241,37 @@ async function start(){
     teamStatus();
   }
   refresh();
+  const hash=window.location?.hash;
+  if(!hash)return;
+  const starters={negative:photoProject,still:photoProject,kitchen:photoProject,torna:photoProject,
+    printbook:()=>industryProject('Portföy & kişisel',0),fieldwork:()=>industryProject('Portföy & kişisel',1),
+    courtyard:stayProject,motion:clinicProject,vision:clinicProject,tasting:diningProject};
+  const key=hash.startsWith('#sablon=')?hash.slice(8):'';
+  if(!Object.hasOwn(starters,key)&&!['#yeni','#tarif','#ekip'].includes(hash))return;
+  try{history.replaceState(null,'',location.href.split('#')[0]);}catch{}
+  if(hash==='#yeni')wizard();
+  else if(hash==='#tarif')briefDialog(false);
+  else if(hash==='#ekip'){if(teamEnabled)teamDialog();}
+  else{
+    const sample=starters[key](key);
+    previewStarter(sample.brand,sample,wizard);
+  }
 }
 start();
+
+function previewStarter(label,sample,restore){
+  const frame=el('iframe','','starter-preview');
+  frame.title=label+' sayfa önizlemesi';
+  frame.setAttribute('sandbox','');
+  frame.srcdoc=render(sample,0,true,'off').replace('<body ','<body inert ');
+  const phone=button('Telefon görünümü',()=>{
+    const small=frame.classList.toggle('narrow');
+    phone.textContent=small?'Geniş görünüm':'Telefon görünümü';
+  });
+  const back=button('Şablonlara dön',restore);
+  showDialog(label,group(back,phone,button('Bu şablonla oluştur',()=>add(sample),'primary')),frame);
+  back.focus();
+}
 
 function wizard(){
   const info={sector:0,multi:true,layout:'',density:'modern',aesthetic:'auto'};
@@ -1259,21 +1289,11 @@ function wizard(){
       const sample=create();
       if(!previewMode.checked)return add(sample);
       const nodes=[...modal.children],position=gallery.scrollTop;
-      const frame=el('iframe','','starter-preview');
-      frame.title=label+' sayfa önizlemesi';
-      frame.setAttribute('sandbox','');
-      frame.srcdoc=render(sample,0,true,'off').replace('<body ','<body inert ');
-      const phone=button('Telefon görünümü',()=>{
-        const small=frame.classList.toggle('narrow');
-        phone.textContent=small?'Geniş görünüm':'Telefon görünümü';
-      });
-      const back=button('Şablonlara dön',()=>{
+      previewStarter(label,sample,()=>{
         modal.replaceChildren(...nodes);
         gallery.scrollTop=position;
         card.focus();
       });
-      showDialog(label,group(back,phone,button('Bu şablonla oluştur',()=>add(sample),'primary')),frame);
-      back.focus();
     });
     return card;
   }
@@ -1674,6 +1694,12 @@ function attachPreviewEditor(doc){
   css.textContent+='@media(min-width:681px){[data-guides] .module.free>.rows{position:relative}[data-guides] .module.free>.rows::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;background:repeating-linear-gradient(to right,#6545ff22 0 6.958333%,#6545ff77 6.958333% calc(6.958333% + 1px),transparent calc(6.958333% + 1px) 8.458333%)}}';
   css.textContent+=`
     [data-grid-grip]{display:none}
+    .rows>[data-selected]:has([data-grid-grip=order]){position:relative}
+    [data-row][data-order-target]{outline:3px solid #0869d8;outline-offset:3px;box-shadow:inset 0 0 0 100vmax #1479f820}
+    .rows [data-grid-grip=order]{display:grid;position:absolute;top:2px;left:2px;z-index:20;
+      width:34px;height:34px;border:1px solid white;border-radius:6px;place-items:center;background:#065e52;cursor:grab;touch-action:none;user-select:none}
+    [data-grid-grip=order]:before{content:"";width:12px;height:18px;background:radial-gradient(circle,white 1.5px,transparent 2px) 0 0/6px 6px}
+    [data-grid-grip=order]:active{cursor:grabbing}
     @media(min-width:681px){
       .free>.rows>[data-selected]{position:relative}
       [data-grid-grip]{display:grid;place-items:center;position:absolute;top:2px;z-index:20;

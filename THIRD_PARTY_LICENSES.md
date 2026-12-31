@@ -153,3 +153,11 @@ GitHub üzerindeki anthropics/skills frontend-design (Apache-2.0), pbakaus/impec
 [llama.cpp b13837](https://github.com/ggml-org/llama.cpp/blob/b13837/LICENSE) (MIT) ve [Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (Apache-2.0, Q4_K_M) yalnız yerel bağlantı testinde kullanıldı. Çalıştırıcı ve model ağırlıkları proje veya teslim paketlerine eklenmedi.
 
 [Ollama v0.40.26](https://github.com/ollama/ollama/blob/v0.40.26/LICENSE) (MIT) yerel bağlantı sınamasında kullanıldı. Dağıtıma dahil edilmedi.
+
+## Yerel yazı tipleri ve tasarım rehberleri
+
+- [Sora](https://github.com/sora-xor/sora-font), Copyright 2019 The Sora Project Authors. Fontsource Variable 6.0.2, Latin ve Latin Extended, SIL OFL 1.1. Ana sayfa kopyasının lisansı home/Sora-OFL.txt içindedir.
+- [Fraunces](https://github.com/undercasetype/Fraunces), Copyright 2018 The Fraunces Project Authors. Fontsource Variable 6.0.3, Latin ve Latin Extended, SIL OFL 1.1.
+- typefaces.js içindeki iki ailenin özgün lisansları ilgili CSS ile yayımlanır. Yazı dosyaları değiştirilmedi.
+- [Taste Skill](https://github.com/Leonxlnx/taste-skill/tree/033b4aa63209158a6a8dd90c8a20bc2e782efbca), MIT, Copyright 2026 Leonxlnx. Seçilen kaynaklar ve Türkçe yönerge .agents/skills/design-taste-frontend dizinindedir.
+- [Impeccable](https://github.com/pbakaus/impeccable/tree/98b3a9d307d5e2477bac5fba66b557c8728bf3ad), Apache-2.0. Seçilen rehberler, lisans, bildirimler ve Türkçe yönerge .agents/skills/impeccable-layout dizinindedir. İki rehber de yalnız geliştirmede kullanılır.

@@ -81,6 +81,7 @@ ${r.body?`<p class="lead">${esc(r.body)}</p>`:''}${asset?`<img src="${asset}" al
 ${recordFacts(facts)}${content}${tags}</article></main><footer><a href="${back}">${record?'Listeye dön':'Yazılara dön'}</a><a href="#top">Yukarı ↑</a></footer></body></html>`;
 }
 function siteEntries(project,posts,assets=new Map(),records){
+  const fontFiles=new Map();
   const p=verifyProject(project),entries=new Map(),files=fileNames(p);
   const articles=articleFiles(p,files,true);
   // Model verisini ZIP içinde sayfalar arasında paylaş. Yerel dosyalarda da
@@ -125,6 +126,23 @@ function siteEntries(project,posts,assets=new Map(),records){
         assets.set(url,path);
       }
       return `${attr}="${assets.get(url)}"`;
+    });
+    // file:// altında ayrı yazı dosyaları köken denetimine takılır.
+    // Statik pakette ortak CSS yazıyı veri adresi olarak taşır.
+    if(!posts&&typeof bundledType!=='undefined'){
+      for(const [key,css] of Object.entries(bundledType)){
+        if(!html.includes(css))continue;
+        const path='css/'+key+'.css';
+        entries.set(path,css);
+        html=html.replace(css,'').replace('<style>','<link rel="stylesheet" href="'+path+'"><style>');
+      }
+    }else html=html.replace(/url\(data:font\/woff2;base64,([A-Za-z0-9+/]+=*)\)/g,(_,data)=>{
+      if(!fontFiles.has(data)){
+        const path='assets/type-'+fontFiles.size+'.woff2';
+        entries.set(path,Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+        fontFiles.set(data,path);
+      }
+      return 'url('+fontFiles.get(data)+')';
     });
     const page=p.pages[i],base=baseURL(p),asset=assets.get(page.image);
 

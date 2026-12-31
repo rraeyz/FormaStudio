@@ -25,9 +25,18 @@ const {verify,clientCopy,designerPatch}=runInNewContext(read('presets.js')+'\n'+
   }
   ;({verify:verifyProject,clientCopy,designerPatch})`,{URL,atob,TextDecoder});
 const enabled=process.env.FORMA_ACCOUNTS==='1';
-const html=read('FormaStudio.html').replace('<html lang="tr">',enabled?
+const portable=read('FormaStudio.html');
+const html=portable.replace('<html lang="tr">',enabled?
   '<html lang="tr" data-team="yes" data-accounts="yes">':'<html lang="tr" data-team="yes">')
   .replace('</head>',enabled?'<script defer src="/team/accounts.js"></script></head>':'</head>');
+const publicRoot=process.env.PUBLIC_ORIGIN;
+const canonical=publicRoot&&URL.canParse(publicRoot)&&/^https?:$/.test(new URL(publicRoot).protocol)
+  ?new URL(publicRoot).origin+'/':'';
+const landing=read('index.html')
+  .replace('</head>',canonical?`<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${canonical}home/negative.jpg"></head>`:'</head>')
+  .replace('<html lang="tr">',enabled?'<html lang="tr" data-team="yes" data-accounts="yes">':'<html lang="tr" data-team="yes">')
+  .replaceAll('href="FormaStudio.html','href="/studio')
+  .replace('<!--account-->',enabled?'<a href="/studio#hesap">Giriş yap</a>':'<a href="/studio#ekip">Ekip</a>');
 const live=process.env.FORMA_DB||fileURLToPath(new URL('team.sqlite',import.meta.url));
 if(await databaseTool('team',live))process.exit(0);
 const db=new DatabaseSync(live);
@@ -137,11 +146,25 @@ const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' data: blob:; img-src 'self' data: blob:; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' data:; connect-src 'self' data: blob:; img-src 'self' data: blob:; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
   try{
     const url=new URL(req.url,'http://localhost');
-    if(req.method==='GET'&&url.pathname==='/'){
-      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return;
+    if(['GET','HEAD'].includes(req.method)){
+      const path=url.pathname;
+      if(['/','/index.html','/studio','/FormaStudio.html'].includes(path)){
+        const download=path==='/FormaStudio.html';
+        if(download)res.setHeader('Content-Disposition','attachment; filename="FormaStudio.html"');
+        if(download||path==='/studio')res.setHeader('X-Robots-Tag','noindex');
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+        return res.end(download?portable:path==='/studio'?html:landing);
+      }
+      if(/^\/home\/[a-z0-9-]+\.(jpg|woff2)$/.test(path)){
+        let asset;
+        try{asset=readFileSync(new URL('.'+path,import.meta.url));}
+        catch{return json(404,{error:'Dosya bulunamadı.'});}
+        res.writeHead(200,{'Content-Type':path.endsWith('.jpg')?'image/jpeg':'font/woff2','Cache-Control':'public,max-age=3600'});
+        return res.end(asset);
+      }
     }
     if(accounts&&(url.pathname.startsWith('/api/auth/')||['/team/account','/team/accept','/team/accounts.js','/team/members','/team/review'].includes(url.pathname)))
       return await accounts.route(req,res,url.pathname,json);

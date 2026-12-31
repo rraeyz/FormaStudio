@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzYyNDhkZiIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNiA2aDIxbC01IDVINnptMCA4aDE1bC01IDVINnptMCA4aDEwbC01IDVINnoiLz48L3N2Zz4=">
+  <title>FormaStudio · Site editörü</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="presets.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="typefaces.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="modelviewer.js"></script>
+  <script defer src="experience.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="export.js"></script>
+  <script defer src="backup.js"></script>
+  <script defer src="mail.js"></script>
+  <script defer src="service.js"></script>
+  <script defer src="review.js"></script>
+  <script defer src="team.js"></script>
+  <script defer src="media.js"></script>
+  <script defer src="dashboard.js"></script>
+  <script defer src="layers.js"></script>
+  <script defer src="brand.js"></script>
+  <script defer src="providers.js"></script>
+  <script defer src="assistant.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <header>
+    <button class="studio-skip" id="toSettings">Ayar paneline geç</button>
+    <button class="studio-skip" id="toPreview">Önizleme araçlarına geç</button>
+    <strong><svg width="27" height="27" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M2 2H29L23 9H2ZM2 12H22L16 19H2ZM2 22H13L7 29H2Z"/></svg>FormaStudio</strong>
+    <button id="files" aria-label="Projeler" aria-describedby="status">Projeler</button>
+    <span role="status" id="status">Açılıyor…</span>
+    <div class="actions">
+      <button id="workspace" aria-label="Çalışma alanı" title="Çalışma alanı"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6h4V4zM12 14v6h4v-6z"/></svg></button>
+      <button id="undo" aria-label="Geri al" title="Geri al"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l-6 6 6 6M3 11h11a7 7 0 0 1 7 7"/></svg></button>
+      <button id="redo" aria-label="Yinele" title="Yinele"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l6 6-6 6m6-6H10a7 7 0 0 0-7 7"/></svg></button>
+    </div>
+    <button id="export" class="primary">Dışa aktar ↓</button>
+  </header>
+  <main>
+    <nav aria-label="Editör" id="tabs"></nav>
+    <aside>
+      <div id="panel" role="region" aria-label="Ayar paneli" tabindex="-1"></div>
+    </aside>
+    <section>
+      <div class="toolbar">
+        <select id="jump" aria-label="Sayfa seç"></select>
+        <div class="devices" role="group" aria-label="Önizleme genişliği">
+          <button class="active" data-width="100%" aria-pressed="true">Masaüstü</button>
+          <button data-width="768px" aria-pressed="false">Tablet</button>
+          <button data-width="390px" aria-pressed="false">Telefon</button>
+        </div>
+        <button id="expand">Tam ekran ⤢</button>
+      </div>
+      <div class="stage"><iframe id="preview" title="Site önizlemesi" sandbox="allow-same-origin"></iframe></div>
+    </section>
+  </main>
+  <dialog id="dialog">
+    <form method="dialog"><button aria-label="Kapat"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+    <div id="modal"></div>
+  </dialog>
+  <noscript>FormaStudio için JavaScript’i aç.</noscript>
+</body>
+</html>

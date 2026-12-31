@@ -18,6 +18,20 @@ function selectionBox(items){
 function shiftCards(block,ids,step){
   for(const row of block.rows)if(ids.has(row.layerId))row.offset=box(row).offset+step;
 }
+function sortableCards(block){
+  return !block.locked&&!block.recordSource&&block.placement!=='free'&&
+    !['tabs','slider','faq','newsletter'].includes(block.kind)&&
+    !layoutRanges(block).length&&block.rows.filter(row=>!row.hidden).length>1;
+}
+function startCardMove(){
+  const block=sheet().blocks.find(b=>sortableCards(b));
+  if(!block)return;
+  switchTab('layers');
+  layerSelection.clear();
+  layerSelection.add(block.rows.find(row=>!row.hidden).layerId);
+  updateLayerView();
+  frame.contentDocument?.querySelector('[data-grid-grip="order"]')?.scrollIntoView({block:'center',behavior:'instant'});
+}
 function paintLayers(doc=frame.contentDocument){
   if(!doc)return;
   doc.documentElement.toggleAttribute('data-guides',tab==='layers'&&showGridGuides);
@@ -36,6 +50,14 @@ function paintLayers(doc=frame.contentDocument){
       if(!layerSelection.has(id))return;
       if(layerSelection.size===1&&(node.hidden||node.closest('.module.tabs')))variantActions.get(node)?.();
       node.setAttribute('data-selected','');
+      if(!multi&&sortableCards(block)&&node.matches('.rows>[data-row]')){
+        const grip=doc.createElement('span');
+        grip.dataset.gridGrip='order';
+        grip.title='Sırasını değiştirmek için başka bir karta sürükle';
+        grip.setAttribute('aria-hidden','true');
+        node.append(grip);
+        return;
+      }
       if((multi&&!movable)||block.placement!=='free'||block.locked||!node.matches('.free>.rows>[data-row]'))return;
       const handles=multi?[['move','Seçili kartları birlikte taşı']]:
         [['move','Kartı taşı'],['resize','Genişliği değiştir'],['rotate','Döndür · Shift ile 15° adım']];
@@ -221,7 +243,7 @@ function layerPanel(p,q){
   summary.tabIndex=-1;
   const inspector=layerInspector(rows),layout=groupInspector(q),grid=gridInspector(q);
   panel.append(button('← Tüm bölümler',()=>switchTab('blocks'),'back'),el('h2','Katmanlar'),
-    el('p','Kartları seçmek için boş alandan sürükle. Shift ile seçime ekle. Metni düzenlemek için çift tıkla. Esc ile vazgeç.'),
+    el('p','Bir kart seç. Sırasını değiştirmek için sol üstteki tutamacı başka bir karta sürükle. Shift ile çoklu seçim yap, Esc ile vazgeç.'),
     canvasTools(),group(summary,selectAll),toolbar,clipboard,layout.box,grid.container,inspector.box,tree);
   q.blocks.forEach((block,index)=>{
     const title=block.title||kinds[block.kind];
@@ -642,6 +664,24 @@ function canvasGridDrag(doc,event){
   const index=[...doc.querySelectorAll('main section')].indexOf(card.closest('section'));
   const block=sheet().blocks[index],row=block?.rows[Number(card.dataset.row)];
   if(!row||block.locked||!layerSelection.has(row.layerId))return;
+  if(grip.dataset.gridGrip==='order'){
+    const win=doc.defaultView;
+    let target;
+    return {
+      move(e){
+        const hit=doc.elementFromPoint(e.pageX-win.scrollX,e.pageY-win.scrollY)?.closest('[data-row]');
+        target?.removeAttribute('data-order-target');
+        target=hit&&hit!==card&&hit.parentElement===grid?hit:null;
+        if(target)target.dataset.orderTarget='';
+      },
+      end(commit){
+        target?.removeAttribute('data-order-target');
+        if(!commit||!target||!target.isConnected||sheet().blocks[index]!==block||!sortableCards(block))return;
+        const from=Number(card.dataset.row),to=Number(target.dataset.row);
+        change((p,q)=>move(q.blocks[index].rows,from,to));
+      }
+    };
+  }
   if(grip.dataset.gridGrip==='rotate'){
     if(renderCardDraft){
       const message=panel.querySelector('.card-inspector form p[role=status]');

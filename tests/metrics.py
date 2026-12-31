@@ -12,7 +12,7 @@ from contextlib import contextmanager
 
 export = """
 const fs=require('node:fs'),path=require('node:path');
-const source=['presets','photos','art','model','experience','engine','export']
+const source=['typefaces','presets','photos','art','model','experience','engine','export']
   .map(f=>fs.readFileSync(f+'.js','utf8')).join('\\n');
 const {photoProject,clinicProject,stayProject,industryProject,siteEntries}=new Function(source+';return {photoProject,clinicProject,stayProject,industryProject,siteEntries}')();
 const key=process.argv[2];

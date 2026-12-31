@@ -267,7 +267,11 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   let mode=modes[layouts.indexOf(p.layout)];
   const name=esc(p.brand),title=esc(q.title),description=esc(q.description);
   const opts=experience(p),flags=opts.flags;
-  const edition=opts.composition!=='standard';
+  const edition=['atelier','feast'].includes(opts.composition);
+  const photo=['negative','still','kitchen'].includes(opts.composition);
+  const portfolio=Object.hasOwn(portfolioCSS,opts.composition);
+  if(portfolio)mode=({printbook:"canvas",fieldwork:"poster",travelogue:"journal"})[opts.composition];
+  if(photo)mode=opts.composition;
   if(edition)mode=opts.composition==='atelier'?'shelf':'table';
   const styled=opts.style!=='auto',enabled=Object.keys(flags).filter(k=>flags[k]);
   const modelIds=new Map();
@@ -288,7 +292,7 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     '<script type="module">('+mountTabs.toString()+')(document);</script>';
   const parts=experienceParts(opts,q.blocks);
   const dynamic=parts.length>0,records=parts.includes(mountRecordSearch);
-  const classes=[...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
+  const classes=[...(portfolio?[opts.composition]:[]),...(edition?['edition',opts.composition]:[]),...(styled?['styled','level-'+opts.density,'look-'+opts.style]:[]),...enabled.map(k=>'fx-'+k)];
   const badges=q.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>!r.hidden&&r.badge));
   const enhanced=edition||styled||dynamic||enabled.length||opts.notice||badges;
   const script=!dynamic||runtime==='off'||runtime==='preview'?'':runtime==='file'?'<script src="experience.js" defer></script>':
@@ -341,7 +345,9 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
     ${/^\+?[\d ()-]{6,25}$/.test(p.phone)?`<a href="tel:${p.phone.replace(/[^\d+]/g,'')}">${esc(p.phone)}</a>`:''}
     <p>${esc(p.address)}</p>
     ${booking&&booking!==chat?`<a class="direct" rel="noopener noreferrer" href="${esc(booking)}">Randevu al ${directionIcon}</a>`:''}${chat?`<a class="direct" rel="noopener noreferrer" href="${chat}">WhatsApp ${directionIcon}</a>`:''}</div>${inquiry}</section>`;
-  const font={serif:'Georgia,serif',sans:'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
+  const family=typeof bundledType==='undefined'?'':(photo||edition||styled||p.font==='sans'||p.font==='serif')?
+    (p.font==='serif'||edition?'fraunces':p.font==='mono'?'':'sora'):'';
+  const font={serif:family?'"Fraunces Variable",Georgia,serif':'Georgia,serif',sans:family?'"Sora Variable",Arial,sans-serif':'Arial,sans-serif',mono:'monospace',auto:''}[p.font];
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
 <meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}">
@@ -353,7 +359,7 @@ ${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:u
 *{box-sizing:border-box}body{margin:0;--a:${color};--ink:${ink(color)};background:#faf9f6;color:#181921;font:16px Arial,sans-serif;overflow-wrap:anywhere}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,#contact{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 header,footer{padding:24px 6%;font-size:14px}header>a{font-size:23px;font-weight:700;letter-spacing:-1px;max-width:100%}
-header>a:before{content:'✦';margin-right:.35em}nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
+nav{gap:2em}nav a:last-child{border:1px solid;border-radius:30px;padding:10px 18px}
 section{padding:6%}#intro{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(480px,53vw,800px)}
 .visual{position:absolute;inset:0 0 0 29%;z-index:-1}.visual>*{display:block;width:100%;height:100%;object-fit:cover}
 ${mode==='wide'?`.wide header,.wide #intro{background:#0a0d19;color:white}.wide header>a:before,.wide .copy small{color:var(--a)}
@@ -703,6 +709,9 @@ ${q.blocks.some(b=>b.recordFields?.some(field=>field.visible))?`
 .module .record-fields>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;border-top:1px solid currentColor;padding:8px 0}
 @media(min-width:761px){.module.articles article>.record-fields{margin-inline-start:auto;flex:0 1 320px}}
 .module .record-fields dt{font-weight:600}.module .record-fields dd{margin:0}`:''}
+${family?bundledType[family]+(family==='sora'?'body,body small{font-family:"Sora Variable",sans-serif}':'body.edition :is(h1,h2,h3),body.edition header>a,body.'+mode+' :is(h1,h2,h3){font-family:"Fraunces Variable",Georgia,serif}') :''}
+${photo?photographyCSS[mode]:''}
+${portfolio?portfolioCSS[opts.composition]:''}
 ${q.blocks.some(b=>b.groups?.length)?rowGroupCSS(cardBreaks(p.siteBreaks).phone):''}
 ${q.blocks.map((b,i)=>{
   const {tabletPad,phonePad,radius}=styling(b);

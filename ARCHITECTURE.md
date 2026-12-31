@@ -2,7 +2,7 @@
 
 ## Ürün sınırları
 
-- Yerel Studio, index.html içindeki sıralı betiklerle veya bunların tek dosyaya gömülmüş eşdeğeriyle çalışır. Kullanıcı hesabı gerekmez. build.mjs kaynakları okuyarak FormaStudio.html üretir.
+- Yerel Studio, studio.html içindeki sıralı betiklerle veya bunların tek dosyaya gömülmüş eşdeğeriyle çalışır. Kullanıcı hesabı gerekmez. build.mjs kaynakları okuyarak FormaStudio.html üretir.
 - Ekip Studio, team.mjs ile aynı taşınabilir editörü ekip kipinde sunar. SQLite çalışma alanı, üye ve revizyonları ayırır. Ekip kipinde yerel projeler kendiliğinden aktarılmaz.
 - İşletme yönetimi ve ziyaretçi uygulaması üretilen sunuculu pakette çalışır. service.js sunucu kaynaklarını oluşturur. Yönetici ve müşteri verileri Studio üyeliklerinden ayrıdır.
 - engine.js ve experience.js yayın görünümünü, export.js statik ve kaynak paketlerini hazırlar. Proje yedeği özel içerik taşır ve yayın çıktısı olarak dağıtılmaz.
@@ -523,3 +523,9 @@ providers.js yalnız Studio’da bulunur. Anahtar form alanında, en fazla beş 
 Hesaplı Studio, POST /team/assistant yolunda istek kaynağını, etkin üyeliği ve seçili çalışma alanını denetler. Yönetim işlemleri yalnız oturum açmış yöneticiye aittir. Ekibin tarayıcısı sadece ayar sürümünü, işlem türünü ve onaylanan metni gönderir. accounts/assistant.mjs izin verilen sağlayıcı adresini, modeli ve çıktı sınırını sunucudan seçer. Üye kendine başka bir model veya hedef sunucu atayamaz. Yeni sürüm ve silme eski istekleri geçersiz kılar.
 
 assistant_settings tablosundaki anahtar yalnız sunucuda çözülür. assistant_usage çalışma alanı başına UTC günü ve toplam kullanım tutar. Pay, dış istekten önce koşullu tek bir SQLite yazımıyla ayrılır. Proje şeması ve yayımlanan siteler ekip sırrını içermez. Sunucu sağlayıcı hatalarının ham içeriğini tarayıcıya iletmez.
+
+## Tanıtım sayfası ve Studio
+
+index.html ve home/ statik tanıtım katmanıdır. team.mjs kökte tanıtım sayfasını sunar, editör bağlantılarını /studio adresine yöneltir. /FormaStudio.html her zaman hesap betiği içermeyen taşınabilir dosyadır. PUBLIC_ORIGIN ayarlandığında paylaşım görseli ve kanonik adres bu kökten türetilir. Eski doğrulama ve sıfırlama bağlantılarındaki parçalar hesap modunda editöre aktarılır.
+
+studio.html geliştirme girişidir. Derleme typefaces.js içindeki yerel yazıları da kapsar. engine.js kompozisyona göre stil seçer, export.js site paketinde yazı dosyalarını sayfalar arasında paylaşır. Katman tutamaçları yalnız önizleme belgesine eklenir.

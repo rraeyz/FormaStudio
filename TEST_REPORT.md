@@ -830,3 +830,7 @@ Linux üzerinde Chromium, AT-SPI ve Orca ile yapılan ilk klavye denemesinde eks
 - Firefox ve WebKit’te aynı dosyanın ortak asistan senaryosu iki ayrı hesapla çalıştırıldı. 390 piksel genişliğindeki yönetici ekranı incelendi. Görsel kotası sıfırken görsel modeli gizleniyor.
 - Sağlayıcı yanıtları yerel benzetimden geldi. Gerçek anahtar kullanılmadı, ödeme yapılmadı.
 - Node 24 tam koşusu 511/511, üç motorda tests/providers.py ve tests/brief.py geçti. AVIF ZIP bütünlüğü doğrulandı. Hesaplı Docker derlemesinde ağın sertifika zinciri için KURULUM.md içindeki npm_ca yöntemi kullanıldı. Dış ağı kapalı kapsayıcıda ana sayfa 200, oturumsuz ortak asistan isteği 401 döndürdü.
+
+## Ana sayfa ve tuvalde kart sırası
+
+Chromium, Firefox ve WebKit üzerinde tests/home.py ve tests/card_order.py geçti. Dokuz ekran genişliği, şablon değişimi, dosya indirme, önizleme, proje açma, sürükleme, iptal, geri alma, yeniden yükleme ve bağımsız çıktı sınandı. Chromium üzerinde tests/photography.py, tests/catalog.py (Portföy & kişisel), tests/team_center.py, tests/accounts.py, tests/layers.py, tests/canvas.py, tests/recovery.py ve HTTP üzerinden tests/browser.py geçti. tests/catalog_layouts.py 648, tests/layouts.py 792 kontrolü geçti. Bulut tarayıcısı file:// gezinmesini engelledi. Fiziksel cihaz testi yapılmadı.

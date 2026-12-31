@@ -210,3 +210,10 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Ekip yöneticisinin anahtar eklemesi, değiştirmesi ve silmesi.
 - [x] Aktif ekip üyelerinin kişisel anahtar olmadan ve paylaşım onayıyla model kullanması.
 - [x] Sabit sağlayıcı adresleri, şifreli kayıt, sunucu kotası ve anahtarsız yedek.
+
+### İlk kullanım ve yayın kalitesi
+
+- [x] Ürün ana sayfasından düzenlenebilir şablona ve tarife doğrudan erişim.
+- [x] Altı fotoğraf ve portföy kompozisyonu, yerel Sora ve Fraunces.
+- [x] Izgaraya dönüştürmeden kart sırası değişimi, Esc, geri alma, yeniden açma.
+- [ ] Mimarlık ve otel sektörlerinde görsel içerik, tipografi ve mobil kırpma incelemesi.

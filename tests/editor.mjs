@@ -19,7 +19,7 @@ class Element {
   all(){return [this,...this.children.flatMap(x=>x.all())];}
   click(){assert.ok(!this.disabled);this.onclick();}
 }
-const html=readFileSync('index.html','utf8');
+const html=readFileSync('studio.html','utf8');
 const code=[...html.matchAll(/script defer src="([^"]+)"/g)].map(m=>readFileSync(m[1],'utf8')).join('\n');
 function session(localStorage){
   const ids=Object.fromEntries([...html.matchAll(/<(\w+)[^>]* id="([^"]+)"/g)].map(m=>[m[2],new Element(m[1])]));

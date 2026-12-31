@@ -24,8 +24,8 @@ Yeni site sihirbazında Modern seçili gelir. Eski projeler Mevcut düzen ile a�
 ## Çalıştırma
 
 - [FormaStudio.html dosyasını indir](https://github.com/rraeyz/FormaStudio/raw/refs/heads/main/FormaStudio.html) ve güncel bir tarayıcıda aç. Taşınabilir sürümün tüm kaynakları bu dosyada.
-- Alternatif olarak [kaynak ZIP dosyasını](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) indir, klasöre çıkar ve **index.html** dosyasını aç. Bu sürümde JS ve CSS dosyalarını bir arada tut.
-- Yerel dosya erişimi kısıtlı tarayıcılarda proje klasöründen `python -m http.server 8000 --bind 127.0.0.1` çalıştır ve [yerel editörü](http://127.0.0.1:8000) aç.
+- Alternatif olarak [kaynak ZIP dosyasını](https://github.com/rraeyz/FormaStudio/archive/refs/heads/main.zip) indir, klasöre çıkar ve düzenleyici için **studio.html**, tanıtım sayfası için **index.html** dosyasını aç. Bu sürümde JS ve CSS dosyalarını bir arada tut.
+- Yerel dosya erişimi kısıtlı tarayıcılarda proje klasöründen `python -m http.server 8000 --bind 127.0.0.1` çalıştır ve [yerel editörü](http://127.0.0.1:8000/studio.html) aç.
 
 ## İlk site
 
@@ -1021,3 +1021,11 @@ Hesaplı Studio sunucusunda **Ekip → Ekip hesabı** yoluyla oturum açıp yön
 - **Ortak anahtarı sil** yeni çağrıları durdurur. Sağlayıcıya ulaşmış istekler iptal edilmez. Çevrimdışı kurallar kullanılmaya devam eder.
 
 Bu ayar Studio ekibine aittir. Üretilen sitenin ziyaretçilerine, mağaza müşterilerine ve yalnız teslim için davet edilmiş müşteri hesaplarına açılmaz. Tek dosyalı Studio'da kişisel sağlayıcı kullanımı isteğe bağlıdır.
+
+## Ana sayfadan hızlı başlangıç
+
+Şablon seçkisindeki bir siteyi açıp **Telefon görünümü** ile dar ekranı incele. **Bu şablonla oluştur** ayrı bir proje açar. Önizlemeden çıkarsan proje eklenmez. Kendi metninden başlamak için **Aklımdaki siteyi tarif et** bağlantısını kullan.
+
+**Site → Kartları sürükleyerek sırala** ilk uygun kartı seçer. Sol üstteki noktalı tutamacı aynı bölümdeki başka bir kartın üzerine bırak. Başka bir kartı önce seçip sonra taşıyabilirsin. Esc işlemi iptal eder. Klavye için **Katmanlar** içindeki **Yukarı taşı** ve **Aşağı taşı** düğmelerini kullan. Kilitli bölümlerde ve iç içe gruplarda bu kısayol gösterilmez. Serbest ızgarada konum, genişlik ve döndürme tutamaçları ayrı çalışır.
+
+Fotoğrafçılık ve kişisel portföy örneklerinin kapaklarını **Tasarım → Sayfa kompozisyonu** alanından da uygulayabilirsin. Görsel, renk ve yazıları kendi içeriğinle değiştir.

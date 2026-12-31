@@ -6,6 +6,22 @@ function artwork(kind, color) {
   const wrap = body => '<svg aria-hidden="true" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">'+body+'</svg>';
   const grain=`<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/></filter>
     <rect width="900" height="700" opacity=".13" filter="url(#paper)"/>`;
+  // Kıyı baskısı
+  if(kind==='coast')return wrap(`
+    <rect width="900" height="700" fill="#ffedc6"/>
+    <circle cx="497" cy="287" r="190" fill="${color}"/>
+    <path fill="#164898" d="M0 310Q90 264 192 318L380 377H0ZM900 236L670 368H900ZM0 365H900V700H0Z"/>
+    <g fill="#ffedc6">
+      ${repeat(78,()=>`<path transform="translate(${random()*920-50} ${382+random()*304})" d="M0 0q26 -6 ${18+random()*94} 0Q19 4 0 0"/>`)}
+      <path d="M428 404L526 220L516 404ZM538 274L594 404H532ZM414 415H614L578 436H453Z"/>
+    </g>
+    <g fill="#122c35">
+      <path d="M0 553Q198 458 358 619L479 700H0ZM900 407Q746 480 709 595L531 700H900Z"/>
+      <path d="M-10 57Q200 166 264 508Q161 219 -10 134Z"/>
+      ${repeat(18,i=>`<path transform="translate(${22+i*10} ${114+i*13}) rotate(${i*12-120})" d="M0 0Q-66 -107 16 -214Q73 -81 0 0"/>`)}
+      ${repeat(11,i=>`<path transform="translate(824 563) rotate(${i*13-84})" d="M0 0Q-37 -132 18 -${172+random()*210}Q38 -126 0 0"/>`)}
+      <path d="M585 160q44 -15 68 6q29 -46 84 -42q-54 13 -81 62q-31 -26 -71 -26M689 205q27 -10 46 0q9 -26 49 -33q-37 17 -46 47q-18 -16 -49 -14"/>
+    </g>${grain}`);
   if(kind==='vows')return wrap(`
     <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#645768"/><stop offset=".48" stop-color="#f7c5a9"/><stop offset="1" stop-color="#8c5455"/></linearGradient></defs>
     <rect width="900" height="700" fill="url(#dusk)"/>
