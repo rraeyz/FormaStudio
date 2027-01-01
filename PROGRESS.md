@@ -831,3 +831,11 @@ photos.js, model.js ve tests/site.mjs güncellendi. Fotoğrafçılık sayfasınd
 editor.js yayın kontrolünde her sayfanın ana ve özel mobil kapaklarını ayrı ölçüyor. En az %25 büyüme olduğunda en yüksek büyütme gerektiren ekran için tek öneri üretiyor. photos.js dört ana ve dört mobil görsel içeriyor. tests/site.mjs ve tests/page_design.py kapsamı genişledi. FormaStudio.html ve indir/FormaStudio-AVIF.zip üretildi. Ölçümler ve komutlar TEST_REPORT.md içinde.
 
 Sıradaki öncelik 1440 pikselde iki kat büyüyen çömlekçi görseli, ardından dergi ve portföy kapakları. Her yenilemede taşınabilir dosya boyutunu izle. Yayın kontrolü CSS pikseli üzerinden çalışıyor. Fiziksel cihaz ve katılımcı testi bekliyor.
+
+## Tarifi deneyerek oluşturma
+
+assistant.js sektör önerilerini ve olumsuz istekleri ayırıyor. Yeni projede briefSeed işletme içeriğini seçip üç düzen uyguluyor. Açık proje düzenlemeleri bu başlangıçtan geçmiyor. photos.js altı görseli ve telefon kopyalarını taşıyor. FormaStudio.html ve indir/FormaStudio-AVIF.zip üretildi.
+
+tests/brief.mjs, tests/site.mjs, tests/brief_sites.py, tests/site_load.py ve .github/workflows/test.yml ile denetimler genişledi. TEST_REPORT.md komutları, ölçümleri ve tarayıcı sınırlarını içeriyor. 525 Node testi, sekiz tarifte 24 tasarım ve üç yerel sunucuda 384 okuma geçti.
+
+Sonraki iş kullanıcı tarafından verilen gerçek ürün adları ve ücretleri için yerel, doğrulamalı alanlar eklemek. Katalogda olmayan işlerde otomatik örnek içerikleri yayın öncesinde kullanıcı düzeltmeli. Fiziksel telefon, gerçek katılımcılarla kullanılabilirlik, uzak ücretli servisler ve genel ağ ölçümleri açık. Diğer küçük kapaklarda ve çevrimdışı dosya boyutunda çalışma sürüyor.

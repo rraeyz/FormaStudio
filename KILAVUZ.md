@@ -1095,3 +1095,20 @@ Konaklama, dağ evi, mimarlık ve yürüyüş örneklerinin büyük kapakları i
 **Kontrol → Sayfaları tara** ile dokuz ekran genişliğini kontrol et. Editör, bir kapak fotoğrafını bir kenarda en az %25 büyütmek zorunda kaldığında sayfa adını, fotoğrafın boyutunu ve aynı oranda önerilen kaynak boyutunu gösterir. Önerilen ölçüyü karşılayan bir orijinal fotoğraf seç. Küçük dosyanın piksel sayısını sonradan artırmak kaybolan ayrıntıları geri getirmez.
 
 Mobil kapağı ayrıca yüklediysen ana ve mobil fotoğraflar ayrı değerlendirilir. Her fotoğraf için en fazla büyütüldüğü ekran örnek alınır. Ölçüm CSS piksellerini kullanır. Yüksek piksel yoğunluklu telefonlar için önizlemeyi cihazda da incele. Bu uyarı dışa aktarımı engellemez.
+
+### Hayalimi anlatarak oluştur
+
+**Yeni site oluştur → Hayalimi anlatarak oluştur** yolunu izle. Yerel modda bağlantı veya API anahtarı gerekmez. Örneğin şu tarifi deneyebilirsin.
+
+```text
+Marka: Nar Avlu
+Şehir: Alaçatı
+Butik otelim için sade bir site. Oda fotoğrafları, fiyatlar ve sık sorulan sorular olsun.
+Logo ve WhatsApp istemiyorum.
+Başlık: Avluda bir sabah
+Düğme: Odaları gör
+```
+
+Sektör önerisi yazdıkça güncellenir. Uymuyorsa **Çalışma alanı veya sektör** listesinden düzelt. Elle yazılan marka ve şehir ayrı satırlardaki değerlerden önce gelir. Yerel mod tanıdığı ifadeleri ve hazır sektör içeriklerini kullanır. Anlaşılmayan bir isteği otomatik olarak uygulayamayabilir.
+
+**Önizle** ile üç tasarımı karşılaştır. Birini seçip **Bu tasarımla proje oluştur** düğmesine basana kadar taslaklar kaydedilmez. Gerçek fiyatları, ekip bilgilerini, hizmetleri ve iletişim adresini yayından önce gir. Örnek içerikler işletmenin doğrulanmış bilgileri değildir. Sepet ve randevu işlemleri için sunuculu paketi kur. Açık sayfayı düzenlerken bir bölümü istemediğini yazmak mevcut içeriği silmez.

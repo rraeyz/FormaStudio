@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const sources=['photos','presets','art','model','assistant'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
-const {briefPlan,composeBrief,detectSector,assistantBase,briefs,verifyProject}=new Function(sources+';return {briefPlan,composeBrief,detectSector,assistantBase,briefs,verifyProject}')();
+const {briefSeed,briefInput,briefPlan,composeBrief,detectSector,assistantBase,briefs,verifyProject}=new Function(sources+';return {briefSeed,briefInput,briefPlan,composeBrief,detectSector,assistantBase,briefs,verifyProject}')();
 test('Tüm sektörlerde üç düzen yeni proje olarak doğrulanır',()=>{
   assert.equal(briefs.length,24);
   for(let sector=0;sector<briefs.length;sector++)for(let i=0;i<3;i++){
@@ -128,4 +128,43 @@ test('Kapak koruması, tek SEO alanı ve olumsuz bölüm talepleri',()=>{
   assert.equal(q.seoTitle,'Deniz');
   assert.equal(q.seoDescription,'Korunacak');
   assert.deepEqual(briefPlan('Galeri eklemek istiyorum').sections,['portfolio']);
+});
+test('Tarifin sektörü içerik isteğinden önce gelir, etiketli metinler ayrılır',()=>{
+  for(const [i,[label]] of briefs.entries())assert.equal(detectSector(label),i,label);
+  for(const [text,n] of [
+    ['Butik otelim için oda fotoğrafları',8],['Diş kliniğim için ekip fotoğrafları',16],
+    ['Emlak ofisi, konut fotoğrafları',9],['Ürün fotoğrafçılığı için portfolyo',15],
+    ['Kahve dükkanımın fotoğrafları ve menü',1],['Giyim butiğim için bir vitrin',7],
+    ['Seramik kupa satmak istiyorum',7],['Otel değil, mimarlık ofisi',13],
+    ['Marka: Gök Otel\nŞehir: İzmir\nKişisel portfolyo',3]
+  ])assert.equal(detectSector(text),n,text);
+  const parsed=briefInput('Marka: Ada; Şehir: Antalya; butik otel');
+  assert.deepEqual(parsed.identity,{brand:'Ada',place:'Antalya'});
+  assert.doesNotMatch(parsed.instructions,/Ada|Antalya/);
+});
+test('Olumsuz listeler, istenen bölümler ve düzenleme birbirinden ayrılır',()=>{
+  const plan=briefPlan('Logo, fiyat ve WhatsApp istemiyorum. SSS ve bülten olsun.');
+  assert.deepEqual(plan.sections,['faq','newsletter']);
+  assert.equal(plan.logo,false);
+  assert.equal(plan.whatsapp,false);
+  const p=briefSeed(2,0,plan);
+  assert.ok(!p.pages[0].blocks.some(b=>b.kind==='prices'));
+  const original=verifyProject(assistantBase(8,0));
+  const draft=composeBrief(original,0,briefPlan('SSS, logo ve bülten ekleme'),{editing:true});
+  assert.deepEqual(draft.project.pages[0].blocks,original.pages[0].blocks);
+});
+test('Tarifle oluşturulan seçenekler aynı iş kolunu ve bölümleri korur',()=>{
+  for(const [sector,[label]] of briefs.entries()){
+    const plan=briefPlan(label+'. Fiyatlar, bülten, gece modu ve ekip bölümü olsun.');
+    const content=new Set();
+    for(let i=0;i<3;i++){
+      const {project:p}=composeBrief(briefSeed(sector,i,plan),0,plan,{name:'Ada'});
+      const q=p.pages[0];
+      assert.equal(p.sector,label);
+      assert.equal(p.effects.theme,true);
+      assert.doesNotMatch(JSON.stringify(q.blocks),/Kısa biyografi|Pakete dahil olan hizmetleri ekle|Ad Soyad/);
+      content.add(JSON.stringify([q.title,q.description,q.blocks.map(b=>[b.kind,b.title,b.rows.map(r=>r.title)])]));
+    }
+    assert.equal(content.size,1,label);
+  }
 });

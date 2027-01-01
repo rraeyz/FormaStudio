@@ -517,3 +517,8 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 
 - [x] Modern başlangıçta 1440 pikselde en fazla büyütülen dört kapağı yenile.
 - [x] Yayın kontrolünde ana ve mobil kapaklar için önerilen çözünürlüğü sayfa bazında göster.
+
+- [x] Tarif önizlemesinde butik otel, mimarlık, diş kliniği, geliştirici, kafe ve üç mağazanın sektör ve metinlerini denetle.
+- [x] Yazarken sektör önerisi, etiketli marka ve konum, birlikte reddedilen seçenekler ve manuel seçim önceliği.
+- [x] WebP ve telefon sürümlerini ekle. Tarayıcıda üç yeni sektör kapağının büyütme oranını ölç.
+- [x] Node.js sunucularına sınırlı yerel okuma yükü uygula ve dönen HTML'i karşılaştır.

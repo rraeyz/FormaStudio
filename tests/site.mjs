@@ -1164,7 +1164,7 @@ test('24 sektörde iç sayfalar ve seçilen arayüz renkleri proje sınırların
 test('Yüksek çözünürlüklü örneklerin küçük sürümü pakete girer, proje ve kişisel kapaklar korunur',()=>{
   const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+'\n;({generate,stayProject,siteEntries,render})',
     {URL,TextEncoder,Blob,atob,structuredClone});
-  for(const p of [...[1,8,9,12,13,14,15,19,20,23].map(sector=>api.generate({sector})),api.stayProject('summit')]){
+  for(const p of [...[1,3,4,7,8,9,12,13,14,15,19,20,23].map(sector=>api.generate({sector})),api.stayProject('summit')]){
     const q=p.pages[0],old=q.mobileImage;
     const files=api.siteEntries(p);
     const html=files.get('index.html');

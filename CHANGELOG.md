@@ -627,3 +627,10 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 
 - İnşaat, sanat ve sergi, bilim ve kulüp, kreatif ajans örneklerinde ana ve mobil kapaklar yenilendi.
 - Yayın kontrolü artık büyük ölçüde büyütülen ana ve mobil kapaklar için ayrı kaynak boyutu öneriyor.
+
+## Tarifle oluşturulan siteler
+
+- Sektör önerisi yazarken gösteriliyor. Marka ve şehir ayrı satırlardan okunabiliyor. Açıkça seçilen sektör ve form alanları öncelikli.
+- Üç görsel seçenek aynı işletme alanını koruyor. Otel, mimarlık ve mağazalarda fotoğraf talepleriyle fotoğrafçılık hizmetleri ayrıldı. Birlikte reddedilen logo, fiyat ve WhatsApp istekleri ayrı ele alınıyor.
+- Kahve dükkânı, takı, giyim ve geliştirici portföyü için özel içerikler eklendi. Diş, göz ve fizyoterapi tarifleri kendi uzmanlıklarını koruyor.
+- Altı görsel ve mobil kopyaları güncellendi. Geçici sunucu paketlerinde eşzamanlı okuma deneyi eklendi.

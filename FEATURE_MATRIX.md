@@ -430,3 +430,12 @@ Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, 
 
 - **Çalışıyor ve doğrulandı.** Hesaplı Studio’da yönetici anahtarı, üye kullanımı, ekip kotası, anahtar silme ve yedek temizliği. Sunucu ile tarayıcı gerçek oturum kullandı, sağlayıcı benzetildi.
 - **Denenmedi.** Gerçek sağlayıcıda ücretli metin veya görsel işlemi ve faturaya yansıyan tutar.
+
+### Tarif ve sunuculu çıktı denetimi
+
+| İşlev | Durum | Kanıt ve sınır |
+|---|---|---|
+| Sektör önerisi ve açık seçim | Doğrulandı | tests/brief_sites.py ile sekiz tarif ve ayrıca açık seçim. Kural kümesi serbest Türkçenin tamamını kapsamaz. |
+| Üç tasarımda aynı işletme | Doğrulandı | tests/brief.mjs ile 24 sektörün örnek içerik karşılaştırması. Özel düğün örneklerinde başlıklar ayrıdır. |
+| Tariften ürünler ve hizmetler | Kısmen çalışıyor | Örnek içerik seçiliyor. Kullanıcının gerçek ürün, fiyat ve personel listesi otomatik içe aktarılmıyor. |
+| Ana sayfanın eşzamanlı okunması | Doğrulandı | tests/site_load.py ile yerel süreçler. İnternet, uzun süreli yük, eşzamanlı sipariş yazımı ve fiziksel cihaz bu deneyin dışında. |

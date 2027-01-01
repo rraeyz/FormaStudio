@@ -942,3 +942,28 @@ Yeni yelkenli kartında 768 × 512 görselin aktarımı başlıklarla birlikte 3
 - Node.js 24 ile `node --test test.mjs tests/*.mjs` 522 test geçti.
 - Chromium ile `FORMA_CAPTURE=1 python tests/sector_pages.py` 648 kontrol ve `python tests/browser.py` düzenleme, yedek dönüşü, kontrol ve dışa aktarma geçti. Dört yeni kapak 390 ve 1440 pikselde incelendi.
 - `python tests/page_design.py` Chromium ve Firefox ile geçti. Chromium CDP ile dokunma hareketi de denetlendi. Firefox dokunma benzetimi açıkken fare olayları ulaşmadığından bu motorda dar görünümde fare kullanıldı. WebKit testi sistemdeki Playwright 1.62 ve yerel GLES kitaplığıyla geçti. Fiziksel telefon kullanılmadı.
+
+## Hayalimi anlatarak oluştur
+
+Önceki sürümde tarayıcıdan yazılan otel, mimarlık ve kupa satış tarifleri fotoğrafçı portföyü üretti. Kahve dükkânı tarifinde ocakbaşı, diş kliniği tarifinde sektör sorusu çıktı. Aynı otel için seçenek değiştirince işletmenin ili ve türü değişiyordu.
+
+- `node --test test.mjs tests/*.mjs` Node.js 24 ile 525 başarılı. 24 sektör adı ve her biri için üç başlangıçta aynı başlık, açıklama ve bölüm içeriği denetlendi.
+- `FORMA_CAPTURE=1 python tests/brief_sites.py` ile Chromium'da gerçek diyalog üzerinden sekiz tarif, 24 tasarım ve 72 genişlik kontrolü geçti. Sırasıyla otel, seramik, mimarlık, kafe, diş kliniği, takı, yazılımcı ve giyim denendi. Seçilen sektörün öneriyi geçersiz kılması, etiketli marka ve şehir ayrıca sınandı.
+- `python tests/brief.py` ve `python tests/providers.py` Chromium ile geçti. Uzak sağlayıcı çağrıları benzetildi. Gerçek anahtar veya ücretli istek kullanılmadı.
+- Konaklama ve mimarlığın üçer tasarımında 390 ve 1440 pikselde tipografi ve kırpmalar incelendi. Otelde kapak avluyu, mimarlıkta ana yapı ve gün ışığını gösteriyor. Üç seçenek aynı işletme bilgilerini kullanıyor.
+- `python tests/sector_pages.py` 648 kontrol geçti. 1440 × 900 başlangıçlarında portföy, dergi ve mağaza kapağının alanı doldurma ölçekleri 1,89, 1,90 ve 2,00 iken 0,74, 0,73 ve 0,74 oldu. HTML boyutu 8858925 bayttan 9668153 bayta çıktı.
+- `python tests/site_performance.py --mobile` 24 örnekte tamamlandı. Portföy, dergi ve mağazada ilk görünüm aktarımı sırasıyla 185803, 127635 ve 164084 bayt. Gecikmeli yüklenen kaynaklar ve eşzamanlı testler nedeniyle bu süreler saha verisi sayılamaz.
+
+### Sınırlı okuma yükü
+
+`python tests/site_load.py` geçici Node.js sunucuları ve yerel SQLite ile çalıştı. Üç örnekte tek ve sekiz işçi için ayrı ayrı 64 gzip yanıtı alındı. 384 yanıtın tamamı açıldığında aynı sunucunun sıkıştırılmamış ana sayfasına eşitti.
+
+| Site | 1 işçi p95 | 8 işçi p95 |
+|---|---:|---:|
+| Mağaza | 43,8 ms | 38,5 ms |
+| Konaklama | 102,1 ms | 99,5 ms |
+| Mimarlık | 68,5 ms | 138,8 ms |
+
+Bu deney yerel HTTP okuma süresini ölçer. Sayfanın görsel yüklenmesini, mobil donanımı, veri yazmayı veya üretim kapasitesini ölçmez.
+
+İndirme örneklerindeki 24 bağımsız HTML, Chromium ile yerel HTTP üzerinden ve Firefox ile dosyadan açıldı. 320, 390, 768 ve 1440 pikselde yatay taşma ve sayfa hatası görülmedi. Ortamdaki Chromium doğrudan dosya erişimini yönetici politikasıyla engelledi.

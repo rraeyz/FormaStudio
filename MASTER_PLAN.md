@@ -216,7 +216,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Ürün ana sayfasından düzenlenebilir şablona ve tarife doğrudan erişim.
 - [x] Altı fotoğraf ve portföy kompozisyonu, yerel Sora ve Fraunces.
 - [x] Izgaraya dönüştürmeden kart sırası değişimi, Esc, geri alma, yeniden açma.
-- [ ] Mimarlık ve otel sektörlerinde görsel içerik, tipografi ve mobil kırpma incelemesi.
+- [x] Mimarlık ve otel sektörlerinde görsel içerik, tipografi ve mobil kırpma incelemesi.
 
 - [x] 24 sektöre ait görsel seçimleri ve 10 düzenin başlık ölçekleri.
 - [x] Kişisel kapak ve yerel palet ile site kurulumunu karşılaştırma ekranına bağlama.
@@ -240,3 +240,11 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 
 - [x] Sektöre göre iç sayfa üretimi, üç kapak seçeneği, bağımsız sayfa renkleri, dört yüksek çözünürlüklü görsel, hızlı kurulum ve mobil önizleme tutamacı.
 - [ ] Diğer küçük örnek görsellerin çözünürlüğünü artırırken dosya boyutunu izlemek ve gerçek kullanıcılarla görev tamamlama sürelerini ölçmek.
+
+## Tarifle oluşturma ve kabul denetimi
+
+- [x] Sektör ile fotoğraf isteğini ayır, anahtar kelimeleri işletme adından bağımsız incele.
+- [x] Sekiz tarifte içerik, marka, sektör önceliği, üç seçenek ve üç ekran genişliğini tara.
+- [x] Üç sunuculu çıktıda ana sayfanın eşzamanlı okumalarda aynı kaldığını doğrula.
+- [ ] Tarifte özel ürün listesi, ekip üyeleri ve gerçek fiyatları yapılandırılmış girdiyle eşleştir.
+- [ ] Mevcut şablonlardan ayrı olarak tarifle üretilen tüm alt sektörleri gerçek katılımcılarla değerlendir.

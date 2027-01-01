@@ -175,3 +175,5 @@ Bu dört kapağın 768 × 512 piksel mobil kopyaları aynı görsellerden yerel 
 Kıyı hattı ve seyahat örneğindeki yelkenli fotoğrafı bu sürüm için yeniden üretildi. photos.js içindeki 1536 × 1024 ve 768 × 512 WebP kopyaları aynı kaynaktan gelir.
 
 Betonarme şantiye, kırmızı galeri enstalasyonu, teleskoplu grup ve kabartmalı ambalaj bu sürüm için üretildi. photos.js içinde önceki dört örneğin yerine 1536 × 1024 ve 768 × 512 boyutlarında WebP sürümleri bulunuyor.
+
+Tarifle oluşturulan kahve dükkânı, takı ve giyim mağazası için üç temsili görsel üretildi. Çömlekçi, gezegen illüstrasyonu ve baskı masası kapakları da yenilendi. photos.js içinde kahve 1536 × 1024 ve 768 × 512, diğer beş görsel 1248 × 832 ve 720 × 480 WebP olarak saklanıyor. Harici görsel bağlantısı gerekmiyor.
