@@ -620,3 +620,5 @@ Tasarım panelinde üst çubuk rengi menü düzeninden bağımsız seçilebiliyo
 - Restoran, emlak ve fotoğrafçılık örneklerinin kapakları yenilendi. Modern fotoğrafçılık başlangıcında hazır portre ve başlık ayrı alanlarda.
 - ZIP ve sunuculu çıktı, hazır kapakları kartlarda kullandığında da küçük kopyaları sunuyor. Kullanıcının mobil görseli öncelikli.
 - Üretilen Node.js sunucusu uygun metin dosyalarını gzip ile sıkıştırabiliyor. Yeni paketlerde ek kurulum gerekmiyor.
+
+Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı hattı anlatımı yeni kareye uyarlandı. Kartın küçük görseli paket içinde ayrı saklanıyor.

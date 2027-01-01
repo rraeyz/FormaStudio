@@ -1066,7 +1066,9 @@ test('Sihirbaz tüm sektörlerde içerikli seçki sunar ve görsel seçimini kor
   p.pages[0].blocks.at(-1).title='<form> & görüşme';
   assert.match(api.render(p),/&lt;form&gt; &amp; görüşme/);
   const files=api.siteEntries(p);
-  assert.equal([...files.keys()].filter(k=>k.startsWith('assets/image-')).length,5);
+  assert.equal([...files.keys()].filter(k=>k.startsWith('assets/image-')).length,6);
+  const [,boat]=files.get('index.html').match(/srcset="(assets[^"]+)"><img loading="lazy"/);
+  assert.equal(Buffer.from(files.get(boat)).toString('base64'),api.photoSets.smallCovers.boat.split(',')[1]);
 });
 
 test('Koyu kapakta kısa beyaz düğme rengi siyah yazı alır',()=>{

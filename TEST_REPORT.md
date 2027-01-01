@@ -917,3 +917,11 @@ Ayrı bir dağıtım kontrolünde dışa aktarılan 96 örnek 320, 390 ve 1440 p
 Ara denemede kurumsal kart büyük salon fotoğrafını indirdi ve sayfa 345866 bayt aktardı. Küçük kopyayı kartlara ekledikten sonra 139847 bayt ölçüldü. Fotoğrafçılıkta üç düzen 390 ve 1440 pikselde incelendi. Portrede yüzü örten başlığın ayrılması tercih edildi. İlk açılıştaki 15026 bayt artışın kesin nedeni ölçülmedi.
 
 Node paketinde 522 test geçti. Son portre seçimiyle `node --test tests/site.mjs` içinde 120 test geçti. Chromium ile `tests/browser.py` geçti ve `tests/sector_pages.py` 648 kontrolde hata bulmadı. Restoran, emlak ve fotoğrafçılık ekranları 390 ve 1440 pikselde incelendi. Gzip kabulü, reddi, içerik eşitliği ve özel mobil görsel önceliği otomatik testlere eklendi.
+
+## Yelkenli kartının ağ denetimi
+
+Önceki bölümdeki artış için 2d345d5 ve 11c02c8 kaynaklarından iki sunucu paketi üretildi. 390 pikselde Chromium kaynak kayıtlarında ikinci sürümün ilk ölçüm aralığına 60584 baytlık yelkenli isteği de girdi. Portre aktarımı 18792 bayttan 18358 bayta düştü.
+
+Yeni yelkenli kartında 768 × 512 görselin aktarımı başlıklarla birlikte 30372 bayt. Fotoğrafçılık sayfası iki ayrı kontrolde 213509 bayt aktardı. Son `python tests/site_performance.py --mobile` turunda 24 sektörün tümünde 2d345d5 ölçümünden düşük aktarım görüldü. Toplam 4636882 bayttan 3544433 bayta, ortanca 190922 bayttan 145845 bayta indi. Bu fark ilk açılıştaki veri miktarıdır. Süre, sayfanın tüm görselleri veya gerçek kullanıcı performansı hakkında genelleme yapmaz.
+
+`node --test test.mjs tests/*.mjs` ile 522 test geçti. tests/site.mjs telefon kaynağının paket içindeki yelkenli dosyasına karşılık geldiğini denetliyor.

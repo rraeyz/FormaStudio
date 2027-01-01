@@ -171,3 +171,5 @@ Otel avlusu, karlı dağ evi, beton saçaklı konut ve dağ yürüyüşü için 
 Bu dört kapağın 768 × 512 piksel mobil kopyaları aynı görsellerden yerel olarak küçültülmüş WebP dosyalarıdır.
 
 İncir ağacı altında kahvaltı, Boğaz manzaralı salon ve siyah beyaz portre bu sürüm için üretilen temsili fotoğraflardır. Eski üç örneğin yerini aldı. Her birinin 1536 × 1024 ve 768 × 512 piksel WebP kopyaları photos.js içinde yer alır. Dış stok hizmetine bağlanılmaz.
+
+Kıyı hattı ve seyahat örneğindeki yelkenli fotoğrafı bu sürüm için yeniden üretildi. photos.js içindeki 1536 × 1024 ve 768 × 512 WebP kopyaları aynı kaynaktan gelir.

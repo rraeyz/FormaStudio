@@ -512,3 +512,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 
 - [x] Kahvaltı, Boğaz manzaralı salon ve portreyi büyük ve küçük boylarda paketle.
 - [x] Hazır görsellerin mobil kopyalarını kartlara taşı ve yayındaki metin dosyalarını gzip ile sun.
+
+- [x] Fotoğrafçılıkta ilk aktarım artışını kaynak bazında incele ve yelkenli kartını mobil boyutla sun.

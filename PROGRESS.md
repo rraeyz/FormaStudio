@@ -821,3 +821,7 @@ tests/site.mjs ve tests/motion.py ile veri doğrulama, klavye, ZIP ve yeniden a�
 photos.js ve model.js ile üç yeni kapak ve portre düzeni, export.js ile hazır kartların küçük kopyaları, service.js ile metin dosyalarında isteğe bağlı gzip eklendi. tests/commerce.mjs ve tests/site.mjs yeni davranışları denetliyor. Standart HTML ve AVIF paketi yenilendi. Test komutları ve aktarım sonuçları TEST_REPORT.md içinde.
 
 Sonraki adım fotoğrafçılıkta ağ isteklerini tek tek karşılaştırmak, küçük sektör kapakları için boyut önceliklendirmesini sürdürmek. Taşınabilir HTML yaklaşık 7,9 MB. Yeni örnekleri eklerken dosya boyutunu izle. İnsanlarla kullanılabilirlik ve genel ağ üzerinden performans henüz ölçülmedi.
+
+## Fotoğrafçılık ve seyahat
+
+photos.js, model.js ve tests/site.mjs güncellendi. Fotoğrafçılık sayfasındaki ek istek yelkenli kartına aitti. Yüksek çözünürlüklü görseli ve mobil kopyasını ekledik. Son mobil aktarım kontrolü 24 sektörde de düşüş gösterdi. TEST_REPORT.md sonuçları, sınırlamaları ve komutları içerir. Sonraki adım kalan küçük görselleri listeleyip taşınabilir dosyayı büyütmeden öncelikli sektörlerde çözünürlük artırma seçeneklerini incelemek. HTML yaklaşık 8 MB.
