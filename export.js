@@ -91,7 +91,13 @@ function packageMobileCover(page){
 function siteEntries(project,posts,assets=new Map(),records){
   const fontFiles=new Map();
   const p=verifyProject(project),entries=new Map(),files=fileNames(p);
-  for(const page of p.pages)page.mobileImage=packageMobileCover(page);
+  for(const page of p.pages){
+    page.mobileImage=packageMobileCover(page);
+    for(const block of page.blocks)for(const row of block.rows||[]){
+      const mobile=packageMobileCover(row);
+      if(mobile)row.mobileImage=mobile;
+    }
+  }
   const articles=articleFiles(p,files,true);
   // Model verisini ZIP içinde sayfalar arasında paylaş. Yerel dosyalarda da
   // çalışması için doğrulanmış Base64 metnini ayrı bir klasik betikte tut.

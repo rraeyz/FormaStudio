@@ -815,3 +815,9 @@ tests/site.mjs ve tests/motion.py ile veri doğrulama, klavye, ZIP ve yeniden a�
 ## Mobil ağ taraması
 
 `python tests/site_performance.py --mobile` ile 24 örnek, varsayılan komutla 18 açılış geçti. İlk denemede tema betiğinden erken okunan düğme için sayfa yüklenmesi bekleniyor. TEST_REPORT.md ölçüm koşullarını içerir. Sonraki adım restoran kapaklarının aktarım boyutunu görsel ayrıntıyı koruyarak düşürmek.
+
+## Kapak ve kart aktarımı
+
+photos.js ve model.js ile üç yeni kapak ve portre düzeni, export.js ile hazır kartların küçük kopyaları, service.js ile metin dosyalarında isteğe bağlı gzip eklendi. tests/commerce.mjs ve tests/site.mjs yeni davranışları denetliyor. Standart HTML ve AVIF paketi yenilendi. Test komutları ve aktarım sonuçları TEST_REPORT.md içinde.
+
+Sonraki adım fotoğrafçılıkta ağ isteklerini tek tek karşılaştırmak, küçük sektör kapakları için boyut önceliklendirmesini sürdürmek. Taşınabilir HTML yaklaşık 7,9 MB. Yeni örnekleri eklerken dosya boyutunu izle. İnsanlarla kullanılabilirlik ve genel ağ üzerinden performans henüz ölçülmedi.

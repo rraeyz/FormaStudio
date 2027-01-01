@@ -988,7 +988,7 @@ function generate({density,aesthetic,extended=true,samples='auto',cover='',alt='
   const [summary,heading2]=innerCopy[p.sector];
   if(!layout&&photos&&density==='modern'){
     if([9,13,14,23].includes(sector))home.coverFormat='spread';
-    if([5,10,16,17].includes(sector))home.coverFormat='portrait';
+    if([5,10,16,17].includes(sector)||(sector===15&&!validImage(cover)))home.coverFormat='portrait';
   }
   if(multi){
     const detail=newPage(main,sectors[sector]),info=newPage(second,kind);

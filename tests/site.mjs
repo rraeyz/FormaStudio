@@ -1059,6 +1059,8 @@ test('Sihirbaz tüm sektörlerde içerikli seçki sunar ve görsel seçimini kor
   }
   const mine=api.photoSets.torna[1];
   const p=api.generate({sector:15,cover:mine,alt:'Kendi çekimim'});
+  assert.equal(api.generate({sector:15,density:'modern'}).pages[0].coverFormat,'portrait');
+  assert.notEqual(api.generate({sector:15,density:'modern',cover:mine}).pages[0].coverFormat,'portrait');
   assert.equal(p.pages[0].image,mine);
   assert.equal(p.pages[0].alt,'Kendi çekimim');
   p.pages[0].blocks.at(-1).title='<form> & görüşme';
@@ -1160,7 +1162,7 @@ test('24 sektörde iç sayfalar ve seçilen arayüz renkleri proje sınırların
 test('Yüksek çözünürlüklü örneklerin küçük sürümü pakete girer, proje ve kişisel kapaklar korunur',()=>{
   const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+'\n;({generate,stayProject,siteEntries,render})',
     {URL,TextEncoder,Blob,atob,structuredClone});
-  for(const p of [api.generate({sector:8}),api.generate({sector:13}),api.generate({sector:20}),api.stayProject('summit')]){
+  for(const p of [...[1,8,9,13,15,20].map(sector=>api.generate({sector})),api.stayProject('summit')]){
     const q=p.pages[0],old=q.mobileImage;
     const files=api.siteEntries(p);
     const html=files.get('index.html');
@@ -1173,4 +1175,21 @@ test('Yüksek çözünürlüklü örneklerin küçük sürümü pakete girer, pr
     assert.ok(!custom.has(small));
     assert.ok(custom.get('index.html').includes('srcset="assets/image-'));
   }
+});
+
+test('Küçük kapak kopyaları kartlarda da kullanılır ve projeye yazılmaz',()=>{
+  const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+'\n;({generate,photoSets,siteEntries})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  const p=api.generate({sector:5,multi:true});
+  const row=p.pages[0].blocks.flatMap(b=>b.rows||[]).find(r=>r.image===api.photoSets.editorial.lounge);
+  const old=row.mobileImage;
+  const mobile=project=>{
+    const files=api.siteEntries(project);
+    const [,path]=files.get('index.html').match(/srcset="(assets\/[^"]+)"><img loading="lazy"/);
+    return Buffer.from(files.get(path)).toString('base64');
+  };
+  assert.equal(mobile(p),api.photoSets.smallCovers.lounge.split(',')[1]);
+  assert.equal(row.mobileImage,old);
+  row.mobileImage=api.photoSets.smallCovers.brunch;
+  assert.equal(mobile(p),row.mobileImage.split(',')[1]);
 });

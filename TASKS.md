@@ -509,3 +509,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [ ] Diğer küçük örnek görsellerin çözünürlüğünü artırırken dosya boyutunu izlemek ve gerçek kullanıcılarla görev tamamlama sürelerini ölçmek.
 
 - [x] 24 sektör için sınırlı mobil ağda ilk içerik, aktarım ve tema geçişlerini ölç.
+
+- [x] Kahvaltı, Boğaz manzaralı salon ve portreyi büyük ve küçük boylarda paketle.
+- [x] Hazır görsellerin mobil kopyalarını kartlara taşı ve yayındaki metin dosyalarını gzip ile sun.

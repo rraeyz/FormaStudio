@@ -1348,6 +1348,18 @@ function newsletterPanel(members,$,el,control,refresh){
 }
 
 async function runService(){
+  const {promisify}=await import('node:util');
+  const gzip=promisify((await import('node:zlib')).gzip);
+  function acceptsGzip(header=''){
+    let wildcard=false;
+    for(const part of header.toLowerCase().split(',')){
+      const [name,quality]=part.trim().split(/\s*;\s*/);
+      const enabled=quality===undefined||Number(quality.replace(/^q=/,''))>0;
+      if(name==='gzip')return enabled;
+      if(name==='*')wildcard=enabled;
+    }
+    return wildcard;
+  }
   const {createServer}=await import('node:http');
   const {readFileSync,existsSync}=await import('node:fs');
   const {DatabaseSync}=await import('node:sqlite');
@@ -2184,7 +2196,16 @@ async function runService(){
           if(collections)content=collections.sitemap(content);
         }
         if(dynamic||sitePages.has(path)||path==='sitemap.xml')res.setHeader('Cache-Control','no-store');
-        res.writeHead(200,{'Content-Type':mime[path.split('.').pop()]});return res.end(content);
+        const ext=path.split('.').pop();
+        // Yalnızca yayın dosyalarını sıkıştır. API yanıtları ve ikili varlıklar kapsam dışı.
+        if(['html','js','xml','txt'].includes(ext)&&content.length>=1024){
+          res.setHeader('Vary','Accept-Encoding');
+          if(acceptsGzip(req.headers['accept-encoding'])){
+            content=await gzip(content,{level:4});
+            res.setHeader('Content-Encoding','gzip');
+          }
+        }
+        res.writeHead(200,{'Content-Type':mime[ext]});return res.end(content);
       }
       if(req.method!=='POST'||!['/api/requests','/api/track',...(subscriptions?['/api/newsletter']:[])].includes(url.pathname))return json(404,{error:'Bulunamadı.'});
       const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+server.address().port;

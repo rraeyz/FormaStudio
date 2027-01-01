@@ -1431,3 +1431,18 @@ test('Sunucuda site sahibi yedek oluşturur ve doğrular, dosya web üzerinden s
   assert.equal((await verify(filename)).status,422);
   assert.equal((await admin()).status,200);
 });
+
+test('Yayın dosyaları istemcinin gzip tercihine uyar ve açıldığında aynı içeriği verir',async t=>{
+  const {url}=await launch(t,shop());
+  const get=encoding=>fetch(url,{headers:{'Accept-Encoding':encoding}});
+  const plain=await get('identity');
+  assert.equal(plain.status,200);
+  assert.equal(plain.headers.get('content-encoding'),null);
+  const expected=await plain.text();
+  for(const [encoding,compressed] of [['gzip',true],['br, GZIP;q=0.5',true],['*;q=1,gzip;q=0',false],['br',false]]){
+    const r=await get(encoding);
+    assert.equal(r.headers.get('vary'),'Accept-Encoding');
+    assert.equal(r.headers.get('content-encoding'),compressed?'gzip':null);
+    assert.equal(await r.text(),expected);
+  }
+});

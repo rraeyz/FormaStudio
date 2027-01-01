@@ -169,3 +169,5 @@ GitHub üzerindeki anthropics/skills frontend-design (Apache-2.0), pbakaus/impec
 Otel avlusu, karlı dağ evi, beton saçaklı konut ve dağ yürüyüşü için dört temsili kapak yeniden üretildi. Her biri 1536 × 1024 piksel WebP olarak çevrimdışı pakete gömüldü. Önceki dört görselin yerini aldılar. Bu örnekler gerçek işletmelerin fotoğrafları değildir.
 
 Bu dört kapağın 768 × 512 piksel mobil kopyaları aynı görsellerden yerel olarak küçültülmüş WebP dosyalarıdır.
+
+İncir ağacı altında kahvaltı, Boğaz manzaralı salon ve siyah beyaz portre bu sürüm için üretilen temsili fotoğraflardır. Eski üç örneğin yerini aldı. Her birinin 1536 × 1024 ve 768 × 512 piksel WebP kopyaları photos.js içinde yer alır. Dış stok hizmetine bağlanılmaz.

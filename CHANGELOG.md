@@ -614,3 +614,9 @@ Tasarım panelinde üst çubuk rengi menü düzeninden bağımsız seçilebiliyo
 ## Mobil ağ taraması
 
 24 sektörü sunuculu çıktı üzerinden ölçen `tests/site_performance.py --mobile` seçeneği eklendi. Tema testi iç sayfa betikleri yüklendikten sonra tercihi denetliyor.
+
+## Mobil görseller ve sunuculu çıktı
+
+- Restoran, emlak ve fotoğrafçılık örneklerinin kapakları yenilendi. Modern fotoğrafçılık başlangıcında hazır portre ve başlık ayrı alanlarda.
+- ZIP ve sunuculu çıktı, hazır kapakları kartlarda kullandığında da küçük kopyaları sunuyor. Kullanıcının mobil görseli öncelikli.
+- Üretilen Node.js sunucusu uygun metin dosyalarını gzip ile sıkıştırabiliyor. Yeni paketlerde ek kurulum gerekmiyor.

@@ -902,3 +902,18 @@ Node.js 24 ile `node --test test.mjs tests/*.mjs` sonucunda 520 test geçti. İl
 Sektörler arasında ortanca ilk içerik süresi 350 ms, yükleme olayı 756 ms ve aktarılan veri 190922 bayt oldu. En geç ilk içerik eğitimde 708 ms, en büyük aktarım restoran ve kafede 338594 bayttı. Tek örnekli tarama saha verisi veya hız sıralaması için yeterli değildir. Tema düğmesinin durumu değişti ve iç sayfanın betikleri yüklendiğinde 24 tercihin tamamı korundu. Varsayılan 18 açılış da geçti.
 
 Ayrı bir dağıtım kontrolünde dışa aktarılan 96 örnek 320, 390 ve 1440 pikselde iki temada açıldı. 576 görünümde yatay taşma, HTTP hata yanıtı veya yakalanmamış sayfa hatası kaydedilmedi.
+
+## Yüksek çözünürlüklü kapaklar ve gzip
+
+`python tests/site_performance.py --mobile` ile önceki 24 sektör ölçümü aynı ağ ayarlarında tekrarlandı. İlk görünümde aktarılan verinin ortancası 190922 bayttan 145845 bayta indi. 23 örnekte azalma gözlendi. Tek tur olduğu için süreleri veya sonradan yüklenen resimleri doğrudan karşılaştırmak güvenilir değildir.
+
+| Örnek | Önce (bayt) | Sonra (bayt) |
+|---|---:|---:|
+| Restoran | 338594 | 294815 |
+| Kurumsal | 177803 | 139847 |
+| Emlak | 212292 | 175837 |
+| Fotoğrafçılık | 228690 | 243716 |
+
+Ara denemede kurumsal kart büyük salon fotoğrafını indirdi ve sayfa 345866 bayt aktardı. Küçük kopyayı kartlara ekledikten sonra 139847 bayt ölçüldü. Fotoğrafçılıkta üç düzen 390 ve 1440 pikselde incelendi. Portrede yüzü örten başlığın ayrılması tercih edildi. İlk açılıştaki 15026 bayt artışın kesin nedeni ölçülmedi.
+
+Node paketinde 522 test geçti. Son portre seçimiyle `node --test tests/site.mjs` içinde 120 test geçti. Chromium ile `tests/browser.py` geçti ve `tests/sector_pages.py` 648 kontrolde hata bulmadı. Restoran, emlak ve fotoğrafçılık ekranları 390 ve 1440 pikselde incelendi. Gzip kabulü, reddi, içerik eşitliği ve özel mobil görsel önceliği otomatik testlere eklendi.
