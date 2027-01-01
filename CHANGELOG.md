@@ -634,3 +634,9 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 - Üç görsel seçenek aynı işletme alanını koruyor. Otel, mimarlık ve mağazalarda fotoğraf talepleriyle fotoğrafçılık hizmetleri ayrıldı. Birlikte reddedilen logo, fiyat ve WhatsApp istekleri ayrı ele alınıyor.
 - Kahve dükkânı, takı, giyim ve geliştirici portföyü için özel içerikler eklendi. Diş, göz ve fizyoterapi tarifleri kendi uzmanlıklarını koruyor.
 - Altı görsel ve mobil kopyaları güncellendi. Geçici sunucu paketlerinde eşzamanlı okuma deneyi eklendi.
+
+## Tariften işletme bilgileri
+
+- Yerel oluşturucu ürün, menü, hizmet, oda, ekip ve paket listelerini üç tasarıma da taşır. İletişim bilgileri ve çalışma saatleri eklenebilir.
+- Tarif önizlemesinde eşleşmeler incelenebilir. Geçersiz fiyat veya stok satırları düzeltilene kadar proje oluşturulmaz.
+- Açık projede ürünler kod veya adla eşleşir. Belirtilmeyen alanlar korunur.

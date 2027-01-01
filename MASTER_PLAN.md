@@ -246,5 +246,5 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Sektör ile fotoğraf isteğini ayır, anahtar kelimeleri işletme adından bağımsız incele.
 - [x] Sekiz tarifte içerik, marka, sektör önceliği, üç seçenek ve üç ekran genişliğini tara.
 - [x] Üç sunuculu çıktıda ana sayfanın eşzamanlı okumalarda aynı kaldığını doğrula.
-- [ ] Tarifte özel ürün listesi, ekip üyeleri ve gerçek fiyatları yapılandırılmış girdiyle eşleştir.
+- [x] Tarifte özel ürün listesi, ekip üyeleri ve gerçek fiyatları yapılandırılmış girdiyle eşleştir.
 - [ ] Mevcut şablonlardan ayrı olarak tarifle üretilen tüm alt sektörleri gerçek katılımcılarla değerlendir.

@@ -168,3 +168,69 @@ test('Tarifle oluşturulan seçenekler aynı iş kolunu ve bölümleri korur',()
     assert.equal(content.size,1,label);
   }
 });
+
+const shopText=`Marka: Sır
+Ürünler:
+- Deniz 1.250,50 TL | kod: DK1 | stok: 12 | kategori: Seramik | Mavi sır, 250 ml
+- Kum | 240 TL | stok: 0
+Telefon: 0232 000 00 00
+Adres: Atölye Sokak 2, Urla
+E-posta: atolye@example.org
+WhatsApp: +90 555 000 00 00
+Çalışma saatleri: Her gün 10.00–18.00`;
+function fromText(text){
+  const plan=briefPlan(text);
+  return composeBrief(briefSeed(detectSector(text),0,plan),0,plan,{name:'Sır'}).project;
+}
+const cards=(p,kind)=>p.pages[0].blocks.find(b=>b.kind===kind).rows;
+test('Mağaza verileri yerelde ayrılır, sunuculu paket tutarı kuruşla ve sıfır stoku korur',()=>{
+  assert.equal(briefPlan(shopText).instructions,'');
+  const p=fromText(shopText);
+  assert.equal(p.phone,'0232 000 00 00');
+  assert.equal(p.address,'Atölye Sokak 2, Urla');
+  assert.equal(p.whatsapp,'+90 555 000 00 00');
+  assert.equal(p.contact,'atolye@example.org');
+  assert.ok(cards(p,'story').some(r=>r.body.includes('18.00')));
+  const source=['photos','presets','typefaces','art','model','experience','engine','export','backup','mail','service'].map(f=>readFileSync(f+'.js','utf8')).join('\n');
+  const entries=new Function('project',source+';return serverEntries(project)')(p);
+  const config=JSON.parse(entries.get('config.json'));
+  assert.deepEqual(config.products.map(r=>[r.id,r.name,r.minor,r.stock]),[['DK1','Deniz',125050,12],['URUN-1','Kum',24000,0]]);
+});
+test('Ürün koduyla ad ve fiyat güncellemesi diğer alanlara ve kaynak projeye dokunmaz',()=>{
+  const p=fromText(shopText);
+  const update=text=>composeBrief(p,0,briefPlan(text),{editing:true,name:p.brand}).project;
+  const rows=cards(update('Ürün: Ada 350 TL | kod: DK1'),'shop');
+  assert.equal(rows.length,2);
+  assert.deepEqual(rows[0],{...cards(p,'shop')[0],title:'Ada',tag:'350 ₺'});
+  assert.deepEqual(rows[1],cards(p,'shop')[1]);
+  assert.equal(cards(p,'shop')[0].title,'Deniz');
+  assert.throws(()=>update('Ürün: Kum 240 TL | kod: DK1'),/kodunu/);
+  p.pages[0].blocks.find(b=>b.kind==='shop').locked=true;
+  assert.throws(()=>update('Ürün: Kum 200 TL'),/korumalı/);
+});
+test('Menü, odalar, hizmetler, ücretler ve ekip ilgili bölüme gider',()=>{
+  const cafe=fromText('Kafe istiyorum. Menü: Latte 110 TL ve Espresso 90 TL,Çay 15,50 TL');
+  assert.deepEqual(cards(cafe,'menu').map(r=>r.tag),['110 ₺','90 ₺','15,50 ₺']);
+  assert.equal(cards(fromText('Kafe\nMocha 99 TL'),'menu')[0].title,'Mocha');
+  assert.equal(cards(fromText('Odalar: Avlu 2500 TL'),'portfolio')[0].title,'Avlu');
+  const p=fromText('Mimarlık ofisi\nHizmetler: Keşif, Çizim\nEkip: Ayşe Ak - Mimar, Can Öz - Tasarımcı\nPaketler: İlk görüşme ₺500');
+  assert.equal(cards(p,'features')[1].title,'Çizim');
+  assert.equal(cards(p,'team')[0].tag,'Mimar');
+  assert.equal(cards(p,'prices')[0].tag,'500 ₺');
+});
+test('Belirsiz fiyat, yanlış stok, yinelenen satır ve geçersiz iletişim durdurulur',()=>{
+  for(const value of ['Kupa 1.250 TL','Kupa 100-200 TL','Kupa -20 TL','Kupa 20 USD','Kupa 0 TL','Kupa | stok: -1','Kupa, kupa','Kupa | kod: !!'])
+    assert.throws(()=>briefPlan('Ürün: '+value),/satır/,value);
+  assert.throws(()=>briefPlan('E-posta: yanlış'),/E-posta/);
+  assert.deepEqual(briefPlan('Bütçem 500 TL\nKargo 90 TL').lists,{});
+  assert.equal(briefPlan('Ürün: Telefon 15').lists.shop[0].title,'Telefon 15');
+});
+test('Fiyatlı son cümle ve çok satırlı menü, kapak metniyle karışmaz',()=>{
+  const a=briefPlan('Kafe açıyorum. Latte 120 TL, Espresso 90 TL.');
+  assert.equal(a.instructions,'Kafe açıyorum.');
+  assert.equal(a.lists.auto.length,2);
+  const b=briefPlan('Menü:\nLatte: 120 TL\nEspresso: 90 TL\nBaşlık: 150 TL');
+  assert.equal(b.lists.menu.length,2);
+  assert.equal(b.fields.title,'150 TL');
+  assert.throws(()=>briefPlan('Ürün: Kupa 150 TL 200 TL'),/tek bir fiyat/);
+});

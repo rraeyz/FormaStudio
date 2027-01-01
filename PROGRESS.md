@@ -839,3 +839,11 @@ assistant.js sektör önerilerini ve olumsuz istekleri ayırıyor. Yeni projede 
 tests/brief.mjs, tests/site.mjs, tests/brief_sites.py, tests/site_load.py ve .github/workflows/test.yml ile denetimler genişledi. TEST_REPORT.md komutları, ölçümleri ve tarayıcı sınırlarını içeriyor. 525 Node testi, sekiz tarifte 24 tasarım ve üç yerel sunucuda 384 okuma geçti.
 
 Sonraki iş kullanıcı tarafından verilen gerçek ürün adları ve ücretleri için yerel, doğrulamalı alanlar eklemek. Katalogda olmayan işlerde otomatik örnek içerikleri yayın öncesinde kullanıcı düzeltmeli. Fiziksel telefon, gerçek katılımcılarla kullanılabilirlik, uzak ücretli servisler ve genel ağ ölçümleri açık. Diğer küçük kapaklarda ve çevrimdışı dosya boyutunda çalışma sürüyor.
+
+## İşletme bilgilerini tariften aktarma
+
+assistant.js tanınan satırları yerelde doğruluyor. Yeni projede örnek kartlar verilen listeyle değişir. Açık projede güncelleme koda veya ada göre yapılır. İşlem kaynak projeyi değiştirmeden hazırlanır ve onaydan sonra geri alınabilir. Tarifteki yardımcı veri proje şemasına eklenmedi. model.js içindeki doğrulama ve kuruş hesabı kullanılıyor.
+
+tests/brief.mjs ile sunuculu paketin ürünleri, tests/brief_details.py ile mağaza oluşturma, değişiklik, kayıt ve ZIP doğrulandı. .github/workflows/test.yml üç tarayıcı işinde yeni akışı çalıştırır. KILAVUZ.md örnekleri, TEST_REPORT.md komutları içeriyor. FormaStudio.html ile indir/FormaStudio-AVIF.zip yeniden üretildi.
+
+Sonraki adım aynı işletme için iki ayrı ürün bölümü bulunduğunda kullanıcıya önizlemede hedef seçtirmek. Şu an yanlış bölümü değiştirmemek için işlem durur. Serbest anlatım, gerçek katılımcılarla değerlendirme ve fiziksel telefon ölçümleri açık.

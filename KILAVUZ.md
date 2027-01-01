@@ -1112,3 +1112,26 @@ Düğme: Odaları gör
 Sektör önerisi yazdıkça güncellenir. Uymuyorsa **Çalışma alanı veya sektör** listesinden düzelt. Elle yazılan marka ve şehir ayrı satırlardaki değerlerden önce gelir. Yerel mod tanıdığı ifadeleri ve hazır sektör içeriklerini kullanır. Anlaşılmayan bir isteği otomatik olarak uygulayamayabilir.
 
 **Önizle** ile üç tasarımı karşılaştır. Birini seçip **Bu tasarımla proje oluştur** düğmesine basana kadar taslaklar kaydedilmez. Gerçek fiyatları, ekip bilgilerini, hizmetleri ve iletişim adresini yayından önce gir. Örnek içerikler işletmenin doğrulanmış bilgileri değildir. Sepet ve randevu işlemleri için sunuculu paketi kur. Açık sayfayı düzenlerken bir bölümü istemediğini yazmak mevcut içeriği silmez.
+
+#### Kendi ürünlerini, fiyatlarını ve ekibini yaz
+
+Her ayrıntıyı ayrı satıra yazabilirsin. Aşağıdaki örnekte iki ürünün adı, fiyatı ve başlangıç stoku üç tasarımda da aynı kalır.
+
+```text
+Marka: Sır
+Şehir: Urla
+El yapımı seramik kupalarımı satmak istiyorum.
+Başlık: Sabahın ilk fincanı.
+Ürün: Deniz kupa 325,50 TL | kod: DK1 | stok: 12 | kategori: Seramik | Mavi sır, 250 ml
+Ürün: Kum fincan 240 TL | stok: 0
+E-posta: atolye@example.org
+Adres: Atölye Sokak 2, Urla
+Çalışma saatleri: Salı – Pazar 10.00–18.00
+```
+
+**Önizle → Tariften alınan bilgiler** altında eşleşmeleri kontrol et. Yalnızca yayımlamak istediğin bilgileri yaz. Telefonu `Telefon`, ülke kodlu mesajlaşma numarasını `WhatsApp` etiketiyle ekleyebilirsin. Tanınan liste ve iletişim satırları yerelde işlenir. Serbest metin, seçtiğin harici sağlayıcıya gidebilir.
+
+- Kafede `Menü: Latte 125,50 TL, Espresso 90 TL`, otelde `Odalar: Avlu 2500 TL` yaz. Odalar tanıtım kartı oluşturur. Rezervasyon sistemindeki müsaitlik ve ücret tarifesini ayrıca ayarla.
+- Hizmetler için `Hizmetler: Keşif, Projelendirme`, ücretler için `Paketler: İlk görüşme 750 TL`, kişiler için `Ekip: Ayşe Ak - Mimar, Can Öz - Tasarımcı` kullan. Bu işlem üyelik açmaz.
+- Tek tutarı TL olarak belirt. `1.250,50 TL` kabul edilir. `1.250 TL` gibi belirsiz tutarları `1250 TL` yaz. Fiyat yoksa adın sonundaki tam sayı model adı olarak kalabilir. Stok ve ürün kodu yalnız mağaza kartlarında geçerlidir.
+- Açık projede **Tarifle oluştur veya düzenle** alanına `Ürün: Deniz kupa 349 TL` yazarsan aynı adlı kartın fiyatı değişir. Adı da değiştirmek için önceki kodu ekle. Farklı adla ve kodsuz yazılan ürün yeni kart olur. Eklenmeyen satırlar silinmez. Değişiklikleri tek adımda geri alabilirsin.

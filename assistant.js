@@ -11,10 +11,112 @@ const sectorTerms=[
 const briefText=text=>text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
 // Etiketli metnin içindeki renk, sektör ve bölüm adları komut değildir.
 const briefLabels={title:'Ana başlık',description:'Açıklama',cta:'Düğme',seoTitle:'SEO başlığı',seoDescription:'SEO açıklaması'};
+// Etiketli ticari veriler yerelde kalır. Eksik satırda listenin tamamını
+// bekletiriz, böylece kayıp bir ürün ya da yanlış bir tutar sessizce yayımlanmaz.
+const briefLists={
+  shop:'Ürünler',menu:'Menü',prices:'Fiyatlar',features:'Hizmetler',team:'Ekip',rooms:'Odalar'
+};
+const briefContacts={contact:'E-posta',phone:'Telefon',address:'Adres',hours:'Çalışma saatleri',whatsapp:'WhatsApp'};
+function briefAmount(raw){
+  let value=raw.trim().replace(/^(?:₺|TL)\s*/i,'').replace(/\s*(?:₺|TL|TRY|lira)$/i,'');
+  if(/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(value))value=value.replaceAll('.','');
+  const cents=priceInKurus(value);
+  if(!cents)throw Error('Fiyatı 1250 TL veya 1250,50 TL biçiminde yaz. Binlik ayırıcı kullanma.');
+  return Math.floor(cents/100)+(cents%100?','+String(cents%100).padStart(2,'0'):'')+' ₺';
+}
+function briefItem(text,kind){
+  const [first,...extras]=text.replace(/^\s*(?:[-•*]|\d+[.)])\s+/,'').split('|').map(s=>s.trim());
+  const item={};
+  let name=first;
+  if(kind==='team'){
+    const [person,...role]=first.split(/\s+[-–—]\s+|:\s*/);
+    name=person;
+    if(role.length)item.tag=role.join(' · ');
+  }else{
+    const price=first.match(/(?:\s+|\s*[:=–—-]\s*)((?:₺\s*)?\d[\d.,]*\s*(?:₺|TL|TRY|lira)?)$/i);
+    if(/\d\s*[-–—]\s*\d+[\d.,]*\s*(?:₺|TL|TRY|lira)$/i.test(first)||/\s-\d/.test(first))
+      throw Error('Aralık veya negatif fiyat yerine tek bir TL tutarı yaz.');
+    if(price&&(/[:=₺]|\s[-–—]\s|[.,]\d|(?:TL|TRY|lira)$/i.test(price[0]))){
+      name=first.slice(0,price.index).trim();
+      item.tag=briefAmount(price[1]);
+    }else if(/[₺$€]|\d\s*(?:tl|try|lira|usd|eur)\b|[:=]\s*\d/i.test(first)){
+      throw Error('Fiyatı kontrol et. Yalnız tek bir TL tutarı kullan.');
+    }
+  }
+  if(kind!=='team'&&(/\d\s*(?:TL|lira|TRY)\b/i.test(name)||/\d[.,]\d+\s*[-–—]?$/.test(name)&&item.tag))
+    throw Error('Her ürün için tek bir fiyat yaz.');
+  if(!name||name.length>100||!/[\p{L}\p{N}]/u.test(name)||/[₺$€]/.test(name))throw Error('Her satıra bir ad yaz.');
+  item.title=name;
+  for(const part of extras){
+    const pair=part.match(/^([^:=]+)[:=]\s*(.*)$/);
+    const key=pair&&briefText(pair[1].trim());
+    const value=pair?pair[2].trim():part;
+    const field=({sku:'sku',kod:'sku',stok:'stock',kategori:'category',aciklama:'body',gorev:'tag',fiyat:'tag'})[key]||
+      (!pair&&kind!=='team'&&!item.tag&&/^(?:₺\s*)?\d[\d.,]*\s*(?:TL|₺|TRY|lira)?$/i.test(part)?'tag':!pair?'body':'');
+    if(key==='gorev'&&kind!=='team'||key==='fiyat'&&kind==='team')throw Error('Görev yalnız ekipte, fiyat yalnız ürün veya hizmette kullanılabilir.');
+    if(!value||!['sku','stock','category','body','tag'].includes(field)||Object.hasOwn(item,field))throw Error('Boş, bilinmeyen veya tekrarlanan ürün ayrıntısı.');
+    if(['stock','category','sku'].includes(field)&&kind!=='shop')throw Error('Stok, kod ve kategori için Ürün etiketini kullan.');
+    if(field==='stock'&&!/^\d{1,7}$/.test(value))throw Error('Stok 0 ile 9999999 arasında tam sayı olmalı.');
+    if(field==='sku'&&!skuPattern.test(value))throw Error('Ürün kodunda Latin harfleri, rakam, tire veya alt çizgi kullan.');
+    item[field]=field==='tag'&&kind!=='team'?briefAmount(value):value;
+  }
+  return item;
+}
+function briefDetails(text){
+  const lists={},details={},rest=[];
+  let pending='',error='';
+  // Sonda fiyat listesi olan cümleyi ayır, başlık ve açıklama metnine dokunma.
+  const lines=text.split('\n').map(line=>line.includes(':')?line:
+    line.replace(/([.!?]) +(?=[^.!?;:]{1,60}\d\s*(?:TL|₺|lira|TRY)(?:[,.;! ]|$))/gi,'$1\n')
+  ).join('\n').replace(/([.!?])\s+(?=(?:ürünler(?:im)?|menü|fiyatlar|hizmetler|ekip|odalar|adres|telefon|e-posta|çalışma saatleri)\s*:)/giu,'$1\n');
+  for(const [i,raw] of lines.split(/[;\n]/).entries()){
+    const line=raw.trim();
+    if(!line){pending='';continue;}
+    const pair=line.match(/^([^:=]{1,30})\s*[:=]\s*(.*)$/);
+    const key=pair?briefText(pair[1].trim()):'';
+    const contact=({telefon:'phone',tel:'phone',adres:'address',eposta:'contact','e-posta':'contact',email:'contact',
+      'calisma saatleri':'hours','acilis saatleri':'hours',whatsapp:'whatsapp','whatsapp numarasi':'whatsapp'})[key];
+    const list=({urun:'shop',urunler:'shop',urunlerim:'shop',menu:'menu',menum:'menu',fiyat:'prices',fiyatlar:'prices',
+      paket:'prices',paketler:'prices',hizmet:'features',hizmetler:'features',ekip:'team',ekibimiz:'team',oda:'rooms',odalar:'rooms'})[key];
+    try{
+      if(typeof contact==='string'){
+        pending='';
+        const v=pair[2].trim();
+        if(!v||details[contact])throw Error('İletişim alanını bir kez ve dolu yaz.');
+        if(contact==='contact'&&!validEmail(v))throw Error('E-posta adresini kontrol et.');
+        if(contact==='phone'&&(!/^\+?[\d ()-]{6,25}$/.test(v)||v.replace(/\D/g,'').length<6))throw Error('Telefon numarasını kontrol et.');
+        if(contact==='whatsapp'&&!whatsAppNumber(v))throw Error('WhatsApp numarasını ülke koduyla yaz.');
+        details[contact]=v;
+        continue;
+      }
+      const priced=/(?:\d\s*(?:TL|₺|TRY|lira)|₺\s*\d[\d.,]*)[.!]?$/i.test(line);
+      const descriptive=/\b(?:butce\w*|kargo\w*|indirim\w*|toplam|istiyorum|olsun|tutar\w*|en fazla|en az|masraf\w*|maliyet\w*|teslimat\w*)\b|[.!?]\s/.test(briefText(line));
+      const namedPrice=pair&&pending&&/^\d[\d.,]*\s*(?:TL|₺|TRY|lira)$/i.test(pair[2])&&
+        !/^(marka|ad soyad|sehir|konum|baslik|aciklama|dugme|buton|seo.*)$/.test(key);
+      const obvious=priced&&(!pair||namedPrice)&&!descriptive;
+      const continuation=pending&&(/^(?:[-•*]|\d+[.)])\s+/.test(line)||obvious);
+      const kind=typeof list==='string'?list:continuation?pending:obvious?'auto':'';
+      if(!kind){pending='';rest.push(raw);continue;}
+      pending=kind;
+      const value=(typeof list==='string'?pair[2]:line).trim().replace(/[.!]$/,'');
+      const items=lists[kind]??=[];
+      if(!value)continue;
+      const parts=value.includes('|')?[value]:value.split(/,\s+|,(?=\p{L})|(?<=₺|TL|lira|TRY)\s+ve\s+/iu);
+      for(const part of parts){
+        const item=briefItem(part,kind);
+        if(items.some(r=>briefText(r.title)===briefText(item.title)||r.sku&&r.sku===item.sku))throw Error('Aynı ad veya kod iki kez yazıldı.');
+        items.push(item);
+      }
+    }catch(e){error||=i+1+'. satır · '+e.message;}
+  }
+  if(Object.values(lists).some(rows=>!rows.length))error||='Liste başlığının altına ürünleri yaz.';
+  return {details,lists,error,clean:rest.join('\n')};
+}
 function briefInput(text){
+  const {details,lists,error,clean:body}=briefDetails(text);
   const fields={};
   const identity={};
-  const clean=text.replace(/(^|[;\n])[ \t]*(marka(?: adı)?|ad soyad|şehir|konum)[ \t]*[:=][ \t]*([^;\n]+)/giu,(_,before,key,value)=>{
+  const clean=body.replace(/(^|[;\n])[ \t]*(marka(?: adı)?|ad soyad|şehir|konum)[ \t]*[:=][ \t]*([^;\n]+)/giu,(_,before,key,value)=>{
     const field=/sehir|konum/.test(briefText(key))?'place':'brand';
     identity[field]=value.trim();
     return before;
@@ -26,12 +128,12 @@ function briefInput(text){
     if(copy.trim())fields[field]=copy.trim();
     return before+';';
   });
-  return {fields,identity,commands:briefText(commands),instructions:commands.trim()};
+  return {fields,identity,details,lists,error,commands:briefText(commands),instructions:commands.trim()};
 }
 // Bir sektör adıyla görsel, blog veya portfolyo isteği birlikte gelebilir.
 // Önce işletmenin yaptığı işe, sonra sayfa türü ve içerik ipuçlarına bak.
 function detectSector(text){
-  const {commands}=briefInput(text);
+  const {commands,lists}=briefInput(text);
   const t=briefChoices(commands).positive.replace(/\b[\w-]+(?:\s+\w+)?\s+degil\b/g,' ').replace(/\b(?:kapak|urun|oda|proje|ekip|yemek) fotograflari\w*/g,' ');
   const specific=[
     [15,/fotografci|fotograf studyosu|dugun cekim|nisan cekim/],
@@ -48,7 +150,8 @@ function detectSector(text){
     [18,/otomotiv|oto servis/],[21,/dernek|vakif/],[12,/astronomi|gozlem evi/],
   ];
   return specific.find(([,pattern])=>pattern.test(t))?.[0]??
-    [16,8,9,17,13,22,23,10,11,18,19,1,20,6,7,2,12,14,21,0,4,3,15,5].find(i=>sectorTerms[i].test(t));
+    [16,8,9,17,13,22,23,10,11,18,19,1,20,6,7,2,12,14,21,0,4,3,15,5].find(i=>sectorTerms[i].test(t))??
+    (lists.menu?1:lists.rooms?8:lists.shop||lists.auto?7:undefined);
 }
 
 // Liste halinde reddedilen seçenekleri birlikte ayır. Alıntılanan alanlar
@@ -69,7 +172,8 @@ function assistantBase(sector,index){
 }
 const briefBlocks={prices:/fiyat|paketler|tarife/,faq:/sik sorulan|sss\b|faq/,portfolio:/galeri|portfolyo/,team:/ekibim|\bekip\b|hekimlerimiz|doktorlarimiz/,newsletter:/bulten/,timeline:/zaman cizelgesi/,features:/hizmetler/,quotes:/musteri yorum/,story:/hakkimizda|hakkimda/};
 function briefPlan(text){
-  const {commands,fields,instructions}=briefInput(text);
+  const {commands,fields,instructions,details,lists,error}=briefInput(text);
+  if(error)throw Error(error);
   const {positive:t,negative}=briefChoices(commands);
   const without=Object.keys(briefBlocks).filter(k=>briefBlocks[k].test(negative)&&!briefBlocks[k].test(t));
   const protectLogo=/logo|favicon|monogram/.test(negative)||/\b(?:logo|favicon|monogram)\w*(?: ve (?:logo|favicon|monogram)\w*)?\s+(?:(?:aynen|hic|oldugu gibi) )?(?:koru|degistirme(?!k)|istemiyorum|ayni kalsin)/.test(t);
@@ -83,14 +187,14 @@ function briefPlan(text){
     const tail=t.slice(match.index+match[0].length);
     return !/^\w*(?:\s+(?:bolum|paket|soru|tablo|liste)\w*)?\s+(?:ekleme(?!k)|istemiyorum|olmasin|degistirme(?!k)|koru)\b/.test(tail);
   });
-  return {without,theme:/(?:gece modu|gunduz.{0,8}gece|acik.{0,8}koyu|tema dugmesi)/.test(t)&&!/(?:gece modu|tema dugmesi) (?:olmasin|istemiyorum|ekleme)/.test(t),
+  return {details,lists,without,theme:/(?:gece modu|gunduz.{0,8}gece|acik.{0,8}koyu|tema dugmesi)/.test(t)&&!/(?:gece modu|tema dugmesi) (?:olmasin|istemiyorum|ekleme)/.test(t),
     developer:/yazilimci|gelistirici|frontend|backend|full[ -]?stack/.test(t),
     shopType:/\btaki\b|mucevher|kolye|kupe|yuzuk/.test(t)?'jewelry':/giyim|tisort|elbise|tekstil/.test(t)?'apparel':undefined,
     clinicType:/fizyo/.test(t)?'motion':/goz (?:sagligi|klin|doktor)/.test(t)?'vision':undefined,
     coffee:/kahve|coffee shop|kafe/.test(t),cups:/kupa/.test(t),boutique:/butik otel/.test(t),
     dental:/dis klin|dis hekim|disci/.test(t),noBooking:/randevu/.test(negative),noCart:/sepet/.test(negative),
     protectLogo,protectCover,smaller:/mobil|telefon/.test(t)&&/baslik|baslig/.test(t)&&/kucul/.test(t),wedding:/dugun|nisan cekimi|nikah/.test(t),sections,color,layout,fields,instructions,style:style?.[0],seo:/\bseo\b|arama motoru/.test(t),
-    whatsapp:/whats ?app/.test(t)&&!/whats ?app\w*(?:\s+(?:numara|baglanti|buton)\w*)?\s+(?:istemiyorum|ekleme(?!k)|koru|olmasin|degistirme(?!k))/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!protectLogo,
+    whatsapp:(!!details.whatsapp||/whats ?app/.test(t))&&!/whats ?app/.test(negative)&&!/whats ?app\w*(?:\s+(?:numara|baglanti|buton)\w*)?\s+(?:istemiyorum|ekleme(?!k)|koru|olmasin|degistirme(?!k))/.test(t),shorten:/kisalt/.test(t),logo:/logo|favicon|monogram/.test(t)&&!protectLogo,
     font:/klasik yazi|serif font/.test(t)?'serif':/modern yazi/.test(t)?'sans':undefined};
 }
 // Tasarım seçimi işletmeyi, ürünleri ve uzmanlık alanını değiştirmesin.
@@ -179,6 +283,19 @@ function briefSeed(sector,index,plan){
     q.blocks=[q.blocks[0],main,contact];
     contact.title='Bize ulaş';
   }
+  if(sector===7&&(plan.lists.shop||plan.lists.auto)){
+    const names=(plan.lists.shop||plan.lists.auto).map(r=>r.title).join(' ');
+    if(!plan.shopType&&!/seramik|kupa|tabak|kase/.test(briefText(names))){
+      Object.assign(q,{tag:'Koleksiyon',title:'Seçkimize göz atın.',description:names.trim().length? 'Ürünleri inceleyin ve siparişiniz için bize ulaşın.':'',cta:'Ürünleri gör',
+        image:photoSets.editorial.boxes,alt:'Turuncu ve pembe ambalajlar'});
+    }
+    q.blocks=[q.blocks[0],main,contact];
+  }
+  if(sector===1&&(plan.lists.menu||plan.lists.auto)&&!plan.coffee){
+    Object.assign(q,{title:'Soframıza hoş geldiniz.',description:'Menüye göz atın, masanızı ayırtmak için bizimle iletişime geçin.',cta:'Menüyü gör'});
+    q.blocks=[q.blocks[0],main,contact];
+  }
+  if(plan.lists.rooms)q.cta='Odaları gör';
   if(plan.without.includes('prices')&&['menu','shop'].includes(main.kind))main.rows.forEach(r=>{r.tag='';});
   q.blocks=q.blocks.filter(b=>!plan.without.includes(b.kind));
   if(plan.without.includes(main.kind))q.cta=q.blocks[1].kind==='contact'?'İletişime geç':q.blocks[1].title;
@@ -217,6 +334,70 @@ function briefSection(kind,p,q){
       [{...row(['',p.brand,q.description]),image:q.image||'',alt:q.alt||''}];
   }
   return b;
+}
+function applyBriefDetails(p,q,plan,editing,changes){
+  const review=[];
+  for(const key of ['contact','phone','address']){
+    if(plan.details[key]&&plan.details[key]!==p[key]){
+      p[key]=plan.details[key];
+      changes.push(briefContacts[key]);
+      review.push(briefContacts[key]+' · '+p[key]);
+    }
+  }
+  const groups=new Map();
+  for(const [type,items] of Object.entries(plan.lists)){
+    const auto=p.sector==='Restoran & kafe'?'menu':p.sector==='E-ticaret vitrini'?'shop':'prices';
+    const kind=type==='auto'?auto:type==='rooms'?'portfolio':type;
+    if(groups.has(kind))throw Error('Aynı liste için tek bir başlık kullan.');
+    if(plan.without.includes(kind)||plan.without.includes('prices')&&kind!=='team'&&items.some(r=>r.tag))
+      throw Error('Listede hem eklenmesi hem gizlenmesi istenen bilgiler var. Tarifi kontrol et.');
+    groups.set(kind,{items,title:briefLists[type]||briefLists[kind]});
+  }
+  if(plan.details.hours)groups.set('story',{items:[{title:'Ziyaret saatleri',body:plan.details.hours}],title:briefContacts.hours});
+  for(const [kind,{items,title}] of groups){
+    const matches=q.blocks.filter(b=>b.kind===kind&&(kind!=='story'||b.title===title));
+    if(matches.length>1)throw Error(title+' için birden fazla bölüm var. Bölüm panelinden düzenle.');
+    let section=matches[0];
+    if(section&&(section.locked||section.recordSource||section.reusable))
+      throw Error(title+' korumalı veya bağlı. Önce kaynak bölümü kontrol et.');
+    if(!section){
+      section={kind,title,rows:[]};
+      const at=q.blocks.findIndex(b=>b.kind==='contact');
+      q.blocks.splice(at===-1?q.blocks.length:at,0,section);
+    }
+    if(!editing){section.rows=[];section.title=title;}
+    const used=new Set();
+    for(const item of items){
+      const sameName=section.rows.filter(r=>briefText(r.title.trim())===briefText(item.title));
+      const found=item.sku?section.rows.filter(r=>r.sku===item.sku):sameName;
+      if(found.length>1||item.sku&&sameName.some(r=>r!==found[0]))
+        throw Error(item.title+' için ürün kodunu ve adı kontrol et.');
+      let target=found[0];
+      if(target&&(used.has(target)||target.hidden))throw Error(item.title+' gizli veya iki kez belirtilmiş.');
+      const added=!target;
+      if(added){
+        target=row();
+        if(kind==='shop')target.illustration='none';
+        section.rows.push(target);
+      }
+      used.add(target);
+      Object.assign(target,item);
+      if(kind==='shop'){
+        const taken=code=>p.pages.some(page=>page.blocks.some(b=>b.kind==='shop'&&b.rows.some(r=>r!==target&&r.sku===code)));
+        if(!target.sku&&(added||item.stock!==undefined||p.paytr)){
+          let id=1;
+          while(taken('URUN-'+id)||items.some(r=>r.sku==='URUN-'+id))id++;
+          target.sku='URUN-'+id;
+        }
+        if(target.sku&&taken(target.sku))throw Error('Ürün kodu başka bir kartta kullanılıyor.');
+        catalogItem(target,'',p.paytr);
+      }
+      review.push([target.title,target.tag,target.category,target.sku,
+        target.stock&&'Stok '+target.stock,target.body].filter(Boolean).join(' · '));
+    }
+    changes.push(title+' ('+items.length+')');
+  }
+  return review;
 }
 function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   const p=structuredClone(source),q=p.pages[index];
@@ -275,15 +456,19 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
     const short=q.description.split(/(?<=[.!?])\s/)[0].split(' ').slice(0,14).join(' ');
     if(short!==q.description){q.description=short;changes.push('Kısa açıklama');}
   }
+  const review=applyBriefDetails(p,q,plan,editing,changes);
   if(plan.whatsapp){
+    phone=phone||plan.details.whatsapp;
     if(!whatsAppNumber(phone))throw Error('WhatsApp için ülke koduyla telefon numaranı yaz.');
     if(phone.trim()!==p.whatsapp){
       p.whatsapp=phone.trim();
       changes.push('WhatsApp bağlantısı');
+      review.push('WhatsApp · '+p.whatsapp);
     }
   }
   for(const k of plan.sections){
-    if(!Object.hasOwn(briefBlocks,k)||q.blocks.some(b=>b.kind===k))continue;
+    if(k==='prices'&&Object.entries(plan.lists).some(([kind,rows])=>kind!=='team'&&rows.some(r=>r.tag)))continue;
+    if(!Object.hasOwn(briefBlocks,k)||q.blocks.some(b=>b.kind===k&&(k!=='story'||b.title!==briefContacts.hours)))continue;
     const item=briefSection(k,p,q),at=q.blocks.findIndex(b=>b.kind==='contact');
     if(k==='prices'&&plan.wedding)item.rows=[row(['Teklif al','Nikâh','Tören ve aile portreleri.']),row(['Teklif al','Tam gün','Hazırlıktan akşam kutlamasına kadar çekim.'])];
     const prices=q.blocks.findIndex(b=>b.kind==='prices');
@@ -299,7 +484,7 @@ function composeBrief(source,index,plan,{name,place,phone,editing=false}){
   applyCopy('seoDescription',plan.fields.seoDescription||(autoSEO&&q.description.slice(0,160)));
   // Aynı SEO metni yeniden istendiğinde düzenlenebilir önizleme açık kalır.
   if(plan.seo&&!changes.some(label=>label.startsWith('SEO')))changes.push('SEO önizlemesi');
-  return {project:verifyProject(p),changes};
+  return {project:verifyProject(p),changes,review};
 }
 async function briefMark(p,symbol){
   const light=luminance(p.color)>.17;
@@ -373,6 +558,12 @@ function briefDialog(editing){
       card.append(el('small','Arama önizlemesi'),heading,snippet,edit);
       result.append(card);
     }
+    if(drafts[i].review.length){
+      const details=el('details','','search-preview'),list=el('ul');
+      for(const value of drafts[i].review)list.append(el('li',value));
+      details.append(el('summary','Tariften alınan bilgiler ('+drafts[i].review.length+')'),list);
+      result.append(details);
+    }
     for(const [j,b] of [...options.children].entries())b.setAttribute('aria-pressed',String(i===j));
     summary.textContent=project.sector+' · '+project.layout+' · '+changes.join(' · ');
     const review=audit(project);
@@ -383,7 +574,8 @@ function briefDialog(editing){
   function suggest(){
     const guess=detectSector(request.value);
     sector.querySelector('option[value=""]').textContent=guess===undefined?'Tariften bul':'Öneri · '+briefs[guess][0];
-    const {identity}=briefInput(request.value);
+    const {identity,details}=briefInput(request.value);
+    input(phone).placeholder=details.whatsapp||'';
     input(name).placeholder=identity.brand||'';
     input(place).placeholder=identity.place||'';
   }
@@ -401,7 +593,8 @@ function briefDialog(editing){
     help.append(el('h3',editing?'Hangi bölüm değişsin?':'Bir fikirle başla.'),
       el('p',editing?'Başlık, açıklama, düğme, SEO başlığı veya SEO açıklaması yazıp iki nokta koy. Her metni ayrı satıra yaz. Değişiklikleri tek adımda geri alabilirsin.':'İşini, tarzını ve gereken bölümleri yaz. Marka ve şehir bilgilerini ayrı satırlarda “Marka:” ve “Şehir:” ile de verebilirsin. Sektör önerisini listeden değiştirebilirsin.'),
       el('p',provider.hint()));
-    const samples=editing?['Fiyat paketleri ve sık sorulan sorular ekle','Vurgu rengini #18644f yap, SEO hazırla','Başlık: Işığın izinde']:['Düğün fotoğrafçılığı, sinematik portfolyo ve logo','Butik otel, sade tasarım ve fiyat paketleri','Restoran, yeşil vurgu ve bülten'];
+    const samples=editing?['Fiyat paketleri ve sık sorulan sorular ekle','Vurgu rengini #18644f yap, SEO hazırla','Başlık: Işığın izinde']:['Düğün fotoğrafçılığı, sinematik portfolyo ve logo','Butik otel, sade tasarım ve fiyat paketleri','Restoran, yeşil vurgu ve bülten','Marka: Kıyı Kahve\nKafe için sade bir site\nMenü: Espresso 90 TL, Latte 125,50 TL\nÇalışma saatleri: Her gün 09.00–19.00'];
+    samples.push('Ürün: Deniz kupa 325,50 TL | kod: DK1 | stok: 12 | kategori: Seramik');
     for(const text of samples)help.append(button(text,()=>{request.value=text;clear();request.focus();},'wide'));
     result.append(help);
   }
@@ -420,6 +613,7 @@ function briefDialog(editing){
     const city=input(place).value.trim()||(!editing&&(parsed.identity.place||location?.[1]))||'';
     const selected=sector.querySelector('select').value;
     const n=selected===''?detectSector(text):Number(selected);
+    if(parsed.error)return warn(request,parsed.error);
     if(!text)return warn(request,'İstediğin değişikliği veya siteyi anlat.');
     if(!label)return warn(input(name),'Markanın adı ne?');
     if(label.length>64||city.length>64)return warn(request,'Marka ve şehir için ayrı ayrı en fazla 64 karakter kullan.');
@@ -427,7 +621,9 @@ function briefDialog(editing){
     run.disabled=true;
     try{
       const plan=briefPlan(text),next=[];
-      if(plan.whatsapp&&!whatsAppNumber(input(phone).value))
+      const entered=input(phone).value.trim();
+      const number=editing&&entered===original.whatsapp&&plan.details.whatsapp?plan.details.whatsapp:entered||plan.details.whatsapp||'';
+      if(plan.whatsapp&&!whatsAppNumber(number))
         return warn(input(phone),'WhatsApp için ülke koduyla telefon numaranı yaz.');
       status.textContent='Önizleme hazırlanıyor…';
       let cover;
@@ -437,14 +633,15 @@ function briefDialog(editing){
         catch{throw Error('Kapak okunamadı. En fazla 12 MB boyutunda bir görsel seç.');}
       }
       const source=editing?original:briefSeed(n,0,plan);
+      const settings={name:label,place:city,phone:number,editing};
+      const first=composeBrief(source,editing?pageIndex:0,plan,settings);
       const response=await provider.run(plan.instructions,source.pages[editing?pageIndex:0],{fields:plan.fields,protectLogo:plan.protectLogo,protectCover:editing&&plan.protectCover});
       if(token!==version||!root.isConnected)return;
       const speech=provider.outputLanguage(response,plan.fields);
       if(response?.color)plan.color=response.color;
       if(response?.cover)cover=response.cover;
       for(let i=0;i<(editing?1:3);i++){
-        const draft=composeBrief(i?briefSeed(n,i,plan):source,editing?pageIndex:0,plan,
-          {name:label,place:city,phone:input(phone).value.trim(),editing});
+        const draft=!i&&!response?.color?first:composeBrief(i?briefSeed(n,i,plan):source,editing?pageIndex:0,plan,settings);
         if(cover){
           Object.assign(draft.project.pages[editing?pageIndex:0],{image:cover,mobileImage:'',alt:''});
           draft.changes.push('Kapak fotoğrafı');

@@ -967,3 +967,10 @@ Yeni yelkenli kartında 768 × 512 görselin aktarımı başlıklarla birlikte 3
 Bu deney yerel HTTP okuma süresini ölçer. Sayfanın görsel yüklenmesini, mobil donanımı, veri yazmayı veya üretim kapasitesini ölçmez.
 
 İndirme örneklerindeki 24 bağımsız HTML, Chromium ile yerel HTTP üzerinden ve Firefox ile dosyadan açıldı. 320, 390, 768 ve 1440 pikselde yatay taşma ve sayfa hatası görülmedi. Ortamdaki Chromium doğrudan dosya erişimini yönetici politikasıyla engelledi.
+
+### Tariften işletme bilgileri
+
+- `node --test tests/brief.mjs` ile 18 test geçti. Özel ürünler, ekip, menü, odalar, hizmetler, ücretler, hatalı girdiler, kaynak koruması, iletişim ve seçenekler denetlendi. Sunuculu paketin config.json dosyasında 125050 kuruş, 12 ve 0 stok değerleri okundu.
+- `python tests/brief_details.py` Chromium'da yerel HTTP ile, Firefox ve WebKit'te `FORMA_TEST_FILES=1` ile geçti. WebKit için sistem Python kurulumu ve yerel paylaşımlı kütüphaneler kullanıldı. Belirsiz fiyat uyarısı, üç önizleme, kayıt, yeniden açma, fiyat güncelleme, geri alma, yineleme ve ZIP'ten 390 ve 1440 pikselde açma doğrulandı.
+- Chromium'da `python tests/brief.py`, `python tests/brief_sites.py` ve `python tests/providers.py` geçti. Ekran görüntüleri için `FORMA_CAPTURE=1 python tests/brief_details.py` kullanılabilir. Bu denemede ücretli sağlayıcıya bağlanılmadı, sipariş veya ödeme yapılmadı.
+- `node --test test.mjs tests/*.mjs` ile 530 test geçti. AVIF paketinin ZIP bütünlük testi geçti.

@@ -437,5 +437,5 @@ Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, 
 |---|---|---|
 | Sektör önerisi ve açık seçim | Doğrulandı | tests/brief_sites.py ile sekiz tarif ve ayrıca açık seçim. Kural kümesi serbest Türkçenin tamamını kapsamaz. |
 | Üç tasarımda aynı işletme | Doğrulandı | tests/brief.mjs ile 24 sektörün örnek içerik karşılaştırması. Özel düğün örneklerinde başlıklar ayrıdır. |
-| Tariften ürünler ve hizmetler | Kısmen çalışıyor | Örnek içerik seçiliyor. Kullanıcının gerçek ürün, fiyat ve personel listesi otomatik içe aktarılmıyor. |
+| Tariften ürünler ve hizmetler | Kısmen çalışıyor | Etiketli ürün, menü, hizmet, oda, paket, ekip ve iletişim bilgileri ile TL tutarları doğrulandı. Serbest anlatım sınırlı. Oda kartı rezervasyon tarifesini güncellemez. |
 | Ana sayfanın eşzamanlı okunması | Doğrulandı | tests/site_load.py ile yerel süreçler. İnternet, uzun süreli yük, eşzamanlı sipariş yazımı ve fiziksel cihaz bu deneyin dışında. |

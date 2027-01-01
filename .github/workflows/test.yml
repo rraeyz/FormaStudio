@@ -29,6 +29,7 @@ jobs:
       - run: python tests/brand.py
       - run: python tests/brief.py
       - run: python tests/brief_sites.py
+      - run: python tests/brief_details.py
       - run: python tests/home.py
       - run: python tests/blank.py
       - run: python tests/generator.py
@@ -143,6 +144,7 @@ jobs:
       - run: python tests/inline.py
       - run: python tests/brand.py
       - run: python tests/brief.py
+      - run: python tests/brief_details.py
       - run: python tests/home.py
       - run: python tests/blank.py
       - run: python tests/generator.py
