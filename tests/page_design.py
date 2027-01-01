@@ -7,7 +7,8 @@ from runtime import engine,site_root
 with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,site_root(tmp) as site:
     driver,opts=engine(pw)
     browser=driver.launch(**opts)
-    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
+    # Firefox dokunma benzetiminde fare sürüklemesi pointer olaylarını üretmiyor.
+    page=browser.new_page(viewport={'width':390,'height':844},has_touch=driver.name!='firefox')
     page.set_default_timeout(15000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -27,6 +28,15 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     assert int(divider.get_attribute('aria-valuenow'))<41
     divider.press('Enter')
     expect(divider).to_have_attribute('aria-valuenow','41')
+    if driver.name=='chromium':
+        session=page.context.new_cdp_session(page)
+        y=divider.bounding_box()['y']+12
+        for event,dy in [('touchStart',0),('touchMove',40),('touchMove',80),('touchEnd',80)]:
+            points=[] if event=='touchEnd' else [{'x':190,'y':y+dy}]
+            session.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':points})
+        page.wait_for_function("Number(document.getElementById('preview-divider').getAttribute('aria-valuenow'))>46")
+        session.detach()
+        divider.press('Enter')
     page.get_by_role('button',name='Tasarım',exact=True).click()
     page.get_by_label('Gündüz / gece düğmesi').select_option('true')
     page.locator('#jump').select_option('1')
@@ -55,5 +65,24 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     expect(output.locator('header')).to_have_css('background-color','rgb(38, 31, 21)')
     expect(output.locator('body')).to_have_css('background-color','rgb(16, 36, 22)')
     expect(output.locator('#intro .visual')).to_be_hidden()
+    page.reload()
+    page.get_by_role('button',name='Kontrol',exact=True).click()
+    page.evaluate("""()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=100;canvas.height=70;
+      const q=current().pages[0];
+      q.image=canvas.toDataURL();
+      canvas.width=50;
+      q.mobileImage=canvas.toDataURL();
+      Object.assign(current().pages[1],{image:q.image,mobileImage:q.mobileImage});
+    }""")
+    page.get_by_role('button',name='Sayfaları tara').click()
+    expect(page.get_by_text('Kapak çözünürlüğü',exact=True)).to_be_visible()
+    tips=page.locator('li').filter(has_text='bulanık görünebilir')
+    expect(tips).to_have_count(4)
+    expect(tips.nth(1)).to_contain_text('Ana sayfa · Mobil kapak')
+    expect(tips.nth(2)).to_contain_text('Odalar · Ana kapak')
+    expect(tips.first).to_contain_text('Ana kapak (100 × 70 px)')
+    expect(tips.last).to_contain_text('Mobil kapak (50 × 70 px)')
     assert not errors,errors
     browser.close()

@@ -622,3 +622,8 @@ Tasarım panelinde üst çubuk rengi menü düzeninden bağımsız seçilebiliyo
 - Üretilen Node.js sunucusu uygun metin dosyalarını gzip ile sıkıştırabiliyor. Yeni paketlerde ek kurulum gerekmiyor.
 
 Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı hattı anlatımı yeni kareye uyarlandı. Kartın küçük görseli paket içinde ayrı saklanıyor.
+
+## Kapak fotoğrafları ve yayın kontrolü
+
+- İnşaat, sanat ve sergi, bilim ve kulüp, kreatif ajans örneklerinde ana ve mobil kapaklar yenilendi.
+- Yayın kontrolü artık büyük ölçüde büyütülen ana ve mobil kapaklar için ayrı kaynak boyutu öneriyor.

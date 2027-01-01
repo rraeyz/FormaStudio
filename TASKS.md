@@ -514,3 +514,6 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Hazır görsellerin mobil kopyalarını kartlara taşı ve yayındaki metin dosyalarını gzip ile sun.
 
 - [x] Fotoğrafçılıkta ilk aktarım artışını kaynak bazında incele ve yelkenli kartını mobil boyutla sun.
+
+- [x] Modern başlangıçta 1440 pikselde en fazla büyütülen dört kapağı yenile.
+- [x] Yayın kontrolünde ana ve mobil kapaklar için önerilen çözünürlüğü sayfa bazında göster.

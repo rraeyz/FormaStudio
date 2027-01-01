@@ -1089,3 +1089,9 @@ Kapak fotoğrafını yükledikten sonra **Tasarım → Kapaktan üst çubuk reng
 Telefonu dik tutarken önizleme ile sekmeler arasındaki tutamacı sürükle. Ok tuşları yüksekliği beşer puan değiştirir. Home ve End uçlara taşır. Enter veya çift tıklama başlangıç yüksekliğine döner. Yükseklik tarayıcıda hatırlanır, indirilen siteye taşınmaz.
 
 Konaklama, dağ evi, mimarlık ve yürüyüş örneklerinin büyük kapakları için ZIP ve sunuculu dışa aktarmada 680 piksele kadar ekranlara 768 piksel genişliğinde bir görsel de sunulur. Kendi mobil kapağını seçtiysen o kullanılır. Taşınabilir yedekte ve tek HTML çıktısında ikinci bir otomatik kopya tutulmaz.
+
+### Kapak fotoğrafı bulanık görünüyorsa
+
+**Kontrol → Sayfaları tara** ile dokuz ekran genişliğini kontrol et. Editör, bir kapak fotoğrafını bir kenarda en az %25 büyütmek zorunda kaldığında sayfa adını, fotoğrafın boyutunu ve aynı oranda önerilen kaynak boyutunu gösterir. Önerilen ölçüyü karşılayan bir orijinal fotoğraf seç. Küçük dosyanın piksel sayısını sonradan artırmak kaybolan ayrıntıları geri getirmez.
+
+Mobil kapağı ayrıca yüklediysen ana ve mobil fotoğraflar ayrı değerlendirilir. Her fotoğraf için en fazla büyütüldüğü ekran örnek alınır. Ölçüm CSS piksellerini kullanır. Yüksek piksel yoğunluklu telefonlar için önizlemeyi cihazda da incele. Bu uyarı dışa aktarımı engellemez.

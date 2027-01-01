@@ -925,3 +925,20 @@ Node paketinde 522 test geçti. Son portre seçimiyle `node --test tests/site.mj
 Yeni yelkenli kartında 768 × 512 görselin aktarımı başlıklarla birlikte 30372 bayt. Fotoğrafçılık sayfası iki ayrı kontrolde 213509 bayt aktardı. Son `python tests/site_performance.py --mobile` turunda 24 sektörün tümünde 2d345d5 ölçümünden düşük aktarım görüldü. Toplam 4636882 bayttan 3544433 bayta, ortanca 190922 bayttan 145845 bayta indi. Bu fark ilk açılıştaki veri miktarıdır. Süre, sayfanın tüm görselleri veya gerçek kullanıcı performansı hakkında genelleme yapmaz.
 
 `node --test test.mjs tests/*.mjs` ile 522 test geçti. tests/site.mjs telefon kaynağının paket içindeki yelkenli dosyasına karşılık geldiğini denetliyor.
+
+## Kapakların görüntüleme ölçeği
+
+1440 × 900 Chromium görünümünde modern başlangıç sayfalarında kapak alanının genişliğini ve yüksekliğini fotoğrafın karşılık gelen boyutuna böldük. Büyük oran, alanı doldurmak için gereken ölçek. 1'in üzerinde kaynak büyütülür.
+
+| Sektör | Önce | Sonra | 390 px ilk aktarım farkı |
+|---|---:|---:|---:|
+| İnşaat | 2,60 | 0,84 | −25530 bayt |
+| Sanat ve sergi | 2,54 | 0,83 | −11633 bayt |
+| Kreatif ajans | 2,54 | 0,83 | −10958 bayt |
+| Bilim ve kulüp | 2,17 | 0,67 | +1401 bayt |
+
+`python tests/site_performance.py --mobile` ile önceki tur karşılaştırıldı. Bu dört örnekte toplam 46720 bayt azalma ölçüldü. Değişmeyen mağazanın da ilk yükleme kaydı farklı çıktığından 24 örneğin toplam farkı yeni kapaklara atfedilmedi. Taşınabilir HTML 8367380 bayttan 8858925 bayta çıktı.
+
+- Node.js 24 ile `node --test test.mjs tests/*.mjs` 522 test geçti.
+- Chromium ile `FORMA_CAPTURE=1 python tests/sector_pages.py` 648 kontrol ve `python tests/browser.py` düzenleme, yedek dönüşü, kontrol ve dışa aktarma geçti. Dört yeni kapak 390 ve 1440 pikselde incelendi.
+- `python tests/page_design.py` Chromium ve Firefox ile geçti. Chromium CDP ile dokunma hareketi de denetlendi. Firefox dokunma benzetimi açıkken fare olayları ulaşmadığından bu motorda dar görünümde fare kullanıldı. WebKit testi sistemdeki Playwright 1.62 ve yerel GLES kitaplığıyla geçti. Fiziksel telefon kullanılmadı.

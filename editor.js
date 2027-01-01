@@ -1275,11 +1275,14 @@ function auditPanel(p){
   panel.append(el('h2','Yayın kontrolü'),el('h3',issues.length?issues.length+' öneri':'Metinler hazır'),list,
     el('p','Site, '+p.pages.length+' sayfa ve '+p.pages.reduce((n,q)=>n+q.blocks.length,0)+' bölüm içeriyor.'),
     el('h3','Ekran genişlikleri'),button('Sayfaları tara',runWidths,'primary wide'),
-    el('p','320–1920 piksel arasında dokuz genişlikte yatay taşma, görseller ve sayfa içi bağlantılar kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
+    el('p','320–1920 piksel arasında dokuz genişlikte yatay taşma, kapak çözünürlüğü, görseller ve sayfa içi bağlantılar kontrol edilir. Görsel izinlerini ve metinleri ayrıca gözden geçir.'));
 }
 async function runWidths(e){
   const p=current(),btn=e.currentTarget;
-  const result=el('ul');btn.after(result);btn.disabled=true;
+  const result=el('ul'),tips=el('ul');
+  result.setAttribute('aria-live','polite');
+  tips.setAttribute('aria-live','polite');
+  btn.after(result,tips);btn.disabled=true;
   const test=el('iframe');test.setAttribute('sandbox','allow-same-origin');
   test.style.cssText='position:fixed;top:0;left:-5000px;height:900px;visibility:hidden';
   document.body.append(test);
@@ -1296,13 +1299,17 @@ async function runWidths(e){
       const doc=test.contentDocument;
       if([...doc.images].some(img=>!img.closest('picture')&&!img.naturalWidth))
         result.append(el('li',p.pages[i].name+' · Görsel yüklenmedi.'));
+      const cover=doc.querySelector('#intro .visual picture img'),sources={};
       // A picture element only fetches the source selected for its current viewport.
       for(const [key,label] of [['image','Ana kapak'],['mobileImage','Mobil kapak']]){
         const src=p.pages[i][key];
         if(!src)continue;
         const probe=new Image();
         probe.src=src;
-        try{await probe.decode();}
+        try{
+          await probe.decode();
+          sources[key]={label,w:probe.naturalWidth,h:probe.naturalHeight,scale:1};
+        }
         catch{result.append(el('li',p.pages[i].name+' · '+label+' yüklenmedi.'));}
       }
       for(const a of doc.querySelectorAll('a[href^="#"]')){
@@ -1311,10 +1318,25 @@ async function runWidths(e){
       }
       for(const width of [320,360,390,412,768,1024,1366,1440,1920]){
         test.style.width=width+'px';
-        if(doc.documentElement.scrollWidth>doc.documentElement.clientWidth+1)
+        const viewport=doc.documentElement.clientWidth;
+        const source=sources[viewport<=680&&p.pages[i].mobileImage?'mobileImage':'image'];
+        if(cover&&source&&source.w&&source.h){
+          const box=cover.getBoundingClientRect();
+          const scale=Math.max(box.width/source.w,box.height/source.h);
+          if(scale>source.scale)Object.assign(source,{scale,width});
+        }
+        if(doc.documentElement.scrollWidth>viewport+1)
           result.append(el('li',p.pages[i].name+' · '+width+' px genişlikte taşma.'));
       }
+      for(const {label,w,h,scale,width} of Object.values(sources)){
+        if(scale<1.25)continue;
+        const size=Math.ceil(w*scale)+' × '+Math.ceil(h*scale);
+        tips.append(el('li',p.pages[i].name+' · '+label+' ('+w+' × '+h+' px) '+width+
+          ' px genişlikte bulanık görünebilir. Aynı oranda en az '+size+' px bir görsel seç.'));
+      }
     }
+    if(tips.children.length)tips.before(el('h3','Kapak çözünürlüğü'));
+    else tips.remove();
     if(!result.children.length)result.append(el('li','Yatay taşma veya yüklenemeyen görsel bulunmadı.'));
   }catch{result.append(el('li','Tarama tamamlanamadı. Yerel sunucu üzerinden tekrar dene.'));}
   finally{test.remove();btn.remove();}

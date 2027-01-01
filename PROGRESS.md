@@ -825,3 +825,9 @@ Sonraki adım fotoğrafçılıkta ağ isteklerini tek tek karşılaştırmak, k�
 ## Fotoğrafçılık ve seyahat
 
 photos.js, model.js ve tests/site.mjs güncellendi. Fotoğrafçılık sayfasındaki ek istek yelkenli kartına aitti. Yüksek çözünürlüklü görseli ve mobil kopyasını ekledik. Son mobil aktarım kontrolü 24 sektörde de düşüş gösterdi. TEST_REPORT.md sonuçları, sınırlamaları ve komutları içerir. Sonraki adım kalan küçük görselleri listeleyip taşınabilir dosyayı büyütmeden öncelikli sektörlerde çözünürlük artırma seçeneklerini incelemek. HTML yaklaşık 8 MB.
+
+## Çözünürlük ve dört büyük kapak
+
+editor.js yayın kontrolünde her sayfanın ana ve özel mobil kapaklarını ayrı ölçüyor. En az %25 büyüme olduğunda en yüksek büyütme gerektiren ekran için tek öneri üretiyor. photos.js dört ana ve dört mobil görsel içeriyor. tests/site.mjs ve tests/page_design.py kapsamı genişledi. FormaStudio.html ve indir/FormaStudio-AVIF.zip üretildi. Ölçümler ve komutlar TEST_REPORT.md içinde.
+
+Sıradaki öncelik 1440 pikselde iki kat büyüyen çömlekçi görseli, ardından dergi ve portföy kapakları. Her yenilemede taşınabilir dosya boyutunu izle. Yayın kontrolü CSS pikseli üzerinden çalışıyor. Fiziksel cihaz ve katılımcı testi bekliyor.
