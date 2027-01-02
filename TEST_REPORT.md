@@ -1019,3 +1019,16 @@ Chromium ile `python tests/publishing.py` geçti. Kategori taslakta gizli kaldı
 - Chromium ile 127.0.0.1 üzerinde Qwen2.5-0.5B-Instruct Q4_K_M ve geçici node-llama-cpp bağlantısı kullanıldı. Kafe tarifi ilk denemede özür, son denemede talimat tekrarı üretti. Düzeltilmiş akış iki durumda da yerel başlığı gösterdi. Marka, menü fiyatı ve e-posta sunucuya giden örnek metinde yoktu.
 - Gece gözlemi örneğinde uzatılan talimat başlığa karıştı. Kısa talimatla `FORMA_MODEL_PORT=<yerel_port> python tests/local_model.py` geçti. “Geceyi keşfet” ve gözlem etkinliğinin açıklaması önizlendi. İkinci önizleme aynı yanıtı kullandı. Bu iki örnek genel model başarısını ölçmez.
 - `tests/brief.mjs` içinde özür, tekrar, sözcük ve Unicode sınırları, `tests/providers.py` içinde yerel seçeneğe dönüş, tekrar istek göndermeme ve mevcut sayfayı koruma sınanır.
+
+### Mobil menü yükleme sırası
+
+`tests/navigation.py` Chromium, Firefox ve WebKit ile geçti. İlk Chromium çalıştırması betiksiz sayfada iki öğenin aynı sınıfı taşıdığını gösterdi. Geçici denetimin sınıfı ayrıldı ve test tekrarlandı. Test betiği engeller, tarayıcı destekliyorsa menüyü klavyeyle açar, betiği sonradan çalıştırır ve odağı, bağlantıları ve ana içeriğin konumunu denetler. JavaScript kapalıyken bağlantıların erişilebilirliği ayrıca sınandı. `node --test test.mjs tests/*.mjs` ile 535 test geçti. AVIF arşivi bütünlük denetimini geçti.
+
+Chromium 412 × 823 piksel, yerel Node sunucusu, yazı tipleri yüklendikten sonra. Sayılar betikten önce ve sonra ana içeriğin ekranın üst kenarına uzaklığını gösterir. Bu tek değişimin ölçümü tüm sayfanın CLS değeri değildir.
+
+| Örnek | ea5978d (px) | Yeni paket (px) |
+| --- | ---: | ---: |
+| Emlak | 169 → 86 | 86 → 86 |
+| Klinik | 168 → 85 | 85 → 85 |
+| Otel | 136 → 89 | 89 → 89 |
+| Restoran | 127 → 85 | 85 → 85 |

@@ -142,6 +142,7 @@ function siteEntries(project,posts,assets=new Map(),records){
       }
       return `${attr}="${assets.get(url)}"`;
     });
+    const pageFonts=new Set();
     // file:// altında ayrı yazı dosyaları köken denetimine takılır.
     // Statik pakette ortak CSS yazıyı veri adresi olarak taşır.
     if(!posts&&typeof bundledType!=='undefined'){
@@ -157,8 +158,13 @@ function siteEntries(project,posts,assets=new Map(),records){
         entries.set(path,Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
         fontFiles.set(data,path);
       }
+      pageFonts.add(fontFiles.get(data));
       return 'url('+fontFiles.get(data)+')';
     });
+    if(pageFonts.size){
+      const preload=[...pageFonts].map(path=>`<link rel="preload" href="${path}" as="font" type="font/woff2" crossorigin>`).join('');
+      html=html.replace('<style>',preload+'<style>');
+    }
     const page=p.pages[i],base=baseURL(p),asset=assets.get(page.image);
 
     if(base&&asset){

@@ -1002,7 +1002,13 @@ test('Yerel yazılar HTML içine gömülür, ZIP ve kaynak paketinde doğru dizi
     const hosted=api.siteEntries(sample,[]);
     const fonts=[...hosted.keys()].filter(k=>k.endsWith('.woff2'));
     assert.equal(fonts.length,2);
-    for(const font of fonts)assert.ok(hosted.get('index.html').includes('url('+font+')'));
+    for(const font of fonts){
+      const page=hosted.get('index.html');
+      assert.ok(page.includes('url('+font+')'));
+      const hint=`<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`;
+      assert.equal(page.split(hint).length,2);
+      assert.ok(page.indexOf(hint)<page.indexOf('<style>'));
+    }
   }
 });
 

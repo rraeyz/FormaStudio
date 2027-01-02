@@ -883,3 +883,9 @@ Sıradaki kontrol üç tarayıcıdaki son erişilebilirlik, medya ve yetki ölç
 - providers.js ve assistant.js artık özür veya talimat tekrarı içeren önerileri ayıklıyor. Yeni projede yerel sonuç korunuyor. Açık projede kullanıcıya uyarı gösteriliyor. Aynı model ve tarif tekrar seçildiğinde önbellek ikinci isteği önlüyor.
 - Chromium ile tests/providers.py, tests/local_model.py ve ayrı kafe denemesi yapıldı. tests/brief.mjs denetimleri geçti. Node paketinde 535 test geçti. FormaStudio.html ile indir/FormaStudio-AVIF.zip yeniden üretildi. QA_MATRISI.md üç tarayıcıdaki sonuçları, TEST_REPORT.md modelin sınırlamalarını içeriyor.
 - Son commit için GitHub Actions üzerindeki editor, container ve iki preview işinin sonucunu kontrol et. Sonrasında CIHAZ_KONTROLU.md adımlarını fiziksel telefonlarda uygula. Katılımcı deneyleri, ücretli sağlayıcı, canlı ödeme ve üretim performansı yerel ölçümlere dahil değildir.
+
+## Mobil menü ve yazı tipi yükleme
+
+ea5978d için GitHub Actions 53238712547 dört işi de geçti. engine.js ile experience.js dar ekranda menünün ilk çizimini ve etkileşim durumunu koruyor. export.js sunucu paketinde sayfaya ait yazı tiplerini önceden yüklüyor. tests/site.mjs ve tests/navigation.py güncellendi. TEST_REPORT.md içinde dört sayfanın karşılaştırması yer alıyor. FormaStudio.html ve AVIF paketi yeniden üretildi.
+
+Sıradaki denetim bu sürümün GitHub Actions sonuçları ve tests/metrics.py ile yerel mobil performans tekrarlarıdır. Fiziksel telefon ve katılımcı testleri ayrı izleniyor.

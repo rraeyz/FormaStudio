@@ -670,3 +670,8 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 - Model özür yazdığında veya talimatı başlık olarak tekrarladığında yeni proje yerel tasarımları gösterir. Açık sayfada geçersiz öneri uygulanmaz.
 - Aynı önizleme tekrar istendiğinde uygun bulunmayan yanıt için de yeni istek gönderilmez. Uzun model metinleri mümkünse sözcük sınırında kesilir.
 - Üç tarayıcıdaki teslim kontrolleri QA_MATRISI.md içinde güncellendi.
+
+### Mobil menünün ilk görünümü
+
+- ZIP ve sunucu çıktılarında dar ekran menüsü betik beklenirken de açılabilir. Betik geldiğinde açık menü ve klavye odağı korunur. Betik kapalıyken bağlantılar doğrudan görünür.
+- Sunuculu sayfalarda kullanılan WOFF2 dosyalarının yüklenmesi stil çözümlenmeden önce başlar.

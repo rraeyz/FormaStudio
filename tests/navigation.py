@@ -106,6 +106,35 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
         expect(nav).to_be_hidden()
         toggle.click()
         expect(nav.locator("[aria-current]")).to_have_text("Program")
+    # Betik gecikirse ilk çizimde başlık zıplamamalı ve açılmış menü kapanmamalı.
+    delayed=browser.new_page(viewport={"width":390,"height":850})
+    delayed.set_default_timeout(8000)
+    for opened in (False,True):
+        delayed.route("**/experience.js",lambda route:route.abort())
+        delayed.goto(site+"index.html")
+        delayed.unroute("**/experience.js")
+        delayed.evaluate("document.fonts.ready")
+        pending=delayed.locator(".nav-pending summary")
+        links=delayed.locator("#site-navigation")
+        if not delayed.evaluate("matchMedia('(scripting:enabled)').matches"):
+            expect(links).to_be_visible()
+            break
+        expect(links).to_be_hidden()
+        expect(pending).to_be_visible()
+        top=delayed.locator("main").evaluate("el=>el.offsetTop")
+        if opened:
+            pending.press("Enter")
+            expect(links).to_be_visible()
+        delayed.add_script_tag(url=delayed.locator('script[src$="experience.js"]').evaluate("el=>el.src"))
+        expect(pending).to_have_count(0)
+        active=delayed.locator("button.nav-trigger")
+        if opened:
+            expect(active).to_be_focused()
+            expect(links).to_be_visible()
+            active.press("Escape")
+        expect(links).to_be_hidden()
+        assert abs(delayed.locator("main").evaluate("el=>el.offsetTop")-top)<=1
+    delayed.close()
     plain = browser.new_page(java_script_enabled=False,viewport={"width":360,"height":800})
     plain.goto(site+"index.html")
     expect(plain.locator(".nav-trigger")).to_be_hidden()

@@ -849,16 +849,21 @@ function mountNavigation(doc){
   let resize;
   if(button){
     const media=doc.defaultView.matchMedia('(max-width: '+button.dataset.menuLimit+'px)');
+    const pending=header.querySelector('details.nav-pending');
     let last;
     function sync(){
       if(last===media.matches)return;
+      const initial=last===undefined;
       last=media.matches;
       const inNav=nav.contains(doc.activeElement);
       const onToggle=doc.activeElement===button;
       header.toggleAttribute('data-compact',media.matches);
       button.hidden=!media.matches;
-      setOpen(false);
-      if(media.matches&&inNav)button.focus({preventScroll:true});
+      const keepOpen=initial&&media.matches&&!!pending?.open;
+      const transferFocus=initial&&pending?.contains(doc.activeElement);
+      if(initial)pending?.remove();
+      setOpen(keepOpen);
+      if(media.matches&&(transferFocus||(inNav&&!keepOpen)))button.focus({preventScroll:true});
       if(!media.matches&&onToggle)nav.querySelector('a')?.focus({preventScroll:true});
     }
     button.addEventListener('click',()=>setOpen(!expanded()));
