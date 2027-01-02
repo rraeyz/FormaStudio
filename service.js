@@ -431,7 +431,7 @@ function blogService(db,config,transaction){
           ()=>publishedCard(rowAt(slug,live),slug));
       });
   }
-  return {posts,read,save,render,reviews};
+  return {posts,read,save,render,reviews,live:path=>!!state(path,Date.now()).live};
 }
 
 function includedVat(goods,shipping,policy,lines=[]){
@@ -2172,6 +2172,13 @@ async function runService(){
         if(detail){
           res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
           return res.end(detail);
+        }
+        if(config.siteSearch&&path==='api/search-pages'){
+          const paths=sitePages.list().filter(p=>p.visible&&(!p.extra||p.published)).map(p=>p.id);
+          if(blog)for(const [path,item] of blog.posts){
+            if(paths.includes(item.back.split('#')[0])&&blog.live(path))paths.push(path);
+          }
+          return json(200,paths);
         }
         const standalone=sitePages.extra(path);
         if(standalone?!sitePages.live(path):!allowed.has(path)&&!blog?.posts.has(path))return json(404,{error:'Bulunamadı.'});
@@ -5105,6 +5112,7 @@ function requestMarkup(s,hasProducts){
       <label>Ad soyad<input name="name" autocomplete="name" maxlength="100" required></label>
       <label>E-posta<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
       ${kind==='book'&&s.clinic?'':`<label>${kind==='inbox'?'Mesaj':'Not (isteğe bağlı)'}<textarea name="message" maxlength="1500" ${kind==='inbox'?'required':''}></textarea></label>`}
+      ${s.privacyText||s.termsText||s.salesText?'<a href="#legal-info">Yasal bilgileri incele</a>':''}
       <button type="submit" ${kind==='orders'?'id="place" disabled':''}>${submit}</button><output aria-live="polite"></output></form>`;
   }
   const types=s.roomTypes?.length?'<label>Oda tipi<select name="roomType">'+

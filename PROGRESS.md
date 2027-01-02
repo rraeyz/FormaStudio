@@ -899,3 +899,7 @@ Yeni çalıştırmanın dört işini kontrol et. Ardından CIHAZ_KONTROLU.md iç
 ## Ticari hazırlık · İlk uygulama
 
 backup.js, team.mjs, service.js ve compose.yaml günlük kopyaları destekliyor. accounts/assistant.mjs ve accounts/ui.js ekip bütçesini yönetiyor. model.js ve editor.js ürün kombinasyonları ve 8 MiB model yüklemesini destekliyor. Paketler yeniden derlendi. 540 Node testi ile üç Chromium akışı geçti. Komutlar ve sınırlar TEST_REPORT.md ile KURULUM.md içinde. Sırada TICARI_PLAN.md kapsamındaki site geneli arama, işletme metinleri ve lisans envanteri var.
+
+## Ticari hazırlık · Arama ve yasal bilgiler
+
+model.js, editor.js, engine.js, export.js ve service.js site araması ile işletme metinlerini saklıyor ve yayımlıyor. Arama ve varyant testleri üç motorda geçti. 541 Node testi, yerel yük ve lisans kontrolleri TEST_REPORT.md içinde. 632fece için WebKit ilk açılışta 7 saniyeyi aştı. tests/navigation.py ilk yükleme süresi güncellendi. Sırada kargo tarifeleri ve sipariş işlemleri var.

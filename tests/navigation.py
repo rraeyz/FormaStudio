@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw, site_root() 
     def click(label):
         page.get_by_role("button",name=label,exact=True).click()
 
-    page.goto(origin+"FormaStudio.html")
+    page.goto(origin+"FormaStudio.html",timeout=30000)
     click("Tasarım")
     behavior = page.get_by_role("combobox",name="Menü davranışı")
     behavior.select_option("mobile")

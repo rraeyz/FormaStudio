@@ -1159,3 +1159,9 @@ Bölümler içindeki ürün kartına benzersiz bir SKU gir. **Renk ve bedenleri 
 ### Ortak modelin maliyeti
 
 Ekip yöneticisi **Ortak asistan ayarları** içinde tahmini harcama sınırını açabilir. Günlük bütçeyi, bir milyon giriş ve çıkış tokenının ayrı fiyatlarını ve etkinse görsel başına bedeli USD olarak gir. Model değişince fiyatları güncelle. Sistem istek gönderilmeden önce metnin UTF-8 bayt uzunluğu, 64 ek token ve en fazla 240 çıkış tokenı üzerinden tahmini pay ayırır. Görseller adet başına hesaplanır. Başarısız isteklerin payı da UTC gün sonuna kadar saklanır. Fiyat girmeden önceki istekler geriye dönük hesaplanmaz. Gerçek fatura sağlayıcının tarifesine bağlıdır. Sağlayıcı hesabında da harcama sınırı kullan.
+
+### Tüm sitede arama ve işletme metinleri
+
+Site sekmesindeki **Site genelinde arama** seçeneğini aç. Ziyaretçiler üst menünün altından arama yapabilir. Tek HTML ve editör önizlemesi açık sayfayı tarar. Statik ZIP ve kaynak paketi dizini çevrimdışı kullanır. Sunuculu sürüm arama sırasında menüdeki yayımlanmış sayfaları ve bağlı blog yazılarını okur. Arama kelimeleri sunucuya gönderilmez. Büyük sitelerde sayfaları okuma süresi artabilir.
+
+**Yasal bilgiler** altında yalnızca yayımlamak istediğin işletme metinlerini gir. Girilen alanlar sayfa sonunda açılabilir. Sipariş, rezervasyon ve mesaj formları bu alana bağlantı verir. Örnekleri [ticari yayın dosyasında](docs/ticari-yayin.md) bulabilirsin. Alanlar tek başına sözleşme kabulü veya pazarlama izni kaydetmez.

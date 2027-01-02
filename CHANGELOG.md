@@ -683,3 +683,5 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 - Ekip ve sunuculu sitelerde özel dizinde günlük SQLite kopyaları, doğrulama ve saklama sınırı eklendi.
 - Yönetici ortak modelin tahmini günlük USD bütçesini belirleyebilir.
 - Ürün kartından renk ve beden kombinasyonları ayrı kodlu taslaklar olarak eklenebilir. Gömülü model sınırı 8 MiB oldu.
+
+- İsteğe bağlı site araması, işletmenin aydınlatma ve koşul metinleri, paket lisans envanteri ve ticari yayın kontrol dosyası eklendi.

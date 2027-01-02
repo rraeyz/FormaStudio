@@ -81,6 +81,7 @@ jobs:
       - run: python tests/newsletter.py
       - run: python tests/design_locks.py
       - run: python tests/navigation.py
+      - run: python tests/site_search.py
       - run: python tests/sections.py
       - run: python tests/marquee.py
       - run: python tests/recovery.py
@@ -157,6 +158,7 @@ jobs:
       - run: python tests/studio_widths.py
       - run: python tests/providers.py
       - run: python tests/navigation.py
+      - run: python tests/site_search.py
       - run: python tests/layers.py
       - run: python tests/touch_recovery.py
       - run: python tests/local_conflict.py

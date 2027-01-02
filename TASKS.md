@@ -531,3 +531,4 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] 11 örnekte üçer mobil Lighthouse ölçümü al, tekil sonuçları sakla ve menü testini Firefox ile WebKit işlerine ekle.
 - [x] Otomatik veritabanı kopyaları, tahmini USD kotası, toplu varyant ve büyük model testlerini tamamla.
 - [ ] Kalan ticari hazırlık işlerini TICARI_PLAN.md üzerinden izle.
+- [x] Aramayı çok sayfalı çıktılara bağla, yayın durumunu sınayıp paket lisanslarını ve işletme metinlerini belgele.

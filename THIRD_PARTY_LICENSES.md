@@ -183,3 +183,7 @@ Tarifle oluşturulan kahve dükkânı, takı ve giyim mağazası için üç tems
 Klinik, otomotiv, kuaför, hukuk ve spor için bu sürüme özel temsili görseller üretildi. İlk dört WebP 766 × 510, pist görseli 1536 × 1024 pikseldir. Küçük sürümler aynı görsellerin yerel türevleridir. Gerçek işletme veya kişi referansı olarak kullanılmamalıdır.
 
 Yerel SEO denemesinde [node-llama-cpp 3.22.5](https://www.npmjs.com/package/node-llama-cpp/v/3.22.5) ve aynı sürümde @node-llama-cpp/linux-x64 (MIT) geçici dizinde çalıştırıldı. Dağıtımda bu bağımlılıklar yoktur.
+
+## Kilitli paket denetimi
+
+accounts, viewer ve avif altında kurulu 26 zorunlu npm paketinin lisans dosyaları [paket bildirimlerinde](docs/paket-lisanslari.txt) birleştirildi. Üç dizinde kilit dosyasına göre kurulumdan sonra `node tools/licenses.mjs --check` sürüm, lisans beyanı ve yerel bildirim metinlerini karşılaştırır. `node --test tests/licenses.mjs` kilit dosyalarındaki paketlerin lisanslarını ve bütünlük alanlarının varlığını denetler. İsteğe bağlı esbuild platform derleyicileri editörle dağıtılmaz. Mevcut örnek görseller, marka, kişi ve işletme hakları bu npm denetimine dahil değildir. Ticari teslimde hak kaydı bulunmayan örneklerin yerine müşterinin yetkili görsellerini kullanın.

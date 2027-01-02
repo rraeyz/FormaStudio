@@ -325,6 +325,7 @@ function refresh(sync=true,reset=false){
       if(frame.hasAttribute('data-parent-input'))previewPageLinks(doc,p);
       if(doc.querySelector('.module.tabs'))previewTabs(doc);
       if(doc.querySelector('.module:is(.modal,.drawer)'))mountPanels(doc,frame.hasAttribute('data-parent-input'));
+      if(doc.querySelector('.site-search'))mountSiteSearch(doc,publicSearchRows(doc.querySelector('main').outerHTML,''));
       if(doc.querySelector('[data-record-search]'))mountRecordSearch(doc);
       if(doc.body.classList.contains('fx-lightbox'))mountViewer(doc);
       if(doc.querySelector('form.bulletin'))mountNewsletters(doc,true);
@@ -643,6 +644,11 @@ function sitePanel(p){
     picture('Marka logosu',p.logo,v=>change(n=>{n.logo=v;delete n.mark;})),
     ...(p.logo?logoSettings(p):[]),
     picture('Sekme simgesi (favicon)',p.favicon||'',v=>change(n=>n.favicon=v)));
+  const legal=el('details','','options');
+  legal.append(el('summary','Yasal bilgiler'),el('p','Doldurduğun metinler her sayfanın sonunda herkese açık görünür. İşletmene uygun metinleri yayımlamadan önce incelet.'),
+    property('Kişisel verilerin işlenmesi','privacyText','site','area'),property('Kullanım koşulları','termsText','site','area'),
+    property('Satış ve iade koşulları','salesText','site','area'));
+  panel.append(select('Site genelinde arama',p.siteSearch?'on':'off',{off:'Kapalı',on:'Açık'},v=>change(project=>project.siteSearch=v==='on')),legal);
   serviceControls(p);
 }
 function logoSettings(p){

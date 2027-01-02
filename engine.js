@@ -212,7 +212,7 @@ function renderBlock(b,id,p,articles,modelIds){
     const card=()=>{switch(kind){
       case 'newsletter':{
         const email=validEmail(p.contact)?esc(p.contact):'';
-        const privacy=safeLink(p.privacy)?`<a href="${esc(p.privacy)}" rel="noopener noreferrer">Gizlilik bildirimi</a>`:'';
+        const privacy=safeLink(p.privacy)?`<a href="${esc(p.privacy)}" rel="noopener noreferrer">Gizlilik bildirimi</a>`:p.privacyText?'<a href="#legal-info">Kişisel verilerin işlenmesi</a>':'';
         const fallback=email?`<a href="mailto:${email}">Bülten için e-posta gönder</a>`:'Bülten talepleri için işletmeyle iletişime geçin.';
         return `<article>${image}${about}
           <form class="bulletin" data-topic="${id}-${i}" data-email="${email}" method="post" aria-label="${title}" hidden>
@@ -264,6 +264,93 @@ function renderBlock(b,id,p,articles,modelIds){
   const insert=articles?.recordKeys&&b.rows.some(row=>articles.recordKeys.has(row))?'<template data-collection="'+source+'"></template>':'';
   const body=(b.groups?.length?groupMarkup(layoutTree(b)):cards.join(''))+insert;
   return `<section id="${id}"${hasRecordSearch(b)?' data-record-search':''} class="module ${kind} ${style.placement} ${style.center?'center':''}" style="--pad:${style.spacing}vw;--align:${style.center?'center':'left'}"><h2>${esc(b.title)}</h2><div class="rows">${feed}${body}</div></section>`;
+}
+// Yalnız dışa aktarılan, ziyaretçinin okuyabildiği metinler. Proje nesnesi dizine girmez.
+function publicSearchRows(html,path){
+  const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||'';
+  const visible=main.replace(/<(template|script|style|form|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,' ');
+  const text=value=>value.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()
+    .replace(/&(lt|gt|amp|quot|#39|#x27);/g,(_,code)=>({lt:'<',gt:'>',amp:'&',quot:'"','#39':"'",'#x27':"'"}[code]));
+  const title=text(visible.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');
+  const rows=[];
+  for(const part of visible.split(/(?=<section\b)/i)){
+    if(!part.trim())continue;
+    const id=part.match(/^<section\b[^>]*\bid="([a-z0-9_-]+)"/i)?.[1];
+    if(id==='requests')continue;
+    const heading=text(part.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/i)?.[1]||'');
+    const copy=text(part);
+    if(copy)rows.push([path+(id?'#'+id:''),[title,heading!==title?heading:''].filter(Boolean).join(' · ')||path||'Sayfa',copy]);
+  }
+  return rows;
+}
+function mountSiteSearch(doc,index,extract){
+  const box=doc.querySelector('.site-search');
+  if(!box)return;
+  const form=box.querySelector('form'),input=form.querySelector('input'),status=box.querySelector('output'),list=box.querySelector('ol');
+  const normalize=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i');
+  let task;
+  box.hidden=false;
+  box.addEventListener('toggle',()=>{
+    if(box.open)input.focus();
+    else task?.abort();
+  });
+  box.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){box.open=false;box.querySelector('summary').focus();}
+  });
+  list.addEventListener('click',e=>{if(e.target.closest('a'))box.open=false;});
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    task?.abort();
+    const controller=task=new AbortController(),signal=controller.signal;
+    const query=normalize(input.value.trim()).split(/\s+/);
+    list.replaceChildren();
+    if(!query[0]){status.textContent='Aranacak kelimeyi gir.';return;}
+    status.textContent='Aranıyor…';
+    let rows=index,incomplete=false;
+    if(!rows){
+      try{
+        const get=async path=>{
+          const res=await fetch(path,{credentials:'omit',redirect:'error',cache:'no-store',signal});
+          if(!res.ok)throw Error();
+          return res;
+        };
+        const paths=await (await get('/api/search-pages')).json();
+        const chunks=[];
+        let cursor=0;
+        async function worker(){
+          while(cursor<paths.length&&!signal.aborted){
+            const pos=cursor++,path=paths[pos];
+            if(!/^(?:sayfa\.)?[a-z0-9_-]+\.html$/i.test(path))continue;
+            try{chunks[pos]=extract(await (await get('/'+path)).text(),path);}
+            catch{incomplete=true;}
+          }
+        }
+        await Promise.all([worker(),worker(),worker()]);
+        rows=chunks.flat();
+      }catch{incomplete=true;rows=[];}
+    }
+    if(signal.aborted)return;
+    let count=0;
+    for(const [href,label,copy] of rows){
+      const hay=normalize(copy);
+      if(!query.every(word=>hay.includes(word)))continue;
+      if(++count>40)continue;
+      const start=Math.max(0,hay.indexOf(query[0])-36);
+      const item=doc.createElement('li'),a=doc.createElement('a'),note=doc.createElement('span');
+      a.href=href||'#content';
+      a.textContent=label;
+      note.textContent=(start?'…':'')+copy.slice(start,start+155)+(copy.length>start+155?'…':'');
+      item.append(a,note);list.append(item);
+    }
+    status.textContent=(count>40?count+' sonuçtan ilk 40 tanesi gösteriliyor.':count?count+' sonuç bulundu.':'Sonuç bulunamadı.')+
+      (incomplete?' Bazı sayfalar okunamadı.':'');
+  };
+}
+function legalText(p){
+  const fields=[['privacyText','Kişisel verilerin işlenmesi'],['termsText','Kullanım koşulları'],['salesText','Satış ve iade koşulları']];
+  const body=fields.filter(([k])=>p[k]?.trim()).map(([k,title])=>
+    `<details><summary>${title}</summary><p>${esc(p[k])}</p></details>`).join('');
+  return body?`<aside id="legal-info" aria-label="Yasal bilgiler" tabindex="-1">${body}</aside>`:'';
 }
 function render(project,index=0,standalone=false,runtime="inline",articles){
   const p=project.version?project:migrate(project);
@@ -340,6 +427,10 @@ function render(project,index=0,standalone=false,runtime="inline",articles){
   const links=`<nav${mega}${opts.menuLimit?' id="site-navigation" aria-label="Ana menü"':''}>${nav}${ids.includes('contact')?`<a href="#contact">İletişim ${directionIcon}</a>`:''}</nav>`;
   // Ayrı betik beklenirken de aynı menü bağlantıları klavyeyle açılabilsin.
   const menuLabel='<span aria-hidden="true"></span>Menü';
+  const search=p.siteSearch&&runtime!=='off'?`<details class="site-search" hidden><summary>Sitede ara</summary><form role="search"><label>Arama metni<input type="search" maxlength="120" required></label><button type="submit">Ara</button></form><output aria-live="polite"></output><ol></ol></details>`:'';
+  const legal=legalText(p);
+  const searchScript=!search||runtime==='preview'?'':runtime==='file'?'<script src="site-search.js" defer></script>':
+    '<script>('+mountSiteSearch.toString()+')(document,('+publicSearchRows.toString()+')(document.querySelector("main").outerHTML,""));</script>';
   const pendingMenu=opts.menuLimit&&runtime==='file'?
     `<details class="nav-pending"><summary aria-controls="site-navigation">${menuLabel}</summary></details>`:'';
   const navigation=opts.menuLimit?`<button hidden type="button" class="nav-trigger" aria-controls="site-navigation" aria-expanded="false" data-menu-limit="${opts.menuLimit}">${menuLabel}</button>${pendingMenu}${links}`:flags.menu?`<details class="jump-menu${opts.megaMenu?' mega-menu':''}"><summary>Menü</summary>${links}</details>`:links;
@@ -810,7 +901,23 @@ ${mode==='cinema'&&p.art==='vows'&&!validImage(q.image)?`
 }
 `:''}
 ${q.canvas&&!q.showHeader?'body#top{display:block}body#top main{margin-inline:0;border-inline:0}':''}
+${search?`
+body .site-search{padding:10px 5%;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);font:16px/1.5 system-ui;text-align:left}
+.site-search[hidden]{display:none}
+.site-search summary{font:600 15px/1.6 system-ui;cursor:pointer}
+.site-search form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0}
+.site-search label{flex:1 1 200px;min-width:0}
+.site-search :is(input,button){display:block;font:inherit;padding:10px 14px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px}
+.site-search input{width:100%;margin-top:4px}
+.site-search button{cursor:pointer}
+.site-search ol{padding:0;list-style:none;max-height:50vh;overflow:auto;overflow-wrap:anywhere}
+.site-search li{padding:12px 3px}
+.site-search a{font-weight:bold;text-decoration:underline}
+.site-search span{display:block;font-size:15px}`:''}
+${legal?`#legal-info{padding:24px 5%;font:16px/1.6 system-ui;overflow-wrap:anywhere;text-align:left}
+#legal-info details{padding:12px 0}
+#legal-info p{white-space:pre-wrap;max-width:72ch;color:inherit;font:inherit}`:''}
 </style></head><body id="top" class="${mode} shell-${shellName(p)}${classes.length?' '+classes.join(' '):''}">${notice}<a class="skip" href="#content">İçeriğe geç</a>${q.canvas&&!q.showHeader?'':`<header><a href="${multi?'index.html':'#top'}">${logo||(edition&&shellName(p)==='auto'?editionMark(opts.composition):'')}${brandLabel}</a>${nav||ids.includes('contact')?navigation:''}${toggle}</header>`}
-<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,modelTemplate).join('')}</main>
-${q.canvas&&!q.showFooter?'':`<footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>`}${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
+${search}<main id="content" tabindex="-1">${q.blocks.map((b,i)=>b.kind==='intro'?intro:b.kind==='contact'?contact:renderBlock(b,ids[i],p,articles,modelIds)).join('')}${Array.from(modelIds,modelTemplate).join('')}</main>
+${legal}${q.canvas&&!q.showFooter?'':`<footer class="foot-${footerName(p)}">${footerName(p)==='signature'?`<span class="signature">${name}</span>`:'© '+name}${footerName(p)==='directory'&&nav?`<div role="navigation" aria-label="Alt bilgi" class="foot-links">${nav}</div>`:''}${safeLink(p.privacy)?`<a href="${esc(safeLink(p.privacy))}">Gizlilik</a>`:''}<a href="#top">Yukarı ↑</a></footer>`}${searchScript}${script}${tabScript}${panelScript}${newsScript}${viewer}</body></html>`;
 }

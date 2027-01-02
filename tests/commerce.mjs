@@ -844,7 +844,7 @@ test('Panel fiyatı sepet sürümünü, ilgili ürünleri ve tahsilat anındaki 
 });
 
 test('Panelde taslak sayfa yayına girince menü, alt bilgi ve site haritası birlikte değişir',async t=>{
-  const p=shop();
+  const p=shop();p.siteSearch=true;
   p.footer='directory';p.url='https://shop.example/';
   const {admin,url}=await launch(t,p);
   const id='sayfa.teslimat.html',create={command:'page-create',name:'Teslimat',id};
@@ -858,6 +858,7 @@ test('Panelde taslak sayfa yayına girince menü, alt bilgi ve site haritası bi
   assert.equal((await admin(create)).status,409);
   const get=path=>fetch(url+'/'+path);
   const text=async path=>(await get(path)).text();
+  assert.deepEqual(await (await get('api/search-pages')).json(),['index.html']);
   assert.equal((await get(id)).status,404);
   assert.ok(!(await text('')).includes(id));
   assert.ok(!(await text('sitemap.xml')).includes(id));
@@ -865,6 +866,7 @@ test('Panelde taslak sayfa yayına girince menü, alt bilgi ve site haritası bi
   assert.equal((await admin(edit,issued)).status,403);
   assert.equal((await admin(edit)).status,200);
   assert.equal((await admin(edit)).status,409);
+  assert.deepEqual(await (await get('api/search-pages')).json(),['index.html',id]);
   const home=await text('');
   assert.equal(home.split('href="'+id+'"').length-1,2);
   const html=await text(id);
@@ -874,6 +876,7 @@ test('Panelde taslak sayfa yayına girince menü, alt bilgi ve site haritası bi
   assert.ok(!html.includes('data-buy="item0"'));
   assert.ok((await text('sitemap.xml')).includes(p.url+id));
   assert.equal((await admin({...edit,revision:2,published:false})).status,200);
+  assert.deepEqual(await (await get('api/search-pages')).json(),['index.html']);
   assert.equal((await get(id)).status,404);
   assert.ok(!(await text('sitemap.xml')).includes(id));
   assert.ok(!(await text('')).includes(id));

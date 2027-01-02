@@ -1048,3 +1048,9 @@ GitHub Actions 53271692419 ilk çalışmasında WebKit için 221 MB Ubuntu paket
 Başlangıçta 535 test geçti. `node --test test.mjs tests/*.mjs` sonrasında 540 test geçti. tests/rotation.mjs ve tests/commerce.mjs ile zamanlı ekip kopyası, saklama sınırı, yazılmış hedefi koruma, hatalı kaynak, anahtar iptali ve sipariş ile stok dönüşü sınandı. tests/shared_assistant.mjs ücretli bağlantı olmadan günlük USD hesabı, eski tablo geçişi, eşzamanlı iki istek ve gün değişimini sınadı.
 
 Chromium ile tests/accounts.py, tests/variants.py ve tests/model_volume.py geçti. 2.304.948 bayt dokulu GLB, 390 ve 1440 pikselde WebGL 2 ile açıldı. 8 MiB tam sınırı ve bir bayt fazlası Node testinde sınandı. Fiziksel bellek tüketimi ölçülmedi. AVIF ZIP bütünlüğü doğrulandı.
+
+### Arama, yasal bilgiler, lisanslar ve yerel yük
+
+541 Node testi geçti. tests/site_search.py ve tests/variants.py Chromium, Firefox ve WebKit üzerinde geçti. Arama testi tek sayfa, ZIP dosyalarının HTTP sunumu, kaynak ve çalışan Node sitesini içerir. Gizli kart ve özel not dışa aktarılmadı. tests/commerce.mjs sayfa taslaklarının arama listesinden çıkarılmasını sınar. tests/navigation.py için ilk yükleme süresi WebKit işindeki 7 saniyelik zaman aşımı nedeniyle 30 saniyeye çıkarıldı.
+
+`node tools/licenses.mjs --check` ile 26 kurulu paketin 18 farklı bildirim metni doğrulandı. `python tests/site_load.py` üç geçici Node sitesinde bir ve sekiz işçiyle toplam 384 sıkıştırılmış ana sayfa isteğini doğruladı. Sekiz işçide p95 değerleri sektör 7 için 58,2 ms, 8 için 25,4 ms ve 13 için 14,6 ms. Bu ölçüm internet, yazma trafiği ve üretim kapasitesini kapsamaz.

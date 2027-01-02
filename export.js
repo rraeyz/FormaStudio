@@ -192,6 +192,10 @@ function siteEntries(project,posts,assets=new Map(),records){
     entries.set(post.path,articleDocument(p,post,assets.get(post.row.image)));
     files.push(post.path);
   }
+  if(p.siteSearch){
+    const args=posts?'null,'+publicSearchRows.toString():JSON.stringify(files.flatMap(path=>publicSearchRows(entries.get(path),path)));
+    entries.set('site-search.js','('+mountSiteSearch.toString()+')(document,'+args+');');
+  }
   const base=baseURL(p);
   if(base){
     entries.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
@@ -214,9 +218,9 @@ function sourceEntries(project){
       }
       return '<link href="'+styles.get(css)+'" rel="stylesheet">';
     });
-    entries.set(name,html.replace(/<script src="(experience|tabs|panels|newsletter|product-loader)\.js" defer>/g,'<script src="js/$1.js" defer>'));
+    entries.set(name,html.replace(/<script src="(site-search|experience|tabs|panels|newsletter|product-loader)\.js" defer>/g,'<script src="js/$1.js" defer>'));
   }
-  for(const path of ['experience.js','tabs.js','panels.js','newsletter.js','product-loader.js','product-view.js'])if(entries.has(path)){
+  for(const path of ['site-search.js','experience.js','tabs.js','panels.js','newsletter.js','product-loader.js','product-view.js'])if(entries.has(path)){
     entries.set('js/'+path,entries.get(path));entries.delete(path);
   }
   if(!entries.has('404.html')){

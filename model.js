@@ -725,7 +725,7 @@ function audit(p){
   for(const link of [p.privacy,p.bookingLink])if(link&&!safeLink(link))warnings.push('Bağlantı için geçerli bir HTTPS adresi kullan.');
   const seen=new Set(),codes=new Set();
   let products=0;
-  if((p.lodging||p.book||p.orders||p.inbox||p.pages.some(q=>q.blocks.some(b=>b.kind==='newsletter')))&&!safeLink(p.privacy))warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
+  if((p.lodging||p.book||p.orders||p.inbox||p.pages.some(q=>q.blocks.some(b=>b.kind==='newsletter')))&&!safeLink(p.privacy)&&!p.privacyText?.trim())warnings.push('Formlar için gizlilik bağlantısını gözden geçir.');
   if((p.lodging||p.book||p.orders||p.inbox)&&baseURL(p)&&new URL(baseURL(p)).pathname!=='/')
     warnings.push('Sunuculu ZIP için siteyi alan adının kökünde çalıştır.');
   p.pages.forEach((q,i)=>{
@@ -1302,6 +1302,8 @@ function studioOptions(p){
     closed:weekdays.map((_,i)=>i).filter(i=>Array.isArray(p.closed)&&p.closed.includes(i)),
     exceptions:typeof p.exceptions==='string'?p.exceptions:'',
     start:bound(p.start,0,23,9),end:bound(p.end,1,24,18),capacity,
+    ...(p.siteSearch===true?{siteSearch:true}:{}),
+    ...Object.fromEntries(['privacyText','termsText','salesText'].filter(k=>typeof p[k]==='string'&&p[k].trim()).map(k=>[k,p[k]])),
     privacy:safeLink(p.privacy),bookingLink:safeLink(p.bookingLink)};
 }
 // Count groups as one grid item. A group with no visible descendants takes no track.
