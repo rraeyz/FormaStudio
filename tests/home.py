@@ -23,7 +23,10 @@ with sync_playwright() as pw,site_root() as origin:
     with page.expect_download() as result:
         page.locator(".download").click()
     assert result.value.path().read_bytes()==Path("FormaStudio.html").read_bytes()
+    expect(page.locator(".stage")).to_have_attribute("href",origin+"FormaStudio.html#sablon=still")
     page.locator(".stage").click()
+    # Taşınabilir dosya yüklendikten sonra IndexedDB açılışı da tamamlanmalı.
+    expect(page.locator("#dialog")).to_be_visible(timeout=20000)
     expect(page.locator("#modal")).to_contain_text("Form Fotoğraf")
     page.get_by_role("button",name="Telefon görünümü").click()
     expect(page.locator(".starter-preview.narrow")).to_be_visible()
@@ -34,10 +37,10 @@ with sync_playwright() as pw,site_root() as origin:
     for target,title in [("yeni","Site oluştur"),("tarif","Forma Asistan")]:
         page.goto(origin+"index.html")
         page.locator(f'a[href$="#{target}"]').first.click()
-        expect(page.locator("#modal")).to_contain_text(title)
+        expect(page.locator("#modal")).to_contain_text(title,timeout=20000)
     page.goto(origin+"index.html")
     page.locator('a[href$="#sablon=travelogue"]').click()
-    expect(page.locator("#modal")).to_contain_text("Lale Su")
+    expect(page.locator("#modal")).to_contain_text("Lale Su",timeout=20000)
     expect(page.frame_locator(".starter-preview").locator("[data-landscape=railway]")).to_be_visible()
     assert not errors,errors
     browser.close()

@@ -88,6 +88,7 @@ jobs:
       - run: python tests/local_conflict.py
       - run: python tests/touch_recovery.py
       - run: python tests/quota.py
+      - run: python tests/media_volume.py
       - run: python tests/media.py
       - run: npm ci --prefix avif --ignore-scripts --no-audit --no-fund
       - run: node avif/build.mjs
@@ -149,6 +150,8 @@ jobs:
       - run: python tests/home.py
       - run: python tests/blank.py
       - run: python tests/generator.py
+      - run: python tests/starters.py
+      - run: python tests/linked_home.py
       - run: python tests/card_order.py
       - run: python tests/studio_widths.py
       - run: python tests/providers.py

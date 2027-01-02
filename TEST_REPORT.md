@@ -980,3 +980,18 @@ Bu deney yerel HTTP okuma süresini ölçer. Sayfanın görsel yüklenmesini, mo
 - Node.js 24 ile `node --test test.mjs tests/*.mjs` 533/533 geçti. Takvim ve fiyatların aynı ZIP ana sayfasına yansıması, hedef zorunluluğu ve Türkçe cümle ayrımı denetlendi.
 - Chromium ile `tests/linked_home.py`, `tests/brief_details.py`, `tests/generator.py`, `tests/brief.py` ve `tests/brief_sites.py` geçti. Yeniden açma, bağlı bölüm koruması, ikinci bölüme yazma ve geri alma denetlendi.
 - `node avif/build.mjs && python3 avif/package.py && python3 -m zipfile -t indir/FormaStudio-AVIF.zip` geçti.
+
+### İstek üzerine şablon önizlemeleri
+
+Chromium'da 900 piksel yükseklikte yeni profille sihirbaz açıldı. Yarım saniye sonra galeri içindeki dolu img.src sayısı ve adreslerin toplam karakter sayısı ölçüldü.
+
+| Genişlik | Önce | Sonra | Önceki karakter sayısı | Sonraki karakter sayısı |
+|---|---:|---:|---:|---:|
+| 390 | 75 | 5 | 3.231.581 | 530.439 |
+| 1440 | 75 | 9 | 3.231.581 | 834.171 |
+
+Bu sayılar bellek veya ağ aktarımı ölçümü değildir. Çevrimdışı HTML bütün fotoğrafları içinde tutar. Galeri için küçük kopyalar kullanılır. IntersectionObserver olmayan tarayıcılarda tüm önizlemeler hazırlanır.
+
+- Chromium, Firefox ve WebKit ile tests/starters.py ve tests/linked_home.py geçti. Son karta kaydırma, resim çözme, arama, filtre ve tam projeye geçiş sınandı.
+- Chromium ile tests/media_volume.py iki profilde 14.451.499 baytlık yedeği, 32 JPEG'i, adı verilen eski sürümü ve geri alma öncesindeki görseli doğruladı. tests/quota.py, tests/touch_recovery.py ve tests/accessibility.py geçti. Ekranlar benzetimdir.
+- tests/home.py için bağlantı ve başlatma ayrı kontrol ediliyor. GitHub WebKit önceki beş saniye içinde içeriği göremedi. Chromium ve WebKit yerelde yeni denetimle geçti. Bekleme süresi sınırı, açılış süresi hedefi değildir.

@@ -645,3 +645,8 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 
 - Üç sayfalı projelerde uygun koleksiyonlar, program ve fiyat kartları ana sayfada kaynaktan güncellenebilir. Mevcut projelerin seçkileri değişmez.
 - Yerel oluşturucu marka, şehir, menü ve iletişim bilgilerini tanıdığı Türkçe cümlelerden alır. Aynı türde birden fazla bölüm varsa kullanıcı hedefi seçer.
+
+## Şablon açılışı ve mobil geri yükleme
+
+- Galeri, ekrana yaklaşan şablonları ve arama sonuçlarını ihtiyaç anında hazırlar. Kart seçilince tam proje açılır.
+- Mobil çalışma alanı testi, yedekten dönen adlandırılmış sürümü ve geri yükleme öncesi görseli de denetler.

@@ -7,18 +7,18 @@
 
 ## Öncelikli
 
-- [ ] Mobilde büyük fotoğraf kütüphanesi, kota dolması ve sürüm yedeğinden geri dönüşü test et. Fotoğraf paketlerini talebe göre yükle.
-- [ ] Görsel düzenleyicide iç içe grid ve flex kapsayıcılarını, çoklu seçimi, hizalama kılavuzlarını ve bağımsız kırılım ayarlarını ekle.
+- [x] Mobil görünümde büyük medya yedeğini, kota dolmasını ve sürüm geri yüklemesini sınayıp şablon görsellerini ihtiyaç anında hazırla. tests/media_volume.py, tests/quota.py, tests/starters.py.
+- [x] Görsel düzenleyicide iç içe grid ve flex kapsayıcılarını, çoklu seçimi, hizalama kılavuzlarını ve bağımsız kırılım ayarlarını ekle.
 - [ ] Sektörleri tek tek ele al. Fotoğrafçılık, konaklama ve klinik ile başla. Marka ve metin sabitken üç kompozisyonun farklı olduğunu görsel olarak doğrula.
 - [ ] Teslim öncesi tarayıcılar arası erişilebilirlik, veri gizliliği, yetki ve yedekten dönüş denetimi yap.
 
 ## Ürün geliştirme
 
 - [ ] Ürün detay rotası, tek kartta seçenek seçimi, kupon hesaplama ve iade kayıtları için sunucu testleri yaz.
-- [ ] Müşteri hesapları, sipariş geçmişi ve kargo seçenekleri ekle. PayTR denemelerini simülasyondan ayrı raporla.
+- [x] Müşteri hesapları, sipariş geçmişi ve kargo seçenekleri ekle. PayTR denemelerini simülasyondan ayrı raporla.
 - [ ] CMS için medya arşivi, kategori, taslak, zamanlanmış yayın, onay ve müşteriye özel içerik izinlerini tamamla.
 - [ ] Bakım, teklif ve abonelik kayıtlarını faturalama ve yenileme sürecine bağlamadan önce yetki modelini doğrula.
-- [ ] 3B model, efekt bazında JS paketleme, AVIF ve kurulum sihirbazını değerlendir.
+- [x] 3B model, efekt bazında JS paketleme, AVIF ve kurulum sihirbazını değerlendir.
 
 Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıldı.
 

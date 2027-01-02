@@ -853,3 +853,9 @@ Sonraki adım aynı işletme için iki ayrı ürün bölümü bulunduğunda kull
 model.js ve editor.js içinde sihirbaz mevcut recordSource bağlantılarını kullanıyor. assistant.js bölüm kimliğiyle hedef seçimi ve tek paragraf desteği kazandı. tests/linked_home.py CI kapsamına alındı. tests/site.mjs, tests/brief.mjs ve tests/brief_details.py genişletildi. İki taşınabilir paket üretildi. 533 Node testi ve beş Chromium akışı geçti. Komutlar TEST_REPORT.md içinde.
 
 Sonraki iş fotoğraf paketlerinin hangi noktada yüklendiğini ölçüp çevrimdışı açılışı koruyarak gereksiz yüklemeyi azaltmak. Fiziksel cihaz ve katılımcı ölçümleri ayrı kalıyor.
+
+## Galeri açılışı ve büyük medya yedeği
+
+editor.js ilk açılışta kart başlıklarını hazırlar. Kaydırma, arama veya odakla ilgili şablon oluşturulur. tests/starters.py, tests/media_volume.py ve tests/home.py ile GitHub görevleri güncellendi. Mobil benzetimde 75 kartın 5 tanesine başlangıçta görsel atandı. İki ayrı profilde sürüm ve görseller geri yüklendi. Üç motorda galeri ve bağlı ana sayfa sınandı. TEST_REPORT.md ölçüm yöntemini açıklar. HTML ve AVIF sürümleri yeniden üretildi.
+
+Sonraki adım ürün detayına doğrudan bağlantıyı ve varsa varyant seçimini sunuculu çıktı üzerinde tek kartta sınamak. Fiziksel testler ve dış servis doğrulamaları ayrı izleniyor.

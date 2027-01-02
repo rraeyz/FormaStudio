@@ -17391,31 +17391,42 @@ function wizard(){
     });
     return card;
   }
-  const samples=el('div','','photo-start photo-samples');
-  for(const [key,label] of [['torna','Torna · Mağaza'],['suma','Suma · Restoran'],['atlas','Gök Atlası · Astronomi']]){
-    const card=starter(label,()=>photoProject(key));
-    const image=el('img');image.alt='';image.src=photoSets[key][0];
-    card.prepend(image);samples.append(card);
+  // Veri adresleri tarayıcının yerleşik gecikmeli yükleme denetimini atlayabilir.
+  // Önizleme için yalnızca görünen satırları ve sıradaki satırı hazırla.
+  const gallery=el('div','','starter-library'),count=el('p');
+  const waiting=new Map();
+  function prepareCard(image){
+    const create=waiting.get(image);
+    if(!create)return;
+    waiting.delete(image);
+    observer?.unobserve(image);
+    const sample=create(),page=sample.pages[0];
+    image.src=packageMobileCover(page)||page.image||'data:image/svg+xml;charset=utf-8,'+
+      encodeURIComponent(artwork(sample.art,sample.color).replace('<svg ','<svg width="900" height="700" xmlns="http://www.w3.org/2000/svg" '));
   }
-  const photography=el('div','','photo-start photo-samples');
-  for(const [key,label] of [['negative','Gece günlüğü'],['still','Ürün kataloğu'],['kitchen','Yemek hikâyesi']]){
-    const card=starter(label,()=>photoProject(key));
-    const image=el('img');image.alt='';image.src=photoProject(key).pages[0].image;
-    card.prepend(image);photography.append(card);
-  }
+  const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+    for(const item of entries)if(item.isIntersecting)prepareCard(item.target);
+  },{root:gallery,rootMargin:'210px 0px'});
+  $('dialog').addEventListener('close',()=>{
+    observer?.disconnect();
+    waiting.clear();
+  },{once:true});
   function starterCards(options,create){
     const cards=el('div','','photo-start photo-samples');
     for(const [key,label] of Object.entries(options)){
-      const sample=create(key),card=starter(label,()=>structuredClone(sample));
-      const visual=el('img');
-      visual.alt='';visual.loading='lazy';visual.decoding='async';
-      visual.src=sample.pages?.[0].image||'data:image/svg+xml;charset=utf-8,'+
-        encodeURIComponent(artwork(sample.art,sample.color).replace('<svg ','<svg width="900" height="700" xmlns="http://www.w3.org/2000/svg" '));
-      card.prepend(visual);cards.append(card);
+      const make=()=>create(key),card=starter(label,make);
+      const image=el('img');
+      image.alt='';image.decoding='async';
+      card.prepend(image);cards.append(card);
+      waiting.set(image,make);
+      card.addEventListener('focus',()=>prepareCard(image),{once:true});
+      if(observer)observer.observe(image);
+      else prepareCard(image);
     }
     return cards;
   }
-  const gallery=el('div','','starter-library'),count=el('p');
+  const samples=starterCards({torna:'Torna · Mağaza',suma:'Suma · Restoran',atlas:'Gök Atlası · Astronomi'},photoProject);
+  const photography=starterCards({negative:'Gece günlüğü',still:'Ürün kataloğu',kitchen:'Yemek hikâyesi'},photoProject);
   count.setAttribute('role','status');
   const groups=[
     ['Öne çıkanlar',samples],['Fotoğrafçılık',photography],['Konaklama',starterCards(stayStarters,stayProject)],
@@ -17445,6 +17456,9 @@ function wizard(){
       total+=matches;
     }
     gallery.scrollTop=0;
+    // Arama sonucu ve klavye erişimi gözlemci sırasını beklemez.
+    const results=gallery.querySelectorAll('.photo-start:not([hidden]) button:not([hidden]) img');
+    for(let i=0;i<Math.min(3,results.length);i++)prepareCard(results[i]);
     count.textContent=total?total+' başlangıç':'Eşleşme yok. Başka bir sektör veya marka ara.';
   }
   filter();

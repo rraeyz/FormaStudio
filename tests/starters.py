@@ -1,5 +1,5 @@
 """Şablon grubu, arama ve proje oluşturmadan önce önizleme."""
-import os
+import os,re
 from playwright.sync_api import sync_playwright,expect
 from runtime import engine,site_root
 
@@ -17,6 +17,15 @@ with sync_playwright() as pw,site_root() as origin:
     count=p.evaluate("state.projects.length")
     gallery=p.locator(".starter-library")
     expect(gallery.locator("button:visible")).to_have_count(75)
+    # Galeri henüz açıldığında tüm projelerin görselleri hazırlanmamalı.
+    gallery.locator("img").first.evaluate("img=>img.decode()")
+    loaded=gallery.locator("img[src]").count()
+    assert 3<=loaded<25,loaded
+    last=gallery.locator("img").last
+    assert last.get_attribute("src") is None
+    last.scroll_into_view_if_needed()
+    expect(last).to_have_attribute("src",re.compile("^data:image/"))
+    last.evaluate("img=>img.decode()")
     category=p.get_by_label("Şablon grubu")
     category.select_option("Otomotiv")
     expect(gallery.locator("button:visible")).to_have_count(3)
