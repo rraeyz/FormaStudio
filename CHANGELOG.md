@@ -675,3 +675,5 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 
 - ZIP ve sunucu çıktılarında dar ekran menüsü betik beklenirken de açılabilir. Betik geldiğinde açık menü ve klavye odağı korunur. Betik kapalıyken bağlantılar doğrudan görünür.
 - Sunuculu sayfalarda kullanılan WOFF2 dosyalarının yüklenmesi stil çözümlenmeden önce başlar.
+
+- Mobil performans tekrarları yayımlandı. Firefox ve WebKit doğrulamasına menü testi eklendi. Yavaş Ubuntu aynaları için WebKit işine ek kurulum süresi ayrıldı.

@@ -889,3 +889,9 @@ Sıradaki kontrol üç tarayıcıdaki son erişilebilirlik, medya ve yetki ölç
 ea5978d için GitHub Actions 53238712547 dört işi de geçti. engine.js ile experience.js dar ekranda menünün ilk çizimini ve etkileşim durumunu koruyor. export.js sunucu paketinde sayfaya ait yazı tiplerini önceden yüklüyor. tests/site.mjs ve tests/navigation.py güncellendi. TEST_REPORT.md içinde dört sayfanın karşılaştırması yer alıyor. FormaStudio.html ve AVIF paketi yeniden üretildi.
 
 Sıradaki denetim bu sürümün GitHub Actions sonuçları ve tests/metrics.py ile yerel mobil performans tekrarlarıdır. Fiziksel telefon ve katılımcı testleri ayrı izleniyor.
+
+## Mobil ölçümler ve sürekli doğrulama
+
+e5fb81d sürümündeki mobil sonuçlar ve önceki sürümle karşılaştırma docs/mobil-performans.csv ve TEST_REPORT.md içinde. On bir örneğin ortanca performansı 97–100. GitHub Actions 53271692419 ilk denemesinde editör, Docker ve Firefox geçti. Ubuntu indirmesi yüzünden WebKit işi zaman aşımına uğradı ve yeniden başlatıldı. .github/workflows/test.yml dosyasında WebKit süresi artırıldı ve tests/navigation.py iki ek motorda etkinleştirildi. Ürün kodu ve paketler e5fb81d ile aynı.
+
+Yeni çalıştırmanın dört işini kontrol et. Ardından CIHAZ_KONTROLU.md içindeki fiziksel cihaz ölçümlerini gerçek donanım sağlandığında kaydet. Yerel testlerle doğrulanamayan katılımcı, uzak sağlayıcı ve üretim kontrolleri MASTER_PLAN.md içinde açık.

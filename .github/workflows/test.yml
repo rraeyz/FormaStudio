@@ -126,7 +126,8 @@ jobs:
   preview:
     # Playwright 1.52 tarayıcı paketleri Ubuntu 26.04 desteklemiyor.
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    # WebKit kurulumunda Ubuntu paketlerinin indirilmesi tek başına 9 dk 22 sn sürdü.
+    timeout-minutes: ${{ matrix.browser == 'webkit' && 25 || 12 }}
     strategy:
       fail-fast: false
       matrix:
@@ -155,6 +156,7 @@ jobs:
       - run: python tests/card_order.py
       - run: python tests/studio_widths.py
       - run: python tests/providers.py
+      - run: python tests/navigation.py
       - run: python tests/layers.py
       - run: python tests/touch_recovery.py
       - run: python tests/local_conflict.py

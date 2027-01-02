@@ -1032,3 +1032,13 @@ Chromium 412 × 823 piksel, yerel Node sunucusu, yazı tipleri yüklendikten son
 | Klinik | 168 → 85 | 85 → 85 |
 | Otel | 136 → 89 | 89 → 89 |
 | Restoran | 127 → 85 | 85 → 85 |
+
+### e5fb81d · Üç tur mobil ölçüm
+
+`tests/metrics.py --server` ile beş, `tests/metrics.py` ile altı örnek üçer kez ölçüldü. Lighthouse 13.9.1 ile yerel HTTP ve mobil benzetim kullanıldı. Önceki sürüm dahil [66 ölçüm](docs/mobil-performans.csv) performans, erişilebilirlik, iyi uygulamalar, SEO, CLS, TBT ve LCP değerlerini içerir. Önceki sürümde ilk tur başlarken WebKit de çalışıyordu. Puan değişiminin tamamı menü düzeltmesine bağlanamaz.
+
+- Son 33 ölçümde erişilebilirlik, iyi uygulamalar ve SEO puanları 100. Elle WCAG denetimi ayrıca gereklidir.
+- Her örneğin ortanca performansı 97–100 aralığında. Tekil puanlar 89–100. SaaS örneğinde son tur 89 ve toplam engelleme süresi 440 ms.
+- Emlakta ortanca CLS 0,232 → 0,030, restoranda 0,183 → 0,000, Avlu sayfasında 0,181 → 0,000. Ölçümler canlı sunucu hızını temsil etmez.
+
+GitHub Actions 53271692419 ilk çalışmasında WebKit için 221 MB Ubuntu paketi 9 dk 22 sn içinde indirildi. İş 12 dk sınırına ulaştığında testler tamamlanmamıştı. WebKit işinin toplam sınırı 25 dk oldu. Firefox sınırı 12 dk kaldı. Menü testi her iki tarayıcıda da çalışacak şekilde eklendi.
