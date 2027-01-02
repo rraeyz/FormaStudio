@@ -655,3 +655,8 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 
 - Hızlı görünümde kalıcı ürün koduyla seçili varyanta bağlantı verilebilir. Siparişe açık sunuculu sitede aynı pencereden sepete eklenebilir.
 - Galerinin gözlemci desteği olmayan ortamlarda açılışı düzeltildi.
+
+## Mobil kompozisyonlar
+
+- Portre fotoğrafını telefonda metnin önüne aldık. Geniş kapakta fotoğraf ekran boyunca uzanır. Gazete biçimindeki üst çubuğun yan boşlukları giderildi.
+- Kurumsal sitelerde üç tasarıma aynı portre ayarının taşınması düzeltildi. Beş sektörün kapakları ve küçük kopyaları yenilendi.

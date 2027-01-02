@@ -240,7 +240,7 @@ function briefSeed(sector,index,plan){
   for(const key of ['layout','shell','font','color','footer']){
     if(style[key]!==undefined)p[key]=style[key];
   }
-  if(q.image){
+  if(q.image||q.coverFormat==='portrait'){
     const firstWide=[9,13,14,19,23].includes(sector);
     q.coverFormat=(firstWide?['spread','portrait','inherit']:['inherit','portrait','spread'])[index];
   }

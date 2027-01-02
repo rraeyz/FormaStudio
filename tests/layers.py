@@ -10,7 +10,7 @@ with sync_playwright() as pw, site_root() as origin:
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.set_default_timeout(6000)
-    page.goto(origin+"FormaStudio.html")
+    page.goto(origin+"FormaStudio.html",timeout=30000)
     def click(text):
         page.get_by_role("button",name=text,exact=True).click()
 

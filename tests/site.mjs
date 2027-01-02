@@ -1215,3 +1215,20 @@ test('Sihirbazın bağlı ana sayfasında takvim ve fiyatlar tek kaynaktan yayı
     assert.equal(generate({sector}).pages[0].blocks[1].recordSource,undefined);
   }
 });
+
+test('Sektör kapakları mobil pakete daha küçük WebP kopyasıyla girer',()=>{
+  const api=runInNewContext(readFileSync('photos.js','utf8')+'\n'+source+'\n;({generate,photoSets,siteEntries})',
+    {URL,TextEncoder,Blob,atob,structuredClone});
+  for(const [sector,name] of [[10,'hair'],[11,'sprint'],[16,'clinic'],[17,'library'],[18,'coupe']]){
+    const project=api.generate({sector,multi:false,density:'modern'});
+    const cover=api.photoSets.editorial[name],small=api.photoSets.smallCovers[name];
+    const bytes=data=>Buffer.from(data.split(',')[1],'base64');
+    assert.equal(project.pages[0].image===cover,true,name);
+    assert.ok(bytes(cover).readUInt16LE(26)>=760,name);
+    assert.ok(bytes(small).length<bytes(cover).length,name);
+    const files=api.siteEntries(project);
+    const mobile=[...files].find(([k,v])=>k.endsWith('.webp')&&Buffer.from(v).equals(bytes(small)));
+    assert.ok(mobile,name);
+    assert.ok(files.get('index.html').includes('srcset="'+mobile[0]+'"'),name);
+  }
+});

@@ -865,3 +865,9 @@ Sonraki adım ürün detayına doğrudan bağlantıyı ve varsa varyant seçimin
 experience.js ürün kodunu aynı sayfadaki hızlı görünüme bağlar. tests/variants.py üç tarayıcıda statik ve Node çıktıları ile geçti. editor.js gözlemcisiz açılış yolunu kullanabilir. tests/accounts.py Chromium'da dört özel alanın müşteri ve tasarımcıdan ayrıldığını, yetkili kayıtta korunduğunu doğruladı. Node 533/533 geçti. Taşınabilir dosyalar yeniden üretildi.
 
 Sonraki adım müşteri onayı, içerik yayını ve görsel çeşitlilik için açık kabul maddelerini güncel testlerle karşılaştırmak. Harici hizmet, fiziksel cihaz ve katılımcı doğrulamaları ayrıdır.
+
+## Sabit içerik karşılaştırması
+
+assistant.js, experience.js, photos.js, tests/brief_compositions.py, tests/site.mjs ve tests/layers.py güncellendi. Sektörler aynı içerikle 144 görünümde incelendi. HTML ve AVIF paketleri oluşturuldu. 534 Node testi ve Chromium kapak karşılaştırması geçti. tests/brief_compositions.py ekranları test-output/brief-compositions içine kaydeder. Beş kapağın boyutları THIRD_PARTY_LICENSES.md içinde.
+
+Sıradaki işlem sunuculu blogun kategori bilgisini taslaktan yayına ve geçmiş sürüme bağlamak. Kategori Studio'da düzenlenebiliyor, sunucu panelinde alan eksik.

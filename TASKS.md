@@ -9,7 +9,7 @@
 
 - [x] Mobil görünümde büyük medya yedeğini, kota dolmasını ve sürüm geri yüklemesini sınayıp şablon görsellerini ihtiyaç anında hazırla. tests/media_volume.py, tests/quota.py, tests/starters.py.
 - [x] Görsel düzenleyicide iç içe grid ve flex kapsayıcılarını, çoklu seçimi, hizalama kılavuzlarını ve bağımsız kırılım ayarlarını ekle.
-- [ ] Sektörleri tek tek ele al. Fotoğrafçılık, konaklama ve klinik ile başla. Marka ve metin sabitken üç kompozisyonun farklı olduğunu görsel olarak doğrula.
+- [x] Sektörleri tek tek ele al. Fotoğrafçılık, konaklama ve klinik ile başla. Marka ve metin sabitken üç kompozisyonun farklı olduğunu görsel olarak doğrula.
 - [ ] Teslim öncesi tarayıcılar arası erişilebilirlik, veri gizliliği, yetki ve yedekten dönüş denetimi yap.
 
 ## Ürün geliştirme

@@ -1001,3 +1001,10 @@ Bu sayılar bellek veya ağ aktarımı ölçümü değildir. Çevrimdışı HTML
 - `node --test test.mjs tests/*.mjs` ile 533 test geçti. IntersectionObserver bulunmayan ortamda galeri görselleri doğrudan hazırlanıyor. Önceki sürümde Node test uyarlayıcısındaki olay dinleyicisi hatası bu yolla giderildi.
 - `python tests/variants.py` Chromium, Firefox ve WebKit'te geçti. Tek HTML, statik ZIP ve kaynak paketini HTTP ile açma, bağlantı, panoya izin verilmediğinde elle kopyalama, benzetilmiş başarılı kopyalama ve sunuculu sitede ikinci varyantı açma sınandı. Sorgu parametreleri kopyalanmadı. Hızlı görünümde sepete ekleme, yerel sipariş, bağımsız stok ve tükenmiş düğme durumu doğrulandı. Gerçek tahsilat yapılmadı.
 - Chromium ile `python tests/accounts.py` geçti. Teklif, bakım, plan ve teslim tarihi müşteri yanıtına, onaylı ZIP'e ve tasarımcı görünümüne girmedi. Tasarımcı görünümü kaydettikten sonra editörün yetkili kopyasında dört alan korundu. Bu doğrulama otomatik faturalama veya yenileme işlemi içermez.
+
+### Sabit içerikle sektör karşılaştırması
+
+- Chromium ile `python tests/brief_compositions.py` aynı marka, şehir ve sektör içi başlık, açıklama ve düğmeyle 24 × 3 tasarımı 1440 ve 390 pikselde açtı. 144 ekran görüntüsü alındı. Her iki genişlikte de sektör başına üç farklı yerleşim ölçüldü. Ölçüm başlık, görsel, açıklama ve üst çubuk alanlarını 10 piksellik aralıklarla karşılaştırır. Bu ölçüm öznel tasarım puanı vermez.
+- Küçük görüntülerde kurumsal mobil tekrar ve bazı üst çubukların kenar boşlukları fark edilip düzeltildi. Değişiklikten sonra kapaklar yeniden incelendi.
+- 534 Node testi geçti. Beş kapak için WebP kaynakları ve mobil ZIP kopyaları karşılaştırıldı. Standart HTML 9.690.298 bayttan 10.167.604 bayta çıktı. AVIF ZIP doğrulandı.
+- WebKit katman testinde GitHub makinesi ilk sayfayı 6 saniyede yükleyemedi. İlk gezinmeye 30 saniye verildi. İşlem süresi sınırları korunarak yerel WebKit katman denetimi geçti.
