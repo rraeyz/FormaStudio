@@ -1049,7 +1049,7 @@ Fotoğrafçılık ve kişisel portföy örneklerinin kapaklarını **Tasarım �
 
 **Site → Yeni site oluştur → Kendi siteni oluştur** yolunda sektörü seç. **Örnek görseller** alanında sektörün fotoğraf ve çizimlerini birlikte kullanabilir veya yalnız çizimleri seçebilirsin. Kendi kapak fotoğrafın iki seçimde de önceliklidir. Gömülü görseller çevrimdışı çalışır. Bunlar temsili tasarım örnekleridir. Özellikle ilan, ürün, sağlık ve konaklama sayfalarında yayımlamadan önce gerçek görseller ve doğru açıklamalar kullan.
 
-**Bağlantılı üç sayfa** ana sayfaya bir seçki ve sektörüne göre süreç, kısa öykü ya da sorular ekler. **Üç sayfa · kısa ana sayfa** seçkiyi tutup ek bölümü atlar. **Tek sayfa** içeriği aynı sayfada toplar. Ana sayfadaki seçki bağımsız düzenlenir. Katalogdaki değişiklikler otomatik yansımaz. Fiyat, açıklama ve tarihleri her iki yerde kontrol et. Mağaza seçkisi stok ve sipariş oluşturmaz.
+**Bağlantılı üç sayfa** ana sayfaya bir seçki ve sektörüne göre süreç, kısa öykü ya da sorular ekler. **Üç sayfa · kısa ana sayfa** seçkiyi tutup ek bölümü atlar. **Tek sayfa** içeriği aynı sayfada toplar. Varsayılan seçki bağımsızdır. Uygun sektörlerde **Ana sayfa içeriği** listesinden kaynak sayfayı seçersen tüm kartlar o sayfadaki değişiklikleri izler. Fiyat sayfası olan sektörlerde ücretleri de ana sayfaya bağlayabilirsin. Takvim kartlarındaki tarih ve saatler metindir. Rezervasyon kapasitesini ayrıca ayarla. Mağaza seçkisi stok ve sipariş oluşturmaz.
 
 İletişim bölümünü seçip **İletişim başlığı** alanını düzenleyebilirsin. İletişim bilgilerini, örnek metinleri ve görselleri yayımlamadan önce doğrula. Önceki projelerin içeriği açılışta yeni örneklerle değiştirilmez.
 
@@ -1135,3 +1135,7 @@ Adres: Atölye Sokak 2, Urla
 - Hizmetler için `Hizmetler: Keşif, Projelendirme`, ücretler için `Paketler: İlk görüşme 750 TL`, kişiler için `Ekip: Ayşe Ak - Mimar, Can Öz - Tasarımcı` kullan. Bu işlem üyelik açmaz.
 - Tek tutarı TL olarak belirt. `1.250,50 TL` kabul edilir. `1.250 TL` gibi belirsiz tutarları `1250 TL` yaz. Fiyat yoksa adın sonundaki tam sayı model adı olarak kalabilir. Stok ve ürün kodu yalnız mağaza kartlarında geçerlidir.
 - Açık projede **Tarifle oluştur veya düzenle** alanına `Ürün: Deniz kupa 349 TL` yazarsan aynı adlı kartın fiyatı değişir. Adı da değiştirmek için önceki kodu ekle. Farklı adla ve kodsuz yazılan ürün yeni kart olur. Eklenmeyen satırlar silinmez. Değişiklikleri tek adımda geri alabilirsin.
+
+Tek paragrafla da başlayabilirsin. Örneğin “Markam Kıyı Kahve, şehrim İzmir. Sade bir kafe sitesi istiyorum. Menümde Espresso 90 TL ve Latte 125,50 TL.” yazıp **Önizle** düğmesine bas. Tarifte tanınmayan bilgileri ayrı etiketli satırlara taşı.
+
+Açık sayfada aynı türde birden fazla bölüm varsa tarif alanının altında hedefi seç. Kilitli ve bağlı bölümler listede gösterilir. Bağlı bir bölümün içeriğini kaynak sayfadan değiştir.

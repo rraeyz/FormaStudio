@@ -951,7 +951,13 @@ function innerSection(p,kind,question){
   return {kind,title:kind==='faq'?'Sık sorulan sorular':'Çalışma notları',rows:kind==='faq'?[row(['',question,body]),row(['',next,answer])]:
     [row([p.brand,title,body]),row(['',next,answer])]};
 }
-function generate({density,aesthetic,extended=true,samples='auto',cover='',alt='',palette=[],sector=0,brand='',description='',contact='',phone='',address='',whatsapp='',layout='',multi=true,tag='',title=''}={}){
+function homeLinkOptions(sector){
+  const primary=supportsRecordPage(sectors[sector]),prices=plans[sector][2]==='prices';
+  return {'':'Bağımsız düzenle',...(primary?{primary:plans[sector][0]+' sayfasından güncelle'}:{}),
+    ...(prices?{prices:'Fiyatları da ana sayfada göster ve güncelle'}:{}),
+    ...(primary&&prices?{both:'Seçki ve fiyatları birlikte güncelle'}:{})};
+}
+function generate({density,aesthetic,extended=true,homeLink='',samples='auto',cover='',alt='',palette=[],sector=0,brand='',description='',contact='',phone='',address='',whatsapp='',layout='',multi=true,tag='',title=''}={}){
   const p=fresh(sector),home=p.pages[0];
   Object.assign(p,visualOptions({density,aesthetic}));
   const [main,second,kind,question,,heading]=plans[sector];
@@ -1019,6 +1025,16 @@ function generate({density,aesthetic,extended=true,samples='auto',cover='',alt='
     if(extended)home.blocks.splice(2,0,editorialSection(p.sector,photos));
     home.next=true;
     p.pages.push(detail,info);
+    if(homeLink&&Object.hasOwn(homeLinkOptions(sector),homeLink)){
+      assignLayers(p);
+      if(homeLink==='primary'||homeLink==='both'){
+        const selected=linkedSection(detail.blocks[1]);
+        selected.title=home.blocks[1].title;
+        home.blocks[1]=selected;
+      }
+      if(homeLink==='prices'||homeLink==='both')home.blocks.splice(2,0,linkedSection(extra));
+      assignLayers(p);
+    }
   }else home.blocks.splice(2,0,extra);
   return directProject(p,photos?editorialPlans[p.sector][0]:'',false);
 }

@@ -439,3 +439,10 @@ Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, 
 | Üç tasarımda aynı işletme | Doğrulandı | tests/brief.mjs ile 24 sektörün örnek içerik karşılaştırması. Özel düğün örneklerinde başlıklar ayrıdır. |
 | Tariften ürünler ve hizmetler | Kısmen çalışıyor | Etiketli ürün, menü, hizmet, oda, paket, ekip ve iletişim bilgileri ile TL tutarları doğrulandı. Serbest anlatım sınırlı. Oda kartı rezervasyon tarifesini güncellemez. |
 | Ana sayfanın eşzamanlı okunması | Doğrulandı | tests/site_load.py ile yerel süreçler. İnternet, uzun süreli yük, eşzamanlı sipariş yazımı ve fiziksel cihaz bu deneyin dışında. |
+
+### Ana sayfa ve tarif doğrulaması
+
+| Özellik | Durum | Kanıt |
+|---|---|---|
+| Seçki, takvim ve fiyatları kaynak sayfadan güncelleme | Çalışıyor, doğrulandı | tests/linked_home.py ve tests/site.mjs. Sipariş kartları ve yazılar bağımsız kalır. |
+| Tek paragraf ve birden fazla bölümde hedef seçimi | Çalışıyor, doğrulandı | tests/brief_details.py, tests/brief.mjs ve tests/linked_home.py. Cümle tanıma belirli Türkçe kalıplarla sınırlı. |

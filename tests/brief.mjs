@@ -234,3 +234,29 @@ test('Fiyatlı son cümle ve çok satırlı menü, kapak metniyle karışmaz',()
   assert.equal(b.fields.title,'150 TL');
   assert.throws(()=>briefPlan('Ürün: Kupa 150 TL 200 TL'),/tek bir fiyat/);
 });
+test('İki mağaza bölümünde açık hedef gerekir, yalnız seçilen güncellenir',()=>{
+  const p=fromText('Ürün: Kupa 240 TL');
+  p.pages[0].blocks.splice(2,0,{kind:'shop',title:'Ek ürünler',rows:[]});
+  const source=verifyProject(p),plan=briefPlan('Ürün: Kupa 390 TL');
+  const update=()=>composeBrief(source,0,plan,{editing:true,name:p.brand}).project;
+  assert.throws(update,/hedef bölüm/);
+  plan.targets={shop:source.pages[0].blocks[2].layerId};
+  const result=update();
+  assert.equal(result.pages[0].blocks[1].rows[0].tag,'240 ₺');
+  assert.equal(result.pages[0].blocks[2].rows[0].tag,'390 ₺');
+  assert.notEqual(result.pages[0].blocks[2].rows[0].sku,result.pages[0].blocks[1].rows[0].sku);
+  source.pages[0].blocks[2].locked=true;
+  assert.throws(update,/korumalı/);
+});
+test('Tek paragrafta tanıtım, marka, menü ve iletişim ayrılır',()=>{
+  const text='Markam “Kıyı Kahve”, şehrim İzmir. Sade bir kafe sitesi istiyorum. Menümde Latte 125,50 TL ve Espresso 90 TL. E-postam info@example.org. Telefonum 0232 000 00 00.';
+  const parsed=briefInput(text);
+  assert.deepEqual(parsed.identity,{brand:'Kıyı Kahve',place:'İzmir'});
+  assert.equal(parsed.instructions,'Sade bir kafe sitesi istiyorum.');
+  assert.equal(parsed.details.contact,'info@example.org');
+  assert.equal(parsed.details.phone,'0232 000 00 00');
+  assert.equal(parsed.lists.menu[1].title,'Espresso');
+  assert.equal(detectSector(text),1);
+  assert.equal(briefInput('Markam için bir site istiyorum.').identity.brand,undefined);
+  assert.equal(briefInput('Başlık: Adım Deniz. Markam başka.').fields.title,'Adım Deniz. Markam başka.');
+});

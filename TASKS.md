@@ -523,3 +523,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] WebP ve telefon sürümlerini ekle. Tarayıcıda üç yeni sektör kapağının büyütme oranını ölç.
 - [x] Node.js sunucularına sınırlı yerel okuma yükü uygula ve dönen HTML'i karşılaştır.
 - [x] Yerel tariften işletme verilerini al, üç tasarımda göster, fiyat düzenlemesini ve paketleri doğrula.
+- [x] Ana sayfaya bağlı fiyat ve program ekle, dışa aktarılan kayıtları ve hedef bölüm seçimini doğrula.
+- [x] Tek paragrafta verilen marka, şehir, menü ve iletişim alanlarını tanı.

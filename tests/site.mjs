@@ -1195,3 +1195,23 @@ test('Küçük kapak kopyaları kartlarda da kullanılır ve projeye yazılmaz',
   row.mobileImage=api.photoSets.smallCovers.brunch;
   assert.equal(mobile(p),row.mobileImage.split(',')[1]);
 });
+
+test('Sihirbazın bağlı ana sayfasında takvim ve fiyatlar tek kaynaktan yayımlanır',()=>{
+  const p=verifyProject(generate({sector:11,homeLink:'both'}));
+  const [home,schedule,prices]=p.pages;
+  assert.equal(home.blocks[1].recordSource,schedule.blocks[1].layerId);
+  assert.equal(home.blocks[2].recordSource,prices.blocks[1].layerId);
+  schedule.blocks[1].rows[0].tag='Pazar 16.30';
+  prices.blocks[1].rows[0].tag='1729 ₺';
+  const saved=verifyProject(JSON.parse(JSON.stringify(p)));
+  const html=siteEntries(saved).get('index.html');
+  assert.match(html,/Pazar 16.30/);
+  assert.match(html,/1729 ₺/);
+  for(const sector of [4,7,17])assert.equal(generate({sector,homeLink:'primary'}).pages[0].blocks[1].recordSource,undefined);
+  for(const sector of [0,1,2,6,9,11,15,20]){
+    const source=verifyProject(generate({sector,homeLink:'primary'}));
+    assert.equal(source.pages[0].blocks[1].recordSource,source.pages[1].blocks[1].layerId);
+    assert.equal(source.pages[0].blocks[1].rows.length,0);
+    assert.equal(generate({sector}).pages[0].blocks[1].recordSource,undefined);
+  }
+});

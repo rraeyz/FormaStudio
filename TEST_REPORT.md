@@ -974,3 +974,9 @@ Bu deney yerel HTTP okuma süresini ölçer. Sayfanın görsel yüklenmesini, mo
 - `python tests/brief_details.py` Chromium'da yerel HTTP ile, Firefox ve WebKit'te `FORMA_TEST_FILES=1` ile geçti. WebKit için sistem Python kurulumu ve yerel paylaşımlı kütüphaneler kullanıldı. Belirsiz fiyat uyarısı, üç önizleme, kayıt, yeniden açma, fiyat güncelleme, geri alma, yineleme ve ZIP'ten 390 ve 1440 pikselde açma doğrulandı.
 - Chromium'da `python tests/brief.py`, `python tests/brief_sites.py` ve `python tests/providers.py` geçti. Ekran görüntüleri için `FORMA_CAPTURE=1 python tests/brief_details.py` kullanılabilir. Bu denemede ücretli sağlayıcıya bağlanılmadı, sipariş veya ödeme yapılmadı.
 - `node --test test.mjs tests/*.mjs` ile 530 test geçti. AVIF paketinin ZIP bütünlük testi geçti.
+
+### Bağlı ana sayfa ve tek paragraftan oluşturma
+
+- Node.js 24 ile `node --test test.mjs tests/*.mjs` 533/533 geçti. Takvim ve fiyatların aynı ZIP ana sayfasına yansıması, hedef zorunluluğu ve Türkçe cümle ayrımı denetlendi.
+- Chromium ile `tests/linked_home.py`, `tests/brief_details.py`, `tests/generator.py`, `tests/brief.py` ve `tests/brief_sites.py` geçti. Yeniden açma, bağlı bölüm koruması, ikinci bölüme yazma ve geri alma denetlendi.
+- `node avif/build.mjs && python3 avif/package.py && python3 -m zipfile -t indir/FormaStudio-AVIF.zip` geçti.

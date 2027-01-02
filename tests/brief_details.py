@@ -22,6 +22,12 @@ with sync_playwright() as pw,site_root() as origin,TemporaryDirectory() as tmp:
     click('Hayalimi anlatarak oluştur')
     dlg=p.locator('#dialog')
     text=dlg.get_by_label('Ne yapmak istiyorsun?')
+    text.fill('Markam Kıyı Kahve, şehrim İzmir. Sade bir kafe sitesi istiyorum. Menümde Espresso 90 TL ve Latte 125,50 TL. Çalışma saatlerim her gün 09:00–19:00.')
+    click('Önizle')
+    expect(dlg.locator('iframe')).to_be_visible()
+    sample=dlg.locator('iframe').get_attribute('srcdoc')
+    for value in ['Kıyı Kahve','İzmir','Espresso','125,50 ₺','09:00–19:00']:
+        assert value in sample,value
     text.fill('Marka: Sır\nÜrün: Kupa 1.250 TL')
     click('Önizle')
     expect(dlg.locator('#brief-error')).to_contain_text('1250')

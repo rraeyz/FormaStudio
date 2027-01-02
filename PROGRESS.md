@@ -847,3 +847,9 @@ assistant.js tanınan satırları yerelde doğruluyor. Yeni projede örnek kartl
 tests/brief.mjs ile sunuculu paketin ürünleri, tests/brief_details.py ile mağaza oluşturma, değişiklik, kayıt ve ZIP doğrulandı. .github/workflows/test.yml üç tarayıcı işinde yeni akışı çalıştırır. KILAVUZ.md örnekleri, TEST_REPORT.md komutları içeriyor. FormaStudio.html ile indir/FormaStudio-AVIF.zip yeniden üretildi.
 
 Sonraki adım aynı işletme için iki ayrı ürün bölümü bulunduğunda kullanıcıya önizlemede hedef seçtirmek. Şu an yanlış bölümü değiştirmemek için işlem durur. Serbest anlatım, gerçek katılımcılarla değerlendirme ve fiziksel telefon ölçümleri açık.
+
+## Seçki ve tarif hedefleri
+
+model.js ve editor.js içinde sihirbaz mevcut recordSource bağlantılarını kullanıyor. assistant.js bölüm kimliğiyle hedef seçimi ve tek paragraf desteği kazandı. tests/linked_home.py CI kapsamına alındı. tests/site.mjs, tests/brief.mjs ve tests/brief_details.py genişletildi. İki taşınabilir paket üretildi. 533 Node testi ve beş Chromium akışı geçti. Komutlar TEST_REPORT.md içinde.
+
+Sonraki iş fotoğraf paketlerinin hangi noktada yüklendiğini ölçüp çevrimdışı açılışı koruyarak gereksiz yüklemeyi azaltmak. Fiziksel cihaz ve katılımcı ölçümleri ayrı kalıyor.

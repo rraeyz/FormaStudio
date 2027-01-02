@@ -640,3 +640,8 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 - Yerel oluşturucu ürün, menü, hizmet, oda, ekip ve paket listelerini üç tasarıma da taşır. İletişim bilgileri ve çalışma saatleri eklenebilir.
 - Tarif önizlemesinde eşleşmeler incelenebilir. Geçersiz fiyat veya stok satırları düzeltilene kadar proje oluşturulmaz.
 - Açık projede ürünler kod veya adla eşleşir. Belirtilmeyen alanlar korunur.
+
+## Ana sayfa bağlantıları ve tarifle düzenleme
+
+- Üç sayfalı projelerde uygun koleksiyonlar, program ve fiyat kartları ana sayfada kaynaktan güncellenebilir. Mevcut projelerin seçkileri değişmez.
+- Yerel oluşturucu marka, şehir, menü ve iletişim bilgilerini tanıdığı Türkçe cümlelerden alır. Aynı türde birden fazla bölüm varsa kullanıcı hedefi seçer.

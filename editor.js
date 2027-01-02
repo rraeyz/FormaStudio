@@ -1570,9 +1570,15 @@ function wizardCover(info,actions){
 
 function wizard(){
   const info={sector:0,multi:true,layout:'',density:'modern',aesthetic:'auto'};
-  const plan=el('p');
+  const plan=el('p'),links=el('div');
   const update=()=>{
     const [first,second]=plans[info.sector];
+    const choices=homeLinkOptions(info.sector);
+    if(!info.multi||!Object.hasOwn(choices,info.homeLink))info.homeLink='';
+    links.replaceChildren();
+    if(info.multi&&Object.keys(choices).length>1){
+      links.append(select('Ana sayfa içeriği',info.homeLink,choices,v=>info.homeLink=v));
+    }
     plan.textContent=(info.multi?'Sayfalar · ':'Bölümler · ')+['Ana sayfa',first,second].join(' / ');
   };
   update();
@@ -1656,7 +1662,7 @@ function wizard(){
   const fast=button('Önerilen siteyi hazırla',()=>add(generate(info)),'primary wide');
   const basics=el('div','','starter-basics');
   basics.append(select('Sektör',0,Object.fromEntries(briefs.map(([v],i)=>[i,v])),x=>{info.sector=Number(x);update();}),
-    field('Marka adı','',v=>info.brand=v),plan,fast,el('p','Örnek içerikle başla, metinleri ve fotoğrafları sonra değiştir.'));
+    field('Marka adı','',v=>info.brand=v),plan,links,fast,el('p','Örnek içerikle başla, metinleri ve fotoğrafları sonra değiştir.'));
   showDialog('Site oluştur',basics,button('Boş sayfayla başla',()=>quickInfo({initial:info}),'wide'),button('Hayalimi anlatarak oluştur',()=>briefDialog(false),'wide brief-open'),toolbar,
     group(toggle,button('Kendi siteni oluştur ↓',()=>{custom.focus();custom.scrollIntoView({block:'start'});})),
     count,gallery,custom,
