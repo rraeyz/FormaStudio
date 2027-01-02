@@ -12,6 +12,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     browser=driver.launch(**opts)
     page=browser.new_page(viewport={"width":1440,"height":900})
     output=browser.new_page(viewport={"width":390,"height":840})
+    output.add_init_script("Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined})")
     errors=[]
     for tab in (page,output):
         tab.set_default_timeout(8000)
@@ -71,6 +72,14 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
         expect(chosen.locator("strong")).to_have_text("810 ₺")
         chosen.get_by_role("button",name="Hızlı bak").click()
         expect(output.get_by_role("dialog")).to_contain_text("Deniz mavisi")
+        output.get_by_role("button",name="Ürün bağlantısını kopyala").click()
+        shared=output.get_by_label("Ürün bağlantısı",exact=True).input_value()
+        assert shared==output.url+"#urun-kupa-2"
+        if "HTML" in action:
+            output.evaluate("""()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>window.copied=t}})""")
+            output.get_by_role("button",name="Ürün bağlantısını kopyala").click()
+            expect(output.get_by_role("dialog")).to_contain_text("Bağlantı kopyalandı.")
+            assert output.evaluate("window.copied")==shared
         output.keyboard.press("Escape")
         search=output.get_by_role("searchbox")
         search.fill("kupa-1")
@@ -86,13 +95,26 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
     try:
         url=proc.stdout.readline().strip()
         output.set_viewport_size({"width":390,"height":900})
-        output.goto(url)
-        picker.select_option(index=1)
+        output.goto(url+"?kaynak=deneme#urun-kupa-2")
+        if os.getenv("FORMA_CAPTURE"):
+            output.get_by_role("dialog").wait_for()
+            output.screenshot(path="/tmp/urun-link.png")
+        expect(output.get_by_role("dialog")).to_contain_text("Deniz mavisi")
+        output.get_by_role("button",name="Ürün bağlantısını kopyala").click()
+        link=output.get_by_label("Ürün bağlantısı",exact=True).input_value()
+        assert link.split("#")[0].rstrip("/")==url.rstrip("/") and link.endswith("#urun-kupa-2")
+        output.keyboard.press("Escape")
+        expect(chosen).to_have_attribute("data-product-key","kupa-2")
+        output.wait_for_function("!location.hash")
         buy=chosen.locator("[data-buy]")
         expect(buy).to_contain_text("1 adet")
         if os.getenv("FORMA_CAPTURE"):
             chosen.screenshot(path="/tmp/urun-varyanti.png")
-        buy.click()
+        chosen.get_by_role("button",name="Hızlı bak").click()
+        add=output.get_by_role("dialog").get_by_role("button",name="Sepete ekle · 1 adet")
+        expect(add).to_be_enabled()
+        add.click()
+        expect(output.get_by_role("dialog")).not_to_be_visible()
         expect(buy).to_be_disabled()
         expect(output.locator("#basket")).to_contain_text("Deniz mavisi")
         picker.select_option(index=0)
@@ -105,6 +127,9 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root() as origin,s
         assert result.value.status==201
         picker.select_option(index=1)
         expect(buy).to_have_text("Tükendi")
+        chosen.get_by_role("button",name="Hızlı bak").click()
+        expect(output.get_by_role("dialog").get_by_role("button",name="Tükendi")).to_be_disabled()
+        output.keyboard.press("Escape")
         stock={r["id"]:r["units"] for r in output.request.get(url+"/api/catalog").json()}
         assert stock["kupa-1"]==3 and stock["kupa-2"]==0
         assert not errors,errors

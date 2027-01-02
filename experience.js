@@ -159,8 +159,14 @@ ${gallery?`.player{margin-top:12px}
 .product-dialog::backdrop{background:#10121dbb}
 .product-dialog>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:22px;margin-top:18px}
 .product-dialog article{min-width:0;overflow-wrap:anywhere}
-.product-dialog img,.product-dialog svg{width:100%;max-height:45vh;object-fit:contain}
+.product-dialog article>.more{display:inline-flex;align-items:center;gap:8px}
+.product-dialog .more svg{width:1em;height:1em}
+.product-dialog article>button.product-buy{display:block;width:100%;margin-top:18px;min-height:46px;background:var(--fg);color:var(--paper);font-weight:600}
+.product-dialog .product-buy:disabled{opacity:.6;cursor:default}
+.product-dialog article>img,.product-dialog article>svg{width:100%;max-height:45vh;object-fit:contain}
 .product-dialog .spin{touch-action:pan-y;cursor:ew-resize;user-select:none}
+.product-dialog .product-share{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.product-share input{min-width:0;flex:1 1 100%;font:inherit;padding:10px;color:inherit;background:transparent;border:1px solid currentColor}
 .product-dialog input[type=range]{width:100%;min-height:40px}
 .product-dialog h3,.product-dialog p{margin:12px 0}
 `:''}${opts.flags.menu?`.jump-menu{border:0;padding:0}.jump-menu summary{font-size:14px;cursor:pointer}
@@ -326,10 +332,44 @@ function mountStore(doc,{node,copyMedia,onVariant}){
   const use=k=>body.classList.contains('fx-'+k);
   const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
   const lower=s=>s.toLocaleLowerCase('tr-TR');
-  function show(cards,spin=false){
+  // Bir bağlantı yalnız tek ve yayımlanmış bir ürün kodunu hedefleyebilir.
+  const products=new Map();
+  if(use('quick')&&!onVariant&&['http:','https:'].includes(win.location.protocol)){
+    for(const card of doc.querySelectorAll('.shop [data-product-key]')){
+      const code=card.dataset.productKey;
+      if(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(code))products.set(code,products.has(code)?null:card);
+    }
+  }
+  function shareProduct(item,card){
+    const code=card.dataset.productKey;
+    if(products.get(code)!==card)return;
+    const url=new URL(win.location.href);
+    url.search='';url.username='';url.password='';url.hash='urun-'+code;
+    const actions=node('div'),status=node('span');
+    actions.className='product-share';
+    status.setAttribute('role','status');
+    const share=button('Ürün bağlantısını kopyala',async()=>{
+      try{
+        await win.navigator.clipboard.writeText(url.href);
+        status.textContent='Bağlantı kopyalandı.';
+      }catch{
+        let input=actions.querySelector('input');
+        if(!input){
+          input=node('input');input.readOnly=true;input.value=url.href;
+          input.setAttribute('aria-label','Ürün bağlantısı');
+          actions.append(input);
+        }
+        status.textContent='Seçili bağlantıyı kopyalayabilirsin.';
+        input.focus();input.select();
+      }
+    });
+    actions.append(share,status);item.append(actions);
+  }
+  function show(cards,spin=false,route=''){
     const dialog=node('dialog');dialog.className='product-dialog';
     dialog.setAttribute('aria-label',cards.length>1?'Karşılaştır':'Hızlı görünüm');
     const close=button('Kapat ×',()=>{if(dialog.close)dialog.close();else dialog.remove();});
+    const observers=[];
     const grid=node('div');dialog.append(close,grid);
     for(const card of cards){
       const item=node('article'),image=copyMedia(card);
@@ -358,9 +398,40 @@ function mountStore(doc,{node,copyMedia,onVariant}){
         if(copy.tagName==='DETAILS')copy.open=true;
         item.append(copy);
       }
+      if(!spin&&cards.length===1){
+        const buy=card.querySelector('[data-buy]');
+        if(buy){
+          const add=button('',()=>{
+            if(buy.disabled||!buy.isConnected)return;
+            buy.click();
+            close.click();
+          });
+          add.className='product-buy';
+          const price=card.querySelector('strong');
+          const sync=()=>{
+            add.disabled=buy.disabled;
+            add.textContent=buy.textContent;
+            if(price)item.querySelector('strong').textContent=price.textContent;
+          };
+          sync();
+          const observer=new win.MutationObserver(sync);
+          observer.observe(buy,{attributes:true,attributeFilter:['disabled'],childList:true});
+          if(price)observer.observe(price,{childList:true});
+          observers.push(observer);
+          item.append(add);
+        }
+        shareProduct(item,card);
+      }
       grid.append(item);
     }
-    dialog.onclose=()=>dialog.remove();
+    dialog.onclose=()=>{
+      for(const observer of observers)observer.disconnect();
+      dialog.remove();
+      if(route&&win.location.hash==='#'+route){
+        try{win.history.replaceState(win.history.state,'',win.location.pathname+win.location.search);}catch{}
+        cards[0].querySelector('.store-actions button')?.focus({preventScroll:true});
+      }
+    };
     body.append(dialog);
     if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
     close.focus();
@@ -523,11 +594,11 @@ function mountStore(doc,{node,copyMedia,onVariant}){
         select.scrollIntoView({block:'nearest'});
       };
     }
-    if(groups.size||shop.querySelector('.related-products')){
+    if(groups.size||products.size||shop.querySelector('.related-products')){
       const reveal=id=>{
-        const target=doc.getElementById(id);
-        const related=id.startsWith('related-');
-        const card=target?.closest(related?'[data-row]':'[data-variant]');
+        const product=id.startsWith('urun-')&&products.get(id.slice(5));
+        const related=id.startsWith('related-')||product;
+        const card=product||doc.getElementById(id)?.closest(related?'[data-row]':'[data-variant]');
         if(!card||!rows.contains(card))return;
         if(card.dataset.variant)groups.get(card.dataset.variant).chosen=card;
         filter();
@@ -544,7 +615,10 @@ function mountStore(doc,{node,copyMedia,onVariant}){
         }
         if(!card.hidden){
           card.scrollIntoView({block:'center'});
-          if(related)card.focus({preventScroll:true});
+          if(product){
+            doc.querySelector('dialog.product-dialog[open]')?.close();
+            show([card],false,id);
+          }else if(related)card.focus({preventScroll:true});
         }
       };
       filter();

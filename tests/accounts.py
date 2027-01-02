@@ -314,7 +314,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         projects_url=origin+"/team/projects"
         original=writer.request.get(projects_url,headers=headers).json()["projects"][0]["id"]
         sample=writer.request.get(projects_url+"/"+original,headers=headers).json()["project"]
-        sample.update(projectName="iç başlık",notes="özel not",quote="özel teklif",client="özel ad")
+        business=dict(quote="özel teklif",maintenance="İç bakım süresi",plan="Yıllık iç abonelik",handover="2041-11-26")
+        sample.update(**business)
+        sample.update(projectName="iç başlık",notes="özel not",client="özel ad")
         sample["pages"][0]["blocks"][1]["rows"][0].update(hidden=True,title="gizli taslak")
         section=sample["pages"][0]["blocks"][1]
         section["recordFields"]=[dict(id="f1",type="text",label="Gizli etiket",visible=False),
@@ -343,7 +345,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert guest.request.get(projects_url+"/"+shared+"/2",headers=headers).status==403
         assert guest.request.post(projects_url,headers=headers,data={}).status==403
         view=guest.request.get(projects_url+"/"+shared,headers=headers).json()
-        assert view["rev"]==1 and not any(x in str(view) for x in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","sonraki sürüm","Gizli etiket","Özel değer"])
+        assert view["rev"]==1 and not any(x in str(view) for x in ["özel not",*business.values(),"özel ad","iç başlık","gizli taslak","sonraki sürüm","Gizli etiket","Özel değer"])
         assert "İki hafta" in str(view)
         delivery=projects_url+"/"+shared+"/delivery?rev="
         expect(guest.get_by_text("Onaylı sürümü indir · ZIP")).to_have_count(0)
@@ -386,7 +388,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             assert archive.testzip() is None
             assert "sonraki sürüm" in archive.read("index.html").decode()
             payload=b"".join(archive.read(name) for name in archive.namelist())
-            for secret in ["özel not","özel teklif","özel ad","iç başlık","gizli taslak","Özel değer","Kapak başlığını kısaltalım."]:
+            for secret in ["özel not",*business.values(),"özel ad","iç başlık","gizli taslak","Özel değer","Kapak başlığını kısaltalım."]:
                 assert secret.encode() not in payload
         guest.close()
         design_key=cli("add","studio","visual","designer",shared)
@@ -397,6 +399,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         design.get_by_placeholder("Kişisel ekip anahtarı").fill(design_key)
         click(design,"Bağlan")
         click(design,"Görünümü düzenle")
+        visual=design.request.get(projects_url+"/"+shared+"/design",headers={"Authorization":"Bearer "+design_key})
+        assert visual.ok and not any(value in visual.text() for value in business.values())
         settings=design.locator(".team-design")
         expect(settings.locator("iframe")).to_be_visible()
         expect(settings.get_by_role("button",name="Görünümü kaydet")).to_be_disabled()
@@ -406,6 +410,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         click(design,"Görünümü kaydet")
         expect(settings.get_by_role("status")).to_contain_text("Görünüm kaydedildi · v3")
         saved=writer.request.get(projects_url+"/"+shared,headers=headers).json()["project"]
+        assert all(saved[key]==value for key,value in business.items())
         assert saved["color"]=="#156849" and saved["font"]=="serif" and saved["notes"]=="özel not"
         assert saved["pages"][0]["blocks"][1]["rows"][0]["hidden"]
         if os.getenv("FORMA_CAPTURE"):

@@ -1139,3 +1139,9 @@ Adres: Atölye Sokak 2, Urla
 Tek paragrafla da başlayabilirsin. Örneğin “Markam Kıyı Kahve, şehrim İzmir. Sade bir kafe sitesi istiyorum. Menümde Espresso 90 TL ve Latte 125,50 TL.” yazıp **Önizle** düğmesine bas. Tarifte tanınmayan bilgileri ayrı etiketli satırlara taşı.
 
 Açık sayfada aynı türde birden fazla bölüm varsa tarif alanının altında hedefi seç. Kilitli ve bağlı bölümler listede gösterilir. Bağlı bir bölümün içeriğini kaynak sayfadan değiştir.
+
+### Tek ürün bağlantısı paylaşma
+
+Mağazada **Hızlı bak** özelliğini aç ve her varyanta benzersiz bir **Kalıcı ürün kodu (SKU)** ver. Site HTTP veya HTTPS üzerinden açıldığında **Hızlı bak → Ürün bağlantısını kopyala** ile o seçeneğin adresini alabilirsin. Tarayıcı panoya izin vermezse seçili adresi elle kopyala. Bağlantı sayfa adresini ve örneğin `#urun-kupa-2` bölümünü içerir. Sorgu parametreleri paylaşılmaz.
+
+Bağlantı aynı sayfada ilgili seçeneği açar. Ürün kodu veya sayfa yolu değişirse bağlantıyı yeniden paylaş. Paylaşım düğmesi editörde ve doğrudan dosyadan açılan sayfada gösterilmez. Siparişe açık sunuculu sitede hızlı görünümdeki **Sepete ekle** düğmesi ilgili seçeneğin stok durumunu izler.

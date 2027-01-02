@@ -446,3 +446,7 @@ Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, 
 |---|---|---|
 | Seçki, takvim ve fiyatları kaynak sayfadan güncelleme | Çalışıyor, doğrulandı | tests/linked_home.py ve tests/site.mjs. Sipariş kartları ve yazılar bağımsız kalır. |
 | Tek paragraf ve birden fazla bölümde hedef seçimi | Çalışıyor, doğrulandı | tests/brief_details.py, tests/brief.mjs ve tests/linked_home.py. Cümle tanıma belirli Türkçe kalıplarla sınırlı. |
+
+### Ürün paylaşımı
+
+Hızlı görünüm ve eşsiz SKU ile HTTP üzerinden ürün bağlantısı, varyanta özel sepet ve stok üç motorda tests/variants.py ile doğrulandı. Ayrı ürün sayfası üretilmez.

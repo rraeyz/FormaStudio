@@ -14,10 +14,10 @@
 
 ## Ürün geliştirme
 
-- [ ] Ürün detay rotası, tek kartta seçenek seçimi, kupon hesaplama ve iade kayıtları için sunucu testleri yaz.
+- [x] Ürüne aynı sayfada bağlantı, varyant seçimi, kupon ve iade kayıtları. tests/variants.py, tests/commerce.mjs, tests/customers.py, tests/return_limit.py.
 - [x] Müşteri hesapları, sipariş geçmişi ve kargo seçenekleri ekle. PayTR denemelerini simülasyondan ayrı raporla.
 - [ ] CMS için medya arşivi, kategori, taslak, zamanlanmış yayın, onay ve müşteriye özel içerik izinlerini tamamla.
-- [ ] Bakım, teklif ve abonelik kayıtlarını faturalama ve yenileme sürecine bağlamadan önce yetki modelini doğrula.
+- [x] Bakım, teklif ve abonelik kayıtlarını faturalama ve yenileme sürecine bağlamadan önce yetki modelini doğrula.
 - [x] 3B model, efekt bazında JS paketleme, AVIF ve kurulum sihirbazını değerlendir.
 
 Doğrudan yayın veya satın alma yapma. YunoHost sonraki bir sürüme bırakıldı.

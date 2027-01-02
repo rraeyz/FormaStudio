@@ -995,3 +995,9 @@ Bu sayılar bellek veya ağ aktarımı ölçümü değildir. Çevrimdışı HTML
 - Chromium, Firefox ve WebKit ile tests/starters.py ve tests/linked_home.py geçti. Son karta kaydırma, resim çözme, arama, filtre ve tam projeye geçiş sınandı.
 - Chromium ile tests/media_volume.py iki profilde 14.451.499 baytlık yedeği, 32 JPEG'i, adı verilen eski sürümü ve geri alma öncesindeki görseli doğruladı. tests/quota.py, tests/touch_recovery.py ve tests/accessibility.py geçti. Ekranlar benzetimdir.
 - tests/home.py için bağlantı ve başlatma ayrı kontrol ediliyor. GitHub WebKit önceki beş saniye içinde içeriği göremedi. Chromium ve WebKit yerelde yeni denetimle geçti. Bekleme süresi sınırı, açılış süresi hedefi değildir.
+
+### Varyant bağlantısı ve sepet
+
+- `node --test test.mjs tests/*.mjs` ile 533 test geçti. IntersectionObserver bulunmayan ortamda galeri görselleri doğrudan hazırlanıyor. Önceki sürümde Node test uyarlayıcısındaki olay dinleyicisi hatası bu yolla giderildi.
+- `python tests/variants.py` Chromium, Firefox ve WebKit'te geçti. Tek HTML, statik ZIP ve kaynak paketini HTTP ile açma, bağlantı, panoya izin verilmediğinde elle kopyalama, benzetilmiş başarılı kopyalama ve sunuculu sitede ikinci varyantı açma sınandı. Sorgu parametreleri kopyalanmadı. Hızlı görünümde sepete ekleme, yerel sipariş, bağımsız stok ve tükenmiş düğme durumu doğrulandı. Gerçek tahsilat yapılmadı.
+- Chromium ile `python tests/accounts.py` geçti. Teklif, bakım, plan ve teslim tarihi müşteri yanıtına, onaylı ZIP'e ve tasarımcı görünümüne girmedi. Tasarımcı görünümü kaydettikten sonra editörün yetkili kopyasında dört alan korundu. Bu doğrulama otomatik faturalama veya yenileme işlemi içermez.

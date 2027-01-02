@@ -1614,8 +1614,8 @@ function wizard(){
   const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
     for(const item of entries)if(item.isIntersecting)prepareCard(item.target);
   },{root:gallery,rootMargin:'210px 0px'});
-  $('dialog').addEventListener('close',()=>{
-    observer?.disconnect();
+  if(observer)$('dialog').addEventListener('close',()=>{
+    observer.disconnect();
     waiting.clear();
   },{once:true});
   function starterCards(options,create){
@@ -1626,9 +1626,10 @@ function wizard(){
       image.alt='';image.decoding='async';
       card.prepend(image);cards.append(card);
       waiting.set(image,make);
-      card.addEventListener('focus',()=>prepareCard(image),{once:true});
-      if(observer)observer.observe(image);
-      else prepareCard(image);
+      if(observer){
+        card.addEventListener('focus',()=>prepareCard(image),{once:true});
+        observer.observe(image);
+      }else prepareCard(image);
     }
     return cards;
   }
@@ -1664,7 +1665,7 @@ function wizard(){
     }
     gallery.scrollTop=0;
     // Arama sonucu ve klavye erişimi gözlemci sırasını beklemez.
-    const results=gallery.querySelectorAll('.photo-start:not([hidden]) button:not([hidden]) img');
+    const results=observer?gallery.querySelectorAll('.photo-start:not([hidden]) button:not([hidden]) img'):[];
     for(let i=0;i<Math.min(3,results.length);i++)prepareCard(results[i]);
     count.textContent=total?total+' başlangıç':'Eşleşme yok. Başka bir sektör veya marka ara.';
   }

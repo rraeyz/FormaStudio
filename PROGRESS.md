@@ -859,3 +859,9 @@ Sonraki iş fotoğraf paketlerinin hangi noktada yüklendiğini ölçüp çevrim
 editor.js ilk açılışta kart başlıklarını hazırlar. Kaydırma, arama veya odakla ilgili şablon oluşturulur. tests/starters.py, tests/media_volume.py ve tests/home.py ile GitHub görevleri güncellendi. Mobil benzetimde 75 kartın 5 tanesine başlangıçta görsel atandı. İki ayrı profilde sürüm ve görseller geri yüklendi. Üç motorda galeri ve bağlı ana sayfa sınandı. TEST_REPORT.md ölçüm yöntemini açıklar. HTML ve AVIF sürümleri yeniden üretildi.
 
 Sonraki adım ürün detayına doğrudan bağlantıyı ve varsa varyant seçimini sunuculu çıktı üzerinde tek kartta sınamak. Fiziksel testler ve dış servis doğrulamaları ayrı izleniyor.
+
+## Ürün bağlantısı, hızlı sepet ve özel iş bilgileri
+
+experience.js ürün kodunu aynı sayfadaki hızlı görünüme bağlar. tests/variants.py üç tarayıcıda statik ve Node çıktıları ile geçti. editor.js gözlemcisiz açılış yolunu kullanabilir. tests/accounts.py Chromium'da dört özel alanın müşteri ve tasarımcıdan ayrıldığını, yetkili kayıtta korunduğunu doğruladı. Node 533/533 geçti. Taşınabilir dosyalar yeniden üretildi.
+
+Sonraki adım müşteri onayı, içerik yayını ve görsel çeşitlilik için açık kabul maddelerini güncel testlerle karşılaştırmak. Harici hizmet, fiziksel cihaz ve katılımcı doğrulamaları ayrıdır.

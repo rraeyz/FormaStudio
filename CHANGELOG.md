@@ -650,3 +650,8 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 
 - Galeri, ekrana yaklaşan şablonları ve arama sonuçlarını ihtiyaç anında hazırlar. Kart seçilince tam proje açılır.
 - Mobil çalışma alanı testi, yedekten dönen adlandırılmış sürümü ve geri yükleme öncesi görseli de denetler.
+
+## Mağazada paylaşılabilir ürün adresi
+
+- Hızlı görünümde kalıcı ürün koduyla seçili varyanta bağlantı verilebilir. Siparişe açık sunuculu sitede aynı pencereden sepete eklenebilir.
+- Galerinin gözlemci desteği olmayan ortamlarda açılışı düzeltildi.
