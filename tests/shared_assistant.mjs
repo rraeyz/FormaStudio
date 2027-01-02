@@ -60,3 +60,28 @@ test('Ortak sağlayıcı hatasında gizli veri açığa çıkmaz',async()=>{
   }
   db.close();
 });
+test('USD bütçesi eşzamanlı talepleri, görselleri ve yeniden yapılandırmayı kapsar',async()=>{
+  const db=new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE assistant_usage(space TEXT PRIMARY KEY,day TEXT NOT NULL,tokens INTEGER NOT NULL,images INTEGER NOT NULL)");
+  let calls=0;
+  const api=teamAssistant(db,'fixture',async()=>{
+    calls++;
+    return Response.json({choices:[{message:{content:'{}'}}],data:[{b64_json:'AAAA'}]});
+  });
+  const pricing={daily:'0,00031',input:'1',output:'1',perImage:'0.01'};
+  const config={...settings,limit:50000,pricing};
+  assert.equal((await api.handle(owner,{...config,pricing:{...pricing,input:'-1'}},result)).status,400);
+  const save=async()=> (await api.handle(owner,config,result)).data.assistant.revision;
+  const run={action:'run',task:'write',prompt:'test',revision:await save()};
+  const replies=await Promise.all([1,2].map(()=>api.handle(member,run,result)));
+  assert.deepEqual(replies.map(r=>r.status),[200,429]);
+  assert.equal(api.info('studio').reservedMicros,308);
+  run.revision=await save();
+  assert.equal((await api.handle(member,run,result)).status,429);
+  assert.equal((await api.handle(member,{...run,task:'logo'},result)).status,429);
+  assert.equal(calls,1);
+  db.exec("UPDATE assistant_usage SET day='2000-01-01'");
+  assert.equal((await api.handle(member,run,result)).status,200);
+  assert.equal(api.info('studio').reservedMicros,308);
+  db.close();
+});

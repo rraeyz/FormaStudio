@@ -17,7 +17,8 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,site_root(os.getenv('FO
         page.get_by_role('button',name=label,exact=True).click()
     click('+ Yeni site oluştur')
     click('Torna · Mağaza')
-    data=vessel(True,2400)
+    data=vessel(True,2400,textured=True)
+    assert 2*1024**2<len(data)<8*1024**2
     page.evaluate("""source=>change(p=>{
         const q=p.pages[0],rows=q.blocks.find(b=>b.kind==='shop').rows;
         rows[0].model3d=rows[1].model3d=source;

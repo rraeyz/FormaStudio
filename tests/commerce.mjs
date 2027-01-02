@@ -1446,3 +1446,20 @@ test('Yayın dosyaları istemcinin gzip tercihine uyar ve açıldığında aynı
     assert.equal(await r.text(),expected);
   }
 });
+
+test('Site için dönen yedek sipariş ve stoğu taşır, yayın dizinini reddeder',async t=>{
+  const {dir,send,cli}=await launch(t,shop());
+  assert.equal((await send()).status,201);
+  const {readdirSync}=await import('node:fs');
+  assert.throws(()=>cli('rotate',join(dir,'public','yedek')));
+  const target=join(dir,'snapshots');
+  cli('rotate',target);
+  const [name]=readdirSync(target);
+  const restored=join(dir,'temiz.sqlite');
+  execFileSync(process.execPath,['server.mjs','restore',join(target,name)],{cwd:dir,env:{...process.env,FORMA_DB:restored},stdio:'pipe'});
+  const {DatabaseSync}=await import('node:sqlite');
+  const db=new DatabaseSync(restored);
+  assert.equal(db.prepare('SELECT count(*) n FROM requests').get().n,1);
+  assert.equal(db.prepare('SELECT min(units) n FROM inventory').get().n,0);
+  db.close();
+});

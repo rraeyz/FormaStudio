@@ -66,6 +66,10 @@ def shared_assistant(admin, writer, headers):
     admin.get_by_label("Metin modeli", exact=True).fill("demo/text")
     admin.get_by_label("Ortak API anahtarı").fill(secret)
     admin.get_by_label("Günlük ekip token sınırı").fill("5000")
+    admin.get_by_label("Tahmini harcama sınırı").select_option("on")
+    admin.get_by_label("Günlük bütçe (USD)").fill("1,25")
+    admin.get_by_label("Bir milyon giriş tokenı (USD)").fill("0.50")
+    admin.get_by_label("Bir milyon çıkış tokenı (USD)").fill("1.25")
     expect(admin.get_by_label("Görsel modeli",exact=True)).not_to_be_visible()
     admin.get_by_label("Günlük ekip görsel sınırı").fill("1")
     expect(admin.get_by_label("Görsel modeli",exact=True)).to_be_visible()
@@ -100,6 +104,7 @@ def shared_assistant(admin, writer, headers):
     assert secret not in writer.evaluate("JSON.stringify([state,localStorage,sessionStorage])")
     assert writer.request.get(origin+"/team/projects",headers=headers).json()["assistant"]["tokens"]>0
     click(admin,"Ortak asistan ayarları")
+    expect(admin.get_by_label("Günlük bütçe (USD)")).to_have_value("1,25")
     expect(admin.get_by_label("Ortak API anahtarı")).to_have_value("")
     admin.once("dialog",lambda d:d.accept())
     click(admin,"Ortak anahtarı sil")

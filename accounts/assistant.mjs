@@ -9,13 +9,22 @@ const endpoints={
 const modelId=s=>typeof s==='string'&&/^[a-z0-9._:/@-]{1,150}$/i.test(s);
 const validLimit=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 
+// USD tutarlarını kayan nokta yuvarlaması olmadan milyonda bir dolar olarak sakla.
+function micros(value){
+  if(typeof value!=='string'||!/^\d{1,6}(?:[.,]\d{1,6})?$/.test(value))return 0;
+  const [whole,part='']=value.split(/[.,]/);
+  return Number(whole)*1000000+Number(part.padEnd(6,'0'));
+}
+
 export function teamAssistant(db,secret,send=fetch){
   db.exec(`CREATE TABLE IF NOT EXISTS assistant_settings(
     space TEXT PRIMARY KEY, revision TEXT NOT NULL, settings TEXT NOT NULL, credential BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS assistant_usage(
     space TEXT PRIMARY KEY, day TEXT NOT NULL, tokens INTEGER NOT NULL, images INTEGER NOT NULL);`);
+  if(!db.prepare('PRAGMA table_info(assistant_usage)').all().some(c=>c.name==='reserved_usd_micro'))
+    db.exec('ALTER TABLE assistant_usage ADD COLUMN reserved_usd_micro INTEGER NOT NULL DEFAULT 0');
   const get=db.prepare('SELECT * FROM assistant_settings WHERE space=?');
-  const meter=db.prepare('SELECT tokens,images AS usedImages FROM assistant_usage WHERE space=? AND day=?');
+  const meter=db.prepare('SELECT tokens,images AS usedImages,reserved_usd_micro AS reservedMicros FROM assistant_usage WHERE space=? AND day=?');
   const today=()=>new Date().toISOString().slice(0,10);
   const key=space=>Buffer.from(hkdfSync('sha256',secret,'FormaStudio/team-assistant/v1',space,32));
   function seal(space,provider,token){
@@ -34,7 +43,7 @@ export function teamAssistant(db,secret,send=fetch){
   function info(space){
     const row=get.get(space);
     if(!row)return null;
-    return {...JSON.parse(row.settings),revision:row.revision,...(meter.get(space,today())||{tokens:0,usedImages:0})};
+    return {...JSON.parse(row.settings),revision:row.revision,...(meter.get(space,today())||{tokens:0,usedImages:0,reservedMicros:0})};
   }
   async function handle(user,data,json){
     const {space,role}=user;
@@ -57,6 +66,14 @@ export function teamAssistant(db,secret,send=fetch){
       if(token&&(model.includes(token)||(images&&imageModel.includes(token))))
         return fail(400,'Anahtarı yalnızca API anahtarı alanına gir.');
       const settings={provider,model,limit,images,imageModel:images?imageModel:''};
+      if(data.pricing!==undefined&&data.pricing!==null){
+        const {daily,input,output,perImage}=data.pricing;
+        if(!micros(daily)||!micros(input)||!micros(output)||(images&&!micros(perImage)))
+          return fail(400,'Pozitif USD fiyatlarını en fazla altı ondalık basamakla gir.');
+        settings.pricing={daily,input,output,perImage:images?perImage:''};
+      }else if(current?.pricing&&data.pricing===undefined){
+        return fail(409,'Bütçe ayarlarını korumak için sayfayı yenile.');
+      }
       const encrypted=token?seal(space,provider,token):row.credential;
       db.prepare('INSERT OR REPLACE INTO assistant_settings VALUES(?,?,?,?)')
         .run(space,randomUUID(),JSON.stringify(settings),encrypted);
@@ -74,14 +91,21 @@ export function teamAssistant(db,secret,send=fetch){
     const max=240,charge=image?0:Buffer.byteLength(prompt)+64+max;
     // Her isteğin payı dış bağlantıdan önce tek SQL ifadesiyle ayrılır.
     const day=today(),count=Number(image);
-    const reserved=db.prepare(`INSERT INTO assistant_usage(space,day,tokens,images)
-      SELECT ?,?,?,? WHERE ?<=? AND ?<=?
+    const rates=current.pricing;
+    const ceiling=rates?micros(rates.daily):Number.MAX_SAFE_INTEGER;
+    const amount=!rates?0:image?micros(rates.perImage):
+      Math.ceil(((charge-max)*micros(rates.input)+max*micros(rates.output))/1000000);
+    if(amount>ceiling)return fail(429,'Tahmini günlük USD bütçesi yetersiz.');
+    const reserved=db.prepare(`INSERT INTO assistant_usage(space,day,tokens,images,reserved_usd_micro)
+      SELECT ?,?,?,?,? WHERE ?<=? AND ?<=?
       ON CONFLICT(space) DO UPDATE SET day=excluded.day,
         tokens=iif(day=excluded.day,tokens,0)+excluded.tokens,
-        images=iif(day=excluded.day,images,0)+excluded.images
+        images=iif(day=excluded.day,images,0)+excluded.images,
+        reserved_usd_micro=iif(day=excluded.day,reserved_usd_micro,0)+excluded.reserved_usd_micro
       WHERE (excluded.tokens=0 OR iif(day=excluded.day,tokens,0)+excluded.tokens<=?)
-        AND (excluded.images=0 OR iif(day=excluded.day,images,0)+excluded.images<=?)`)
-      .run(space,day,charge,count,charge,limit,count,images,limit,images);
+        AND (excluded.images=0 OR iif(day=excluded.day,images,0)+excluded.images<=?)
+        AND (excluded.reserved_usd_micro=0 OR iif(day=excluded.day,reserved_usd_micro,0)+excluded.reserved_usd_micro<=?)`)
+      .run(space,day,charge,count,amount,charge,limit,count,images,limit,images,ceiling);
     if(!reserved.changes)return fail(429,'Ekip için günlük kullanım sınırına ulaşıldı.');
     const body=image?{model:imageModel,prompt,n:1,response_format:'b64_json'}:
       {model,messages:[{role:'user',content:prompt}],...(provider==='openai'?{max_completion_tokens:max}:{max_tokens:max})};

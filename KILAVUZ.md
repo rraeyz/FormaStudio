@@ -811,7 +811,7 @@ Site bölümünde Oda rezervasyonu seçeneğini açın. Aynı tip oda sayısın�
 
 ## Yerel 3B ürün modeli
 
-1. Bölümler içinde ürün vitrinini açın. Ürün kartındaki **3B ürün modeli** alanından en fazla 2 MiB boyutunda bir GLB veya glTF 2.0 dosyası seçin. Tamponları ve dokuları dosyaya gömün. Harici adresler, Draco, Meshopt ve KTX2 sıkıştırması desteklenmiyor.
+1. Bölümler içinde ürün vitrinini açın. Ürün kartındaki **3B ürün modeli** alanından en fazla 8 MiB boyutunda bir GLB veya glTF 2.0 dosyası seçin. Tamponları ve dokuları dosyaya gömün. Harici adresler, Draco, Meshopt ve KTX2 sıkıştırması desteklenmiyor.
 2. Yayımlama hakkınız olan dosyaları kullanın. Modelin tamamı, içindeki adlar ve açıklamalarla birlikte ziyaretçiye gider. Yüklemeden önce özel bilgileri çıkarın. Erişilebilir bir alternatif için ürün fotoğrafını, açıklamasını ve teknik özellikleri de ekleyin.
 3. **3B incele** ile pencereyi açın. Modeli sürükleyin veya Döndür, Eğim ve Yakınlık denetimlerini ok tuşlarıyla değiştirin. Başa dön ilk bakış açısını getirir. Escape pencereyi kapatır.
 4. Dosyayı değiştirmek için yeniden seçin veya **3B modeli kaldır** düğmesini kullanın. Yedekler model dosyasını da içerir. Çok sayıda model yerel depolama alanını doldurabilir.
@@ -1151,3 +1151,11 @@ Bağlantı aynı sayfada ilgili seçeneği açar. Ürün kodu veya sayfa yolu de
 Sunuculu sitede **Yazı yönetimi** içinden bir yazıyı seç. **Kategori** alanına örneğin “Gezi ve kültür” yaz. Kategori tek satırdır ve en fazla 120 karakter alır. Etiketler ayrıca virgülle ayrılır. Kategoriyi temizlemek için alanı boş bırak. Yeni bir yazı açarken de kategori girebilirsin.
 
 **Taslağı kaydet** sonrasında ziyaretçiler son yayımlanmış kategoriyi görür. Yayına yetkili kişi onaylayıp yayımladığında kart, yazı ve yapılandırılmış veri birlikte değişir. Eski sürümü açarsan o tarihteki kategori gelir. Sürümü geri getirmek için taslak olarak kaydet ve yayımla.
+
+### Renk ve bedenleri toplu ekleme
+
+Bölümler içindeki ürün kartına benzersiz bir SKU gir. **Renk ve bedenleri çoğalt** ile renkleri ve boyutları virgülle ayır. Örneğin Kum, Siyah ve S, M ile dört seçenek oluşur. Listede zaten olan çiftler atlanır. Her yeni ürüne ayrı kod verilir. Tek seferde en fazla 36 taslak eklenir. İlk stok varsayılan olarak sıfırdır. Fiyatı, fotoğrafı ve stoğu denetleyip görünürlüğü aç. Geri al tüm grubu tek adımda geri çeker.
+
+### Ortak modelin maliyeti
+
+Ekip yöneticisi **Ortak asistan ayarları** içinde tahmini harcama sınırını açabilir. Günlük bütçeyi, bir milyon giriş ve çıkış tokenının ayrı fiyatlarını ve etkinse görsel başına bedeli USD olarak gir. Model değişince fiyatları güncelle. Sistem istek gönderilmeden önce metnin UTF-8 bayt uzunluğu, 64 ek token ve en fazla 240 çıkış tokenı üzerinden tahmini pay ayırır. Görseller adet başına hesaplanır. Başarısız isteklerin payı da UTC gün sonuna kadar saklanır. Fiyat girmeden önceki istekler geriye dönük hesaplanmaz. Gerçek fatura sağlayıcının tarifesine bağlıdır. Sağlayıcı hesabında da harcama sınırı kullan.

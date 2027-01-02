@@ -384,7 +384,7 @@ room_stays tablosu requests kaydına bağlıdır. roomCalendar giriş dahil, ç�
 
 ## Ürün modelleri
 
-model.js, ürünün model3d alanında en fazla 2 MiB boyutunda dosyanın Base64 içeriğini tutar. Proje doğrulaması dosya biçimi, kaynak adresleri, sahne derinliği, düğüm ve veri sınırlarını denetler. Biçim kontrolleri tam glTF uygunluk denetimi sağlamaz. Three.js yükleyicisi yalnızca data ve blob kaynaklarını kabul eder. Sunucuda bu kaynaklar için görüntü ve bağlantı izinleri sadece ilgili sayfalarda genişler.
+model.js, ürünün model3d alanında en fazla 8 MiB boyutunda dosyanın Base64 içeriğini tutar. Proje doğrulaması dosya biçimi, kaynak adresleri, sahne derinliği, düğüm ve veri sınırlarını denetler. Biçim kontrolleri tam glTF uygunluk denetimi sağlamaz. Three.js yükleyicisi yalnızca data ve blob kaynaklarını kabul eder. Sunucuda bu kaynaklar için görüntü ve bağlantı izinleri sadece ilgili sayfalarda genişler.
 
 Three.js 0.188.0 ve GLTFLoader birlikte seçildi. Kendi WebGL çizicisini yazma maliyeti, OGL yükleyicisinde malzemeleri ayrıca yorumlama ihtiyacı ve model-viewer bileşeninin ek özellikleri değerlendirildi. viewer/view.js içinde isteğe bağlı WebGL 2 çizimi ve sınırlı yazılımsal görünüm bulunur. Dosya aktarımı ve çalışma anında CDN gerekmez. WebGL kaynakları pencere kapanınca bırakılır.
 

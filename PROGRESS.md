@@ -895,3 +895,7 @@ Sıradaki denetim bu sürümün GitHub Actions sonuçları ve tests/metrics.py i
 e5fb81d sürümündeki mobil sonuçlar ve önceki sürümle karşılaştırma docs/mobil-performans.csv ve TEST_REPORT.md içinde. On bir örneğin ortanca performansı 97–100. GitHub Actions 53271692419 ilk denemesinde editör, Docker ve Firefox geçti. Ubuntu indirmesi yüzünden WebKit işi zaman aşımına uğradı ve yeniden başlatıldı. .github/workflows/test.yml dosyasında WebKit süresi artırıldı ve tests/navigation.py iki ek motorda etkinleştirildi. Ürün kodu ve paketler e5fb81d ile aynı.
 
 Yeni çalıştırmanın dört işini kontrol et. Ardından CIHAZ_KONTROLU.md içindeki fiziksel cihaz ölçümlerini gerçek donanım sağlandığında kaydet. Yerel testlerle doğrulanamayan katılımcı, uzak sağlayıcı ve üretim kontrolleri MASTER_PLAN.md içinde açık.
+
+## Ticari hazırlık · İlk uygulama
+
+backup.js, team.mjs, service.js ve compose.yaml günlük kopyaları destekliyor. accounts/assistant.mjs ve accounts/ui.js ekip bütçesini yönetiyor. model.js ve editor.js ürün kombinasyonları ve 8 MiB model yüklemesini destekliyor. Paketler yeniden derlendi. 540 Node testi ile üç Chromium akışı geçti. Komutlar ve sınırlar TEST_REPORT.md ile KURULUM.md içinde. Sırada TICARI_PLAN.md kapsamındaki site geneli arama, işletme metinleri ve lisans envanteri var.

@@ -420,3 +420,14 @@ Günlük kota UTC gününe göre hesaplanır. Metin için istemin UTF-8 bayt say
 ### Ekip sunucusunun açılış sayfası
 
 Sunucu klasöründe index.html ve home/ dizinini de bulundur. Ana sayfa kök adreste, editör /studio altında, taşınabilir indirme /FormaStudio.html adresindedir. Ters vekil kullanıyorsan /home/ isteklerini de geçir. PUBLIC_ORIGIN değerini sitenin dışarıdan görünen kök adresine ayarla. Hesaplar etkinse giriş bağlantısı otomatik gösterilir.
+
+## Otomatik kopyalar ve kurtarma provası
+
+Ekip sunucusunda veya dışa aktarılan Node sitesinde `FORMA_AUTO_BACKUP_DIR` değerini yalnızca sunucu kullanıcısının eriştiği mutlak bir dizine ayarla. Linux'ta izin 0700 olmalı. Her kurulum için ayrı ve web kökünün dışında bir dizin kullan. Docker'da dizinin kalıcı, yazılabilir bir birime bağlı olduğundan emin ol. Aynı diskte tutulan kopyalar disk kaybına karşı yeterli değildir.
+
+İlk çalıştırmada ve son kopya en az 24 saatlik olduğunda otomatik kopya alınır. Denetim saatte birdir. Varsayılan 14 kopya tutulur. `FORMA_BACKUP_KEEP` 2 ile 365 arasında olabilir. Yeni kopyanın bütünlüğü onaylanmadan eski nesiller kaldırılmaz. Elle verilen farklı dosya isimleri korunur. Uygulama çalışmıyorsa dış zamanlayıcıyla aşağıdaki ilk komutu kullanabilirsin.
+
+1. Ekip için `node team.mjs rotate /mnt/ekip-yedek`, site için `node server.mjs rotate /mnt/site-yedek` çalıştır. FORMA_DB doğru canlı dosyayı göstermelidir.
+2. Kopyaları şifreli bağımsız depoya aktar. Paket kaynaklarını, ortam ayarlarını ve ayrı sahip veritabanını (.owner.sqlite) erişimi kısıtlanmış bir kasada ayrıca sakla. Sahip veritabanının tutarlı kopyası için hizmet durdurulmuşken tüm SQLite yan dosyalarını koru. Kopyalar müşteri bilgisi içerir.
+3. İzole bir dizinde `node server.mjs verify /mnt/site-yedek/KOPYA.sqlite` çalıştır. Ardından `FORMA_DB=/tmp/prova/yeni.sqlite node server.mjs restore /mnt/site-yedek/KOPYA.sqlite` kullan. Önce boş prova dizinini oluştur. Ekip için her iki komutta team.mjs seç. Mevcut hedef üzerine yazılmaz.
+4. Uzak ödeme ve e-posta ayarlarını bağlamadan örnek kayıtları, stokları ve erişimleri karşılaştır. Eski ekip anahtarları ve oturumlar geri açılmaz. Gerekli erişimleri yeniden ver. Kaybolabilecek zaman aralığını ve gerçek dönüş süresini her provada kaydet.

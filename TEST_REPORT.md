@@ -1042,3 +1042,9 @@ Chromium 412 × 823 piksel, yerel Node sunucusu, yazı tipleri yüklendikten son
 - Emlakta ortanca CLS 0,232 → 0,030, restoranda 0,183 → 0,000, Avlu sayfasında 0,181 → 0,000. Ölçümler canlı sunucu hızını temsil etmez.
 
 GitHub Actions 53271692419 ilk çalışmasında WebKit için 221 MB Ubuntu paketi 9 dk 22 sn içinde indirildi. İş 12 dk sınırına ulaştığında testler tamamlanmamıştı. WebKit işinin toplam sınırı 25 dk oldu. Firefox sınırı 12 dk kaldı. Menü testi her iki tarayıcıda da çalışacak şekilde eklendi.
+
+## Ticari hazırlık · İlk doğrulama
+
+Başlangıçta 535 test geçti. `node --test test.mjs tests/*.mjs` sonrasında 540 test geçti. tests/rotation.mjs ve tests/commerce.mjs ile zamanlı ekip kopyası, saklama sınırı, yazılmış hedefi koruma, hatalı kaynak, anahtar iptali ve sipariş ile stok dönüşü sınandı. tests/shared_assistant.mjs ücretli bağlantı olmadan günlük USD hesabı, eski tablo geçişi, eşzamanlı iki istek ve gün değişimini sınadı.
+
+Chromium ile tests/accounts.py, tests/variants.py ve tests/model_volume.py geçti. 2.304.948 bayt dokulu GLB, 390 ve 1440 pikselde WebGL 2 ile açıldı. 8 MiB tam sınırı ve bir bayt fazlası Node testinde sınandı. Fiziksel bellek tüketimi ölçülmedi. AVIF ZIP bütünlüğü doğrulandı.

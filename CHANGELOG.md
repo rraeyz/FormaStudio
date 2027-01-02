@@ -677,3 +677,9 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 - Sunuculu sayfalarda kullanılan WOFF2 dosyalarının yüklenmesi stil çözümlenmeden önce başlar.
 
 - Mobil performans tekrarları yayımlandı. Firefox ve WebKit doğrulamasına menü testi eklendi. Yavaş Ubuntu aynaları için WebKit işine ek kurulum süresi ayrıldı.
+
+## Ticari hazırlık
+
+- Ekip ve sunuculu sitelerde özel dizinde günlük SQLite kopyaları, doğrulama ve saklama sınırı eklendi.
+- Yönetici ortak modelin tahmini günlük USD bütçesini belirleyebilir.
+- Ürün kartından renk ve beden kombinasyonları ayrı kodlu taslaklar olarak eklenebilir. Gömülü model sınırı 8 MiB oldu.

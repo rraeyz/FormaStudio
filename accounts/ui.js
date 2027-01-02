@@ -430,11 +430,19 @@ function sharedAssistantDialog(){
   $('dialog').addEventListener('close',()=>{input(token).value='';},{once:true});
   const limit=field('Günlük ekip token sınırı',current?.limit??10000,()=>{},'number');
   const images=field('Günlük ekip görsel sınırı',current?.images??0,adapt,'number');
+  const pricing=select('Tahmini harcama sınırı',current?.pricing?'on':'off',{off:'Kapalı',on:'Günlük USD bütçesi'},adapt);
+  const prices=el('div');
+  const rate=(label,key)=>field(label,current?.pricing?.[key]||'',()=>{});
+  const daily=rate('Günlük bütçe (USD)','daily'),perImage=rate('Bir görsel (USD)','perImage');
+  const promptPrice=rate('Bir milyon giriş tokenı (USD)','input'),completionPrice=rate('Bir milyon çıkış tokenı (USD)','output');
+  prices.append(daily,promptPrice,completionPrice,perImage,el('p','Model sağlayıcısının güncel fiyatlarını gir. Sınır kayıttan sonraki tahmini harcamalar için geçerli. Başarısız isteklerin payı saklı kalır.'));
   const imageModel=field('Görsel modeli',current?.imageModel||'',()=>{});
   function adapt(){
     const router=val(provider)==='router';
     images.hidden=!router;
     imageModel.hidden=!router||Number(val(images))<=0;
+    prices.hidden=val(pricing)!=='on';
+    perImage.hidden=imageModel.hidden;
     input(token).placeholder=current?.provider===val(provider)?'Kayıtlı · değiştirmek için yenisini gir':'Anahtar gerekli';
     input(model).placeholder=router?'sağlayıcı/model':'Model kimliği';
   }
@@ -442,6 +450,7 @@ function sharedAssistantDialog(){
   async function update(remove){
     if(remove&&!confirm('Ortak asistanı kapatıp kayıtlı anahtarı silmek istiyor musun?'))return;
     const data=remove?{action:'remove'}:{action:'save',provider:val(provider),model:val(model),token:val(token),
+      pricing:prices.hidden?null:{daily:val(daily),input:val(promptPrice),output:val(completionPrice),perImage:val(perImage)},
       limit:Number(val(limit)),images:images.hidden?0:Number(val(images)),imageModel:imageModel.hidden?'':val(imageModel)};
     box.inert=true;
     input(token).value='';
@@ -456,10 +465,11 @@ function sharedAssistantDialog(){
     finally{box.inert=false;}
   }
   box.append(el('p',teamSpace+' · Ekip üyeleri kendi anahtarlarını girmeden kullanır. Ücret sağlayıcıdaki hesabına yansır.'),
-    provider,model,token,limit,images,imageModel,
+    provider,model,token,limit,images,imageModel,pricing,prices,
     el('p','Sınırlar tüm ekibin toplamıdır ve UTC gece yarısında yenilenir. Yanıt başına en fazla 240 token ayrılır. Görsel üretimini kapatmak için 0 gir.'),
     el('p','Token tahmini para sınırı değildir. Sağlayıcıda da harcama limiti koy.'),
     status,button('Ortak ayarları kaydet',()=>update(false),'wide primary'));
+  if(current?.pricing)box.append(el('p','Bugün ayrılan tahmini bütçe · '+((current.reservedMicros||0)/1000000).toFixed(6)+' USD'));
   if(current)box.append(el('p','Bugün ayrılan · '+current.tokens+' token ve '+current.usedImages+' görsel'),
     button('Ortak anahtarı sil',()=>update(true),'wide danger'));
   box.append(button('Ekip alanına dön',teamDialog,'wide'));

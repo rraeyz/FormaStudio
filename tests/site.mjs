@@ -1238,3 +1238,17 @@ test('Sektör kapakları mobil pakete daha küçük WebP kopyasıyla girer',()=>
     assert.ok(files.get('index.html').includes('srcset="'+mobile[0]+'"'),name);
   }
 });
+
+test('Seçenekleri Türkçe tekilleştir, proje genelinde kodları koru ve fazla kombinasyonu engelle',()=>{
+  const plan=runInNewContext(source+'\n;planProductVariants',{URL,TextEncoder,Blob,atob,structuredClone});
+  const row={sku:'kupa',shade:'İnci',size:'M'},block={kind:'shop',rows:[row]};
+  const project={pages:[{blocks:[block]},{blocks:[{kind:'shop',rows:[{sku:'KUPA-v1'}]}]}]};
+  const result=plan(project,block,0,'İnci,inci, Kum','S, M','4');
+  assert.equal(result.options.length,3);
+  assert.equal(result.options[0].sku,'kupa-V2');
+  assert.equal(result.options[2].stock,'4');
+  assert.equal(row.variantGroup,undefined);
+  assert.throws(()=>plan(project,block,0,'İnci','M','4'));
+  assert.throws(()=>plan(project,block,0,'A','M','-1'));
+  assert.throws(()=>plan(project,block,0,'A,B,C,D,E,F,G','1,2,3,4,5,6','1'));
+});

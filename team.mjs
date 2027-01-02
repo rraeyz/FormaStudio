@@ -336,4 +336,5 @@ const server=createServer(async(req,res)=>{
     json(500,{error:'İşlem tamamlanamadı.'});
   }
 });
+if(process.env.FORMA_AUTO_BACKUP_DIR)await databaseTool('team',live,['schedule']);
 server.listen(Number(process.env.PORT||3100),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));

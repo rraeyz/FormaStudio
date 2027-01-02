@@ -1749,6 +1749,50 @@ function baseURL(p){
     return u.href.replace(/\/?$/,'/');
   }catch{return '';}
 }
+function planProductVariants(project,block,index,colors,sizes,stock){
+  const source=block.rows[index],base=source.sku?.trim()||'';
+  if(!skuPattern.test(base))throw Error('Önce ürüne geçerli bir kalıcı ürün kodu (SKU) ver.');
+  if(!/^\d{1,7}$/.test(stock))throw Error('Her yeni seçenek için 0–9999999 arasında ilk stok gir.');
+  const key=s=>s.trim().normalize('NFC').toLocaleLowerCase('tr');
+  function values(input,fallback){
+    const result=new Map();
+    for(const value of input.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean)){
+      if(value.length>80)throw Error('Bir renk veya boyut en fazla 80 karakter olabilir.');
+      if(!result.has(key(value)))result.set(key(value),value);
+    }
+    return result.size?[...result.values()]:[fallback?.trim()||''];
+  }
+  const group=variantGroup(source)||base;
+  if(!variantGroup(source)&&block.rows.some(r=>variantGroup(r)===group))
+    throw Error('Bu kodla başka bir grup var. Önce ürünün varyant grubunu belirle.');
+  const used=new Set();
+  for(const page of project.pages)for(const section of page.blocks){
+    if(section.kind!=='shop')continue;
+    for(const row of section.rows){
+      const sku=row.sku?.trim().toLowerCase();
+      if(!sku)continue;
+      if(sku===base.toLowerCase()&&row!==source)throw Error('Seçili ürünün kodu başka bir kartta da kullanılıyor.');
+      used.add(sku);
+    }
+  }
+  const pair=(shade,size)=>JSON.stringify([key(shade||''),key(size||'')]);
+  const present=new Set(block.rows.filter(r=>r===source||variantGroup(r)===group).map(r=>pair(r.shade,r.size)));
+  const options=[],widths=values(sizes,source.size);
+  let seq=1;
+  for(const shade of values(colors,source.shade))for(const size of widths){
+    if(present.has(pair(shade,size)))continue;
+    if(options.length>=36)throw Error('Tek seferde en fazla 36 yeni seçenek oluşturabilirsin.');
+    let sku;
+    do{
+      const suffix='-V'+seq++;
+      sku=base.slice(0,48-suffix.length)+suffix;
+    }while(used.has(sku.toLowerCase()));
+    used.add(sku.toLowerCase());
+    options.push({shade,size,sku,stock,variantGroup:group});
+  }
+  if(!options.length)throw Error('Eklenecek yeni renk veya boyut yok.');
+  return {group,options};
+}
 function variantGroup(row){
   return typeof row.variantGroup==='string'?row.variantGroup.trim().slice(0,60):'';
 }
@@ -1773,10 +1817,10 @@ function relatedTargets(rows){
 }
 // Dosya başlığına ve içeriğe bak. Gömülü tamponlar dışında ağ isteğine izin verme.
 function modelBytes(data){
-  if(typeof data!=='string'||!data||data.length>2796204||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))
+  if(typeof data!=='string'||!data||data.length>4*Math.ceil(8*1024*1024/3)||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))
     throw Error('Model boyutunu ve biçimini kontrol et.');
   const raw=atob(data);
-  if(raw.length>2097152||raw.length<12)throw Error('En fazla 2 MiB boyutunda bir model seç.');
+  if(raw.length>8*1024*1024||raw.length<12)throw Error('En fazla 8 MiB boyutunda bir model seç.');
   const bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return bytes.buffer;
@@ -1792,7 +1836,7 @@ function validateModel(data){
   require(!json.extensionsUsed?.some(name=>['KHR_draco_mesh_compression','EXT_meshopt_compression','KHR_texture_basisu','EXT_mesh_gpu_instancing'].includes(name)));
   let size=0,points=0;
   for(const [i,b] of json.buffers.entries()){
-    require(Number.isSafeInteger(b.byteLength)&&b.byteLength>0&&(size+=b.byteLength)<=2097152);
+    require(Number.isSafeInteger(b.byteLength)&&b.byteLength>0&&(size+=b.byteLength)<=8*1024*1024);
     require((glb&&!i&&b.uri===undefined)||typeof b.uri==='string'&&/^data:application\/(?:octet-stream|gltf-buffer);base64,[A-Za-z0-9+/]+=*$/.test(b.uri));
   }
   require((json.images?.length||0)<=16);
@@ -6316,6 +6360,68 @@ function sourceEntries(project){
 // Shared by the team command line and the standalone server export.
 async function databaseTool(kind,live,args=process.argv.slice(2)){
   const [command,file,...extra]=args;
+  if(command==='schedule'&&args.length!==1)throw Error('schedule parametre almaz.');
+  if(command==='rotate'||command==='schedule'){
+    const scheduled=command==='schedule';
+    const folder=scheduled?process.env.FORMA_AUTO_BACKUP_DIR:file;
+    if(scheduled&&!folder)return false;
+    const {isAbsolute,join,resolve}=await import('node:path');
+    const {mkdirSync,lstatSync,realpathSync,readdirSync,unlinkSync,existsSync}=await import('node:fs');
+    const {createHash}=await import('node:crypto');
+    const keep=process.env.FORMA_BACKUP_KEEP||'14';
+    if(!folder||!isAbsolute(folder)||extra.length||!/^\d{1,3}$/.test(keep)||Number(keep)<2||Number(keep)>365)
+      throw Error('Mutlak bir yedek dizini ve 2–365 arasında FORMA_BACKUP_KEEP seç.');
+    const source=realpathSync(live);
+    const parent=realpathSync(resolve(process.argv[1],'..'));
+    const publicDir=join(parent,kind==='site'?'public':'home');
+    function checkPath(path){
+      if(path===publicDir||path.startsWith(publicDir+(process.platform==='win32'?'\\':'/')))
+        throw Error('Yedek dizini yayın klasörü içinde olamaz.');
+    }
+    checkPath(resolve(folder));
+    mkdirSync(folder,{recursive:true,mode:0o700});
+    const dir=realpathSync(folder);
+    checkPath(dir);
+    function privateDirectory(){
+      const stat=lstatSync(dir);
+      if(!stat.isDirectory()||realpathSync(folder)!==dir||process.platform!=='win32'&&(stat.mode&0o077))
+        throw Error('Otomatik yedekler için yalnız sahibine açık bir dizin kullan (0700).');
+    }
+    privateDirectory();
+    const prefix='forma-'+kind+'-'+createHash('sha256').update(source).digest('hex').slice(0,16)+'-';
+    const list=()=>readdirSync(dir,{withFileTypes:true})
+      .filter(entry=>entry.isFile()&&entry.name.startsWith(prefix)&&/^\d{13}\.sqlite$/.test(entry.name.slice(prefix.length)))
+      .map(entry=>entry.name).sort();
+    async function rotate(){
+      privateDirectory();
+      const now=Date.now();
+      const latest=list().at(-1);
+      if(scheduled&&latest){
+        const age=now-Number(latest.slice(prefix.length,-7));
+        if(age>=0&&age<86400000)return;
+      }
+      const name=prefix+now+'.sqlite';
+      await databaseTool(kind,live,['backup',join(dir,name)]);
+      // Önce yeni kopyayı açıp doğrula. Başarısızlıkta önceki nesillere dokunma.
+      await databaseTool(kind,live,['verify',join(dir,name)]);
+      privateDirectory();
+      const files=list();
+      if(files.at(-1)!==name)return;
+      for(const old of files.slice(0,-Number(keep))){
+        const path=join(dir,old);
+        if(path===source||['-wal','-shm','-journal'].some(ext=>existsSync(path+ext)))continue;
+        unlinkSync(path);
+      }
+    }
+    if(!scheduled){await rotate();return true;}
+    const tick=async()=>{
+      try{await rotate();}
+      catch(error){console.error('Otomatik yedekleme başarısız. Bir saat içinde tekrar denenecek.',error.code||'');}
+      finally{setTimeout(tick,3600000).unref();}
+    };
+    setImmediate(tick);
+    return true;
+  }
   if(!['backup','verify','restore'].includes(command))return false;
   if(!file||extra.length)throw Error('backup DOSYA | verify DOSYA | restore DOSYA');
   const {DatabaseSync,backup}=await import('node:sqlite');
@@ -8833,6 +8939,7 @@ async function runService(){
       json(500,{error:'İşlem tamamlanamadı.'});
     }
   });
+  if(process.env.FORMA_AUTO_BACKUP_DIR)await databaseTool('site',live,['schedule']);
   server.listen(Number(process.env.PORT||3000),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));
 }
 
@@ -12047,6 +12154,8 @@ CMD ["node","server.mjs"]
       - TRUST_PROXY
       - FORMA_ADMIN_KEY
       - FORMA_SERVER_BACKUP
+      - FORMA_AUTO_BACKUP_DIR
+      - FORMA_BACKUP_KEEP
       - PAYTR_ID
       - PAYTR_KEY
       - PAYTR_SALT
@@ -12101,6 +12210,11 @@ Panel: /panel.html (anahtar tanımlanmadığı sürece veri erişimi kapalıdır
 Site sahibi Görevli erişimleri bölümünden kişiye özel 30 günlük anahtar oluşturur. Ana yönetim anahtarını paylaşma.
 İşletme görevlisi müşteri verilerine erişir ve talepleri yönetir. Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarını yönetir.
 İşten ayrılanların erişimini kaldır. Geri yüklemeden sonra görevli anahtarlarını yeniden oluştur.
+Zamanlı yedek için FORMA_AUTO_BACKUP_DIR ile yayın klasörü dışında özel bir mutlak dizin (0700) seç.
+Sunucu ilk kopyayı açılışta alır. Her saat kontrol eder ve 24 saat dolunca yeniler.
+FORMA_BACKUP_KEEP 2–365 kopya saklar (varsayılan 14). Aynı disk arızaya karşı korumaz.
+Yönetici hesabı ve yapılandırma dosyalarını ayrıca güvenli bir konumda tut.
+node server.mjs rotate /data/otomatik    Hemen doğrulanmış bir kopya alır
 node server.mjs backup /data/yedek.sqlite    Yeni bir dosyaya yedek alır
 node server.mjs verify /data/yedek.sqlite    SQLite bütünlüğünü ve tablo adlarını denetler
 FORMA_DB=/data/yeni.sqlite node server.mjs restore /data/yedek.sqlite
@@ -16392,13 +16506,13 @@ function modelPicker(value,save){
   file.setAttribute('aria-label','Yerel 3B model');
   note.setAttribute('role','status');
   box.append(el('summary','3B ürün modeli'+(value?' · yüklendi':'')),
-    el('p','GLB veya glTF 2.0 · en fazla 2 MiB. Dosyaları ve dokuları modelin içine göm. Modelin tamamı yayımlanır.'),file,note);
+    el('p','GLB veya glTF 2.0 · en fazla 8 MiB. Dosyaları ve dokuları modelin içine göm. Modelin tamamı yayımlanır.'),file,note);
   file.onchange=async()=>{
     const old=current(),oldPage=page,oldBlock=selected,asset=file.files[0];
     if(!asset)return;
     file.disabled=true;
     try{
-      if(asset.size>2097152)throw Error();
+      if(asset.size>8*1024*1024)throw Error();
       const input=new Uint8Array(await asset.arrayBuffer());
       const chunks=[];
       for(let i=0;i<input.length;i+=16384)chunks.push(String.fromCharCode(...input.subarray(i,i+16384)));
@@ -16951,6 +17065,7 @@ function blockPanel(p,q){
       variants.firstElementChild.maxLength=60;
       card.append(info,relatedPicker(i,edit),modelPicker(r.model3d,data=>edit(item=>item.rows[i].model3d=data)),spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),variants,rowField('shade','Renk'),rowField('size','Beden veya boyut'),
+      button('Renk ve bedenleri çoğalt',()=>productVariantDialog(i,edit),'wide'),
       button('Varyant kopyası ekle',()=>edit(item=>{
         const source=item.rows[i];
         if(!variantGroup(source))source.variantGroup=(source.sku?.trim()||source.layerId);
@@ -17693,6 +17808,41 @@ function positionBoard(r,index,update,siblings){
     b.disabled=x<0||w<1||w+x>12;return b;
   })));
   return wrap;
+}
+function productVariantDialog(index,edit){
+  const content=el('div'),notice=el('p'),preview=el('ol');
+  notice.setAttribute('role','status');
+  const colors=field('Renkler','',update),sizes=field('Beden veya boyutlar','',update);
+  const units=field('Seçenek başına ilk stok','0',update);
+  const input=box=>box.querySelector('input');
+  input(colors).placeholder='Siyah, Krem, Kiremit';
+  input(sizes).placeholder='S, M, L';
+  input(units).inputMode='numeric';
+  const add=button('Taslakları ekle',()=>{
+    const plan=update();
+    if(!plan)return;
+    edit(item=>{
+      const source=item.rows[index];
+      source.variantGroup=plan.group;
+      item.rows.splice(index+1,0,...plan.options.map(option=>Object.assign(copyLayerRow(source,'shop'),option)));
+    });
+    $('dialog').close();
+  },'wide primary');
+  function update(){
+    preview.replaceChildren();
+    add.disabled=true;
+    try{
+      const plan=planProductVariants(current(),sheet().blocks[selected],index,input(colors).value,input(sizes).value,input(units).value.trim());
+      for(const option of plan.options)preview.append(el('li',[option.shade,option.size,option.sku].filter(Boolean).join(' · ')));
+      notice.textContent=plan.options.length+' yeni taslak hazırlanacak. Mevcut ürünler ve stokları korunur.';
+      add.disabled=false;
+      return plan;
+    }catch(error){notice.textContent=error.message;}
+  }
+  content.append(el('p','Değerleri virgülle ayır. Boş bıraktığın alanda mevcut değer kullanılır. Her taslak ürünün fiyatını ve görsellerini alır. Satışa açmak için görünürlüğünü değiştir.'),colors,sizes,units,notice,add,preview);
+  preview.style.overflowWrap='anywhere';
+  showDialog('Renk ve beden kombinasyonları',content);
+  update();
 }
 function variantDialog(block,edit){
   const project=current(),{kind}=block;

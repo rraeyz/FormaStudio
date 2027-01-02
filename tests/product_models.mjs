@@ -76,3 +76,10 @@ test('Aynı model sayfa başına tek kopya taşır, farklı ve gizli modeller bi
   assert.ok(!html.includes(b));
   assert.equal(html.split('data-model="model-data-0"').length,2);
 });
+
+test('3B kaynakta 8 MiB dahil edilir ve tek bayt aşımı reddedilir',()=>{
+  const atLimit=JSON.stringify(sample).padEnd(8*1024**2);
+  const input=Buffer.from(atLimit).toString('base64');
+  assert.ok(validateModel(input)===input);
+  assert.throws(()=>validateModel(Buffer.from(atLimit+' ').toString('base64')));
+});

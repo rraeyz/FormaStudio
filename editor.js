@@ -449,13 +449,13 @@ function modelPicker(value,save){
   file.setAttribute('aria-label','Yerel 3B model');
   note.setAttribute('role','status');
   box.append(el('summary','3B ürün modeli'+(value?' · yüklendi':'')),
-    el('p','GLB veya glTF 2.0 · en fazla 2 MiB. Dosyaları ve dokuları modelin içine göm. Modelin tamamı yayımlanır.'),file,note);
+    el('p','GLB veya glTF 2.0 · en fazla 8 MiB. Dosyaları ve dokuları modelin içine göm. Modelin tamamı yayımlanır.'),file,note);
   file.onchange=async()=>{
     const old=current(),oldPage=page,oldBlock=selected,asset=file.files[0];
     if(!asset)return;
     file.disabled=true;
     try{
-      if(asset.size>2097152)throw Error();
+      if(asset.size>8*1024*1024)throw Error();
       const input=new Uint8Array(await asset.arrayBuffer());
       const chunks=[];
       for(let i=0;i<input.length;i+=16384)chunks.push(String.fromCharCode(...input.subarray(i,i+16384)));
@@ -1008,6 +1008,7 @@ function blockPanel(p,q){
       variants.firstElementChild.maxLength=60;
       card.append(info,relatedPicker(i,edit),modelPicker(r.model3d,data=>edit(item=>item.rows[i].model3d=data)),spinPicker(itemOptions(r).frames,frames=>edit(item=>item.rows[i].frames=frames)),rowField('category','Ürün kategorisi'),
       rowField('subcategory','Alt kategori'),variants,rowField('shade','Renk'),rowField('size','Beden veya boyut'),
+      button('Renk ve bedenleri çoğalt',()=>productVariantDialog(i,edit),'wide'),
       button('Varyant kopyası ekle',()=>edit(item=>{
         const source=item.rows[i];
         if(!variantGroup(source))source.variantGroup=(source.sku?.trim()||source.layerId);
@@ -1750,6 +1751,41 @@ function positionBoard(r,index,update,siblings){
     b.disabled=x<0||w<1||w+x>12;return b;
   })));
   return wrap;
+}
+function productVariantDialog(index,edit){
+  const content=el('div'),notice=el('p'),preview=el('ol');
+  notice.setAttribute('role','status');
+  const colors=field('Renkler','',update),sizes=field('Beden veya boyutlar','',update);
+  const units=field('Seçenek başına ilk stok','0',update);
+  const input=box=>box.querySelector('input');
+  input(colors).placeholder='Siyah, Krem, Kiremit';
+  input(sizes).placeholder='S, M, L';
+  input(units).inputMode='numeric';
+  const add=button('Taslakları ekle',()=>{
+    const plan=update();
+    if(!plan)return;
+    edit(item=>{
+      const source=item.rows[index];
+      source.variantGroup=plan.group;
+      item.rows.splice(index+1,0,...plan.options.map(option=>Object.assign(copyLayerRow(source,'shop'),option)));
+    });
+    $('dialog').close();
+  },'wide primary');
+  function update(){
+    preview.replaceChildren();
+    add.disabled=true;
+    try{
+      const plan=planProductVariants(current(),sheet().blocks[selected],index,input(colors).value,input(sizes).value,input(units).value.trim());
+      for(const option of plan.options)preview.append(el('li',[option.shade,option.size,option.sku].filter(Boolean).join(' · ')));
+      notice.textContent=plan.options.length+' yeni taslak hazırlanacak. Mevcut ürünler ve stokları korunur.';
+      add.disabled=false;
+      return plan;
+    }catch(error){notice.textContent=error.message;}
+  }
+  content.append(el('p','Değerleri virgülle ayır. Boş bıraktığın alanda mevcut değer kullanılır. Her taslak ürünün fiyatını ve görsellerini alır. Satışa açmak için görünürlüğünü değiştir.'),colors,sizes,units,notice,add,preview);
+  preview.style.overflowWrap='anywhere';
+  showDialog('Renk ve beden kombinasyonları',content);
+  update();
 }
 function variantDialog(block,edit){
   const project=current(),{kind}=block;

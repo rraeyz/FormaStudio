@@ -4,6 +4,8 @@ services:
     ports: ["127.0.0.1:3100:3100"]
     environment:
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://127.0.0.1:3100}
+      FORMA_AUTO_BACKUP_DIR: ${FORMA_AUTO_BACKUP_DIR:-}
+      FORMA_BACKUP_KEEP: ${FORMA_BACKUP_KEEP:-14}
     volumes: ["workspace:/data"]
     read_only: true
     cap_drop: [ALL]

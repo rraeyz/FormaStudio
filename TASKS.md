@@ -529,3 +529,5 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Tek paragrafta verilen marka, şehir, menü ve iletişim alanlarını tanı.
 - [x] Mobil menü betiği geciktiğinde ilk görünümdeki kaymayı ölç, menü durumunu ve klavye odağını koru. Sunucu yazı tipleri için ön yükleme ekle.
 - [x] 11 örnekte üçer mobil Lighthouse ölçümü al, tekil sonuçları sakla ve menü testini Firefox ile WebKit işlerine ekle.
+- [x] Otomatik veritabanı kopyaları, tahmini USD kotası, toplu varyant ve büyük model testlerini tamamla.
+- [ ] Kalan ticari hazırlık işlerini TICARI_PLAN.md üzerinden izle.

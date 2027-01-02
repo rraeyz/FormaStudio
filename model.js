@@ -535,6 +535,50 @@ function baseURL(p){
     return u.href.replace(/\/?$/,'/');
   }catch{return '';}
 }
+function planProductVariants(project,block,index,colors,sizes,stock){
+  const source=block.rows[index],base=source.sku?.trim()||'';
+  if(!skuPattern.test(base))throw Error('Önce ürüne geçerli bir kalıcı ürün kodu (SKU) ver.');
+  if(!/^\d{1,7}$/.test(stock))throw Error('Her yeni seçenek için 0–9999999 arasında ilk stok gir.');
+  const key=s=>s.trim().normalize('NFC').toLocaleLowerCase('tr');
+  function values(input,fallback){
+    const result=new Map();
+    for(const value of input.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean)){
+      if(value.length>80)throw Error('Bir renk veya boyut en fazla 80 karakter olabilir.');
+      if(!result.has(key(value)))result.set(key(value),value);
+    }
+    return result.size?[...result.values()]:[fallback?.trim()||''];
+  }
+  const group=variantGroup(source)||base;
+  if(!variantGroup(source)&&block.rows.some(r=>variantGroup(r)===group))
+    throw Error('Bu kodla başka bir grup var. Önce ürünün varyant grubunu belirle.');
+  const used=new Set();
+  for(const page of project.pages)for(const section of page.blocks){
+    if(section.kind!=='shop')continue;
+    for(const row of section.rows){
+      const sku=row.sku?.trim().toLowerCase();
+      if(!sku)continue;
+      if(sku===base.toLowerCase()&&row!==source)throw Error('Seçili ürünün kodu başka bir kartta da kullanılıyor.');
+      used.add(sku);
+    }
+  }
+  const pair=(shade,size)=>JSON.stringify([key(shade||''),key(size||'')]);
+  const present=new Set(block.rows.filter(r=>r===source||variantGroup(r)===group).map(r=>pair(r.shade,r.size)));
+  const options=[],widths=values(sizes,source.size);
+  let seq=1;
+  for(const shade of values(colors,source.shade))for(const size of widths){
+    if(present.has(pair(shade,size)))continue;
+    if(options.length>=36)throw Error('Tek seferde en fazla 36 yeni seçenek oluşturabilirsin.');
+    let sku;
+    do{
+      const suffix='-V'+seq++;
+      sku=base.slice(0,48-suffix.length)+suffix;
+    }while(used.has(sku.toLowerCase()));
+    used.add(sku.toLowerCase());
+    options.push({shade,size,sku,stock,variantGroup:group});
+  }
+  if(!options.length)throw Error('Eklenecek yeni renk veya boyut yok.');
+  return {group,options};
+}
 function variantGroup(row){
   return typeof row.variantGroup==='string'?row.variantGroup.trim().slice(0,60):'';
 }
@@ -559,10 +603,10 @@ function relatedTargets(rows){
 }
 // Dosya başlığına ve içeriğe bak. Gömülü tamponlar dışında ağ isteğine izin verme.
 function modelBytes(data){
-  if(typeof data!=='string'||!data||data.length>2796204||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))
+  if(typeof data!=='string'||!data||data.length>4*Math.ceil(8*1024*1024/3)||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))
     throw Error('Model boyutunu ve biçimini kontrol et.');
   const raw=atob(data);
-  if(raw.length>2097152||raw.length<12)throw Error('En fazla 2 MiB boyutunda bir model seç.');
+  if(raw.length>8*1024*1024||raw.length<12)throw Error('En fazla 8 MiB boyutunda bir model seç.');
   const bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return bytes.buffer;
@@ -578,7 +622,7 @@ function validateModel(data){
   require(!json.extensionsUsed?.some(name=>['KHR_draco_mesh_compression','EXT_meshopt_compression','KHR_texture_basisu','EXT_mesh_gpu_instancing'].includes(name)));
   let size=0,points=0;
   for(const [i,b] of json.buffers.entries()){
-    require(Number.isSafeInteger(b.byteLength)&&b.byteLength>0&&(size+=b.byteLength)<=2097152);
+    require(Number.isSafeInteger(b.byteLength)&&b.byteLength>0&&(size+=b.byteLength)<=8*1024*1024);
     require((glb&&!i&&b.uri===undefined)||typeof b.uri==='string'&&/^data:application\/(?:octet-stream|gltf-buffer);base64,[A-Za-z0-9+/]+=*$/.test(b.uri));
   }
   require((json.images?.length||0)<=16);

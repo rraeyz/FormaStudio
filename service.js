@@ -2410,6 +2410,7 @@ async function runService(){
       json(500,{error:'İşlem tamamlanamadı.'});
     }
   });
+  if(process.env.FORMA_AUTO_BACKUP_DIR)await databaseTool('site',live,['schedule']);
   server.listen(Number(process.env.PORT||3000),process.env.BIND_HOST||'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));
 }
 
@@ -5624,6 +5625,8 @@ CMD ["node","server.mjs"]
       - TRUST_PROXY
       - FORMA_ADMIN_KEY
       - FORMA_SERVER_BACKUP
+      - FORMA_AUTO_BACKUP_DIR
+      - FORMA_BACKUP_KEEP
       - PAYTR_ID
       - PAYTR_KEY
       - PAYTR_SALT
@@ -5678,6 +5681,11 @@ Panel: /panel.html (anahtar tanımlanmadığı sürece veri erişimi kapalıdır
 Site sahibi Görevli erişimleri bölümünden kişiye özel 30 günlük anahtar oluşturur. Ana yönetim anahtarını paylaşma.
 İşletme görevlisi müşteri verilerine erişir ve talepleri yönetir. Stok görevlisi yalnızca ürün miktarları ve uyarı sınırlarını yönetir.
 İşten ayrılanların erişimini kaldır. Geri yüklemeden sonra görevli anahtarlarını yeniden oluştur.
+Zamanlı yedek için FORMA_AUTO_BACKUP_DIR ile yayın klasörü dışında özel bir mutlak dizin (0700) seç.
+Sunucu ilk kopyayı açılışta alır. Her saat kontrol eder ve 24 saat dolunca yeniler.
+FORMA_BACKUP_KEEP 2–365 kopya saklar (varsayılan 14). Aynı disk arızaya karşı korumaz.
+Yönetici hesabı ve yapılandırma dosyalarını ayrıca güvenli bir konumda tut.
+node server.mjs rotate /data/otomatik    Hemen doğrulanmış bir kopya alır
 node server.mjs backup /data/yedek.sqlite    Yeni bir dosyaya yedek alır
 node server.mjs verify /data/yedek.sqlite    SQLite bütünlüğünü ve tablo adlarını denetler
 FORMA_DB=/data/yeni.sqlite node server.mjs restore /data/yedek.sqlite
