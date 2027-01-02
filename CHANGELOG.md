@@ -660,3 +660,7 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 
 - Portre fotoğrafını telefonda metnin önüne aldık. Geniş kapakta fotoğraf ekran boyunca uzanır. Gazete biçimindeki üst çubuğun yan boşlukları giderildi.
 - Kurumsal sitelerde üç tasarıma aynı portre ayarının taşınması düzeltildi. Beş sektörün kapakları ve küçük kopyaları yenilendi.
+
+## Sunuculu blog kategorileri
+
+- Yazı yönetimine kategori alanı eklendi. Yeni yazı, taslak, onay, yayın ve geçmiş sürümlerde aynı bilgi kullanılır. Önceki panel sürümünden kategori göndermeden kaydetmek mevcut değeri silmez.

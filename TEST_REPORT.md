@@ -1008,3 +1008,7 @@ Bu sayılar bellek veya ağ aktarımı ölçümü değildir. Çevrimdışı HTML
 - Küçük görüntülerde kurumsal mobil tekrar ve bazı üst çubukların kenar boşlukları fark edilip düzeltildi. Değişiklikten sonra kapaklar yeniden incelendi.
 - 534 Node testi geçti. Beş kapak için WebP kaynakları ve mobil ZIP kopyaları karşılaştırıldı. Standart HTML 9.690.298 bayttan 10.167.604 bayta çıktı. AVIF ZIP doğrulandı.
 - WebKit katman testinde GitHub makinesi ilk sayfayı 6 saniyede yükleyemedi. İlk gezinmeye 30 saniye verildi. İşlem süresi sınırları korunarak yerel WebKit katman denetimi geçti.
+
+### Kategori ve yayın yetkileri
+
+Chromium ile `python tests/publishing.py` geçti. Kategori taslakta gizli kaldı, yayımlandığında liste, yazı ve BlogPosting verisine yansıdı. Önceki sürümde eski kategori açıldı. İçerik görevlisi yeni bir yazıya kategori verdi. Görevli yayımlayamadı, yetkili onayından sonra yazının yeni kategorisi ziyaretçiye gösterildi.

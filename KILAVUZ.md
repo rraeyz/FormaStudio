@@ -1145,3 +1145,9 @@ Açık sayfada aynı türde birden fazla bölüm varsa tarif alanının altında
 Mağazada **Hızlı bak** özelliğini aç ve her varyanta benzersiz bir **Kalıcı ürün kodu (SKU)** ver. Site HTTP veya HTTPS üzerinden açıldığında **Hızlı bak → Ürün bağlantısını kopyala** ile o seçeneğin adresini alabilirsin. Tarayıcı panoya izin vermezse seçili adresi elle kopyala. Bağlantı sayfa adresini ve örneğin `#urun-kupa-2` bölümünü içerir. Sorgu parametreleri paylaşılmaz.
 
 Bağlantı aynı sayfada ilgili seçeneği açar. Ürün kodu veya sayfa yolu değişirse bağlantıyı yeniden paylaş. Paylaşım düğmesi editörde ve doğrudan dosyadan açılan sayfada gösterilmez. Siparişe açık sunuculu sitede hızlı görünümdeki **Sepete ekle** düğmesi ilgili seçeneğin stok durumunu izler.
+
+### Yazı kategorisini güncelleme
+
+Sunuculu sitede **Yazı yönetimi** içinden bir yazıyı seç. **Kategori** alanına örneğin “Gezi ve kültür” yaz. Kategori tek satırdır ve en fazla 120 karakter alır. Etiketler ayrıca virgülle ayrılır. Kategoriyi temizlemek için alanı boş bırak. Yeni bir yazı açarken de kategori girebilirsin.
+
+**Taslağı kaydet** sonrasında ziyaretçiler son yayımlanmış kategoriyi görür. Yayına yetkili kişi onaylayıp yayımladığında kart, yazı ve yapılandırılmış veri birlikte değişir. Eski sürümü açarsan o tarihteki kategori gelir. Sürümü geri getirmek için taslak olarak kaydet ve yayımla.

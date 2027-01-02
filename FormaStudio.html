@@ -6718,6 +6718,8 @@ function blogService(db,config,transaction){
   function create(source,data,user){
     const {back,section,source:anchor=source}=posts.get(source);
     const title=typeof data.title==='string'?data.title.trim():'';
+    const tag=data.tag===undefined?'':data.tag;
+    if(typeof tag!=='string'||tag.length>120)return [422,{error:'Kategori en fazla 120 karakter olabilir.'}];
     const articleBody=typeof data.articleBody==='string'?data.articleBody.trim():'';
     if(!title||title.length>240||!articleBody||articleBody.length>60000)
       return [422,{error:'Yeni yazının başlığını ve tam metnini kontrol et.'}];
@@ -6728,7 +6730,7 @@ function blogService(db,config,transaction){
       const now=Date.now();
       db.prepare('INSERT INTO blog_extra(path,back,source) VALUES(?,?,?)').run(path,back,anchor);
       db.prepare('INSERT INTO blog_entries(path,version,live) VALUES(?,1,0)').run(path);
-      insert.run(path,1,now,JSON.stringify({title,articleBody,body:'',tag:'',alt:''}));
+      insert.run(path,1,now,JSON.stringify({title,articleBody,body:'',tag:tag.trim(),alt:''}));
       if(user.role==='content')db.prepare("INSERT INTO blog_reviews VALUES(?,1,'')").run(path);
       db.prepare("INSERT INTO panel_history(changed,actor,role,staff_id,action,target) VALUES(?,?,?,?,'blog-create',?)")
         .run(now,user.name||'Site sahibi',user.role,user.id||null,path);
@@ -6758,6 +6760,11 @@ function blogService(db,config,transaction){
           const value=data.row?.[key];
           if(typeof value!=='string'||value.length>limit)return [422,{error:'Yazı alanlarını ve uzunluklarını kontrol et.'}];
           row[key]=value.trim();
+        }
+        // Önceki panel sürümleri kategori göndermez. Var olan değer korunur.
+        if(data.row.tag!==undefined){
+          if(typeof data.row.tag!=='string'||data.row.tag.length>120)return [422,{error:'Kategori en fazla 120 karakter olabilir.'}];
+          row.tag=data.row.tag.trim();
         }
         if(!row.title||!row.articleBody)return [422,{error:'Başlık ve tam metin gerekli.'}];
       }else if(action==='publish'){
@@ -9557,6 +9564,7 @@ const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi<span id
 <form method="post" id="blogCreate">
 <p id="blogDestination"></p>
 <label>Yeni başlık<input name="title" required maxlength="240"></label>
+<label>Yeni yazının kategorisi<input name="tag" maxlength="120"></label>
 <label>Yeni yazının metni<textarea name="articleBody" required maxlength="60000" rows="6"></textarea></label>
 <button>Yeni taslak oluştur</button>
 </form></details>
@@ -9566,6 +9574,7 @@ const blogPanel=`<details id="blogPanel" hidden><summary>Yazı yönetimi<span id
 <p id="blogFeedback" hidden></p>
 <form id="blogForm" method="post">
 <label>Başlık<input name="title" required maxlength="240"></label>
+<label>Kategori<input name="tag" maxlength="120"></label>
 <label>Liste özeti<textarea name="body" rows="3" maxlength="2000"></textarea></label>
 <div class="blog-tools"><label>Yazar<input name="articleAuthor" maxlength="120"></label><label>Etiketler · virgülle ayır<input name="articleTags" maxlength="500"></label></div>
 <label>Tam metin<textarea name="articleBody" rows="10" required maxlength="60000"></textarea></label>
@@ -9590,7 +9599,7 @@ function blogUI(paths,authorization,writer){
   }
   for(const path of paths)post.add(new Option(path,path));
   const note=get('blogNote'),review=get('blogReview'),create=get('blogCreate');
-  const creating=()=>!!(create.elements.title.value||create.elements.articleBody.value);
+  const creating=()=>!!(create.elements.title.value||create.elements.tag.value||create.elements.articleBody.value);
   function list(items,paths=[]){
     const existing=new Set(Array.from(post.options,o=>o.value));
     for(const path of paths)if(!existing.has(path))post.add(new Option(path,path));

@@ -450,3 +450,7 @@ Benzetilmiş istek ve yanıtlarla üç tarayıcıda doğrulandı. Canlı model, 
 ### Ürün paylaşımı
 
 Hızlı görünüm ve eşsiz SKU ile HTTP üzerinden ürün bağlantısı, varyanta özel sepet ve stok üç motorda tests/variants.py ile doğrulandı. Ayrı ürün sayfası üretilmez.
+
+### Blog yönetimi
+
+Kategori değişiklikleri, geçmiş sürümler, taslak ve planlı yayın tests/publishing.py ile denetlendi. Site içi medya tests/site_media.py, müşteri sürümü ve inceleme yetkileri tests/accounts.py kapsamında. Kategori, yazı başına bir metin alanıdır. Hiyerarşik kategori ağacı yoktur.

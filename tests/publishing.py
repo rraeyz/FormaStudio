@@ -18,7 +18,7 @@ p.pages[0].blocks[1].recordFields=[{id:'f1',type:'text',label:'Rota',visible:tru
 rows[0].recordValues={f1:'Bostanlı',f2:'İç bütçe'};
 const route={kind:'features',title:'Rotalar',rows:[{title:'Kordon',body:'Sahil',tag:'İzmir',image:'',alt:'',recordBody:'Bisiklet rotası'}]};
 p.pages[0].blocks.splice(2,0,route);
-Object.assign(rows[0],{title:'İlk yazı',articleBody:'Açılış metni',articleSlug:'ilk'});
+Object.assign(rows[0],{title:'İlk yazı',tag:'Eski kategori',articleBody:'Açılış metni',articleSlug:'ilk'});
 Object.assign(rows[1],{title:'İkinci',articleBody:'Diğer yazı',articleSlug:'ikinci'});
 for(const [name,value]""")
 
@@ -68,6 +68,9 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         title = page.locator('#blogForm [name=title]')
         notice = page.locator("#blogNotice")
         save = page.locator("#blogForm button")
+        category=page.locator('#blogForm [name=tag]')
+        expect(category).to_have_value("Eski kategori")
+        category.fill("Gezi ve kültür")
         title.fill("Kıyı defteri")
         for name,value in dict(articleAuthor="Ece Deniz",articleTags="Kent, Kıyı",body="Bir pazar sabahı",
                                articleBody="Deniz kıyısında\n\n<mark>Satır</mark>").items():
@@ -83,20 +86,24 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
             visitor.goto(url+suffix)
             expect(visitor.locator("body")).to_contain_text("İlk yazı")
             assert "Kıyı defteri" not in visitor.content()
+            assert "Gezi ve kültür" not in visitor.content()
         page.locator("#blogPublish").click()
         expect(notice).to_have_text("Yazı yayımlandı.")
         visitor.reload()
         expect(visitor.locator("h1")).to_have_text("Kıyı defteri")
+        expect(visitor.locator(".category")).to_have_text("Gezi ve kültür")
+        assert visitor.locator('script[type="application/ld+json"]').evaluate("e=>JSON.parse(e.textContent).articleSection")=="Gezi ve kültür"
         expect(visitor.locator("body")).to_contain_text("<mark>Satır</mark>")
         assert not visitor.locator("mark").count()
         expect(visitor.locator(".post-tags")).to_contain_text("Kent")
         expect(visitor.locator(".record-fields dd")).to_have_text("Bostanlı")
         assert "İç bütçe" not in visitor.content()
         visitor.goto(url+"/")
-        for text in ["Kıyı defteri","Bir pazar sabahı","Ece Deniz"]:
+        for text in ["Kıyı defteri","Bir pazar sabahı","Ece Deniz","Gezi ve kültür"]:
             expect(visitor.locator("body")).to_contain_text(text)
         page.locator("#blogVersion").select_option("1")
         expect(title).to_have_value("İlk yazı")
+        expect(category).to_have_value("Eski kategori")
         save.click()
         expect(notice).to_have_text("Taslak kaydedildi.")
 
@@ -225,6 +232,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         assert path in visitor.request.get(url+"/sitemap.xml").text()
         writer.locator("#blogNew summary").click()
         writer.locator("#blogCreate [name=title]").fill("İlk")
+        writer.locator("#blogCreate [name=tag]").fill("Deniz ulaşımı")
         writer.locator("#blogCreate [name=articleBody]").fill("Ada vapurunda yaz akşamları")
         writer.locator("#blogCreate button").click()
         expect(writer.locator("#blogNotice")).to_have_text("Yeni taslak oluşturuldu.")
@@ -246,6 +254,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         visitor.locator('#part-1 a[href="'+new_path+'"]').click()
         expect(visitor.locator("h1")).to_have_text("İlk")
         expect(visitor.locator("body")).to_contain_text("Ada vapurunda yaz akşamları")
+        expect(visitor.locator(".category")).to_have_text("Deniz ulaşımı")
         assert "https://example.org/"+new_path in visitor.request.get(url+"/sitemap.xml").text()
         page.locator("#blogUnpublish").click()
         expect(notice).to_have_text("Yazı yayından kaldırıldı.")
@@ -279,6 +288,7 @@ for(const [name,value]""")
         assert visitor.locator('#part-1 a[href="'+new_path+'"]').count() == 0
         visitor.locator('#part-2 a[href="'+new_path+'"]').click()
         expect(visitor.locator("body")).to_contain_text("Ada vapurunda yaz akşamları")
+        expect(visitor.locator(".category")).to_have_text("Deniz ulaşımı")
         assert visitor.locator('a[href="index.html#part-2"]').count() > 0
         assert visitor.request.get(url+"/yazi-ilk-3.html").status == 404
         assert "yazi-ilk-3.html" not in visitor.request.get(url+"/sitemap.xml").text()

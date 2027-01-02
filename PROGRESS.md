@@ -871,3 +871,9 @@ Sonraki adım müşteri onayı, içerik yayını ve görsel çeşitlilik için a
 assistant.js, experience.js, photos.js, tests/brief_compositions.py, tests/site.mjs ve tests/layers.py güncellendi. Sektörler aynı içerikle 144 görünümde incelendi. HTML ve AVIF paketleri oluşturuldu. 534 Node testi ve Chromium kapak karşılaştırması geçti. tests/brief_compositions.py ekranları test-output/brief-compositions içine kaydeder. Beş kapağın boyutları THIRD_PARTY_LICENSES.md içinde.
 
 Sıradaki işlem sunuculu blogun kategori bilgisini taslaktan yayına ve geçmiş sürüme bağlamak. Kategori Studio'da düzenlenebiliyor, sunucu panelinde alan eksik.
+
+## Blog kategorisi
+
+service.js yeni yazı ve düzenleme formlarında mevcut tag alanını kullanır. Yayımlanmayan değerler ziyaretçiye verilmez. tests/publishing.py Chromium ile kategori, sürüm ve yetki denetiminden geçti. KILAVUZ.md ve FEATURE_MATRIX.md güncellendi. İki dağıtım dosyası yeni kaynakla derlendi.
+
+Sıradaki kontrol üç tarayıcıdaki son erişilebilirlik, medya ve yetki ölçümlerini QA_MATRISI.md ile karşılaştırıp GitHub Actions durumunu kaydetmek. Fiziksel cihaz, katılımcı, gerçek e-posta ve uzak model ölçümleri yerel testlerden ayrıdır.

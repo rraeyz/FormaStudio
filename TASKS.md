@@ -16,7 +16,7 @@
 
 - [x] Ürüne aynı sayfada bağlantı, varyant seçimi, kupon ve iade kayıtları. tests/variants.py, tests/commerce.mjs, tests/customers.py, tests/return_limit.py.
 - [x] Müşteri hesapları, sipariş geçmişi ve kargo seçenekleri ekle. PayTR denemelerini simülasyondan ayrı raporla.
-- [ ] CMS için medya arşivi, kategori, taslak, zamanlanmış yayın, onay ve müşteriye özel içerik izinlerini tamamla.
+- [x] CMS medya arşivi, yazı kategorisi, taslak, zamanlı yayın, yayıncı onayı ve müşteriye özel sürüm erişimi. tests/site_media.py, tests/publishing.py, tests/accounts.py.
 - [x] Bakım, teklif ve abonelik kayıtlarını faturalama ve yenileme sürecine bağlamadan önce yetki modelini doğrula.
 - [x] 3B model, efekt bazında JS paketleme, AVIF ve kurulum sihirbazını değerlendir.
 
