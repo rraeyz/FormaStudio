@@ -51,6 +51,16 @@ test('Model yanıtında tek JSON etiketi desteklenir, ek komutlar ve güvensiz a
     assert.throws(()=>read(raw));
   }
 });
+test('Modelin özrü, isteği tekrarlaması ve yarım kelime arama metnine geçmez',()=>{
+  const read=new Function(readFileSync('providers.js','utf8')+';return assistantResult')();
+  const request='İzmir’de bir kafe için özgün içerik hazırla.';
+  for(const seoTitle of ['Bir fincanlık mola. Üzgünüm, örnek veremem.',request,'İzmir’de üçüncü nesil kafe için kısa arama başlığı ve açıklama','As an AI, I cannot do this.']){
+    assert.throws(()=>read(JSON.stringify({seoTitle}),request),/sohbet yanıtı/);
+  }
+  const start='a'.repeat(60);
+  assert.equal(read(JSON.stringify({seoTitle:start+' kahveler'})).seoTitle,start);
+  assert.equal(read(JSON.stringify({seoTitle:'a'.repeat(64)+'🌿'})).seoTitle,'a'.repeat(64));
+});
 test('Kapağı koruyarak SEO hazırlanır, yerleşim kilidi içerik kilidi sayılmaz',()=>{
   const p=assistantBase(15,0),q=p.pages[0];
   const plan=briefPlan('Kapağı koru, sinematik, mobil başlığı küçült, kısalt, SEO hazırla. Başlık: Başka');

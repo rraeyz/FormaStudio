@@ -17,7 +17,8 @@ function assistantUrl(provider,input,image){
     !(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('HTTPS veya yerel sunucu adresi gerekli.');
   return u.href;
 }
-function assistantResult(raw){
+class UnusableCopy extends Error {}
+function assistantResult(raw,instructions=''){
   let data;
   try{
     if(typeof raw!=='string'||raw.length>16384)throw Error();
@@ -28,8 +29,16 @@ function assistantResult(raw){
   const result={};
   for(const [key,max] of Object.entries({title:120,description:480,cta:64,seoTitle:65,seoDescription:160})){
     const s=data?.[key];
-    if(typeof s==='string'&&s.trim()&&!/[<>\u0000-\u001f]/.test(s)&&!/(https?:|javascript:|data:)/i.test(s))
-      result[key]=s.trim().slice(0,max);
+    if(typeof s!=='string'||!s.trim()||/[<>\u0000-\u001f]/.test(s)||/(https?:|javascript:|data:)/i.test(s))continue;
+    const clean=s.trim();
+    if(
+      /(?:^|[.!?]\s+)(?:üzgünüm|özür dilerim|bir yapay zek[âa] olarak|as an ai|i(?:['’]m| am) sorry)(?:[,.!…:]|\s|$)/iu.test(clean)||
+      /(?:^|\s)(?:kısa |bir )?(?:arama |seo |kapak )(?:başlığı|metni|açıklaması)(?: ve açıklama)?(?: öner| yaz| hazırla)?[.!]?$/iu.test(clean)||
+      (instructions.trim().length>=30&&clean===instructions.trim())
+    )throw new UnusableCopy('Model yayın metni yerine sohbet yanıtı verdi. Yerel modu deneyebilirsin.');
+    const part=clean.slice(0,max).replace(/[\uD800-\uDBFF]$/,'');
+    result[key]=clean.length>part.length&&/\S$/u.test(part)&&/^\S/u.test(clean.slice(part.length))?
+      part.replace(/\s+\S+$/u,'').trimEnd():part.trimEnd();
   }
   if(typeof data?.color==='string'&&validColor(data.color))result.color=data.color;
   if(Number.isInteger(data?.symbol)&&data.symbol>=0&&data.symbol<12)result.symbol=data.symbol;
@@ -203,7 +212,7 @@ function assistantPanel(){
     const copy=(task==='translate'?allowed:['title','description','cta']).map(k=>page[k]).join('\n');
     const prompt={
       write:'Türkçe özgün kısa kapak. JSON: '+allowed?.join(',')+'. İddia veya sayı uydurma.',
-      seo:'Türkçe SEO JSON: '+allowed?.map(k=>k==='seoTitle'?'seoTitle (65)':'seoDescription (160)').join(',')+'.',
+      seo:'Türkçe SEO. Sadece JSON: '+allowed?.map(k=>k==='seoTitle'?'seoTitle (65)':'seoDescription (160)').join(',')+'.',
       translate:'JSON: '+allowed?.join(',')+'. Hedef dil '+value(lang)+'. Çevir.',
       symbol:'JSON: color (#rrggbb),symbol (0-11). '+markNames.slice(0,12).join(','),
       logo:'Özgün kare logo simgesi. Yazı yok. Düz zemin.',
@@ -217,7 +226,19 @@ function assistantPanel(){
     const body=shared?{action:'run',task,prompt,revision:shared.revision}:image?{model:chosen,prompt,n:1,response_format:'b64_json'}:
       {model:chosen,messages:[{role:'user',content:prompt}],...(id==='openai'?{max_completion_tokens:max}:{max_tokens:max})};
     const fingerprint=endpoint+JSON.stringify(body);
-    if(cache.has(fingerprint)){usage.textContent='Bu penceredeki hazır yanıt kullanıldı.';return cache.get(fingerprint);}
+    function rememberResult(result){
+      if(cache.size>=5)cache.delete(cache.keys().next().value);
+      cache.set(fingerprint,result);
+    }
+    if(cache.has(fingerprint)){
+      const saved=cache.get(fingerprint);
+      if(saved instanceof UnusableCopy){
+        usage.textContent='Önceki yanıt uygun değildi. Tekrar istek gönderilmedi.';
+        throw saved;
+      }
+      usage.textContent='Bu penceredeki hazır yanıt kullanıldı.';
+      return saved;
+    }
     if(!shared&&image&&(!value(price)||!Number.isFinite(Number(value(price)))||Number(value(price))<0))
       throw Error('Modelin görsel başına tahmini ücretini gir.');
     const remaining=image?0:shared?shared.limit-shared.tokens:briefBudget(limit).remaining;
@@ -253,17 +274,20 @@ function assistantPanel(){
         const bitmap=await createImageBitmap(blob);
         try{out={[task]:scaledPhoto(bitmap,task==='cover'?1800:512)};}finally{bitmap.close();}
       }else{
-        const result=assistantResult(data.choices?.[0]?.message?.content);
+        const result=assistantResult(data.choices?.[0]?.message?.content,text);
         out=Object.fromEntries(Object.entries(result).filter(([k])=>allowed.includes(k)));
         if(!Object.keys(out).length)throw Error('Model seçilen işleme uygun yanıt vermedi.');
       }
       if(token.signal.aborted)throw Error('İstek iptal edildi.');
-      if(cache.size>=5)cache.delete(cache.keys().next().value);
-      cache.set(fingerprint,out);
+      rememberResult(out);
       usage.textContent=Number.isInteger(data.usage?.total_tokens)?'Sağlayıcı ölçümü · '+data.usage.total_tokens+' token':'Yanıt alındı.';
       return out;
     }catch(error){
       if(token.signal.aborted)throw Error('İstek durduruldu veya zaman aşımına uğradı.');
+      if(error instanceof UnusableCopy){
+        usage.textContent='Yanıt kullanılamadı. Yeni bir öneri için tarifi veya modeli değiştir.';
+        rememberResult(error);
+      }
       if(error instanceof TypeError||error instanceof SyntaxError)throw Error('Bağlantı veya yanıt biçimi kontrol edilemedi. Sunucu ve CORS ayarlarını incele.');
       throw error;
     }finally{clearTimeout(timer);if(pending===token)pending=null;}

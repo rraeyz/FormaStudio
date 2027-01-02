@@ -104,3 +104,18 @@ KURULUM.md ve .github/workflows/test.yml içindeki bağımlılık ve hazırlık 
 ## Klavye tercihleri ve koyu tema
 
 Klavye ve proje merkezi testleri üç motorda tekrarlandı. Erişilebilirlik testi koyu temayı ve çalışma alanı ayarlarını içererek 26 görünüme genişletildi. 78 görünüm ve motor eşleşmesi mevcut accessibility.py satırına dahildir. Ayrıntılar TEST_REPORT.md içinde.
+
+## Kategori ve teslim denetimi
+
+Chromium, Firefox ve WebKit üzerinde aşağıdaki kontroller geçti. Esas alınan uygulama sürümü b0bbbe2, önceki aşamalarda değişmeyen hesap ve ürün akışları da bu tabloda yer alıyor.
+
+| Denetim | Üç tarayıcıdaki sonuç |
+| --- | --- |
+| accessibility.py | Her motorda 390 ve 1440 pikselde toplam 34 görünüm. 102 taramada axe-core otomatik ihlal bulmadı. Bazı metinlerin kontrastı elle incelenmeli. |
+| accounts.py | Ekip daveti ve oturumu, yetki sınırları, onaylı teslimde özel iş bilgilerinin ayıklanması, sunucu kaydında korunması ve geri yükleme geçti. |
+| media_volume.py | Her tarayıcıda iki ayrı profil arasında 32 görsel ve adlandırılmış sürüm geri yüklendi. Yedekler yaklaşık 14–15 MB. |
+| layers.py, site_media.py | Katman düzenleme ve sunucu medya işlemleri geçti. |
+| publishing.py | Kategori, taslak, yayın, eski sürüm ve rol kontrolleri geçti. |
+| variants.py | Aynı sayfada ürün bağlantısı, varyant, sepet ve stok denetimi geçti. |
+
+Bu denetim fiziksel cihaz, ekran okuyucu testi veya tam WCAG uygunluk beyanı içermez.

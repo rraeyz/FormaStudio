@@ -708,7 +708,13 @@ function briefDialog(editing){
       const source=editing?original:briefSeed(n,0,plan);
       const settings={name:label,place:city,phone:number,editing};
       const first=composeBrief(source,editing?pageIndex:0,plan,settings);
-      const response=await provider.run(plan.instructions,source.pages[editing?pageIndex:0],{fields:plan.fields,protectLogo:plan.protectLogo,protectCover:editing&&plan.protectCover});
+      let response,notice='';
+      try{
+        response=await provider.run(plan.instructions,source.pages[editing?pageIndex:0],{fields:plan.fields,protectLogo:plan.protectLogo,protectCover:editing&&plan.protectCover});
+      }catch(error){
+        if(editing||!(error instanceof UnusableCopy))throw error;
+        notice='Model yayın metni vermedi. Yerel tasarımlar gösteriliyor. ';
+      }
       if(token!==version||!root.isConnected)return;
       const speech=provider.outputLanguage(response,plan.fields);
       if(response?.color)plan.color=response.color;
@@ -750,7 +756,7 @@ function briefDialog(editing){
       drafts=next;
       if(!editing)next.forEach((draft,i)=>options.append(button('Tasarım '+(i+1),()=>show(i))));
       status.textContent=editing?'Yalnızca listelenen değişiklikler uygulanır.':
-        briefs[n][0]+(city?' · '+city:'')+' · Örnek içerikleri yayınlamadan önce doğrula.'+
+        notice+briefs[n][0]+(city?' · '+city:'')+' · Örnek içerikleri yayınlamadan önce doğrula.'+
         (source.orders?' Sepet için sunuculu paketi kullan.':source.book?' Randevu için sunuculu paketi kullan.':'');
       show(0);
     }catch(error){if(token===version){status.textContent=error.message;confirm.hidden=true;}}

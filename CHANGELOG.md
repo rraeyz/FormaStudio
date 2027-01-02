@@ -664,3 +664,9 @@ Fotoğrafçılık ve seyahat örneklerinin yelkenli görseli yenilendi. Kıyı h
 ## Sunuculu blog kategorileri
 
 - Yazı yönetimine kategori alanı eklendi. Yeni yazı, taslak, onay, yayın ve geçmiş sürümlerde aynı bilgi kullanılır. Önceki panel sürümünden kategori göndermeden kaydetmek mevcut değeri silmez.
+
+### Tariften arama metni üretimi
+
+- Model özür yazdığında veya talimatı başlık olarak tekrarladığında yeni proje yerel tasarımları gösterir. Açık sayfada geçersiz öneri uygulanmaz.
+- Aynı önizleme tekrar istendiğinde uygun bulunmayan yanıt için de yeni istek gönderilmez. Uzun model metinleri mümkünse sözcük sınırında kesilir.
+- Üç tarayıcıdaki teslim kontrolleri QA_MATRISI.md içinde güncellendi.

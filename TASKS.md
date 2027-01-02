@@ -10,7 +10,7 @@
 - [x] Mobil görünümde büyük medya yedeğini, kota dolmasını ve sürüm geri yüklemesini sınayıp şablon görsellerini ihtiyaç anında hazırla. tests/media_volume.py, tests/quota.py, tests/starters.py.
 - [x] Görsel düzenleyicide iç içe grid ve flex kapsayıcılarını, çoklu seçimi, hizalama kılavuzlarını ve bağımsız kırılım ayarlarını ekle.
 - [x] Sektörleri tek tek ele al. Fotoğrafçılık, konaklama ve klinik ile başla. Marka ve metin sabitken üç kompozisyonun farklı olduğunu görsel olarak doğrula.
-- [ ] Teslim öncesi tarayıcılar arası erişilebilirlik, veri gizliliği, yetki ve yedekten dönüş denetimi yap.
+- [x] Teslim öncesi tarayıcılar arası erişilebilirlik, veri gizliliği, yetki ve yedekten dönüş denetimi yap.
 
 ## Ürün geliştirme
 
@@ -484,7 +484,8 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Ana sayfadan şablon önizleme ve proje oluşturma.
 - [x] Kişisel portföy ve fotoğrafçılıkta üçer kompozisyon.
 - [x] Gruplanmamış kartların aynı bölüm içinde sürüklenmesi.
-- [ ] Diğer sektörlerin görsel incelemesini yeni örneklerle sürdür. Fiziksel telefonlarda dokunma hareketlerini dene.
+- [x] 24 sektörün her birinde aynı içerikle üç tasarımı masaüstünde ve telefona uygun genişlikte karşılaştır.
+- [ ] Fiziksel telefonlarda dokunma hareketlerini dene.
 
 - [x] Ürün kataloğu, baskı portföyü ve gezi yazılarının masaüstü ile mobil kapaklarını yenile.
 
@@ -506,7 +507,8 @@ Düğün önerileri için dokuz genişlikte bağımsız çıktı testi tamamland
 - [x] Üst çubuk için fotoğraftan renk seçimi, logo sunumu ve iki görünümün bağımsız zeminlerini ekle.
 
 - [x] Sektöre göre iç sayfa üretimi, üç kapak seçeneği, bağımsız sayfa renkleri, dört yüksek çözünürlüklü görsel, hızlı kurulum ve mobil önizleme tutamacı.
-- [ ] Diğer küçük örnek görsellerin çözünürlüğünü artırırken dosya boyutunu izlemek ve gerçek kullanıcılarla görev tamamlama sürelerini ölçmek.
+- [x] Klinik, otomotiv, kuaför, hukuk ve spor kapaklarını yenile, mobil kopyaları ve paket boyutunu kontrol et.
+- [ ] Gerçek kullanıcılarla görev tamamlama sürelerini ölç.
 
 - [x] 24 sektör için sınırlı mobil ağda ilk içerik, aktarım ve tema geçişlerini ölç.
 

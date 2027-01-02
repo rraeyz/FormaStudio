@@ -877,3 +877,9 @@ Sıradaki işlem sunuculu blogun kategori bilgisini taslaktan yayına ve geçmi�
 service.js yeni yazı ve düzenleme formlarında mevcut tag alanını kullanır. Yayımlanmayan değerler ziyaretçiye verilmez. tests/publishing.py Chromium ile kategori, sürüm ve yetki denetiminden geçti. KILAVUZ.md ve FEATURE_MATRIX.md güncellendi. İki dağıtım dosyası yeni kaynakla derlendi.
 
 Sıradaki kontrol üç tarayıcıdaki son erişilebilirlik, medya ve yetki ölçümlerini QA_MATRISI.md ile karşılaştırıp GitHub Actions durumunu kaydetmek. Fiziksel cihaz, katılımcı, gerçek e-posta ve uzak model ölçümleri yerel testlerden ayrıdır.
+
+## Gerçek modelde sohbet yanıtı ve teslim kontrolleri
+
+- providers.js ve assistant.js artık özür veya talimat tekrarı içeren önerileri ayıklıyor. Yeni projede yerel sonuç korunuyor. Açık projede kullanıcıya uyarı gösteriliyor. Aynı model ve tarif tekrar seçildiğinde önbellek ikinci isteği önlüyor.
+- Chromium ile tests/providers.py, tests/local_model.py ve ayrı kafe denemesi yapıldı. tests/brief.mjs denetimleri geçti. Node paketinde 535 test geçti. FormaStudio.html ile indir/FormaStudio-AVIF.zip yeniden üretildi. QA_MATRISI.md üç tarayıcıdaki sonuçları, TEST_REPORT.md modelin sınırlamalarını içeriyor.
+- Son commit için GitHub Actions üzerindeki editor, container ve iki preview işinin sonucunu kontrol et. Sonrasında CIHAZ_KONTROLU.md adımlarını fiziksel telefonlarda uygula. Katılımcı deneyleri, ücretli sağlayıcı, canlı ödeme ve üretim performansı yerel ölçümlere dahil değildir.

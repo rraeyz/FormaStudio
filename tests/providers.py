@@ -177,4 +177,35 @@ with sync_playwright() as pw,site_root() as origin:
     p.get_by_label('Düğmenin dili').select_option('tr')
     assert p.evaluate("sheet().copyLanguages.title==='ar' && !sheet().copyLanguages.cta")
     assert p.evaluate("render(current()).includes('<h1 lang=\"ar\" dir=\"auto\">مرحبا</h1>')")
+    # Küçük bir modelin gerçek yanıtını taklit et. İkinci istek gönderilmemeli.
+    p.goto(origin+'FormaStudio.html#tarif')
+    p.reload()
+    dlg.locator('.assistant-settings summary').click()
+    p.evaluate("""()=>{
+        window.sent=0;
+        window.fetch=async()=>{
+            sent++;
+            const content=JSON.stringify({seoTitle:"Üzgünüm, bu isteği yapamam."});
+            return Response.json({choices:[{message:{content}}]});
+        };
+    }""")
+    fill('Ne yapmak istiyorsun','Marka: Kıyı Kahve\nİzmir’de kafe sitesi için arama başlığı öner.')
+    pick('Sağlayıcı','compatible')
+    fill('Sohbet uç noktası','http://127.0.0.1:9988/v1/chat/completions')
+    fill('Model kimliği','deneme')
+    pick('Model işlemi','seo')
+    preview()
+    expect(dlg.locator('.brief-form > [role=status]')).to_contain_text('Yerel tasarımlar gösteriliyor')
+    expect(dlg.locator('.search-preview')).to_contain_text('Kıyı Kahve')
+    assert 'Üzgünüm' not in dlg.locator('iframe').get_attribute('srcdoc')
+    preview()
+    expect(dlg.get_by_text('Önceki yanıt uygun değildi. Tekrar istek gönderilmedi.')).to_be_visible()
+    assert p.evaluate('sent')==1
+    before=p.evaluate("sheet().seoTitle")
+    dlg.locator(".brief-form select").first.select_option("edit")
+    fill("Ne yapmak istiyorsun","Arama başlığı öner.")
+    click("Önizle")
+    expect(dlg.locator(".brief-form > [role=status]")).to_contain_text("sohbet yanıtı")
+    expect(dlg.locator("iframe")).to_have_count(0)
+    assert p.evaluate("sheet().seoTitle")==before
     browser.close()

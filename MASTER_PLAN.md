@@ -194,7 +194,7 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] İsteğe bağlı Ollama, OpenRouter, OpenAI, Gemini ve uyumlu hizmetler. Bütçe, önbellek ve veri denetimi.
 - [x] Metin, çeviri, SEO, logo talimatı ve kullanıcı onaylı isteğe bağlı görsel üretimi.
 - [x] Şablon, editör ve panel görsel iyileştirmeleri ve ilk 22 bölümün kapsam karşılaştırması. Düğün tasarımları, açık ve koyu editör ve tek proje görünümü incelendi. Diğer sektörlere ilişkin kabul kapsamı üstteki tabloda.
-- [ ] Sağlayıcıların gerçek modelleri ile ayrı doğrulama. Ücretli çağrı yapılmadı. Yerel ve benzetilmiş testler TEST_REPORT.md içinde.
+- [x] Gerçek yerel Qwen modeliyle SEO önerisini ve hatalı yanıtın elenmesini dene. Uzak sağlayıcı kontrolü aşağıda ayrı izleniyor.
 
 ### Editör ve model doğrulama ayrıntıları
 
@@ -239,7 +239,8 @@ Her teslimde veri kalıcılığı, klavye kullanımı, küçük ekran, eski proj
 - [x] Üst çubuk için fotoğraftan renk seçimi, logo sunumu ve iki görünümün bağımsız zeminlerini ekle.
 
 - [x] Sektöre göre iç sayfa üretimi, üç kapak seçeneği, bağımsız sayfa renkleri, dört yüksek çözünürlüklü görsel, hızlı kurulum ve mobil önizleme tutamacı.
-- [ ] Diğer küçük örnek görsellerin çözünürlüğünü artırırken dosya boyutunu izlemek ve gerçek kullanıcılarla görev tamamlama sürelerini ölçmek.
+- [x] Klinik, otomotiv, kuaför, hukuk ve spor kapaklarını yenile, mobil kopyaları ve paket boyutunu kontrol et.
+- [ ] Gerçek kullanıcılarla görev tamamlama sürelerini ölç.
 
 ## Tarifle oluşturma ve kabul denetimi
 

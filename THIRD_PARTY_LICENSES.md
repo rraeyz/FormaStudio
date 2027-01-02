@@ -181,3 +181,5 @@ Tarifle oluşturulan kahve dükkânı, takı ve giyim mağazası için üç tems
 ### Sektör kapakları
 
 Klinik, otomotiv, kuaför, hukuk ve spor için bu sürüme özel temsili görseller üretildi. İlk dört WebP 766 × 510, pist görseli 1536 × 1024 pikseldir. Küçük sürümler aynı görsellerin yerel türevleridir. Gerçek işletme veya kişi referansı olarak kullanılmamalıdır.
+
+Yerel SEO denemesinde [node-llama-cpp 3.22.5](https://www.npmjs.com/package/node-llama-cpp/v/3.22.5) ve aynı sürümde @node-llama-cpp/linux-x64 (MIT) geçici dizinde çalıştırıldı. Dağıtımda bu bağımlılıklar yoktur.

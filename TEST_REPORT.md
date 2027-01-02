@@ -1012,3 +1012,10 @@ Bu sayılar bellek veya ağ aktarımı ölçümü değildir. Çevrimdışı HTML
 ### Kategori ve yayın yetkileri
 
 Chromium ile `python tests/publishing.py` geçti. Kategori taslakta gizli kaldı, yayımlandığında liste, yazı ve BlogPosting verisine yansıdı. Önceki sürümde eski kategori açıldı. İçerik görevlisi yeni bir yazıya kategori verdi. Görevli yayımlayamadı, yetkili onayından sonra yazının yeni kategorisi ziyaretçiye gösterildi.
+
+### Yerel model ve son teslim denetimi
+
+- Chromium, Firefox ve WebKit için hesap, gizlilik, katman, medya kurtarma, taslak yayını ve 102 axe-core ölçümü [QA_MATRISI.md](QA_MATRISI.md) içinde. Tam WCAG denetimi yapılmadı.
+- Chromium ile 127.0.0.1 üzerinde Qwen2.5-0.5B-Instruct Q4_K_M ve geçici node-llama-cpp bağlantısı kullanıldı. Kafe tarifi ilk denemede özür, son denemede talimat tekrarı üretti. Düzeltilmiş akış iki durumda da yerel başlığı gösterdi. Marka, menü fiyatı ve e-posta sunucuya giden örnek metinde yoktu.
+- Gece gözlemi örneğinde uzatılan talimat başlığa karıştı. Kısa talimatla `FORMA_MODEL_PORT=<yerel_port> python tests/local_model.py` geçti. “Geceyi keşfet” ve gözlem etkinliğinin açıklaması önizlendi. İkinci önizleme aynı yanıtı kullandı. Bu iki örnek genel model başarısını ölçmez.
+- `tests/brief.mjs` içinde özür, tekrar, sözcük ve Unicode sınırları, `tests/providers.py` içinde yerel seçeneğe dönüş, tekrar istek göndermeme ve mevcut sayfayı koruma sınanır.
